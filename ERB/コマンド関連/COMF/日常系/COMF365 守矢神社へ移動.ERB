@@ -1,0 +1,106 @@
+;-------------------------------------------------
+;守矢神社へ移動
+;-------------------------------------------------
+@COM365
+VARSET LOCAL
+FOR LOCAL,1,CHARANUM
+	IF CFLAG:(LOCAL):同行
+		LOCAL:1 ++
+		SIF CFLAG:LOCAL:衰弱 || BASE:LOCAL:気力 == 0
+			LOCAL:2 ++
+		SIF !CHARA_HOLIDAY(LOCAL) && BASE:LOCAL:仕事量
+			LOCAL:3 ++
+	ENDIF
+NEXT
+IF NEMUKE() >= 720
+;	PRINTL 門限を超えているため出掛けることは出来ません
+	PRINTL 眠気があるので、出掛けない方が良いでしょう
+	RETURN -1
+ELSEIF LOCAL:1 > 1
+	PRINTL 二人以上連れて出掛けることは出来ません
+	RETURN -1
+ELSEIF LOCAL:2 || BASE:MASTER:気力 == 0
+	PRINTFORML 体調不良のため出掛けることは出来ません\@ BASE:MASTER:気力 == 0 ? （気力ゼロ） # （同行者が体調不良）\@
+	RETURN -1
+ELSEIF LOCAL:3 && FESTIVAL() == ""
+	PRINTL 同行者が仕事日のため出掛けることは出来ません
+	RETURN -1
+ELSEIF TIME:5 == 9 || TIME:5 == 5
+	PRINTL 悪天候のため出掛けることは出来ません
+	RETURN -1
+ELSEIF TALENT:MASTER:100 < -4 
+	PRINTL この身体で出掛けるのは危険だ
+	RETURN -1
+ENDIF
+LOCAL:2 = 0
+
+FOR LOCAL,1,CHARANUM
+	IF CFLAG:(LOCAL):同行
+		CFLAG:LOCAL:デート中 = SPECIAL_AREAMOVE() / 100
+		CFLAG:LOCAL:現在位置 = SPECIAL_AREAMOVE()
+		CFLAG:MASTER:デート中 = SPECIAL_AREAMOVE() / 100
+		CFLAG:MASTER:現在位置 = SPECIAL_AREAMOVE()
+		LOCAL:2 = LOCAL
+	ENDIF
+NEXT
+PRINTFORML %CALLNAME:(LOCAL:2)%に%STR:SPECIAL_AREAMOVE()%へ連れていってもらいます
+TIME += SPECIAL_AREAMOVE_TIME()
+
+
+;-------------------------------------------------
+;実行判定
+;-------------------------------------------------
+@COM_ABLE365
+;停止中は不可
+SIF FLAG:70
+	RETURN 0
+SIF !TFLAG:100
+	RETURN 0
+;一括管理
+;SIF GLOBAL_COMABLE(365)
+;	RETURN RESULT
+;睡眠中
+SIF CFLAG:睡眠
+	RETURN 0
+;添い寝中
+SIF CFLAG:添い寝中
+	RETURN 0
+SIF !SPECIAL_AREAMOVE()
+	RETURN 0
+SIF CFLAG:うふふ
+	RETURN 0
+RETURN 1
+
+[SKIPSTART]
+;-------------------------------------------------
+@SPECIAL_AREAMOVE()
+#FUNCTION
+SELECTCASE CFLAG:MASTER:現在位置
+;分社
+	CASE 21
+	;守矢キャラと同行中
+		SIF CFLAG:31:同行 || !CFLAG:32:同行 || !CFLAG:33:同行
+			RETURNF 840
+;間欠泉地下センター
+	CASE 712
+		RETURNF 970
+;山頂への道
+	CASE 732
+		RETURNF 810
+ENDSELECT
+RETURNF 0
+;-------------------------------------------------
+@SPECIAL_AREAMOVE_TIME()
+#FUNCTION
+SELECTCASE CFLAG:MASTER:現在位置
+;分社
+	CASE 21
+		RETURNF 1
+;間欠泉地下センター
+	CASE 712
+		RETURNF 10
+;山頂への道
+	CASE 732
+		RETURNF 5
+ENDSELECT
+[SKIPEND]

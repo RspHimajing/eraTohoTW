@@ -1,0 +1,77 @@
+;===========================================================================
+;	リソース表示関連で使用する関数群
+;
+;===========================================================================
+;=========================================================
+;	可変画像の生成
+;
+;	sCS_Res_name：可変画像用のリソース名(CN_001 or CN_002)
+;	CN_PARTS_STRUCT : 可変画像用の文字列
+;
+;   * CN_PARTS_STRUCT には下記のような文字列を指定
+;     [前髪:前髪_ナチュラル][後髪:後髪_ツインテール(短)][頭部:頭部_青ざめた顔][瞳色:白][髪色:赤]
+;     [服色:桃][肌色:不健康][耳色:赤][尾色:赤][身体:身体_私服CB3]
+;     [装飾1:装飾_黒い羽根][装飾2:装飾_ヘアバンド(白)][目瞳:目瞳_普通な目1][表情:表情_笑い(口閉じ)]
+;=========================================================
+@CN_CREATE_IMAGE(sCS_Res_name, sCN_Parts)
+#DIMS sCS_Res_name
+#DIMS sCN_Parts
+
+;可変画像の初期化
+CALL CN_INITIALIZE
+CALL CN_INITIALIZE_GTARGET(sCS_Res_name)
+
+[IF_DEBUG]
+	PRINTFORML %sCS_Res_name%:%sCN_Parts%
+[ENDIF]
+
+;可変画像の生成
+CALL CN_REDRAW_CHARACTER(sCS_Res_name, sCN_Parts)
+
+RETURN RESULT
+
+;=========================================================
+;	可変画像生成の呼び出し
+;
+;	sCS_Res_name：可変画像用のリソース名(CN_001 or CN_002)
+;	iID：キャラ番号
+;	nudeFlag：裸の場合、1
+;	moodStr：表情種別("通常"・"笑顔"・"怒り")
+;=========================================================
+@CN_CREATE_IMAGE_RUN(sCS_Res_name, iID, nudeFlag, moodStr)
+#DIMS sCS_Res_name
+#DIM iID
+#DIM nudeFlag
+#DIMS moodStr
+
+#DIMS CN_PARTS_STRUCT ;可変画像用の文字列
+
+[IF_DEBUG]
+	PRINTFORML {nudeFlag}:%moodStr%
+[ENDIF]
+
+IF nudeFlag
+	SELECTCASE moodStr
+		CASE "笑顔"
+			CN_PARTS_STRUCT = %CSTR:iID:モブ子画像文字列_裸_笑顔%
+		CASE "怒り"
+			CN_PARTS_STRUCT = %CSTR:iID:モブ子画像文字列_裸_怒り%
+		CASEELSE
+		     ;通常
+			CN_PARTS_STRUCT = %CSTR:iID:モブ子画像文字列_裸_通常%
+	ENDSELECT
+ELSE
+	SELECTCASE moodStr
+		CASE "笑顔"
+			CN_PARTS_STRUCT = %CSTR:iID:モブ子画像文字列_服_笑顔%
+		CASE "怒り"
+			CN_PARTS_STRUCT = %CSTR:iID:モブ子画像文字列_服_怒り%
+		CASEELSE
+		     ;通常
+			CN_PARTS_STRUCT = %CSTR:iID:モブ子画像文字列_服_通常%
+	ENDSELECT
+ENDIF
+
+CALL CN_CREATE_IMAGE(sCS_Res_name, CN_PARTS_STRUCT)
+
+RETURN RESULT
