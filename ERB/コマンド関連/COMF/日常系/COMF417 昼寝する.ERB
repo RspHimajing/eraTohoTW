@@ -1,120 +1,120 @@
-;-------------------------------------------------
-;����
-;����n�R�}���h�A���x��1
+﻿;-------------------------------------------------
+;仮眠
+;日常系コマンド、レベル1
 ;-------------------------------------------------
 @COM417
-#DIM �񕜑O�̗�,2
-#DIM �񕜑O�C��,2
-#DIM �񕜌�̗�,2
-#DIM �񕜌�C��,2
-#DIM �񕜗�_�̗�, 4
-#DIM �񕜗�_�C��, 4
-#DIM �񕜗�_����, 4
+#DIM 回復前体力,2
+#DIM 回復前気力,2
+#DIM 回復後体力,2
+#DIM 回復後気力,2
+#DIM 回復率_体力, 4
+#DIM 回復率_気力, 4
+#DIM 回復率_精力, 4
 
-�񕜗�_�̗�:0 = 125
-�񕜗�_�C��:0 = 150
-�񕜗�_����:0 = 50
+回復率_体力:0 = 125
+回復率_気力:0 = 150
+回復率_精力:0 = 50
 
-�񕜗�_�̗�:1 = 150
-�񕜗�_�C��:1 = 150
-�񕜗�_����:1 = 60
+回復率_体力:1 = 150
+回復率_気力:1 = 150
+回復率_精力:1 = 60
 
-�񕜗�_�̗�:2 = 160
-�񕜗�_�C��:2 = 180
-�񕜗�_����:2 = 70
+回復率_体力:2 = 160
+回復率_気力:2 = 180
+回復率_精力:2 = 70
 
-�񕜗�_�̗�:3 = 180
-�񕜗�_�C��:3 = 200
-�񕜗�_����:3 = 80
+回復率_体力:3 = 180
+回復率_気力:3 = 200
+回復率_精力:3 = 80
 
-�񕜑O�̗�:0 = BASE:MASTER:�̗�
-�񕜑O�C��:0 = BASE:MASTER:�C��
+回復前体力:0 = BASE:MASTER:体力
+回復前気力:0 = BASE:MASTER:気力
 IF TARGET > 0 && CFLAG:TARGET:6 > 0
-	�񕜑O�̗�:1 = BASE:TARGET:�̗�
-	�񕜑O�C��:1 = BASE:TARGET:�C��
-	CALL RECOVER_PERMIL(TARGET,�񕜗�_�̗�:(ITEM:�L���̃x�b�h),"�̗�",1)
-	CALL RECOVER_PERMIL(TARGET,�񕜗�_�C��:(ITEM:�L���̃x�b�h),"�C��",1)
-	CALL RECOVER_PERMIL(TARGET,�񕜗�_����:(ITEM:�L���̃x�b�h),"����",1)
-	�񕜌�̗�:1 = BASE:TARGET:�̗�
-	�񕜌�C��:1 = BASE:TARGET:�C��
-		;ABL:�e�����݂�
-		IF ABL:�e�� <= 1
-			SOURCE:� += (ABL:�e�� * 30)
-		ELSEIF ABL:�e�� <= 3
-			SOURCE:���y += 100 + (ABL:�e�� * 40)
-			SOURCE:� += 200 + (ABL:�e�� * 30)
-		ELSEIF ABL:�e�� <= 5
-			SOURCE:���y += 400 + (ABL:�e�� * 50)
-			SOURCE:� += 300 + (ABL:�e�� * 30)
-		ELSEIF ABL:�e�� <= 8
-			SOURCE:���y += 700 + (ABL:�e�� * 60)
-			SOURCE:� += 400 + (ABL:�e�� * 40)
-		ELSEIF ABL:�e�� <= 11
-			SOURCE:���y += 1200 + (ABL:�e�� * 80)
-			SOURCE:� += 600 + (ABL:�e�� * 40)
+	回復前体力:1 = BASE:TARGET:体力
+	回復前気力:1 = BASE:TARGET:気力
+	CALL RECOVER_PERMIL(TARGET,回復率_体力:MIN(ITEM:キリのベッド,3),"体力",1)
+	CALL RECOVER_PERMIL(TARGET,回復率_気力:MIN(ITEM:キリのベッド,3),"気力",1)
+	CALL RECOVER_PERMIL(TARGET,回復率_精力:MIN(ITEM:キリのベッド,3),"精力",1)
+	回復後体力:1 = BASE:TARGET:体力
+	回復後気力:1 = BASE:TARGET:気力
+		;ABL:親密をみる
+		IF ABL:親密 <= 1
+			SOURCE:情愛 += (ABL:親密 * 30)
+		ELSEIF ABL:親密 <= 3
+			SOURCE:歓楽 += 100 + (ABL:親密 * 40)
+			SOURCE:情愛 += 200 + (ABL:親密 * 30)
+		ELSEIF ABL:親密 <= 5
+			SOURCE:歓楽 += 400 + (ABL:親密 * 50)
+			SOURCE:情愛 += 300 + (ABL:親密 * 30)
+		ELSEIF ABL:親密 <= 8
+			SOURCE:歓楽 += 700 + (ABL:親密 * 60)
+			SOURCE:情愛 += 400 + (ABL:親密 * 40)
+		ELSEIF ABL:親密 <= 11
+			SOURCE:歓楽 += 1200 + (ABL:親密 * 80)
+			SOURCE:情愛 += 600 + (ABL:親密 * 40)
 		ELSE
-			SOURCE:���y += 2000 + (ABL:�e�� * 50)
-			SOURCE:� += 1500 + (ABL:�e�� * 20)
+			SOURCE:歓楽 += 2000 + (ABL:親密 * 50)
+			SOURCE:情愛 += 1500 + (ABL:親密 * 20)
 		ENDIF
-		;�D���x���݂�
+		;好感度をみる
 		IF CFLAG:2 <= 500
-			SOURCE:���y += CFLAG:2
+			SOURCE:歓楽 += CFLAG:2
 		ELSEIF CFLAG:2 <= 5000
-			SOURCE:���y += 500 + (CFLAG:2 - 500) / 3
+			SOURCE:歓楽 += 500 + (CFLAG:2 - 500) / 3
 		ELSE
-			SOURCE:���y += 2000 + (CFLAG:2 - 5000) / 5
+			SOURCE:歓楽 += 2000 + (CFLAG:2 - 5000) / 5
 		ENDIF
-		SIF SOURCE:���y < 0
-		SOURCE:���y = 0
+		SIF SOURCE:歓楽 < 0
+		SOURCE:歓楽 = 0
 		CFLAG:333 += 90
 		TFLAG:98 += 3
 	TFLAG:194 = 1
-	PRINTFORML %CALLNAME:TARGET%�ƈꏏ��\@ TIME > 660 && TIME < 900? ���Q# ����\@���邱�Ƃɂ���
+	PRINTFORML %CALLNAME:TARGET%と一緒に\@ TIME > 660 && TIME < 900? 昼寝# 仮眠\@することにした
 ELSE
- 	PRINTFORML %CALLNAME:MASTER%�͏���\@ TIME > 660 && TIME < 900? ���Q# ����\@���邱�Ƃɂ���
+ 	PRINTFORML %CALLNAME:MASTER%は少し\@ TIME > 660 && TIME < 900? 昼寝# 仮眠\@することにした
  	TFLAG:194 = 2
 ENDIF
 
-CALL RECOVER_PERMIL(MASTER,�񕜗�_�̗�:(ITEM:�L���̃x�b�h),"�̗�",1)
-CALL RECOVER_PERMIL(MASTER,�񕜗�_�C��:(ITEM:�L���̃x�b�h),"�C��",1)
-CALL RECOVER_PERMIL(MASTER,�񕜗�_����:(ITEM:�L���̃x�b�h),"����",1)
+CALL RECOVER_PERMIL(MASTER,回復率_体力:MIN(ITEM:キリのベッド,3),"体力",1)
+CALL RECOVER_PERMIL(MASTER,回復率_気力:MIN(ITEM:キリのベッド,3),"気力",1)
+CALL RECOVER_PERMIL(MASTER,回復率_精力:MIN(ITEM:キリのベッド,3),"精力",1)
 
 TIME += 90
-TFLAG:���Q = 90
-�񕜌�̗�:0 = BASE:MASTER:�̗�
-�񕜌�C��:0 = BASE:MASTER:�C��
+TFLAG:昼寝 = 90
+回復後体力:0 = BASE:MASTER:体力
+回復後気力:0 = BASE:MASTER:気力
 DRAWLINE
-PRINTFORML �̗�+{ABS(�񕜌�̗� - �񕜑O�̗�)}�i%CALLNAME:MASTER%�j
-PRINTFORML �C��+{ABS(�񕜌�C�� - �񕜑O�C��)}�i%CALLNAME:MASTER%�j
+PRINTFORML 体力+{ABS(回復後体力 - 回復前体力)}（%CALLNAME:MASTER%）
+PRINTFORML 気力+{ABS(回復後気力 - 回復前気力)}（%CALLNAME:MASTER%）
 IF TFLAG:194 == 1
-	PRINTFORML �̗�+{ABS(�񕜌�̗�:1 - �񕜑O�̗�:1)}�i%CALLNAME:TARGET%�j
-	PRINTFORML �C��+{ABS(�񕜌�C��:1 - �񕜑O�C��:1)}�i%CALLNAME:TARGET%�j
+	PRINTFORML 体力+{ABS(回復後体力:1 - 回復前体力:1)}（%CALLNAME:TARGET%）
+	PRINTFORML 気力+{ABS(回復後気力:1 - 回復前気力:1)}（%CALLNAME:TARGET%）
 ENDIF
 RETURN 1
 
 ;-------------------------------------------------
-;���s����
+;実行判定
 ;-------------------------------------------------
 @COM_ABLE417
-;��~���͕s��
+;停止中は不可
 SIF FLAG:70 == 1
 	RETURN 0
-;�ړ����s����
+;移動実行判定
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(417)
 	RETURN RESULT
-;�����ݒ�
-SIF CFLAG:MASTER:���݈ʒu != CFLAG:MASTER:311
+;私室設定
+SIF CFLAG:MASTER:現在位置 != CFLAG:MASTER:311
 	RETURN 0
 SIF NEMUKE() < 180
 	RETURN 0
 SIF NEMUKE() > 720
 	RETURN 0
-SIF TFLAG:���Q > 0
+SIF TFLAG:昼寝 > 0
 	RETURN 0
-SIF CFLAG:���ӂ� == 2
+SIF CFLAG:うふふ == 2
 	RETURN 0
 RETURN 1
 

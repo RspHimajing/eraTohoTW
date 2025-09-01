@@ -1,6 +1,6 @@
-;--------------------------------------------------
-;	�}�b�v���ړ������g���p�b�`�t��
-;	���@��MAP�p�֐�
+﻿;--------------------------------------------------
+;	マップ内移動処理拡張パッチ付属
+;	命蓮寺MAP用関数
 ;--------------------------------------------------
 @MAP_PLACENAME_6(ARG)
 #FUNCTIONS
@@ -8,49 +8,49 @@
 IF GET_MAPID(ARG) == MAIN_MAP
 	SELECTCASE ARG
 		CASE 618, 625, 634
-			;����Ȓ����󂫕���
-			IF CFLAG:MASTER:�����ʒu == ARG
-				RETURNF "���Ȃ�����"
+			;是非曲直庁空き部屋
+			IF CFLAG:MASTER:初期位置 == ARG
+				RETURNF "あなた私室"
 			ELSE
-				RETURNF "�󂫕���"
+				RETURNF "空き部屋"
 			ENDIF
 		CASE 1 TO (MAXROOM - 1)
 			RETURNF STR:(ARG + 8000)
 		CASE 698
 			RETURNF OMANEKI_PLACE()
 		CASE 699
-			RETURNF "�X�L�}���"
+			RETURNF "スキマ空間"
 		CASE MAXROOM
-			RETURNF "���̌�����"
+			RETURNF "道の向こう"
 		CASEELSE
-			RETURNF "�s��"
+			RETURNF "不明"
 	ENDSELECT
 ELSE
-	RETURNF "�s��"
+	RETURNF "不明"
 ENDIF
 
 @MAP_VIEWING_6(AA)
 #DIMS REF AA, 0
-IF !TFLAG:�}�b�v�؂�ւ�
-SELECTCASE CFLAG:MASTER:���݈ʒu
+IF !TFLAG:マップ切り替え
+SELECTCASE CFLAG:MASTER:現在位置
 	CASE 610 TO 619
-		TFLAG:�}�b�v�؂�ւ� = 2
+		TFLAG:マップ切り替え = 2
 	CASE 620 TO 629
-		TFLAG:�}�b�v�؂�ւ� = 3
+		TFLAG:マップ切り替え = 3
 	CASE 630 TO 639
-		TFLAG:�}�b�v�؂�ւ� = 4
+		TFLAG:マップ切り替え = 4
 	CASE 640 TO 659
-		TFLAG:�}�b�v�؂�ւ� = 5
+		TFLAG:マップ切り替え = 5
 	CASEELSE
-		TFLAG:�}�b�v�؂�ւ� = 1
+		TFLAG:マップ切り替え = 1
 ENDSELECT
 ENDIF
-CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:�}�b�v�؂�ւ�)%")
+CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:マップ切り替え)%")
 PRINTFORML 
-TRYCALLFORM MAP_MEIKAI_{TFLAG:�}�b�v�؂�ւ�}(AA)
+TRYCALLFORM MAP_MEIKAI_{TFLAG:マップ切り替え}(AA)
 
 @MAP_CAN_MOVE_6(ARG, ARG:1)
-;�Ƃ肠��������ǂ��ł��s����
+;とりあえず現状どこでも行ける
 #FUNCTION
 RETURNF 1
 ;SELECTCASE ARG
@@ -59,13 +59,13 @@ RETURNF 1
 
 
 @MAP_CANNOT_WORD_6(ARG)
-SELECTCASE TFLAG:�ړ��s�\���b�Z�[�W
+SELECTCASE TFLAG:移動不能メッセージ
 
 ENDSELECT
 
-@�}�b�v�Љ�_6
-;�Ƃ肠����5�s
-PRINTFORML ���Љ��W����
+@マップ紹介_6
+;とりあえず5行
+PRINTFORML ※紹介文募集中※
 PRINTFORML 
 PRINTFORML 
 PRINTFORML 

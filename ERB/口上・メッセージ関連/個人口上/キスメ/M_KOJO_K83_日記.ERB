@@ -1,14 +1,11 @@
 ;日記口上
-;使うなら@M_KOJO_K83(ARG)のCALL DAIRY_BEFORE_CHECK_K83のコメントアウトを外すこと。
-;例によってK83をKキャラ番号、XXをキャラ番号に置換してね。
-;旧テンプレにはないのでその場合は該当箇所に追記しましょう。
 
 ;一日の終了時の流れ
-;@DAIRY_TEXT_K83（日記本文）→@DAIRY_AFTER_CHECK_K83（フラグの処理）
+;@DIARY_TEXT_K83（日記本文）→@DIARY_AFTER_CHECK_K83（フラグの処理）
 
 
 ;◆日記の仕様◆
-;※１@DAIRY_BEFORE_CHECK_K83で日記のフラグが立つ。
+;※１@DIARY_BEFORE_CHECK_K83で日記のフラグが立つ。
 ;→未読フラグ(2)が立っていると一日の終わりにデイリーイベントとして日記が読まれる（既読になる）。
 ;→※２未読フラグ(3)が立っていると[日記を読む]で読む事ができる。読むと既読(1)になる。
 ;※１各所イベント口上やコマンド口上でフラグを立たせても良いです。
@@ -18,22 +15,22 @@
 ;そうでない場合は恋慕でない人物がその場に居ない時、もしくは時間停止することで盗み読みできる。
 ;拠点住民でないキャラは恋慕であれば自宅（お招き部屋）で読むことができる。
 
-;MAX_DAIRY_PAGE:XX　キャラ番号XXの日記の最大ページ数　限度は101（1～100）
-;DAIRY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
-;　　 3=未読　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
-;　　 2=未読　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
-;　　 1=既読　　　　デイリーイベントで読まれない。[日記を読む]で読める。
-;　　 0=読めない　　未解禁。
-;PAGESET:XX:YY　　　キャラ番号XXの実際に書かれたYYページ目の日記番号。
+;MAX_DIARY_PAGE:XX:0　キャラ番号XXの日記の最大ページ数　限度は101（1～100）
+;DIARY:XX:YY　　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　　未解禁。
+;PAGESET:XX:YY　　　　キャラ番号XXの実際に書かれたYYページ目の日記番号。
 ;=============================
-@DAIRY_K83_EXIST
+@DIARY_K83_EXIST
 ;存在判定
 ;0だと日記は書かれません。
 ;=============================
 RETURN 1
 
 ;=============================
-@DAIRY_AFTER_CHECK_K83
+@DIARY_AFTER_CHECK_K83
 ;デイリーイベントで日記が読まれた際の後処理。
 ;フラグの管理等自由に扱って良い。
 
@@ -50,18 +47,18 @@ RETURN 1
 
 
 ;=============================
-@DAIRY_BEFORE_CHECK_K83
+@DIARY_BEFORE_CHECK_K83
 ;常時チェックされる日記の状態情報。
-;ここでDAIRY:XX:YYの更新を行う。
-;※DAIRY:XX:0番は使えません。
+;ここでDIARY:XX:YYの更新を行う。
+;※DIARY:XX:0番は使えません。
 
 ;ここで汎用発生条件を記入する
 ;コマンド別の発生条件はM_KOJOの各ファイル中で追加してください。
 
-;基本的に発生条件には"DAIRY:XX:YY == 0"を入れること。
+;基本的に発生条件には"DIARY:XX:YY == 0"を入れること。
 ;そうしないと同じ日記が書かれたりしてしまう。
 
-;DAIRY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
+;DIARY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
 ;　　 3=未読　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
 ;　　 2=未読　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
 ;　　 1=既読　　　　デイリーイベントで読まれない。[日記を読む]で読める。
@@ -74,25 +71,25 @@ RETURN 1
 ;未読(2)にするには単純にフラグに2を入れるだけで良い。
 
 ;例１)初対面
-;SIF DAIRY:XX:YY == 0 && CFLAG:XX:面識
-;	DAIRY:XX:YY = 2
+;SIF DIARY:XX:YY == 0 && CFLAG:XX:面識
+;	DIARY:XX:YY = 2
 
 ;○未読(3)にする場合（応用）
 ;未読(3)にするとデイリーイベントとして読まれず、書かれた時点で[日記を読む]によって読めるようになる。
 ;プレイヤーが自主的に読まない限り読まれず、一日に複数ページ加筆される場合もある。
-;未読(3)にするにはフラグに3を入れた上で、CALL CHARA_DAIRY_PAGESETTING(XX, YY)をする必要がある。
+;未読(3)にするにはフラグに3を入れた上で、CALL CHARA_DIARY_PAGESETTING(XX, YY)をする必要がある。
 
 ;例２）好感度100以上
-;IF DAIRY:XX:YY == 0 && CFLAG:XX:好感度 >= 100
-;	DAIRY:XX:YY = 3
-;	CALL CHARA_DAIRY_PAGESETTING(XX, YY)
+;IF DIARY:XX:YY == 0 && CFLAG:XX:好感度 >= 100
+;	DIARY:XX:YY = 3
+;	CALL CHARA_DIARY_PAGESETTING(XX, YY)
 ;ENDIF
 
 ;例３）例２の日記が読まれた上で好感度1000以上
 ;これをするとYYを読んだ直後にZZが書き込まれることも起こる。
-;IF DAIRY:XX:ZZ == 0 && DAIRY:XX:YY == 1 && CFLAG:XX:好感度 >= 1000
-;	DAIRY:XX:ZZ = 3
-;	CALL CHARA_DAIRY_PAGESETTING(XX, ZZ)
+;IF DIARY:XX:ZZ == 0 && DIARY:XX:YY == 1 && CFLAG:XX:好感度 >= 1000
+;	DIARY:XX:ZZ = 3
+;	CALL CHARA_DIARY_PAGESETTING(XX, ZZ)
 ;ENDIF
 
 ;▽おせっかいな注釈
@@ -106,87 +103,87 @@ RETURN 1
 SIF CHARANUM <= [[キスメ]] + 1
 	RETURN
 ;MAXPAGEはここで記入する
-MAX_DAIRY_PAGE:[[キスメ]] = 100
+MAX_DIARY_PAGE:[[キスメ]]:0 = 100
 
 ;以下、勝手な設定
 ;キスメは単純作業とか好きだから日記をよく書くけど、ちょっと書いて満足する。
 ;キスや告白はショックだけど、エッチに関しては自然と思っているので特別視していない。
 
 ;初期設定
-CALL M_KOJO_DAIRYSETTING_K83(1)
-CALL M_KOJO_DAIRYSETTING_K83(2)
-CALL M_KOJO_DAIRYSETTING_K83(3)
-CALL M_KOJO_DAIRYSETTING_K83(4)
-CALL M_KOJO_DAIRYSETTING_K83(5)
-CALL M_KOJO_DAIRYSETTING_K83(6)
-CALL M_KOJO_DAIRYSETTING_K83(7)
-CALL M_KOJO_DAIRYSETTING_K83(8)
-CALL M_KOJO_DAIRYSETTING_K83(9)
-CALL M_KOJO_DAIRYSETTING_K83(10)
-CALL M_KOJO_DAIRYSETTING_K83(11)
-CALL M_KOJO_DAIRYSETTING_K83(12)
-CALL M_KOJO_DAIRYSETTING_K83(13)
-CALL M_KOJO_DAIRYSETTING_K83(14)
-CALL M_KOJO_DAIRYSETTING_K83(15)
-CALL M_KOJO_DAIRYSETTING_K83(16)
+CALL M_KOJO_DIARYSETTING_K83(1)
+CALL M_KOJO_DIARYSETTING_K83(2)
+CALL M_KOJO_DIARYSETTING_K83(3)
+CALL M_KOJO_DIARYSETTING_K83(4)
+CALL M_KOJO_DIARYSETTING_K83(5)
+CALL M_KOJO_DIARYSETTING_K83(6)
+CALL M_KOJO_DIARYSETTING_K83(7)
+CALL M_KOJO_DIARYSETTING_K83(8)
+CALL M_KOJO_DIARYSETTING_K83(9)
+CALL M_KOJO_DIARYSETTING_K83(10)
+CALL M_KOJO_DIARYSETTING_K83(11)
+CALL M_KOJO_DIARYSETTING_K83(12)
+CALL M_KOJO_DIARYSETTING_K83(13)
+CALL M_KOJO_DIARYSETTING_K83(14)
+CALL M_KOJO_DIARYSETTING_K83(15)
+CALL M_KOJO_DIARYSETTING_K83(16)
 
 ;汎用
 SIF ABL:[[キスメ]]:親密 >= 1 && ABL:[[ヤマメ]]:親密 >= 1
-	CALL M_KOJO_DAIRYSETTING_K83(17)
+	CALL M_KOJO_DIARYSETTING_K83(17)
 SIF ABL:[[キスメ]]:親密 >= 4 && ABL:[[ヤマメ]]:親密 >= 4
-	CALL M_KOJO_DAIRYSETTING_K83(18)
+	CALL M_KOJO_DIARYSETTING_K83(18)
 SIF ABL:[[キスメ]]:親密 >= 6 && ABL:[[ヤマメ]]:親密 >= 6
-	CALL M_KOJO_DAIRYSETTING_K83(19)
+	CALL M_KOJO_DIARYSETTING_K83(19)
 SIF ABL:[[キスメ]]:親密 >= 10 && ABL:[[ヤマメ]]:親密 >= 10
-	CALL M_KOJO_DAIRYSETTING_K83(20)
+	CALL M_KOJO_DIARYSETTING_K83(20)
 SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[パルスィ]]:親密 >= 1
-	CALL M_KOJO_DAIRYSETTING_K83(21)
+	CALL M_KOJO_DIARYSETTING_K83(21)
 SIF ABL:[[キスメ]]:親密 >= 6 && ABL:[[パルスィ]]:親密 >= 4
-	CALL M_KOJO_DAIRYSETTING_K83(22)
+	CALL M_KOJO_DIARYSETTING_K83(22)
 SIF ABL:[[キスメ]]:親密 >= 10 && ABL:[[パルスィ]]:親密 >= 8
-	CALL M_KOJO_DAIRYSETTING_K83(23)
+	CALL M_KOJO_DIARYSETTING_K83(23)
 SIF ABL:[[キスメ]]:親密 >= 1 && ABL:[[勇儀]]:親密 >= 4
-	CALL M_KOJO_DAIRYSETTING_K83(24)
+	CALL M_KOJO_DIARYSETTING_K83(24)
 SIF ABL:[[キスメ]]:親密 >= 4 && ABL:[[勇儀]]:親密 >= 8
-	CALL M_KOJO_DAIRYSETTING_K83(25)
+	CALL M_KOJO_DIARYSETTING_K83(25)
 SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[お燐]]:親密 >= 5
-	CALL M_KOJO_DAIRYSETTING_K83(26)
+	CALL M_KOJO_DIARYSETTING_K83(26)
 SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[お空]]:親密 >= 5
-	CALL M_KOJO_DAIRYSETTING_K83(27)
+	CALL M_KOJO_DIARYSETTING_K83(27)
 SIF ABL:[[キスメ]]:親密 >= 5 && ABL:[[こいし]]:親密 >= 5
-	CALL M_KOJO_DAIRYSETTING_K83(28)
+	CALL M_KOJO_DIARYSETTING_K83(28)
 SIF ABL:[[キスメ]]:親密 >= 9 && ABL:[[こいし]]:親密 >= 9
-	CALL M_KOJO_DAIRYSETTING_K83(29)
+	CALL M_KOJO_DIARYSETTING_K83(29)
 SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[さとり]]:親密 >= 5
-	CALL M_KOJO_DAIRYSETTING_K83(30)
+	CALL M_KOJO_DIARYSETTING_K83(30)
 SIF ABL:[[キスメ]]:親密 >= 3 && TALENT:[[さとり]]:恋慕 && MAIN_MAP != 9
-	CALL M_KOJO_DAIRYSETTING_K83(31)
+	CALL M_KOJO_DIARYSETTING_K83(31)
 SIF TALENT:[[キスメ]]:恋慕 && TALENT:[[こいし]]:恋慕
-	CALL M_KOJO_DAIRYSETTING_K83(32)
+	CALL M_KOJO_DIARYSETTING_K83(32)
 SIF ABL:[[キスメ]]:親密 >= 5 && DAY >= 30
-	CALL M_KOJO_DAIRYSETTING_K83(33)
+	CALL M_KOJO_DIARYSETTING_K83(33)
 SIF ABL:[[キスメ]]:親密 >= 8 && DAY >= 60
-	CALL M_KOJO_DAIRYSETTING_K83(34)
+	CALL M_KOJO_DIARYSETTING_K83(34)
 SIF ABL:[[キスメ]]:親密 >= 10 && DAY >= 90
-	CALL M_KOJO_DAIRYSETTING_K83(35)
+	CALL M_KOJO_DIARYSETTING_K83(35)
 
 ;イベント系
 ;36:＠初対面（地底）
 ;37:＠初対面（地上０）
 ;38:＠初対面（地上１）
 SIF TALENT:[[キスメ]]:思慕
-	CALL M_KOJO_DAIRYSETTING_K83(39)
+	CALL M_KOJO_DIARYSETTING_K83(39)
 SIF TALENT:[[キスメ]]:恋慕
-	CALL M_KOJO_DAIRYSETTING_K83(40)
+	CALL M_KOJO_DIARYSETTING_K83(40)
 ;41:＠デートに出掛ける（拠点から出掛ける時じゃないと駄目）
 ;42:＠キスキャンセル
 ;43:＠デート帰りのファーストキス
 SIF !FIRSTTIME("ファーストキス", 1, [[キスメ]])
-	CALL M_KOJO_DAIRYSETTING_K83(44)
+	CALL M_KOJO_DIARYSETTING_K83(44)
 ;45:＠告白失敗
 ;46:＠告白オッケー（恋慕）
 ;=============================
-@DAIRY_TEXT_K83, PAGENUM, MODE, PAGECOUNT
+@DIARY_TEXT_K83, PAGENUM, MODE, PAGECOUNT
 ;日記の内容
 ;PAGENUM   = 日記番号（日記のパターン）
 ;MODE      = "デイリー":一日終了時のデイリーイベントでの読み上げ
@@ -536,10 +533,10 @@ IF SHIRAHU([[キスメ]]) && TFLAG:194 == [[キスメ]]
 ENDIF
 
 ;=============================
-@M_KOJO_DAIRYSETTING_K83(ARG)
+@M_KOJO_DIARYSETTING_K83(ARG)
 ;日記発生処理の一括管理関数
 ;=============================
-SIF DAIRY:[[キスメ]]:ARG != 0
+SIF DIARY:[[キスメ]]:ARG != 0
 	RETURN
 SELECTCASE ARG
 	;43,44,排他
@@ -549,8 +546,8 @@ SELECTCASE ARG
 		CFLAG:[[キスメ]]:1051 = DAY
 	CASEELSE
 ENDSELECT
-DAIRY:[[キスメ]]:ARG = 3
-CALL CHARA_DAIRY_PAGESETTING([[キスメ]], ARG)
+DIARY:[[キスメ]]:ARG = 3
+CALL CHARA_DIARY_PAGESETTING([[キスメ]], ARG)
 
 ;=============================
 @M_KOJO_K83_漢数字変換(ARG)

@@ -3,7 +3,6 @@
 ;子どもがほしいな
 ;==========================================================================================
 @K42_PREGNANCY_DESIRE
-IF !TALENT:妊娠願望 && (TALENT:恋慕 || TALENT:恋人) && (TALENT:MASTER:性別 == 2 || TALENT:MASTER:性別 == 3) && CFLAG:好感度 >= 5000
 	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 	PRINTFORML ┃%"イベント：子どもがほしいな",72,LEFT%┃
 	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -85,15 +84,11 @@ IF !TALENT:妊娠願望 && (TALENT:恋慕 || TALENT:恋人) && (TALENT:MASTER:性別 == 2 
 		PRINTW 
 		RETURN 1
 	ENDIF
-ELSE
-	RETURN 1
-ENDIF
 
 ;==========================================================================================
 ;大丈夫？
 ;==========================================================================================
 @K42_HEALTH
-IF BASE:MASTER <= 800 && (TALENT:恋慕 || TALENT:恋人)
 	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 	PRINTFORML ┃%"イベント：大丈夫？",72,LEFT%┃
 	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -287,9 +282,6 @@ IF BASE:MASTER <= 800 && (TALENT:恋慕 || TALENT:恋人)
 		PRINTW 
 		RETURN 1
 	ENDIF
-ELSE
-	RETURN 1
-ENDIF
 
 ;==========================================================================================
 ;はたてのアトリエ
@@ -297,7 +289,6 @@ ENDIF
 @K42_HATATE_ATELIER
 ;日常系/RECIPE_DATA.ERBに材料詳細
 ;はたての調合経験が１以上かつ調合技能が１以下、恋慕を取得した状態で、椛との交流値が１以上あること
-IF ABL:調合技能 < 2 && EXP:調合経験 >= 1 && TALENT:恋慕 && CFLAG:1010 >= 1 && CFLAG:1401 == 0
 	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 	PRINTFORML ┃%"イベント：はたてのアトリエ",72,LEFT%┃
 	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -364,14 +355,12 @@ IF ABL:調合技能 < 2 && EXP:調合経験 >= 1 && TALENT:恋慕 && CFLAG:1010 >= 1 && CF
 	PRINTW 
 	CFLAG:1401 = 1
 	RETURN 1
-ENDIF
 
 ;==========================================================================================
 ;ＫＩＥ～教育に「花果子念報」を
 ;==========================================================================================
 @K42_HATATE_NIE
 ;けーねの口調は口上をベースにしています
-IF CFLAG:67:面識 && (TALENT:恋慕 || TALENT:恋人) && CFLAG:1402 == 0
 	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 	PRINTFORML ┃%"イベント：ＫＩＥ～教育に「花果子念報」を",72,LEFT%┃
 	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -435,7 +424,7 @@ IF CFLAG:67:面識 && (TALENT:恋慕 || TALENT:恋人) && CFLAG:1402 == 0
 			PRINTFORML あえて言うなら全部だろう
 			PRINTFORML そのことは自分の胸だけにしまっておくことにした
 			PRINTW 
-			PRINTFORML 慧音からの謝礼\500を受け取った
+			PRINTFORML 慧音からの謝礼\\500を受け取った
 			MONEY += 500
 		CASE IS < 50
 			PRINTFORML 「写真は基本、念写で写します。ですが、記事は取材対象に直に会って裏付けを…」
@@ -461,7 +450,7 @@ IF CFLAG:67:面識 && (TALENT:恋慕 || TALENT:恋人) && CFLAG:1402 == 0
 			PRINTFORML 「やったー♪　だから%MASTERNAME:42%って好きー♪」
 			PRINTFORML はたてはこちらの腕に抱き付くと、頭を預けてきた
 			PRINTW 
-			PRINTFORML 慧音からの謝礼\1000を受け取った
+			PRINTFORML 慧音からの謝礼\\1000を受け取った
 			MONEY += 1000
 		CASEELSE
 			PRINTFORML 「新聞にとって最も大事なのは見出しです。字数は短く簡潔に。極端な話、記事を読まなくても何がニュースか分かるように…」
@@ -493,7 +482,7 @@ IF CFLAG:67:面識 && (TALENT:恋慕 || TALENT:恋人) && CFLAG:1402 == 0
 			PRINTFORML 「……%UNICODE(0x2665) *1%」
 			PRINTFORML 「%MASTERNAME:42%、だーいすき%UNICODE(0x2665) *1%」
 			PRINTW 
-			PRINTFORML 慧音からの謝礼\2000を受け取った
+			PRINTFORML 慧音からの謝礼\\2000を受け取った
 			MONEY += 2000
 		ENDSELECT
 		CFLAG:1402 = 1
@@ -504,5 +493,695 @@ IF CFLAG:67:面識 && (TALENT:恋慕 || TALENT:恋人) && CFLAG:1402 == 0
 		PRINTW 
 		RETURN 1
 	ENDIF
+;==========================================================================================
+;はたてと通販
+;==========================================================================================
+@K42_HATATE_ORDER
+;はたてがローターで絶頂した場合発生
+IF CFLAG:K42C_はたてと通販 == 1
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと通販",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+	PRINTFORML 「買ってしまった…」
+	PRINTFORML はたては無駄に大きな箱の前で腕組みし、神妙な表情を浮かべている
+	PRINTW 
+	PRINTFORML %MASTERNAME:42%とのエッチで、「ローター」という道具を使われた
+	PRINTFORML 情事の後、自慰に使う女性も少なくないと教えられ、ふつふつと興味が湧いたのだ
+	PRINTW 
+	PRINTFORML 新聞記者たるもの、いかなるものにも関心を示し、身をもって体験せねばならないとテキトーな言い訳も考えた
+	PRINTFORML （そうよ、これはいわば知的好奇心！　どれくらい気持ちいいか、自分で体験しないと…%UNICODE(0x2665) *1%）
+	PRINTFORML どうせ使うならと、色は好みの紫にした
+	PRINTW 
+	PRINTFORML 「えーと、この箱に電池を入れて…電池って、外の世界の燃料よね」
+	PRINTFORML 「こんなものがあるってことは、スキマ妖怪さんもこーいうの使ってるのかな…」
+	PRINTW 
+	PRINTFORML 「えーと、ここのスイッチを押すと…」
+	PRINTFORML ブブブブブブブブブブブブブブッ！！！
+	PRINTFORML 「おわぁっ！？　動いたっ！」
+	PRINTW 
+	PRINTFORML ブルブルと震えだしたローターに驚くはたて
+	PRINTFORML 行為中はどのように動いているか見ている余裕がなかったのだ
+	PRINTW 
+	PRINTFORML 「なるほどー…細かい仕組みは分かんないけど、電池の力でこっちのローターを震わせているのね」
+	PRINTFORML 「んで、この振動で気持ちよくなる部分を刺激する、と…」
+	PRINTW 
+	PRINTFORML 「………………」
+	PRINTFORML はたてはゴクリと喉を鳴らした
+	PRINTW 
+	PRINTFORML 「と、とりあえず使ってみよっと…そうだ、汚しちゃうといけないから…」
+	PRINTFORML はたてはスカートと下着を脱ぎ、下半身を丸出しにすると、健康的な両脚をそっと開いた
+	PRINTW 
+	PRINTFORML 「うぅ～…緊張するなぁ。とりあえず、ここに当てればいーのかな…」
+	PRINTFORML はたては深く考えずに、振動するローターをクリトリスにあてがった
+	PRINTW 
+	PRINTFORML 「んひょおおおおおおおおおおおおおおっ！！！？？？」
+	PRINTFORML 強烈な刺激が下半身を中心に襲い掛かり、はたては目を見開いて悶絶した
+	PRINTW 
+	PRINTFORML 「ああああああああ…こ、腰抜けた…な、何これぇ…」
+	PRINTFORML 仰向けになりながらビクンビクンと体を震わせるはたて。下半身がジンジンする
+	PRINTW 
+	PRINTFORML 「…………ここのスイッチで強弱が変えられる…私、一番強いのにしてるじゃん…」
+	PRINTFORML 「慣れない方は衣服の上から使用してください…そーいうの、最初に書いといてよ…うぅ…」
+	PRINTW 
+	PRINTFORML 気を取り直したはたては、下着だけ穿きなおし、布地の上からそっとローターをあてがった
+	PRINTFORML ウィーーーーーーン…
+	PRINTW 
+	PRINTFORML 「ふっ…なんかくすぐったい感じ…」
+	PRINTFORML 「あ…なんか、よくなってきたかも…」
+	PRINTW 
+	PRINTFORML ローターで秘唇を優しく擦ると、下着にじんわりと染みが拡がっていった
+	PRINTFORML 「やん、乳首、立ってきちゃった…」
+	PRINTW 
+	PRINTFORML わき腹や臍、太もも、鎖骨など、性器以外の部分も刺激すると、まるで愛撫されているよな気分になる
+	PRINTFORML すでにはたての下着はグッショリと濡れ、股間に張り付いて性器を浮かび上がらせている
+	PRINTW 
+	PRINTFORML 「今度こそ、お豆に当てても大丈夫かな…」
+	PRINTFORML はたては愛液にまみれた下着を脱いだ。秘唇はすでに綻び、クリトリスも包皮から顔をのぞかせている
+	PRINTW 
+	PRINTFORML 今度は恐る恐る、充血して大きくなったクリトリスにローターをあてがう
+	PRINTFORML すると、下着越しとは比べられないほどの快感の波が押し寄せてきた
+	PRINTW 
+	PRINTFORML 「あっ%UNICODE(0x2665) *1%　何これっ%UNICODE(0x2665) *1%　気持ちいいっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「さっきとちがっ%UNICODE(0x2665) *1%　やぁっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 強烈な刺激ではなく、絶え間なく続く緩やかな快感の波がはたてを襲う
+	PRINTFORML 「ゆび、と、ちがっ%UNICODE(0x2665) *1%　あっ、これ、すきっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「だめっ%UNICODE(0x2665) *1%　イくっ%UNICODE(0x2665) *1%　お豆でイくっ%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
+	PRINTFORML 「あ%UNICODE(0x2665) *1%　ああああああ～～～～%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML はたては膣穴から、ぷしっと愛液を迸らせて絶頂した
+	PRINTFORML そのまま床に仰向けに倒れ、ビクンビクンと体を痙攣させる
+	PRINTW 
+	PRINTFORML 「………………やば、これ、いーかも…%UNICODE(0x2665) *1%」
+	PRINTFORML はたてはだらしない笑みを浮かべ、次は何を試してみようかとピンク色に染まった頭で思いを巡らせた…
+	PRINTW 
+	CFLAG:K42C_はたてと通販 = 2
+	RETURN 1
 ENDIF
+
+;==========================================================================================
+;はたてと通販その２
+;==========================================================================================
+@K42_HATATE_ORDER2
+;はたてがローターで絶頂した場合発生
+IF CFLAG:K42C_はたてと通販その２ == 1
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと通販その２",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+	PRINTFORML 「買ってしまった…」
+	PRINTFORML はたては無駄に大きな箱の前で腕組みし、神妙な表情を浮かべている
+	PRINTW 
+	PRINTFORML %MASTERNAME:42%とのエッチで、「Ｅマッサージャー」という道具を使われた
+	PRINTFORML 本来は凝りをほぐしたりする健康器具らしいのだが、どうやら「そっち」の用途でも使えるらしい
+	PRINTW 
+	PRINTFORML 初めて「ソレ」を使われたとき、はたては失神するかと思った。というかしかけた
+	PRINTFORML それくらい、「ソレ」は強烈な快感を与えてくるのだ
+	PRINTW 
+	PRINTFORML 新聞記者たるもの、いかなるものにも関心を示し、身をもって体験せねばならないとテキトーな言い訳も考えた
+	PRINTFORML （そうよ、これはいわば知的好奇心！　どれくらい気持ちいいか、自分で体験しないと…%UNICODE(0x2665) *1%）
+	PRINTFORML （あの気持ちよさをいつでも味わいたいとか、そーいうのじゃないから…%UNICODE(0x2665) *1%）
+	PRINTW 
+	PRINTFORML 「けっこー大きいわね…まあ、ホントなら健康器具だしね」
+	PRINTFORML 「しかし、外の世界の技術…侮れないわ」
+	PRINTW 
+	PRINTFORML 「えーと、ここのスイッチを押すと…」
+	PRINTFORML ウ゛ィィィィィィィィィィィィィィィィィィン
+	PRINTFORML 「おわぁっ！？　動いたっ！」
+	PRINTW 
+	PRINTFORML 振動を始めた電マに驚くはたて
+	PRINTFORML 意外と音が大きい。外に聞こえてやしないだろうか
+	PRINTW 
+	PRINTFORML 「なるほどー…細かい仕組みは分かんないけど、電池の力で先端を震わせているのね」
+	PRINTFORML 「んで、この振動で気持ちよくなる部分を刺激する、と…」
+	PRINTW 
+	PRINTFORML 「………………」
+	PRINTFORML はたてはゴクリと喉を鳴らした
+	PRINTW 
+	PRINTFORML 「と、とりあえず使ってみよっと…そうだ、汚しちゃうといけないから…」
+	PRINTFORML はたては服を脱ぎ、下着だけの姿になると、健康的な両脚をそっと開いた
+	PRINTW 
+	PRINTFORML 「え、えーと、やっぱり最初は本来の使い方で…」
+	PRINTFORML ちょっと日和ってしまったはたては、電マを肩に当ててみた
+	PRINTW 
+	PRINTFORML ウ゛ィィィィィィィィィィィィィィィィィィン
+	PRINTFORML 「お゛ぉ゛ぉ゛ぉ゛ぉ゛ぉ゛ぉ゛ぉ゛～…い゛ぃ゛～～～～～～♪」
+	PRINTW 
+	PRINTFORML 大して肩が凝っているわけではないが、結構気持ちいい
+	PRINTFORML はたてはうっとりとした表情でしばしマッサージを堪能した
+	PRINTW 
+	PRINTFORML 「……って、違う違う！　私が試したいのは、エッチな使い方のほう！」
+	PRINTFORML 危うく本来の使命（？）を忘れそうになり、はたてはブンブンと首を振る。ツインテールがぴょこぴょこと揺れた
+	PRINTW 
+	PRINTFORML 「%MASTERNAME:42%とシたときは、お豆に当てられてひどい目にあったから…外からじっくりと…」
+	PRINTFORML はたては下着越しに、おずおずと電マを秘唇にあてがった
+	PRINTW 
+	PRINTFORML 「きゅうううううんっ%UNICODE(0x2665) *1%　きたぁっ%UNICODE(0x2665) *1%」
+	PRINTFORML 思っていたより強い快感が押し寄せ、はたては眉間に皺を寄せて快感に耐えた
+	PRINTW 
+	PRINTFORML 気持ちよいポイントをずらしてすらこれだ。もっと気持ちよいところにあてがったら…
+	PRINTFORML はたてはゴクリと喉をならし、電マを秘部の中心へ近づけていった
+	PRINTW 
+	PRINTFORML 「おっ%UNICODE(0x2665) *1%　おっほっ%UNICODE(0x2665) *1%　これっ%UNICODE(0x2665) *1%　やばっ%UNICODE(0x2665) *1%」
+	PRINTFORML （何これすごすぎっ、やばいっ、気持ちいいのとまらないっ）
+	PRINTW 
+	PRINTFORML はたては道具を分析する気持ちなど完全に忘れ、縦筋に沿って電マを上下に擦っている
+	PRINTFORML 下着には大きな染みができ、そこを重点的に擦るとさらに強い快楽を得ることができた
+	PRINTW 
+	PRINTFORML 夢中になって電マを股間に擦り付けていると、手が滑ってクリトリスをグリっと擦ってしまった
+	PRINTFORML 「～～～～～～～～～～～～～～～～%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%　%UNICODE(0x2665) *1%　%UNICODE(0x2665) *1%　ッ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 「あっ%UNICODE(0x2665) *1%　がっ%UNICODE(0x2665) *1%　っ%UNICODE(0x2665) *1%」
+	PRINTFORML （イくっ、こんなのすぐイっちゃうっ
+	PRINTW 
+	PRINTFORML 指では絶対得られない強い快感に襲われ、はたてはビクンビクンと全身を震わせる
+	PRINTFORML 「あっ%UNICODE(0x2665) *1%　イったっ%UNICODE(0x2665) *1%　またイくっ%UNICODE(0x2665) *1%　おっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「もうイけなっ%UNICODE(0x2665) *1%　またイくっ%UNICODE(0x2665) *1%　やだっ%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
+	PRINTFORML （あ、おしっこっ、おしっこ出ちゃうっ、駄目っ、ダメダメダメっ）
+	PRINTW 
+	PRINTFORML 「おぉ～～～～～～～～～～っ%UNICODE(0x2665) *1%　%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
+	PRINTFORML はたては上半身をのけぞらせ、膣穴からぷしっと愛液を迸らせて絶頂した
+	PRINTFORML そのまま床に仰向けに倒れ、ビクンビクンと体を痙攣させる。ゴトリと音を立て、電マが床に落ちた
+	PRINTFORML 尿道口からは黄金色の液体がチョロチョロと流れ出て、床を汚していった…
+	PRINTW 
+	PRINTFORML 「………………マッサージャー…さいこー…%UNICODE(0x2665) *1%」
+	PRINTFORML はたてはだらしない笑みを浮かべ、次は何を試してみようかとピンク色に染まった頭で思いを巡らせた…
+	PRINTW 
+	IF CFLAG:K42C_椛交流値 >= 20
+		PRINTFORML 「はたてさーん、河童から原稿用紙もらってきましたよー…っきゃあああああああっ！？」
+		PRINTFORML 大股を開いて床に倒れ、蕩けた顔で愛液と尿を垂れ流している半裸のはたてを発見し、椛は悲鳴を上げた…
+		PRINTW 
+	ENDIF
+	CFLAG:K42C_はたてと通販その２ = 2
+	RETURN 1
+ENDIF
+
+;==========================================================================================
+;はたてと通販その３
+;==========================================================================================
+@K42_HATATE_ORDER3
+;はたてがクリキャップで絶頂した場合発生
+IF CFLAG:K42C_はたてと通販その３ == 1
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと通販その３",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+	PRINTFORML 「買ってしまった…」
+	PRINTFORML はたては無駄に大きな箱の前で腕組みし、神妙な表情を浮かべている
+	PRINTW 
+	PRINTFORML %MASTERNAME:42%とのエッチで、「クリキャップ」という道具を使われた
+	PRINTFORML 文字通り、クリトリスにかぶせて性感を高める道具だという
+	PRINTW 
+	PRINTFORML 初めて「ソレ」を使われたとき、陰核がキュウキュウと吸われていく感覚がとても気持ちよかった
+	PRINTFORML %MASTERNAME:42%が使ったのは電動だが、安価な手動タイプもあり、快感を得やすく、自慰道具に見えにくいため女性に好評らしい
+	PRINTFORML ちなみにはたてが買ったのは電動タイプ（防水機能付き）だ。自分が興味のあることには妥協しない（たまにする）タイプだ
+	PRINTW 
+	PRINTFORML （そうよ、これはいわば知的好奇心！　使い勝手とか、どれくらい気持ちいいか、自分で体験しないと…%UNICODE(0x2665) *1%）
+	PRINTFORML （あの気持ちよさをいつでも味わいたいとか、そーいうのじゃないから…%UNICODE(0x2665) *1%）
+	PRINTW 
+	PRINTFORML 「えーと…これは下着の上からじゃダメよね。ちゃんと脱がないと…」
+	PRINTFORML はたてはもどかしげに下着を脱ぎ放り捨てると、期待と興奮に満ちた表情でクリキャップを自らの陰核にあてがった
+	PRINTW 
+	PRINTFORML 「で、では、いざ！」
+	PRINTFORML はたてが意を決し、クリキャップの電源ボタンを入れた
+	PRINTW 
+	PRINTFORML ブィィィィィィィィィィィン
+	PRINTFORML 「あ痛イタいイタいイタタタタタタタタタ豆もげるっ！　もげるっっっ！！！！！！」
+	PRINTW 
+	PRINTFORML あまりの吸引力の強さに悶絶し、慌ててスイッチを切るはたて
+	PRINTFORML 一分近く床の上でうずくまり、意味のない言葉を発し続けた
+	PRINTW 
+	PRINTFORML 「なんで最初から強さが最大になってるのよ！　危うくお豆が取れかけるところだったじゃない！」
+	PRINTFORML 顔も所在も知らぬ販売者が目に浮かぶのか、クリキャップに向かって怒りを露わにするはたて
+	PRINTW 
+	PRINTFORML 「ちょっと指で試して、うん、これくらい…よし、だいじょーぶ、かな」
+	PRINTFORML 「気を取り直して、再戦よ！」
+	PRINTW 
+	PRINTFORML はたては陰核の包皮を指で剥き、クリキャップの吸引口をあてがった
+	PRINTFORML 今度は程よい強さで、はたてのむき出しの陰豆が道具に吸い込まれていく
+	PRINTW 
+	PRINTFORML 「あ、あああああっ%UNICODE(0x2665) *1%　んんんっ%UNICODE(0x2665) *1%　んっ%UNICODE(0x2665) *1%　んんっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「あはっ%UNICODE(0x2665) *1%　あっはぁ%UNICODE(0x2665) *1%　これいいっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML （これっ、指と違って気持ちいいのがずっと続くっ！）
+	PRINTFORML （しかも電動だから空いた両手で別のところも触れて、すごくいいっ）
+	PRINTW 
+	PRINTFORML はたてはクリトリスを刺激されながら、自らは左手で乳首、右手の指で膣内を慰め始めた
+	PRINTFORML 「あっ%UNICODE(0x2665) *1%　気持ちいいっ%UNICODE(0x2665) *1%　ぜんぶっ%UNICODE(0x2665) *1%　全部気持ちいいっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 三点同時による愛撫は、はたての性感を急速に高めていった
+	PRINTFORML 「イくっ、イくイくっ、イっちゃうイっちゃうイっちゃう、あっ、あぁ～～～～～～～%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 「あっはぁ%UNICODE(0x2665) *1%　イってるのにっ%UNICODE(0x2665) *1%　まだ動いてるっ%UNICODE(0x2665) *1%　あっ%UNICODE(0x2665) *1%　駄目っ%UNICODE(0x2665) *1%　おっ%UNICODE(0x2665) *1%」
+	PRINTFORML 絶頂を迎えてなおクリキャップは動きを止めず、敏感になったはたての陰核を刺激し続ける
+	PRINTW 
+	PRINTFORML 「だめっ%UNICODE(0x2665) *1%　とまって%UNICODE(0x2665) *1%　イくっ、またイクっ%UNICODE(0x2665) *1%　おっ%UNICODE(0x2665) *1%　おおおっ%UNICODE(0x2665) *1%」
+	PRINTFORML 再び絶頂を迎えたはたてに、余韻を味わう間もなく次の快感がやってくる
+	PRINTFORML 結局、電源を切るまでにはたてはクリキャップに五回イかされてしまった
+	PRINTW 
+	PRINTFORML 「あぁ～…%UNICODE(0x2665) *1%　よかったぁ…%UNICODE(0x2665) *1%　クリキャップ、すごぉぉぉい…%UNICODE(0x2665) *1%」
+	PRINTFORML はたてはだらしない笑みを浮かべ、次は何を試してみようかとピンク色に染まった頭で思いを巡らせた…
+	CFLAG:K42C_はたてと通販その３ = 2
+	RETURN 1
+ENDIF
+
+;==========================================================================================
+;はたてと通販その４
+;==========================================================================================
+@K42_HATATE_ORDER4
+;はたてがバイブで絶頂した場合発生
+IF CFLAG:K42C_はたてと通販その４ == 1
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと通販その４",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+	PRINTFORML 「買ってしまった…」
+	PRINTFORML はたては無駄に大きな箱の前で腕組みし、神妙な表情を浮かべている
+	PRINTW 
+	PRINTFORML %MASTERNAME:42%とのエッチで、「バイブ」という道具を使われた
+	PRINTFORML 男性の陰茎を模した淫具で、女性が自慰の際、疑似的なセックスを愉しむのに使われたりする
+	PRINTW 
+	PRINTFORML 初めて「ソレ」を使われたとき、膣内でイくということを経験した
+	PRINTFORML 指を挿れたりしたことはあったものの、奥まで入れたことはなかった。浅い所で抜き差しする程度だ
+	PRINTFORML 今回購入したのは標準サイズ。イボ付きや馬並みなんてものも売られていたが、難易度が高そうなのでやめた
+	PRINTW 
+	PRINTFORML （でも、バイブで奥を責められたとき、今までと全然違う感覚を味わった…入り口とは比べ物になんないくらい）
+	PRINTFORML （同じ膣内でも、場所で気持ちよさが変わるのかな）
+	PRINTW 
+	PRINTFORML （そうよ、これはいわば知的好奇心！　使い勝手とか、どれくらい気持ちいいか、自分で体験しないと…%UNICODE(0x2665) *1%）
+	PRINTFORML （あの気持ちよさをいつでも味わいたいとか、そーいうのじゃないから…%UNICODE(0x2665) *1%）
+	PRINTW 
+	PRINTFORML 「うーん…けっこー精巧にできてるわね…この太くなったところとか、特に…こんな感じなんだー…」
+	PRINTFORML 「この小っちゃい方のナニ？　こっちでお豆を気持ちよくするんだー…へー…」
+	PRINTFORML 「…はっ、ついつい魅入っちゃった。早く使ってみないと」
+	PRINTW 
+	PRINTFORML ウィィィィィィィン
+	PRINTFORML はたてが電源を入れると、バイブが振動して音を立て始めた
+	PRINTFORML 「わっ！？　動いたっ！？」
+	PRINTW 
+	PRINTFORML （いきなり入れたら痛そーだし、しっかり膣内は濡らしておいたほうがいーよね）
+	PRINTFORML はたてはまず指で慰めることにした
+	PRINTW 
+	PRINTFORML 「あっん、ふぅ…ん…これくらいで、いーかな…」
+	PRINTFORML はたては糸を引く指を見て膣内が潤ってきたのを確認し、恐る恐るバイブを膣洞へ埋没させていった
+	PRINTW 
+	PRINTFORML にゅぷううううっ
+	PRINTFORML 「お、お…入って、きたぁ…%UNICODE(0x2665) *1%　あっ、奥まで届いてっ、いいっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 指とは違う、圧倒的な質量感が膣内を支配する。肉襞をプチプチとかき分けられる感覚が何ともいえない
+	PRINTFORML （すっご…これ、本当にエッチしてるみたい…）
+	PRINTW 
+	PRINTFORML 「あっ%UNICODE(0x2665) *1%　ここっ%UNICODE(0x2665) *1%　ここいいっ%UNICODE(0x2665) *1%」
+	PRINTFORML はたては自らのＧスポットを探り当て、そこを重点的にバイブで刺激した
+	PRINTW 
+	PRINTFORML （あっ、なんかおしっこ出ちゃいそうな感じっ、あっ、これヤバいっ、すっごく気持ちいいっ）
+	PRINTFORML 「すごっ%UNICODE(0x2665) *1%　あっ%UNICODE(0x2665) *1%　くるっ%UNICODE(0x2665) *1%　おっ%UNICODE(0x2665) *1%」
+	PRINTFORML はたては腰をガクガクと震わせ、愛液をプシっ、プシっと迸らせた。中イキしたのだ
+	PRINTW 
+	PRINTFORML 「あっは…%UNICODE(0x2665) *1%　さいっこー…%UNICODE(0x2665) *1%　バイブ、いいわあ～…%UNICODE(0x2665) *1%」
+	PRINTFORML はたては仰向けにゴロリと寝転がり、絶頂の余韻に浸っている
+	PRINTFORML その顔はとても満足げだった
+	PRINTW 
+	PRINTFORML 「………………」
+	PRINTFORML 「………………なんだろう、急に、空しくなってきた…………」
+	PRINTW 
+	PRINTFORML 行為中は夢中になっていたのでまったく気にならなかったが、絶頂から醒め、頭が冷静になるにつれて一人でいることが寂しくなってくる
+	PRINTFORML 「気持ちよかったけど…やっぱ、エッチした後にぎゅーってしてもらうほうがいいなー…」
+	PRINTW 
+	PRINTFORML 道具を使っての一人エッチは気楽で悪くないが、やはり自分には他者とイチャイチャしながらエッチするほうが性に合っているようだ
+	PRINTFORML 「まーでも、たまにはいーかな…%UNICODE(0x2665) *1%」
+	PRINTW 
+	CFLAG:K42C_はたてと通販その４ = 2
+	RETURN 1
+ENDIF
+
+;==========================================================================================
+;はたてと通販その５
+;==========================================================================================
+@K42_HATATE_ORDER5
+;はたてがバイブで絶頂した場合発生
+IF CFLAG:K42C_はたてと通販その５ == 1
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと通販その５",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+	PRINTFORML 「買ってしまった…」
+	PRINTFORML はたては無駄に大きな箱の前で腕組みし、神妙な表情を浮かべている
+	PRINTW 
+	PRINTFORML %MASTERNAME:42%とのエッチで、「ニプルキャップ」という道具を使われた
+	PRINTFORML 乳首を挟んだクリップが電気の力で振動するらしい。哺乳瓶の乳首のような形のタイプもあるようだ
+	PRINTW 
+	PRINTFORML 初めて「ソレ」を使われたとき、乳首で未知の快楽を味わうことができた
+	PRINTFORML 挟むだけでも妙な感覚なのに、さらにそれが振動するのだ。くすぐったいような気持ちよさを延々と味わわせられる
+	PRINTW 
+	PRINTFORML （最初はくすぐったいだけの感じなんだけど、ずっと刺激されるからじわじわ気持ちよくなってくるのよねー）
+	PRINTFORML （乳首触られたり、自分で触ってたりすると他の部分を触るにも気が散っちゃうから、手が自由になるのは利点ね）
+	PRINTW 
+	PRINTFORML （そうよ、これはいわば知的好奇心！　使い勝手とか、どれくらい気持ちいいか、自分で体験しないと…%UNICODE(0x2665) *1%）
+	PRINTFORML （あの気持ちよさをいつでも味わいたいとか、そーいうのじゃないから…%UNICODE(0x2665) *1%）
+	PRINTW 
+	PRINTFORML 意を決し、衣服を脱ぎ捨て、ブラを外す
+	IF TALENT:TARGET:バストサイズ == 2
+		PRINTFORML メロンのような胸がブルンと揺れた
+		PRINTW 
+		PRINTFORML 「あははー…まさか私がこんなに胸が大きくなるなんてなー」
+		PRINTFORML 「食べ物とか病気のせいってわけでもなさそうだけど…重くて肩凝るのよね、これ…」
+	ELSEIF TALENT:TARGET:バストサイズ == 1 
+		PRINTFORML 豊満な胸がブルンと揺れた
+		PRINTW 
+		PRINTFORML 「すっかり大きくなっちゃったなぁ」
+		PRINTFORML 「前は小さくて悩んでたけど、今は肩凝るし、男どもに見られるし、これはこれで不便なのよねー」
+	ELSEIF TALENT:TARGET:バストサイズ == -1
+		PRINTFORML 小ぶりな胸が露になった
+		PRINTW 
+		PRINTFORML 「…別に女は胸の大きさがすべてじゃないわよね」
+		PRINTFORML 「慎ましやかでも形には自信あるんだから」
+	ELSEIF TALENT:TARGET:バストサイズ == -2
+		PRINTFORML 洗濯板のような薄い胸が露になった
+		PRINTW 
+		PRINTFORML 「うう…前はもう少しおっきかったはずなのに…」
+		PRINTFORML 「なんで縮んじゃったんだろ…」
+	ELSE
+		PRINTFORML 形の良い胸が露になった
+		PRINTW 
+		PRINTFORML 「んふふ♪　やっぱ、前よりおっきくなってるわよね♪」
+		PRINTFORML 「小さい小さいと嘆いていたころも、今は昔の物語、ってやつね」
+	ENDIF
+	PRINTW 
+	PRINTFORML 「んっ…やっぱ、付けるとき変な感じ…」
+	PRINTFORML 「……傍から見ると、けっこー間抜けな見た目かも…人には見られたくないわね、これ…」
+	PRINTW 
+	PRINTFORML ブブブブブブブブブブ…
+	PRINTFORML 「んんっ、くすぐった… ちくびっ、ふるえてっ…」
+	PRINTW 
+	PRINTFORML 「あっ、なんかきたっ、いー感じ…っ%UNICODE(0x2665) *1%」
+	PRINTFORML 「……んっ、気持ちいいんだけどっ、なんかっ、もどかしっ…」
+	PRINTW 
+	PRINTFORML 「あっ、いー感じ、昇ってきた、イけるかもっ」
+	PRINTFORML 「あ、くるっ、イくっ、イクイクっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 「んっ、くぅぅぅぅぅっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「っはぁー、はぁー、イけたけど、今一つ地味だったわねー…」
+	PRINTW 
+	PRINTFORML 「乳首が感じる人ならこれだけでもイケそーだけど、鈍い人だとただくすぐったいだけかもね」
+	PRINTFORML 「使ってるうちにもっと気持ちよくなるのかなぁ」
+	PRINTW 
+	CFLAG:K42C_はたてと通販その５ = 2
+	RETURN 1
+ENDIF
+
+;==========================================================================================
+;はたてと通販その６
+;==========================================================================================
+@K42_HATATE_ORDER6
+;はたてがアナルビーズで絶頂した場合発生
+IF CFLAG:K42C_はたてと通販その６ == 1
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと通販その６",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+	PRINTFORML 「買ってしまった…」
+	PRINTFORML はたては無駄に大きな箱の前で腕組みし、神妙な表情を浮かべている
+	PRINTW 
+	PRINTFORML %MASTERNAME:42%とのエッチで、「アナルビーズ」という道具を使われた
+	PRINTFORML 数珠つなぎになってる玉を肛門に出し入れし、快感を得るための道具という
+	PRINTW 
+	PRINTFORML 初めて「ソレ」を使われたとき、不覚にも尻穴で絶頂してしまった
+	PRINTFORML 知識として尻穴でも感じることができるとは知っていたが、自分でするのは怖かったのだ
+	PRINTW 
+	PRINTFORML 膣やクリトリスとは違った、排泄を他人に見られているようなどこか背徳的な快楽がはたては忘れることができなかった
+	PRINTFORML 尻穴で絶頂してしまったことにより、イケない扉を開いてしまったような気がするが、敢えて気付かないフリをする
+	PRINTW 
+	PRINTFORML ちなみに、今回購入したのは玉が十個。多いか少ないかは分からない
+	PRINTFORML 思っていたより玉が大きい気もするが、まあなんとかなるだろう
+	PRINTW 
+	PRINTFORML （最初は、うわっ、なんかお腹の中気持ち悪って感じだったけど、段々おトイレに行った後のようなスッキリした感じに変わったのよね）
+	PRINTFORML （ひょっとして私、おしりの方の素質あったのかなー…なんかヤだけど）
+	PRINTW 
+	PRINTFORML （そうよ、これはいわば知的好奇心！　使い勝手とか、どれくらい気持ちいいか、自分で体験しないと…%UNICODE(0x2665) *1%）
+	PRINTFORML （あの気持ちよさをいつでも味わいたいとか、そーいうのじゃないから…%UNICODE(0x2665) *1%）
+	PRINTW 
+	PRINTFORML 「よし、やるわよ」
+	PRINTFORML 下半身を丸出しにしたはたてが意を決した
+	PRINTW 
+	PRINTFORML 今日の日のために、お尻の洗浄は済ませてある
+	PRINTFORML 先ほど、指でアナルをほぐすのも済ませた
+	PRINTW 
+	PRINTFORML 「こ、これ入るかなー…私の指より太いんだけど」
+	PRINTFORML 少し怖気づいてしまったが、結局は好奇心の方が勝ってしまった
+	PRINTW 
+	PRINTFORML 「まず一つ目…んっ、このっ、なかなか入んないわねぇっ…んんっ、やっと、入ったぁ」
+	PRINTFORML 一つ目の玉がローションで滑ってしまい悪戦苦闘していたが、肛門が緩んだ瞬間につぷんと入り込んでいった
+	PRINTW 
+	PRINTFORML 二、三玉目
+	PRINTFORML 「んっ」
+	PRINTW 
+	PRINTFORML 四、五玉目
+	PRINTFORML 「んんっ…」
+	PRINTW 
+	PRINTFORML 六、七、八玉目
+	PRINTFORML 「んんん～%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 九玉目
+	PRINTFORML 「んんんっ%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 十玉目
+	PRINTFORML 「ほぉぉっ%UNICODE(0x2665) *1%　おぉ～%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 「ぜ、全部、入ったぁ…%UNICODE(0x2665) *1%　おなか、パンパン…%UNICODE(0x2665) *1%」
+	PRINTFORML 「あ、でも入れただけじゃダメだよね…抜いてみないと」
+	PRINTW 
+	PRINTFORML はたてはゴクリと喉を鳴らした。ひょっとして、ゆっくり抜くより一気に引き抜いた方が気持ちよいのではないか
+	PRINTFORML （それは危ないかも…いや、でも、ゼッタイ気持ちいい気がする…）
+	PRINTW 
+	PRINTFORML リスクと期待感を天秤にかけ、あっさり期待感に軍配が上がった
+	PRINTFORML 「い、いくわよ、一気に抜いちゃうからね…？　せ、せ～の」
+	PRINTW 
+	PRINTFORML ずぼぼぼぼぼぼぼぼぼぼっ！
+	PRINTFORML 「～～～～～～～～～～～～～～～～っ！　あ～～～～～～～%UNICODE(0x2665) *1%　あ～～%UNICODE(0x2665) *1%　あ～～%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML はたては電流が走ったかのように全身をビクビクと震わせながら絶頂した
+	PRINTFORML 最後の玉が抜けきると同時に、ぽっかりと開いた肛門から、ローションが潮のようにピュピュッと噴き出る
+	PRINTW 
+	PRINTFORML 「はぁ～～～～っ%UNICODE(0x2665) *1%　はぁ～～～～っ%UNICODE(0x2665) *1%　これやばぁ…%UNICODE(0x2665) *1%」
+	PRINTFORML 「おしり、さいこぉ～%UNICODE(0x2665) *1%　これ、やめられないよぉ…%UNICODE(0x2665) *1%」
+	PRINTW 
+	CFLAG:K42C_はたてと通販その６ = 2
+	RETURN 1
+ENDIF
+;==========================================================================================
+;はたてと通販その７
+;==========================================================================================
+@K42_HATATE_ORDER7
+;はたてがアナルバイブで絶頂した場合発生
+IF CFLAG:K42C_はたてと通販その７ == 1
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと通販その７",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+	PRINTFORML 「買ってしまった…」
+	PRINTFORML はたては無駄に大きな箱の前で腕組みし、神妙な表情を浮かべている
+	PRINTW 
+	PRINTFORML %MASTERNAME:42%とのエッチで、「アナルバイブ」という道具を使われた
+	PRINTFORML 男性の陰茎を模した淫具で、名前通り、肛門に出し入れして快感を得る道具だ
+	PRINTW 
+	PRINTFORML 初めて「ソレ」を使われたとき、不覚にも尻穴で絶頂してしまった
+	PRINTFORML 知識として尻穴でも感じることができるとは知っていたが、自分でするのは怖かったのだ
+	PRINTW 
+	PRINTFORML 膣やクリトリスとは違った、どこか背徳的な快楽がはたては忘れることができなかった
+	PRINTFORML アナルバイブで絶頂してしまったことにより、イケない扉を開いてしまったような気がするが、敢えて気付かないフリをする
+	PRINTW 
+	PRINTFORML ちなみに、今回購入したのはやや小さめサイズ。いきなり太いものを買って尻穴がひどいことになる事態だけは避けたい
+	PRINTFORML 好奇心旺盛なはたてでも、一応それくらいの分別はあった
+	PRINTW 
+	PRINTFORML （最初は、うわっ、なんかお腹の中気持ち悪って感じだったけど、段々おトイレに行った後のようなスッキリした感じに変わったのよね）
+	PRINTFORML （ひょっとして私、おしりの方の素質あったのかなー…なんかヤだけど）
+	PRINTW 
+	PRINTFORML （そうよ、これはいわば知的好奇心！　使い勝手とか、どれくらい気持ちいいか、自分で体験しないと…%UNICODE(0x2665) *1%）
+	PRINTFORML （あの気持ちよさをいつでも味わいたいとか、そーいうのじゃないから…%UNICODE(0x2665) *1%）
+	PRINTW 
+	PRINTFORML 「うーん…こっちは割と普通の作りっていうかー…こっちは玉みたいのが入ってる…うわっ、ぐねんぐねんした！」
+	PRINTFORML 「この小っちゃいのは…一日中入れるの！？　これはやめとこっかな…」
+	PRINTFORML 「…はっ、ついつい魅入っちゃった。早く使ってみないと」
+	PRINTW 
+	PRINTFORML 今日の日のために、お尻の洗浄は済ませてある。指でも極力慣らすよう練習した
+	PRINTFORML それでも、一応前戯は必要だろう
+	PRINTW 
+	PRINTFORML 「まずは指でほぐさなくっちゃね…」
+	PRINTFORML はたては下半身を露出させると脚を開き、指にローションをたっぷりと付けて窄まった肛門をなぞり始めた
+	PRINTW 
+	PRINTFORML 「んっ…あっ、やっぱ私、お尻で感じやすい、のかも…」
+	PRINTFORML 一度ケツイキを覚えてしまったことで、以前よりも肛門は敏感になったようだ
+	PRINTW 
+	PRINTFORML 「ふーっ、ふーっ、力抜いて…指、入ったぁ…」
+	PRINTFORML 中を気付付けないよう注意を払いながら、肛門へ指を埋没させていく
+	PRINTW 
+	PRINTFORML 「あっ、なんか出そうな感じっ、イイッ%UNICODE(0x2665) *1%」
+	PRINTFORML はたてはクリトリスを弄りながら、指での抽挿を繰り返す
+	PRINTW 
+	PRINTFORML 「っはー…、そろそろ、いーかな…%UNICODE(0x2665) *1%」
+	PRINTFORML はたてが肛門から指を引き抜くと、本来排泄のための穴は異物を受け入れるために綻び、ヒクヒクと蠢いた
+	PRINTW 
+	PRINTFORML 「じゃー、まずはこのフツーのやつから、お、お、お%UNICODE(0x2665) *1%　おぉぉぉぉ～～～～%UNICODE(0x2665) *1%」
+	PRINTFORML 自分の指よりもやや太いバイブが、にゅぷにゅぷと肛門に飲み込まれていく
+	PRINTW 
+	PRINTFORML （この入ってくるときの苦しー感じも、嫌いじゃなくなってきた、かも…）
+	PRINTFORML （でも、やっぱり気持ちいーのは…）
+	PRINTW 
+	PRINTFORML 「おっ、ほっ%UNICODE(0x2665) *1%　抜くのっ、抜くの気持ちいいっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「お尻の穴なのにっ%UNICODE(0x2665) *1%　出すところなのにっ%UNICODE(0x2665) *1%　出し入れっ%UNICODE(0x2665) *1%　気持ちいいっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「あっ、ここっ%UNICODE(0x2665) *1%　ここ気持ちいいっ%UNICODE(0x2665) *1%　ここヤバいっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「あっイクっ%UNICODE(0x2665) *1%　おしりでイクイクいっくぅぅぅぅぅっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 「っはー、っはー…これ、好きかもぉ…%UNICODE(0x2665) *1%　じゃ、じゃあ、次はこっちを…」
+	PRINTFORML 「あ、はぁ…%UNICODE(0x2665) *1%　ほとんど抵抗なく入っちゃった…%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML 「ス、スイッチ入れちゃうから、ね…？　入れちゃうからね？　もー止まんないよ？」
+	PRINTFORML 誰が見ているわけでもないのに、断りを入れるはたて。ゴクリと喉を鳴らし、バイブのスイッチを入れた
+	PRINTW 
+	PRINTFORML ウィンウィンウィンウィンウィンウィン
+	PRINTFORML 「ひンッ、おっ%UNICODE(0x2665) *1%　にゃにこれ%UNICODE(0x2665) *1%　しらないっ%UNICODE(0x2665) *1%　しらないっ%UNICODE(0x2665) *1%」
+	PRINTFORML 「ゆびじゃ、むりぃっ%UNICODE(0x2665) *1%　バイブしゅごい%UNICODE(0x2665) *1%　指と全然違うっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML もう一つのバイブははたての腸内で暴れまわった。しかも、先端がほどよくＧスポットの部分を刺激する
+	PRINTFORML 「またイク%UNICODE(0x2665) *1%　おひり%UNICODE(0x2665) *1%　おしりでイク%UNICODE(0x2665) *1%」
+	PRINTFORML 「ヤバい%UNICODE(0x2665) *1%　飛ぶ%UNICODE(0x2665) *1%トんじゃう%UNICODE(0x2665) *1%」
+	PRINTFORML 「ん%UNICODE(0x2665) *1%　んふぅぅぅんっ%UNICODE(0x2665) *1%」
+	PRINTW 
+	PRINTFORML はたては膣から盛大に汁を飛ばし絶頂した
+	PRINTFORML 全身が弛緩し、肛門からアナルバイブがにゅぷんっ！と抜け落ちる。バイブは床に転がり、低い唸り声を立てた
+	PRINTW 
+	PRINTFORML 「は～～～～～～…%UNICODE(0x2665) *1%　は～～～～～～…%UNICODE(0x2665) *1%　お尻でオナニーするの、サイコー…%UNICODE(0x2665) *1%」
+	PRINTFORML 「前でするよりハマっちゃうかも…%UNICODE(0x2665) *1%」
+	PRINTFORML はたては既に深みにハマっていることに気付かなかった…
+	PRINTW 
+	CFLAG:K42C_はたてと通販その７ = 2
+	RETURN 1
+ENDIF
+
+;==========================================================================================
+;オナホ発覚
+;==========================================================================================
+@K42_HATATE_ONAHOBREAK
+PRINTFORML 「あーーーーーーーーっ！！」
+PRINTFORML とある日、うっかりオナホを放置していたところをはたてに見つかってしまった
+PRINTW 
+PRINTFORML 「使わないって約束したのに…」
+PRINTFORML 「%MASTERNAME:42%の嘘つき！　馬鹿！　猫のうんこ踏んじゃえ！」
+PRINTW 
+PRINTFORML はたての信頼を大きく損ねてしまったうえ、買ったばかりのオナホを引き裂かれてしまった…
+PRINTFORML はたての【ヤリマン】【即落ち】が消失します
+PRINTW 
+
+CFLAG:好感度 -= 1000
+CFLAG:信頼度 -= 200
+ITEM:オナホール = 0
+TALENT:ヤリマン = 0
+TALENT:即落ち = 0
+CFLAG:K42C_はたてオナホ = 0
+
+RETURN 1
+
+;==========================================================================================
+;浮気プレイ
+;==========================================================================================
+@K42_CHEATING
+	PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+	PRINTFORML ┃%"イベント：はたてと浮気プレイ（※実際の浮気はしません）",72,LEFT%┃
+	PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+	PRINTW 
+PRINTFORML ※このイベントは、100％純愛好きの方には不快な内容になっている可能性があります
+PRINTFORML 概要を見たうえでキャンセルすることも可能です
+CALL ASK_M("二度と発生しなくていい", 1,"とりあえず保留", 1,"構わん、見せろ", 1)
+SELECTCASE RESULT
+CASE 0
+	PRINTFORML 以降、このイベントは二度と発生しなくなります
+	CFLAG:K42C_浮気プレイ消失フラグ = 1
+	RETURN 1
+CASE 1
+	PRINTFORML 今回はキャンセルします。条件を満たしている場合、再びこのイベントが発生します
+	RETURN 1
+CASE 2
+	PRINTFORML はたてとめでたく結ばれ、子どもも授かった
+	PRINTFORML 相変わらず仲睦まじく暮らしてはいるが、ここらで一つ刺激がほしい
+	PRINTFORMW というわけで…
+
+		PRINTFORML [0] はたたん、痴漢されてくれない？
+		$INPUT_LOOP_UWAKI
+		INPUT
+		IF !RESULT
+			PRINTFORML 　　　_／＼_
+			PRINTFORML 　[＞/└┴┘ヽｽ
+			PRINTFORML ＃( ｜ ﾉノ)人) )　
+			PRINTFORML 　 )人Cﾙﾟヮﾟﾉﾙ(同
+			PRINTFORML 　(′(_)`介ｲ)つ凵
+			PRINTFORML 　　 (ﾉ<井井>　i
+			PRINTFORML 　　　　k|k|
+			PRINTFORML 　　　　〒〒
+			PRINTFORML 
+			PRINTFORML ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+			PRINTFORML ┃%"はたてのきょうれつないちげき！",72,LEFT%┃
+			PRINTFORML ┃%"%CALLNAME:MASTER%は１２８のダメージをうけた！",72,LEFT%┃
+			PRINTFORML ┃%"%CALLNAME:MASTER%はもんぜつしている",72,LEFT%┃
+			PRINTFORML ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+			PRINTW 
+			PRINTFORML はたての拳と自分の顔から煙が立ち昇っている…
+			PRINTFORML やるじゃない…
+			PRINTFORML 見た目で忘れがちだが、はたてもれっきとした天狗だ。思っているより腕っぷしだって強い
+			PRINTW 
+			PRINTFORML 「馬ッッッッッッッッッッ鹿じゃないの！？？？？？？　なんで私がそんなことしなきゃいけないのよ！」
+			PRINTFORML 「第一っ、私は%MASTERNAME:42%に…ひ、一筋なんだからっ、他の奴に触られるなんてありえないっ！」
+			PRINTW 
+			PRINTFORML 嬉しいこと言ってくれるじゃないの
+			PRINTFORML 顔面が変形したまま笑顔でサムズアップすると、はたては顔を真っ赤にして顔を背けた
+			PRINTW 
+			PRINTFORML 言葉が足りなかったようだ。誤解を解くとしよう
+			PRINTFORML あなた説明中……
+			PRINTFORML 
+			PRINTW ………………
+			PRINTW …………
+			PRINTW ……
+			PRINTFORML 
+			PRINTFORML 「うちの旦那、たまに馬鹿だと思ってたけど、ここまで馬鹿だったなんて…」
+			PRINTFORML 額に三つ指を当て、はたては深刻そうな表情で首を横に振った
+			PRINTW 
+			PRINTFORML いやあそんなに褒め「褒めてない！」
+			PRINTW 
+			PRINTFORML 「……要するに、本当に他の男に抱かれるのは嫌だけど、そういった妄想をしながらエッチしたいわけね」
+			PRINTFORML さすが嫁。よく分かっていらっしゃる
+			PRINTW 
+			PRINTFORML 「……妄想でも、%MASTERNAME:42%以外にエッチされるの、ヤなんですけど…」
+			PRINTFORML 「それに、%MASTERNAME:42%とエッチするの、好きだし…」
+			PRINTFORML はたては唇をとがらせ、もじもじしている
+			PRINTW 
+			PRINTFORML 「…………」
+			PRINTFORML 「…………どーしても、シたい？」
+			PRINTFORML 指をツンツン突き合わせながら、はたてが上目がちにこちらを見つめてきた
+			PRINTW 
+			CALL ASK_YN("はたてちゃんチョｒどうしてもやりたいです","やっぱり無理強いはよくない")
+			IF !RESULT
+				PRINTFORML 「うぅ……分かったわよぉ……でも、私に演技とかあんまり期待しないでよね」
+				PRINTW 
+				PRINTFORML はたてから浮気プレイの同意を得た！
+				PRINTFORML 同意状態で押し倒すと、一部口上が浮気モードになります
+				PRINTFORML 存在しない誰かに嫉妬しながら滾った欲望をWAIFUはたてちゃんにぶつけてください
+				PRINTW 
+				CFLAG:K42C_浮気プレイフラグ = 1
+			ELSE
+				PRINTFORML 「よかったぁー。ってゆーか、私とエッチするの、飽きちゃったわけー？」
+				PRINTFORML むくれながら耳をひっぱるはたて
+				PRINTFORML イタタタタ、耳がディー〇リットになっちゃう！
+				PRINTW 
+				PRINTFORML 「あんまり変なことするのはさすがにヤだけど、さ」
+				PRINTFORML はたては頬を赤らめながら、そっと耳打ちしてきた
+				PRINTFORML 「ちゃんとらぶらぶにしてくれるなら、いっぱいエッチしても、いーよ…%UNICODE(0x2665) *1%」
+				PRINTW 
+			ENDIF
+		ELSE
+			GOTO INPUT_LOOP_UWAKI
+		ENDIF
+ENDSELECT
+RETURN 1
+
 

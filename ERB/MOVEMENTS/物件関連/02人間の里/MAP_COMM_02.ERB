@@ -1,6 +1,6 @@
-;--------------------------------------------------
-;	�}�b�v���ړ������g���p�b�`�t��
-;	���@��MAP�p�֐�
+﻿;--------------------------------------------------
+;	マップ内移動処理拡張パッチ付属
+;	命蓮寺MAP用関数
 ;--------------------------------------------------
 
 @MAP_PLACENAME_2(ARG)
@@ -14,112 +14,112 @@ IF GET_MAPID(ARG) == MAIN_MAP
 		CASE 298
 			RETURNF OMANEKI_PLACE()
 		CASE 299
-			RETURNF "�X�L�}���"
+			RETURNF "スキマ空間"
 		CASE MAXROOM
-			RETURNF "���̌�����"
+			RETURNF "道の向こう"
 		CASEELSE
-			RETURNF "�s��"
+			RETURNF "不明"
 	ENDSELECT
 ELSE
-	RETURNF "�s��"
+	RETURNF "不明"
 ENDIF
 
 @MAP_VIEWING_2(AA)
 #DIMS REF AA, 0
-IF !TFLAG:�}�b�v�؂�ւ�
-	SELECTCASE CFLAG:MASTER:���݈ʒu
+IF !TFLAG:マップ切り替え
+	SELECTCASE CFLAG:MASTER:現在位置
 		CASE 214, 230 TO 237
-			TFLAG:�}�b�v�؂�ւ� = 2
+			TFLAG:マップ切り替え = 2
 		CASE 213, 226
-			TFLAG:�}�b�v�؂�ւ� = 3
+			TFLAG:マップ切り替え = 3
 		CASE 238, 239
-			TFLAG:�}�b�v�؂�ւ� = 4
+			TFLAG:マップ切り替え = 4
 		CASEELSE
-			TFLAG:�}�b�v�؂�ւ� = 1
+			TFLAG:マップ切り替え = 1
 	ENDSELECT
 ENDIF
-CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:�}�b�v�؂�ւ�)%")
+CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:マップ切り替え)%")
 PRINTFORML 
-TRYCALLFORM MAP_SATO_{TFLAG:�}�b�v�؂�ւ�}(AA)
+TRYCALLFORM MAP_SATO_{TFLAG:マップ切り替え}(AA)
 
 
 @MAP_CAN_MOVE_2(ARG, ARG:1)
 #FUNCTION
-#DIM �ݑ�
+#DIM 在宅
 SELECTCASE ARG
-	;���鎄��
+	;小鈴私室
 	CASE 226
 		IF ARG:1 == MASTER
 			IF FLAG:70
 				RETURNF 1
-			ELSEIF CFLAG:[[����]]:���s || CFLAG:[[����]]:���s
+			ELSEIF CFLAG:[[小鈴]]:同行 || CFLAG:[[阿求]]:同行
 				RETURNF 1
-			ELSEIF TALENT:[[����]]:����
+			ELSEIF TALENT:[[小鈴]]:恋慕
 				RETURNF 1
-			ELSEIF TALENT:[[����]]:�v�� && CFLAG:[[����]]:���݈ʒu == ARG
+			ELSEIF TALENT:[[小鈴]]:思慕 && CFLAG:[[小鈴]]:現在位置 == ARG
 				RETURNF 1
 			ELSE
-				TFLAG:�ړ��s�\���b�Z�[�W = ARG
+				TFLAG:移動不能メッセージ = ARG
 				RETURNF 0
 			ENDIF
-		;�{�l�͓����,�����������
-		ELSEIF ARG:1 == [[����]] || ARG:1 == [[����]]
+		;本人は入れる,阿求も入れる
+		ELSEIF ARG:1 == [[小鈴]] || ARG:1 == [[阿求]]
 			RETURNF 1
 		ELSE
 			RETURNF 0
 		ENDIF
-	;��������
+	;阿求私室
 	CASE 229
 		IF ARG:1 == MASTER
 			IF FLAG:70
 				RETURNF 1
-			ELSEIF CFLAG:[[����]]:���s
+			ELSEIF CFLAG:[[阿求]]:同行
 				RETURNF 1
-			ELSEIF TALENT:[[����]]:����
+			ELSEIF TALENT:[[阿求]]:恋慕
 				RETURNF 1
-			ELSEIF TALENT:[[����]]:�v�� && CFLAG:[[����]]:���݈ʒu == ARG
+			ELSEIF TALENT:[[阿求]]:思慕 && CFLAG:[[阿求]]:現在位置 == ARG
 				RETURNF 1
 			ELSE
-				TFLAG:�ړ��s�\���b�Z�[�W = ARG
+				TFLAG:移動不能メッセージ = ARG
 				RETURNF 0
 			ENDIF
-		;�{�l�͓����,�����̗ǂ��L�����������
-		ELSEIF ARG:1 == [[����]] || RELATION:[[����]]:(ARG:1) >= 100
+		;本人は入れる,相性の良いキャラも入れる
+		ELSEIF ARG:1 == [[阿求]] || RELATION:[[阿求]]:(ARG:1) >= 100
 			RETURNF 1
 		ELSE
 			RETURNF 0
 		ENDIF
-	;�����̕���
+	;美宵の部屋
 	CASE 239
 		IF ARG:1 == MASTER
 			IF FLAG:70
 				RETURNF 1
-			ELSEIF CFLAG:[[����]]:���s
+			ELSEIF CFLAG:[[美宵]]:同行
 				RETURNF 1
-			ELSEIF TALENT:[[����]]:����
+			ELSEIF TALENT:[[美宵]]:恋慕
 				RETURNF 1
-			ELSEIF TALENT:[[����]]:�v�� && CFLAG:[[����]]:���݈ʒu == ARG
+			ELSEIF TALENT:[[美宵]]:思慕 && CFLAG:[[美宵]]:現在位置 == ARG
 				RETURNF 1
 			ELSE
-				TFLAG:�ړ��s�\���b�Z�[�W = ARG
+				TFLAG:移動不能メッセージ = ARG
 				RETURNF 0
 			ENDIF
-		;�{�l�͓����
-		ELSEIF ARG:1 == [[����]]
+		;本人は入れる
+		ELSEIF ARG:1 == [[美宵]]
 			RETURNF 1
 		ELSE
 			RETURNF 0
 		ENDIF
-	;�E�ƘA�ꍞ�ݏh,���Ȃ��ȊO�͓���Ȃ�
+	;櫓と連れ込み宿,あなた以外は入らない
 	CASE 220, 225
 		SIF ARG:1 != MASTER
 			RETURNF 0
-	;�ݐؗ���,���Ȃ��ȊO�͓���Ȃ�,�݂��؂��Ă��Ȃ��Ɠ���Ȃ�
+	;貸切浴場,あなた以外は入らない,貸し切っていないと入れない
 	CASE 228
 		SIF ARG:1 != MASTER
 			RETURNF 0
-		IF !�K���ݐ�(DAY)
-			TFLAG:�ړ��s�\���b�Z�[�W = ARG
+		IF !銭湯貸切(DAY)
+			TFLAG:移動不能メッセージ = ARG
 			RETURNF 0
 		ENDIF
 	CASEELSE
@@ -129,33 +129,33 @@ RETURNF 1
 
 
 @MAP_CANNOT_WORD_2(ARG)
-SELECTCASE TFLAG:�ړ��s�\���b�Z�[�W
+SELECTCASE TFLAG:移動不能メッセージ
 	CASE 224,231 TO 235
-		PRINTFORMW �����������Ă�
+		PRINTFORMW 鍵がかかってる
 	CASE 226, 229, 239
-		PRINTFORMW ����ɓ���̂͂܂���
+		PRINTFORMW 勝手に入るのはまずい
 	CASE 228
-		PRINTFORMW ���ړ���ɂ݂͑��؂�Ȃ��Ƃ����Ȃ�
+		PRINTFORMW 直接入るには貸し切らないといけない
 ENDSELECT
 
-;�^��TFLAG�Ƃ��Ĉ���,���t���ς��ƏI��
+;疑似TFLAGとして扱う,日付が変わると終了
 ;ARG = DAY
-@�K���ݐ�(ARG, �݂��؂�)
+@銭湯貸切(ARG, 貸し切る)
 #FUNCTION
-#DIM �ݐؓ�
-#DIM �݂��؂�
-IF �݂��؂�
-	�ݐؓ� = ARG
+#DIM 貸切日
+#DIM 貸し切る
+IF 貸し切る
+	貸切日 = ARG
 	RETURNF 1
-ELSEIF �ݐؓ� == ARG
+ELSEIF 貸切日 == ARG
 	RETURNF 1
 ENDIF
 RETURNF 0
 
-@�}�b�v�Љ�_2
-;�Ƃ肠����5�s
-PRINTFORML ����Ȃǂł�����ݐl�Ԃ̗��B
-PRINTFORML ���̃G���A�ւ̃A�N�Z�X���悭�A��ވ��ȂǊe��{�݂��[�����Ă���A�d���Œ���I�ɗ��K����L������������
-PRINTFORML �e��������ƒ�؉����ł��Ȃ��A�̏W�X�|�b�g�����݂��Ȃ��Ƃ��������_������B
-PRINTFORML �d���̎R�R���s���̍���������B
+@マップ紹介_2
+;とりあえず5行
+PRINTFORML 漫画などでお馴染み人間の里。
+PRINTFORML 他のエリアへのアクセスがよく、鈴奈庵など各種施設が充実しており、仕事で定期的に来訪するキャラも多いが
+PRINTFORML 弾幕勝負や家庭菜園ができない、採集スポットが存在しないといった欠点がある。
+PRINTFORML 妖怪の山山頂行きの索道がある。
 PRINTFORML 

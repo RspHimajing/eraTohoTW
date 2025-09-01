@@ -1175,9 +1175,9 @@ LOOP 1
 #DIM  C_ID ;登録番号
 #DIMS OP   ;実行オプション
 #DIM  PAGE ;表示中のページ
-#DIMS CONST DISP_NAME , 5 = "衣装や能力", "経験と宝珠", "個人情報", "好き嫌い", "陥落条件"
+#DIMS CONST DISP_NAME , 6 = "能力", "経験と宝珠", "個人情報", "好き嫌い", "身体情報", "所持道具"
 CALL CHARA_STATE(C_ID, PAGE, OP)
-
+DRAWLINE
 PRINTBUTTON @"[4] - 　　　%DISP_NAME:((PAGE - 1 + 詳細能力表示最大ページ番号) % 詳細能力表示最大ページ番号), 10%", 4
 PRINTFORM 　　　　　　　　　　　
 PRINTBUTTON @"[6] - 　　　%DISP_NAME:((PAGE + 1 + 詳細能力表示最大ページ番号) % 詳細能力表示最大ページ番号), 10%", 6
@@ -1208,8 +1208,6 @@ DO
 	;表示・非表示の切替
 	CASE 160 TO 168
 		TFLAG:RESULT = !TFLAG:RESULT
-	CASE 画像切り替え
-		FLAG:画像表示 = !FLAG:画像表示
 	CASEELSE
 		$RETRY
 		REUSELASTLINE 無効な入力です
@@ -1251,7 +1249,7 @@ CALL LIST_CHARA_STATE(TARGET_LIST, VIEW, TARGET_NUM + 1, "「調教中」")
 #DIMS    OP         ;実行オプション
 #DIM     C_ID       ;登録番号
 #DIM     PAGE       ;表示中のページ
-#DIMS CONST DISP_NAME , 5 = "衣装や能力", "経験と宝珠", "個人情報", "好き嫌い", "陥落条件"
+#DIMS CONST DISP_NAME , 6 = "能力", "経験と宝珠", "個人情報", "好き嫌い", "身体情報", "陥落条件"
 CALL CHARA_STATE(CHARA_LIST:C_VIEW, PAGE, OP)
 DRAWLINE
 PRINTFORM 　　　　　　　　　　　
@@ -1300,10 +1298,19 @@ DO
 	CASE 160 TO 168
 		TFLAG:RESULT = !TFLAG:RESULT
 	CASE 画像切り替え
-		FLAG:画像表示 = !FLAG:画像表示
+		IF !FLAG:画像表示
+			FLAG:画像表示 = !FLAG:画像表示
+			FLAG:立ち絵種類 = 0
+		ELSEIF !FLAG:立ち絵種類
+			FLAG:立ち絵種類 = !FLAG:立ち絵種類
+		ELSEIF FLAG:立ち絵種類
+			FLAG:画像表示 = !FLAG:画像表示
+		ENDIF
 	CASE 98
 		SIF CFLAG:(CHARA_LIST:C_VIEW):別顔有 || CFLAG:(CHARA_LIST:C_VIEW):別立ち有
-			CFLAG:(CHARA_LIST:C_VIEW):差し替え適用 = !CFLAG:(CHARA_LIST:C_VIEW):差し替え適用
+			CFLAG:(CHARA_LIST:C_VIEW):差し替え適用 += 1
+		SIF CFLAG:(CHARA_LIST:C_VIEW):差し替え適用 > CFLAG:(CHARA_LIST:C_VIEW):別顔有 && CFLAG:(CHARA_LIST:C_VIEW):差し替え適用 > CFLAG:(CHARA_LIST:C_VIEW):別立ち有
+			CFLAG:(CHARA_LIST:C_VIEW):差し替え適用 = 0
 	CASEELSE
 		$RETRY
 		REUSELASTLINE 無効な入力です
@@ -1329,8 +1336,8 @@ CALL PRINT_RANK(CFLAG:C_ID:信頼度, "MAX_20000")
 PRINTFORM  {CFLAG:C_ID:信頼度}) 
 ;MASTERならば所持金を記載
 IF C_ID == MASTER
-	PRINTFORM (%"所持金:\\" + TOSTR(MONEY,"#,###")%)
-	PRINTFORM  (所持カリスマ:{MONEY:2}CM)
+	PRINTFORM (所持金:%金額表示(MONEY)%)
+	PRINTFORM  (所持カリスマ:%三桁区切(MONEY:2)%CM)
 	PRINTFORM  (所持守札:{ITEM:131}枚)
 ENDIF
 IF FLAG:生理周期可視化 && TALENT:C_ID:性別 != 2
@@ -1358,35 +1365,32 @@ PRINTL 　
 CALL BASE_BAR(C_ID, "体力", 28, "緑")
 PRINTFORM 　　
 CALL BASE_BAR(C_ID, "気力", 28, "青", "「改行」")
-IF BASE:C_ID:酒気
-	CALL BASE_BAR(C_ID, "酒気", 28, "赤")
+SIF BASE:C_ID:酒気
+	CALL BASE_BAR(C_ID, "酒気", 28, "赤", "「改行」")
+
+IF C_ID == MASTER
+	CALL BASE_BAR(MASTER, "精力", 28, "黄")
+	PRINTFORM 　　
+	CALL BASE_BAR(C_ID, "TSP", 28, "水色", "「改行」")
 ELSE
-	PRINTFORM %"　" * 24%
+	IF NOTICE_LUST(C_ID)
+		;記述が整理できるという理由で微妙に閾値変更
+		SELECTCASE CFLAG:C_ID:溜まってる度
+		CASE IS >= 665
+			SETCOLOR C_RED
+		CASE IS >= 332
+			SETCOLOR C_YELLOW
+		ENDSELECT
+		PRINTFORMD 欲求不満度：
+		PRINTFORM {CFLAG:C_ID:溜まってる度 / 10}
+		PRINTFORMD ％
+		RESETCOLOR
+	ENDIF
+	PRINTFORM 　　
+	SIF CFLAG:(C_ID):弾幕勝負勝利 == 1
+		PRINTFORM ★弾幕勝負勝利済み
+	PRINTFORML
 ENDIF
-PRINTFORM 　　
-SIF C_ID == MASTER
-	CALL BASE_BAR(C_ID, "TSP", 28, "水色")
-PRINTFORML 
-
-IF NOTICE_LUST(C_ID)
-	;記述が整理できるという理由で微妙に閾値変更
-	SELECTCASE CFLAG:C_ID:溜まってる度
-	CASE IS >= 665
-		SETCOLOR C_RED
-	CASE IS >= 332
-		SETCOLOR C_YELLOW
-	ENDSELECT
-	PRINTFORMD 欲求不満度：
-	PRINTFORM {CFLAG:C_ID:溜まってる度 / 10}
-	PRINTFORMD ％
-	RESETCOLOR
-ENDIF
-SIF CFLAG:(C_ID):弾幕勝負勝利 == 1
-	PRINTFORM ★弾幕勝負勝利済み
-PRINTFORML 
-	
-
-
 
 ;キャラ情報表示関数
 ;登録番号とページ番号、オプションを指定して情報を表示する
@@ -1394,38 +1398,19 @@ PRINTFORML
 #DIM  C_ID
 #DIM  PAGE
 #DIMS OP
+;#DIM STARTLINE
+
+;STARTLINE = LINECOUNT
+
 CALL BASIC_STATE(C_ID, OP)
 SELECTCASE PAGE
 CASE 0
+	CALL PRINT_STATE_IMAGE(C_ID)
 	CALL SHOW_SIZE(C_ID)
-	PRINTLC [99] 画像切り替え
-	SIF (FLAG:立ち絵種類 == 1 && CFLAG:C_ID:別顔有) || (FLAG:立ち絵種類 == 0 && CFLAG:C_ID:別立ち有)
-		PRINTFORMLC [98] 差し替え画像\@ CFLAG:C_ID:差し替え適用? ON# OFF\@
-	PRINTL
-	SIF FLAG:画像表示
-		CALL PRINT_STATE_IMAGE(C_ID)
 	CALL PRINT_STATE_CLOTH(C_ID)
-	
-	;道具というかアイテムだけど他が2文字だしねぇ
-	IF C_ID == MASTER
-		PRINT □ 
-		CALL PRINTBUTTON_EX("道具",167, TFLAG:167)
-		PRINTL  □---------------------------------------------------------------------------
-		SIF !TFLAG:道具表示
-			CALL LIST_ITEM("全て")
-	ENDIF
-	;CALL PRINT_STATE_ABL(C_ID)
 	CALL PRINT_STATE_TALENT(C_ID)
 	PRINTL
 	CALL SHOW_ABILITY(C_ID)
-	PRINTL
-	;IF C_ID != MASTER
-	;	PRINTL
-	;	PRINT □ 
-	;	CALL PRINTBUTTON_EX("刻印",166, TFLAG:166)
-	;	PRINTL  □---------------------------------------------------------------------------
-	;	CALL PRINT_刻印(C_ID)
-	;ENDIF
 CASE 1
 	PRINTL
 	CALL PRINT_STATE_EXP(C_ID)
@@ -1446,19 +1431,26 @@ CASE 1
 	ENDIF
 CASE 2
 	CALL PRINT_STATE_PERSONAL(C_ID)
-	CALL 肉体情報(C_ID)
 	CALL SHOW_RELATION(C_ID)
 CASE 3
 	CALL PRINT_STATE_PREFERENCE(C_ID)
 	CALL PRINT_STATE_GIFTDATA(C_ID, 15)
 CASE 4
-	CALL 陥落条件表示(C_ID)
-	CALL 浮気把握状況(C_ID)
+	CALL 肉体情報(C_ID)
+CASE 5
+	IF C_ID == MASTER
+		CALL SHOW_ALLITEM_INFO
+	ELSE
+		CALL 陥落条件表示(C_ID)
+		CALL 浮気把握状況(C_ID)
+	ENDIF
 CASEELSE
 	THROW 異常なPAGE {PAGE}
 ENDSELECT
 
-
+;WHILE (680/GETCONFIG("一行の高さ"))-(LINECOUNT-STARTLINE) > 0
+;	PRINTL
+;WEND
 
 
 ;刻印と能力を一括して表示する

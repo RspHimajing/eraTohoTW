@@ -1,550 +1,550 @@
-;���̂���
+﻿;伐採する
 @COM442
 #DIM CHARA
-#DIM �؍ގ�
-#DIM �傫��
-#DIM ���̃p���[
-#DIM �����l
-#DIM ���̎���
-#DIM �̏W�p���[
-#DIM �̏W��
-#DIM �d����
-#DIM �T����
+#DIM 木材種
+#DIM 大きさ
+#DIM 伐採パワー
+#DIM 減少値
+#DIM 伐採時間
+#DIM 採集パワー
+#DIM 採集物
+#DIM 薪割り
+#DIM 探索回数
 
-;�ۑ�������Ă�Ƃ��͐d���肷�邩�I���@�d���肵����̗͋C�͏���Ԍo�߂�����
-IF ITEM:�ۑ�
-	;�˗��̕�V�ȂǁA���̈ȊO�Ŋۑ�����肵�Ă��܂����ꍇ�̑ޔ�p
-	SIF !FLAG:�ۑ����
-		FLAG:�ۑ���� = MAX(RAND:12, 1)
+;丸太を抱えてるときは薪割りするか選択　薪割りしたら体力気力消費時間経過させる
+IF ITEM:丸太
+	;依頼の報酬など、伐採以外で丸太を入手してしまった場合の退避用
+	SIF !FLAG:丸太種類
+		FLAG:丸太種類 = MAX(RAND:12, 1)
 	DRAWLINE
-	PRINTFORML ��Ɏ����Ă�ۑ����Ȃ�Ƃ����Ȃ��Ă�
-	CALL WOOD_CHOPPING(FLAG:�ۑ����)
-	IF ITEM:�ۑ� == 0
-		���̃p���[ = TALENT:MASTER:����Lv * 20
-		�����l = 350 - ���̃p���[
-		���̎��� = 180 - ���̃p���[
-		IF ITEM:�`�F�[���\�[
-			�����l /= 2
-			���̎��� /= 2
+	PRINTFORML 先に持ってる丸太をなんとかしなくては
+	CALL WOOD_CHOPPING(FLAG:丸太種類)
+	IF ITEM:丸太 == 0
+		伐採パワー = TALENT:MASTER:伐採Lv * 20
+		減少値 = 350 - 伐採パワー
+		伐採時間 = 180 - 伐採パワー
+		IF ITEM:チェーンソー
+			減少値 /= 2
+			伐採時間 /= 2
 		ENDIF
 		IF FLAG:70
-			BASE:MASTER:TSP -= �����l
+			BASE:MASTER:TSP -= 減少値
 		ELSE
-			DOWNBASE:MASTER:�̗� = �����l
-			IF ITEM:�`�F�[���\�[
-				DOWNBASE:MASTER:�C�� = �����l -50
+			DOWNBASE:MASTER:体力 = 減少値
+			IF ITEM:チェーンソー
+				DOWNBASE:MASTER:気力 = 減少値 -50
 			ELSE
-				DOWNBASE:MASTER:�C�� = �����l -25
+				DOWNBASE:MASTER:気力 = 減少値 -25
 			ENDIF
-			TIME += ���̎���
+			TIME += 伐採時間
 		ENDIF
 		RETURN 1
 	ELSE
 		RETURN -1
 	ENDIF
 ENDIF
-;�[���`��̔��̂͂�߂�
+;夕方～夜の伐採はやめる
 IF TIME:2 >= 5 && !FLAG:70
 	DRAWLINE
-	PRINTFORML ���̎��Ԃ���ł͔����Ă邤���ɐ^���ÂɂȂ��Ă��܂��c
+	PRINTFORML この時間からでは伐ってるうちに真っ暗になってしまう…
 	RETURN -1
 ENDIF
-;��J�A�䕗�A����̂Ƃ��͂�߂�
-IF GROUPMATCH(�V��, 5, 9) || GROUPMATCH(FLAG:�ُ�C��, 9, 10)
+;大雨、台風、吹雪のときはやめる
+IF GROUPMATCH(天候, 5, 9) || GROUPMATCH(FLAG:異常気象, 9, 10)
 	DRAWLINE
-	PRINTFORML ���̓V��ł̔��̂͊댯���낤
+	PRINTFORML この天候での伐採は危険だろう
 	RETURN -1
 ENDIF
-;�����炳�܂Ȑl�̕~�n�ł̓����͂�߂�
-SELECTCASE CFLAG:MASTER:���݈ʒu
+;あからさまな人の敷地での盗伐はやめる
+SELECTCASE CFLAG:MASTER:現在位置
 	CASE 25, 50
-		IF ABL:[[�얲]]:�e�� < 5
+		IF ABL:[[霊夢]]:親密 < 5
 			DRAWLINE
-			PRINTFORML �����Ŗ��f�Ŕ��̂�����̂̓}�Y���C������
+			PRINTFORML ここで無断で伐採をするのはマズい気がする
 			RETURN -1
 		ENDIF
-	CASE �Ίp�̒|��, 433
-		IF ABL:[[���g]]:�e�� < 5 && ABL:[[�Ă�]]:�e�� < 5 && ABL:[[�P��]]:�e�� < 5 && ABL:[[�i��]]:�e�� < 5
+	CASE 斜角の竹林, 433
+		IF ABL:[[妹紅]]:親密 < 5 && ABL:[[てゐ]]:親密 < 5 && ABL:[[輝夜]]:親密 < 5 && ABL:[[永琳]]:親密 < 5
 			DRAWLINE
-			PRINTFORML �����Ŗ��f�Ŕ��̂�����̂̓}�Y���C������
+			PRINTFORML ここで無断で伐採をするのはマズい気がする
 			RETURN -1
 		ENDIF
-	CASE ��i�̋u, 805
-		IF ABL:[[��]]:�e�� < 5 && ABL:[[�͂���]]:�e�� < 5
+	CASE 絶景の丘, 805
+		IF ABL:[[文]]:親密 < 5 && ABL:[[はたて]]:親密 < 5
 			DRAWLINE
-			PRINTFORML �����Ŗ��f�Ŕ��̂�����̂̓}�Y���C������
+			PRINTFORML ここで無断で伐採をするのはマズい気がする
 			RETURN -1
 		ENDIF
 ENDSELECT
 
-TFLAG:���[�h�㏸�}�� = 1
+TFLAG:ムード上昇抑制 = 1
 
-;��ɔ��̃p���[�Z�o
-���̃p���[ = 1 + (TALENT:MASTER:����Lv * 2) + TALENT:MASTER:���{
-;�Q���Ҕ���
-IF FLAG:�f�[�g���� && !FLAG:70
-	CHARA = FLAG:�f�[�g����
-ELSEIF TARGET && ABL:TARGET:�e�� >= 10 && !FLAG:70
+;先に伐採パワー算出
+伐採パワー = 1 + (TALENT:MASTER:伐採Lv * 2) + TALENT:MASTER:教養
+;参加者判定
+IF FLAG:デート相手 && !FLAG:70
+	CHARA = FLAG:デート相手
+ELSEIF TARGET && ABL:TARGET:親密 >= 10 && !FLAG:70
 	CHARA = TARGET
 ELSE
 	CHARA = 0
 ENDIF
-;�Q���҂�����ꍇ�͔��̃p���[�ǉ�
+;参加者がいる場合は伐採パワー追加
 SIF CHARA && !FLAG:70
-	���̃p���[ += (TALENT:TARGET:����Lv * 2) + TALENT:TARGET:���{
+	伐採パワー += (TALENT:TARGET:伐採Lv * 2) + TALENT:TARGET:教養
 
-�T���� = 0
+探索回数 = 0
 
 $LOOP_SELECT
 
 REPEAT 5
-	REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%�ƈꏏ�� #  \@���̂�����̂�{����.%"." * COUNT%
+	REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%と一緒に #  \@伐採するものを捜索中.%"." * COUNT%
 	TWAIT 150, 1
 REND
 
-;���̌��̖؍ގ�Ƃ��̑傫��������
-�؍ގ� = WOOD_SPECIES(���̉\(CFLAG:MASTER:���݈ʒu))
-�傫�� = 0
-IF RAND:5 == 0 && �؍ގ� <= 600 && �؍ގ� != 12
-	�傫�� ++
+;伐採候補の木材種とその大きさを決定
+木材種 = WOOD_SPECIES(伐採可能(CFLAG:MASTER:現在位置))
+大きさ = 0
+IF RAND:5 == 0 && 木材種 <= 600 && 木材種 != 12
+	大きさ ++
 	SIF RAND:3 == 0
-		�傫�� ++
+		大きさ ++
 ENDIF
 
-;���̌����e�L�X�g�o��
-IF �؍ގ� == 646
-	PRINTFORML ���}����܂��Ă݂�ƁA�����F�����؂������Ă���c
-ELSEIF �؍ގ� == 12
-	PRINTFORML �|���K���������^�������ɐL�тĂ���c
+;伐採候補をテキスト出力
+IF 木材種 == 646
+	PRINTFORML 小枝を手折ってみると、匂い芳しい木が生えている…
+ELSEIF 木材種 == 12
+	PRINTFORML 竹が規則正しく真っ直ぐに伸びている…
 ELSE
-	PRINTFORML ���̖؂͂ǂ����낤�c
+	PRINTFORML この木はどうだろう…
 ENDIF
 DRAWLINE
 SETCOLOR C_YELLOW
-PRINTFORM ������\@ �؍ގ� == 12 ? ���� # �� \@�F%WOOD_NAME(�؍ގ�)%
-SELECTCASE �傫��
+PRINTFORM 見つけた\@ 木材種 == 12 ? もの # 木 \@：%WOOD_NAME(木材種)%
+SELECTCASE 大きさ
 	CASE 1
-		PRINTFORM �̑��
+		PRINTFORM の大木
 	CASE 2
-		PRINTFORM �̋���
+		PRINTFORM の巨木
 ENDSELECT
 RESETCOLOR
 
-;�̗͋C�͂̌����l�Ɣ��̂ɂ����鎞�Ԃ��Z�o
-�����l = WOOD_EFFORT(�؍ގ�, �傫��) - (WOOD_EFFORT(�؍ގ�, �傫��) * (���̃p���[ / 70))
-SIF ITEM:�`�F�[���\�[
-	�����l -= SQRT(WOOD_EFFORT(�؍ގ�, �傫��)) * 10
+;体力気力の減少値と伐採にかかる時間を算出
+減少値 = WOOD_EFFORT(木材種, 大きさ) - (WOOD_EFFORT(木材種, 大きさ) * (伐採パワー / 70))
+SIF ITEM:チェーンソー
+	減少値 -= SQRT(WOOD_EFFORT(木材種, 大きさ)) * 10
 IF CHARA && !FLAG:70
-	���̎��� = �����l / (4 + TALENT:MASTER:����Lv + SQRT(TALENT:TARGET:����Lv))
+	伐採時間 = 減少値 / (4 + TALENT:MASTER:伐採Lv + SQRT(TALENT:TARGET:伐採Lv))
 ELSE
-	���̎��� = �����l / (4 + TALENT:MASTER:����Lv)
+	伐採時間 = 減少値 / (4 + TALENT:MASTER:伐採Lv)
 ENDIF
 
-;���̎��Ԃɉ����ăe�L�X�g�o��
+;伐採時間に応じてテキスト出力
 SETCOLOR C_L_GRAY
-SELECTCASE ���̎���
+SELECTCASE 伐採時間
 	CASE IS <= 60 
-		PRINTFORML �@�i���ƊȒP�ɔ��ꂻ�����j
+		PRINTFORML 　（わりと簡単に伐れそうだ）
 	CASE IS <= 120
-		PRINTFORML �@�i����̂͂���Ȃ�Ɏ�Ԃ������邾�낤�j
+		PRINTFORML 　（伐るのはそれなりに手間がかかるだろう）
 	CASE IS <= 180
-		PRINTFORML �@�i������Ǝ肱���肻�����c�j
+		PRINTFORML 　（ちょっと手こずりそうだ…）
 	CASE IS <= 240
-		PRINTFORML �@�i����͋�J���������c�j
+		PRINTFORML 　（これは苦労しそうだ…）
 	CASE IS <= 300
-		PRINTFORML �@�i���𐘂��Ă���������Ȃ��Ƃ����Ȃ����낤�c�j
+		PRINTFORML 　（腰を据えてじっくりやらないといけないだろう…）
 	CASE IS <= 360
-		PRINTFORML �@�i�傪����Ȏd���ɂȂ肻�����c�j
+		PRINTFORML 　（大がかりな仕事になりそうだ…）
 	CASEELSE
-		PRINTFORML �@�i���̘r�O�ł͂��Ȃ茵�����d���ɂȂ肻�����c�j
+		PRINTFORML 　（今の腕前ではかなり厳しい仕事になりそうだ…）
 ENDSELECT
 RESETCOLOR
 PRINTL 
-;�̗́E�C�͂����{��}�C�i�X�ɂȂ�ꍇ�́A�؍ގ�I���ɖ߂�
-IF (!FLAG:70 && (BASE:MASTER:�̗� <= �����l || BASE:MASTER:�C�� <= �����l)) || (FLAG:70 && BASE:MASTER:TSP <= (���̎��� * 10) + (�T���� * 5))
-	PRINTFORMW ����𔰂�ɂ́A������ƍ��͏����������c�c�ʂ̂�T����
+;体力・気力が実施後マイナスになる場合は、木材種選択に戻る
+IF (!FLAG:70 && (BASE:MASTER:体力 <= 減少値 || BASE:MASTER:気力 <= 減少値)) || (FLAG:70 && BASE:MASTER:TSP <= (伐採時間 * 10) + (探索回数 * 5))
+	PRINTFORMW これを伐るには、ちょっと今は条件が悪い……別のを探そう
 	PRINTL 
-	�T���� ++
-	;�T���񐔂�10��𒴂����ꍇ�͖������[�v�����̂��߂Ƀ��^�[������
-	IF �T���� >= 10
-		PRINTFORMW �c�c����܂�M�����Ă�Ɩ��������Ȃ̂ŁA����͂��ꂭ�炢�ɂ��Ă�����
+	探索回数 ++
+	;探索回数が10回を超えた場合は無限ループ除けのためにリターンする
+	IF 探索回数 >= 10
+		PRINTFORMW ……あんまり熱中してると迷いそうなので、今回はこれくらいにしておこう
 		IF !FLAG:70
-			TIME += �T���� * 5
+			TIME += 探索回数 * 5
 		ELSE
-			BASE:MASTER:TSP -= �T���� * 5
+			BASE:MASTER:TSP -= 探索回数 * 5
 		ENDIF
 		RETURN -1
 	ENDIF
 	GOTO LOOP_SELECT
 ENDIF
-PRINTFORML ����𔰍̂��܂����H
+PRINTFORML これを伐採しますか？
 CALL ASK_YN
 IF !RESULT
 	CLEARLINE 4
 ELSE
 	CLEARLINE 8
-	�T���� ++
+	探索回数 ++
 	GOTO LOOP_SELECT
 ENDIF
-CALL DQPRINT("���Ȃ��͖؂�����[", 1)
-CALL DQPRINT("�w�C�w�C�z�[", 1)
-CALL DQPRINT("�w�C�w�C�z�[", 1)
-SIF ���̎��� >= 540
-	CALL DQPRINT("�c�c�c�c�c�c�c�c�c", 1)
-SIF ���̎��� >= 480
-	CALL DQPRINT("�c�c�c�c�c�c�c�c", 1)
-SIF ���̎��� >= 420
-	CALL DQPRINT("�c�c�c�c�c�c�c", 1)
-SIF ���̎��� >= 360
-	CALL DQPRINT("�c�c�c�c�c�c", 1)
-SIF ���̎��� >= 300
-	CALL DQPRINT("�c�c�c�c�c", 1)
-SIF ���̎��� >= 240
-	CALL DQPRINT("�c�c�c�c", 1)
-CALL DQPRINT("�c�c�c", 1)
-CALL DQPRINT("�c�c", 1)
+CALL DQPRINT("あなたは木をきるー", 1)
+CALL DQPRINT("ヘイヘイホー", 1)
+CALL DQPRINT("ヘイヘイホー", 1)
+SIF 伐採時間 >= 540
+	CALL DQPRINT("………………………", 1)
+SIF 伐採時間 >= 480
+	CALL DQPRINT("……………………", 1)
+SIF 伐採時間 >= 420
+	CALL DQPRINT("…………………", 1)
+SIF 伐採時間 >= 360
+	CALL DQPRINT("………………", 1)
+SIF 伐採時間 >= 300
+	CALL DQPRINT("……………", 1)
+SIF 伐採時間 >= 240
+	CALL DQPRINT("…………", 1)
+CALL DQPRINT("………", 1)
+CALL DQPRINT("……", 1)
 
-;���Ԍo�߂Ƒ̗͏���
+;時間経過と体力消費
 IF FLAG:70
-	BASE:MASTER:TSP -= (���̎��� * 10) + (�T���� * 5)
+	BASE:MASTER:TSP -= (伐採時間 * 10) + (探索回数 * 5)
 ELSE
-	DOWNBASE:MASTER:�̗� = �����l
-	DOWNBASE:MASTER:�C�� = �����l
-	TIME += ���̎��� + (�T���� * 10)
+	DOWNBASE:MASTER:体力 = 減少値
+	DOWNBASE:MASTER:気力 = 減少値
+	TIME += 伐採時間 + (探索回数 * 10)
 ENDIF
 
-;�o���ǉ�����
-EXP:MASTER:���̌o�� += MAX((���̎��� / 20), 1)
-;���s�񐔂����Ȃ����낤����m��
-SIF ITEM:�؂���̐S��
-	EXP:MASTER:���̌o�� ++
-;�傫���␳
-SIF �傫��
-	EXP:MASTER:���̌o�� += (�傫�� * 4)
-;��`���Ă��ꂽ�L�����̌o��
+;経験追加処理
+EXP:MASTER:伐採経験 += MAX((伐採時間 / 20), 1)
+;試行回数が少ないだろうから確定
+SIF ITEM:木こりの心得
+	EXP:MASTER:伐採経験 ++
+;大きさ補正
+SIF 大きさ
+	EXP:MASTER:伐採経験 += (大きさ * 4)
+;手伝ってくれたキャラの経験
 IF CHARA
-	EXP:CHARA:���̌o�� += MAX((���̎��� / 20), 1)
-	SIF �傫��
-		EXP:CHARA:���̌o�� += (�傫�� * 4)
+	EXP:CHARA:伐採経験 += MAX((伐採時間 / 20), 1)
+	SIF 大きさ
+		EXP:CHARA:伐採経験 += (大きさ * 4)
 ENDIF
 
-;�f�[�g�o��
-IF CHK_DATENOW(CFLAG:CHARA:�f�[�g��) && CHARA > 0
-	EXP:MASTER:�f�[�g�o�� ++
-	EXP:CHARA:�f�[�g�o�� ++
+;デート経験
+IF CHK_DATENOW(CFLAG:CHARA:デート中) && CHARA > 0
+	EXP:MASTER:デート経験 ++
+	EXP:CHARA:デート経験 ++
 ENDIF
 SETCOLOR 0x00FF00
-;�A�C�e�����菈��
-SELECTCASE �؍ގ�
+;アイテム入手処理
+SELECTCASE 木材種
 	CASE 12, 646
-		IF �؍ގ� == 12
-			;�|�����͂����ɐ��ޔԍ��ɕϊ� FLAG:�ۑ���ނɂ͋L�^���Ȃ�
-			PRINTFORMDL ���Ԓ�~�\�͂̉��p�ŁA�u���Ɋ����I
-			PRINTFORMW �|�̐��ނ���ɓ��ꂽ
+		IF 木材種 == 12
+			;竹だけはすぐに製材番号に変換 FLAG:丸太種類には記録しない
+			PRINTFORMDL 時間停止能力の応用で、瞬時に乾燥！
+			PRINTFORMW 竹の製材を手に入れた
 			LOG_SALES:12 ++
 		ELSE
-			;���؂ق��̏���
-			PRINTFORMW %WOOD_NAME(�؍ގ�)%����ɓ��ꂽ
-			SIF ITEM:�؍ގ� < 99
-				ITEM:�؍ގ� ++
+			;香木ほかの処理
+			PRINTFORMW %WOOD_NAME(木材種)%を手に入れた
+			SIF ITEM:木材種 < 99
+				ITEM:木材種 ++
 		ENDIF
 	CASEELSE
-		;���񂾖؂͑����ɖ؍ނɕϊ�(�������@�e���|�����Ȃ肻��)
+		;傷んだ木は即座に木材に変換(未実装　テンポ悪くなりそう)
 
-		;���ʂ̖؂Ɋւ��Ă͂܂Ƃ߂�
-		ITEM:�ۑ� ++
-		FLAG:�ۑ���� = �؍ގ�
-		;�傫����FLAG�ɔ��f
-		FLAG:�ۑ���� += 100 * �傫��
-		PRINTFORML ���Ԓ�~�\�͂̉��p�ŁA�u���Ɋ����I
-		PRINTFORMW %WOOD_NAME(FLAG:�ۑ����)%�̊ۑ�����ɓ��ꂽ
+		;普通の木に関してはまとめて
+		ITEM:丸太 ++
+		FLAG:丸太種類 = 木材種
+		;大きさをFLAGに反映
+		FLAG:丸太種類 += 100 * 大きさ
+		PRINTFORML 時間停止能力の応用で、瞬時に乾燥！
+		PRINTFORMW %WOOD_NAME(FLAG:丸太種類)%の丸太を手に入れた
 
 ENDSELECT
 RESETCOLOR
-;�f�o�b�O�p
-;IF FLAG:�ۑ����
-;	PRINTFORMW �@�@�m�F�F%WOOD_NAME(FLAG:�ۑ����)%
+;デバッグ用
+;IF FLAG:丸太種類
+;	PRINTFORMW 　　確認：%WOOD_NAME(FLAG:丸太種類)%
 ;ENDIF
 PRINTL 
 
-;�d����m�F �d���莞�ԁE�̗͏���̓T�[�r�X
-IF FLAG:�ۑ����
-	CALL WOOD_CHOPPING(FLAG:�ۑ����)
+;薪割り確認 薪割り時間・体力消費はサービス
+IF FLAG:丸太種類
+	CALL WOOD_CHOPPING(FLAG:丸太種類)
 ENDIF
 
-;�I�}�P�̏W��  �̏WLv�Ɉˑ�  �����܂ł��܂��Ȃ̂ōT���߂�
-�̏W�p���[ = TALENT:MASTER:�̏WLv * 10 + ABL:MASTER:���{ * 5 + TFLAG:�K�^�␳ * 3
+;オマケ採集物  採集Lvに依存  あくまでおまけなので控えめに
+採集パワー = TALENT:MASTER:採集Lv * 10 + ABL:MASTER:教養 * 5 + TFLAG:幸運補正 * 3
 SIF CHARA && !FLAG:70
-	�̏W�p���[ += (10 + TALENT:CHARA:�̏WLv * 10 + ABL:CHARA:���{ * 5) / 2
+	採集パワー += (10 + TALENT:CHARA:採集Lv * 10 + ABL:CHARA:教養 * 5) / 2
 
-�̏W�� = 0
-SELECTCASE RAND:(1 + 2 * SQRT(�̏W�p���[))
+採集物 = 0
+SELECTCASE RAND:(1 + 2 * SQRT(採集パワー))
 	CASE 0 TO 6
-		;���s
+		;失敗
 	CASE 7, 9, 11, 13, 15, 17, 19, 21, 23
-		IF ���̉\(CFLAG:MASTER:���݈ʒu) == 2
-			;�|�тł͉�����ɓ���Ȃ�
-		ELSEIF DAY:2 == 1 || DAY:2 == 2;�t��
-			�̏W�� = 626;�L�C�`�S
-		ELSEIF DAY:2 == 3;�H
-			SELECTCASE RAND:3;�L�C�`�S�A�A�P�r�A�Ԃǂ�
+		IF 伐採可能(CFLAG:MASTER:現在位置) == 2
+			;竹林では何も手に入らない
+		ELSEIF DAY:2 == 1 || DAY:2 == 2;春夏
+			採集物 = 626;キイチゴ
+		ELSEIF DAY:2 == 3;秋
+			SELECTCASE RAND:3;キイチゴ、アケビ、ぶどう
 				CASE 0
-					�̏W�� = 377
+					採集物 = 377
 				CASE 1
-					�̏W�� = 626
+					採集物 = 626
 				CASEELSE
-					�̏W�� = 628
+					採集物 = 628
 			ENDSELECT
 		ENDIF
-		SIF �̏W��
-			PRINTFORMW �؂ɉ����Ȃ��Ă���c
+		SIF 採集物
+			PRINTFORMW 木に何かなっている…
 	CASEELSE
-		IF ���̉\(CFLAG:MASTER:���݈ʒu) == 2;�t�̒|�тł̓^�P�m�R
+		IF 伐採可能(CFLAG:MASTER:現在位置) == 2;春の竹林ではタケノコ
 			SIF DAY:2 == 1
-				�̏W�� = 629
-		ELSEIF DAY:2 == 1 || DAY:2 == 3;�t�H
-			SELECTCASE RAND:2;���ʂ̃L�m�R���R��
+				採集物 = 629
+		ELSEIF DAY:2 == 1 || DAY:2 == 3;春秋
+			SELECTCASE RAND:2;普通のキノコか山菜
 				CASE 0
-					�̏W�� = 600
+					採集物 = 600
 				CASEELSE
-					�̏W�� = 611
+					採集物 = 611
 			ENDSELECT
-		ELSEIF DAY:2 == 2;��
-			�̏W�� = 600;			���ʂ̃L�m�R�̂�
+		ELSEIF DAY:2 == 2;夏
+			採集物 = 600;			普通のキノコのみ
 		ELSE
-			SIF RAND:2 == 0;			�~�͂����50���̊m���ŕX�̗�
-				�̏W�� = 609
+			SIF RAND:2 == 0;			冬はさらに50％の確率で氷の鱗
+				採集物 = 609
 		ENDIF
-		SIF �̏W��
-			PRINTFORMW �n�ʂɉ�������c
+		SIF 採集物
+			PRINTFORMW 地面に何かある…
 ENDSELECT
-IF �̏W��
+IF 採集物
 	SETCOLOR 0x00FF00
-	PRINTFORMW %ITEMNAME:�̏W��%����ɓ��ꂽ
+	PRINTFORMW %ITEMNAME:採集物%を手に入れた
 	RESETCOLOR
-	SIF ITEM:�̏W�� < 99
-		ITEM:�̏W�� ++
-	EXP:MASTER:�̏W�o�� ++
+	SIF ITEM:採集物 < 99
+		ITEM:採集物 ++
+	EXP:MASTER:採集経験 ++
 	SIF CHARA 
-		EXP:CHARA:�̏W�o�� ++
+		EXP:CHARA:採集経験 ++
 ENDIF
 
-;�󕠎����ƎQ���҂̔�J�x
-TCVAR:MASTER:�󕠎��� -= 25
+;空腹時刻と参加者の疲労度
+TCVAR:MASTER:空腹時刻 -= 25
 IF CHARA
-	TCVAR:CHARA:�󕠎��� -= 25
-	CALL ADD_TIRED(CHARA, POWER((�傫�� + 1) + 1, 3) * 100)
+	TCVAR:CHARA:空腹時刻 -= 25
+	CALL ADD_TIRED(CHARA, POWER((大きさ + 1) + 1, 3) * 100)
 ENDIF
 
 RETURN 1
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;���̂���
+;伐採する
 @COM_ABLE442
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(442)
 	RETURN RESULT
-SIF CFLAG:���ӂ�
+SIF CFLAG:うふふ
 	RETURN 0
-;���̉\�ꏊ�ł̂�
-SIF !���̉\(CFLAG:MASTER:���݈ʒu)
+;伐採可能場所でのみ
+SIF !伐採可能(CFLAG:MASTER:現在位置)
 	RETURN 0
-;�f�[�g���̓f�[�g����Ƃ���
-SIF FLAG:�f�[�g���� && TARGET != FLAG:�f�[�g����
+;デート中はデート相手とだけ
+SIF FLAG:デート相手 && TARGET != FLAG:デート相手
 	RETURN 0
-;������
-SIF CFLAG:MASTER:����
+;睡眠中
+SIF CFLAG:MASTER:睡眠
 	RETURN 0
-;�̗́E�C�͕s��
-SIF BASE:MASTER:�C�� < 800 || BASE:MASTER:�̗� < 800
+;体力・気力不足
+SIF BASE:MASTER:気力 < 800 || BASE:MASTER:体力 < 800
 	RETURN 0
 RETURN 1
 
 ;-----------------------------------------------------------
-;���݈ʒu���田�̃X�|�b�g������o���֐�
+;現在位置から伐採スポットを割り出す関数
 ;-----------------------------------------------------------
-@���̉\(ARG)
+@伐採可能(ARG)
 #FUNCTION
 IF !IN_HOME(ARG)
 	SELECTCASE ARG
 		CASE 50
 			RETURNF 1
-		CASE �Ίp�̒|��
+		CASE 斜角の竹林
 			RETURNF 2
-		CASE �X�̓����
+		CASE 森の入り口
 			RETURNF 3
-		CASE �[�̎��C
+		CASE 麓の樹海
 			RETURNF 4
-		CASE ��i�̋u
+		CASE 絶景の丘
 			RETURNF 5
 	ENDSELECT
 ELSE
 	SELECTCASE ARG
-		CASE 25;����̐X
+		CASE 25;鎮守の森
 			RETURNF 1
-		CASE 433;�Ίp�̒|��
+		CASE 433;斜角の竹林
 			RETURNF 2
-		CASE 507 ;�L�m�R�Q���n
+		CASE 507 ;キノコ群生地
 			RETURNF 3
-		CASE 702;�R���E��֑�����
+		CASE 702;山道・沢へ続く道
 			RETURNF 4
-		CASE 805;�R��
+		CASE 805;山頂
 			RETURNF 5
 	ENDSELECT
 ENDIF
 RETURNF 0
 
 ;-----------------------------------------------------------
-;���̃X�|�b�g���田���؍ގ������o���֐�
-;ARG ���̉\
+;伐採スポットから伐れる木材種を割り出す関数
+;ARG 伐採可能
 ;-----------------------------------------------------------
 @WOOD_SPECIES(ARG)
 #FUNCTION
-#DIM ���
+#DIM 候補
 
 $LOOP
 
-��� = RAND:12
+候補 = RAND:12
 SELECTCASE ARG
-	CASE 1;����̐X�A�d���̑��
-		SIF GROUPMATCH(���, 1, 2, 3, 6, 7, 8, 9)
-			RETURNF ���
-	CASE 2;�Ίp�̒|��
-		;�|�ނɌŒ�
+	CASE 1;鎮守の森、妖精の大樹
+		SIF GROUPMATCH(候補, 1, 2, 3, 6, 7, 8, 9)
+			RETURNF 候補
+	CASE 2;斜角の竹林
+		;竹材に固定
 		RETURNF 12
-	CASE 3;���@�̐X
-		SIF ��� == 0 && RAND:2 == 0
+	CASE 3;魔法の森
+		SIF 候補 == 0 && RAND:2 == 0
 			RETURNF 646
-		SIF GROUPMATCH(���, 1, 2, 4, 6, 7, 8, 9)
-			RETURNF ���
-	CASE 4;�[�̎��C
-		SIF ��� == 0 && RAND:2 == 0
+		SIF GROUPMATCH(候補, 1, 2, 4, 6, 7, 8, 9)
+			RETURNF 候補
+	CASE 4;麓の樹海
+		SIF 候補 == 0 && RAND:2 == 0
 			RETURNF 646
-		SIF GROUPMATCH(���, 1, 2, 3, 5, 7, 9, 10)
-			RETURNF ���
-	CASE 5;��i�̋u �W������
-		SIF GROUPMATCH(���, 3, 5, 7, 9, 10, 11)
-			RETURNF ���
+		SIF GROUPMATCH(候補, 1, 2, 3, 5, 7, 9, 10)
+			RETURNF 候補
+	CASE 5;絶景の丘 標高高め
+		SIF GROUPMATCH(候補, 3, 5, 7, 9, 10, 11)
+			RETURNF 候補
 ENDSELECT
 GOTO LOOP
 
 ;-----------------------------------------------------------
-;�ۑ��E�|�ނ̖��̂�Ԃ��֐�
-;ARG:0 �cFLAG:�ۑ���ށ@�i�؍ގ�ԍ��ł��ʂ�j
-;ARG:1 =1 �u�̑�؁E�̋��؁v�𕶎���ɔ��f���Ȃ�
-;      �ȗ������ꍇ�� =0 (���؁E��ؕ\������)
-;RETURNF 1�` ���ʂ̖� 100�` �Z�Z�̑�� 200�` �Z�Z�̋���
+;丸太・竹材の名称を返す関数
+;ARG:0 …FLAG:丸太種類　（木材種番号でも通る）
+;ARG:1 =1 「の大木・の巨木」を文字列に反映しない
+;      省略した場合は =0 (巨木・大木表示あり)
+;RETURNF 1～ 普通の木 100～ 〇〇の大木 200～ 〇〇の巨木
 ;-----------------------------------------------------------
 @WOOD_NAME(ARG:0, ARG:1 = 0)
 #FUNCTIONS
-#DIM �ԍ��␳
-#DIMS ����
+#DIM 番号補正
+#DIMS 仮名
 
-�ԍ��␳ = ARG:0 % 100
+番号補正 = ARG:0 % 100
 
-SELECTCASE �ԍ��␳
+SELECTCASE 番号補正
 	CASE 646
-		RETURNF "����"
+		RETURNF "香木"
 	CASEELSE
-		���� = %WoodName:�ԍ��␳%
+		仮名 = %WoodName:番号補正%
 ENDSELECT
 
 IF ARG:1 == 0
 	SELECTCASE ARG:0
 		CASE 101 TO 199
-			���� += "�̑��"
+			仮名 += "の大木"
 		CASE 201 TO 299
-			���� += "�̋���"
+			仮名 += "の巨木"
 	ENDSELECT
 ENDIF
-RETURNF ����
+RETURNF 仮名
 ;-----------------------------------------------------------
-;�ۑ��E�|�ނ̔��̂ɂ�����̗́E�C�͂�Ԃ��֐�
-;ARG:0 �؍ގ�ԍ�	ARG:1 �傫��
+;丸太・竹材の伐採にかかる体力・気力を返す関数
+;ARG:0 木材種番号	ARG:1 大きさ
 ;-----------------------------------------------------------
 @WOOD_EFFORT(ARG:0, ARG:1)
 #FUNCTION
-#DIM �x�[�X
+#DIM ベース
 
 SELECTCASE ARG:0
-	CASE 646;����
-		�x�[�X = 600
+	CASE 646;香木
+		ベース = 600
 	CASEELSE
-		�x�[�X = WoodEffort:(ARG:0)
+		ベース = WoodEffort:(ARG:0)
 ENDSELECT
 
 SELECTCASE ARG:1
-	CASE 1;���
-		�x�[�X += 700
-	CASE 2;����
-		�x�[�X += 1000
+	CASE 1;大木
+		ベース += 700
+	CASE 2;巨木
+		ベース += 1000
 ENDSELECT
-RETURNF �x�[�X
+RETURNF ベース
 
 ;-----------------------------------------------------------
-;�d��������邩�ǂ������m�F���āA�؍ނ���肷��
-;�ۑ�������ꍇ�̗͑́E�C�͏���Ǝ��Ԃ̌o�߂͕ʂɋL�q�����邱��
-;ARG 	FLAG:�ۑ���ށ@�Ŋۑ��̐d�����s��
-;		�ȗ�����=0  ��ʐd���E�ۑ������ł��\�E�̗͋C�͏����
+;薪割りをするかどうかを確認して、木材を入手する
+;丸太を割る場合は体力・気力消費と時間の経過は別に記述をすること
+;ARG 	FLAG:丸太種類　で丸太の薪割を行う
+;		省略時は=0  一般薪割・丸太無しでも可能・体力気力消費あり
 ;-----------------------------------------------------------
 @WOOD_CHOPPING(ARG = 0)
-#DIM �d����
-#DIM ���̃p���[
-#DIM �����l
-#DIM ���̎���
+#DIM 薪割り
+#DIM 伐採パワー
+#DIM 減少値
+#DIM 伐採時間
 
 IF ARG
-	PRINTFORM �ۑ��������Ŋ����Ė؍ނɂ��܂����H
-	�d���� = (1 + ARG / 100) * 5
+	PRINTFORM 丸太をここで割って木材にしますか？
+	薪割り = (1 + ARG / 100) * 5
 ELSE
-	PRINTFORM �d��������܂����H
-	�d���� = 3
+	PRINTFORM 薪割りをしますか？
+	薪割り = 3
 ENDIF
 
-IF (ITEM:�؍� + �d����) > 99
-	CALL COLORMESSAGE(@"�@�i�؍ނ͂�����������Ȃ����炢�������񂠂�c�j",C_GRAY,2)
+IF (ITEM:木材 + 薪割り) > 99
+	CALL COLORMESSAGE(@"　（木材はもう持ちきれないくらいたくさんある…）",C_GRAY,2)
 ELSE
 	PRINTW 
 ENDIF
 SIF ARG
-	CALL COLORMESSAGE(@"�@�i���ӁF�؍ނɂ��Ă��܂��ƁA���ނ։��H���邱�Ƃ͂ł��܂���j",C_RED,1)
+	CALL COLORMESSAGE(@"　（注意：木材にしてしまうと、製材へ加工することはできません）",C_RED,1)
 CALL ASK_YN
 IF !RESULT
-	PRINTFORMW �d��������Ė؍ނ�{�d����}��ɓ��ꂽ
+	PRINTFORMW 薪割りをして木材を{薪割り}個手に入れた
 	IF ARG
-		ITEM:�ۑ� = 0
-		FLAG:�ۑ���� = 0
-	;��ʐd���̏ꍇ�́A�̗͋C�͎��ԏ���
+		ITEM:丸太 = 0
+		FLAG:丸太種類 = 0
+	;一般薪割の場合は、体力気力時間消費
 	ELSE
-		���̃p���[ = TALENT:MASTER:����Lv * 20
-		�����l = 350 - ���̃p���[
-		���̎��� = 180 - ���̃p���[
-		IF ITEM:�`�F�[���\�[
-			�����l /= 2
-			���̎��� /= 2
+		伐採パワー = TALENT:MASTER:伐採Lv * 20
+		減少値 = 350 - 伐採パワー
+		伐採時間 = 180 - 伐採パワー
+		IF ITEM:チェーンソー
+			減少値 /= 2
+			伐採時間 /= 2
 		ENDIF
 		IF FLAG:70
-			BASE:MASTER:TSP -= �����l
+			BASE:MASTER:TSP -= 減少値
 		ELSE
-			DOWNBASE:MASTER:�̗� = �����l
-			IF ITEM:�`�F�[���\�[
-				DOWNBASE:MASTER:�C�� = �����l - 50
+			DOWNBASE:MASTER:体力 = 減少値
+			IF ITEM:チェーンソー
+				DOWNBASE:MASTER:気力 = 減少値 - 50
 			ELSE
-				DOWNBASE:MASTER:�C�� = �����l - 25
+				DOWNBASE:MASTER:気力 = 減少値 - 25
 			ENDIF
-			TIME += ���̎���
+			TIME += 伐採時間
 		ENDIF
 	ENDIF
-	;�؍ސ��̑�������
-	ITEM:�؍� = MIN(�d���� + ITEM:�؍�, 99)
+	;木材数の増加処理
+	ITEM:木材 = MIN(薪割り + ITEM:木材, 99)
 ELSE
 	IF ARG
 		CLEARLINE 5
-		PRINTFORMW �ۑ��͗��̍ޖ؏����A�R�̐��ޏ��ɂ��̂܂܎������ނ��Ƃɂ��悤�c�c
+		PRINTFORMW 丸太は里の材木商か、山の製材所にこのまま持ち込むことにしよう……
 	ENDIF
 ENDIF
 PRINTL 

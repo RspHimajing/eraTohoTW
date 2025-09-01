@@ -1,16 +1,16 @@
+﻿;
+;	入力した場所IDが自宅内部ならば0-99に差し替える関数
 ;
-;	���͂����ꏊID����������Ȃ��0-99�ɍ����ւ���֐�
+;	FLAG:(XXX + 自宅場所ID)にFLAG:(XXX + CHK_INHOME(自宅場所ID))といった形で使用している
 ;
-;	FLAG:(XXX + ����ꏊID)��FLAG:(XXX + CHK_INHOME(����ꏊID))�Ƃ������`�Ŏg�p���Ă���
-;
-;ARG,�ꏊID
+;ARG,場所ID
 @CHK_INHOME(ARG)
 #FUNCTION
 SIF MAIN_MAP == GET_MAPID(ARG)
 	RETURNF (ARG) % 100
 RETURNF ARG
 ;
-;	�ꏊ�ɂ��Ă̔�����֐����ł��Ȃ����ƍ�������́B
+;	場所についての判定を関数化できないかと作ったもの。
 ;
 @CHK_PLACE(ARG, ARGS, ARG:1 = 0, MAPID = -1)
 #FUNCTION
@@ -20,25 +20,25 @@ IF MAPID == -1
 	MAPID = GET_MAPID(ARG:1)
 ENDIF
 IF MAPID == MAIN_MAP
-	TARGET_INHOME = CFLAG:ARG:���݈ʒu % 100
+	TARGET_INHOME = CFLAG:ARG:現在位置 % 100
 ELSE
 	TARGET_INHOME = -1
 ENDIF
 
 IF ARGS == "MASTER"
-	SIF CFLAG:ARG:���݈ʒu == CFLAG:MASTER:���݈ʒu
+	SIF CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置
 		RETURNF 1
 ELSEIF ARGS == "ADDRESS"
-	SIF CFLAG:ARG:���݈ʒu == ARG:1 + MAPID * 100 && CFLAG:ARG:���݈ʒu != 1000
+	SIF CFLAG:ARG:現在位置 == ARG:1 + MAPID * 100 && CFLAG:ARG:現在位置 != 1000
 		RETURNF 1
 ELSEIF ARGS == "FLAG"
-	SIF CFLAG:ARG:���݈ʒu == FLAG:(ARG:1)
+	SIF CFLAG:ARG:現在位置 == FLAG:(ARG:1)
 		RETURNF 1
 ENDIF
 RETURNF 0
 
 ;
-;	�ꏊ�ɂ��Ă̓��͂��֐����ł��Ȃ����ƍ��������
+;	場所についての入力を関数化できないかと作ったもの
 ;
 @SET_PLACE(ARG, ARGS, ARG:1 = 0, MAPID = -1)
 #DIM MAPID
@@ -48,20 +48,20 @@ IF MAPID == -1
 ENDIF
 
 IF ARGS == "MASTER"
-	CFLAG:ARG:���݈ʒu = CFLAG:MASTER:���݈ʒu
+	CFLAG:ARG:現在位置 = CFLAG:MASTER:現在位置
 ELSEIF ARGS == "ADDRESS"
-	CFLAG:ARG:���݈ʒu = ARG:1 + MAPID * 100
+	CFLAG:ARG:現在位置 = ARG:1 + MAPID * 100
 ELSEIF ARGS == "FLAG"
-	CFLAG:ARG:���݈ʒu = FLAG:(ARG:1)
+	CFLAG:ARG:現在位置 = FLAG:(ARG:1)
 ENDIF
 ;-------------------------------------------------
 ;
-;	���͂���MAPID��MAIN_MAP�ƈ�v����ꍇ��0��Ԃ��֐�
-;	IF CFLAG:�L����:�f�[�g�� �̗ނł͂��Ȃ炸�g������
+;	入力したMAPIDがMAIN_MAPと一致する場合に0を返す関数
+;	IF CFLAG:キャラ:デート中 の類ではかならず使うこと
 ;	
-;	����:MAIN_MAP, 0, 1, ... , MAIN_MAP-1, MAIN_MAP+1, ...
-;	�o��:             0, 1, 2, ... ,    MAIN_MAP, MAIN_MAP+1, ...
-;MAPID_DATE, ��{CFLAG:�`:�f�[�g���𒆂ɓ����
+;	入力:MAIN_MAP, 0, 1, ... , MAIN_MAP-1, MAIN_MAP+1, ...
+;	出力:             0, 1, 2, ... ,    MAIN_MAP, MAIN_MAP+1, ...
+;MAPID_DATE, 基本CFLAG:～:デート中を中に入れる
 ;-------------------------------------------------
 @CHK_DATENOW(MAPID_DATE)
 #FUNCTION
@@ -74,8 +74,8 @@ SIF MAPID_DATE > MAIN_MAP
 	RETURNF MAPID_DATE
 
 ;-------------------------------------------------
-;�ꏊID��������MAPID��Ԃ��֐�
-;ARG, �ꏊID
+;場所IDが属するMAPIDを返す関数
+;ARG, 場所ID
 ;-------------------------------------------------
 @GET_MAPID(ARG)
 #FUNCTION
@@ -85,8 +85,8 @@ RETURNF ARG / 100
 #FUNCTION
 RETURNF ARG % 100 % 10
 ;-------------------------------------------------
-;������ROUND�֐�����
-;ARG <= ARG:1 <= ARG:2�Ȃ��1���A�����łȂ����0��Ԃ�
+;いわゆるROUND関数判定
+;ARG <= ARG:1 <= ARG:2ならば1を、そうでなければ0を返す
 ;-------------------------------------------------
 @CHK_FOCUS(ARG, ARG:1, ARG:2)
 #FUNCTION
@@ -96,10 +96,10 @@ RETURNF ARG % 100 % 10
 SIF INRANGE(ARG:1, ARG:0, ARG:2)
 	RETURNF 1
 SIF ARG > ARG:2
-	PRINT ARG:0 > ARG:2 �G���[
+	PRINT ARG:0 > ARG:2 エラー
 RETURNF 0
 ;-------------------------------------------------
-;������ROUND�֐��o��
+;いわゆるROUND関数出力
 ;-------------------------------------------------
 @CALC_FOCUS(ARG, ARG:1, ARG:2)
 #FUNCTION
@@ -111,22 +111,22 @@ RETURNF ARG:1
 
 
 ;-------------------------------------------------
-;�ݑ��
+;在宅判定
 ;CALL		USER
-;ARG		�L�����ԍ�
-;RETURN		0=���_�ɂ��Ȃ��A1=���_�ɂ���A2=�Q���̌�����
-;COMMENT	�w��L���������_�ɂ��邩����
+;ARG		キャラ番号
+;RETURN		0=拠点にいない、1=拠点にいる、2=参道の向こう
+;COMMENT	指定キャラが拠点にいるか判定
 ;-----------------------------------------------------------
 @AT_HOME(ARG)
 #FUNCTION
-RETURNF IN_HOME(CFLAG:ARG:���݈ʒu)
+RETURNF IN_HOME(CFLAG:ARG:現在位置)
 
 ;-------------------------------------------------
-;���_����
+;拠点判定
 ;CALL		USER
-;ARG		�ꏊID
-;RETURN		0=���_�ł͂Ȃ��A1=���_�A2=�Q���̌�����
-;COMMENT	�w��L���������_�ɂ��邩����
+;ARG		場所ID
+;RETURN		0=拠点ではない、1=拠点、2=参道の向こう
+;COMMENT	指定キャラが拠点にいるか判定
 ;-----------------------------------------------------------
 @IN_HOME(ARG)
 #FUNCTION
@@ -140,12 +140,12 @@ ELSE
 ENDIF
 
 ;-------------------------------------------------
-;�n��敪����֐�
-;����_�Ѓ}�b�v�ɂ�����u����_�Ёv�u�O�d���̉Ɓv�u������Ձv�̂悤�Ȓn��敪
-;�n�_ID��AREA��MAP�����z���S�́A�݂�����
-;���ł���MAP�̃X�|�b�g�����኱���������ςł��i�҂����킹�ꏊ�̎w��ɂ͎g���Ȃ����x�H�j
-;MAIN_MAP���Q�Ƃ��ċ��_�}�b�v����/���ł����}�b�v�����؂�ւ��Ă���_�ɒ���
-;����_�ЍݏZ���ɔ���_�Ђ̂��ł����}�b�v��ł̔ԍ���n���Ă���肭���삵�Ȃ�
+;地域区分判定関数
+;博麗神社マップにおける「博麗神社」「三妖精の家」「夢幻遺跡」のような地域区分
+;地点ID→AREA→MAP→幻想郷全体、みたいな
+;おでかけMAPのスポットよりも若干おおざっぱです（待ち合わせ場所の指定には使えない程度？）
+;MAIN_MAPを参照して拠点マップ判定/おでかけマップ判定を切り替えている点に注意
+;博麗神社在住時に博麗神社のおでかけマップ上での番号を渡しても上手く動作しない
 ;-------------------------------------------------
 @MAP_AREANAME(PLACE_ID)
 #FUNCTIONS
@@ -153,9 +153,9 @@ ENDIF
 #LOCALSSIZE 1
 #DIM PLACE_ID
 SIF PLACE_ID == OMANEKIBEYA()
-	RETURNF "����"
+	RETURNF "私室"
 SIF PLACE_ID == SUKIMA()
-	RETURNF "�X�L�}���"
+	RETURNF "スキマ空間"
 SELECTCASE GET_MAPID(PLACE_ID)
 CASE 0
 	RETURNF MAP0_AREANAME(PLACE_ID)
@@ -178,64 +178,43 @@ CASE 8
 CASE 9
 	RETURNF MAP9_AREANAME(PLACE_ID)
 CASE 10
-	RETURNF MAP9_AREANAME(PLACE_ID)
+	RETURNF MAP10_AREANAME(PLACE_ID)
 ENDSELECT
 
-
-
-@MAP10_AREANAME(PLACE_ID)
-#FUNCTIONS
-#LOCALSIZE 1
-#LOCALSSIZE 1
-#DIM PLACE_ID
-IF MAIN_MAP == 10
-ELSE
-	SELECTCASE PLACE_ID
-	CASE 101
-		RETURNF "�ň��ʘH"
-	CASE 1050, 1060, 1070
-		RETURNF "���̓s"
-	CASE 1080, 1090
-		RETURNF "���s�x�O"
-	CASEELSE
-		RETURNF "����"
-	ENDSELECT
-ENDIF
-
 ;-------------------------------------------------
-;ROOMDATA���Q�Ƃ��Ď{�݂̗L����\������֐�
+;ROOMDATAを参照して施設の有無を表示する関数
 ;ARG	MAP_ID
 ;-------------------------------------------------
-@�����f�[�^(ARG)
+@物件データ(ARG)
 #DIM MAPDATA
 VARSET MAPDATA
 VARSET LOCAL
-PRINT �{�݁F
-;�}�b�v�f�[�^�̎Q��
+PRINT 施設：
+;マップデータの参照
 FOR LOCAL, 1, 100
-	SIF (ROOMDATA:LOCAL & �ꏊ_���C) != 0
-		MAPDATA |= �ꏊ_���C
-	SIF (ROOMDATA:LOCAL & �ꏊ_�~�[) != 0
-		MAPDATA |= �ꏊ_�~�[
-	SIF (ROOMDATA:LOCAL & �ꏊ_�P��) != 0
-		MAPDATA |= �ꏊ_�P��
-	SIF (ROOMDATA:LOCAL & �ꏊ_�׋�) != 0
-		MAPDATA |= �ꏊ_�׋�
-	SIF (ROOMDATA:LOCAL & �ꏊ_�؉�) != 0
-		MAPDATA |= �ꏊ_�؉�
-	SIF (ROOMDATA:LOCAL & �ꏊ_�V�̐�) != 0
-		MAPDATA |= �ꏊ_�V�̐�
+	SIF (ROOMDATA:LOCAL & 場所_風呂) != 0
+		MAPDATA |= 場所_風呂
+	SIF (ROOMDATA:LOCAL & 場所_厨房) != 0
+		MAPDATA |= 場所_厨房
+	SIF (ROOMDATA:LOCAL & 場所_訓練) != 0
+		MAPDATA |= 場所_訓練
+	SIF (ROOMDATA:LOCAL & 場所_勉強) != 0
+		MAPDATA |= 場所_勉強
+	SIF (ROOMDATA:LOCAL & 場所_菜園) != 0
+		MAPDATA |= 場所_菜園
+	SIF (ROOMDATA:LOCAL & 場所_天の声) != 0
+		MAPDATA |= 場所_天の声
 NEXT
 FONTBOLD
-CALL COLORMESSAGE(@"�y���C�z", (MAPDATA & �ꏊ_���C) ? C_WHITE # C_GRAY, 0)
-CALL COLORMESSAGE(@"�y�~�[�z", (MAPDATA & �ꏊ_�~�[) ? C_WHITE # C_GRAY, 0)
-CALL COLORMESSAGE(@"�y�P���z", (MAPDATA & �ꏊ_�P��) ? C_WHITE # C_GRAY, 0)
-CALL COLORMESSAGE(@"�y�׋��z", (MAPDATA & �ꏊ_�׋�) ? C_WHITE # C_GRAY, 0)
-CALL COLORMESSAGE(@"�y�؉��z", (MAPDATA & �ꏊ_�؉�) ? C_WHITE # C_GRAY, 0)
-CALL COLORMESSAGE(@"�y�V�̐��z", (MAPDATA & �ꏊ_�V�̐�) ? C_WHITE # C_GRAY, 0)
+CALL COLORMESSAGE(@"【風呂】", (MAPDATA & 場所_風呂) ? C_WHITE # C_GRAY, 0)
+CALL COLORMESSAGE(@"【厨房】", (MAPDATA & 場所_厨房) ? C_WHITE # C_GRAY, 0)
+CALL COLORMESSAGE(@"【訓練】", (MAPDATA & 場所_訓練) ? C_WHITE # C_GRAY, 0)
+CALL COLORMESSAGE(@"【勉強】", (MAPDATA & 場所_勉強) ? C_WHITE # C_GRAY, 0)
+CALL COLORMESSAGE(@"【菜園】", (MAPDATA & 場所_菜園) ? C_WHITE # C_GRAY, 0)
+CALL COLORMESSAGE(@"【天の声】", (MAPDATA & 場所_天の声) ? C_WHITE # C_GRAY, 0)
 FONTREGULAR
 
-;�n�_�̎Q��
+;地点の参照
 FOR LOCAL, MINROOM(), MAXROOM
 	SIF FISHING_SPOT(LOCAL)
 		LOCAL:1 = 1
@@ -270,46 +249,46 @@ FOR LOCAL, 1, 20
 	IF LOCAL:LOCAL
 		SELECTCASE LOCAL
 		CASE 1
-			PRINTFORM �y�ނ�z
+			PRINTFORM 【釣り】
 		CASE 2
-			PRINTFORM �y�Ǐ��z
+			PRINTFORM 【読書】
 		CASE 3
-			PRINTFORM �y�̏W�z
+			PRINTFORM 【採集】
 		CASE 4
-			PRINTFORM �y�����z
+			PRINTFORM 【調合】
 		CASE 5
-			PRINTFORM �y�I�X�z
+			PRINTFORM 【露店】
 		CASE 6
-			PRINTFORM �y�K���z
+			PRINTFORM 【銭湯】
 		CASE 7
-			PRINTFORM �y���݂����z
+			PRINTFORM 【おみくじ】
 		CASE 8
-			PRINTFORM �y�����z
+			PRINTFORM 【守矢くじ】
 		CASE 9
-			PRINTFORM �y�H���i�X�z
+			PRINTFORM 【食料品店】
 		CASE 10
-			PRINTFORM �y�ԉ��z
+			PRINTFORM 【花屋】
 		CASE 11
-			PRINTFORM �y�����z
+			PRINTFORM 【酒屋】
 		CASE 12
-			PRINTFORM �y�ݖ{���z
+			PRINTFORM 【貸本屋】
 		CASE 13
-			PRINTFORM �y���S���z
+			PRINTFORM 【八百屋】
 		CASE 14
-			PRINTFORM �y�J�W�m�z
+			PRINTFORM 【カジノ】
 		ENDSELECT
 	ENDIF
 NEXT
 PRINTL
-PRINT �Z�l�F
-;�L�����N�^�[�\��
+PRINT 住人：
+;キャラクター表示
 FOR LOCAL, 1, CHARANUM
-	IF MAP_�Z�l(MAIN_MAP, LOCAL)
+	IF MAP_住人(MAIN_MAP, LOCAL)
 		SIF LOCAL:21
-			PRINTFORM �A
+			PRINTFORM 、
 		RESULT = 0
 		TRYCALLFORM M_KOJO_K{LOCAL}
-		PRINTFORM \@ LOCAL:20 ? �A # \@\@ RESULT ? * # \@%CALLNAME:LOCAL%
+		PRINTFORM \@ LOCAL:20 ? 、 # \@\@ RESULT ? * # \@%CALLNAME:LOCAL%
 		LOCAL:21 ++
 	ENDIF
 NEXT

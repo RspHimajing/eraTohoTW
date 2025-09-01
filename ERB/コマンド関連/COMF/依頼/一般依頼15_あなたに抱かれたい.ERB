@@ -1,931 +1,931 @@
-;���ۊ֐�
-;F�֐���TRYCALL�n���g���Ȃ��̂Œʏ�֐��ő��۔z���������Ⴄ
-@EXIST_��ʈ˗�15
+﻿;存否関数
+;F関数はTRYCALL系が使えないので通常関数で存否配列を作っちゃう
+@EXIST_一般依頼15
 #LOCALSIZE 1
 #LOCALSSIZE 1
 
-;�I�u�W�F�N�g�{��
-;������ARG�œn�����̂�CLIENT_ID�ł�
-@��ʈ˗�15(ARG, O_DATA, V_NAME)
+;オブジェクト本体
+;ここでARGで渡されるのはCLIENT_IDです
+@一般依頼15(ARG, O_DATA, V_NAME)
 #FUNCTION
 #LOCALSIZE 1
 #LOCALSSIZE 1
 #DIMS O_DATA
 #DIMS V_NAME
 SELECTCASE O_DATA
-CASE "�˗���"
-	IF TALENT:ARG:���m
-		CALLF MAKE_STR(V_NAME, @"%TEXTR("�����h�L�h�L�����/���҂����񂶂񂷂��")%")
-	ELSEIF TALENT:ARG:�}�]
-		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%��%TEXTR("�Ƃ��ꂽ��/�Œ��ꒃ�ɂ��ꂽ��")%")
+CASE "依頼名"
+	IF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, @"%TEXTR("胸がドキドキするの/お股がじんじんするの")%")
+	ELSEIF TALENT:ARG:マゾ
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に%TEXTR("犯されたい/滅茶苦茶にされたい")%")
 	ELSE
-		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%�ɕ����ė~����")
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に抱いて欲しい")
 	ENDIF
-CASE "�˗����e�\��"
-	IF TALENT:ARG:���m
-		CALLF MAKE_STR(V_NAME, "�Ȃ�Ƃ�����")
-	ELSEIF TALENT:ARG:�}�]
-		CALLF MAKE_STR(V_NAME, "�]�݂ǂ���s�߂Ă��")
+CASE "依頼内容表示"
+	IF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, "なんとかして")
+	ELSEIF TALENT:ARG:マゾ
+		CALLF MAKE_STR(V_NAME, "望みどおり虐めてやる")
 	ELSE
-		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%�̗~���s������������")
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の欲求不満を解消する")
 	ENDIF
-CASE "�˗���V�\��"
-	IF TALENT:ARG:���m
-		CALLF MAKE_STR(V_NAME, "��������")
+CASE "依頼報酬表示"
+	IF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, "お小遣い")
 	ELSE
-	;���Z�p�𔄂�ƍl������Z�I*5000�~�Ƃ��̂������̂����H
-		CALLF MAKE_STR(V_NAME, "\\20000(�z��)")
+	;性技術を売ると考えたら技巧*5000円とかのがいいのかも？
+		CALLF MAKE_STR(V_NAME, "\\20000(ホ別)")
 	ENDIF
-CASE "�˗����s�R�}���h��"
-	IF TALENT:ARG:���m
-		CALLF MAKE_STR(V_NAME, "�Ȃ�Ƃ����Ă�����")
-	ELSEIF TALENT:ARG:�}�]
-		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%��Ƃ�")
+CASE "依頼実行コマンド名"
+	IF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, "なんとかしてあげる")
+	ELSEIF TALENT:ARG:マゾ
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%を犯す")
 	ELSE
-		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%�����")
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%を抱く")
 	ENDIF
-CASE "�˗����e"
-	CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(0, "���"))
-CASE "�˗��T�u"
-CASE "�˗�����"
-;�������ł͂Ȃ�������Ɋm�肵�܂�
-CASE "�˗�������"
-	;�v���C�h������������p���炢�������Ă�L�����͌����o���Â炢���낤����m���ቺ
-	IF TALENT:ARG:�v���C�h == 1 || TALENT:ARG:㵒p�S == 1
+CASE "依頼内容"
+	CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(0, "作業"))
+CASE "依頼サブ"
+CASE "依頼期限"
+;発生時ではなく受託時に確定します
+CASE "依頼発生率"
+	;プライドが高かったり恥じらいを持ってるキャラは言い出しづらいだろうから確率低下
+	IF TALENT:ARG:プライド == 1 || TALENT:ARG:羞恥心 == 1
 		CALLF MAKE_INT(V_NAME, 9)
-	;�����ݒ�Ń����}�����z���ɂ����ꍇ�͈˗������p�x��������ƈ��@�����ɂȂ肻�������烄���}���̏ꍇ�͊m���ቺ
-	;�����ɗ��܂��Ă�x�Ɋւ�炸��������悤�ɂ��ăo�����X������Ƃ����Ȃ�
-	ELSEIF TALENT:ARG:�����}��
+	;初期設定でヤリマン幻想郷にした場合は依頼発生頻度高すぎると阿鼻叫喚になりそうだからヤリマンの場合は確率低下
+	;かわりに溜まってる度に関わらず発生するようにしてバランスが取れるといいなぁ
+	ELSEIF TALENT:ARG:ヤリマン
 		CALLF MAKE_INT(V_NAME, 4)
-	;����ȊO�͔��������������߂Ȃ̂Ŋ�{�̔������͂Ƃ肠�������߂�
+	;それ以外は発生条件が厳しめなので基本の発生率はとりあえず高めに
 	ELSE
 		CALLF MAKE_INT(V_NAME, 15)
 	ENDIF
-CASE "�˗���������"
-;�Z�t��or���~�����܂��Ă�x700�ȏ� or �����}��
-	SIF TALENT:ARG:�Z�t�� && CFLAG:TARGET:���܂��Ă�x > 700 || TALENT:ARG:���~ && CFLAG:TARGET:���܂��Ă�x > 700 || TALENT:ARG:�����}��
+CASE "依頼発生条件"
+;セフレor愛欲かつ溜まってる度700以上 or ヤリマン
+	SIF TALENT:ARG:セフレ && CFLAG:TARGET:溜まってる度 > 700 || TALENT:ARG:愛欲 && CFLAG:TARGET:溜まってる度 > 700 || TALENT:ARG:ヤリマン
 		CALLF MAKE_INT(V_NAME, 1)
-CASE "�˗�����\����"
+CASE "依頼受託可能条件"
 	CALLF MAKE_INT(V_NAME, 1)
-CASE "�˗����s�\����"
+CASE "依頼実行可能条件"
 	CALLF MAKE_INT(V_NAME, 1)
-;����/���s������CARRYOUT�Œ��ڏ���
-;SOURCE��ITEM����A����ώG�ɂȂ�̂�
-CASE "�˗����ŏ���"
-;�˗��ȊO�̗v���ŗ��܂��Ă�x���������ꂽ�ꍇ������ׂ��Ȃ̂�������Ȃ����Ǖ��@�Ƃ��悭�킩��Ȃ��̂ŎG�ɃX���[
+;成功/失敗処理はCARRYOUTで直接書く
+;SOURCEやITEM入手、消費が煩雑になるので
+CASE "依頼消滅条件"
+;依頼以外の要因で溜まってる度が解消された場合消えるべきなのかもしれないけど文法とかよくわかんないので雑にスルー
 	SIF RAND:100 < 30
 		CALLF MAKE_INT(V_NAME, 1)
-CASE "�˗��l�A��o���\"
+CASE "依頼人連れ出し可能"
 	CALLF MAKE_INT(V_NAME, 1)
 ENDSELECT
 
 
 
-@IRAI_���15(CHARA, IRAI_ID, SCENE)
+@IRAI_一般15(CHARA, IRAI_ID, SCENE)
 #DIM  CHARA
 #DIM  IRAI_ID
 #DIMS SCENE
 #DIM  CLIENT_ID
-#DIM �ꏊ
-;1=�Ώۂ̎��� 2=�A�ꍞ�ݏh�E���u�z 3=���h����p 4=���̑�
-#DIM ������
-#DIM ��{������
-#DIM �D���x�㏸��
-#DIM ��
-#DIM �o��������,58
+#DIM 場所
+;1=対象の自室 2=連れ込み宿・ラブホ 3=紫派生専用 4=その他
+#DIM 注入量
+#DIM 基本注入量
+#DIM 好感度上昇量
+#DIM 回数
+#DIM 経験増加数,58
 #DIMS PLACE
 CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
 SELECTCASE SCENE
-CASE "�˗������\��"
-;������p�̕\������݂��������p
-;����ς݂̈˗��\���Ŏg�p����܂�
+CASE "依頼条件表示"
+;何か専用の表示情報を設けたい時用
+;受託済みの依頼表示で使用されます
 ;
-;PRINT�n������SOURCE�Ƃ��͓��ꂿ��_���AWAIT��������
-;�����ȊO�̕\�����ڂ�
-;PRINTFORML �@�@�@�@�@�F
-;�ƂȂ��Ă���̂ŃX�y�[�X�𑵂����ق������h�����ǂ��ł�
+;PRINT系だけでSOURCEとかは入れちゃダメ、WAITも無しで
+;ここ以外の表示項目は
+;PRINTFORML 　　　　　：
+;となっているのでスペースを揃えたほうが見栄えが良いです
 
-CASE "�˗����s��"
-;����CASE�Ɍ���ARESULT���Ӗ��������܂�
-;�˗����s����RESULT�ɂ�IRAI_CONST_RESULT()���g�p���Ă�������
-;�\�Ȉ�����"�L�����Z��", "���s���Đ���", "���s���Ď��s", "���s���Ė�����"�ł�
-;�Ǝ��������d���݂�������"���s���Ė�����"�Ő扄�΂�����Ȃ肵�Ă�������
+CASE "依頼実行時"
+;このCASEに限り、RESULTが意味を持ちます
+;依頼実行時のRESULTにはIRAI_CONST_RESULT()を使用してください
+;可能な引数は"キャンセル", "実行して成功", "実行して失敗", "実行して未解決"です
+;独自処理を仕込みたい時は"実行して未解決"で先延ばしするなりしてください
 ;
-;"�˗����s��"�Ɍ����Ă����΁ACHARA��TARGET�Ɠ���ł���A�K������CLIENT_ID�ƈ�v����Ƃ͌���܂���
-;�X�̃P�[�X�Ŋm�F����K�v������܂�
-;���̈˗��́u��Ɓv�����ł���ACLIENT��TARGET�ɂȂ��Ă��鎞�̂ݎ��s�ł��܂�
+;"依頼実行時"に限っていえば、CHARAはTARGETと同一であり、必ずしもCLIENT_IDと一致するとは限りません
+;個々のケースで確認する必要があります
+;この依頼は「作業」扱いであり、CLIENTがTARGETになっている時のみ実行できます
 ;
 ;
-VARSET �o��������
-�� = MAX(MIN(ABL:CLIENT_ID:�~�] / 2, 5) + CFLAG:CLIENT_ID:���܂��Ă�x / 200,1)
-������ = 0
+VARSET 経験増加数
+回数 = MAX(MIN(ABL:CLIENT_ID:欲望 / 2, 5) + CFLAG:CLIENT_ID:溜まってる度 / 200,1)
+注入量 = 0
 
-�o��������:0 += 1 + RAND:(�� * 2) 
-�o��������:4 += 3 + ABL:CLIENT_ID:�l���o * 2
-�o��������:3 += RAND:(�� * 2) 
-�o��������:5 += �o��������:0 / 2
-�o��������:8 += �o��������:3 / 2
-�o��������:10 += �o��������:0 / 2
-�o��������:25 = �o��������:4
-�o��������:27 = �o��������:4
-EXP:MASTER:�l�o�� += �o��������:4
-EXP:MASTER:�L�X�o�� += �o��������:4
-EXP:MASTER:�����o�� += �o��������:4
-��{������ = (ABL:CLIENT_ID:�S + 1) * 20 + BASE:MASTER:���� / 25
-FOR LOCAL,1,��
-	������ += ��{������ + RAND:(��{������)
+経験増加数:0 += 1 + RAND:(回数 * 2) 
+経験増加数:4 += 3 + ABL:CLIENT_ID:Ｍ感覚 * 2
+経験増加数:3 += RAND:(回数 * 2) 
+経験増加数:5 += 経験増加数:0 / 2
+経験増加数:8 += 経験増加数:3 / 2
+経験増加数:10 += 経験増加数:0 / 2
+経験増加数:25 = 経験増加数:4
+経験増加数:27 = 経験増加数:4
+EXP:MASTER:Ｍ経験 += 経験増加数:4
+EXP:MASTER:キス経験 += 経験増加数:4
+EXP:MASTER:口淫経験 += 経験増加数:4
+基本注入量 = (ABL:CLIENT_ID:膣 + 1) * 20 + BASE:MASTER:精力 / 25
+FOR LOCAL,1,回数
+	注入量 += 基本注入量 + RAND:(基本注入量)
 NEXT
 
-������ = MIN(������, BASE:MASTER:����)
+注入量 = MIN(注入量, BASE:MASTER:精力)
 
-CALL ADD_SAMEN_V(CLIENT_ID, ������)
+CALL ADD_SAMEN_V(CLIENT_ID, 注入量)
 
 
-;�ȉ��f�t�H���g�n�̕�
+;以下デフォルト地の文
 
-IF TALENT:CLIENT_ID:���m
-	PRINTFORML %CALLNAME:MASTER%�͖��m�̋����Ɍ˘f���Ȃ���M���f�������ڂ�%CALLNAME:CLIENT_ID%�̎�������āA
-ELSEIF TALENT:CLIENT_ID:㵒p�S == 1
-	PRINTFORML %CALLNAME:MASTER%�͒p���炢�ɖj����߂�%CALLNAME:CLIENT_ID%�̎�������āA
-;���̏ꍇ�͈ȉ��̔h���Ɍq���邽�߂Ɏ��哱�����
+IF TALENT:CLIENT_ID:無知
+	PRINTFORML %CALLNAME:MASTER%は未知の興奮に戸惑いながら熱い吐息をこぼす%CALLNAME:CLIENT_ID%の手を引いて、
+ELSEIF TALENT:CLIENT_ID:羞恥心 == 1
+	PRINTFORML %CALLNAME:MASTER%は恥じらいに頬を染める%CALLNAME:CLIENT_ID%の手を引いて、
+;紫の場合は以下の派生に繋げるために紫主導限定で
 ELSEIF RAND:2 == 0 || CLIENT_ID == 26
-	PRINTFORML %CALLNAME:CLIENT_ID%�͉����ۂ��΂݂𕂂��ׂȂ���%CALLNAME:MASTER%�̎�������āA
+	PRINTFORML %CALLNAME:CLIENT_ID%は艶っぽい笑みを浮かべながら%CALLNAME:MASTER%の手を引いて、
 ELSE
-	PRINTFORML %CALLNAME:MASTER%�͐؂Ȃ����ɑ̂��悶��%CALLNAME:CLIENT_ID%��%TEXTR("���������/��������񂹂Ȃ���/")%�A
+	PRINTFORML %CALLNAME:MASTER%は切なそうに体をよじる%CALLNAME:CLIENT_ID%の%TEXTR("手を引いて/腰を抱き寄せながら/")%、
 ENDIF
 
-	;�ꏊ����
-	;���̃L�����̎���������MAP�̏ꍇ33%�Ŏ����ɘA�ꍞ��
-	IF GET_MAPID(CFLAG:MASTER:���݈ʒu) == GET_MAPID(GET_CHARAHOME(CLIENT_ID)) && RAND:3 ==0
-		PRINTFORMW %CALLNAME:CLIENT_ID%�̎����ɂ�������
-			IF TALENT:CLIENT_ID:�v���C�h == 1
-				PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-				PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+	;場所分岐
+	;そのキャラの自室があるMAPの場合33%で自室に連れ込む
+	IF GET_MAPID(CFLAG:MASTER:現在位置) == GET_MAPID(GET_CHARAHOME(CLIENT_ID)) && RAND:3 ==0
+		PRINTFORMW %CALLNAME:CLIENT_ID%の自室にしけ込んだ
+			IF TALENT:CLIENT_ID:プライド == 1
+				PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+				PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 			ELSE
 			ENDIF
-		�ꏊ = 1
-	;������B�����ȊO�͏ꏊ��킸�����Ȃ�
+		場所 = 1
+	;紫限定。自室以外は場所問わずこうなる
 	ELSEIF CLIENT_ID == 26
-		PRINTFORMW ���������J����X�L�}�ւ�%CALLNAME:MASTER%�𓱂���
+		PRINTFORMW 昏く口を開けるスキマへと%CALLNAME:MASTER%を導いた
 		PRINTFORML 
-		PRINTFORMW �c�c�c
+		PRINTFORMW ………
 		PRINTFORML 
 		PRINTFORML 
-		PRINTFORMW �c�c�c�c�c�c
+		PRINTFORMW ………………
 			SELECTCASE RAND:4
 				CASE 0
 					PRINTFORML 
-					PRINTFORML �X�L�}���o��ƁA���z�������ǂ�����������C�Ɩ�̊X�Ɠ��̌�����%CALLNAME:MASTER%���}����
-					PRINTFORMW ���΂��΂����l�I��������Ŕ��ڂ����������́A�ǂ����O�̐��E�̃��u�z�e���̂悤��
+					PRINTFORML スキマを出ると、幻想郷よりもどこか煙たい空気と夜の街独特の喧騒が%CALLNAME:MASTER%を迎えた
+					PRINTFORMW けばけばしいネオンが光る看板が目を引くここは、どうやら外の世界のラブホテルのようだ
 					PRINTFORML 
-					PRINTFORMW �u���������̂��A�܂�����Ƃ��������̂ł��傤�H�v
+					PRINTFORMW 「こういうのも、また風情といったものでしょう？」
 					PRINTFORML 
-					PRINTFORMW ���������Ĕޏ���%CALLNAME:MASTER%�̘r������ăG���g�����X�ւƕ��݂�i�߂�
-					CALL ��ʈ˗�15_AEGI_YUKARI
+					PRINTFORMW そう言って彼女は%CALLNAME:MASTER%の腕を抱いてエントランスへと歩みを進めた
+					CALL 一般依頼15_AEGI_YUKARI
 					PRINTFORML 
-					PRINTFORML �}�W�b�N�~���[�z���ɃV�����[�𗁂т�%CALLNAME:CLIENT_ID%�̎p�ɗ~���}�����ꂸ�A
-					PRINTFORMW %CALLNAME:MASTER%�̓o�X���[���ɗ�������%CALLNAME:CLIENT_ID%���P����
+					PRINTFORML マジックミラー越しにシャワーを浴びる%CALLNAME:CLIENT_ID%の姿に欲情を抑えきれず、
+					PRINTFORMW %CALLNAME:MASTER%はバスルームに乱入して%CALLNAME:CLIENT_ID%を襲った
 					PRINTFORML 
-					PRINTFORML �u�҂ĂȂ��́H�v�Ȃǂƌ����Ȃ�����܂񂴂�ł��Ȃ�������%CALLNAME:CLIENT_ID%��
-					PRINTFORMW ���҂ɓ����������鏊��%CALLNAME:MASTER%�̓��~�Ɋт���A�����������𗁏ꂢ���ς��ɋ�������
+					PRINTFORML 「待てないの？」などと言いながらもまんざらでもなさそうな%CALLNAME:CLIENT_ID%は
+					PRINTFORMW 期待に蕩けきった秘所を%CALLNAME:MASTER%の肉欲に貫かれ、美しい艶声を浴場いっぱいに響かせる
 					PRINTFORML 
-					PRINTFORML �ǂɎ�������ďb�̂悤�Ɍ�납��q�{��s�˂Ă���%CALLNAME:CLIENT_ID%�͂̂������ĉx�сA
-					PRINTFORMW �S�ǂ����イ���イ�ƒ��ߏグ��%CALLNAME:MASTER%�̃y�j�X�ɛZ�т�
+					PRINTFORML 壁に手をつかせて獣のように後ろから子宮を捏ねてやると%CALLNAME:CLIENT_ID%はのけぞって悦び、
+					PRINTFORMW 膣壁をきゅうきゅうと締め上げて%CALLNAME:MASTER%のペニスに媚びる
 					PRINTFORML 
-					PRINTFORML �₪�Č��E���}����%CALLNAME:MASTER%��%CALLNAME:CLIENT_ID%�̐K�ɃU�[�������Ԃ�������ƁA
-					PRINTFORMW �ۂ��ۂ��Ɨ�ꗎ���Ă̓V�����[�ŗ�����Ă�������𓠂��������ڂłȂ��߂Ȃ���A%CALLNAME:CLIENT_ID%��%CALLNAME:MASTER%�������
+					PRINTFORML やがて限界を迎えた%CALLNAME:MASTER%が%CALLNAME:CLIENT_ID%の尻にザーメンをぶっかけると、
+					PRINTFORMW ぽたぽたと零れ落ちてはシャワーで流されていくそれを蕩けきった目でながめながら、%CALLNAME:CLIENT_ID%は%CALLNAME:MASTER%を煽った
 					PRINTFORML 
-					PRINTFORMW �u���̓V�����[���ᗬ���Ȃ��S��(�Ƃ���)�ɁA�����ł���邩����H�v
+					PRINTFORMW 「次はシャワーじゃ流せない膣内(ところ)に、注いでくれるかしら？」
 					PRINTFORML 
-					PRINTFORML ����̂��˂���ɑ��������_�Ɋ��͂���点��%CALLNAME:MASTER%�̓V�����[���~�߂�ƁA
-					PRINTFORMW �����H��%CALLNAME:CLIENT_ID%���������ɕ����ăx�b�h�ւƌ������̂�����
+					PRINTFORML 二回戦のおねだりに早くも肉棒に活力を漲らせた%CALLNAME:MASTER%はシャワーを止めると、
+					PRINTFORMW 水も滴る%CALLNAME:CLIENT_ID%を横抱きに抱いてベッドへと向かうのだった
 				CASE 1
 					PRINTFORML 
-					PRINTFORML �X�L�}���o��ƁA�Ɠ��̗����L�ƂƂ��ɁA���C�ƔM�C�̂���������C��%CALLNAME:MASTER%�̔x�𖞂�����
-					PRINTFORMW �؁X�Ɉ͂܂ꂽ���ɐΑ���̓��D�������ۂ�Ƃ��邱���́A�ǂ���牷��̂悤��
+					PRINTFORML スキマを出ると、独特の硫黄臭とともに、湿気と熱気のこもった空気が%CALLNAME:MASTER%の肺を満たした
+					PRINTFORMW 木々に囲まれた中に石造りの湯船だけがぽつんとあるここは、どうやら温泉のようだ
 					PRINTFORML 
-					PRINTFORMW �u�O�̐��E�̔铒��B �����ɂ͎��ȊO�N������Ȃ���v
+					PRINTFORMW 「外の世界の秘湯よ。 ここには私以外誰も来れないわ」
 					PRINTFORML 
-					PRINTFORMW �����������ޏ��͓��ӂ���%CALLNAME:MASTER%�ɗ����ڂ𑗂�ƁA����E���͂��߂�
-					CALL ��ʈ˗�15_AEGI_YUKARI
+					PRINTFORMW そう言った彼女は得意げに%CALLNAME:MASTER%に流し目を送ると、服を脱ぎはじめた
+					CALL 一般依頼15_AEGI_YUKARI
 					PRINTFORML 
-					PRINTFORML �͂��߂����f���ɉ�����y���ޗ��ꂾ�������̂́A�ׂœ��ɐZ����%CALLNAME:CLIENT_ID%��
-					PRINTFORMW %CALLNAME:MASTER%���䖝�ł���͂����Ȃ��A�C�t����%CALLNAME:CLIENT_ID%������񂹁A����ւƔ��W���Ă���
+					PRINTFORML はじめこそ素直に温泉を楽しむ流れだったものの、隣で湯に浸かる%CALLNAME:CLIENT_ID%に
+					PRINTFORMW %CALLNAME:MASTER%が我慢できるはずもなく、気付けば%CALLNAME:CLIENT_ID%を抱き寄せ、交尾へと発展していた
 					PRINTFORML 
-					PRINTFORML %CALLNAME:CLIENT_ID%�̍D�݂Ȃ̂������M�߂̓��ɂ������茌�F�̗ǂ��Ȃ������Ȃ��ɋz���t���Ȃ���
-					PRINTFORMW �w�ʍ��ʂœ˂��グ��悤�Ɏq�{�����˂��Ă��ƁA�����������[��k�킹�ĊÂ�����������
+					PRINTFORML %CALLNAME:CLIENT_ID%の好みなのか少し熱めの湯にすっかり血色の良くなったうなじに吸い付きながら
+					PRINTFORMW 背面座位で突き上げるように子宮を小突いてやると、ぞくぞくと躰を震わせて甘い声をあげる
 					PRINTFORML 
-					PRINTFORML �₪�Č��E���}����%CALLNAME:MASTER%���ǂ��ɏo���Ăق������Ɩ₤�ƁA�M�Ɖ��y�ɓ������ꂫ����%CALLNAME:CLIENT_ID%��
-					PRINTFORMW �����ɚb���΂���ŁA�������Ȃ��܂�%CALLNAME:MASTER%�̐����S�̉��Ɏ󂯓��ꂽ
+					PRINTFORML やがて限界を迎えた%CALLNAME:MASTER%がどこに出してほしいかと問うと、熱と快楽に蕩かされきった%CALLNAME:CLIENT_ID%は
+					PRINTFORMW 快感に喘ぐばかりで、答えられないまま%CALLNAME:MASTER%の精を膣の奥に受け入れた
 				CASE 2
 					PRINTFORML 
-					PRINTFORML �X�L�}���o��ƁA�W�W�ƏƂ���鑾�z�ƐS�n�悢������%CALLNAME:MASTER%���}����
-					PRINTFORMW �������l�ɐ������A���͂ɂ̓��V�Ȃǌ��z���ƈႤ�A���̖؂������΂邱���́A�ǂ����O�̐��E�̓썑�̂悤��
+					PRINTFORML スキマを出ると、燦燦と照りつける太陽と心地よい潮風が%CALLNAME:MASTER%を迎えた
+					PRINTFORMW 白い砂浜に水平線、周囲にはヤシなど幻想郷と違う植生の木が生い茂るここは、どうやら外の世界の南国のようだ
 					PRINTFORML 
-					PRINTFORMW �u�����͂Ƃ��閳�l���B ���܂ɂ͂��������J���I�Ȃ̂��A�����ł��傤�H�v
+					PRINTFORMW 「ここはとある無人島。 たまにはこういう開放的なのも、いいでしょう？」
 					PRINTFORML 
-					PRINTFORMW �����������ޏ��͕��Ȃǖ����Ƃ΂���ɍ����ɕ���E���̂Ă�ƁA%CALLNAME:MASTER%�̕���E�����ɂ�������
-					CALL ��ʈ˗�15_AEGI_YUKARI
+					PRINTFORMW そう言った彼女は服など無粋とばかりに豪快に服を脱ぎ捨てると、%CALLNAME:MASTER%の服を脱がしにかかった
+					CALL 一般依頼15_AEGI_YUKARI
 					PRINTFORML 
-					PRINTFORMW ���l�ɐ��������V�Ɏ�������A%CALLNAME:MASTER%��%CALLNAME:CLIENT_ID%�͏b�̂悤�Ɍ�����Ă���
+					PRINTFORMW 砂浜に生えたヤシに手をつかせ、%CALLNAME:MASTER%と%CALLNAME:CLIENT_ID%は獣のように交わっている
 					PRINTFORML 
-					PRINTFORML �Ƃ���鑾�z�Ɋ��Ƃ܂΂䂢���������߂����Ȃ���%CALLNAME:MASTER%�̗^������y�ɐ��������%CALLNAME:CLIENT_ID%�̉��p�͔������A
-					PRINTFORMW �쐶�I�ȉ�����������܂��Đ_�b�̐��E�ɂł��������񂾂��̂悤�ȍ��o��%CALLNAME:MASTER%�ɂ����炷
+					PRINTFORML 照りつける太陽に汗とまばゆい金髪を煌めかせながら%CALLNAME:MASTER%の与える快楽に酔いしれる%CALLNAME:CLIENT_ID%の艶姿は美しく、
+					PRINTFORMW 野生的な解放感もあいまって神話の世界にでも迷い込んだかのような錯覚を%CALLNAME:MASTER%にもたらす
 					PRINTFORML 
-					PRINTFORML ����튴�ɔۉ��Ȃ��ː��~�����܂��Ă���%CALLNAME:MASTER%���ڂ̑O�̔��P�̂ǂ��ɂԂ������Ă�낤���ƃy�j�X�𔲂����Ƃ���ƁA
-					PRINTFORMW %CALLNAME:CLIENT_ID%�͂���ƐU������Ĕޏ��̍���͂�%CALLNAME:MASTER%�̎�������ƕ��ł�
+					PRINTFORML 非日常感に否応なく射精欲が高まってきた%CALLNAME:MASTER%が目の前の美姫のどこにぶっかけてやろうかとペニスを抜こうとすると、
+					PRINTFORMW %CALLNAME:CLIENT_ID%はちらと振り向いて彼女の腰を掴んだ%CALLNAME:MASTER%の手をそっと撫でた
 					PRINTFORML 
-					PRINTFORMW �u�����͖쐶�́A�b�̐��E�B ��������߂��Y�̈����ɒ����ꂽ���ꏊ�͂ЂƂ����Ȃ��B �����ł��傤�H�v
+					PRINTFORMW 「ここは野生の、獣の世界。 雌が見定めた雄の胤をに注がれたい場所はひとつしかない。 そうでしょう？」
 					PRINTFORML 
-					PRINTFORMW ���_�̔@���ɏ�̎��ɂ��������I�ɚ�����Ă͂��܂�Ȃ�
+					PRINTFORMW 女神の如き極上の雌にそうも扇情的に囁かれてはたまらない
 					PRINTFORML 
-					PRINTFORML %CALLNAME:MASTER%���j�������ς���ƍ����܂Ŗ��߁A�]�ݒʂ�Ɏq�{�̒��܂ł����Ղ�ƃ}�[�L���O���Ă��ƁA
-					PRINTFORMW ���y�Ɉ�Ԃ��̔��������͂ЂƂ���Â������������ĐⒸ�ɐg��k�킹��
+					PRINTFORML %CALLNAME:MASTER%が男根をずぱんっと根元まで埋め、望み通りに子宮の中までたっぷりとマーキングしてやると、
+					PRINTFORMW 快楽に咽ぶこの美しい雌はひときわ甘い鳴き声をあげて絶頂に身を震わせた
 				CASE 3
 					PRINTFORML 
-					PRINTFORML �X�L�}���o��ƁA���z�������ǂ�����������C�Ɩ�̊X�Ɠ��̌�����%CALLNAME:MASTER%���}����
-					PRINTFORMW �����������ɎՂ��Ĕ��Â��A������Ɏ̂Ă�ꂽ�󂫊ʂ₽�΂��̋z���k���U��΂邱���́A�O�̐��E�̘H�n�����낤��
+					PRINTFORML スキマを出ると、幻想郷よりもどこか煙たい空気と夜の街独特の喧騒が%CALLNAME:MASTER%を迎えた
+					PRINTFORMW 日光を建物に遮られて薄暗く、あたりに捨てられた空き缶やたばこの吸い殻が散らばるここは、外の世界の路地裏だろうか
 					PRINTFORML 
-					PRINTFORMW �u�܂��Ɂw�|�����߂ɒ߁x�A�ł��傤�H �����A���炵�āH�v
+					PRINTFORMW 「まさに『掃き溜めに鶴』、でしょう？ さあ、いらして？」
 					PRINTFORML 
-					PRINTFORMW �ޏ��͂��������ĕǂɎ�����ƁA�K��U����%CALLNAME:MASTER%�̗~���U����
-					CALL ��ʈ˗�15_AEGI_YUKARI
+					PRINTFORMW 彼女はそう言って壁に手をつくと、尻を振って%CALLNAME:MASTER%の欲情を誘った
+					CALL 一般依頼15_AEGI_YUKARI
 					PRINTFORML 
-					PRINTFORMW �H�n������%CALLNAME:CLIENT_ID%�̂������Ȃ��g���������Ă���
+					PRINTFORMW 路地裏から%CALLNAME:CLIENT_ID%のあられもない嬌声が響いてくる
 					PRINTFORML 
-					PRINTFORML ���l�����邩���m��Ȃ��ꏊ�ł̉c�݂�%CALLNAME:CLIENT_ID%�̐������V�点�A
-					PRINTFORMW %CALLNAME:MASTER%���S�������˂����тɔw�؂��т���т���Ɛk�킹��
+					PRINTFORML いつ人が来るかも知れない場所での営みは%CALLNAME:CLIENT_ID%の性感を昂らせ、
+					PRINTFORMW %CALLNAME:MASTER%が膣奥を小突くたびに背筋をびくりびくりと震わせる
 					PRINTFORML 
-					PRINTFORML �₪�ĉ䖝�ł��Ȃ��Ȃ���%CALLNAME:MASTER%�����}������������ƛg���͈�w�������𑝂��A
-					PRINTFORMW �q�{���ɉ��x�ڂ����S���ː��𗁂тȂ���%CALLNAME:CLIENT_ID%�͑傫���Ⓒ����
+					PRINTFORML やがて我慢できなくなった%CALLNAME:MASTER%が抽挿を激しくすると嬌声は一層激しさを増し、
+					PRINTFORMW 子宮口に何度目かの膣内射精を浴びながら%CALLNAME:CLIENT_ID%は大きく絶頂した
 					PRINTFORML 
-					PRINTFORMW �Ⓒ�̗]�C�ɑ����r���Ȃ���A%CALLNAME:CLIENT_ID%�͎ː��ňނ���%CALLNAME:MASTER%�̃y�j�X�̑O���삭
+					PRINTFORMW 絶頂の余韻に息を荒げながら、%CALLNAME:CLIENT_ID%は射精で萎えた%CALLNAME:MASTER%のペニスの前に跪く
 					PRINTFORML 
-					PRINTFORML �˂�c�ʂ�c�Ǝ��������߂����J�Ȃ��|���t�F����%CALLNAME:MASTER%�̓����͌���Ԃɍd�������߂��A
-					PRINTFORMW �H�n���ɂ͍Ăѓ��������̊Â������������n��̂�����
+					PRINTFORML ねろ…ぬろ…と慈愛を込めた丁寧なお掃除フェラに%CALLNAME:MASTER%の肉槍は見る間に硬さを取り戻し、
+					PRINTFORMW 路地裏には再び蕩けた女の甘い鳴き声が響き渡るのだった
 					
-				;�����܂ŏ����Ƃ��ĂȂ񂾂��ǂ��܂����s���Ɨ��Ȃ������̂ŃR�����g�A�E�g���Ƃ�
+				;ここまで書いといてなんだけどいまいちピンと来なかったのでコメントアウトしとく
 ;				CASE 4
 ;					PRINTFORML 
-;					PRINTFORML �X�L�}���o��ƁA�ڂ̑O�ɍL����̂͂ǂ��������������i
-;					PRINTFORMW ���R�ƕ��񂾊��ƈ֎q�A���ɃX�s�[�J�[�A�����ċ��d�B�����́c�c�w�Z�H
+;					PRINTFORML スキマを出ると、目の前に広がるのはどこか懐かしい光景
+;					PRINTFORMW 整然と並んだ机と椅子、黒板にスピーカー、そして教壇。ここは……学校？
 ;					PRINTFORML 
-;					PRINTFORMW �u�ӂӁA���C�ɏ����܂����H�v
+;					PRINTFORMW 「ふふ、お気に召しました？」
 ;					PRINTFORML 
-;					PRINTFORMW �����̎����������������ɐU������ƁA�����ɂ͊w�����ɐg���񂾎�������w�ɘȂ�ł���
-;					PRINTFORMW ���i�ƈႤ�R���ȕ��͋C��Z���ޏ��͂ǂ����c���݂���B�w���ق�̏����Ⴂ���낤��
+;					PRINTFORMW いつもの紫よりも少し高い声に振り向くと、そこには学生服に身を包んだ紫が窓を背に佇んでいた
+;					PRINTFORMW 普段と違う儚げな雰囲気を纏う彼女はどこか幼くみえる。背もほんの少し低いだろうか
 ;					PRINTFORML 
-;					PRINTFORMW �u�ꏊ�ɂ��킹�Ďp���ς��Ă݂܂����́B �C���[�W�v���C�̈��v
+;					PRINTFORMW 「場所にあわせて姿も変えてみましたの。 イメージプレイの一環よ」
 ;					PRINTFORML 
-;					PRINTFORML ���������Ď���%CALLNAME:MASTER%���w�����B
-;					PRINTFORMW ���̊Ԃɂ��%CALLNAME:MASTER%���w�����𒅂����Ă����̂�����
+;					PRINTFORML そう言って紫が%CALLNAME:MASTER%を指差す。
+;					PRINTFORMW いつの間にやら%CALLNAME:MASTER%も学生服を着せられていたのだった
 ;					PRINTFORML 
-;					PRINTFORML �˘f��%CALLNAME:MASTER%�ɂ��������Ə΂��Ȃ���A���������ƕ��݊����%CALLNAME:MASTER%����ڌ����Ɍ��グ������
+;					PRINTFORML 戸惑う%CALLNAME:MASTER%にくすくすと笑いながら、紫がこつこつと歩み寄って%CALLNAME:MASTER%を上目遣いに見上げ囁いた
 ;					PRINTFORML 
-;					PRINTFORMW �u��������������Ăѕ����ς��܂��傤���v
-;					CALL HPH_PRINT("�u���A�C���������R�g�A���܂���H �Z���p�CHPH�v","W")
-;					CALL ��ʈ˗�15_AEGI_YUKARI
+;					PRINTFORMW 「せっかくだから呼び方も変えましょうか」
+;					CALL HPH_PRINT("「さ、気持ちいいコト、しましょ？ センパイHPH」","W")
+;					CALL 一般依頼15_AEGI_YUKARI
 ;					PRINTFORML 
-;					PRINTFORMW �ӂ��q��������Q�����ɂ��āA%CALLNAME:MASTER%��%CALLNAME:CLIENT_ID%�͌�����Ă���
+;					PRINTFORMW ふたつ繋げた机を寝台代わりにして、%CALLNAME:MASTER%と%CALLNAME:CLIENT_ID%は交わっている
 			ENDSELECT
-			�ꏊ = 3
+			場所 = 3
 	ELSE
-		SELECTCASE GET_MAPID(CFLAG:MASTER:���݈ʒu)
-			;�_��
+		SELECTCASE GET_MAPID(CFLAG:MASTER:現在位置)
+			;神社
 			CASE 0
-				PRINTFORMW �l�C�̂Ȃ�%TEXTR("���u�̉A/����̗�/�g�C���̒�/�߂��̖΂�/�߂��̖؉A/")%��%TEXTR("������/�A�ꍞ��/")%
-					IF TALENT:CLIENT_ID:�v���C�h == 1
-						PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-						PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+				PRINTFORMW 人気のない%TEXTR("物置の陰/離れの裏/トイレの中/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					IF TALENT:CLIENT_ID:プライド == 1
+						PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+						PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 					ELSE
 					ENDIF
 				IF !RAND:2
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU("�_���Ȑ_�Ђ̕Ћ�", "����A", "�R�ꕷ�����Ă���")
+					CALL 一般依頼15_AEGI_ROSYUTSU("神聖な神社の片隅", "から、", "漏れ聞こえてくる")
 				ELSE
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU("�_���Ȑ_�Ђ̕Ћ�", "�ɁA", "����")
+					CALL 一般依頼15_AEGI_ROSYUTSU("神聖な神社の片隅", "に、", "響く")
 				ENDIF
-				�ꏊ = 4
+				場所 = 4
 				
-			;��
+			;寺
 			CASE 1
-				PRINTFORMW �l�C�̂Ȃ�%TEXTR("�o���̗�/�{���̗�/�u���̗�/�g�C���̒�/�߂��̖΂�/�߂��̖؉A/")%��%TEXTR("������/�A�ꍞ��/")%
-					IF TALENT:CLIENT_ID:�v���C�h == 1
-						PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-						PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+				PRINTFORMW 人気のない%TEXTR("経堂の裏/本堂の裏/講堂の裏/トイレの中/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					IF TALENT:CLIENT_ID:プライド == 1
+						PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+						PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 					ELSE
 					ENDIF
 				IF !RAND:2
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU("��捂Ȗ��@���̕Ћ�", "����A", "�R�ꕷ�����Ă���")
+					CALL 一般依頼15_AEGI_ROSYUTSU("静謐な命蓮寺の片隅", "から、", "漏れ聞こえてくる")
 				ELSE
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU("��捂Ȗ��@���̕Ћ�", "�ɁA", "����")
+					CALL 一般依頼15_AEGI_ROSYUTSU("静謐な命蓮寺の片隅", "に、", "響く")
 				ENDIF
-				�ꏊ = 4
-			;�l��
+				場所 = 4
+			;人里
 			CASE 2
-				;��������50%�ŗ�ވ��̖{�I�̉A�ŁB���������̍D��
+				;小鈴限定で50%で鈴奈庵の本棚の陰で。こういうの好き
 				IF CLIENT_ID == 70 && RAND:2 == 0
-					PRINTFORMW ��ވ��̉��ɓ���Ɩ{�I�̉A�ւƐg���񂹂�
-					PLACE = �J�E���^�[�Ɂu�Վ��x�ƒ��v�̎D���f����ꂽ�l���̑ݖ{���̉�
+					PRINTFORMW 鈴奈庵の奥に入ると本棚の陰へと身を寄せた
+					PLACE = カウンターに「臨時休業中」の札が掲げられた人里の貸本屋の奥
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "����")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
-					�ꏊ = 4
-				;�l�������50%�ŘA�ꍞ�ݏh�ł����ۂ肷��B�z�ʂ����炠�Ȃ��̉��͒ɂ܂Ȃ�
+					場所 = 4
+				;人里限定で50%で連れ込み宿でしっぽりする。ホ別だからあなたの懐は痛まない
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �A�ꍞ�ݏh�ɂ�������
-					�ꏊ = 2
+					PRINTFORMW 連れ込み宿にしけ込んだ
+					場所 = 2
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("�����̗���/���܂����H�n��/���q���߂��̖؉A/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("長屋の裏手/奥まった路地裏/寺子屋近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �l���̌����ɂ܂���āA
+					PLACE = 人里の喧騒にまぎれて、
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "", "����")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "", "響く")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ENDIF
-			;�g����
+			;紅魔館
 			CASE 3
-				;�p�`�����[�Ə�������50%�Ő}���ق̖{�I�̉A�ŁB
+				;パチュリーと小悪魔は50%で図書館の本棚の陰で。
 				IF (CLIENT_ID == 54 && RAND:2 == 0) || (CLIENT_ID == 59 && RAND:2 == 0)
-					PRINTFORMW �}���ق̉��ւƓ���A�{�I�̈Â���ւƐg���񂹂�
-					PLACE = ���Â��}���ق̖{�I�̂�����
+					PRINTFORMW 図書館の奥へと入り、本棚の暗がりへと身を寄せた
+					PLACE = 薄暗い図書館の本棚のあいだ
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "����")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
-					�ꏊ = 4
-				;������B�g���قɏ�����(�X�e�B�����[��)�Ƃ�����̂��ˁc�H
+					場所 = 4
+				;咲夜限定。紅魔館に蒸留室(スティルルーム)とかあんのかね…？
 				ELSEIF CLIENT_ID == 15 && RAND:2 == 0
-					PRINTFORMW �g���Ă��Ȃ����ڊԂ̈�ɘA�ꍞ�ނƁA�������Ɖ������ĂČ���߂�
-					PLACE = ���̂����������ڎ��̃h�A�̌�����
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
-					�ꏊ = 4
+					PRINTFORMW 使われていない応接間の一つに連れ込むと、かちゃりと音をたてて鍵を閉めた
+					PLACE = 鍵のかかった応接室のドアの向こう
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
+					場所 = 4
 				ELSEIF RAND:3 >= 1
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("�g���ق̍L�Ԃ̃J�[�e���̉A/�g���ق̑�K�i�̉A/�q�ɂ̈Â���/�g�C���̒�/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("紅魔館の広間のカーテンの陰/紅魔館の大階段の陰/倉庫の暗がり/トイレの中/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �z���S�̏�̕Ћ�
+					PLACE = 吸血鬼の城の片隅
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "����")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("���̂��������ΔȂ̖؉A/���̂��������ΔȂ̖΂�/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("霧のかかった湖畔の木陰/霧のかかった湖畔の茂み/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �����������Ĕ��Â��Δ�
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA�g���ɂ܂����", "�����Ă���")
-					�ꏊ = 4
+					PLACE = 霧がかかって薄暗い湖畔
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、波音にまぎれて", "響いている")
+					場所 = 4
 				ENDIF
-			;�|��
+			;竹林
 			CASE 4
-				;�ċG����H���h��(�����h�����݂ŏ������Ȃ肫���̂Ŕ�����100%)
+				;夏季限定幽香派生(自室派生込みで条件かなりきついので発生は100%)
 				IF CLIENT_ID == 68 && DAY:2 == 2
-					PRINTFORMW ���z�̔��֌������ƁA�W�W�ƍ炭�������̒��ɂ��̐g�������Ɖ����|����
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 太陽の畑へ向かうと、燦燦と咲く向日葵の中にその身をそっと押し倒した
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �Ƃ���鑾�z�̂悤�ɂ܂΂䂢�Ђ܂��B�̂�����
+					PLACE = 照りつける太陽のようにまばゆいひまわり達のあいだ
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
-					�ꏊ = 4
-				;�~�X�e�B�A����
+					場所 = 4
+				;ミスティア限定
 				ELSEIF CLIENT_ID == 28 && RAND:2 == 0
-					PRINTFORMW �������̉���̉A�ɉB���悤�ɐg���񂹂�
-					PLACE = �����̎d���݂��I����Ă��Ȃ�����̉A
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
-					�ꏊ = 4
+					PRINTFORMW 準備中の屋台の陰に隠れるように身を寄せた
+					PLACE = 今日の仕込みも終わっていない屋台の陰
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
+					場所 = 4
 				ELSEIF RAND:3 >= 1
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("���q�p�g�C��/���u�̉A/�|�M�̉�/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("来客用トイレ/物置の陰/竹藪の奥/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �i�����̕Ћ�
+					PLACE = 永遠亭の片隅
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ��|�M�̉���%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない竹藪の奥に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = ���킴��Ƃ����߂������̒|�т̉�
+					PLACE = ざわざわとさざめく迷いの竹林の奥
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ENDIF
-				;���@�̐X �h���ł������ȂƂ����v������菭�Ȃ�������M�ł������Ȃ炶��񂶂��~����
+				;魔法の森 派生できそうなとこが思ったより少ないから加筆できそうならじゃんじゃん欲しい
 			CASE 5
-			;�A���X����
+			;アリス限定
 				IF CLIENT_ID == 17 && RAND:2 == 0
-					PRINTFORMW �ޏ��̌������ɘA�ꍞ�ނƁA�������Ɖ������ĂČ���߂�
-					PLACE = ���X�̌����Ɏg����ޏ��ɂƂ��Đ_���Ƃ�������͂��̏ꏊ
+					PRINTFORMW 彼女の研究室に連れ込むと、かちゃりと音をたてて鍵を閉めた
+					PLACE = 日々の研究に使われる彼女にとって神聖とも言えるはずの場所
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("����̖T�̖΂�/�������߂��̖؉A/�|�M�̉�/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("大樹の傍の茂み/香霖堂近くの木陰/竹藪の奥/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = ���@�̐X�̂����߂��ɂ܂���
+					PLACE = 魔法の森のさざめきにまぎれ
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�āA", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "て、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "��悤�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "るように、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ENDIF
-			;���E ���ʘO�}���q�K����Ȓ����{���E�Ƒ�^���_���������Ĕh���ꏊ������ɐݒ�ł��Ȃ��c
-			;���l�̂������e���g���[�ɂ킴�킴���荞��ŃX��̂͂Ȃ񂩈Ⴄ�c(�� ���[���l�����Ȃ��𔪉_�@�ɂꂱ��ł����ۂ�)
-			;�Ƃ������Ƃŉ��M�ł���Ȃ璴�~�������
-			;�h���悪����܂�Ȃ�ŃL�����p�̕��򑝂₵�Ċm��100%�ɂ��Ăǂ��ɂ����܂�����B
+			;冥界 白玉楼マヨヒガ是非曲直庁畜生界と大型拠点が多すぎて派生場所を下手に設定できない…
+			;他人のおうちテリトリーにわざわざ入り込んでスるのはなんか違う…(例 えーき様があなたを八雲邸につれこんでしっぽり)
+			;ということで加筆できるなら超欲しいやつ
+			;派生先があんまりなんでキャラ用の分岐増やして確率100%にしてどうにかごまかすやつ。
 			CASE 6
-				;���[�����܌���B�@�d�͍ٔ���(�ٔ���)������Ƃ��B�@�쐳�ʂ̂�����ƍ����Ȃ��Ă�A���B�C���������ٔ����c
+				;えーきさま限定。法壇は裁判官(裁判長)が座るとこ。法廷正面のちょっと高くなってるアレ。インモラル裁判長…
 				IF CLIENT_ID == 30
-					PRINTFORMW �l�̂͂����@��̌���߂ē�l����ɂȂ�ƁA�@�d�̉A�ւƐg���񂹂�
-					PRINTFORML %CALLNAME:CLIENT_ID%�͒p�����������B���悤�ɏ�����낵�Ȃ����Ƃ����\��𑕂��Ă��邪�A
-					PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
-					PLACE = �ߐl���ق��_���Ȗ@��
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
-					�ꏊ = 4
-				;��������
+					PRINTFORMW 人のはけた法廷の鍵を閉めて二人きりになると、法壇の陰へと身を寄せた
+					PRINTFORML %CALLNAME:CLIENT_ID%は恥ずかしさを隠すように小言を零しながらつんとした表情を装っているが、
+					PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
+					PLACE = 罪人を裁く神聖な法廷
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
+					場所 = 4
+				;小町限定
 				ELSEIF CLIENT_ID == 76
-					PRINTFORMW �ފ݉Ԃ̍炫�����΂݂̒��ɂ��̐g�������Ɖ����|����
-					PLACE = �ނ�������悤�Ȕފ݉Ԃ̖F���̒�
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
-					�ꏊ = 4
-				;�d���A�H�X�q����
+					PRINTFORMW 彼岸花の咲き乱れる茂みの中にその身をそっと押し倒した
+					PLACE = むせかえるような彼岸花の芳香の中
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
+					場所 = 4
+				;妖夢、幽々子限定
 				ELSEIF CLIENT_ID == 23 || CLIENT_ID == 66
-					PRINTFORMW �l�̂��Ȃ����ʘO��%TEXTR("�󂫕���/����/�䏊/�̂̒�/")%�ւƘA�ꍞ�݁A�̂��񂹍�����
-					PLACE = ���E�ꗧ�h�ȉ��~�̈ꎺ
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
-					�ꏊ = 4
-				;���_�ƌ���
+					PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
+					PLACE = 冥界一立派な屋敷の一室
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
+					場所 = 4
+				;八雲家限定
 				ELSEIF CLIENT_ID == 24 || CLIENT_ID == 25 || CLIENT_ID == 26
-					PRINTFORMW �l�̂��Ȃ��}���q�K��%TEXTR("�󂫕���/����/�䏊/�̂̒�/")%�ւƘA�ꍞ�݁A�̂��񂹍�����
-					PRINTFORMW �l�̂��Ȃ����ʘO��%TEXTR("�󂫕���/����/�䏊/�̂̒�/")%�ւƘA�ꍞ�݁A�̂��񂹍�����
-					PLACE = �q�ːl�ɕx�������炷�Ɠ`���}���q�K�̈ꎺ
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
-					�ꏊ = 4
-				;�{���E�Z�݌���c�Ǝv�����񂾂��ǐ����{���E�̐ݒ�Ƃ��悭�킩���ĂȂ��̂ł��������S�������s���B���ꂩ������(�؎�)
+					PRINTFORMW 人のいないマヨヒガの%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
+					PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
+					PLACE = 尋ね人に富をもたらすと伝わるマヨヒガの一室
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
+					場所 = 4
+				;畜生界住み限定…と思ったんだけど正直畜生界の設定とかよくわかってないのでここだけ全員自室行き。だれか書いて(切実)
 				ELSEIF CLIENT_ID == 130 || CLIENT_ID == 131 || CLIENT_ID == 132 || CLIENT_ID == 133
-					PRINTFORMW %CALLNAME:CLIENT_ID%�̎����ɂ�������
-					�ꏊ = 1
-				;���̑� ���܂�ɂ��K��
+					PRINTFORMW %CALLNAME:CLIENT_ID%の自室にしけ込んだ
+					場所 = 1
+				;その他 あまりにも適当
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("�߂��̖΂�/�߂��̖؉A/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = ���҂̂��Ȃ��Â��Ȗ��E�̕Ћ�
+					PLACE = 生者のいない静かな冥界の片隅
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ENDIF
-			;�d���̎R �R�[ �i�ς�������R�Ƃ������R��������ǂ��ɂ��h���悪�c
+			;妖怪の山 山麓 景観ががっつり山というか山道だからどうにも派生先が…
 			CASE 7
-				;�ɂƂ����
+				;にとり限定
 				IF CLIENT_ID == 51 && RAND:2 == 0
-					PRINTFORMW �͓��̃A�W�g�̔閧�����ɘA�ꍞ��ŕ���������
-					PLACE = �͓������̌����ɂ܂���āA
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "", "�R�ꕷ�����Ă���")
-					�ꏊ = 4
+					PRINTFORMW 河童のアジトの秘密部屋に連れ込んで抱き合った
+					PLACE = 河童たちの喧騒にまぎれて、
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "", "漏れ聞こえてくる")
+					場所 = 4
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("���寂̒r�̂قƂ�/��̂��΂̖΂�/�����я�T�̖΂�/�߂��̖΂�/�߂��̖؉A/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("大蝦蟇の池のほとり/沢のそばの茂み/水浴び場傍の茂み/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �؁X�̂����߂��ɂ܂���
+					PLACE = 木々のさざめきにまぎれ
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�āA", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "て、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "��悤�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "るように、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ENDIF
-			;�d���̎R �R��
+			;妖怪の山 山頂
 			CASE 8
-				;�V�q�A�ߋ����
+				;天子、衣玖限定
 				IF  (CLIENT_ID == 34 && RAND:2 == 0) || (CLIENT_ID == 35 && RAND:2 == 0)
-					PRINTFORMW %TEXTR("�N�����Ȃ������̖؉A/�l�ʂ�̂Ȃ��L���V�X�̘H�n��/")%�ɐg���񂹂�
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW %TEXTR("誰もいない桃園の木陰/人通りのない有頂天街の路地裏/")%に身を寄せた
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �h���̏��Ȃ��V�E�ɁA
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "", "�����Ă���")
-					�ꏊ = 4
-				;����₳�񂿌���
+					PLACE = 刺激の少ない天界に、
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "", "響いている")
+					場所 = 4
+				;もりやさんち限定
 				ELSEIF (CLIENT_ID == 31 && RAND:2 == 0)  || (CLIENT_ID == 32 && RAND:2 == 0)  || (CLIENT_ID == 33 && RAND:2 == 0) 
-					PRINTFORMW %TEXTR("�{�a�̋���/�{�a�̙�/")%�ɘA�ꍞ�ނƁA�N�����Ȃ��̂��m�F���ĕ���������
-					PLACE = �����ʂ�_���Z�܂��Ђ̈ꎺ
+					PRINTFORMW %TEXTR("本殿の居間/本殿の厠/")%に連れ込むと、誰もいないのを確認して抱き合った
+					PLACE = 文字通り神が住まう社の一室
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "����A", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("��V�̑�̗�/�R�̌΂̌ΔȂ̊�A/�����w�T�̖΂�/�߂��̖΂�/�߂��̖؉A/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("九天の滝の裏/山の湖の湖畔の岩陰/索道駅傍の茂み/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �؁X�̂����߂��ɂ܂���
+					PLACE = 木々のさざめきにまぎれ
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�āA", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "て、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "��悤�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "るように、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ENDIF
-			;�n��
+			;地底
 			CASE 9
-				;�p���X�B���� ����ɂ��Ȃ��Ǝ��i�����o��
-				;�肪�����Đ�̓y��̉��̑O�Ɂu�ő��ɐl�����Ȃ��v���ē��ꂻ���ɂȂ�����ˁc
+				;パルスィ限定 限定にしないと嫉妬がヤバい
+				;手が滑って川の土手の下の前に「滅多に人が来ない」って入れそうになったよね…
 				IF CLIENT_ID == 60 && RAND:2 == 0
-					PRINTFORMW �N�����Ȃ�%TEXTR("���̉�/��̓y��̉�/")%�ɐg���񂹕���������
-					PRINTFORML %CALLNAME:CLIENT_ID%�͋C�p���������̂���Ƃ����\��𑕂��ĕ��i�ʂ�u�i�܂����v�ȂǂƗ낵�Ă��邪�A
-					PRINTFORMW �������M�̂������������Ə�C�����j�͉B���Ă��Ȃ�
-					PLACE = �ޏ�����鋴�̂�����
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
-					�ꏊ = 4
-				;���Ƃ����
+					PRINTFORMW 誰もいない%TEXTR("橋の下/川の土手の下/")%に身を寄せ抱き合った
+					PRINTFORML %CALLNAME:CLIENT_ID%は気恥ずかしいのかつんとした表情を装って普段通り「妬ましい」などと零しているが、
+					PRINTFORMW いつもより熱のこもった視線と上気した頬は隠せていない
+					PLACE = 彼女が守る橋のたもと
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
+					場所 = 4
+				;さとり限定
 				ELSEIF CLIENT_ID == 49
-					PRINTFORMW ���ւɘA�ꍞ��ł����ƌ���߂�
-					PLACE = ���X�̋Ɩ������Ȃ��ޏ��̎d������
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�O�ɂ��āA", "����")
-					�ꏊ = 4
-				;�������������肽������(�ߋ��`)���ꂩ������
+					PRINTFORMW 書斎に連れ込んでそっと鍵を閉めた
+					PLACE = 日々の業務をこなす彼女の仕事机を
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "前にして、", "響く")
+					場所 = 4
+				;こいし限定も作りたかった(過去形)だれかつくって
 				;ELSEIF CLIENT_ID == 38
 				
-				;�n��ɂ����u�z����������50%�ł����ۂ肷��B�z�ʂ����炠�Ȃ��̉��͒ɂ܂Ȃ�
+				;地底にもラブホあったから50%でしっぽりする。ホ別だからあなたの懐は痛まない
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �n��̃��u�z�e���ɘA�ꍞ��
-					�ꏊ = 2
+					PRINTFORMW 地底のラブホテルに連れ込んだ
+					場所 = 2
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("���n���ɉ؊X�̘H�n��/���n���̖��c�̋󂫉�/�n�ꉷ��߂��̖؉A/�N�̂Ƃ��m��ʂ��΂��/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("旧地獄繁華街の路地裏/旧地獄の名残の空き家/地底温泉近くの木陰/誰のとも知れぬあばら家/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-					PLACE = �n��̗d�������̌����ɂ܂���
+					PLACE = 地底の妖怪たちの喧騒にまぎれ
 					IF !RAND:2
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�āA", "�R�ꕷ�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "て、", "漏れ聞こえてくる")
 					ELSE
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "��悤�ɁA", "�����Ă���")
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "るように、", "響いている")
 					ENDIF
-					�ꏊ = 4
+					場所 = 4
 				ENDIF
-			;�� �ݔ��Ƃ��킩��˂��I�̂ŁI�K���I
+			;月 設備とかわかんねぇ！ので！適当！
 			CASE 10
 				IF RAND:3 >= 1
-					PRINTFORMW �l�C�̂Ȃ�%TEXTR("���̓s�̘H�n��/�ʓe�̊X�̗��H�n/���т̖؉A/")%��%TEXTR("������/�A�ꍞ��/")%
-						IF TALENT:CLIENT_ID:�v���C�h == 1
-							PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-							PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない%TEXTR("月の都の路地裏/玉兎の街の裏路地/桃林の木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+						IF TALENT:CLIENT_ID:プライド == 1
+							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 						ELSE
 						ENDIF
-						PLACE = �q��������Ȃ��͂��̌��̑�n
-						CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "�����Ă���")
-						�ꏊ = 4
+						PLACE = 穢れを許さないはずの月の大地
+						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
+						場所 = 4
 				ELSE
-					PRINTFORMW �l�C�̂Ȃ����̓s�̘H�n����%TEXTR("������/�A�ꍞ��/")%
-					IF TALENT:CLIENT_ID:�v���C�h == 1
-						PRINTFORML %CALLNAME:CLIENT_ID%�͋���������Ȃ��悤�ɂ�Ƃ����\��𑕂��Ă��邪�A
-						PRINTFORMW ���i���M�̂��������f���Ə�C�����j�͉B���Ă��Ȃ�
+					PRINTFORMW 人気のない月の都の路地裏に%TEXTR("導いた/連れ込んだ/")%
+					IF TALENT:CLIENT_ID:プライド == 1
+						PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+						PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
 					ELSE
 					ENDIF
-					PLACE = �q��������Ȃ��͂��̌��̓s
-					CALL ��ʈ˗�15_AEGI_ROSYUTSU(PLACE, "�ɁA", "����")
-					�ꏊ = 4
+					PLACE = 穢れを許さないはずの月の都
+					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
+					場所 = 4
 				ENDIF
 			ENDSELECT
 	ENDIF
 	PRINTFORML 
 	
-	IF �ꏊ == 1 || �ꏊ == 2
-		PRINTFORM %CALLNAME:CLIENT_ID%��
-			IF �ꏊ == 1
-				PRINTFORML %CALLNAME:MASTER%�𕔉��ɏグ��ƁA
+	IF 場所 == 1 || 場所 == 2
+		PRINTFORM %CALLNAME:CLIENT_ID%は
+			IF 場所 == 1
+				PRINTFORML %CALLNAME:MASTER%を部屋に上げると、
 			ELSE
-				PRINTFORML �ʂ��ꂽ�����̌���߂�ƁA
+				PRINTFORML 通された部屋の鍵を閉めると、
 			ENDIF
-		PRINTFORMW �҂�����Ȃ��Ƃ΂����%CALLNAME:MASTER%�̎�ɘr���񂵁A�L�X���˂���
-		PRINTFORM %CALLNAME:MASTER%���]�݂ǂ���
-			SIF TALENT:CLIENT_ID:�L�X���o��
-				PRINTFORM �����N���m��Ȃ��O��
-		PRINTFORML ���t���Ă��ƁA%CALLNAME:CLIENT_ID%�͗~��Ɗ�����[�����˂点�A
-		CALL HPH_PRINT(@"��������cHPH����cHPH��%CALLNAME:MASTER%�̃y�j�X�ւƎC����Ă���","W")
-		PRINTFORML �E
-		PRINTFORML �E
-		PRINTFORMW �E
+		PRINTFORMW 待ちきれないとばかりに%CALLNAME:MASTER%の首に腕を回し、キスをねだる
+		PRINTFORM %CALLNAME:MASTER%が望みどおり
+			SIF TALENT:CLIENT_ID:キス未経験
+				PRINTFORM 未だ誰も知らない唇に
+		PRINTFORML 口付けてやると、%CALLNAME:CLIENT_ID%は欲情と歓喜に躰をくねらせ、
+		CALL HPH_PRINT(@"腰をすり…HPHすり…HPHと%CALLNAME:MASTER%のペニスへと擦りつけてきた","W")
+		PRINTFORML ・
+		PRINTFORML ・
+		PRINTFORMW ・
 		SELECTCASE RAND:6
 		CASE 0
-			CALL HPH_PRINT("�u�����HPH ����HPH ������HPH ������HPH�v","W")
+			CALL HPH_PRINT("「あんっHPH あっHPH そこっHPH いいっHPH」","W")
 		CASE 1
-			CALL HPH_PRINT("�u����HPH ������HPH �₟��HPH �C�N��HPH�v","W")
+			CALL HPH_PRINT("「あっHPH そこっHPH やぁっHPH イクっHPH」","W")
 		CASE 2
-			CALL HPH_PRINT("�u�����HPH ������HPH ����������HPH �����A�C���c�c��HPH�v","W")
+			CALL HPH_PRINT("「あんっHPH そこっHPH そこすきっHPH あっ、イっ……っHPH」","W")
 		CASE 3
-			CALL HPH_PRINT("�u�񂿂�cHPH ���HPH ��ӂ�HPH ��J�`�`�`��HPHHPH�v","W")
+			CALL HPH_PRINT("「んちゅ…HPH んっHPH んふっHPH ん゛～～～っHPHHPH」","W")
 		CASE 4
-			CALL HPH_PRINT("�u����HPH �͂��HPH ������HPH ���J���J�`�`�`��HPH�v","W")
+			CALL HPH_PRINT("「あっHPH はんっHPH ああっHPH あ゛あ゛～～～っHPH」","W")
 		CASE 5
-			CALL HPH_PRINT("�u����HPH �����_����HPH �܂��C�N��HPH �C�N��HPH �C�J���c�c��HPHHPH�v","W")
+			CALL HPH_PRINT("「あっHPH そこダメっHPH またイクっHPH イクっHPH イ゛っ……っHPHHPH」","W")
 		ENDSELECT
 		PRINTFORML 
-		IF �ꏊ == 1
-			PRINTFORM %CALLNAME:CLIENT_ID%�̕���
-		ELSEIF �ꏊ == 2 && GET_MAPID(CFLAG:MASTER:���݈ʒu) == 2
-			PRINTFORM �l���̌�����������A�ꍞ�ݏh�̈ꎺ
+		IF 場所 == 1
+			PRINTFORM %CALLNAME:CLIENT_ID%の部屋
+		ELSEIF 場所 == 2 && GET_MAPID(CFLAG:MASTER:現在位置) == 2
+			PRINTFORM 人里の喧騒が混じる連れ込み宿の一室
 		ELSE
-		;IF �ꏊ == 2 && GET_MAPID(CFLAG:MASTER:���݈ʒu) == 9
-			PRINTFORM �ق̈Â��A�����ʂ�A���_�[�O���E���h�ȃ��u�z�e���̈ꎺ
+		;IF 場所 == 2 && GET_MAPID(CFLAG:MASTER:現在位置) == 9
+			PRINTFORM ほの暗い、文字通りアンダーグラウンドなラブホテルの一室
 		ENDIF
-	PRINTFORM �ɁA
-	PRINTFORMW %TEXTR("�����ギ����ƌ���������/�u�ς���A�ς���v�Ƃ����j�􉹂ɂ�������/�r�X�����ӂ��̌ċz��")%��%TEXTR("������悤�Ȏ��̐�/���ɐ��܂ꂽ�x�т̐�/���y�ɚb����/�������Ȃ��g��/")%�������킽��
-		SIF TALENT:CLIENT_ID:���m
-			PRINTFORMW ���ł͗����ł��Ă��Ȃ��Ă��A%CALLNAME:MASTER%�̎�Ŏ��̖{�\�ɖڊo�߂�����ꂽ%CALLNAME:CLIENT_ID%���[�͂���������y�̗���
+	PRINTFORM に、
+	PRINTFORMW %TEXTR("ぐちゅぐちゅと激しい水音/「ぱんっ、ぱんっ」という破裂音にも似た音/荒々しいふたつの呼吸音")%と%TEXTR("蕩けるような雌の声/雌に生まれた悦びの声/快楽に喘ぐ声/あられもない嬌声/")%が響きわたる
+		SIF TALENT:CLIENT_ID:無知
+			PRINTFORMW 頭では理解できていなくても、%CALLNAME:MASTER%の手で雌の本能に目覚めさせられた%CALLNAME:CLIENT_ID%の躰はすっかり快楽の虜だ
 	SELECTCASE RAND:5
 	CASE 0
 		PRINTFORML 
-		PRINTFORMW %CALLNAME:MASTER%�͂˂��Ƃ�Ƃ��������ƍ��g����%CALLNAME:CLIENT_ID%���ł炵�Ă���
+		PRINTFORMW %CALLNAME:MASTER%はねっとりとした愛撫と腰使いで%CALLNAME:CLIENT_ID%を焦らしていく
 		PRINTFORML 
-		PRINTFORML �C�L�����ɂȂ邽�тɐ��~�߂��ꑱ���ĉ䖝���ł��Ȃ��Ȃ���%CALLNAME:CLIENT_ID%�̌�����
-		PRINTFORML �u�S���ɂ��������v�Ƃ��˂���̌��t�������o����%CALLNAME:MASTER%�͂��Ă����S�����O���ƁA
-		PRINTFORMW %CALLNAME:CLIENT_ID%�̂��񂴂�ł炳��č~�肫�����q�{���ɂ����Ղ�ƛs�܂��`�����܂��Ă����
+		PRINTFORML イキそうになるたびに寸止めされ続けて我慢ができなくなった%CALLNAME:CLIENT_ID%の口から
+		PRINTFORML 「膣内にください」とおねだりの言葉を引き出した%CALLNAME:MASTER%はつけていたゴムを外すと、
+		PRINTFORMW %CALLNAME:CLIENT_ID%のさんざん焦らされて降りきった子宮口にたっぷりと孕ませ汁を飲ませてやった
 	CASE 1
-		PRINTFORMW %CALLNAME:MASTER%��%CALLNAME:CLIENT_ID%�̗v�]�őΖʍ��ʂŌq�����Ă���
+		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:CLIENT_ID%の要望で対面座位で繋がっている
 		PRINTFORML 
-		CALL HPH_PRINT(@"��𐷂�グ�邽�߂��A����Ƃ��{�S����̂��̂��A������%CALLNAME:CLIENT_ID%�Ɂu�D���cHPH �D���Ȃ́cHPH�v�ƚ�����邽��","L")
-		PRINTFORMW %CALLNAME:MASTER%�̃y�j�X���S���ōd���𑝂��Ă���
+		CALL HPH_PRINT(@"場を盛り上げるためか、それとも本心からのものか、耳元で%CALLNAME:CLIENT_ID%に「好き…HPH 好きなの…HPH」と囁かれるたび","L")
+		PRINTFORMW %CALLNAME:MASTER%のペニスは膣内で硬さを増していく
 		PRINTFORML 
-		PRINTFORML �₪�Č݂��Ɍ��E���߂��Ȃ�ɂꓮ�����������Ȃ��Ă���ƁA�C�������Ȃ��Ȃ���%CALLNAME:CLIENT_ID%��
-		PRINTFORMW �r���̂����Ɏː��𑣂����ߕt����%CALLNAME:MASTER%�ɉ��y�������炵��
+		PRINTFORML やがて互いに限界が近くなるにつれ動きが激しくなってくると、呂律が回らなくなった%CALLNAME:CLIENT_ID%は
+		PRINTFORMW 睦言のかわりに射精を促す締め付けで%CALLNAME:MASTER%に快楽をもたらした
 	CASE 2
-		PRINTFORMW �����ɓ���Ȃ肸���ƕ��������Ă����l�͊��݂�����
+		PRINTFORMW 部屋に入るなりずっと抱き合っている二人は汗みずくだ
 		PRINTFORML 
-		PRINTFORML ����E�����߂ɗ���邱�Ƃ��狑�ۂ���%CALLNAME:CLIENT_ID%�̕��͊��Ƒ̉t�ł����Ƃ�Ǝ���A
-		PRINTFORMW %CALLNAME:MASTER%�̕��Ɨ��܂��ē�l�̌q�������苭�łɂ��Ă���
+		PRINTFORML 服を脱ぐために離れることすら拒否した%CALLNAME:CLIENT_ID%の服は汗と体液でじっとりと湿り、
+		PRINTFORMW %CALLNAME:MASTER%の服と絡まって二人の繋がりをより強固にしている
 		PRINTFORML 
-		PRINTFORML �ޏ��̉���P��Ȃ���u���̕��̗L�l�ł͕������o�Ă��炪��ς��v�ƐF�Â��������ɚ�����
-		PRINTFORMW %CALLNAME:CLIENT_ID%�͂������Ɩj��Ԃ����߁A�����������C�͂Ȃ��̂��A%CALLNAME:MASTER%��������߂�����������
+		PRINTFORML 彼女の奥を抉りながら「この服の有様では部屋を出てからが大変だ」と色づいた耳元に囁くと
+		PRINTFORMW %CALLNAME:CLIENT_ID%はかあっと頬を赤く染め、しかし離れる気はないのか、%CALLNAME:MASTER%を抱きしめる手を強くした
 	CASE 3
-		PRINTFORMW %CALLNAME:CLIENT_ID%�͔���U�藐���Ȃ���%CALLNAME:MASTER%�̏�ō���U���Ă���
+		PRINTFORMW %CALLNAME:CLIENT_ID%は髪を振り乱しながら%CALLNAME:MASTER%の上で腰を振っている
 		PRINTFORML 
-		PRINTFORML ���肮��ƍ����O���C���h�����ĉ��y���Â�%CALLNAME:CLIENT_ID%��%TEXTR("����/�A�j/")%��s�ӑł��̂悤�Ɏw�ŝs�ˉ񂵂Ă��ƁA
-		PRINTFORMW �ꂵ�����ɂ����������ƂƂ��ɂт��т��Ƒ̂�k�킹�ĐⒸ����
+		PRINTFORML ぐりぐりと腰をグラインドさせて快楽を貪る%CALLNAME:CLIENT_ID%の%TEXTR("乳首/陰核/")%を不意打ちのように指で捏ね回してやると、
+		PRINTFORMW 苦しそうにも聞こえる呻きとともにびくびくと体を震わせて絶頂した
 		PRINTFORML 
-		PRINTFORML �g���S������������%CALLNAME:CLIENT_ID%�����߂�܂܂ɓ�l�͂܂��킢�����A
-		PRINTFORMW �߂����������ɂ͊��̂��������M�C�Ɛ��L���[�����Ă�����
+		PRINTFORML 身も心も蕩けきった%CALLNAME:CLIENT_ID%が求めるままに二人はまぐわい続け、
+		PRINTFORMW 閉めきった部屋には汗のこもった熱気と性臭が充満していった
 	CASE 4
-		IF �ꏊ == 2
-			PRINTFORMW %CALLNAME:CLIENT_ID%�͏h�ɔ����t����ꂽ���C�h���𒅂�%CALLNAME:MASTER%�ɕ�d���Ă���
+		IF 場所 == 2
+			PRINTFORMW %CALLNAME:CLIENT_ID%は宿に備え付けられたメイド服を着て%CALLNAME:MASTER%に奉仕している
 			PRINTFORML 
-			CALL HPH_PRINT(@"�Â�����������%CALLNAME:CLIENT_ID%�Ɂu����l�l���cHPH�v�Ȃǂƚ������ƁA","L")
-			PRINTFORMW %CALLNAME:MASTER%�̃y�j�X�͍d���Ȃ�΂���ŁA����Ɉނ���C�z�������Ȃ�
+			CALL HPH_PRINT(@"甘く蕩けた声で%CALLNAME:CLIENT_ID%に「ご主人様ぁ…HPH」などと囁かれると、","L")
+			PRINTFORMW %CALLNAME:MASTER%のペニスは硬くなるばかりで、一向に萎える気配を見せない
 			PRINTFORML 
-			PRINTFORML ��������%CALLNAME:MASTER%�����̏]�҂ƂȂ���%CALLNAME:CLIENT_ID%�Ƃ̈����͔M������オ��A
-			PRINTFORMW �h�̗��p���Ԃ����鍠�ɂ͔����t���̈ߑ���%CALLNAME:MASTER%���f���o���������Ō�������c�ȗL�l�ɂȂ��Ă���
+			PRINTFORML 今だけは%CALLNAME:MASTER%だけの従者となった%CALLNAME:CLIENT_ID%との逢瀬は熱く盛り上がり、
+			PRINTFORMW 宿の利用時間が来る頃には備え付けの衣装は%CALLNAME:MASTER%が吐き出した白濁で見るも無残な有様になっていた
 		ELSE
-			PRINTFORMW %CALLNAME:CLIENT_ID%�͉����p��%CALLNAME:MASTER%�ɕ�d���Ă���
+			PRINTFORMW %CALLNAME:CLIENT_ID%は下着姿で%CALLNAME:MASTER%に奉仕している
 			PRINTFORML 
-			PRINTFORML �u%CALLNAME:MASTER%���ː����邽�тɈႤ�����ɒ��ւ���v�Ƃ������[����
-			PRINTFORML ����ȃt�@�b�V�����V���[�̉��Ɖ�����%CALLNAME:CLIENT_ID%�̎����ɂ�
-			PRINTFORMW ���ɉ������̉�������l�̑̉t�ɂ܂݂�ĒE���̂Ă��Ă���
+			PRINTFORML 「%CALLNAME:MASTER%が射精するたびに違う下着に着替える」というルールで
+			PRINTFORML 淫らなファッションショーの会場と化した%CALLNAME:CLIENT_ID%の私室には
+			PRINTFORMW 既に何着もの下着が二人の体液にまみれて脱ぎ捨てられている
 			PRINTFORML 
-			PRINTFORML ���C�ɓ��肾�ƌ��������p��%CALLNAME:MASTER%�Ɍׂ荘��U��%CALLNAME:CLIENT_ID%��
-			PRINTFORML �u����𒅂邽�тɂ��̏���v���o���悤�Ɂv�ƚ����Ă����Ղ�Ɛ��𒍂��ł��ƁA
-			PRINTFORMW %CALLNAME:CLIENT_ID%�͐Ⓒ�Ɗ���ɐg��k�킹�Ȃ���p�����������������̂�����
+			PRINTFORML お気に入りだと言う下着姿で%CALLNAME:MASTER%に跨り腰を振る%CALLNAME:CLIENT_ID%に
+			PRINTFORML 「それを着るたびにこの情事を思い出すように」と囁いてたっぷりと精を注いでやると、
+			PRINTFORMW %CALLNAME:CLIENT_ID%は絶頂と歓喜に身を震わせながら恥ずかしそうに頷くのだった
 		ENDIF
 	ENDSELECT
-	ELSEIF �ꏊ == 4
-		SIF TALENT:CLIENT_ID:���m
-			PRINTFORMW ���ł͗����ł��Ă��Ȃ��Ă��A%CALLNAME:MASTER%�̎�Ŏ��̖{�\�ɖڊo�߂�����ꂽ%CALLNAME:CLIENT_ID%���[�͂���������y�̗���
+	ELSEIF 場所 == 4
+		SIF TALENT:CLIENT_ID:無知
+			PRINTFORMW 頭では理解できていなくても、%CALLNAME:MASTER%の手で雌の本能に目覚めさせられた%CALLNAME:CLIENT_ID%の躰はすっかり快楽の虜だ
 		PRINTFORML 
-		PRINTFORMW %TEXTR("�������Ȃ��p�������Ȃ��悤��/�悪�萺�𕷂����̂͗��΂ɒp���������̂��낤/")%�A%TEXTR("������ŉ�������/%CALLNAME:MASTER%�̐O�ɋz���t����/�O�������/�낢��/")%�K���Ő����䖝���Ă���l�����炵��
+		PRINTFORMW %TEXTR("あられもない姿を見られないように/よがり声を聞かれるのは流石に恥ずかしいのだろう/")%、%TEXTR(@"口を手で押さえて/%CALLNAME:MASTER%の唇に吸い付いて/唇を噛んで/俯いて/")%必死で声を我慢している様が可愛らしい
 		PRINTFORML 
-		PRINTFORM %TEXTR("�����o�b�N/�Ζʗ���/")%��
+		PRINTFORM %TEXTR("立ちバック/対面立位/")%で
 		SELECTCASE RAND:5
 		CASE 0
-			PRINTFORML ���𕏂Ŏ����ŊÂ����t�𚑂��Ȃ���
+			PRINTFORML 髪を撫で耳元で甘い言葉を囁きながら
 		CASE 1
-			PRINTFORML �N���g���X�𝆂ނ悤�Ɏh�����Ȃ���
+			PRINTFORML クリトリスを揉むように刺激しながら
 		CASE 2
-			PRINTFORML �w��ŃA�i���𝆂ނ悤�Ɏh�����Ȃ���
+			PRINTFORML 指先でアナルを揉むように刺激しながら
 		CASE 3
-			IF TALENT:CLIENT_ID:�o�X�g�T�C�Y >= 1
-				PRINTFORM %TEXTR("�����Ɏ�����/�L����/")%
-			ELSEIF TALENT:CLIENT_ID:�o�X�g�T�C�Y == -1
-				PRINTFORM %TEXTR("�T�܂��₩��/���ɂ����ۂ�Ǝ��܂�/")%
-			ELSEIF TALENT:CLIENT_ID:�o�X�g�T�C�Y == -2
-				PRINTFORM %TEXTR("���t���̔���/���΂�̕����o��/")%
+			IF TALENT:CLIENT_ID:バストサイズ >= 1
+				PRINTFORM %TEXTR("たわわに実った/豊満な/")%
+			ELSEIF TALENT:CLIENT_ID:バストサイズ == -1
+				PRINTFORM %TEXTR("慎ましやかな/掌にすっぽりと収まる/")%
+			ELSEIF TALENT:CLIENT_ID:バストサイズ == -2
+				PRINTFORM %TEXTR("肉付きの薄い/あばらの浮き出た/")%
 			ELSE
-				PRINTFORM �����ɍ��킹�ėh���
+				PRINTFORM 動きに合わせて揺れる
 			ENDIF
-			PRINTFORML ���𝆂݂������Ȃ���
+			PRINTFORML 胸を揉みしだきながら
 		CASE 4
-			IF ABL:CLIENT_ID:�}�]���C >= 3
-				PRINTFORML �����������ƝS��悤�ɉ����ׂ��Ȃ���
+			IF ABL:CLIENT_ID:マゾっ気 >= 3
+				PRINTFORML 乳首をぎゅっと抓るように押し潰しながら
 			ELSE
-				PRINTFORML ������w��ł������悤�ɐ��肠���Ȃ���
+				PRINTFORML 乳首を指先でしごくように摺りあげながら
 			ENDIF
 		ENDSELECT
-		PRINTFORML %TEXTR("�q�{��/�f�X�|�b�g/")%��%TEXTR("�˂��Ƃ�Ɲs�˂�悤��/���育��Ɨ͋���/")%�˂��Ă��ƁA
-		PRINTFORM %CALLNAME:CLIENT_ID%�͂т��т��Ɣw�؂�k�킹�Ȃ���Ⓒ����
+		PRINTFORML %TEXTR("子宮口/Ｇスポット/")%を%TEXTR("ねっとりと捏ねるように/ごりごりと力強く/")%突いてやると、
+		PRINTFORM %CALLNAME:CLIENT_ID%はびくびくと背筋を震わせながら絶頂して
 		SELECTCASE RAND:4
 		CASE 0
-			PRINTFORMW �����������S����%CALLNAME:MASTER%�̃y�j�X�����イ���イ�ƒ��ߕt����
+			PRINTFORMW 蕩けきった膣肉が%CALLNAME:MASTER%のペニスをきゅうきゅうと締め付けた
 		CASE 1
-			PRINTFORMW ���炵�Ȃ��C�L����N����
+			PRINTFORMW だらしないイキ顔を晒した
 		CASE 2
-			PRINTFORMW ���y�ɂ��񂾌����炾�炵�Ȃ��������ڂ���
+			PRINTFORMW 快楽にゆるんだ口からだらしなく涎をこぼした
 		CASE 3
-			PRINTFORMW �}������Ȃ��G�N�X�^�V�[�̐���������ɋ�����
+			PRINTFORMW 抑えきれないエクスタシーの声があたりに響いた
 		ENDSELECT
 	ELSE
 	ENDIF
-	PRINTFORML �E
-	PRINTFORML �E
-	PRINTFORMW �E
-	PRINTFORM %CALLNAME:MASTER%��
-	IF TALENT:CLIENT_ID:����
-		PRINTFORM %CALLNAME:CLIENT_ID%�̏�����D���A
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	PRINTFORM %CALLNAME:MASTER%は
+	IF TALENT:CLIENT_ID:処女
+		PRINTFORM %CALLNAME:CLIENT_ID%の純潔を奪い、
 	ELSE
-		PRINTFORM %CALLNAME:CLIENT_ID%��{��}�x%TEXTR("�Ƃ�/����/")%�A
+		PRINTFORM %CALLNAME:CLIENT_ID%を{回数}度%TEXTR("犯し/抱き/")%、
 	ENDIF
-	PRINTFORMW �q�{��{������}�̐��t�𒍂�����
+	PRINTFORMW 子宮に{注入量}の精液を注ぎ込んだ
 
-	;�ȏ�f�t�H���g�n�̕�
+	;以上デフォルト地の文
 
-	SIF TALENT:MASTER:�L�X���o��
+	SIF TALENT:MASTER:キス未経験
 		CALL SET_FIRSTKISS(MASTER, CLIENT_ID, 2)
-	SIF TALENT:CLIENT_ID:�L�X���o��
-		CALL SET_FIRSTKISS(CLIENT_ID, MASTER, 2, "�������܂܂�")
+	SIF TALENT:CLIENT_ID:キス未経験
+		CALL SET_FIRSTKISS(CLIENT_ID, MASTER, 2, "流されるままに")
 
-IF TALENT:CLIENT_ID:���� == -1
+IF TALENT:CLIENT_ID:処女 == -1
 	SETCOLOR 247,171,166
-	PRINTFORMW �y�����o�񏈏��r���z
-	TALENT:CLIENT_ID:���� = 0
+	PRINTFORMW 【無自覚非処女喪失】
+	TALENT:CLIENT_ID:処女 = 0
 ENDIF
-IF TALENT:CLIENT_ID:���� == 1
+IF TALENT:CLIENT_ID:処女 == 1
 	SETCOLOR 247,171,166
-	PRINTFORMW �y�����r���z
-	CALL SET_HISTORY_LOST_V(CLIENT_ID, MASTER, "�y�j�X", "�t����", "�����𕥂���")
+	PRINTFORMW 【処女喪失】
+	CALL SET_HISTORY_LOST_V(CLIENT_ID, MASTER, "ペニス", "逆援交", "お金を払って")
 ENDIF
 
 SETCOLOR C_YELLOW
 FOR LOCAL,0,58
-	IF �o��������:LOCAL
-		PRINTFORML %EXPNAME:LOCAL% �{{�o��������:LOCAL}
-		EXP:CLIENT_ID:LOCAL += �o��������:LOCAL
+	IF 経験増加数:LOCAL
+		PRINTFORML %EXPNAME:LOCAL% ＋{経験増加数:LOCAL}
+		EXP:CLIENT_ID:LOCAL += 経験増加数:LOCAL
 	ENDIF
 NEXT
 RESETCOLOR
-CALL JUEL_UP_SPECIAL(CLIENT_ID,"�~��","�~�]",20,1)
-IF TCVAR:CLIENT_ID:�j�Z
-	CALL JUEL_UP_SPECIAL(CLIENT_ID,"���u","�u���o",100,1)
+CALL JUEL_UP_SPECIAL(CLIENT_ID,"欲情","欲望",20,1)
+IF TCVAR:CLIENT_ID:破瓜
+	CALL JUEL_UP_SPECIAL(CLIENT_ID,"快Ｖ","Ｖ感覚",100,1)
 ELSE
-	CALL JUEL_UP_SPECIAL(CLIENT_ID,"���u","�u���o",15,1)
+	CALL JUEL_UP_SPECIAL(CLIENT_ID,"快Ｖ","Ｖ感覚",15,1)
 ENDIF
-CALL ADD_EXP_LESNIAN(�� * 5, CLIENT_ID, "PRINT")
-PRINTFORMW �c
-PRINTFORMW �c�c
-PRINTFORMW �c�c�c
+CALL ADD_EXP_LESNIAN(回数 * 5, CLIENT_ID, "PRINT")
+PRINTFORMW …
+PRINTFORMW ……
+PRINTFORMW ………
 
-TIME += �� * 20
-EXP:MASTER:���|�o�� ++
-DOWNBASE:MASTER:�̗� = �� * 100
-DOWNBASE:MASTER:�C�� = �� * 150
-�D���x�㏸�� = �� * ABL:CLIENT_ID:�e�� * 5
+TIME += 回数 * 20
+EXP:MASTER:清掃経験 ++
+DOWNBASE:MASTER:体力 = 回数 * 100
+DOWNBASE:MASTER:気力 = 回数 * 150
+好感度上昇量 = 回数 * ABL:CLIENT_ID:親密 * 5
 
-CALL CHANGE_CFLAG(2,CLIENT_ID,�D���x�㏸��)
-CFLAG:CLIENT_ID:���܂��Ă�x = 0
-TCVAR:CLIENT_ID:�j�Z = 0
+CALL CHANGE_CFLAG(2,CLIENT_ID,好感度上昇量)
+CFLAG:CLIENT_ID:溜まってる度 = 0
+TCVAR:CLIENT_ID:破瓜 = 0
 
-;TW���Ȃ��͕ЂÂ������ɂ͂����Ȃ�
+;TWあなたは片づけせずにはいられない
 $BYEBYE
 
-SIF GETBIT(TALENT:MASTER:����, 1)
-	DOWNBASE:MASTER:���� = ������
+SIF GETBIT(TALENT:MASTER:性別, 1)
+	DOWNBASE:MASTER:精力 = 注入量
 	
-;���ꂢ��H
+;これいる？
 ;PRINTFORML 
-;PRINTFORMW ��n��������%CALLNAME:CLIENT_ID%��%CALLNAME:MASTER%�͌��̏ꏊ�ɖ߂���
+;PRINTFORMW 後始末をした%CALLNAME:CLIENT_ID%と%CALLNAME:MASTER%は元の場所に戻った
 
 
-RETURN IRAI_CONST_RESULT("���s���Đ���")
+RETURN IRAI_CONST_RESULT("実行して成功")
 
 
-CASE "�˗�������"
-;�����񍐎��̕�V�Ȃ�
-	TALENT:TARGET:�@�� = LIMIT(TALENT:�@�� + 1, -1, 1)
+CASE "依頼成功時"
+;成功報告時の報酬など
+	TALENT:TARGET:機嫌 = LIMIT(TALENT:機嫌 + 1, -1, 1)
 	CALL CHANGE_CFLAG(2, TARGET, 30)
 	CALL CHANGE_CFLAG(4, TARGET, 5)
-IF TALENT:CLIENT_ID:���m
+IF TALENT:CLIENT_ID:無知
 	CALL GET_MONEY_YEN(2000, 2)
 ELSE
 	CALL GET_MONEY_YEN(20000, 2)
 ENDIF
-CASE "�˗����s��"
-;���s�񍐎��̏���
+CASE "依頼失敗時"
+;失敗報告時の処理
 	CALL CHANGE_CFLAG(2, TARGET, -10)
 	CALL CHANGE_CFLAG(4, TARGET, -5)
 	CALL CHANGE_CFLAG(340, TARGET, 100)
 ENDSELECT
 
-@��ʈ˗�15_AEGI_YUKARI
-PRINTFORML �E
-PRINTFORML �E
-PRINTFORMW �E
+@一般依頼15_AEGI_YUKARI
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
 SELECTCASE RAND:6
 	CASE 0
-		CALL HPH_PRINT("�u�����HPH ����HPH ������HPH ������HPH�v","W")
+		CALL HPH_PRINT("「あんっHPH あっHPH そこっHPH いいっHPH」","W")
 	CASE 1
-		CALL HPH_PRINT("�u����HPH ������HPH �₟��HPH �C�N��HPH�v","W")
+		CALL HPH_PRINT("「あっHPH そこっHPH やぁっHPH イクっHPH」","W")
 	CASE 2
-		CALL HPH_PRINT("�u�����HPH ������HPH ����������HPH �����A�C���c�c��HPH�v","W")
+		CALL HPH_PRINT("「あんっHPH そこっHPH そこすきっHPH あっ、イっ……っHPH」","W")
 	CASE 3
-		CALL HPH_PRINT("�u�񂿂�cHPH ���HPH ��ӂ�HPH ��J�`�`�`��HPHHPH�v","W")
+		CALL HPH_PRINT("「んちゅ…HPH んっHPH んふっHPH ん゛～～～っHPHHPH」","W")
 	CASE 4
-		CALL HPH_PRINT("�u����HPH �͂��HPH ������HPH ���J���J�`�`�`��HPH�v","W")
+		CALL HPH_PRINT("「あっHPH はんっHPH ああっHPH あ゛あ゛～～～っHPH」","W")
 	CASE 5
-		CALL HPH_PRINT("�u����HPH �����_����HPH �܂��C�N��HPH �C�N��HPH �C�J���c�c��HPHHPH�v","W")
+		CALL HPH_PRINT("「あっHPH そこダメっHPH またイクっHPH イクっHPH イ゛っ……っHPHHPH」","W")
 ENDSELECT
 
-@��ʈ˗�15_AEGI_ROSYUTSU(PLACE, PRE, POST)
+@一般依頼15_AEGI_ROSYUTSU(PLACE, PRE, POST)
 #DIMS PLACE
 #DIMS PRE
 #DIMS POST
 
-PRINTFORML �E
-PRINTFORML �E
-PRINTFORMW �E
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
 	SELECTCASE RAND:7
 	CASE 0
-		CALL HPH_PRINT("�u�c�cHPH �c�c�c��HPH �c�c����HPH�v","W")
+		CALL HPH_PRINT("「……HPH ………っHPH ……あっHPH」","W")
 	CASE 1
-		CALL HPH_PRINT("�u�c�c���HPH �c�c�ӂ�HPH �c�cHPH�v","W")
+		CALL HPH_PRINT("「……んっHPH ……ふっHPH ……HPH」","W")
 	CASE 2
-		CALL HPH_PRINT("�u�c�cHPH �c�c�c���HPH �c�c�c�񂣂�HPH�v","W")
+		CALL HPH_PRINT("「……HPH ………んっHPH ………んぅっHPH」","W")
 	CASE 3
-		CALL HPH_PRINT("�u�c�c���HPH �c�c������HPH �c�c�c��J��HPH�v","W")
+		CALL HPH_PRINT("「……んっHPH ……あぅっHPH ………ん゛っHPH」","W")
 	CASE 4
-		CALL HPH_PRINT("�u�c�c����HPH �c�c���HPH �����A�ł���c��HPH�v","W")
+		CALL HPH_PRINT("「……あっHPH ……やっHPH こえ、でちゃ…っHPH」","W")
 	CASE 5
-		CALL HPH_PRINT("�u�c�c�����HPH �c�c���߂�HPH �����A�������c��HPH�v","W")
+		CALL HPH_PRINT("「……あんっHPH ……だめっHPH こえ、きこえ…っHPH」","W")
 	CASE 6
-		CALL HPH_PRINT("�u�c�cHPHHPH �c�c�c����HPH �c���`�`�`HPHHPHHPH�v","W")
+		CALL HPH_PRINT("「……HPHHPH ………ちゅHPH …っ～～～HPHHPHHPH」","W")
 	ENDSELECT
 PRINTFORML 
-PRINTFORM %PLACE%%PRE%%TEXTR("�����ギ����ƌ���������/�������Ȑ���/�u�ς���A�ς���v�Ƃ����j�􉹂ɂ�������")%��
-PRINTFORMW %TEXTR("�}������Ȃ��Â���/�����������g��/")%��%POST%
+PRINTFORM %PLACE%%PRE%%TEXTR("ぐちゅぐちゅと激しい水音/かすかな水音/「ぱんっ、ぱんっ」という破裂音にも似た音")%と
+PRINTFORMW %TEXTR("抑えきれない甘い声/くぐもった嬌声/")%が%POST%

@@ -1,4 +1,4 @@
-@STONEBATTLE(difficulty, C_ID)
+﻿@STONEBATTLE(difficulty, C_ID)
 #DIM C_ID
 #DIM FIRSTONE
 #DIM SECONE, 3
@@ -7,15 +7,15 @@
 #DIM SECONE_E
 #DIM LASTONE_E
 #DIM Skill
-#DIM OUTCOME	;0=�o�����s 1=���Ȃ����� 2=���萬�� 3=�o������
+#DIM OUTCOME	;0=双方失敗 1=あなた成功 2=相手成功 3=双方成功
 #DIM PLAYER_TOTAL
 #DIM ENEMY_TOTAL
 #DIM difficulty
 {
-FIRSTONE = 1 + RAND:5 + (TALENT:MASTER:�j���΂� * 2) + (TALENT:MASTER:��p�Ȏw * 2) + ( ABL:MASTER:�̏W�Z�\ / 2 )
-+ ( ABL:MASTER:���y�Z�\ / 2 ) + ( ABL:MASTER:�����Z�\ / 2 ) + (TALENT:MASTER:�ΐς݃����J�[ * 2) 
+FIRSTONE = 1 + RAND:5 + (TALENT:MASTER:針さばき * 2) + (TALENT:MASTER:器用な指 * 2) + ( ABL:MASTER:採集技能 / 2 )
++ ( ABL:MASTER:音楽技能 / 2 ) + ( ABL:MASTER:調合技能 / 2 ) + (TALENT:MASTER:石積みランカー * 2) 
 }
-Skill = ABL:MASTER:�Z�I + ABL:MASTER:�w
+Skill = ABL:MASTER:技巧 + ABL:MASTER:指
 
 SECONE:0 = RAND:(6 + Skill) + Skill + RAND:7 + 6
 SECONE:1 = RAND:(4 + Skill) + Skill + RAND:5 + 4
@@ -94,96 +94,96 @@ ELSE
 ENDIF
 
 DRAWLINE
-PRINTFORMW �ΐςݏ������͂��܂����I
-PRINTFORML ���Ղ̃X�^�[�g�_�b�V�������߂����Ȃ������ݐς߂��΂̐���{FIRSTONE}��
-PRINTFORMW ���%CALLNAME:C_ID%��{FIRSTONE_E}�ς�ł���c
+PRINTFORMW 石積み勝負がはじまった！
+PRINTFORML 序盤のスタートダッシュを決めたあなたが現在積めた石の数は{FIRSTONE}個
+PRINTFORMW 一方%CALLNAME:C_ID%は{FIRSTONE_E}個積んでいる…
 {
-CALL ASK_M(@"�}���Őςށi�΂�������X�N{20 + ABL:�~�]}�����ΐςݐ����߁j",1,@"���ʂɐςށi�΂�������X�N{15 + ABL:�~�]}���j",1,
-@"�T�d�ɐςށi�΂�������X�N{8 + ABL:�~�]}�����ΐςݐ����Ȃ߁j",1, @"�������Ȃ��i�΂�������X�N0���ΐςݐ�0�j",1)
+CALL ASK_M(@"急いで積む（石を崩すリスク{20 + ABL:欲望}％＆石積み数多め）",1,@"普通に積む（石を崩すリスク{15 + ABL:欲望}％）",1,
+@"慎重に積む（石を崩すリスク{8 + ABL:欲望}％＆石積み数少なめ）",1, @"何もしない（石を崩すリスク0＆石積み数0）",1)
 }
 
 IF RESULT == 0
-	PRINTFORMW ���Ȃ��͑����̃��X�N�𕉂��Ăł������΂�ςݏグ���I
+	PRINTFORMW あなたは多少のリスクを負ってでも早く石を積み上げた！
 	PRINTFORMW 
 	SELECTCASE RAND:100
 		CASE 0 TO 9
 			OUTCOME = 1
 		CASE 10 TO 19
 			OUTCOME = 0
-		CASE 20 TO 30 + ABL:�~�]
+		CASE 20 TO 30 + ABL:欲望
 			OUTCOME = 2
 		CASEELSE
 			OUTCOME = 3
 		ENDSELECT
 ELSEIF RESULT == 1
-PRINTFORMW ���Ȃ��͐΂�ς�
+PRINTFORMW あなたは石を積んだ
 PRINTFORMW 
 	SELECTCASE RAND:100
 		CASE 0 TO 9
 			OUTCOME = 1
 		CASE 10 TO 19
 			OUTCOME = 0
-		CASE 20 TO 25 + ABL:�~�]
+		CASE 20 TO 25 + ABL:欲望
 			OUTCOME = 2
 		CASEELSE
 			OUTCOME = 3
 	ENDSELECT
 ELSEIF RESULT == 2
-	PRINTFORMW ���Ȃ��͐T�d�ɐ΂�ς�
+	PRINTFORMW あなたは慎重に石を積んだ
 	PRINTFORMW 
 	SELECTCASE RAND:100
 		CASE 0 TO 9
 			OUTCOME = 1
 		CASE 10 TO 17
 			OUTCOME = 0
-		CASE 18 TO 18 + ABL:�~�]
+		CASE 18 TO 18 + ABL:欲望
 			OUTCOME = 2
 		CASEELSE
 			OUTCOME = 3
 	ENDSELECT
 ELSEIF RESULT == 3
-	PRINTFORMW ���Ȃ��͐΂�ς܂Ȃ�����
+	PRINTFORMW あなたは石を積まなかった
 	PRINTFORMW 
 	PLAYER_TOTAL = FIRSTONE
 	SELECTCASE RAND:100
 		CASE 0 TO 19
-			PRINTFORMW ���Ȃ��͉��������ɑ҂��Ă���c
-			PRINTFORMW �������ƁI%CALLNAME:C_ID%�͏I���ԍۂɐ΂�������݂������I
-			PRINTFORMW ����̌��ʂ�{LASTONE_E}�c�c
+			PRINTFORMW あなたは何もせずに待っている…
+			PRINTFORMW おおっと！%CALLNAME:C_ID%は終了間際に石を崩したみたいだ！
+			PRINTFORMW 相手の結果は{LASTONE_E}個……
 			ENEMY_TOTAL = LASTONE_E
 		CASEELSE
-			PRINTFORMW ���Ȃ��͉��������ɑ҂��Ă���c
-			PRINTFORMW �ꑧ�������Ȃ��ׂ͗�����Ɓc
-			PRINTFORMW ����͒����ɐςݏグ{SECONE_E}�ǉ��Őςݏグ���悤���c�c
+			PRINTFORMW あなたは何もせずに待っている…
+			PRINTFORMW 一息ついたあなたは隣を見ると…
+			PRINTFORMW 相手は着実に積み上げ{SECONE_E}個追加で積み上げたようだ……
 			ENEMY_TOTAL = FIRSTONE_E + SECONE_E
 	ENDSELECT
 ENDIF
 IF GROUPMATCH(RESULT, 0, 1, 2)
 	IF OUTCOME % 2 == 1
-		PRINTFORMW %CALLNAME:MASTER%��{SECONE:RESULT}��ςݏグ���I
+		PRINTFORMW %CALLNAME:MASTER%は{SECONE:RESULT}個を積み上げた！
 		PLAYER_TOTAL = FIRSTONE + SECONE:RESULT
 	ELSE
-		PRINTFORMW �����I
-		PRINTFORMW %CALLNAME:MASTER%�͂�������΂�����Ă��܂����I
-		PRINTFORMW �}���Őςݒ��������ʁA{LASTONE:RESULT}�ςݏグ��
+		PRINTFORMW あっ！
+		PRINTFORMW %CALLNAME:MASTER%はうっかり石を崩してしまった！
+		PRINTFORMW 急いで積み直した結果、{LASTONE:RESULT}個積み上げた
 		PLAYER_TOTAL = LASTONE:RESULT
 	ENDIF
 	IF OUTCOME >= 2
-		PRINTFORMW ����A����͒����ɐςݏグ{SECONE_E}�ǉ��Őςݏグ���悤���c�c
+		PRINTFORMW 一方、相手は着実に積み上げ{SECONE_E}個追加で積み上げたようだ……
 		ENEMY_TOTAL = FIRSTONE_E + SECONE_E
 	ELSE
-		PRINTFORMW �������ƁI%CALLNAME:C_ID%\@ OUTCOME % 2 == 1? �͏I���ԍۂ�# ��\@�΂�������݂������I
-		PRINTFORMW �������̂�K���ɐςݒ���������̌��ʂ�{LASTONE_E}�c�c
+		PRINTFORMW おおっと！%CALLNAME:C_ID%\@ OUTCOME % 2 == 1? は終了間際に# も\@石を崩したみたいだ！
+		PRINTFORMW 崩したのを必死に積み直した相手の結果は{LASTONE_E}個……
 		ENEMY_TOTAL = LASTONE_E
 	ENDIF
 ENDIF
-CALL COLORMESSAGE(@"%CALLNAME:MASTER%�F{PLAYER_TOTAL}�@VS�@%CALLNAME:C_ID%�F{ENEMY_TOTAL}",C_YELLOW,2)
+CALL COLORMESSAGE(@"%CALLNAME:MASTER%：{PLAYER_TOTAL}　VS　%CALLNAME:C_ID%：{ENEMY_TOTAL}",C_YELLOW,2)
 PRINTFORML 
 IF PLAYER_TOTAL > ENEMY_TOTAL
 	CALL COLORMESSAGE(@"YOU WIN!",C_YELLOW,1)
-	CALL COLORMESSAGE(@"�l���̏����ҁI",C_YELLOW,1)
+	CALL COLORMESSAGE(@"人生の勝利者！",C_YELLOW,1)
 	PRINTFORMW
-	;���X�{�X���ꕪ��
+	;ラスボス特殊分岐
 	IF difficulty == 8
 		TRYCALLFORM StoneMessage_{C_ID}("lastbattle_w")
 	ELSE
@@ -192,13 +192,13 @@ IF PLAYER_TOTAL > ENEMY_TOTAL
 	RETURN 0
 ELSEIF PLAYER_TOTAL == ENEMY_TOTAL
 	PRINTFORML
-	PRINTFORMW ���������Ȃ̂ł�����񏟕��ɂȂ�܂�
+	PRINTFORMW 引き分けなのでもう一回勝負になります
 	JUMP STONEBATTLE(difficulty, C_ID)
 ELSE
 	CALL COLORMESSAGE(@"YOU LOSE!",C_YELLOW,1)
-	CALL COLORMESSAGE(@"�������I",C_YELLOW,1)
+	CALL COLORMESSAGE(@"負け犬！",C_YELLOW,1)
 	PRINTFORMW
-	;���X�{�X���ꕪ��
+	;ラスボス特殊分岐
 	IF difficulty == 8
 		TRYCALLFORM StoneMessage_{C_ID}("lastbattle_l")
 	ELSE
@@ -209,4 +209,4 @@ ENDIF
 
 RETURN 0
 		
-;�^�b�O�o�g���\���\��n
+;タッグバトル構文予定地

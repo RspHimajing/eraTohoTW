@@ -1,30 +1,30 @@
-@SKIP_MOVE_7(ARG,ARG:1)
-;LOCAL�ꗗ
-;0	���݂̈ʒu
+﻿@SKIP_MOVE_7(ARG,ARG:1)
+;LOCAL一覧
+;0	現在の位置
 
-;���݈ʒu�擾
-LOCAL = CFLAG:MASTER:���݈ʒu
+;現在位置取得
+LOCAL = CFLAG:MASTER:現在位置
 SIF ARG:1
 	LOCAL = ARG:1
-;�b��ړI�n�ɒ��ڈړ��ł���ꍇ
+;暫定目的地に直接移動できる場合
 IF CAN_MOVE(LOCAL, ARG) & 1
-	;�����Ɉړ�
+	;そこに移動
 	RETURN ARG
 ENDIF
 
-;�܏��H����s����ꏊ�͌Œ�Ȃ̂ŁA������ڎw��
+;袋小路から行ける場所は固定なので、そこを目指す
 SELECTCASE ARG
-	;�͓��̃A�W�g�A�����[�n�E�X�A�����я�͌����̑�̂�
+	;河童のアジト、リリーハウス、水浴び場は玄武の沢のみ
 	CASE 704,709,735
 		RETURN 703
-	;���n�E�X�A�L�̗��A���寂̒r�͎��C�����̂�
+	;雛ハウス、猫の里、大蝦蟇の池は樹海中部のみ
 	CASE 706,708,710
 		RETURN 707
 	CASE 712,732
 		RETURN 711
 	CASE 733
 		RETURN 705
-	;�󏬉�
+	;空小屋
 	CASE 734
 		RETURN 701
 	CASE 736
@@ -34,8 +34,8 @@ SELECTCASE ARG
 			RETURN 730
 ENDSELECT
 
-;���ڈړ��ł��Ȃ��ꍇ�A1�߂��ʒu���b��ړI�n�ɐݒ肵�����ă��[�v
-;�n�_�ǉ����v�t�H���[�i�S�P�[�X�C�����邱�Ɓj
+;直接移動できない場合、1つ近い位置を暫定目的地に設定し直してループ
+;地点追加時要フォロー（全ケース修正すること）
 SELECTCASE ARG
 	CASE 701
 		RETURN 702
@@ -47,7 +47,7 @@ SELECTCASE ARG
 		ELSE
 			RETURN 703
 		ENDIF
-	;�����̑�
+	;玄武の沢
 	CASE 703
 		IF GROUPMATCH(LOCAL:0,701,715,716,717,718,719,734,735)
 			RETURN 702
@@ -56,14 +56,14 @@ SELECTCASE ARG
 		ENDIF
 	CASE 704
 		RETURN 703
-	;����
+	;中腹
 	CASE 705
 		IF GROUPMATCH(LOCAL:0,701,702,704,709,715,716,717,718,719,734,735)
 			RETURN 703
 		ELSE
 			RETURN 707
 		ENDIF
-	;����
+	;分岐
 	CASE 707
 		SELECTCASE LOCAL:0
 			CASE 720 TO 730
@@ -79,7 +79,7 @@ SELECTCASE ARG
 		RETURN 707
 	CASE 712
 		RETURN 711
-	;�H�n�E�X
+	;秋ハウス
 	CASE 715
 		IF GROUPMATCH(LOCAL:0,717,718,)
 			RETURN 719
@@ -90,49 +90,49 @@ SELECTCASE ARG
 		RETURN 702
 	CASE 717 TO 719
 		RETURN 716
-	;�ؐ�n�E�X��K
+	;華扇ハウス一階
 	CASE 720 TO 722
-		;���~�̏�̊K�Ȃ�q��
+		;屋敷の上の階なら客間
 		IF GROUPMATCH(LOCAL:0,724,725,726,727,728)
 			RETURN 723
-		;����Ȃ��ጺ��
+		;じゃなきゃ玄関
 		ELSE
 			RETURN 729
 		ENDIF
 	CASE 723
-		;���~�̏�̊K�Ȃ狏��
+		;屋敷の上の階なら居間
 		IF GROUPMATCH(LOCAL:0,727,728)
 			RETURN 726
-		;����Ȃ��ጺ��
+		;じゃなきゃ玄関
 		ELSE
 			RETURN 729
 		ENDIF
 	CASE 724,725,726
-		;�q��
+		;客間
 		RETURN 723
 	CASE 727,728
 		RETURN 726
 	CASE 729
-		;���~�̏�̊K�Ȃ狏��
+		;屋敷の上の階なら居間
 		IF GROUPMATCH(LOCAL:0,724,725,726,727,728)
 			RETURN 723
-		;����Ȃ����l�̒�
+		;じゃなきゃ仙人の庭
 		ELSE
 			RETURN 730
 		ENDIF
-	;��l�̒�
+	;仙人の庭
 	CASE 730
 	;zurasita
-		;���~�Ȃ猺��
+		;屋敷なら玄関
 		IF GROUPMATCH(LOCAL:0,720,721,722,723,724,725,726,727,728)
 			RETURN 729
-		;����Ȃ�����
+		;じゃなきゃ帚木
 		ELSE
 			RETURN 731
 		ENDIF
-	;���
+	;帚木
 	CASE 731
-		;���~�Ȃ��
+		;屋敷なら庭
 		IF GROUPMATCH(LOCAL:0,720,721,722,723,724,725,726,727,728,729)
 			RETURN 730
 			;zurasita

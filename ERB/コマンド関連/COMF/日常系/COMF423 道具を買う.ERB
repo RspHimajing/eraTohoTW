@@ -1,83 +1,83 @@
-;-------------------------------------------------
-;����𔃂�
+﻿;-------------------------------------------------
+;道具を買う
 ;-------------------------------------------------
 @COM423
-TFLAG:194 = 1
-;PRINTFORML {ITEMSALES:62}
-CALL ITEM_SALES
-DRAWLINE
-CALL LIST_ITEM("�͓�����")
-DRAWLINE
-PRINTL �u���Ȃ�������Ƃ���v
-PRINTFORML �w������A�C�e����I��ł������� ������:\\%TOSTR(MONEY,"#,###")%
-;CALL TOOL_BUY
-CALL SHOW_ITEM, "�͓�����", 3
-PRINTL
-DRAWLINE
-PRINT [100] - �߂�@�@�@�@�@[101] - ����̉����@[102] - ����̊J��
-INPUT
-LOCAL = RESULT
-SELECTCASE LOCAL
-CASE 100
-	RETURN -1
-CASE 101
-	CALL TOOL_CUSTOM
-	SIF RESULT
-		RETURN RESULT
-CASE 102
-	PRINTL �u�J���ɂ�git���K�v�Ȃ񂾁v
-	PRINTW git�Ƃ͈�́c
-	RETURN -1
-CASEELSE
-	SELECTCASE ITEMSTOCK(LOCAL)
-	CASE 1, 4
-		RETURN -1
-	CASE 2
-		PRINTW ���؂ł�
-		RETURN -1
-	CASE 3
-		PRINTW ������������܂���
-		RETURN -1
-	CASE 5
-		PRINTW ���ɏ\�������Ă��܂�
-		RETURN -1
-	CASEELSE
-		SIF !INRANGE(LOCAL, 0, 100)
-			RETURN -1
-	ENDSELECT
-	PRINTFORML %ITEMNAME:LOCAL%���w�����܂����H
-	PRINTL [0] - �͂�  [1] - ������
-	INPUT
-	SIF RESULT
-		RETURN -1
-	ITEM:LOCAL ++
-	SELECTCASE ITEMSALES:LOCAL
-	CASE IS > 1
-		ITEMSALES:LOCAL --
-	CASE 1
-		ITEMSALES:LOCAL = -1
-	ENDSELECT
-	MONEY -= ITEMPRICE:LOCAL / 3
-ENDSELECT
-RESTART
+;TFLAG:194 = 1
+;;PRINTFORML {ITEMSALES:62}
+;CALL ITEM_SALES
+;DRAWLINE
+;CALL LIST_ITEM("河童道具")
+;DRAWLINE
+;PRINTL 「今なら安くしとくよ」
+;PRINTFORML 購入するアイテムを選んでください 所持金:\\%TOSTR(MONEY,"#,###")%
+;;CALL TOOL_BUY
+;CALL SHOW_ITEM, "河童道具", 3
+;PRINTL
+;DRAWLINE
+;PRINT [100] - 戻る　　　　　[101] - 道具の改造　[102] - 道具の開発
+;INPUT
+;LOCAL = RESULT
+;SELECTCASE LOCAL
+;CASE 100
+;	RETURN -1
+;CASE 101
+;	CALL TOOL_CUSTOM
+;	SIF RESULT
+;		RETURN RESULT
+;CASE 102
+;	PRINTL 「開発にはgitが必要なんだ」
+;	PRINTW gitとは一体…
+;	RETURN -1
+;CASEELSE
+;	SELECTCASE ITEMSTOCK(LOCAL)
+;	CASE 1, 4
+;		RETURN -1
+;	CASE 2
+;		PRINTW 売切です
+;		RETURN -1
+;	CASE 3
+;		PRINTW 所持金が足りません
+;		RETURN -1
+;	CASE 5
+;		PRINTW 既に十分持っています
+;		RETURN -1
+;	CASEELSE
+;		SIF !INRANGE(LOCAL, 0, 100)
+;			RETURN -1
+;	ENDSELECT
+;	PRINTFORML %ITEMNAME:LOCAL%を購入しますか？
+;	PRINTL [0] - はい  [1] - いいえ
+;	INPUT
+;	SIF RESULT
+;		RETURN -1
+;	ITEM:LOCAL ++
+;	SELECTCASE ITEMSALES:LOCAL
+;	CASE IS > 1
+;		ITEMSALES:LOCAL --
+;	CASE 1
+;		ITEMSALES:LOCAL = -1
+;	ENDSELECT
+;	MONEY -= ITEMPRICE:LOCAL / 3
+;ENDSELECT
+;RESTART
 
 
-;����𔃂�
+;道具を買う
 @COM_ABLE423
-;�ЂƂ܂���~
+;ひとまず停止
 RETURN 0
-;��~���͕s��
+;停止中は不可
 SIF FLAG:70 == 1
 	RETURN 0
-;�ړ����s����
+;移動実行判定
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(423)
 	RETURN RESULT
-;�ɂƂ�̋��鏊
+;にとりの居る所
 SIF TARGET != 51
 	RETURN 0
-SIF CFLAG:���ӂ� == 2
+SIF CFLAG:うふふ == 2
 	RETURN 0
 RETURN 1

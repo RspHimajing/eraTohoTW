@@ -1,87 +1,87 @@
-@AFTER_AFFAIR
+﻿@AFTER_AFFAIR
 #DIM SPENT_TIME
 SPENT_TIME = (TIME-UFUFU_START_TIME) / 60 
 IF SPENT_TIME < 0
 	SPENT_TIME += 24
 ENDIF
-;�u�`�M���Ɩ������Ԃ�TSP�؂�ƓD�����ƕ��C��v���C�Ɛ������Ԓ��͕\�����Ȃ�
-SIF CFLAG:�u�`�M�� || TCVAR:����� || !SHIRAHU(TARGET)
+;ブチギレと無理矢理状態とTSP切れと泥酔姦と風呂場プレイと睡眠時間中は表示しない
+SIF CFLAG:ブチギレ || TCVAR:無理矢理 || !SHIRAHU(TARGET)
 	RETURN 0
-	;�ق�̂�����Ƃ̂��ӂӂł͕\������Ȃ��悤�A�����A�~��A�̗́A���܂��Ă�x�A���̓��̐Ⓒ�񐔂ɏ���������i�債���Ӗ��͂Ȃ��j
-SIF !(PALAM:���� >= PALAMLV:3 && PALAM:�~�� >= PALAMLV:3 && BASE:�̗� < MAXBASE:�̗� * 9 / 10 && CFLAG:���܂��Ă�x < 300 && EX:�b�Ⓒ + EX:�u�Ⓒ + EX:�`�Ⓒ + EX:�a�Ⓒ + EX:�l�Ⓒ >= 4)
+	;ほんのちょっとのうふふでは表示されないよう、潤滑、欲情、体力、溜まってる度、その日の絶頂回数に条件をつける（大した意味はない）
+SIF !(PALAM:潤滑 >= PALAMLV:3 && PALAM:欲情 >= PALAMLV:3 && BASE:体力 < MAXBASE:体力 * 9 / 10 && CFLAG:溜まってる度 < 300 && EX:Ｃ絶頂 + EX:Ｖ絶頂 + EX:Ａ絶頂 + EX:Ｂ絶頂 + EX:Ｍ絶頂 >= 4)
 	RETURN 0
 
-PRINTFORMD %CALLNAME:MASTER%��%CALLNAME:TARGET%\@ GET_TARGETNUM() > 1? ����# \@�́A
-;�o�ߎ��ԕ\��
+PRINTFORMD %CALLNAME:MASTER%と%CALLNAME:TARGET%\@ GET_TARGETNUM() > 1? たち# \@は、
+;経過時間表示
 IF SPENT_TIME
-	PRINTFORMD {SPENT_TIME}���Ԃɋy��
+	PRINTFORMD {SPENT_TIME}時間に及ぶ
 	SIF SPENT_TIME > 5
-		PRINTFORMD �s��Ȃ܂ł�
+		PRINTFORMD 壮絶なまでの
 ENDIF
-;�����܂�
-IF TALENT:���� || TALENT:���l
-	PRINTFORMD ����ɖ������_��
-ELSEIF TALENT:���~
-	PRINTFORMD ���~�̂܂܂��Â荇���悤�Ȃ܂��킢
-ELSEIF TALENT:�v��
-	PRINTFORMD �݂��̊֌W��[�ߍ�������
-ELSEIF TALENT:�Z�t�� == 1
-	PRINTFORMD ���y������ړI�Ƃ������s��
+;ここまで
+IF TALENT:恋慕 || TALENT:恋人
+	PRINTFORMD 愛情に満ちた契り
+ELSEIF TALENT:愛欲
+	PRINTFORMD 肉欲のままに貪り合うようなまぐわい
+ELSEIF TALENT:思慕
+	PRINTFORMD 互いの関係を深め合う逢瀬
+ELSEIF TALENT:セフレ == 1
+	PRINTFORMD 快楽だけを目的とした性行為
 ELSE
-	PRINTFORMD �����ɂ܂������y���ȏ
+	PRINTFORMD 勢いにまかせた軽率な情事
 ENDIF
-PRINTFORMW ���I�����B
+PRINTFORMW を終えた。
 
 SIF BATHROOM() 
 	RETURN 0
 
 ;-------------------------------------------------------------------------------------
-;�ȉ��A���t�R��E���t�ɂ��G��̕`�ʁi���t�R��̕`�ʂ��D��j
+;以下、精液漏れ・愛液による濡れの描写（精液漏れの描写が優先）
 
-;�S�[�U���������ȏ�������̓A�i���[�U���������ȏ�
+;膣充填率が水準以上もしくはアナル充填率が水準以上
 IF SOAKED_OR_NOT("V_SEMINAL") || SOAKED_OR_NOT("A_SEMINAL")
-	PRINTFORMD ��ʂ�%TEXTR("�������܂ꂽ/�����ꂽ/�������ꂽ")%%EXPR_VAR("SPERM")%���A%CALLNAME:TARGET%��
+	PRINTFORMD 大量に%TEXTR("注ぎ込まれた/放たれた/注入された")%%EXPR_VAR("SPERM")%が、%CALLNAME:TARGET%の
 	SIF SOAKED_OR_NOT("V_SEMINAL")
 		PRINTFORMD %EXPR_VAR("VULVA")%
 	SIF SOAKED_OR_NOT("A_SEMINAL")
-		PRINTFORMD \@ SOAKED_OR_NOT("V_SEMINAL") ? �� # \@%EXPR_VAR("ANUS")%
-	PRINTFORMDL %TEXTR("���炠�ӂ�o�悤�Ƃ��Ă���B/����R��o�Ă��Ă���B/���琂�ꗎ���悤�Ƃ��Ă���B")%
-	IF TALENT:MASTER:�Z�����t
-		PRINTFORML ����ł����Ō`��%EXPR_VAR("SPERM")%�͓H�藎���邱�Ƃ͂Ȃ��Ђ���ɐ��ꉺ����A%CALLNAME:TARGET%�̓��҂ɂׂ��Ƃ�Ƃւ΂�����B
+		PRINTFORMD \@ SOAKED_OR_NOT("V_SEMINAL") ? と # \@%EXPR_VAR("ANUS")%
+	PRINTFORMDL %TEXTR("からあふれ出ようとしている。/から漏れ出てきている。/から垂れ落ちようとしている。")%
+	IF TALENT:MASTER:濃厚精液
+		PRINTFORML それでも半固形の%EXPR_VAR("SPERM")%は滴り落ちることはなくひも状に垂れ下がり、%CALLNAME:TARGET%の内股にべっとりとへばりついた。
 	ELSE
-		PRINTFORMD %CALLNAME:TARGET%��%TEXTR("�e�B�b�V���y�[�p�[/�n���J�`/�^�I��")%
-		PRINTFORMDL ��%EXPR_VAR("CROTCH")%��@���Ă��A���΂炭�����%EXPR_VAR("SPERM")%��%TEXTR("�ۂƂۂƂƐ��ꗎ����/�H�藎���Ă���/���ڂ�āA���ڂɃc�[�Ɛ���������/���ۂ��ۂƂ��ӂ�o�Ă���")%�B
+		PRINTFORMD %CALLNAME:TARGET%が%TEXTR("ティッシュペーパー/ハンカチ/タオル")%
+		PRINTFORMDL で%EXPR_VAR("CROTCH")%を拭いても、しばらくすると%EXPR_VAR("SPERM")%が%TEXTR("ぽとぽとと垂れ落ちた/滴り落ちてきた/こぼれて、太腿にツーと線を引いた/こぽこぽとあふれ出てきた")%。
 	ENDIF
 	;--------------------------------------------
-	;�������Ăяo��
+	;垂れ口上呼び出し
 	;--------------------------------------------
 	CALL WEAREDPANTIES_TRANSPARENCY("SPERM")
 	CALL KOJO_MESSAGE_SEND("EVENT",15,TARGET,3,1)
-;�S�E�A�i���[�U�����Ƃ��ɐ������������������K�vLV�ȏ�
+;膣・アナル充填率がともに水準未満だが潤滑が必要LV以上
 ELSEIF SOAKED_OR_NOT("SECRETIONAL")
-	PRINTFORMD %CALLNAME:TARGET%�́A�т���т����%EXPR_VAR("CROTCH")%��%TEXTR("�e�B�b�V���y�[�p�[/�n���J�`/�^�I��")%
-	PRINTFORMDL �Ő@�������A������߂��ʓ��̂���͂܂��������ӂ�Ă���悤���B
+	PRINTFORMD %CALLNAME:TARGET%は、びしょびしょの%EXPR_VAR("CROTCH")%を%TEXTR("ティッシュペーパー/ハンカチ/タオル")%
+	PRINTFORMDL で拭いたが、興奮冷めやらぬ肉体からはまだ蜜があふれてくるようだ。
 	;--------------------------------------------
-	;������Ăяo��
+	;溢れ口上呼び出し
 	;--------------------------------------------
 	CALL WEAREDPANTIES_TRANSPARENCY("JUICE")
 	CALL KOJO_MESSAGE_SEND("EVENT",15,TARGET,3,2)
 ENDIF
 ;-------------------------------------------------------------------------------------------------------
-;�ȉ��A����̃��[�h�̕`��
-;����TARGET������ꍇ��\��
+;以下、事後のムードの描写
+;複数TARGETがいる場合非表示
 IF GET_TARGETNUM() == 1
-	PRINTFORMD ��̌�n�����I������l
-	IF TALENT:���� || TALENT:���l
-		PRINTFORMDL ���������A�Ȃ������΂��r���������₫�������B
-	ELSEIF TALENT:���~
-		PRINTFORMDL ���������A�܂��킢�̌������̂��߂ɁA�������΂炭���𐮂��鎞�Ԃ��K�v�������B
-	ELSEIF TALENT:�v��
-		PRINTFORMDL �́A�������C�p���������A�݂��ɂ͂ɂ��ݍ������B
-	ELSEIF TALENT:�Z�t�� == 1
-		PRINTFORMDL �́A�����邢���͋C�̂Ȃ��A���΂炭�����̂܂ܑ̂��񂹂������B
+	PRINTFORMD 情事の後始末を終えた二人
+	IF TALENT:恋慕 || TALENT:恋人
+		PRINTFORMDL だったが、なおもしばし睦言をささやき合った。
+	ELSEIF TALENT:愛欲
+		PRINTFORMDL だったが、まぐわいの激しさのために、もうしばらく息を整える時間が必要だった。
+	ELSEIF TALENT:思慕
+		PRINTFORMDL は、すこし気恥ずかしく、互いにはにかみ合った。
+	ELSEIF TALENT:セフレ == 1
+		PRINTFORMDL は、けだるい雰囲気のなか、しばらく無言のまま体を寄せあった。
 	ELSE
-		PRINTFORMDL �̂������ɁA���Ƃ��������������Ȃ���C�����ꂽ�B
+		PRINTFORMDL のあいだに、何とも言えずぎこちない空気が流れた。
 	ENDIF
 	PRINTFORMW
 ENDIF
@@ -89,131 +89,131 @@ ENDIF
 CALL KOJO_MESSAGE_SEND("EVENT",15,TARGET,3,3)
 
 ;---------------------------------------------------------------------------------------------------------
-;�ȉ��A����ɕ����𒅂Ȃ����`��		
-;�㔼�g�㒅�A�����s�[�X�A�����A�O�߂̂ǂꂩ�𒅂��܂܂������΂���
-IF EQUIP:�㔼�g�㒅�P || EQUIP:�㔼�g�㒅�Q || EQUIP:�����s�[�X || EQUIP:���� || EQUIP:�O��
-	PRINTFORMDL ���߂̂܂܎��ɂ����ł���%CALLNAME:TARGET%�́A������ɔw�������A���ꂽ���𐮂��Ă���B
-	IF PALAM:�~�� >= PALAMLV:7
-		PRINTFORMD ���������A���������s���N�F�ɉΏƂ点��
+;以下、事後に服等を着なおす描写		
+;上半身上着、ワンピース、着物、外衣のどれかを着たままだったばあい
+IF EQUIP:上半身上着１ || EQUIP:上半身上着２ || EQUIP:ワンピース || EQUIP:着物 || EQUIP:外衣
+	PRINTFORMDL 着衣のまま事におよんでいた%CALLNAME:TARGET%は、こちらに背を向け、乱れた服を整えている。
+	IF PALAM:欲情 >= PALAMLV:7
+		PRINTFORMD 汗をかき、白い肌をピンク色に火照らせた
 	ELSE
-		PRINTFORMD ����������
+		PRINTFORMD 汗をかいた
 	ENDIF
-	PRINTFORMW  ���Ȃ�������I���B
-;���ݏ㔼�g�����ł����i���̏㔼�g�������u���W���[���}�C�N���u���̂΂���
-ELSEIF TEQUIP:�㔼�g���ߏ� == 0 && (CFLAG:TARGET:207 == CLOTHES_ID("�㔼�g�����P", "�u���W���[") || CFLAG:TARGET:208 == CLOTHES_ID("�㔼�g�����Q", "�}�C�N���u��"))
-	PRINTFORMDL ����I����%CALLNAME:TARGET%�́A%CALLNAME:MASTER%�ɔw�������A�u���W���[�̃z�b�N���Ƃ߂Ă���B
-	PRINTFORMW  ����ɂ����w�ɕ����オ�錨�b�����������B
+	PRINTFORMW  うなじが煽情的だ。
+;現在上半身が裸でかつ普段着の上半身下着がブラジャーかマイクロブラのばあい
+ELSEIF TEQUIP:上半身着衣状況 == 0 && (CFLAG:TARGET:207 == CLOTHES_ID("上半身下着１", "ブラジャー") || CFLAG:TARGET:208 == CLOTHES_ID("上半身下着２", "マイクロブラ"))
+	PRINTFORMDL 情事を終えた%CALLNAME:TARGET%は、%CALLNAME:MASTER%に背を向け、ブラジャーのホックをとめている。
+	PRINTFORMW  後ろ手にした背に浮き上がる肩甲骨が美しい。
 ENDIF
 
 CALL KOJO_MESSAGE_SEND("EVENT",15,TARGET,3,4)
 
 ;----------------------------------------------------------------------------------------------------------
-;�ȉ��A�c�荁�̕`��
+;以下、残り香の描写
 
-;�Z���Ȏc�荁�̕\���ɕK�v�Ȏː����A�������A���A���̐ݒ�
-LOCAL:5 = 5 ;�K�v�ː���
-LOCAL:6 = 5 ;�K�v������
-LOCAL:7 = 1 ;�K�v���A��
+;濃厚な残り香の表示に必要な射精数、噴乳数、放尿数の設定
+LOCAL:5 = 5 ;必要射精数
+LOCAL:6 = 5 ;必要噴乳数
+LOCAL:7 = 1 ;必要放尿数
 
-;�c�荁��\������͉̂����̂Ƃ�����
-IF OPENPLACE(CFLAG:MASTER:���݈ʒu) < 2
-	;���̓��̂ӂ���̎ː����A�������A���A���ɂ���ĕ���
-	IF EX:�ː� + EX:MASTER:�ː� >= LOCAL:5 || EX:���� + EX:MASTER:���� >= LOCAL:6 || EX:���A + EX:MASTER:���A >= LOCAL:7
-		PRINTFORMD �������Ƃ����M�C�̂Ȃ��ɁA
-		SIF EX:�ː� + EX:MASTER:�ː� >= LOCAL:5
-			PRINTFORMD ���t�̓Ɠ��ȓ���
-		SIF EX:���� + EX:MASTER:���� >= LOCAL:6
-			PRINTFORMD \@ EX:�ː� + EX:MASTER:�ː� >= LOCAL:5 ? �� # \@�Â����邢����̍���
-		SIF EX:���A + EX:MASTER:���A >= LOCAL:7
-			PRINTFORMD \@ EX:�ː� + EX:MASTER:�ː� >= LOCAL:5 || EX:���� + EX:MASTER:���� >= LOCAL:6 ? �� # \@�A�̏L�C
-		PRINTFORMDL �̍����������r�Ȏc�荁���Z���ɂ����悢�A
-		PRINTFORMW �����ōs���Ă�����ߎ����͂����蕨����Ă���B
+;残り香を表示するのは屋内のときだけ
+IF OPENPLACE(CFLAG:MASTER:現在位置) < 2
+	;その日のふたりの射精数、噴乳数、放尿数によって分岐
+	IF EX:射精 + EX:MASTER:射精 >= LOCAL:5 || EX:噴乳 + EX:MASTER:噴乳 >= LOCAL:6 || EX:放尿 + EX:MASTER:放尿 >= LOCAL:7
+		PRINTFORMD ムワっとした熱気のなかに、
+		SIF EX:射精 + EX:MASTER:射精 >= LOCAL:5
+			PRINTFORMD 精液の独特な匂い
+		SIF EX:噴乳 + EX:MASTER:噴乳 >= LOCAL:6
+			PRINTFORMD \@ EX:射精 + EX:MASTER:射精 >= LOCAL:5 ? と # \@甘ったるい母乳の香り
+		SIF EX:放尿 + EX:MASTER:放尿 >= LOCAL:7
+			PRINTFORMD \@ EX:射精 + EX:MASTER:射精 >= LOCAL:5 || EX:噴乳 + EX:MASTER:噴乳 >= LOCAL:6 ? と # \@尿の臭気
+		PRINTFORMDL の混じった淫靡な残り香が濃厚にただよい、
+		PRINTFORMW そこで行われていた秘め事をはっきり物語っている。
 	ELSE
-		PRINTFORMW  �Î_���ς��̉t�̓����ƔM�̂���������C���A��قǂ܂ł̏�̍��Ղ��Ƃǂ߂Ă���B
+		PRINTFORMW  甘酸っぱい体液の匂いと熱のこもった空気が、先ほどまでの情事の痕跡をとどめている。
 	ENDIF
 ENDIF
 ;----------------------------------------------------------------------------------------------------------
 
 
 @WEAREDPANTIES_TRANSPARENCY(ARGS)
-#DIM �ς��
+#DIM ぱんつ状況
 
-;�p���c��D����or�������or����������ĂȂ��ꍇ
-IF CFLAG:�m�[�p�� || (CFLAG:205 == 0 && CFLAG:206 == 0)
-	�ς�� = 0
-;�p���c����U�E���ł����ꍇ
-ELSEIF !EQUIP:�����g�����P && !EQUIP:�����g�����Q
-	�ς�� = 1
+;パンツを奪ったorもらったor元から穿いてない場合
+IF CFLAG:ノーパン || (CFLAG:205 == 0 && CFLAG:206 == 0)
+	ぱんつ状況 = 0
+;パンツを一旦脱いでいた場合
+ELSEIF !EQUIP:下半身下着１ && !EQUIP:下半身下着２
+	ぱんつ状況 = 1
 ELSE
-	�ς�� = 2
+	ぱんつ状況 = 2
 ENDIF
 
 
-IF !�ς��
-	PRINTFORMDL %CALLNAME:TARGET%�ɂ͐����p���c�������B
+IF !ぱんつ状況
+	PRINTFORMDL %CALLNAME:TARGET%には穿くパンツが無い。
 	IF ARGS == "SPERM"
-		PRINTFORMDL �����́A�m�[�p����%EXPR_VAR("SPERM")%�𐂂ꗬ�����܂܉߂������ƂɂȂ肻�����B
+		PRINTFORMDL 今日は、ノーパンで%EXPR_VAR("SPERM")%を垂れ流したまま過ごすことになりそうだ。
 	ELSE
-		PRINTFORMDL �����́A%EXPR_VAR("CROTCH")%�����ƂǂɔG�炵����Ƀm�[�p���̂܂܉߂������ƂɂȂ肻�����B
+		PRINTFORMDL 今日は、%EXPR_VAR("CROTCH")%をしとどに濡らした上にノーパンのまま過ごすことになりそうだ。
 	ENDIF
-;�p���c������ꍇ
+;パンツがある場合
 ELSE
-	SIF �ς�� == 1
-		PRINTFORMDL %CALLNAME:TARGET%�͒E���ł�������������Ȃ������B
+	SIF ぱんつ状況 == 1
+		PRINTFORMDL %CALLNAME:TARGET%は脱いでいた下着を穿きなおした。
 	IF ARGS == "SPERM"
-		PRINTFORMD ����o�Ă���%EXPR_VAR("SPERM")%
+		PRINTFORMD 垂れ出てきた%EXPR_VAR("SPERM")%
 	ELSE
-		PRINTFORMD �Ƃ߂ǂȂ��R��o�鈤�t
+		PRINTFORMD とめどなく漏れ出る愛液
 	ENDIF
-	PRINTFORMD ��\@ �ς�� == 1? ����# \@������%TEXTR("�����傮����ɂ�/�������Ǝ��点/�т������ƔG�炵")%
-	;�p���c����������ꍇ
+	PRINTFORMD が\@ ぱんつ状況 == 1? その# \@下着を%TEXTR("ぐちょぐちょにし/ぐしょりと湿らせ/びっしょりと濡らし")%
+	;パンツが透けうる場合
 	IF PANTIES_TRANSPARENCY(TARGET)
-		PRINTFORMDL �A���̌`�������Č�����قǂ������B
+		PRINTFORMDL 、秘裂の形が透けて見えるほどだった。
 	ELSE
-		PRINTFORMDL ���B
+		PRINTFORMDL た。
 	ENDIF
 ENDIF
 
 
-;### �т���G�ꔻ��p�����֐� ################
-;ARG=�L�����ԍ�
+;### びしょ濡れ判定用式中関数 ################
+;ARG=キャラ番号
 @SOAKED_OR_NOT(ARGS,ARG)
 #FUNCTION
-#DIM �K�v�S�[�U��
-#DIM �K�v�A�i���[�U��
-#DIM �K�v�������x��
+#DIM 必要膣充填率
+#DIM 必要アナル充填率
+#DIM 必要潤滑レベル
 
 SIF ARG == 0
 	ARG = TARGET
 
-�K�v�S�[�U�� = 30
-�K�v�A�i���[�U�� = 30
-�K�v�������x�� = PALAMLV:5
+必要膣充填率 = 30
+必要アナル充填率 = 30
+必要潤滑レベル = PALAMLV:5
 
 IF ARGS == "V_SEMINAL"
-	IF �[�U��(ARG,1) >= �K�v�S�[�U��
+	IF 充填率(ARG,1) >= 必要膣充填率
 		RETURNF 1
 	ELSE
 		RETURNF 0
 	ENDIF
 ELSEIF ARGS == "A_SEMINAL"
-	IF �[�U��(ARG,2) >= �K�v�A�i���[�U��
+	IF 充填率(ARG,2) >= 必要アナル充填率
 		RETURNF 1
 	ELSE
 		RETURNF 0
 	ENDIF
 ELSEIF ARGS == "SECRETIONAL"
-	IF PALAM:ARG:���� >= �K�v�������x��
+	IF PALAM:ARG:潤滑 >= 必要潤滑レベル
 		RETURNF 1
 	ELSE
 		RETURNF 0
 	ENDIF
 ENDIF
 
-THROW �s���ȕ��������
+THROW 不正な文字列引数
 
 
-;### �\���o���G�[�V�����p�����֐� ################
+;### 表現バリエーション用式中関数 ################
 @EXPR_VAR(ARGS)
 #FUNCTIONS
 VARSET LOCALS
@@ -221,42 +221,42 @@ VARSET LOCALS
 IF ARGS == "SPERM"
 	SELECTCASE RAND:4
 	CASE 0
-		LOCALS = �����t
+		LOCALS = 白濁液
 	CASE 1
-		LOCALS = �U�[����
+		LOCALS = ザーメン
 	CASE 2
-		LOCALS = ���t
+		LOCALS = 精液
 	CASEELSE
-		LOCALS = �q��`
+		LOCALS = 子種汁
 	ENDSELECT
 ELSEIF ARGS == "VULVA"
 	SELECTCASE RAND:4
 	CASE 0
-		LOCALS = �鏈
+		LOCALS = 秘処
 	CASE 1
-		LOCALS = ���
+		LOCALS = 秘裂
 	CASE 2
-		LOCALS = �A��
+		LOCALS = 陰門
 	CASEELSE
-		LOCALS = ���A
+		LOCALS = 女陰
 	ENDSELECT
 ELSEIF ARGS == "ANUS"
 	SELECTCASE RAND:3
 	CASE 0
-		LOCALS = �K�̌�
+		LOCALS = 尻の穴
 	CASE 1
-		LOCALS = ���
+		LOCALS = 肛門
 	CASEELSE
-		LOCALS = �A�k�X
+		LOCALS = アヌス
 	ENDSELECT
 ELSEIF ARGS == "CROTCH"
 	SELECTCASE RAND:3
 	CASE 0
-		LOCALS = �Ҋ�
+		LOCALS = 股間
 	CASE 1
-		LOCALS = �Ǖ�
+		LOCALS = 局部
 	CASEELSE
-		LOCALS = ��
+		LOCALS = 股
 	ENDSELECT
 ENDIF
 

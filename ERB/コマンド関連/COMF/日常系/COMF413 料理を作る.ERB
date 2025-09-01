@@ -1,1584 +1,1011 @@
-;-------------------------------------------------
-;—¿—‚ðì‚é
-;“úíŒnƒRƒ}ƒ“ƒhAƒŒƒxƒ‹1
+ï»¿;-------------------------------------------------
+;æ–™ç†ã‚’ä½œã‚‹
+;æ—¥å¸¸ç³»ã‚³ãƒžãƒ³ãƒ‰ã€ãƒ¬ãƒ™ãƒ«1
+;DISH_TYPE_NUM     æ–™ç†ã®ç¨®åˆ¥,1=è»½é£Ÿ,2=ä¸»é£Ÿ,3=ãƒ‡ã‚¶ãƒ¼ãƒˆ,4=ç·´ç¿’,LOCALä¿å­˜ã—ã¦ãŠã
 ;-------------------------------------------------
 @COM413
-;HÞ‚ª‚È‚¢
-IF !CAN_COOK("‘S‚Ä", MASTER)
-	DRAWLINE
-	PRINTFORMW HÞ‚ª‚È‚¢
-	RETURN -1
+#DIM DISH_TYPE_NUM
+#DIM MAXMENU
+#DIM MENUCOUNT
+#DIM SELECT_MENU
+#DIM SELECT_ING
+#DIM SELECT_DRG
+#DIM SELECT_DRG_2
+#DIM ç·´ç¿’ä¸å¯
+#DIM LCOUNT
+#DIM æ–™ç†çµæžœ
+#DIM å¾“é †ä¿‚æ•°
+#DIM å¥½æ„Ÿåº¦ä¿‚æ•°
+LCOUNT = 0
+VARSET RESULTS
+;åŠ©æ‰‹è¨­å®š
+IF SHIRAHU(TARGET) == 1
+	DISH_ASSI = TARGET
+ELSE
+	DISH_ASSI = 0
 ENDIF
-;æ‚É•ŽèŽæ“¾
-IF TARGET <= 0
-ELSEIF SHIRAHU(TARGET) == 1 && ABL:e–§ * 500 + ABL:]‡ * 500 + ABL:—¿—‹Z”\ * 1000 > CFLAG:310 - CFLAG:MASTER:310
-	DISHASSI = TARGET
+;ç·´ç¿’åˆ¤å®š
+IF (!DISH_ASSI || CFLAG:DISH_ASSI:å›ºæœ‰æ–™ç† >= 100)
+	ç·´ç¿’ä¸å¯ = 1
+ELSE
+	ç·´ç¿’ä¸å¯ = 0
 ENDIF
-CALL COOKING_MENU
+;ç¨®åˆ¥ä¿®æ•´
+IF !DISH_TYPE_NUM
+	DISH_TYPE_NUM = 1
+ELSEIF DISH_TYPE_NUM == 4 && ç·´ç¿’ä¸å¯
+	DISH_TYPE_NUM = 1
+ENDIF
+;ææ–™ä¿®æ•´,0ç•ªã¯ãƒ­ãƒ¼ã‚¿ãƒ¼ãªã®ã§
+IF SELECT_ING == 0
+	SIF !INRANGE(SELECT_MENU, 351, 360)
+		SELECT_ING = -1
+ENDIF
+;ä»•è¾¼ã¿ä¿®æ•´
+SIF DISH_ASSI
+	SELECT_DRG = 0
+;DISH_TYPEã¨ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®ç¯„å›²è¨­å®š
+SELECTCASE DISH_TYPE_NUM
+CASE 1
+	DISH_TYPE = è»½é£Ÿ
+	MAXMENU = 100
+CASE 2
+	DISH_TYPE = ä¸»é£Ÿ
+	MAXMENU = 100
+CASE 3
+	DISH_TYPE = ãƒ‡ã‚¶ãƒ¼ãƒˆ
+	MAXMENU = 50
+CASE 4
+	DISH_TYPE = ç·´ç¿’
+	MAXMENU = 2
+ENDSELECT
+
+;ãƒ¡ãƒ‹ãƒ¥ãƒ¼è¡¨ç¤º
+DRAWLINEFORM ï¼
+IF DISH_TYPE == "ç·´ç¿’"
+	;ç·´ç¿’ç”¨ãƒ¡ãƒ‹ãƒ¥ãƒ¼
+	PRINTFORML ï¼œç·´ç¿’ï¼žã€€â˜…å…ˆç”Ÿï¼š%CALLNAME:DISH_ASSI%
+	PRINTFORML å›ºæœ‰æ–™ç†ã‚’æ•™ãˆã¦ã‚‚ã‚‰ãˆã¾ã™ã€€â€»ç¾åœ¨æœªå®Ÿè£…
+ELSE
+	;é€šå¸¸ãƒ¡ãƒ‹ãƒ¥ãƒ¼
+	MENUCOUNT = 0
+	PRINTFORM ï¼œãƒ¡ãƒ‹ãƒ¥ãƒ¼ï¼žã€€
+	IF DISH_ASSI
+		PRINTFORM â—åŠ©æ‰‹ï¼š%CALLNAME:DISH_ASSI%
+		SPLIT GET_STR(, "ã‚­ãƒ£ãƒ©ãƒ‡ãƒ¼ã‚¿", DISH_ASSI, "æ–™ç†ï¼šåŠ©æ‰‹åŠ¹æžœ"), "ï¼Š", RESULTS
+		SIF RESULTS:1 != ""
+			PRINTFORM ï¼ˆå¾—æ„æ–™ç†ï¼š%RESULTS:1%ï¼‰
+		PRINTL 
+	ELSE
+		PRINTFORML â—‹åŠ©æ‰‹ï¼šãªã—
+	ENDIF
+	FOR LOCAL, 1 + DISH_TYPE_NUM * 100, MAXMENU + DISH_TYPE_NUM * 100
+		CALL SHOW_DISH_MENU(LOCAL, DISH_TYPE, SELECT_MENU, MENUCOUNT)
+		SIF RESULT == 2
+			LCOUNT ++
+		SIF RESULT >= 1
+			MENUCOUNT ++
+	NEXT
+	;ãƒ­ãƒ¼ã‚¿ãƒ¼ãƒ¡ãƒ‹ãƒ¥ãƒ¼
+	FOR LOCAL, 351, 360
+		CALL SHOW_DISH_MENU(LOCAL, DISH_TYPE, SELECT_MENU, MENUCOUNT)
+		SIF RESULT == 2
+			LCOUNT ++
+		SIF RESULT >= 1
+			MENUCOUNT ++
+	NEXT
+	;ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¡ãƒ‹ãƒ¥ãƒ¼
+	FOR LOCAL, 401, 400 + CHARANUM
+		CALL SHOW_DISH_MENU(LOCAL, DISH_TYPE, SELECT_MENU, MENUCOUNT)
+		SIF RESULT == 2
+			LCOUNT ++
+		SIF RESULT >= 1
+			MENUCOUNT ++
+	NEXT
+ENDIF
+PRINTL 
+;é¸æŠžä¸­ã®æ–™ç†æƒ…å ±å–å¾—
+IF SELECT_MENU
+	CALL DISHDATA(SELECT_MENU, DISH_TYPE)
+	æ–™ç†çµæžœ = RESULT
+	;ææ–™é¸æŠžä¸­ãªã‚‰DISH_TASTEã«åŠ ãˆã‚‹,0ç•ªã¯ãƒ­ãƒ¼ã‚¿ãƒ¼
+	SIF SELECT_ING >= 0
+		CALL DISH_TASTE_ADD(SELECT_ING)
+ENDIF
+
+;DISH_TYPEé¸æŠž
+DRAWLINEFORM ï¼
+PRINTPLAIN ä½œã‚‹ã‚‚ã®ï¼šã€€
+FONTSTYLE 1
+FOR LOCAL, 1, 5
+	SELECTCASE LOCAL
+	CASE 1
+		LOCALS = è»½é£Ÿ
+	CASE 2
+		LOCALS = ä¸»é£Ÿ
+	CASE 3
+		LOCALS = ãƒ‡ã‚¶ãƒ¼ãƒˆ
+	CASE 4
+		LOCALS = ç·´ç¿’
+	ENDSELECT
+	IF LOCAL == 4 && ç·´ç¿’ä¸å¯
+		SETCOLOR C_GRAY
+	ELSEIF DISH_TYPE_NUM == LOCAL
+		SETCOLOR C_AQUA
+	ENDIF
+	PRINTFORM [{LOCAL, 2}]%LOCALS, 16, LEFT%
+	RESETCOLOR
+NEXT
+FONTREGULAR
+PRINTL 
+;ææ–™é¸æŠž,ãŠã¾ã‹ã›æ™‚ã¯ç©ºç™½
+IF SELECT_MENU
+	PRINTPLAIN ä½¿ã†ææ–™ï¼šã€€
+	IF æ–™ç†çµæžœ
+		FOR LOCAL, 1, 11
+			IF LOCAL == 6
+				PRINTL 
+				PRINTPLAIN ã€€ã€€ã€€ã€€ã€€ã€€
+			ENDIF
+			SIF DISH_ING:LOCAL < 0
+				CONTINUE
+			IF SELECT_ING == DISH_ING:LOCAL
+				SETCOLOR C_AQUA
+			ELSEIF ITEM:(DISH_ING:LOCAL) <= 0
+				SETCOLOR C_GRAY
+			ENDIF
+			LOCALS = [{LOCAL + 10}]%ITEMNAME:(DISH_ING:LOCAL)%({ITEM:(DISH_ING:LOCAL), 2})
+			PRINTFORM %LOCALS, 22, LEFT%
+			RESETCOLOR
+		NEXT
+	ELSE
+		PRINTL 
+	ENDIF
+ELSE
+	PRINTL 
+ENDIF
+PRINTL 
+;ä»•è¾¼ã¿
+IF !DISH_ASSI
+	PRINTPLAIN ã€€ä»•è¾¼ã¿ï¼šã€€
+	FOR LOCAL, 21, 26
+		SELECTCASE LOCAL
+		CASE 21
+			LOCALS = ãªã—
+		CASE 22
+			LOCALS = åªšè–¬
+		CASE 23
+			LOCALS = åˆ©å°¿å‰¤
+		CASE 24
+			LOCALS = æƒšã‚Œè–¬
+		CASE 25
+			LOCALS = ç¡çœ è–¬
+		ENDSELECT
+		IF LOCAL == 21
+			SIF !SELECT_DRG
+				SETCOLOR C_AQUA
+			PRINTFORM [{LOCAL, 2}]%LOCALS, 18, LEFT%
+		ELSE
+			IF ITEMNAME:SELECT_DRG == LOCALS
+				SETCOLOR C_AQUA
+			ELSEIF ITEM:GETNUM(ITEM, LOCALS) <= 0
+				SETCOLOR C_GRAY
+			ENDIF
+			LOCALS = [{LOCAL, 2}]%LOCALS%({ITEM:GETNUM(ITEM, LOCALS), 2})
+			PRINTFORM %LOCALS, 22, LEFT%
+		ENDIF
+		RESETCOLOR
+	NEXT
+	PRINTL 
+	LCOUNT ++
+ENDIF
+;æ·»åŠ ç‰©ï¼’
+PRINTPLAIN ã€€æ·»åŠ ç‰©ï¼šã€€
+FOR LOCAL, 31, 33
+	SELECTCASE LOCAL
+	CASE 31
+		LOCALS = ãªã—
+	CASE 32
+		LOCALS = æ „é¤Šå¼·åŒ–å‰¤
+	ENDSELECT
+	IF LOCAL == 31
+		SIF !SELECT_DRG_2
+			SETCOLOR C_AQUA
+		PRINTFORM [{LOCAL, 2}]%LOCALS, 18, LEFT%
+	ELSE
+		IF ITEMNAME:SELECT_DRG_2 == LOCALS
+			SETCOLOR C_AQUA
+		ELSEIF ITEM:GETNUM(ITEM, LOCALS) <= 0
+			SETCOLOR C_GRAY
+		ENDIF
+		LOCALS = [{LOCAL, 2}]%LOCALS%({ITEM:GETNUM(ITEM, LOCALS), 2})
+		PRINTFORM %LOCALS, 22, LEFT%
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL 
+LCOUNT ++
+
+
+DRAWLINEFORM ï¼
+;æ–™ç†ã®æƒ…å ±
+IF SELECT_MENU
+	IF æ–™ç†çµæžœ
+		PRINTFORML ã€%DISH_NAME%ã€‘%DISH_COMMENT%
+		PRINT ã€€
+		CALL SHOW_TASTE(DISH_TASTE, "DISH_DATA")
+	ELSE
+		PRINTL 
+		PRINTL 
+	ENDIF
+ELSE
+	PRINTL 
+	PRINTL 
+ENDIF
+;ã‚³ãƒžãƒ³ãƒ‰
+DRAWLINE
+IF SELECT_MENU
+	IF !æ–™ç†çµæžœ
+		PRINTL 
+	ELSEIF æ–™ç†çµæžœ < 10
+		IF æ–™ç†çµæžœ == 1
+			CALL COLORMESSAGE(@"ã€€ã€€ææ–™ãŒè¶³ã‚Šãªã„â€¦", C_ORANGE, 1)
+		ELSEIF æ–™ç†çµæžœ == 2
+			CALL COLORMESSAGE(@"ã€€ã€€å¿…è¦ãƒ¬ãƒ™ãƒ« {RESULT:1}ï¼ˆç¾åœ¨ {ABL:MASTER:æ–™ç†æŠ€èƒ½}ï¼‰", C_ORANGE, 1)
+		ELSE
+			CALL COLORMESSAGE(@"ã€€ã€€ä½•æ•…ã‹ä½œã‚Œãªã„â€¦", C_ORANGE, 1)
+		ENDIF
+	ELSE
+		PRINTFORML [ 9]ã€%DISH_NAME%ã€‘ã‚’ä½œã‚‹
+	ENDIF
+ELSE
+	PRINTL 
+ENDIF
+PRINTFORML [ 7]ãŠã¾ã‹ã›%DISH_TYPE% ã‚’ä½œã‚‹
+PRINTFORML [ 0]ã‚„ã‚ã‚‹
+INPUT
+
+;ã‚„ã‚ã‚‹
 IF !RESULT
 	CALL RESET_DISH
 	RETURN -1
-ENDIF
-
-;‚Ü‚È”Â•â³‚Å”ü–¡‚µ‚­‚Å‚«‚Ü‚·
-IF ITEM:ƒCƒ`ƒ‡ƒE‚Ì‚Ü‚È”Â
-	SELECTCASE ITEM:ƒCƒ`ƒ‡ƒE‚Ì‚Ü‚È”Â
-		CASE 1
-			DISHQUALITY += RAND:3
-		CASE 2
-			DISHQUALITY += MAX(RAND:3, 1)
-		CASE 3
-			DISHQUALITY += MAX(RAND:4, 1)
+;DISH_TYPEé¸æŠž
+ELSEIF INRANGE(RESULT, 1, 3)
+	DISH_TYPE_NUM = RESULT
+;ç·´ç¿’
+ELSEIF RESULT == 4 && !ç·´ç¿’ä¸å¯
+	DISH_TYPE_NUM = RESULT
+;æ–™ç†é¸æŠž
+ELSEIF INRANGE(RESULT, 101, 400 + CHARANUM)
+	SELECT_MENU = RESULT
+	CALL DISHDATA(RESULT, DISH_TYPE)
+	;è¡¨ç¤ºå¤–ãªã‚‰é¸æŠžãƒªã‚»ãƒƒãƒˆ
+	IF !RESULT
+		SELECT_MENU = 0
+		SELECT_ING = -1
+	;ä½œã‚Œãªã„ãªã‚‰ææ–™ã ã‘ãƒªã‚»ãƒƒãƒˆã—ã¦è¡¨ç¤ºã™ã‚‹
+	ELSEIF RESULT < 10
+		SELECT_ING = -1
+	;ä½œã‚Œã‚‹ãªã‚‰ææ–™ã‚’è¨­å®š
+	ELSEIF RESULT == 10
+		RESULT = 0
+		;é¸æŠžä¸­ã®ææ–™ãŒã‚ã£ãŸã‚‰é¸æŠžã‚’ä¿æŒã™ã‚‹
+		FOR LOCAL, 1, 11
+			IF DISH_ING:LOCAL == SELECT_ING && SELECT_ING >= 0
+				RESULT = 1
+				BREAK
+			ENDIF
+		NEXT
+		;é¸æŠžä¸­ã®ææ–™ãŒãªã‘ã‚Œã°ææ–™ã‚’å†è¨­å®š
+		IF !RESULT
+			FOR LOCAL, 1, 11
+				IF ITEM:(DISH_ING:LOCAL)
+					SELECT_ING = DISH_ING:LOCAL
+					BREAK
+				ENDIF
+			NEXT
+		ENDIF
+	ENDIF
+;ææ–™é¸æŠž
+ELSEIF INRANGE(RESULT, 11, 20) && ITEM:(DISH_ING:(RESULT - 10))
+	SELECT_ING = DISH_ING:(RESULT - 10)
+;ä»•è¾¼ã¿é¸æŠž
+ELSEIF INRANGE(RESULT, 21, 30) && !DISH_ASSI
+	IF RESULT == 21
+		SELECT_DRG = 0
+	ELSEIF RESULT == 22 && ITEM:GETNUM(ITEM, "åªšè–¬") > 0
+		SELECT_DRG = GETNUM(ITEM, "åªšè–¬")
+	ELSEIF RESULT == 23 && ITEM:GETNUM(ITEM, "åˆ©å°¿å‰¤") > 0
+		SELECT_DRG = GETNUM(ITEM, "åˆ©å°¿å‰¤")
+	ELSEIF RESULT == 24 && ITEM:GETNUM(ITEM, "æƒšã‚Œè–¬") > 0
+		SELECT_DRG = GETNUM(ITEM, "æƒšã‚Œè–¬")
+	ELSEIF RESULT == 25 && ITEM:GETNUM(ITEM, "ç¡çœ è–¬") > 0
+		SELECT_DRG = GETNUM(ITEM, "ç¡çœ è–¬")
+	ENDIF
+;æ·»åŠ ç‰©é¸æŠž
+ELSEIF INRANGE(RESULT, 31, 40)
+	IF RESULT == 31
+		SELECT_DRG_2 = 0
+	ELSEIF RESULT == 32 && ITEM:GETNUM(ITEM, "æ „é¤Šå¼·åŒ–å‰¤") > 0
+		SELECT_DRG_2 = GETNUM(ITEM, "æ „é¤Šå¼·åŒ–å‰¤")
+	ENDIF
+;ãŠã¾ã‹ã›æ–™ç†
+ELSEIF RESULT == 7
+	SELECT_MENU = 0
+	CALL FISHER_YATES_SHAFFLE(499)
+	FOR LOCAL, 1, 500
+		CALL DISHDATA(SHAFFLE_ARRAY:LOCAL + 100, DISH_TYPE)
+		IF RESULT == 10
+			SELECT_MENU = LOCAL
+			FOR LOCAL:1, 1, 11
+				IF DISH_ING:(LOCAL:1) >= 0
+					IF ITEM:(DISH_ING:(LOCAL:1))
+						SELECT_ING = DISH_ING:(LOCAL:1)
+						BREAK
+					ENDIF
+				ENDIF
+			NEXT
+			BREAK
+		ENDIF
+	NEXT
+	IF SELECT_MENU
+		CALL DISH_TASTE_ADD(SELECT_ING)
+		GOTO COOK
+	ELSE
+		PRINTFORMW ä½œã‚Œã‚‹%DISH_TYPE%ãŒç„¡ã‹ã£ãŸâ€¦
+		LCOUNT ++
+	ENDIF
+;æ–™ç†ã‚’ä½œã‚‹
+ELSEIF RESULT == 9 && SELECT_MENU && æ–™ç†çµæžœ == 10
+	$COOK
+	DISH_DRG = SELECT_DRG
+	DISH_DRG_2 = SELECT_DRG_2
+	DISH_RANK = é£Ÿæãƒ¬ãƒ™ãƒ«(SELECT_ING)
+	;DISHNAMEã¯å£ä¸Šã§ã®ã¿ä½¿ç”¨ã—ã¦ãã ã•ã„
+	DISHNAME = %DISH_NAME%
+	FLAG:æ–™ç† = SELECT_MENU
+	PRINTFORML ä½¿ç”¨é£Ÿæï¼š%ITEMNAME:SELECT_ING%
+	CALL DISH_COOKING
+	ITEM:SELECT_ING --
+	SIF SELECT_DRG
+		ITEM:SELECT_DRG --
+	SIF SELECT_DRG_2
+		ITEM:SELECT_DRG_2 --
+	SELECTCASE DISH_TYPE
+	CASE "è»½é£Ÿ"
+		DOWNBASE:MASTER:ä½“åŠ› = 50
+		DOWNBASE:MASTER:æ°—åŠ› = 50
+	CASE "ä¸»é£Ÿ"
+		DOWNBASE:MASTER:ä½“åŠ› = 100
+		DOWNBASE:MASTER:æ°—åŠ› = 100
+	CASE "ãƒ‡ã‚¶ãƒ¼ãƒˆ"
+		DOWNBASE:MASTER:ä½“åŠ› = 100
+		DOWNBASE:MASTER:æ°—åŠ› = 100
 	ENDSELECT
-	PRINTFORML •ï’š‚ª‘Å‚Â‚Ü‚È”Â‚ªS’n‚æ‚¢‰¹‚ð—§‚Ä‚Ä‚¢‚éc
-ENDIF
-
-IF TFLAG:194 == 1
-	DOWNBASE:MASTER:‘Ì—Í = 50
-	DOWNBASE:MASTER:‹C—Í = 50
-	TIME += 15
-	SIF CFLAG:“¯s
-		CFLAG:“¯s += 15
-ELSEIF TFLAG:194 == 2
-	DOWNBASE:MASTER:‘Ì—Í = 100
-	DOWNBASE:MASTER:‹C—Í = 100
-	TIME += 45
-	SIF CFLAG:“¯s
-		CFLAG:“¯s += 45
-ELSEIF TFLAG:194 == 3
-	DOWNBASE:MASTER:‘Ì—Í = 100
-	DOWNBASE:MASTER:‹C—Í = 100
-	TIME += 45
-	SIF CFLAG:“¯s
-		CFLAG:“¯s += 45
-ELSEIF TFLAG:194 == 4
-	DOWNBASE:MASTER:‘Ì—Í = 150
-	DOWNBASE:MASTER:‹C—Í = 150
-	TIME += 45
-	SIF CFLAG:“¯s
-		CFLAG:“¯s += 45
-ENDIF
-
-IF TARGET > 0 && !CFLAG:‡–° && !FLAG:70
-	IF DISHASSI
-		TFLAG:193 = 1
-		EXP:—¿—ŒoŒ± ++
-	ELSE
-		TFLAG:193 = 0
+	EXP:MASTER:æ–™ç†çµŒé¨“ ++
+	SIF ITEM:èª¿ç†æŒ‡å—æ›¸ && !RAND:2
+		EXP:MASTER:æ–™ç†çµŒé¨“ ++
+	STAIN:MASTER:å£ = 0
+	STAIN:MASTER:æ‰‹ = 0
+	CFLAG:MASTER:å£ã«ç²¾æ¶² = 0
+	CFLAG:MASTER:é¡”ã«ç²¾æ¶² = 0
+	CFLAG:MASTER:æ‰‹ã«ç²¾æ¶² = 0
+	TIME += DISH_TIME
+	SIF CFLAG:MASTER:åŒè¡Œ
+		CFLAG:MASTER:åŒè¡Œ += DISH_TIME
+	;åŠ©æ‰‹ã¸ä¸Žãˆã‚‹åŠ¹æžœ
+	IF DISH_ASSI
+		;ç²å¾—ã‚½ãƒ¼ã‚¹
+		IF ABL:DISH_ASSI:å¾“é † <= 1
+			å¾“é †ä¿‚æ•° = 0
+		ELSEIF ABL:DISH_ASSI:å¾“é † <= 3
+			å¾“é †ä¿‚æ•° = 1
+		ELSEIF ABL:DISH_ASSI:å¾“é † <= 5
+			å¾“é †ä¿‚æ•° = 2
+		ELSEIF ABL:DISH_ASSI:å¾“é † <= 8
+			å¾“é †ä¿‚æ•° = 3
+		ELSEIF ABL:DISH_ASSI:å¾“é † <= 11
+			å¾“é †ä¿‚æ•° = 4
+		ELSEIF ABL:DISH_ASSI:å¾“é † <= 14
+			å¾“é †ä¿‚æ•° = 5
+		ELSE
+			å¾“é †ä¿‚æ•° = 6
+		ENDIF
+		IF CFLAG:DISH_ASSI:å¥½æ„Ÿåº¦ < 100
+			å¥½æ„Ÿåº¦ä¿‚æ•° = 0
+		ELSEIF CFLAG:DISH_ASSI:å¥½æ„Ÿåº¦ < 500
+			å¥½æ„Ÿåº¦ä¿‚æ•° = 1
+		ELSEIF CFLAG:DISH_ASSI:å¥½æ„Ÿåº¦ < 1000
+			å¥½æ„Ÿåº¦ä¿‚æ•° = 2
+		ELSEIF CFLAG:DISH_ASSI:å¥½æ„Ÿåº¦ < 5000
+			å¥½æ„Ÿåº¦ä¿‚æ•° = 4
+		ELSEIF CFLAG:DISH_ASSI:å¥½æ„Ÿåº¦ < 10000
+			å¥½æ„Ÿåº¦ä¿‚æ•° = 6
+		ELSEIF CFLAG:DISH_ASSI:å¥½æ„Ÿåº¦ < 30000
+			å¥½æ„Ÿåº¦ä¿‚æ•° = 8
+		ELSE
+			å¥½æ„Ÿåº¦ä¿‚æ•° = 10
+		ENDIF
+		;æ­“æ¥½ã ã‘ãªã®ã§å‰²ã¨é«˜åŠ¹çŽ‡,ãã‚‚ãã‚‚è¦ªå¯†ãŒå¿…è¦ãªã®ã§
+		SOURCE:DISH_ASSI:æ­“æ¥½ = 300 + 30 * (å¾“é †ä¿‚æ•° + å¥½æ„Ÿåº¦ä¿‚æ•°) * DISH_TIME
+		;ä¿¡é ¼
+		TFLAG:98 = 2 + (ABL:DISH_ASSI:æ–™ç†æŠ€èƒ½ / 2)
+		SELECTCASE DISH_TYPE
+		CASE "è»½é£Ÿ"
+			DOWNBASE:DISH_ASSI:ä½“åŠ› = 50
+			DOWNBASE:DISH_ASSI:æ°—åŠ› = 50
+		CASE "ä¸»é£Ÿ"
+			DOWNBASE:DISH_ASSI:ä½“åŠ› = 100
+			DOWNBASE:DISH_ASSI:æ°—åŠ› = 100
+		CASE "ãƒ‡ã‚¶ãƒ¼ãƒˆ"
+			DOWNBASE:DISH_ASSI:ä½“åŠ› = 100
+			DOWNBASE:DISH_ASSI:æ°—åŠ› = 100
+		ENDSELECT
+		;ã¡ã‚‡ã£ã¨è¤‡é›‘ã ã‘ã©è¦ã™ã‚‹ã¨ã“ã†â†’ 1 + RAND:(åŸºæœ¬ç‚¹ / 4) + ç¿’å¾—é€Ÿåº¦
+		EXP:DISH_ASSI:æ–™ç†çµŒé¨“ += MAX(1 + RAND:(MAX((DISH_BASEPOINT - 300) / 80, 1)) + TALENT:DISH_ASSI:ç¿’å¾—é€Ÿåº¦, 1)
+		SIF ITEM:èª¿ç†æŒ‡å—æ›¸ && !RAND:2
+			EXP:DISH_ASSI:æ–™ç†çµŒé¨“ ++
+		SIF CFLAG:DISH_ASSI:åŒè¡Œ
+			CFLAG:DISH_ASSI:åŒè¡Œ += DISH_TIME
+		STAIN:DISH_ASSI:å£ = 0
+		STAIN:DISH_ASSI:æ‰‹ = 0
+		CFLAG:DISH_ASSI:å£ã«ç²¾æ¶² = 0
+		CFLAG:DISH_ASSI:é¡”ã«ç²¾æ¶² = 0
+		CFLAG:DISH_ASSI:æ‰‹ã«ç²¾æ¶² = 0
 	ENDIF
-	;ŒÅ’è‚ÅŠl“¾‚·‚éƒ\[ƒX
-	SOURCE:Š½Šy = 200
-	
-	;M—Š
-	TFLAG:98 = 3
-
-
-	;ABL:]‡‚ð‚Ý‚é
-	IF ABL:]‡ <= 1
-		SOURCE:Š½Šy += (ABL:]‡ * 60)
-	ELSEIF ABL:]‡ <= 3
-		SOURCE:Š½Šy += 200 + (ABL:]‡ * 60)
-	ELSEIF ABL:]‡ <= 5
-		SOURCE:Š½Šy += 500 + (ABL:]‡ * 60)
-	ELSEIF ABL:]‡ <= 8
-		SOURCE:Š½Šy += 750 + (ABL:]‡ * 75)
-	ELSEIF ABL:]‡ <= 11
-		SOURCE:Š½Šy += 1000 + (ABL:]‡ * 75)
-	ELSE
-		SOURCE:Š½Šy += 2000 + (ABL:]‡ * 30)
-	ENDIF
-
-	;DŠ´“x‚ð‚Ý‚é
-	IF CFLAG:2 <= 500
-		SOURCE:Š½Šy += CFLAG:2
-	ELSEIF CFLAG:2 <= 5000
-		SOURCE:Š½Šy += 500 + (CFLAG:2 - 500) / 3
-	ELSE
-		SOURCE:Š½Šy += 2000 + (CFLAG:2 - 5000) / 5
-	ENDIF
-	SIF SOURCE:Š½Šy < 0
-		SOURCE:Š½Šy = 0
-ENDIF
-TCVAR:MASTER:308 = 0
-SIF TARGET < 1 && (!GET_OPTION_COOKING("Ž©“®–¡•t‚¯Ý’è") || GET_OPTION_COOKING("ˆÙ•¨¬“ü‰Â”\") || GET_OPTION_COOKING("–ò•¨¬“ü‰Â”\"))
-	CALL MIX_MENU
-SIF GET_OPTION_COOKING("Ž©“®–¡•t‚¯Ý’è")
-	CALL AUTO_SEASONING
-
-IF ITEM:’²—Žw“ì‘
-	SIF !RAND:2
-		EXP:MASTER:—¿—ŒoŒ± ++
-	SIF !RAND:2 && TARGET
-		EXP:TARGET:—¿—ŒoŒ± ++
-ENDIF
-DISHTIME = 1440 * DAY + TIME
-
-STAIN:MASTER:0 = 0
-STAIN:MASTER:1 = 0
-CFLAG:MASTER:Œû‚É¸‰t = 0
-CFLAG:MASTER:Šç‚É¸‰t = 0
-CFLAG:MASTER:Žè‚É¸‰t = 0
-IF TARGET
-	STAIN:0 = 0
-	STAIN:1 = 0
-	CFLAG:Œû‚É¸‰t = 0
-	CFLAG:Šç‚É¸‰t = 0
-	CFLAG:Žè‚É¸‰t = 0
-ENDIF
-
-RETURN 1
-
-
-@COOKING_MENU
-PRINTL ‰½‚ðì‚è‚Ü‚·‚©H
-{
-CALL ASK_M(
-	"‚â‚Á‚Ï‚è‚â‚ß‚é", 1,
-	"ŒyH",           CAN_COOK("ŒyH", MASTER),
-	"ŽåH",           CAN_COOK("ŽåH", MASTER),
-	"ƒfƒU[ƒg",       CAN_COOK("ƒfƒU[ƒg", MASTER),
-	"‹Ö’f‚Ì—¿—",     CAN_COOK("‹Ö’f‚Ì—¿—", MASTER), 
-	"‹›—¿—",         (CAN_COOK("‹›—¿—", MASTER) || CAN_COOK("ƒJƒGƒ‹—¿—", MASTER)))
-}
-SELECTCASE RESULT
-CASE 1
-	DISHTYPE = RESULT
-	CALL INGREDIENT_CHOICE
-	SIF RESULT == 0
-		RETURN 0
-	IF GET_OPTION_COOKING("—¿—“à—eŽ©“®Œˆ’è")
-		CALL COOKING(, "u—¿—“à—eŽ©“®Œˆ’èv")
-	ELSE
-		CALL COOKING
-		SIF RESULT == 0
-			RETURN 0
-	ENDIF
-	TFLAG:194 = 1
-	CALL VEGE_CHOICE
-	CALL REMOVE_VEGE
-	CALL SHOW_DISHDATA
-	WAIT
 	RETURN 1
-CASE 2
-	DISHTYPE = RESULT
-	CALL INGREDIENT_CHOICE
-	SIF RESULT == 0
-		RETURN 0
-	IF GET_OPTION_COOKING("—¿—“à—eŽ©“®Œˆ’è")
-		CALL COOKING(, "u—¿—“à—eŽ©“®Œˆ’èv")
-	ELSE
-		CALL COOKING
-		SIF RESULT == 0
-			RETURN 0
-	ENDIF
-	TFLAG:194 = 2
-	CALL VEGE_CHOICE
-	CALL REMOVE_VEGE
-	CALL SHOW_DISHDATA
-	WAIT
-	RETURN 1
-CASE 3
-	DISHTYPE = RESULT
-	CALL INGREDIENT_CHOICE
-	SIF RESULT == 0
-		RETURN 0
-	IF GET_OPTION_COOKING("—¿—“à—eŽ©“®Œˆ’è")
-		CALL COOKING(, "u—¿—“à—eŽ©“®Œˆ’èv")
-	ELSE
-		CALL COOKING
-		SIF RESULT == 0
-			RETURN 0
-	ENDIF
-	TFLAG:194 = 3
-	CALL VEGE_CHOICE
-	CALL REMOVE_VEGE
-	CALL SHOW_DISHDATA
-	WAIT
-	RETURN 1
-CASE 4
-	IF !ITEM:0
-		PRINTFORMW HÞ‚ª‘«‚è‚Ü‚¹‚ñ
-		TIME += 5
-		RETURN 0
-	ENDIF
-	
-	ITEM:0 --
-	DISHTYPE = 4
-	CALL COOKING
-	TFLAG:194 = FLAG:—¿—
-	CALL VEGE_CHOICE
-	CALL REMOVE_VEGE
-	CALL SHOW_DISHDATA
-	WAIT
-	RETURN 1
-CASE 5
-	PRINTFORML HÞ‚ð‘I‚ñ‚Å‚­‚¾‚³‚¢
-	CALL ASK_M(@"‹›@{ITEM:‹›}”öŠŽ", ITEM:‹›, @"‚¤‚Ü‚¢‹›@{ITEM:‚¤‚Ü‚¢‹›}”öŠŽ", ITEM:‚¤‚Ü‚¢‹›,@"ƒJƒGƒ‹@{ITEM:ƒJƒGƒ‹}•CŠŽ", ITEM:ƒJƒGƒ‹ >= 3,"‚â‚ß‚é",1)
-	SELECTCASE RESULT
-		CASE 0
-			DISHQUALITY = 1
-			DISHTYPE = 5
-			;@COOKING—p‚ÉˆêŽž“I‚É5‚Æ6‚ª‘ã“ü‚³‚ê‚é‚ªŒã‚ÅDISHTYPE = 2‚Åã‘‚«‚³‚ê‚é
-			DISHTASTE += GET_TASTE_INGREDIENT("‹›")
-		CASE 1
-			DISHQUALITY = 2
-			DISHTYPE = 5
-			DISHTASTE += GET_TASTE_INGREDIENT("‚¤‚Ü‚¢‹›")
-		CASE 2
-			DISHQUALITY = 1
-			DISHTYPE = 6
-			DISHTASTE += GET_TASTE_INGREDIENT("ƒJƒGƒ‹")
-		CASE 3
-			RETURN 0
-	ENDSELECT
-	IF GET_OPTION_COOKING("—¿—“à—eŽ©“®Œˆ’è")
-		CALL COOKING(, "u—¿—“à—eŽ©“®Œˆ’èv")
-	ELSE
-		CALL COOKING
-		SIF RESULT == 0
-			RETURN 0
-	ENDIF
-	TFLAG:194 = 2
-	CALL VEGE_CHOICE
-	CALL REMOVE_VEGE
-	CALL SHOW_DISHDATA
-	WAIT
-	RETURN 1
-CASE 0
-	RETURN 0
-ENDSELECT
-
-
-
-
-
-;—¿—ŽÀsŠÖ”
-;—¿—ˆË—Š‚É—¬—p‚Å‚«‚é‚æ‚¤‚Éì¬
-;æ‚ÉŒÄ‚Ño‚µŒ³‚ÅDISHTYPE‚ÆDISHQUALITY‚ðŒˆ‚ß‚Ä‚¨‚­‚±‚Æ
-;HÞ‚ÌÁ”ïˆ—‚àæ‚É‚·‚Ü‚¹‚Ä‚¨‚­‚±‚Æ
-@COOKING(CHARA, OP)
-#DIM  CHARA ;ƒLƒƒƒ‰‚ð“n‚·‚ÆŽè“`‚Á‚Ä‚­‚ê‚éiˆË—Š—pACOM413‚ÍŽÀsŒã‚É—¿—ŒoŒ±“ü‚é‚Ì‚Å•s—vj
-#DIMS CONST MENU_TYPE, 7 = "", "SNACK", "MAINDISH", "DESSERT", "FORBIDDEN","FISH", "FROG"
-#DIMS OP
-SIF CHARA
-	DISHASSI = CHARA
-IF STRCOUNT(OP, "u—¿—“à—eŽ©“®Œˆ’èv") || MENU_TYPE:DISHTYPE == "FORBIDDEN"
-	CALL SET_DISHNAME(MENU_TYPE:DISHTYPE)
-ELSE
-	CALL SELECT_DISHNAME(MENU_TYPE:DISHTYPE)
-	SIF RESULT == 0
-		RETURN
 ENDIF
-PRINTFORMW %DISHNAME%‚ðì‚è‚Ü‚·
-SELECTCASE DISHTYPE
-CASE 1
-	CALL COOKING_TAKARI([[—HXŽq]], 5)
-	CALL COOKING_TAKARI([[Ž‡‰‘]], 5)
-CASE 2
-	CALL COOKING_TAKARI([[—HXŽq]], 10)
-	CALL COOKING_TAKARI([[Ž‡‰‘]], 10)
-	EXP:MASTER:—¿—ŒoŒ± ++
-	IF CHARA
-		EXP:CHARA:—¿—ŒoŒ± ++
-		SIF EXP:MASTER:—¿—ŒoŒ± > EXP:CHARA:—¿—ŒoŒ±
-			EXP:CHARA:—¿—ŒoŒ± ++
-	ENDIF
-CASE 3
-CASE 4
-CASE 5
-	YOGORE:(CFLAG:MASTER:Œ»ÝˆÊ’u) += 500
-ENDSELECT
-YOGORE:(CFLAG:MASTER:Œ»ÝˆÊ’u) += 500
-	EXP:MASTER:—¿—ŒoŒ± ++
-	IF CHARA
-		EXP:CHARA:—¿—ŒoŒ± ++
-		SIF EXP:MASTER:—¿—ŒoŒ± > EXP:CHARA:—¿—ŒoŒ±
-			EXP:CHARA:—¿—ŒoŒ± ++
-	ENDIF
-SIF DISHASSI
-	DISHTASTE += GET_TASTE_ASSIBONUS(DISHASSI)
-DISHTASTE += GET_TASTE_ASSIBONUS(MASTER)
-IF STRCOUNT(DISHTASTE, ESCAPE("ŽG’/"))
-	ITEM:ŽG’ --
-ELSEIF STRCOUNT(DISHTASTE, ESCAPE("ŒÃ•Ä/"))
-	ITEM:ŒÃ•Ä --
-ELSEIF STRCOUNT(DISHTASTE, ESCAPE("”’•Ä/"))
-	ITEM:”’•Ä --
-ELSEIF STRCOUNT(DISHTASTE, ESCAPE("‚¤‚Ü‚¢‹›/"))
-	ITEM:‚¤‚Ü‚¢‹› --
-ELSEIF STRCOUNT(DISHTASTE, ESCAPE("‹›/"))
-	ITEM:‹› --
-ELSEIF STRCOUNT(DISHTASTE, ESCAPE("ƒJƒGƒ‹—¿—/"))
-	ITEM:ƒJƒGƒ‹ -= 3
-ENDIF
-RETURN 1
-
-
-;—¿—–¼Žè“®Ý’èŠÖ”
-@SELECT_DISHNAME(MENU_TYPE)
-#DIMS         MENU_TYPE      ;ì‚è‚½‚¢ƒƒjƒ…[‚ÌŽí—Þ
-#DIM          NUM_MENUS      ;
-#DIM          FOOD_ID        ;
-#DIMS DYNAMIC FOOD_NAME, 100 ;
-#DIMS DYNAMIC FES_NAME       ;
-#DIM  DYNAMIC CNT_SHOW       ;
-FES_NAME '= FESTIVAL_MENU()
-PRINTFORML ‰½‚ðì‚ë‚¤‚©H
-SELECTCASE MENU_TYPE
-CASE "SNACK"
-	PRINTFORML ƒŒyHƒƒjƒ…[„
-	ARRAYCOPY "FOOD_SNACK", "FOOD_NAME"
-	NUM_MENUS = MENUS_SNACK
-
-CASE "MAINDISH"
-	PRINTFORML ƒŽåHƒƒjƒ…[„
-	ARRAYCOPY "FOOD_MAINDISH", "FOOD_NAME"
-	NUM_MENUS = MENUS_MAINDISH
-
-CASE "DESSERT"
-	PRINTFORML ƒƒfƒU[ƒgƒƒjƒ…[„
-	ARRAYCOPY "FOOD_DESSERT", "FOOD_NAME"
-	NUM_MENUS = MENUS_DESSERT
-
-CASE "FISH"
-	PRINTFORML ƒ‹›—¿—ƒƒjƒ…[„
-	ARRAYCOPY "FOOD_FISH", "FOOD_NAME"
-	NUM_MENUS = MENUS_FISH
-
-CASE "FROG"
-	PRINTFORML ƒƒJƒGƒ‹—¿—ƒƒjƒ…[„
-	ARRAYCOPY "FOOD_FROG", "FOOD_NAME"
-	NUM_MENUS = MENUS_FROG
-ENDSELECT
-FOR FOOD_ID, NUM_MENUS - 1, -1, -1
-	SIF !STRLENS(FOOD_NAME:FOOD_ID)
-		CONTINUE
-	LOCALS = [{FOOD_ID, 2}]%FOOD_NAME:FOOD_ID, 24%
-	PRINTFORM @
-	PRINTBUTTON LOCALS, FOOD_ID
-	CNT_SHOW ++
-	SIF CNT_SHOW % 3 == 0
-		PRINTFORML 
-NEXT
-SIF CNT_SHOW % 3
-	PRINTFORML 
-SIF STRLENS(FES_NAME) && MENU_TYPE == "MAINDISH"
-	PRINTFORML @[90]%FES_NAME, 24%
-PRINTFORML @[99]‚â‚ß‚é
-DO
-	INPUT
-	SELECTCASE RESULT
-	CASE 99
-		RETURN
-	CASE 90
-		SIF !(STRLENS(FES_NAME) && MENU_TYPE == "MAINDISH")
-			GOTO RETRY
-		DISHNAME  '= FES_NAME
-		MENU_TYPE '= "FESTIVAL"
-	CASE 0 TO NUM_MENUS - 1
-		FOOD_ID = RESULT
-		SIF !STRLENS(FOOD_NAME:FOOD_ID)
-			GOTO RETRY
-		DISHNAME  '= FOOD_NAME:FOOD_ID
-	CASEELSE
-		$RETRY
-		PRINTFORML –³Œø‚È“ü—Í‚Å‚·
-		CONTINUE
-	ENDSELECT
-	BREAK
-LOOP 1
-SELECTCASE MENU_TYPE
-CASE "SNACK"
-	DISHTYPE = 1
-	FLAG:—¿— = FOOD_ID
-CASE "MAINDISH"
-	DISHTYPE = 2
-	FLAG:—¿— = FOOD_ID + 10
-CASE "DESSERT"
-	DISHTYPE = 3
-	FLAG:—¿— = FOOD_ID + 50
-CASE "FISH"
-	DISHTYPE = 2
-CASE "FROG"
-	DISHTYPE = 2
-CASE "FESTIVAL"
-	DISHTYPE = 5
-	FLAG:—¿— = 999
-ENDSELECT
-DISHTASTE += GET_TASTE_MENUTYPE(MENU_TYPE)
-DISHTASTE += DISHNAME + "/" + GET_TASTE_DISH(DISHNAME)
-RETURN 1
-
-
-;—¿—’Š‘IŠÖ”
-;—¿—‚ÌŒˆ’è‚ÆFLAG‚Ö‚Ì‹L˜^ADISHNAMEŒˆ’è‚Ü‚Å
-;DISHQUALITY‚ÌÝ’è‚ÍŒÄ‚Ño‚µŒ³‚Ås‚¤‚±‚Æ
-@SET_DISHNAME(MENU_TYPE)
-#DIMS MENU_TYPE
-#DIM  FOOD_ID
-SELECTCASE MENU_TYPE
-CASE "SNACK"
-	DISHTYPE = 1
-	FLAG:—¿— = RAND:MENUS_SNACK + 1
-	DISHNAME = %FOOD_SNACK:(FLAG:—¿—)%
-CASE "MAINDISH"
-	DISHTYPE = 2
-	FOOD_ID = RAND:MENUS_MAINDISH
-	FLAG:—¿— = FOOD_ID + 10
-	DISHNAME = %FOOD_MAINDISH:(FOOD_ID)%
-	IF FESTIVAL_MENU() != ""
-		DISHNAME = %FESTIVAL_MENU()%
-		FLAG:—¿— = 999
-		DISHTYPE = 5
-	ENDIF
-CASE "DESSERT"
-	DISHTYPE = 3
-	FOOD_ID = RAND:MENUS_DESSERT
-	DISHNAME = %FOOD_DESSERT:(FOOD_ID)%
-	FLAG:—¿— = FOOD_ID + 50
-CASE "FORBIDDEN"
-	DISHTYPE = 4
-	DISHNAME = %FOOD_FORBIDDEN:(DAY:2)%
-	FLAG:—¿— = 99 + DAY:2
-CASE "FISH"
-	DISHTYPE = 2
-	DISHNAME = %FOOD_FISH:(RAND:MENUS_FISH)%
-CASE "FROG"
-	DISHTYPE = 2
-	DISHNAME = %FOOD_FROG:(RAND:MENUS_FROG)%
-ENDSELECT
-
-IF DISHTYPE == 5
-	DISHTASTE += GET_TASTE_MENUTYPE("FESTIVAL")
-ELSE
-	DISHTASTE += GET_TASTE_MENUTYPE(MENU_TYPE)
-ENDIF
-DISHTASTE += DISHNAME + "/" + GET_TASTE_DISH(DISHNAME)
-
-
-
-
-@HŽ–(ARG)
-#DIM ¸—Í‰ñ•œ—Ê
-#DIM ‹C—Í‰ñ•œ—Ê
-#DIM ‘Ì—Í‰ñ•œ—Ê
-#DIM ¸—Í‰ñ•œ—¦
-#DIM ‹C—Í‰ñ•œ—¦
-#DIM ‘Ì—Í‰ñ•œ—¦
-#DIMS CONST DISH_TO_–ž• “x = "", "ŒyH", "ŽåH", "ƒfƒU[ƒg", "ŽåH", "ŽåH"
-#DIM COOK_POWER		;ƒLƒƒƒ‰‚Ì’²——ÍA‚Ü‚½‚ÍŠOHŽž‚Ì–¡
-;‰ñ•œ—¦‚Í0.1%’PˆÊ
-
-¸—Í‰ñ•œ—Ê = 0
-‹C—Í‰ñ•œ—Ê = 0
-‘Ì—Í‰ñ•œ—Ê = 0
-¸—Í‰ñ•œ—¦ = 0
-‹C—Í‰ñ•œ—¦ = 0
-‘Ì—Í‰ñ•œ—¦ = 0
-
-SELECTCASE DISHTYPE
-	CASE 1
-	;ŒyH
-		‘Ì—Í‰ñ•œ—¦ = 65
-		‹C—Í‰ñ•œ—¦ = 200
-		¸—Í‰ñ•œ—¦ = 50
-	CASE 2
-	;ŽåH
-		‘Ì—Í‰ñ•œ—¦ = 200
-		‹C—Í‰ñ•œ—¦ = 300
-		¸—Í‰ñ•œ—¦ = 200
-	CASE 3
-	;ƒfƒU[ƒg
-		‘Ì—Í‰ñ•œ—¦ = 50
-		‹C—Í‰ñ•œ—¦ = 500
-		¸—Í‰ñ•œ—¦ = 50
-	CASE 4
-	;‹Ö’f‚Ì—¿—
-		‘Ì—Í‰ñ•œ—¦ = 300
-		‹C—Í‰ñ•œ—¦ = 300
-		¸—Í‰ñ•œ—¦ = 300
-		EXP:ARG:‚bŒoŒ± += 30
-	CASE 5
-	;Õ“úƒƒjƒ…[
-		‘Ì—Í‰ñ•œ—¦ = 100
-		‹C—Í‰ñ•œ—¦ = 150
-		¸—Í‰ñ•œ—¦ = 100
-ENDSELECT
-
-IF !DISH_RADICAL()
-ELSEIF TASTE_GIVEUP(ARG, DISH_RADICAL())
-	TIMES ‘Ì—Í‰ñ•œ—¦, 0.1
-	TIMES ‹C—Í‰ñ•œ—¦, 0.1
-	TIMES ¸—Í‰ñ•œ—¦, 0.1
-ELSE
-	TIMES ‘Ì—Í‰ñ•œ—¦, 1.2
-	TIMES ‹C—Í‰ñ•œ—¦, 1.2
-	TIMES ¸—Í‰ñ•œ—¦, 1.2
-ENDIF
-CALL –ž• “xã¸(ARG, DISH_TO_–ž• “x:DISHTYPE)
-
-‘Ì—Í‰ñ•œ—Ê = (MAXBASE:ARG:‘Ì—Í * ‘Ì—Í‰ñ•œ—¦ / 1000) * (ABL:MASTER:—¿—‹Z”\ + 5 + DISHQUALITY) / 10
-‹C—Í‰ñ•œ—Ê = (MAXBASE:ARG:‹C—Í * ‹C—Í‰ñ•œ—¦ / 1000) * (ABL:MASTER:—¿—‹Z”\ + 5 + DISHQUALITY) / 10
-¸—Í‰ñ•œ—Ê = (MAXBASE:ARG:¸—Í * ¸—Í‰ñ•œ—¦ / 1000) * (ABL:MASTER:—¿—‹Z”\ + 5 + DISHQUALITY) / 10
-;’Ç‰ÁHÞƒ{[ƒiƒX
-IF DISHVEGE > 0
-	‘Ì—Í‰ñ•œ—Ê += 50
-	‹C—Í‰ñ•œ—Ê += 50
-	¸—Í‰ñ•œ—Ê += 50
-ENDIF
-
-;—¿—‚Ì˜r‚É‚æ‚éã•û•â³
-COOK_POWER = 8 + ABL:MASTER:—¿—‹Z”\ * 2
-SIF DISHASSI
-	COOK_POWER += ABL:DISHASSI:—¿—‹Z”\
-
-CALL RECOVER(ARG, ‘Ì—Í‰ñ•œ—Ê, "‘Ì—Í", "HŽ–‚É‚æ‚é‰ñ•œ")
-CALL RECOVER(ARG, ‹C—Í‰ñ•œ—Ê, "‹C—Í", "HŽ–‚É‚æ‚é‰ñ•œ")
-IF ARG == MASTER
-	CALL RECOVER(ARG, ¸—Í‰ñ•œ—Ê, "¸—Í", "HŽ–‚É‚æ‚é‰ñ•œ")
-ELSEIF STRLENS(DISHTASTE) && GET_OPTION_COOKING("Ì“_‹@”\ƒIƒ“")
-	CALL FOOD_TASTING(ARG, DISHTASTE, COOK_POWER)
-	PRINTFORML %CALLNAME:ARG + "‚Ì•]‰¿cccc", 40, LEFT%{TCVAR:ARG:—¿—‘•]‰¿’l, 3}“_
-ENDIF
-
-;ƒCƒ^ƒYƒ‰‚ðŽdž‚Ü‚ê‚Ä‚¢‚é
-SELECTCASE DISH_MIXTURE()
-CASE DISH_DRAG_›Z–ò
-	TCVAR:TARGET:›Z–ò = 210
-CASE DISH_DRAG_—˜”AÜ
-	TCVAR:TARGET:—˜”AÜ = 210
-CASE DISH_DRAG_›‚ê–ò
-	TCVAR:TARGET:›‚ê–ò = 210
-CASE DISH_DRAG_‡–°–ò
-	IF TCVAR:TARGET:‡–°–ò‹­“x < 2
-		TCVAR:TARGET:‡–°–ò‹­“x = 2
-		TCVAR:TARGET:‡–°–ò‚¨’ƒŽg—p = 1
-	ENDIF
-ENDSELECT
-
-@–ž• “xã¸(ARG,ARGS)
-SIF TASTE_GIVEUP(ARG, DISH_RADICAL())
-	RETURN
-SELECTCASE ARGS
-	CASE "ŒyH"
-		TCVAR:ARG:‹ó• Žž = 1440 * DAY + TIME + 180
-		SIF TALENT:ARG:Œ’šV
-			TCVAR:ARG:‹ó• Žž -= 30
-	CASE "ŽåH"
-		TCVAR:ARG:‹ó• Žž = 1440 * DAY + TIME + 360
-		SIF TALENT:ARG:Œ’šV
-			TCVAR:ARG:‹ó• Žž -= 90
-	CASE "ƒfƒU[ƒg"
-		TCVAR:ARG:ƒfƒU[ƒg‹ó• Žž = 1440 * DAY + TIME + 180
-		SIF TALENT:ARG:Œ’šV
-			TCVAR:ARG:ƒfƒU[ƒg‹ó• Žž -= 30
-ENDSELECT
-
+CLEARLINE 15 + LCOUNT
+RESTART
 
 ;-------------------------------------------------
-;ŽÀs”»’è
+;æ–™ç†ã‚’ç”Ÿæˆã™ã‚‹é–¢æ•°,ã¨ã„ã£ã¦ã‚‚å¤§åŠã®æƒ…å ±ã¯ã™ã§ã«è¨­å®šæ¸ˆã¿
+;ã“ã“ã§ã¯èª¿ç†éƒ¨åˆ†ã®å‡¦ç†ã‚’ã™ã‚‹
+;-------------------------------------------------
+@DISH_COOKING
+#DIM é“å…·åŠ›
+#DIM ãƒœãƒ¼ãƒŠã‚¹ç‚¹
+#DIM æ¸›ç‚¹
+;å¿µã®ç‚ºæœ€çµ‚ãƒã‚§ãƒƒã‚¯
+SIF DISH_NAME == ""
+	THROW
+SIF DISH_TYPE == ""
+	THROW
+SIF !DISH_TIME
+	THROW
+
+PRINTFORMW \@ DISH_ASSI ? %CALLNAME:DISH_ASSI%ã¨ # \@ã€%DISH_NAME%ã€‘ã‚’ä½œã‚Šã¾ã™
+PRINTFORML ãƒ»
+PRINTFORML ãƒ»ãƒ»ãƒ»
+SIF DISH_TIME > 10
+	PRINTFORML ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»
+SIF DISH_TIME > 30
+	PRINTFORML ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»ãƒ»
+;ãŸã‹ã‚Š
+IF DISH_TYPE == "è»½é£Ÿ"
+	CALL COOKING_TAKARI([[å¹½ã€…å­]], 5)
+	CALL COOKING_TAKARI([[ç´«è‹‘]], 5)
+ELSEIF DISH_TYPE == "ä¸»é£Ÿ"
+	CALL COOKING_TAKARI([[å¹½ã€…å­]], 10)
+	CALL COOKING_TAKARI([[ç´«è‹‘]], 10)
+ENDIF
+
+;TASTEè¨­å®š
+SIF FLAG:ãªã‚Šãã‚Š
+	CALL DISH_TASTE_FROM_CHARA(FLAG:ãªã‚Šãã‚Š)
+SIF DISH_ASSI
+	CALL DISH_TASTE_FROM_CHARA(DISH_ASSI)
+DISH_TASTE += "ã§ããŸã¦/"
+DISH_TASTE += DISH_NAME + "/"
+DISH_TASTE += DISH_TYPE + "/"
+;[ç·´ç¿’]ã¯å­£ç¯€å¤–ã‚Œã‚’æ¶ˆã™
+SIF STRCOUNT(DISH_TASTE, "ç·´ç¿’/")
+	DISH_TASTE '= REPLACE(DISH_TASTE, "å­£ç¯€å¤–ã‚Œ\/", "")
+;[ä¸­ç«‹æ¸©åº¦]ã¯å¤ã ã‘å†·ãŸã„ï¼ˆãã°,ã†ã©ã‚“ç­‰ï¼‰
+IF STRCOUNT(DISH_TASTE, "ä¸­ç«‹æ¸©åº¦/")
+	IF GET_MONTH() == "å¤ã®æœˆ"
+		DISH_TASTE '= REPLACE(DISH_TASTE, "ä¸­ç«‹æ¸©åº¦\/", "å†·ãŸã„/")
+	ELSE
+		DISH_TASTE '= REPLACE(DISH_TASTE, "ä¸­ç«‹æ¸©åº¦\/", "æ¸©ã‹ã„/")
+	ENDIF
+ENDIF
+;é®®åº¦è¨­å®š,èª¿ç†æ™‚é–“ã‚’è¿½åŠ ã—ã¦ãŠã
+DISH_LIMIT = DISH_MAXLIMIT + DISH_TIME
+
+;è¡¨ç¤ºç”¨ã®æ–™ç†åè¨­å®š
+EX_DISH_NAME = 
+SIF DISH_ASSI
+	EX_DISH_NAME += CALLNAME:DISH_ASSI + "ã¨ä½œã£ãŸ"
+IF STRCOUNT(DISH_TASTE, "ãƒ¡ã‚¤ãƒ‰æµ/")
+	EX_DISH_NAME += "ãƒ¡ã‚¤ãƒ‰æµ"
+ELSEIF STRCOUNT(DISH_TASTE, "å¤©ç‹—æµ/")
+	EX_DISH_NAME += "å¤©ç‹—æµ"
+ELSEIF STRCOUNT(DISH_TASTE, "å†¥ç•Œé¢¨/")
+	EX_DISH_NAME += "å†¥ç•Œé¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "å¤©ç•Œé¢¨/")
+	EX_DISH_NAME += "å¤©ç•Œé¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "åœ°åº•é¢¨/")
+	EX_DISH_NAME += "åœ°åº•é¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "åœ°ç„é¢¨/")
+	EX_DISH_NAME += "åœ°ç„é¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "ç•œç”Ÿæµ/")
+	EX_DISH_NAME += "ç•œç”Ÿæµ"
+ELSEIF STRCOUNT(DISH_TASTE, "æœˆéƒ½é¢¨/")
+	EX_DISH_NAME += "æœˆéƒ½é¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "çŽ‰å…Žæµ/")
+	EX_DISH_NAME += "çŽ‰å…Žæµ"
+ELSEIF STRCOUNT(DISH_TASTE, "é­”ç•Œé¢¨/")
+	EX_DISH_NAME += "é­”ç•Œé¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "å¤¢å¹»é¢¨/")
+	EX_DISH_NAME += "å¤¢å¹»é¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "å¤–ç•Œé¢¨/")
+	EX_DISH_NAME += "å¤–ç•Œé¢¨"
+ELSEIF STRCOUNT(DISH_TASTE, "åŒ–å­¦çš„/")
+	EX_DISH_NAME += "åŒ–å­¦çš„"
+ELSEIF STRCOUNT(DISH_TASTE, "å°äººæ—ç§˜ä¼ã®å‘³/")
+	EX_DISH_NAME += "å°äººæ—ç§˜ä¼ã®"
+ELSEIF STRCOUNT(DISH_TASTE, "ç¨—ç”°å®¶ç§˜ä¼ã®å‘³/")
+	EX_DISH_NAME += "ç¨—ç”°å®¶ç§˜ä¼ã®"
+ELSEIF STRCOUNT(DISH_TASTE, "ç´”åŒ–ã—ãŸå‘³/")
+	EX_DISH_NAME += "ç´”åŒ–ã—ãŸ"
+ELSEIF STRCOUNT(DISH_TASTE, "é€†è»¢/")
+	EX_DISH_NAME += "é€†è»¢ã—ãŸ"
+ELSEIF STRCOUNT(DISH_TASTE, "å¤§ç«åŠ›/")
+	EX_DISH_NAME += "å¤§ç«åŠ›"
+ELSEIF STRCOUNT(DISH_TASTE, "æ°·çµ/")
+	EX_DISH_NAME += "æ°·çµ"
+ELSEIF STRCOUNT(DISH_TASTE, "ãƒ‰ãƒƒã‚­ãƒªå‘³/")
+	EX_DISH_NAME += "ãƒ‰ãƒƒã‚­ãƒª"
+ELSEIF STRCOUNT(DISH_TASTE, "æœªçŸ¥ã®å‘³/")
+	EX_DISH_NAME += "ä¸æ€è­°ãª"
+ELSEIF STRCOUNT(DISH_TASTE, "ãã‚‰ã‚ã/")
+	EX_DISH_NAME += "ãã‚‰ã‚ã"
+ELSEIF STRCOUNT(DISH_TASTE, "ç”Ÿå‘½åŠ›/")
+	EX_DISH_NAME += "å¦–ç²¾ã®"
+ELSEIF STRCOUNT(DISH_TASTE, "ä»™è¡“/")
+	EX_DISH_NAME += "ä»™äººã®"
+ELSEIF STRCOUNT(DISH_TASTE, "é¬¼ã®é­”åŠ›/")
+	EX_DISH_NAME += "é¬¼ã®"
+ELSEIF STRCOUNT(DISH_TASTE, "è¡€ã®é­”åŠ›/")
+	EX_DISH_NAME += "å¸è¡€é¬¼ã®"
+ELSEIF STRCOUNT(DISH_TASTE, "é­”åŠ›/")
+	EX_DISH_NAME += "é­”æ³•ã®"
+ELSEIF STRCOUNT(DISH_TASTE, "å¦–åŠ›/")
+	EX_DISH_NAME += "å¦–ã—ã„"
+ELSEIF STRCOUNT(DISH_TASTE, "éœŠéšœ/")
+	EX_DISH_NAME += "éœŠçš„"
+ELSEIF STRCOUNT(DISH_TASTE, "ç§˜è¡“/")
+	EX_DISH_NAME += "ãƒŸã‚¹ãƒ†ã‚£ãƒƒã‚¯ãª"
+ENDIF
+IF STRCOUNT(DISH_TASTE, "é‡ŽèœæŠœã/")
+	IF DISH_NAME == "é‡Žèœç‚’ã‚"
+		EX_DISH_NAME += "é‡ŽèœæŠœãé‡Žèœç‚’ã‚"
+	ELSEIF DISH_NAME == "ãŠã²ãŸã—"
+		EX_DISH_NAME += "ãŠã²ãŸã•ãªã„"
+	ELSEIF DISH_NAME == "æ¼¬ç‰©ã«å¤§ç››ã‚Šé£¯"
+		EX_DISH_NAME += "å¤§ç››ã‚Šé£¯"
+	ELSEIF DISH_NAME == "ãƒ¢ãƒƒãƒ„ã‚¡ãƒ¬ãƒ©ãƒãƒ¼ã‚ºã¨ãƒˆãƒžãƒˆã®ã‚µãƒ©ãƒ€"
+		EX_DISH_NAME += "ãƒ¢ãƒƒãƒ„ã‚¡ãƒ¬ãƒ©ãƒãƒ¼ã‚ºã ã‘ã®ã‚µãƒ©ãƒ€"
+	ELSE
+		EX_DISH_NAME += "é‡ŽèœæŠœã"
+		EX_DISH_NAME += DISH_NAME
+	ENDIF
+ELSE
+	EX_DISH_NAME += DISH_NAME
+ENDIF
+PRINTFORML ï¼œ%EX_DISH_NAME%ï¼ž
+CALL SHOW_TASTE(DISH_TASTE, "DISH_DATA")
+
+;åŸºæœ¬ç‚¹æ•°è¨ˆç®—
+é“å…·åŠ› = ITEM:ã‚¤ãƒãƒ§ã‚¦ã®ã¾ãªæ¿
+ãƒœãƒ¼ãƒŠã‚¹ç‚¹ = 0
+æ¸›ç‚¹ = 0
+SIF STRCOUNT(DISH_TASTE, "é“å…·ã®å…±é³´/")
+	TIMES é“å…·åŠ›, 2.0
+
+SIF STRCOUNT(DISH_TASTE, "æ—¬/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "çŽ‰å…Žæµ/") && STRCOUNT(DISH_TASTE, "ãƒ‹ãƒ³ã‚¸ãƒ³/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "ãƒ—ãƒ­ã®å‘³/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "ãã‚‰ã‚ã/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 1
+;å¾—æ„æ–™ç†ã‚„åˆ‡ã‚Œå‘³ã¯è©²å½“ã—ã¦ã„ãªã„å ´åˆæ¶ˆåŽ»ã•ã‚Œã¦ã„ã‚‹ã®ã§ã“ã‚Œã§OK,å¾—æ„æ–™ç†ã¯"/"ã‚’å¤–ã™
+SIF STRCOUNT(DISH_TASTE, "å¾—æ„æ–™ç†")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "åˆ‡ã‚Œå‘³/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 1
+SIF STRCOUNT(DISH_TASTE, "ãŠã„ã—ã„æ°´/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 1
+;å«‰å¦¬,éš ã—å‘³ã®åŠ¹æžœã¯é£Ÿã¹ã‚‹æ™‚
+
+SIF DISH_DRG
+	æ¸›ç‚¹ += 1
+SIF DISH_DRG_2
+	æ¸›ç‚¹ += 1
+
+;DISH_ASSIãŒ0ãªã‚‰MASTERã ã‹ã‚‰åˆ†å²ã„ã‚‰ãªã„ã‚“ã ã‘ã©ã‚‚ä¸€å¿œ
+IF DISH_ASSI
+	DISH_BASEPOINT = ABL:MASTER:æ–™ç†æŠ€èƒ½ + ABL:DISH_ASSI:æ–™ç†æŠ€èƒ½ + DISH_RANK + é“å…·åŠ› + ãƒœãƒ¼ãƒŠã‚¹ç‚¹ - æ¸›ç‚¹
+	DISH_BASEPOINT = MIN(300 + (DISH_BASEPOINT * 20), 700)
+	PRINTFORM å‡ºæ¥æ „ãˆï¼š
+	CALL å‡ºæ¥æ „ãˆ(DISH_BASEPOINT)
+	PRINTFORML ã€€ï¼%CALLNAME:MASTER%ã®æŠ€èƒ½({ABL:MASTER:æ–™ç†æŠ€èƒ½}) + %CALLNAME:DISH_ASSI%ã®æŠ€èƒ½({ABL:DISH_ASSI:æ–™ç†æŠ€èƒ½}) + é£Ÿæã®å“è³ª({DISH_RANK}) \@ é“å…·åŠ› ? + é“å…·ã®å“è³ª({é“å…·åŠ›}) # \@ \@ ãƒœãƒ¼ãƒŠã‚¹ç‚¹ ? + ãƒœãƒ¼ãƒŠã‚¹ç‚¹({ãƒœãƒ¼ãƒŠã‚¹ç‚¹}) # \@ \@ æ¸›ç‚¹ ? - æ·»åŠ ç‰©({æ¸›ç‚¹}) # \@
+ELSE
+	DISH_BASEPOINT = ABL:MASTER:æ–™ç†æŠ€èƒ½ + ABL:MASTER:æ–™ç†æŠ€èƒ½ + DISH_RANK + é“å…·åŠ› + ãƒœãƒ¼ãƒŠã‚¹ç‚¹ - æ¸›ç‚¹
+	DISH_BASEPOINT = MIN(300 + (DISH_BASEPOINT * 20), 700)
+	PRINTFORM å‡ºæ¥æ „ãˆï¼š
+	CALL å‡ºæ¥æ „ãˆ(DISH_BASEPOINT)
+	PRINTFORML ã€€ï¼%CALLNAME:MASTER%ã®æŠ€èƒ½ x 2({ABL:MASTER:æ–™ç†æŠ€èƒ½ * 2}) + é£Ÿæã®å“è³ª({DISH_RANK}) \@ é“å…·åŠ› ? + é“å…·ã®å“è³ª({é“å…·åŠ›}) # \@ \@ ãƒœãƒ¼ãƒŠã‚¹ç‚¹ ? + ãƒœãƒ¼ãƒŠã‚¹ç‚¹({ãƒœãƒ¼ãƒŠã‚¹ç‚¹}) # \@ \@ æ¸›ç‚¹ ? - æ·»åŠ ç‰©({æ¸›ç‚¹}) # \@
+ENDIF
+PRINTL 
+
+IF STRCOUNT(DISH_TASTE, "ãƒ­ãƒ¼ã‚¿ãƒ¼/")
+	TFLAG:194 = 100
+ELSEIF DISH_TYPE == "ãƒ‡ã‚¶ãƒ¼ãƒˆ"
+	TFLAG:194 = 3
+ELSEIF DISH_TYPE == "ä¸»é£Ÿ"
+	TFLAG:194 = 2
+ELSE
+	TFLAG:194 = 1
+ENDIF
+
+;WAIT
+
+;-------------------------------------------------
+;å®Ÿè¡Œåˆ¤å®š
 ;-------------------------------------------------
 @COM_ABLE413
-;’âŽ~’†‚Í•s‰Â
+;åœæ­¢ä¸­ã¯ä¸å¯
 SIF FLAG:70 == 1
 	RETURN 0
-;‘|œŽÀs”»’è
+;æŽƒé™¤å®Ÿè¡Œåˆ¤å®š
 SIF !TFLAG:100
 	RETURN 0
-;ˆêŠ‡ŠÇ—
+;ä¸€æ‹¬ç®¡ç†
 SIF GLOBAL_COMABLE(413)
 	RETURN RESULT
 
-;~–[‚È‚Ì‚©
-SIF !KITCHEN(CFLAG:MASTER:Œ»ÝˆÊ’u)
+;åŽ¨æˆ¿ãªã®ã‹
+SIF !KITCHEN(CFLAG:MASTER:ç¾åœ¨ä½ç½®)
 	RETURN 0
-;‹C—Í0
-SIF BASE:MASTER:‹C—Í <= 0
+;æ°—åŠ›0
+SIF BASE:MASTER:æ°—åŠ› <= 0
 	RETURN 0
-SIF CFLAG:‚¤‚Ó‚Ó
+SIF CFLAG:ã†ãµãµ
 	RETURN 0
-;“Y‚¢Q’†
-SIF CFLAG:“Y‚¢Q’†
+;æ·»ã„å¯ä¸­
+SIF CFLAG:æ·»ã„å¯ä¸­
 	RETURN 0
-;ƒCƒ^ƒYƒ‰’†
-SIF CFLAG:MASTER:ƒCƒ^ƒYƒ‰
+;ã‚¤ã‚¿ã‚ºãƒ©ä¸­
+SIF CFLAG:MASTER:ã‚¤ã‚¿ã‚ºãƒ©
 	RETURN 0
-;Šù‚É—¿—‚ðì‚Á‚Ä‚¢‚é
-SIF DISHNAME != ""
+;æ—¢ã«æ–™ç†ã‚’ä½œã£ã¦ã„ã‚‹
+SIF DISH_NAME != ""
 	RETURN 0
 RETURN 1
 
-@HUNGER(ARG)
-#FUNCTIONS
-LOCAL = TCVAR:ARG:‹ó• Žž - TIME:1
-SELECTCASE LOCAL
-	CASE IS > 270
-	SETCOLOR C_GREEN
-		RETURNF "–ž• "
-	CASE IS > 180
-	SETCOLOR C_P_GREEN
-		RETURNF "• ”ª•ª"
-	CASE IS > 0
-	SETCOLOR C_P_YELLOW
-		RETURNF "•’Ê"
-	CASEELSE
-		RETURNF "HŽ–‰Â"
-ENDSELECT
-
-
-@INGREDIENT_CHOICE
-PRINTFORML HÞ‚ð‘I‚ñ‚Å‚­‚¾‚³‚¢
-CALL ASK_M(@"ŽG’({ITEM:48})", ITEM:48, @"ŒÃ•Ä({ITEM:50})", ITEM:50, @"”’•Ä({ITEM:47})", ITEM:47,"‚â‚ß‚é",1)
-SELECTCASE RESULT
-	CASE 0
-		DISHTASTE += GET_TASTE_INGREDIENT("ŽG’")
-	CASE 1
-		DISHTASTE += GET_TASTE_INGREDIENT("ŒÃ•Ä")
-	CASE 2
-		DISHTASTE += GET_TASTE_INGREDIENT("”’•Ä")
-	CASE 3
-		DISHTYPE = 0
-		RETURN 0
-ENDSELECT
-DISHQUALITY = RESULT + 1
-RETURN DISHQUALITY
-
-
-;’Ç‰Á‚·‚é–ìØ‚Ì‘I‘ð
-@VEGE_CHOICE
-#DIMS CONST VEGE_NAME = "", "ƒLƒƒƒxƒc", "ƒCƒ`ƒS", "ƒJƒu", "ƒLƒ…ƒEƒŠ", "ƒgƒ}ƒg", "ƒXƒCƒJ", "ƒiƒX", "ƒTƒcƒ}ƒCƒ‚", "ƒuƒhƒE", "ƒ†ƒŠƒl", "ƒjƒ“ƒWƒ“", "ƒlƒM", "ŽRØ"
-#DIM  VEGE_ID
-#DIM  TEMP_INPUT
-;–ìØ‚ª‚È‚¢
-{
-IF MAX(
-	ITEM:ƒLƒƒƒxƒc, ITEM:ƒCƒ`ƒS,     ITEM:ƒJƒu,   
-	ITEM:ƒLƒ…ƒEƒŠ, ITEM:ƒgƒ}ƒg,     ITEM:ƒXƒCƒJ, 
-	ITEM:ƒiƒX,     ITEM:ƒTƒcƒ}ƒCƒ‚, ITEM:ƒuƒhƒE, 
-	ITEM:ƒ†ƒŠƒl,   ITEM:ƒjƒ“ƒWƒ“,   ITEM:ƒlƒM,   
-	ITEM:ŽRØ                                    ) <= 0
-}
-	RETURN
+;-------------------------------------------------
+;ãƒ¡ãƒ‹ãƒ¥ãƒ¼è¡¨ç¤ºç”¨ã®é–¢æ•°
+;ARGS     DISH_TYPE
+;RESULT   2=æ”¹è¡Œã—ãŸ,1=è¡¨ç¤ºã—ãŸ,0=è¡¨ç¤ºã—ãªã„
+;-------------------------------------------------
+@SHOW_DISH_MENU(DISH_NUM, ARGS, SELECT_MENU, MENUCOUNT)
+#DIM DISH_NUM
+#DIM SELECT_MENU
+#DIM MENUCOUNT
+;æ–™ç†ãƒ‡ãƒ¼ã‚¿ã‚’å‘¼ã¶
+CALL DISHDATA(DISH_NUM, ARGS)
+;ä½œã‚Œãªãã¦ã‚‚ã‚°ãƒ¬ãƒ¼ã§è¡¨ç¤ºã™ã‚‹,é¸æŠžä¸­ãªã‚‰èµ¤
+IF RESULT
+	IF RESULT < 10 && SELECT_MENU == DISH_NUM
+		SETCOLOR C_RED
+	ELSEIF RESULT < 10
+		SETCOLOR C_GRAY
+	ELSEIF SELECT_MENU == DISH_NUM
+		SETCOLOR C_AQUA
+	ELSEIF STRCOUNT(DISH_TASTE, "æ—¬/") || STRCOUNT(DISH_TASTE, "ç¸èµ·ç‰©/") || STRCOUNT(DISH_TASTE, "å°é¢¨ã‚³ãƒ­ãƒƒã‚±/")
+		SETCOLOR C_CREAM
+	ENDIF
+	PRINTFORM [{DISH_NUM, 3}]%DISH_NAME,35, LEFT%
+	RESETCOLOR
+	;æ”¹è¡Œã—ãŸã‚‰RESULT = 2,è¡¨ç¤ºã—ãŸã‚‰RESULT = 1
+	IF (MENUCOUNT + 1) % 3 == 0
+		PRINTL 
+		RETURN 2
+	ELSE
+		RETURN 1
+	ENDIF
 ENDIF
-DO
-	PRINTFORML —¿—‚É’Ç‰Á‚·‚éHÞ‚ð‘I‚ñ‚Å‰º‚³‚¢
-	FOR VEGE_ID, VARSIZE("VEGE_NAME") - 1, 0, -1
-		IF ITEM:(GETNUM(ITEM, VEGE_NAME:VEGE_ID)) > 0
-			PRINTBUTTON @"{VEGE_ID, 2, RIGHT}[%VEGE_NAME:VEGE_ID, 10%]", VEGE_ID
-		ELSE
-			SETCOLOR 0x606060
-			PRINTPLAINFORM {VEGE_ID, 2, RIGHT}[%VEGE_NAME:VEGE_ID, 10%]
-			RESETCOLOR
-		ENDIF
-		IF VEGE_ID % 3 == 1
-			PRINTFORML 
-		ELSE
-			PRINTFORM @
-		ENDIF
-	NEXT
-	PRINTBUTTON @" 0[%"‚â‚ß‚é", 10%]", 0
-	PRINTFORML 
-	INPUT
-	TEMP_INPUT = RESULT
-	SELECTCASE TEMP_INPUT
-	CASE 0
-		RETURN
-	CASE 1 TO VARSIZE("VEGE_NAME") - 1
-		;s‹V‚ªˆ«‚¢‚ªƒ‹[ƒv—p‚ÉŽg‚Á‚½‚Ì‚ðŽg‚¢‚Ü‚í‚µ‚Ä‚Ü‚·
-		VEGE_ID = GETNUM(ITEM, VEGE_NAME:TEMP_INPUT)
-		SIF ITEM:VEGE_ID <= 0
-			GOTO RETRY
-		BREAK
-	CASEELSE
-		$RETRY
-		PRINTFORML –³Œø‚È“ü—Í‚Å‚·
-		CONTINUE
-	ENDSELECT
-LOOP 1
-ITEM:VEGE_ID --
-DISHVEGE  = VEGE_ID
-DISHTASTE += ITEMNAME:VEGE_ID + "/" + GET_TASTE_VEGE(ITEMNAME:VEGE_ID)
+RETURN 0
 
+;-------------------------------------------------
+;å‘³ã®è¡¨ç¤ºç”¨é–¢æ•°
+;å‘³ã«ã‹ãŽã‚‰ãšä½¿ã„ã¾ã‚ã›ãã†ï¼Ÿ
+;æ¨ªå¹…ã®é™ç•Œã«æ³¨æ„
+;-------------------------------------------------
+@SHOW_TASTE(TASTE_STR, PRINT_TYPE, INVISIBLE)
+#DIMS TASTE_STR              	;è¡¨ç¤ºå¯¾è±¡ã®å‘³ãƒ‡ãƒ¼ã‚¿
+#DIMS DYNAMIC TASTE_LIST, 100	;å‘³ãƒªã‚¹ãƒˆ
+#DIM  DYNAMIC TASTE_CNT,  100	;å‘³ãƒªã‚¹ãƒˆå„è¦ç´ ã®é‡è¤‡å€‹æ•°
+#DIM  DYNAMIC TASTE_NUM			;å‘³ã®ç¨®é¡žã®ç·æ•°
+#DIM  DYNAMIC SHOW_NUM			;è¡¨ç¤ºã—ãŸå‘³ã®æ•°
+#DIM  TASTE_ID               	;ãƒ«ãƒ¼ãƒ—ç”¨
+#DIMS PRINT_TYPE				;å¥½ãå«Œã„ã§é«˜Lvã‚’èµ¤ãã—ãŸã‚Šé’ãã—ãŸã‚Š
+#DIM INVISIBLE					;ã“ã‚ŒãŒçœŸã ã¨ï¼Ÿï¼Ÿï¼Ÿï¼Ÿè¡¨ç¤ºã«ã™ã‚‹ã€€è¦ªå¯†ãŒè¶³ã‚Šãªã„æ™‚éžè¡¨ç¤ºãªã©
 
-@RESET_DISH
-DISHTIME = 0
-DISHSPOIL = 0
-FLAG:—¿— = 0
-DISHQUALITY = 0
-DISHTYPE = 0
-DISHNAME =
-
-DISHTASTE =
-DISHVEGE = 0
-DISHASSI = 0
-
-
-
-;–ìØœ‹Žˆ—ŽÀs”»’èŠÖ”
-;ƒTƒj[ƒNƒ‰ƒs‚ÌƒRƒ“ƒr‚Å—¿—‚·‚é‚Æ7Š„–ìØ”²‚«
-@CAN_REMOVE_VEGE
-#FUNCTION
-#DIM DYNAMIC VEGE_HATE_MAS
-#DIM DYNAMIC VEGE_HATE_ASI
-SIF !STRCOUNT(DISHTASTE, ESCAPE("–ìØ/"))
-	RETURNF 0
-SIF FLAG:‚È‚è‚«‚è
-	VEGE_HATE_MAS = STRCOUNT(GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", FLAG:‚È‚è‚«‚è, "—¿—FŒ™‚¢‚È–¡"), ESCAPE("–ìØ/"))
-SIF RAND(1, 11) <= VEGE_HATE_MAS
-	RETURNF 1
-SIF !DISHASSI
-	RETURNF 0
-VEGE_HATE_ASI = STRCOUNT(GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", DISHASSI, "—¿—FŒ™‚¢‚È–¡"), ESCAPE("–ìØ/"))
-SIF RAND(1, 11) <= VEGE_HATE_ASI
-	RETURNF 2
-
-
-
-;–ìØœ‹Žˆ—ŽÀsŠÖ”
-;Œ³X‚Ì—¿—‚Ì–¡Šo‚É‚à‰e‹¿‚ªo‚Ä‚µ‚Ü‚¤‚ª
-;‚È‚É‚©‚±‚¤A—¿—‚Ìƒoƒ‰ƒ“ƒX“I‚ÈƒTƒ€ƒVƒ“ƒO‚ª•ö‚ê‚Ä‚µ‚Ü‚¤‚Æ”]“à•âŠ®‚µ‚Ä‚­‚¾‚³‚¢
-;
-;ƒNƒ‰ƒs‚ªƒx[ƒX‚Å‚ ‚é‚½‚ß
-;ƒLƒ…ƒEƒŠ/ƒTƒcƒ}ƒCƒ‚/ƒlƒMA‚Íˆ—‚©‚ç”²‚¯‚Ä‚é‚ª‚ß‚ñ‚Ç‚­‚³‚¢‚µ‚±‚Ì‚Ü‚Ü
-;
-;]—ˆ‚Íƒgƒ}ƒg/ƒjƒ“ƒWƒ“‚ª‘Š“–‹­—Í‚¾‚Á‚½Š´‚ª‚ ‚é‚Ì‚Å‚ ‚éŽíƒoƒ‰ƒ“ƒX‚Í‚Æ‚ê‚é‚©‚à
-;–ìØ”²‚«ˆ—‚Å‚•]‰¿‚ðŽó‚¯‚â‚·‚¢ug‚¢/‘N‚â‚©v‚ª”²‚¯‚Ä‚µ‚Ü‚¤‚æ
-;‚»‚µ‚Ä‰e‹¿‚ðŽó‚¯‚È‚¢ƒCƒ`ƒS‚Í‘Š•Ï‚í‚ç‚¸‹­—Í
-@REMOVE_VEGE
-SELECTCASE CAN_REMOVE_VEGE()
-CASE 0
-	RETURN
-CASE 1
-	PRINTFORML %CALLNAME:MASTER%‚Í—¿—‚©‚ç‚±‚Á‚»‚è‚Æ‹êŽè‚È–ìØ‚ðŽæ‚èœ‚¢‚½cc
-CASE 2
-	PRINTFORML %CALLNAME:DISHASSI%‚Í—¿—‚©‚ç‚±‚Á‚»‚è‚Æ‹êŽè‚È–ìØ‚ðŽæ‚èœ‚¢‚½cc
-ENDSELECT
-
-SIF STRCOUNT(DISHTASTE, ESCAPE("ƒLƒƒƒxƒc/"))
-	DISHTASTE '= REPLACE(DISHTASTE, "ƒLƒƒƒxƒc\/|‚³‚Á‚Ï‚è\/", "")
-
-SIF STRCOUNT(DISHTASTE, ESCAPE("ƒJƒu/"))
-	DISHTASTE '= REPLACE(DISHTASTE, "ƒJƒu\/|‚È‚ß‚ç‚©\/", "")
-
-SIF STRCOUNT(DISHTASTE, ESCAPE("ƒgƒ}ƒg/"))
-	DISHTASTE '= REPLACE(DISHTASTE, "ƒgƒ}ƒg\/|g‚¢\/|‘N‚â‚©\/", "")
-
-SIF STRCOUNT(DISHTASTE, ESCAPE("ƒiƒX/"))
-	DISHTASTE '= REPLACE(DISHTASTE, "ƒiƒX\/|‚³‚Á‚Ï‚è\/", "")
-
-SIF STRCOUNT(DISHTASTE, ESCAPE("ƒ†ƒŠƒl/"))
-	DISHTASTE '= REPLACE(DISHTASTE, "ƒ†ƒŠƒl\/|ã•i\/", "")
-
-SIF STRCOUNT(DISHTASTE, ESCAPE("ƒjƒ“ƒWƒ“/"))
-	DISHTASTE '= REPLACE(DISHTASTE, "ƒjƒ“ƒWƒ“\/|‘N‚â‚©\/", "")
-
-SIF STRCOUNT(DISHTASTE, ESCAPE("ŽRØ/"))
-	DISHTASTE '= REPLACE(DISHTASTE, "ŽRØ\/|–ìŽï\/", "")
-
-DISHTASTE '= REPLACE(DISHTASTE, "–ìØ\/", "–ìØ”²‚«\/")
-
-IF DISHNAME == "–ìØàu‚ß"
-	DISHNAME = ‚à‚â‚µàu‚ß
-	DISHTASTE += "Ž¿‘f/•n‘Š/"
-	DISHTASTE '= REPLACE(DISHTASTE, "–ìØàu‚ß\/", "‚à‚â‚µàu‚ß\/")
-ELSEIF DISHNAME == "‚¨‚Ð‚½‚µ"
-	DISHNAME = ‚¨‚Ð‚½‚³‚È‚¢
-	DISHTASTE += "•n‘Š/" * 3
-	DISHTASTE '= REPLACE(DISHTASTE, "‚¨‚Ð‚½‚µ\/", "‚¨‚Ð‚½‚³‚È‚¢\/")
-ELSEIF DISHNAME == "’Ð•¨‚É‘å·‚è”Ñ"
-	DISHNAME = ‘å·‚è”Ñ
-	DISHTASTE '= REPLACE(DISHTASTE, "’Ð•¨‚É‘å·‚è”Ñ\/", "‘å·‚è”Ñ\/")
-ELSEIF DISHNAME == "ƒ‚ƒbƒcƒ@ƒŒƒ‰ƒ`[ƒY‚Æƒgƒ}ƒg‚ÌƒTƒ‰ƒ_"
-	DISHNAME = ƒ‚ƒbƒcƒ@ƒŒƒ‰ƒ`[ƒY‚¾‚¯‚ÌƒTƒ‰ƒ_
-	DISHTASTE += "ƒ`[ƒY/" * 2
-	DISHTASTE '= REPLACE(DISHTASTE, "ƒ‚ƒbƒcƒ@ƒŒƒ‰ƒ`[ƒY‚Æƒgƒ}ƒg‚ÌƒTƒ‰ƒ_\/", "ƒ‚ƒbƒcƒ@ƒŒƒ‰ƒ`[ƒY‚¾‚¯‚ÌƒTƒ‰ƒ_\/")
+VARSET RESULTS
+SPLIT TASTE_STR, "ï¼Š", RESULTS
+IF RESULTS:1 != "" && PRINT_TYPE != "DISH_DATA"
+	LOCALS = [å¾—æ„æ–™ç†ï¼š%RESULTS:1%]
+	SETCOLOR C_CREAM
+	PRINTFORM ã€€%LOCALS, 20%
+	RESETCOLOR
+	SHOW_NUM ++
 ENDIF
-DISHVEGE = 0
-
-
-;“Á’è‚Ìƒƒjƒ…[‚ÌŽÀsðŒ‚ð–ž‚½‚µ‚Ä‚¢‚é‚©‚ð”»’è
-;ˆê‰žAMASTERˆÈŠO‚à“n‚¹‚é‚æ‚¤‚É‚µ‚½
-@CAN_COOK(MENU_TYPE, C_ID)
-#FUNCTION
-#DIM  DYNAMIC C_ID      ;’²—ŽÀsŽÒ‚ÌC_ID
-#DIMS DYNAMIC MENU_TYPE ;”»’è‘ÎÛ‚Æ‚È‚é’²—ƒƒjƒ…[
-;j“úŒn(FESTIVAL)‚Í”»’è‚È‚µ‚È‚Ì‚Å‚»‚±‚¾‚¯’ˆÓiMAINDISH‚©‚ç‚Ì”h¶‚É‚È‚éj
-SELECTCASE MENU_TYPE
-CASE "SNACK", "ŒyH"
-	SIF MAX(ITEM:”’•Ä, ITEM:ŽG’, ITEM:ŒÃ•Ä) > 0
-		RETURNF 1
-CASE "MAINDISH", "ŽåH"
-	SIF ABL:C_ID:—¿—‹Z”\ > 1 && MAX(ITEM:”’•Ä, ITEM:ŽG’, ITEM:ŒÃ•Ä) > 0
-		RETURNF 1
-CASE "DESSERT", "ƒfƒU[ƒg"
-	SIF ABL:C_ID:—¿—‹Z”\ > 2 && MAX(ITEM:”’•Ä, ITEM:ŽG’, ITEM:ŒÃ•Ä) > 0
-		RETURNF 1
-CASE "FORBIDDEN", "‹Ö’f‚Ì—¿—"
-	SIF ABL:C_ID:—¿—‹Z”\ > 2 && ITEM:ƒ[ƒ^[ > 0
-		RETURNF 1
-CASE "FISH", "‹›—¿—"
-	SIF ABL:C_ID:—¿—‹Z”\ > 1 && MAX(ITEM:‹›, ITEM:‚¤‚Ü‚¢‹›) > 0
-		RETURNF 1
-CASE "FROG", "ƒJƒGƒ‹—¿—"
-	SIF ABL:C_ID:—¿—‹Z”\ > 1 && ITEM:ƒJƒGƒ‹ >= 3
-		RETURNF 1
-CASE "ALL", "‘S‚Ä", ""
-;DYNAMIC‚ð—˜—p‚µ‚½Ä‹AŒÄ‚Ño‚µ
-	SIF CAN_COOK("SNACK", C_ID)
-		RETURNF 1
-	SIF CAN_COOK("MAINDISH", C_ID)
-		RETURNF 1
-	SIF CAN_COOK("DESSERT", C_ID)
-		RETURNF 1
-	SIF CAN_COOK("FORBIDDEN", C_ID)
-		RETURNF 1
-	SIF CAN_COOK("FISH", C_ID)
-		RETURNF 1
-	SIF CAN_COOK("FROG", C_ID)
-		RETURNF 1
-ENDSELECT
-RETURNF 0
-
-
-
-;—¿—–¼•\Ž¦—pFŠÖ”
-@EX_DISHNAME
-#FUNCTIONS
-#DIMS DYNAMIC EX_DISHNAME
-SIF DISHASSI
-	EX_DISHNAME += CALLNAME:DISHASSI + "‚Æì‚Á‚½"
-SIF DISHVEGE
-	EX_DISHNAME += ITEMNAME:DISHVEGE + "•—–¡‚Ì"
-SIF STRCOUNT(DISHTASTE, ESCAPE("ŒŽŒ©/"))
-	EX_DISHNAME += "ŒŽŒ©"
-EX_DISHNAME += DISHNAME
-IF !STRCOUNT(DISHTASTE, ESCAPE("–ìØ”²‚«/"))
-ELSEIF !GROUPMATCH(DISHNAME, "‚à‚â‚µàu‚ß", "‚¨‚Ð‚½‚³‚È‚¢", "‘å·‚è”Ñ", "ƒ‚ƒbƒcƒ@ƒŒƒ‰ƒ`[ƒY‚¾‚¯‚ÌƒTƒ‰ƒ_")
-	EX_DISHNAME += "i–ìØ”²‚«j"
-ENDIF
-RETURNF EX_DISHNAME
-
-
-;‚±‚ñ‚È—¿—‚ª‚Å‚«‚½‚æI‚ð•\Ž¦‚·‚éŠÖ”
-@SHOW_DISHDATA
-PRINTFORML ƒ%EX_DISHNAME()%„
-CALL SHOW_TASTE(DISHTASTE)
-
-
-;–¡‚Ì•\Ž¦—pŠÖ”
-;–¡‚É‚©‚¬‚ç‚¸Žg‚¢‚Ü‚í‚¹‚»‚¤H
-;‰¡•‚ÌŒÀŠE‚É’ˆÓ
-@SHOW_TASTE(TASTE_STR, COLOR_TYPE, INVISIBLE)
-#DIMS TASTE_STR              	;•\Ž¦‘ÎÛ‚Ì–¡ƒf[ƒ^
-#DIMS DYNAMIC TASTE_LIST, 100	;–¡ƒŠƒXƒg
-#DIM  DYNAMIC TASTE_CNT,  100	;–¡ƒŠƒXƒgŠe—v‘f‚Ìd•¡ŒÂ”
-#DIM  DYNAMIC TASTE_NUM			;–¡‚ÌŽí—Þ‚Ì‘”
-#DIM  DYNAMIC SHOW_NUM			;•\Ž¦‚µ‚½–¡‚Ì”
-#DIM  TASTE_ID               	;ƒ‹[ƒv—p
-#DIMS COLOR_TYPE				;D‚«Œ™‚¢‚Å‚Lv‚ðÔ‚­‚µ‚½‚èÂ‚­‚µ‚½‚è
-#DIM INVISIBLE					;‚±‚ê‚ª^‚¾‚ÆHHHH•\Ž¦‚É‚·‚é@e–§‚ª‘«‚è‚È‚¢Žž”ñ•\Ž¦‚È‚Ç
-
-
-;–¡ƒŠƒXƒg‚ÌŽæ“¾
+;å‘³ãƒªã‚¹ãƒˆã®å–å¾—
 CALLF CNT_SPLIT(TASTE_STR, TASTE_LIST, TASTE_CNT, TASTE_NUM)
-;–¡ƒŠƒXƒg‚Ì•\Ž¦
+;å‘³ãƒªã‚¹ãƒˆã®è¡¨ç¤º
 FOR TASTE_ID, 0, TASTE_NUM
 	SIF !STRLENS(TASTE_LIST:TASTE_ID)
 		CONTINUE
-	IF TASTE_CNT:TASTE_ID > 1
-		IF COLOR_TYPE == "POSITIVE"
-			SETCOLOR C_GREEN
-		ELSEIF COLOR_TYPE == "NEGATIVE"
+	;æ–™ç†ã®æƒ…å ±ã‚’è¦‹ã‚‹æ™‚ç”¨
+	IF PRINT_TYPE == "DISH_DATA"
+		SIF TASTE_CNT:TASTE_ID >= 2
+			SETCOLOR C_L_GREEN
+		SIF TASTE_CNT:TASTE_ID >= 3
+			SETCOLOR 0xffff96
+		SIF TASTE_CNT:TASTE_ID >= 5
+			SETCOLOR 0xffc8c8
+		IF GROUPMATCH(TASTE_LIST:TASTE_ID, "ãƒœãƒ¼ãƒŠã‚¹", "æ—¬", "ç¸èµ·ç‰©", "å°é¢¨ã‚³ãƒ­ãƒƒã‚±")
 			SETCOLOR C_YELLOW
-		ENDIF
-	ENDIF
-	IF TASTE_CNT:TASTE_ID >= 5
-		IF COLOR_TYPE == "POSITIVE"
-			SETCOLOR C_AQUA
-		ELSEIF COLOR_TYPE == "NEGATIVE"
+			PRINTFORM [â˜…%TASTE_LIST:TASTE_ID%]
+		ELSEIF GROUPMATCH(TASTE_LIST:TASTE_ID, "å­£ç¯€å¤–ã‚Œ")
 			SETCOLOR C_RED
+			PRINTFORM [%TASTE_LIST:TASTE_ID%]
+		ELSEIF GROUPMATCH(TASTE_LIST:TASTE_ID, "ç²¾åŠ›", "è–¬åŠ¹", "é¬¼ã®é­”åŠ›", "è¡€ã®é­”åŠ›", "ã‚¨ãƒ³ãƒãƒ£ãƒ³ãƒˆ", "åŠ è­·", "å¥‡è·¡", "å¹¸é‹", "è±Šç©£")
+			SETCOLOR C_GREEN
+			PRINTFORM [%TASTE_LIST:TASTE_ID%]
+		;è¡¨ç¤ºã—ãªã„ã‚‚ã®
+		ELSEIF STRCOUNT(TASTE_LIST:TASTE_ID, DISH_NAME)
+		ELSEIF STRCOUNT(TASTE_LIST:TASTE_ID, DISH_TYPE) && DISH_TYPE != "ãƒ‡ã‚¶ãƒ¼ãƒˆ"
+		ELSEIF STRCOUNT(TASTE_LIST:TASTE_ID, "å¾—æ„æ–™ç†")
+		ELSEIF STRCOUNT(TASTE_LIST:TASTE_ID, "ä¸­ç«‹")
+		;ä¼ã›ã‚‹
+		ELSEIF (STRCOUNT(TASTE_STR, "ãƒ‰ãƒƒã‚­ãƒªå‘³") || STRCOUNT(TASTE_STR, "æœªçŸ¥ã®å‘³")) && GROUPMATCH(TASTE_LIST:TASTE_ID, "ç”˜ã„", "è¾›ã„", "ã—ã‚‡ã£ã±ã„", "ã™ã£ã±ã„")
+			SETCOLOR C_P_PURPLE
+			PRINTFORM [ï¼Ÿï¼Ÿï¼Ÿ]
+		;é€šå¸¸
+		ELSE
+			PRINTFORM [%TASTE_LIST:TASTE_ID%]
 		ENDIF
+		RESETCOLOR
+		SHOW_NUM ++
+		;æ”¹è¡Œã¯ã—ãªã„
+	;åŠ©æ‰‹åŠ¹æžœã‚’è¦‹ã‚‹æ™‚ç”¨
+	ELSEIF PRINT_TYPE == "ASSIDATA"
+		IF GROUPMATCH(TASTE_LIST:TASTE_ID, "ç²¾åŠ›", "è–¬åŠ¹", "é¬¼ã®é­”åŠ›", "è¡€ã®é­”åŠ›", "ã‚¨ãƒ³ãƒãƒ£ãƒ³ãƒˆ", "åŠ è­·", "å¥‡è·¡", "å¹¸é‹", "è±Šç©£")
+			SETCOLOR C_YELLOW
+			LOCALS = [%TASTE_LIST:TASTE_ID%]ã€€ã€€
+		;è¡¨ç¤ºã—ãªã„ã‚‚ã®
+		ELSEIF STRCOUNT(TASTE_LIST:TASTE_ID, "å¾—æ„æ–™ç†")
+			CONTINUE
+		ELSE
+			LOCALS = [%TASTE_LIST:TASTE_ID%]ã€€ã€€
+		ENDIF
+		PRINTFORM ã€€%LOCALS, 20%
+		RESETCOLOR
+		SHOW_NUM ++
+		SIF SHOW_NUM % 5
+			CONTINUE
+		PRINTFORML 
+	;ã‚­ãƒ£ãƒ©ã®å¥½ã¿ã‚’è¦‹ã‚‹æ™‚ç”¨
+	ELSE
+		IF TASTE_CNT:TASTE_ID >= 2
+			IF PRINT_TYPE == "POSITIVE"
+				SETCOLOR C_GREEN
+			ELSEIF PRINT_TYPE == "NEGATIVE"
+				SETCOLOR C_ORANGE
+			ENDIF
+		ENDIF
+		IF TASTE_CNT:TASTE_ID >= 5
+			IF PRINT_TYPE == "POSITIVE"
+				SETCOLOR C_AQUA
+			ELSEIF PRINT_TYPE == "NEGATIVE"
+				SETCOLOR C_RED
+			ENDIF
+		ENDIF
+		LOCALS = [%TASTE_LIST:TASTE_ID%]Lv{TASTE_CNT:TASTE_ID, 2}
+		SIF INVISIBLE
+			LOCALS = [ï¼Ÿï¼Ÿï¼Ÿï¼Ÿ]Lv{TASTE_CNT:TASTE_ID, 2}
+		;ã‚·ã‚¹ãƒ†ãƒ å´ã§6æ–‡å­—ã€å‘³åç§°ã«14æ–‡å­—åˆ†ã‚’ã‚ã‚Šã‚ã¦
+		PRINTFORM ã€€%LOCALS, 20%
+		RESETCOLOR
+		SHOW_NUM ++
+		SIF SHOW_NUM % 5
+			CONTINUE
+		PRINTFORML 
 	ENDIF
-	LOCALS = [%TASTE_LIST:TASTE_ID%]Lv{TASTE_CNT:TASTE_ID, 2}
-	SIF INVISIBLE
-		LOCALS = [HHHH]Lv{TASTE_CNT:TASTE_ID, 2}
-	;ƒVƒXƒeƒ€‘¤‚Å6•¶ŽšA–¡–¼Ì‚É14•¶Žš•ª‚ð‚í‚è‚ ‚Ä
-	PRINTFORM @%LOCALS, 20%
-	RESETCOLOR
-	SHOW_NUM ++
-	SIF SHOW_NUM % 5
-		CONTINUE
-	PRINTFORML 
 NEXT
-SIF SHOW_NUM % 5
-	PRINTFORML 
-
-
-
-;-------------------------------------------------
-;–¡Šo•]‰¿ˆ—ŠÖ”
-;ˆê‰ž‚Í•¶Žš—ñ‚¾‚¯‚Å•]‰¿‚Å‚«‚é‚æ‚¤‚É‚Í‚µ‚½‚ªTCVAR‚àŽQÆ‚·‚é
-;-------------------------------------------------
-@FOOD_TASTING(C_ID, TASTE_FOOD, COOK_POWER)
-#DIM          C_ID              ;‘ÎÛƒLƒƒƒ‰
-#DIM          COOK_POWER		;ƒLƒƒƒ‰‚Ì’²——ÍA‚Ü‚½‚ÍŠOHŽž‚Ì–¡
-#DIMS         TASTE_FOOD        ;o—ˆ‚½—¿—‚Ì–¡
-TCVAR:C_ID:—¿—D•]‰¿’l = TASTE_GOOD(C_ID, TASTE_FOOD, COOK_POWER)
-TCVAR:C_ID:—¿—ˆ«•]‰¿’l = TASTE_BAD(C_ID, TASTE_FOOD)
-TCVAR:C_ID:—¿—‘•]‰¿’l = TCVAR:C_ID:—¿—D•]‰¿’l * 100 / (TCVAR:C_ID:—¿—D•]‰¿’l + TCVAR:C_ID:—¿—ˆ«•]‰¿’l)
-
-SELECTCASE TCVAR:C_ID:—¿—‘•]‰¿’l
-	CASE IS >= 80
-		CALL KIGEN_CHANGE(C_ID,100,1)
-	CASE IS < 40
-		CALL KIGEN_CHANGE(C_ID,100, -1)
-ENDSELECT
-
-;–¡Šo•]‰¿ŠÖ”GOOD
-@TASTE_GOOD(C_ID, TASTE_FOOD, COOK_POWER)
-#FUNCTION
-#DIM          C_ID              ;‘ÎÛƒLƒƒƒ‰
-#DIMS         TASTE_FOOD        ;o—ˆ‚½—¿—‚Ì–¡
-#DIMS DYNAMIC TASTE_CHARA       ;ƒLƒƒƒ‰‚ÌD‚Ý
-#DIM  DYNAMIC TASTE_GOOD        ;‚¢‚¢‚ËI‚ÆŽv‚Á‚½“x‡‚¢
-#DIM  COOK_POWER				;ƒLƒƒƒ‰‚Ì’²——ÍA‚Ü‚½‚ÍŠOHŽž‚Ì–¡
-
-TASTE_CHARA '= GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", C_ID, "—¿—FD‚«‚È–¡")
-TASTE_GOOD = 30 + 10 * STR_MULTI_COUNT(TASTE_CHARA, TASTE_FOOD)
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‚²‚¿‚»‚¤/"))
-	TASTE_GOOD += 20
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("ƒƒCƒh—¬/"))
-	TASTE_GOOD += 5
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‰Æ’ë“I/"))
-	TASTE_GOOD += 5
-;–ìØŒ™‚¢‚Í–ìØ”²‚­‚ÆŠì‚ÔiŒÂX‚Ì–ìØ‚Í”»’è‚µ‚È‚¢j
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("–ìØ”²‚«/"))
-	TASTE_GOOD += STRCOUNT(GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", C_ID, "—¿—FŒ™‚¢‚È–¡"), ESCAPE("–ìØ/"))
-
-;–žŒŽƒ{[ƒiƒX
-SIF GROUPMATCH(NAME_MOON(DAY:3), "–]ŒŽ", "\ŒÜ–é -’†H‚Ì–¼ŒŽ- ") && STRCOUNT(TASTE_FOOD, ESCAPE("ŒŽŒ©/"))
-	TASTE_GOOD += 3
-
-SIF !STRLENS(DISHNAME)
-	RETURNF MAX(TASTE_GOOD, 1)
-
-;‚±‚±‚æ‚è«‚Í’Êí‚Ì—¿—ˆ—ê—p‚Ì•]‰¿ˆ—‚Å‚·
-IF !DISH_RADICAL()
-ELSEIF TASTE_GIVEUP(C_ID, DISH_RADICAL())
-	TIMES TASTE_GOOD, 0.1
+IF PRINT_TYPE == "DISH_DATA"
+	PRINTL 
 ELSE
-	TIMES TASTE_GOOD, 1.5
+	SIF SHOW_NUM % 5
+		PRINTFORML 
 ENDIF
-
-TASTE_GOOD = TASTE_GOOD * COOK_POWER
-
-;HŽ–Œ‹‰Ê‘å¬Œ÷‚ÌŽž
-SIF TFLAG:193 == 1
-	TIMES TASTE_GOOD, 1.5
-;‚Â‚­‚è‚½‚Ä
-SIF DISHSPOIL < 1
-	TIMES TASTE_GOOD, 1.2
-
-;Ž©•ª‚ªì‚Á‚½—¿—‚ÍæÛ›ž‚·‚é
-SIF DISHASSI == C_ID
-	TIMES TASTE_GOOD, 1.1
-
-;—ö•çŒn‚Ú[‚È‚·
-IF TALENT:C_ID:—öl
-	TIMES TASTE_GOOD, 2.0
-ELSEIF TALENT:C_ID:—ö•ç
-	TIMES TASTE_GOOD, 1.3
-ELSEIF TALENT:C_ID:Žv•ç
-	TIMES TASTE_GOOD, 1.1
-ENDIF
-
-;•ŽèŒø‰Ê‚É‚æ‚é’Ç‰Áˆ—
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("•n‘Š/"))
-		TIMES TASTE_GOOD, 0.8
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("ànŸ­/"))
-		TIMES TASTE_GOOD, 1.2
-
-SIF GET_TRIBENAME(C_ID, GETNUM(TALENT, "_—ì")) == "_—ì" && STRCOUNT(TASTE_FOOD, ESCAPE("—ìŒ±/"))
-	TIMES TASTE_GOOD, 1.1
-
-SELECTCASE GET_TRIBENAME(C_ID, GETNUM(TALENT, "lŠÔ"))
-CASE "lŠÔ"
-	SIF STR_MULTI_COUNT(TASTE_FOOD, ESCAPE("‰ö‚µ‚¢/•s‰¸/"))
-		TIMES TASTE_GOOD, 0.8
-CASE "ŒŽl"
-	SIF STRCOUNT(TASTE_FOOD, ESCAPE("ŒŽŒ©/"))
-		TIMES TASTE_GOOD, 1.1
-ENDSELECT
-
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("ƒpƒƒtƒ‹/")) && GET_TALENTNAME(GETNUM(TALENT, "‰ñ•œ‘¬“x"), TALENT:C_ID:‰ñ•œ‘¬“x) == "‰ñ•œ’x‚¢"
-		TIMES TASTE_GOOD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‘@×/")) && STR_MULTI_COUNT(TASTE_FOOD, ESCAPE("ƒfƒU[ƒg/ŒyH/"))
-		TIMES TASTE_GOOD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‘å‰Î—Í/")) && STR_MULTI_COUNT(TASTE_FOOD, ESCAPE("”ZŒú/–û/"))
-		TIMES TASTE_GOOD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("ˆºà£/")) && STRCOUNT(TASTE_FOOD, ESCAPE("ã•i/"))
-		TIMES TASTE_GOOD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("•——¬/")) && STRCOUNT(TASTE_FOOD, ESCAPE("˜aH/"))
-		TIMES TASTE_GOOD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("ŽÀŒ±“I/")) && GET_TALENTNAME(GETNUM(TALENT, "«“I‹»–¡"), TALENT:C_ID:«“I‹»–¡) == "DŠïS"
-		TIMES TASTE_GOOD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("—d¸•—/")) && TALENT:C_ID:—d¸
-		TIMES TASTE_GOOD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("Š¯”\“I/")) && (TALENT:C_ID:ƒZƒtƒŒ || TALENT:C_ID:ˆ¤—~)
-		TIMES TASTE_GOOD, 1.1
-
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("–Lõ/")) && STR_MULTI_COUNT(TASTE_FOOD, ESCAPE("–ìØ/‚¨•Ä/"))
-		TIMES TASTE_GOOD, 1.2
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("—®‹…•—/")) && STR_MULTI_COUNT(TASTE_FOOD, ESCAPE("”ZŒú/–û/—g‚°•¨/"))
-		TIMES TASTE_GOOD, 1.2
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‰Ø‚â‚©/")) && STRCOUNT(TASTE_FOOD, ESCAPE("‘N‚â‚©/"))
-		TIMES TASTE_GOOD, 1.5
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("ƒJƒŠƒXƒ}/")) && STRCOUNT(TASTE_FOOD, ESCAPE("g‚¢/"))
-		TIMES TASTE_GOOD, 1.5
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("…•º•—/")) && STRCOUNT(TASTE_FOOD, ESCAPE("‹›/ƒJƒŒ[ƒ‰ƒCƒX/"))
-		TIMES TASTE_GOOD, 1.5
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‰Øl¬–º/")) && STRCOUNT(TASTE_FOOD, ESCAPE("’†‰Ø/"))
-		TIMES TASTE_GOOD, 2.0
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("–¼“/")) && STR_MULTI_COUNT(TASTE_FOOD, ESCAPE("Žhg/¶‚¯ì‚è/ƒXƒV/"))
-		TIMES TASTE_GOOD, 2.0
-
-IF STRCOUNT(TASTE_FOOD, ESCAPE("“V‹ç—¬/"))
-	SIF ALCOHOL_FACE(C_ID) != "@‘f–Ê@"
-		TIMES TASTE_GOOD, 1.1
-ENDIF
-IF STRCOUNT(TASTE_FOOD, ESCAPE("‹S‚Ì‰B‚µ–¡/"))
-	SELECTCASE ALCOHOL_FACE(C_ID)
-	CASE "‚Ù‚ëŒ‚¢"
-		TIMES TASTE_GOOD, 1.1
-	CASE "Œ‚¢‚Ç‚ê"
-		TIMES TASTE_GOOD, 1.3
-	CASE "‚®‚Å‚®‚Å"
-		TIMES TASTE_GOOD, 1.5
-	ENDSELECT
-ENDIF
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("”½‹t/"))
-	TASTE_GOOD = TASTE_GOOD * (MARK:C_ID:”½”­ˆó + 1)
-
-IF STRCOUNT(TASTE_FOOD, ESCAPE("•XŒ‹/"))
-	SIF GET_MONTH() == "‰Ä‚ÌŒŽ"
-		TIMES TASTE_GOOD, 2.0
-ELSEIF STRCOUNT(TASTE_FOOD, ESCAPE("t•—/"))
-	SIF GROUPMATCH(GET_MONTH(), "“~‚ÌŒŽ", "t‚ÌŒŽ")
-		TIMES TASTE_GOOD, 1.5
-ELSEIF STRCOUNT(TASTE_FOOD, ESCAPE("H•—/"))
-	SIF GROUPMATCH(GET_MONTH(), "‰Ä‚ÌŒŽ", "H‚ÌŒŽ")
-		TIMES TASTE_GOOD, 1.5
-ENDIF
-
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("Ž¹“i/")) && (TALENT:C_ID:Žv•ç || TALENT:C_ID:—ö•ç || TALENT:C_ID:—öl)
-		TIMES TASTE_GOOD, 0.5
-
-SIF DISHASSI > 0 && CSVRELATION(C_ID, DISHASSI)
-	TASTE_GOOD = TASTE_GOOD * CSVRELATION(C_ID, DISHASSI) / 100
-
-TASTE_GOOD = TASTE_GOOD / 10
-RETURNF MAX(TASTE_GOOD, 1)
-
-;–¡Šo•]‰¿ŠÖ”BAD
-@TASTE_BAD(C_ID, TASTE_FOOD)
-#FUNCTION
-#DIM          C_ID              ;‘ÎÛƒLƒƒƒ‰
-#DIMS         TASTE_FOOD        ;o—ˆ‚½—¿—‚Ì–¡
-#DIMS DYNAMIC TASTE_CHARA       ;ƒLƒƒƒ‰‚ÌD‚Ý
-#DIM  DYNAMIC TASTE_BAD         ;ƒ„ƒ_‚ËI‚ÆŽv‚Á‚½“x‡‚¢
-TASTE_CHARA '= GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", C_ID, "—¿—FŒ™‚¢‚È–¡")
-TASTE_BAD = 30 + 15 * STR_MULTI_COUNT(TASTE_CHARA, TASTE_FOOD)
-
-SIF !STRLENS(DISHNAME)
-	RETURNF MAX(TASTE_BAD, 1)
-
-;¸“xŠm•Û—p
-TASTE_BAD = TASTE_BAD * 10
-
-IF !DISH_RADICAL()
-ELSEIF TASTE_GIVEUP(C_ID, DISH_RADICAL())
-	TIMES TASTE_BAD, 3.0
-ELSE
-	TIMES TASTE_BAD, 0.8
-ENDIF
-
-;HŽ–Œ‹‰Ê‘åŽ¸”s‚ÌŽž
-SIF TFLAG:193 == -1
-	TIMES TASTE_BAD, 1.5
-;’²—Œo‰ßŽžŠÔ
-SELECTCASE DISHSPOIL
-CASE 1
-	TIMES TASTE_BAD, 1.2
-CASE 2
-	TIMES TASTE_BAD, 1.8
-ENDSELECT
-
-SIF DISHASSI == C_ID
-	TIMES TASTE_BAD, 0.9
-
-;•ŽèŒø‰Ê‚É‚æ‚é’Ç‰Áˆ—
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("•n‘Š/"))
-		TIMES TASTE_BAD, 1.2
-SIF GET_TRIBENAME(C_ID, GETNUM(TALENT, "lŠÔ")) == "lŠÔ" && STR_MULTI_COUNT(TASTE_FOOD, ESCAPE("‰ö‚µ‚¢/•s‰¸/"))
-		TIMES TASTE_BAD, 1.1
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‹C”z‚è/"))
-		TIMES TASTE_BAD, 0.9
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("ƒƒCƒh—¬/"))
-		TIMES TASTE_BAD, 0.9
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("‰Æ’ë“I/"))
-		TIMES TASTE_BAD, 0.9
-SIF STRCOUNT(TASTE_FOOD, ESCAPE("K‰^/"))
-		TIMES TASTE_BAD, 0.8
-
-SIF DISHASSI > 0 && CSVRELATION(C_ID, DISHASSI)
-	TASTE_BAD = TASTE_BAD * 100 / CSVRELATION(C_ID, DISHASSI)
-
-TASTE_BAD = TASTE_BAD / 10
-
-RETURNF MAX(TASTE_BAD, 1)
-
 
 ;-------------------------------------------------
-;ƒCƒ^ƒYƒ‰ŠÖ˜A”»’è
+;æ–™ç†ã®å‡ºæ¥æ „ãˆã‚’è¡¨ç¤ºã™ã‚‹é–¢æ•°
 ;-------------------------------------------------
-;ƒCƒ^ƒYƒ‰‚É‚æ‚éHŽ–‚Ì’†’fˆ—
-;ˆê‰ž”»’èBIT•Ô‚µ‚Ä‚é‚ª‚ ‚ñ‚ÜˆÓ–¡‚Í‚È‚©‚ë‚¤
-@TASTE_GIVEUP(C_ID, TASTE_TYPE)
-#FUNCTION
-#DIM         C_ID			;”»’è‘ÎÛƒLƒƒƒ‰
-#DIM         TASTE_TYPE		;ƒCƒ^ƒYƒ‰‚Ìƒ^ƒCƒv
-SELECTCASE TASTE_TYPE
-CASE DISH_RADICAL_Œƒh
-	SIF GETBIT(CFLAG:C_ID:–¡ŠošnD, DISH_RADICAL_Œƒh)
-		RETURNF 0
-	SIF STRCOUNT(GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", C_ID, "—¿—FD‚«‚È–¡"), ESCAPE("ƒXƒpƒCƒX/"))
-		RETURNF 0
-	RETURNF DISH_RADICAL_Œƒh
-CASE DISH_RADICAL_ŒƒŠÃ
-	SIF GETBIT(CFLAG:C_ID:–¡ŠošnD, DISH_RADICAL_ŒƒŠÃ)
-		RETURNF 0
-	SIF STRCOUNT(GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", C_ID, "—¿—FD‚«‚È–¡"), ESCAPE("ŠÃ‚¢/"))
-		RETURNF 0
-	RETURNF DISH_RADICAL_ŒƒŠÃ
-CASE DISH_RADICAL_‚í‚³‚Ñ
-	SIF GETBIT(CFLAG:C_ID:–¡ŠošnD, DISH_RADICAL_‚í‚³‚Ñ)
-		RETURNF 0
-	SIF STRCOUNT(GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", C_ID, "—¿—FD‚«‚È–¡"), ESCAPE("ƒXƒpƒCƒX/"))
-		RETURNF 0
-	RETURNF DISH_RADICAL_‚í‚³‚Ñ
-CASE DISH_RADICAL_ƒŒƒ‚ƒ“
-	SIF GETBIT(CFLAG:C_ID:–¡ŠošnD, DISH_RADICAL_ƒŒƒ‚ƒ“)
-		RETURNF 0
-	RETURNF DISH_RADICAL_ƒŒƒ‚ƒ“
-ENDSELECT
-
-;—¿—‚ÉƒCƒ^ƒYƒ‰‚ªŽ{‚³‚ê‚Ä‚¢‚é‚©”Û‚©
-;”Z‚¢/”–‚¢‚Ì–¡•t‚¯‚ÍœŠO
-@DISH_MIXTURE()
-#FUNCTION
-LOCAL = DISH_RADICAL()
-SIF LOCAL
-	RETURNF LOCAL
-LOCAL = DISH_DRAG()
-	RETURNF LOCAL
-RETURNF
-
-;ƒCƒ^ƒYƒ‰‚É‚æ‚è‰ßŒƒ‚È–¡‚Ì‚·‚é—¿—‚Å‚ ‚é
-@DISH_RADICAL()
-#FUNCTION
-SIF GETBIT(TCVAR:MASTER:308, DISH_RADICAL_Œƒh)
-	RETURNF DISH_RADICAL_Œƒh
-SIF GETBIT(TCVAR:MASTER:308, DISH_RADICAL_ŒƒŠÃ)
-	RETURNF DISH_RADICAL_ŒƒŠÃ
-SIF GETBIT(TCVAR:MASTER:308, DISH_RADICAL_‚í‚³‚Ñ)
-	RETURNF DISH_RADICAL_‚í‚³‚Ñ
-SIF GETBIT(TCVAR:MASTER:308, DISH_RADICAL_ƒŒƒ‚ƒ“)
-	RETURNF DISH_RADICAL_ƒŒƒ‚ƒ“
-RETURNF
-
-;–ò•¨‚ÌŽdž‚Ü‚ê‚½—¿—‚Å‚ ‚é
-@DISH_DRAG()
-#FUNCTION
-SIF GETBIT(TCVAR:MASTER:308, DISH_DRAG_›Z–ò)
-	RETURNF DISH_DRAG_›Z–ò
-SIF GETBIT(TCVAR:MASTER:308, DISH_DRAG_—˜”AÜ)
-	RETURNF DISH_DRAG_—˜”AÜ
-SIF GETBIT(TCVAR:MASTER:308, DISH_DRAG_›‚ê–ò)
-	RETURNF DISH_DRAG_›‚ê–ò
-SIF GETBIT(TCVAR:MASTER:308, DISH_DRAG_‡–°–ò)
-	RETURNF DISH_DRAG_‡–°–ò
-RETURNF
-
-
-
-;-------------------------------------------------
-;‚±‚±‚©‚ç—¿—‚Ì–¡î•ñ‚Ì‹Lq
-;-------------------------------------------------
-;GET_TASTEŒn‚Í•¶Žš—ñ‚ð“n‚µ‚Ä•¶Žš—ñ‚ª•Ô‚Á‚Ä‚­‚éŒ`Ž®
-;——R‚Æ‚µ‚Ä‚ÍŽÀÛ‚É—¿—‚ðì‚éê–ÊˆÈŠO‚Å‚àŽg‚¦‚é‚æ‚¤‚É‚·‚é‚½‚ß
-;–ß‚è’l‚Í"HOGE/"‚Å•K‚¸––”ö‚É"/"‚ð“ü‚ê‚é‚±‚ÆiŒã‚©‚ç‚Ì’Ç‰Á‚É‘Î‰ž‚Å‚«‚é‚æ‚¤‚É‚·‚éj
-;-------------------------------------------------
-;—¿—‚ÌŽí—Þ
-@GET_TASTE_MENUTYPE(ARGS)
-#FUNCTIONS
-SELECTCASE ARGS
-CASE "SNACK"
-	RETURNF "ŒyH/"
-CASE "MAINDISH"
-	RETURNF "ŽåH/"
-CASE "DESSERT"
-	RETURNF "ƒfƒU[ƒg/"
-CASE "FORBIDDEN"
-	RETURNF "“ä—¿—/"
-	;"‹Ö’f"‚ÍHÞ‘¤‚Å•t—^‚µ‚Ä‚Ü‚·
-CASE "FISH"
-	RETURNF "‹›—¿—/"
-CASE "FROG"
-	RETURNF "ƒJƒGƒ‹—¿—/"
-CASE "FESTIVAL"
-	RETURNF "‚²‚¿‚»‚¤/"
-ENDSELECT
-
-
-;ƒƒCƒ“HÞ
-@GET_TASTE_INGREDIENT(ARGS)
-#FUNCTIONS
-SELECTCASE ARGS
-CASE "ŽG’"
-	RETURNF "ŽG’/–ìŽï/"
-CASE "ŒÃ•Ä"
-	RETURNF "ŒÃ•Ä/Ž¿‘f/"
-CASE "”’•Ä"
-	RETURNF "”’•Ä/ã•i/"
-CASE "ƒJƒGƒ‹"
-	RETURNF "–ìŽï/"
-CASE "‹›"
-	RETURNF "‹›/Ž¿‘f/"
-CASE "‚¤‚Ü‚¢‹›"
-	RETURNF "‚¤‚Ü‚¢‹›/ã•i/"
-CASE "ƒ[ƒ^["
-	RETURNF "‹Ö’f/"
-ENDSELECT
-
-
-;’Ç‰ÁHÞ–ìØ
-;’Ç‰ÁHÞ‚ÍŒÄ‚Ño‚µŒ³‚ÅHÞ–¼Ž©‘Ì‚ð•t—^
-@GET_TASTE_VEGE(ARGS)
-#FUNCTIONS
-SELECTCASE ARGS
-CASE "ƒLƒƒƒxƒc"
-	RETURNF "–ìØ/‚³‚Á‚Ï‚è/"
-CASE "ƒCƒ`ƒS"
-	RETURNF "‰Ê•¨/‚©‚í‚¢‚¢/g‚¢/‘N‚â‚©/"
-CASE "ƒJƒu"
-	RETURNF "–ìØ/‚È‚ß‚ç‚©/"
-
-CASE "ƒLƒ…ƒEƒŠ"
-	RETURNF "–ìØ/…‹C/"
-CASE "ƒgƒ}ƒg"
-	RETURNF "–ìØ/g‚¢/‘N‚â‚©/"
-CASE "ƒXƒCƒJ"
-	RETURNF "‰Ê•¨/…‹C/ŠÃ‚¢/g‚¢/"
-
-CASE "ƒiƒX"
-	RETURNF "–ìØ/‚³‚Á‚Ï‚è/"
-CASE "ƒTƒcƒ}ƒCƒ‚"
-	RETURNF "–ìØ/ƒ{ƒŠƒ…[ƒ€Š´/"
-CASE "ƒuƒhƒE"
-	RETURNF "‰Ê•¨/‚©‚í‚¢‚¢/ŠÃ‚¢/"
-
-CASE "ƒ†ƒŠƒl"
-	RETURNF "–ìØ/ã•i/"
-CASE "ƒjƒ“ƒWƒ“"
-	RETURNF "–ìØ/‘N‚â‚©/"
-CASE "ƒlƒM"
-	RETURNF "–ìØ/ƒXƒpƒCƒX/"
-
-CASE "ŽRØ"
-	RETURNF "–ìØ/–ìŽï/"
-ENDSELECT
-
-
-;Še—¿—‚Ì–¡
-;Še—¿—‚ÍŒÄ‚Ño‚µŒ³‚Å—¿—–¼Ž©‘Ì‚ð•t—^
-@GET_TASTE_DISH(ARGS)
-#FUNCTIONS
-SELECTCASE ARGS
-;ŽåH
-CASE "ŽG†"
-	RETURNF "˜aH/‚¨•Ä/‚³‚Á‚Ï‚è/"
-CASE "—‘‚©‚¯‚²”Ñ"
-	RETURNF "˜aH/‚¨•Ä/Œ{—‘/‚³‚Á‚Ï‚è/‚È‚ß‚ç‚©/ƒVƒ“ƒvƒ‹/"
-CASE "–ìØàu‚ß"
-	RETURNF "–ìØ/ƒVƒ“ƒvƒ‹/"
-CASE "–¡‘X`"
-	RETURNF "˜aH/`•¨/"
-CASE "‚¨‚Ð‚½‚µ"
-	RETURNF "˜aH/–ìØ/‚³‚Á‚Ï‚è/"
-CASE "‚¤‚Ç‚ñ"
-	RETURNF "˜aH/–Ë—Þ/‚È‚ß‚ç‚©/"
-CASE "‘f–Ë"
-	RETURNF "˜aH/–Ë—Þ/‚³‚Á‚Ï‚è/‚È‚ß‚ç‚©/"
-CASE "‹¼”ž"
-	RETURNF "˜aH/–Ë—Þ/–ìŽï/‚³‚Á‚Ï‚è/‚È‚ß‚ç‚©/"
-CASE "ƒ’ƒ€ƒŒƒc"
-	RETURNF "—mH/Œ{—‘/ƒ{ƒŠƒ…[ƒ€Š´/"
-CASE "ƒVƒ`ƒ…["
-	RETURNF "—mH/`•¨/ƒ{ƒŠƒ…[ƒ€Š´/”ZŒú/"
-CASE "ƒnƒ“ƒo[ƒO"
-	RETURNF "—mH/“÷—¿—/ƒ{ƒŠƒ…[ƒ€Š´/”ZŒú/"
-CASE "ƒOƒ‰ƒ^ƒ“"
-	RETURNF "—mH/ƒ`[ƒY/ƒ{ƒŠƒ…[ƒ€Š´/”ZŒú/"
-CASE "ƒJƒŒ[ƒ‰ƒCƒX"
-	RETURNF "—mH/‚¨•Ä/ƒ{ƒŠƒ…[ƒ€Š´/ƒXƒpƒCƒX/”ZŒú/"
-CASE "‚µ‚á‚Ô‚µ‚á‚Ô"
-	RETURNF "˜aH/“÷—¿—/‚³‚Á‚Ï‚è/"
-CASE "ƒ‰[ƒƒ“"
-	RETURNF "’†‰Ø/–Ë—Þ/‚È‚ß‚ç‚©/"
-CASE "¶›IÄ‚«"
-	RETURNF "˜aH/“÷—¿—/ƒ{ƒŠƒ…[ƒ€Š´/–û/"
-CASE "ƒXƒe[ƒL"
-	RETURNF "—mH/“÷—¿—/–ìŽï/ƒ{ƒŠƒ…[ƒ€Š´/–û/"
-CASE "–û—ÒŒ{"
-	RETURNF "’†‰Ø/“÷—¿—/Œ{“÷/ƒ{ƒŠƒ…[ƒ€Š´/—g‚°•¨/–û/ƒTƒNƒTƒN/"
-CASE "ƒ‚ƒbƒcƒ@ƒŒƒ‰ƒ`[ƒY‚Æƒgƒ}ƒg‚ÌƒTƒ‰ƒ_"
-	RETURNF "—mH/–ìØ/ƒ`[ƒY/ƒgƒ}ƒg/‚³‚Á‚Ï‚è/‘N‚â‚©/g‚¢/"
-CASE "ƒh[ƒsƒ“ƒOƒRƒ“ƒ\ƒƒX[ƒv"
-	RETURNF "—mH/“ä—¿—/`•¨/‹Ö’f/ƒXƒpƒCƒX/"
-CASE "‹`‘åä»Ž§’¹•c’¹“÷"
-	RETURNF "’†‰Ø/“÷—¿—/Œ{“÷/’Ž“÷/ƒ{ƒŠƒ…[ƒ€Š´/—g‚°•¨/–û/ƒTƒNƒTƒN/‘N‚â‚©/"
-CASE "ƒMƒ“ƒM[—¿—"
-	RETURNF "“ä—¿—/ƒ{ƒŠƒ…[ƒ€Š´/ƒVƒ“ƒvƒ‹/"
-CASE "“Vên—…"
-	RETURNF "˜aH/—g‚°•¨/–û/ƒTƒNƒTƒN/"
-CASE "‚â‚Ü‚à‚è‚²‚Í‚ñ"
-	RETURNF "˜aH/‚¨•Ä/ƒ{ƒŠƒ…[ƒ€Š´/ƒVƒ“ƒvƒ‹/"
-CASE "’Ð•¨‚É‘å·‚è”Ñ"
-	RETURNF "˜aH/‚¨•Ä/–ìØ/Ž¿‘f/‚³‚Á‚Ï‚è/ƒ{ƒŠƒ…[ƒ€Š´/ƒVƒ“ƒvƒ‹/"
-
-
-;ŠÃ–¡
-CASE "ƒvƒŠƒ“"
-	RETURNF "—mH/ã•i/Œ{—‘/‚Õ‚é‚Õ‚é/‚È‚ß‚ç‚©/"
-CASE "ƒP[ƒL"
-	RETURNF "—mH/ã•i/¶’n/Œ{—‘/ƒ{ƒŠƒ…[ƒ€Š´/‘N‚â‚©/"
-CASE "ƒ[ƒŠ["
-	RETURNF "—mH/‚Õ‚é‚Õ‚é/‚³‚Á‚Ï‚è/‘N‚â‚©/…‹C/"
-CASE "ƒ^ƒ‹ƒg"
-	RETURNF "—mH/¶’n/Œ{—‘/‚©‚í‚¢‚¢/"
-CASE "ƒNƒbƒL[","ƒ}ƒJƒƒ“"
-	RETURNF "—mH/¶’n/Œ{—‘/ƒTƒNƒTƒN/‚©‚í‚¢‚¢/"
-CASE "ƒpƒC"
-	RETURNF "—mH/¶’n/ƒTƒNƒTƒN/"
-CASE "—rã»"
-	RETURNF "˜aH/‚ ‚ñ‚±/ƒ{ƒŠƒ…[ƒ€Š´/‚È‚ß‚ç‚©/"
-CASE "‘å•Ÿ"
-	RETURNF "˜aH/‚ ‚ñ‚±/ƒ{ƒŠƒ…[ƒ€Š´/‚à‚¿‚à‚¿/"
-CASE "ƒJƒXƒeƒ‰"
-	RETURNF "—mH/ã•i/¶’n/Œ{—‘/"
-CASE "’cŽq"
-	SIF GROUPMATCH(NAME_MOON(DAY:3), "–]ŒŽ", "\ŒÜ–é -’†H‚Ì–¼ŒŽ- ")
-		RETURNF "˜aH/‚à‚¿‚à‚¿/ŒŽŒ©/"
-	RETURNF "˜aH/‚à‚¿‚à‚¿/"
-CASE "ƒtƒ‹[ƒc·‚è‡‚í‚¹"
-	RETURNF "‰Ê•¨/‚³‚Á‚Ï‚è/‘N‚â‚©/ƒVƒ“ƒvƒ‹/"
-CASE "ƒpƒEƒ“ƒhƒP[ƒL"
-	RETURNF "—mH/¶’n/Œ{—‘/"
-CASE "‚ ‚ñ‚Ý‚Â"
-	RETURNF "˜aH/‚ ‚ñ‚±/…‹C/‚È‚ß‚ç‚©/"
-CASE "‚â‚µ‚å‚¤‚Ü"
-	RETURNF "˜aH/‚à‚¿‚à‚¿/ƒVƒ“ƒvƒ‹/"
-CASE "ƒ^ƒsƒIƒJƒ~ƒ‹ƒNƒeƒB["
-	RETURNF "‚È‚ß‚ç‚©/‚à‚¿‚à‚¿/‚©‚í‚¢‚¢/…‹C/"
-
-
-;ŒyH
-CASE "ƒTƒ“ƒhƒCƒbƒ`"
-	RETURNF "—mH/¶’n/"
-CASE "‚¨‚É‚¬‚è"
-	RETURNF "˜aH/ƒVƒ“ƒvƒ‹/"
-CASE "ƒnƒ“ƒo[ƒK["
-	RETURNF "—mH/–ìŽï/¶’n/ƒ{ƒŠƒ…[ƒ€Š´/"
-CASE "ƒXƒR[ƒ“"
-	RETURNF "—mH/ã•i/¶’n/"
-CASE "ƒVƒEƒ}ƒC"
-	RETURNF "’†‰Ø/“÷—¿—/"
-CASE "“÷‚Ü‚ñ"
-	RETURNF "’†‰Ø/¶’n/“÷—¿—/”ZŒú/‚à‚¿‚à‚¿/"
-CASE "ƒtƒBƒbƒVƒ…•ƒ`ƒbƒvƒX"
-	RETURNF "‹›—¿—/—g‚°•¨/–û/"
-CASE "ƒ^ƒRƒX"
-	RETURNF "—mH/–ìŽï/¶’n/”ZŒú/"
-CASE "‚½‚±Ä‚«"
-	RETURNF "˜aH/¶’n/"
-
-;‹Ö’f
-CASE "—g‚°ƒ[ƒ^["
-	RETURNF "—g‚°•¨/–û/"
-CASE "Eƒ}ƒbƒT[ƒWƒƒ•—ƒ[ƒ^[‚Ì“’ˆø‚«"
-	RETURNF "‚³‚Á‚Ï‚è/"
-CASE "ƒNƒŠƒLƒƒƒbƒv—pƒ[ƒ^[‚Ìˆ¬‚è"
-	RETURNF "˜aH/‚³‚Á‚Ï‚è/"
-CASE "ƒIƒiƒz[ƒ‹Žd—§‚Ä‚Ìƒ[ƒ^[ŽÏž‚Ý"
-	RETURNF "˜aH/`•¨/ƒ{ƒŠƒ…[ƒ€Š´/”ZŒú/"
-
-;ƒJƒGƒ‹—¿—
-CASE "ƒJƒGƒ‹‚Ì‚©‚ç—g‚°"
-	RETURNF "“÷—¿—/—g‚°•¨/–û/ƒTƒNƒTƒN/"
-CASE "ƒJƒGƒ‹ƒJƒŒ["
-	RETURNF "—mH/‚¨•Ä/“÷—¿—/ƒ{ƒŠƒ…[ƒ€Š´/ƒXƒpƒCƒX/”ZŒú/"
-CASE "ƒJƒGƒ‹‚Ìƒ\ƒe["
-	RETURNF "—mH/“÷—¿—/–û/"
-CASE "ƒJƒGƒ‹‚Ì‰–Ä‚«"
-	RETURNF "“÷—¿—/ƒVƒ“ƒvƒ‹/"
-
-;‹›—¿—
-CASE "ƒXƒV"
-	RETURNF "˜aH/ã•i/‚³‚Á‚Ï‚è/‘N‚â‚©/"
-CASE "Ä‚«‹›"
-	RETURNF "˜aH/ƒVƒ“ƒvƒ‹/"
-CASE "ŽÏ‹›"
-	RETURNF "˜aH/…‹C/"
-CASE "Š—Ä‚«"
-	RETURNF "˜aH/”ZŒú/"
-CASE "¶‚¯ì‚è"
-	RETURNF "˜aH/ã•i/‚³‚Á‚Ï‚è/ƒVƒ“ƒvƒ‹/‘N‚â‚©/"
-CASE "ƒ}ƒŠƒl"
-	RETURNF "—mH/‚³‚Á‚Ï‚è/‘N‚â‚©/"
-CASE "ƒ€ƒjƒGƒ‹"
-	RETURNF "—mH/ƒTƒNƒTƒN/"
-CASE "Žhg"
-	RETURNF "˜aH/ã•i/‚³‚Á‚Ï‚è/ƒVƒ“ƒvƒ‹/"
-CASE "Æ‚èÄ‚«"
-	RETURNF "˜aH/”ZŒú/"
-CASE "—³“c—g‚°"
-	RETURNF "˜aH/—g‚°•¨/–û/ƒTƒNƒTƒN/"
-CASE "ƒtƒBƒbƒVƒ…ƒJƒŒ["
-	RETURNF "—mH/‚¨•Ä/ƒ{ƒŠƒ…[ƒ€Š´/ƒXƒpƒCƒX/”ZŒú/"
-CASE "ƒXƒ^[ƒQƒCƒW[ƒpƒC"
-	RETURNF "“ä—¿—/—mH/¶’n/ƒTƒNƒTƒN/"
-
-;‚²‚¿‚»‚¤
-CASE "‚¨‚¹‚¿—¿—"
-	RETURNF "˜aH/ã•i/ƒ{ƒŠƒ…[ƒ€Š´/‘N‚â‚©/"
-CASE "Œb•ûŠª"
-	RETURNF "˜aH/‚¨•Ä/ƒ{ƒŠƒ…[ƒ€Š´/"
-CASE "”N‰z‚µ‹¼”ž"
-	RETURNF "˜aH/–Ë—Þ/‚È‚ß‚ç‚©/"
-ENDSELECT
-
-
-
-;•Žè‚Å•t—^‚³‚ê‚é–¡Šo
-@GET_TASTE_ASSIBONUS(C_ID)
-#FUNCTIONS
-#DIM          C_ID
-#DIMS DYNAMIC TEMP_TASTE
-IF C_ID == MASTER && FLAG:‚È‚è‚«‚è
-	TEMP_TASTE '= GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", FLAG:‚È‚è‚«‚è, "—¿—F•ŽèŒø‰Ê")
-ELSE
-	TEMP_TASTE '= GET_STR(, "ƒLƒƒƒ‰ƒf[ƒ^", C_ID, "—¿—F•ŽèŒø‰Ê")
-ENDIF
-
-SELECTCASE GET_TRIBENAME(C_ID, GETNUM(TALENT, "_—ì"))
-CASE "Ž€_", "è…–‚"
-	TEMP_TASTE += "–»ŠE•—/"
+@å‡ºæ¥æ „ãˆ(ARG)
+CHKFONT "ï¼­ï¼³ ï¼°æ˜Žæœ"
+SIF RESULT
+	SETFONT "ï¼­ï¼³ ï¼°æ˜Žæœ"
+FONTBOLD
+SELECTCASE ARG
+CASE IS < 400
+	SETCOLOR C_RED
+	PRINT ã€æ‚ªã€‘
+CASE IS < 500
+	SETCOLOR C_ORANGE
+	PRINT ã€è²§ã€‘
+CASE IS < 600
+	SETCOLOR C_YELLOW
+	PRINT ã€è‰¯ã€‘
 CASEELSE
-	SIF TALENT:C_ID:_—ì
-		TEMP_TASTE += "—ìŒ±/"
+	SETCOLOR C_PINK
+	PRINT ã€ç¾Žã€‘
 ENDSELECT
+SETFONT 
+FONTREGULAR
+RESETCOLOR
 
-SELECTCASE GET_TRIBENAME(C_ID, GETNUM(TALENT, "lŠÔ"))
-CASE "“Vl"
-	TEMP_TASTE += "“VŠE•—/"
-CASE "ål"
-	TEMP_TASTE += "¸–­/"
-CASE "ŒŽl"
-	TEMP_TASTE += "ŒŽ“s•—/"
-ENDSELECT
+;-------------------------------------------------
+;æ–™ç†æƒ…å ±ã‚’ãƒªã‚»ãƒƒãƒˆã™ã‚‹é–¢æ•°
+;-------------------------------------------------
+@RESET_DISH
+DISH_NAME = 
+DISH_TASTE = 
+DISH_TYPE = 
+DISH_COMMENT = 
+VARSET DISH_ING, -1
+DISH_TIME = 0
+DISH_DRG = 0
+DISH_DRG_2 = 0
+DISH_ASSI = 0
+EX_DISH_NAME = 
+DISH_BASEPOINT = 0
+DISH_LIMIT = 0
+FLAG:æ–™ç† = 0
+DISHNAME = 
+;-------------------------------------------------
+;æ–™ç†ä¸­ã«ãŸã‹ã‚Šã«æ¥ã‚‹é–¢æ•°
+;-------------------------------------------------
+@COOKING_TAKARI(ARG, ç¢ºçŽ‡)
+#DIM ç¢ºçŽ‡
 
-SELECTCASE GET_TRIBENAME(C_ID, GETNUM(TALENT, "’Ç‰ÁŽí‘°"))
-CASE "›Þ—"
-	TEMP_TASTE += "—ìŒ±/"
-CASE "–‚–@Žg‚¢"
-	TEMP_TASTE += "–‚–@/"
-CASE "ƒƒCƒh"
-	TEMP_TASTE += "ƒƒCƒh—¬/"
-ENDSELECT
-
-SIF CHECK_CHARA(C_ID, "—H—ì")
-	TEMP_TASTE += "•sŽv‹c/"
-
-SIF CHECK_CHARA(C_ID, "—d¸")
-	TEMP_TASTE += "—d¸•—/"
-SIF CHECK_CHARA(C_ID, "‹S")
-	TEMP_TASTE += "‹S‚Ì‰B‚µ–¡/"
-SIF CHECK_CHARA(C_ID, "“V‹ç")
-	TEMP_TASTE += "“V‹ç—¬/"
-SIF TALENT:C_ID:•X¸
-	TEMP_TASTE += "•XŒ‹/"
-
-SIF TALENT:C_ID:’²‡’mŽ¯
-	TEMP_TASTE += "ƒn[ƒu/"
-SIF GET_TALENTNAME(GETNUM(TALENT, "‰ñ•œ‘¬“x"), TALENT:C_ID:‰ñ•œ‘¬“x) == "‰ñ•œ‘‚¢" || TALENT:C_ID:ŒÛ•‘
-	TEMP_TASTE += "ƒpƒƒtƒ‹/"
-SIF GET_TALENTNAME(GETNUM(TALENT, "K“¾‘¬“x"), TALENT:C_ID:K“¾‘¬“x) == "K“¾‘‚¢" || GET_TALENTNAME(GETNUM(TALENT, "‰ñ•œ‘¬“x"), TALENT:C_ID:‰ñ•œ‘¬“x) == "‰ñ•œ’x‚¢"
-	TEMP_TASTE += "‘@×/"
-SIF TALENT:C_ID:‰¹Šy’mŽ¯ >= 1 || TALENT:C_ID:‰¹Š´ >= 1
-	TEMP_TASTE += "Œ|p“I/"
-SIF TALENT:C_ID:ƒZƒtƒŒ || TALENT:C_ID:ˆ¤—~
-	TEMP_TASTE += "Š¯”\“I/"
-SIF TALENT:C_ID:Žv•ç || TALENT:C_ID:—ö•ç
-	TEMP_TASTE += "ˆ¤î/"
-SIF TALENT:C_ID:Œ£g“I
-	TEMP_TASTE += "‹C”z‚è/"
-SIF GROUPMATCH(ALCOHOL_FACE(C_ID), "‚®‚Å‚®‚Å", "Œ‚¢‚Ç‚ê")
-	TEMP_TASTE += "‚Ö‚×‚ê‚¯/"
-SIF TALENT:C_ID:‰ž“š < 0
-	TEMP_TASTE += "ƒ}ƒCƒ‹ƒh/"
-RETURNF TEMP_TASTE
-
-@COOKING_TAKARI(ARG, Šm—¦)
-#DIM Šm—¦
-
-;ƒ^ƒJ‚ç‚È‚¢
+;ã‚¿ã‚«ã‚‰ãªã„
 IF !CAN_TAKARI(ARG)
-	Šm—¦ = 0
-;—ˆ–K’†‚È‚ç100%
-ELSEIF AT_HOME(ARG) && !CFLAG:ARG:_ŽÐÝZ
-	Šm—¦ = 100
-;“¯‚¶‹’“_‚È‚ç“ñ•ª‚Ìˆê
-ELSEIF AT_HOME(ARG) && CFLAG:ARG:_ŽÐÝZ
-	Šm—¦ = Šm—¦ * 1 / 2
+	ç¢ºçŽ‡ = 0
+;æ¥è¨ªä¸­ãªã‚‰100%
+ELSEIF AT_HOME(ARG) && !CFLAG:ARG:ç¥žç¤¾åœ¨ä½
+	ç¢ºçŽ‡ = 100
+;åŒã˜æ‹ ç‚¹ãªã‚‰äºŒåˆ†ã®ä¸€
+ELSEIF AT_HOME(ARG) && CFLAG:ARG:ç¥žç¤¾åœ¨ä½
+	ç¢ºçŽ‡ = ç¢ºçŽ‡ * 1 / 2
 ENDIF
 
-;Šm—¦
-SIF Šm—¦ < RAND:100
+;ç¢ºçŽ‡
+SIF ç¢ºçŽ‡ < RAND:100
 	RETURN
 
-CFLAG:ARG:‹’“_—ˆ–K = 1
-CFLAG:ARG:Œ»ÝˆÊ’u = CFLAG:MASTER:Œ»ÝˆÊ’u
-TCVAR:ARG:‚È‚é‚×‚­“®‚©‚È‚¢ = 1
-PRINTFORMW —¿—‚Ì‹C”z‚ðšk‚¬‚Â‚¯‚Ä%CALLNAME:ARG%‚ª‚â‚Á‚Ä‚«‚½cc
+CFLAG:ARG:æ‹ ç‚¹æ¥è¨ª = 1
+CFLAG:ARG:ç¾åœ¨ä½ç½® = CFLAG:MASTER:ç¾åœ¨ä½ç½®
+TCVAR:ARG:ãªã‚‹ã¹ãå‹•ã‹ãªã„ = 1
+PRINTFORMW æ–™ç†ã®æ°—é…ã‚’å—…ãŽã¤ã‘ã¦%CALLNAME:ARG%ãŒã‚„ã£ã¦ããŸâ€¦â€¦
+PRINTL 
 
+;-------------------------------------------------
+;ãŸã‹ã‚Œã‚‹ã‹ã®åˆ¤å®šé–¢æ•°
+;-------------------------------------------------
 @CAN_TAKARI(ARG)
 #FUNCTION
-;Šˆ“®ŽžŠÔ-1hŠO
-SIF !BETWEENTIME(CFLAG:ARG:—ˆ–KŽžŠÔ, CFLAG:ARG:‹A‘îŽžŠÔ - 60)
+;æ´»å‹•æ™‚é–“-1hå¤–
+SIF !BETWEENTIME(CFLAG:ARG:æ¥è¨ªæ™‚é–“, CFLAG:ARG:å¸°å®…æ™‚é–“ - 60)
 	RETURNF 0
-;MASTER‚ªŠO
+;MASTERãŒå¤–
 SIF !AT_HOME(MASTER)
 	RETURNF 0
-;‚¨µ‚«•”‰®
-SIF CFLAG:MASTER:Œ»ÝˆÊ’u == OMANEKIBEYA()
+;ãŠæ‹›ãéƒ¨å±‹
+SIF CFLAG:MASTER:ç¾åœ¨ä½ç½® == OMANEKIBEYA()
 	RETURNF 0
-;MASTER‚Æ“¯‚¶êŠ
-SIF CFLAG:ARG:Œ»ÝˆÊ’u == CFLAG:MASTER:Œ»ÝˆÊ’u
+;MASTERã¨åŒã˜å ´æ‰€
+SIF CFLAG:ARG:ç¾åœ¨ä½ç½® == CFLAG:MASTER:ç¾åœ¨ä½ç½®
 	RETURNF 0
-;Q‚Ä‚é
-SIF CFLAG:ARG:‡–°
+;å¯ã¦ã‚‹
+SIF CFLAG:ARG:ç¡çœ 
 	RETURNF 0
-;ŽdŽ–’†
-SIF CFLAG:ARG:s“® == 5
+;ä»•äº‹ä¸­
+SIF CFLAG:ARG:è¡Œå‹• == 5
 	RETURNF 0
 RETURNF 1
+
+;-------------------------------------------------
+;å£ä¸Šç­‰ã§å³å¸­æ–™ç†ã‚’ä½œã‚‹é–¢æ•°
+;é£Ÿæã¯æ¶ˆè²»ã›ãšã€DISH_ING:1ã‚’ä½¿ç”¨ã™ã‚‹
+;CHARAï¼‘äººã®ã¿ã®åŠ¹æžœã‚’å¾—ã‚‹
+;é“å…·ã®åŠ¹æžœã¯å¾—ã‚‰ã‚Œãªã„
+;ARGS ç·´ç¿’ç”¨
+;-------------------------------------------------
+@æ–™ç†ç”Ÿæˆ(æ–™ç†å, CHARA, ARGS)
+#DIMS æ–™ç†å
+#DIM CHARA
+#DIM DISH_NUM
+#DIM ãƒœãƒ¼ãƒŠã‚¹ç‚¹
+CALL RESET_DISH
+CALL æ–™ç†ç•ªå·å‡ºåŠ›(æ–™ç†å, "æ–™ç†ç”Ÿæˆ")
+DISH_NUM = RESULT
+DISH_TYPE = %RESULTS:1%
+DISH_RANK = é£Ÿæãƒ¬ãƒ™ãƒ«(DISH_ING:1)
+;DISHNAMEã¯å£ä¸Šã§ã®ã¿ä½¿ç”¨ã—ã¦ãã ã•ã„
+DISHNAME = %DISH_NAME%
+FLAG:æ–™ç† = DISH_NUM
+
+CALL DISH_TASTE_ADD(DISH_ING:1)
+IF !CHARA && FLAG:ãªã‚Šãã‚Š
+	CALL DISH_TASTE_FROM_CHARA(FLAG:ãªã‚Šãã‚Š)
+ELSE
+	CALL DISH_TASTE_FROM_CHARA(CHARA)
+ENDIF
+SIF ARGS == "ç·´ç¿’"
+	DISH_TASTE += "ç·´ç¿’/"
+DISH_TASTE += "ã§ããŸã¦/"
+DISH_TASTE += DISH_NAME + "/"
+SIF STRCOUNT(DISH_TASTE, "ç·´ç¿’/")
+	DISH_TASTE '= REPLACE(DISH_TASTE, "å­£ç¯€å¤–ã‚Œ\/", "")
+DISH_LIMIT = DISH_MAXLIMIT
+EX_DISH_NAME = %DISH_NAME%
+ãƒœãƒ¼ãƒŠã‚¹ç‚¹ = 0
+SIF STRCOUNT(DISH_TASTE, "æ—¬/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "ç¸èµ·ç‰©/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "å°é¢¨ã‚³ãƒ­ãƒƒã‚±/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "çŽ‰å…Žæµ/") && STRCOUNT(DISH_TASTE, "ãƒ‹ãƒ³ã‚¸ãƒ³/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "ãƒ—ãƒ­ã®å‘³/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "å¾—æ„æ–™ç†")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 2
+SIF STRCOUNT(DISH_TASTE, "ãã‚‰ã‚ã/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 1
+SIF STRCOUNT(DISH_TASTE, "åˆ‡ã‚Œå‘³/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 1
+SIF STRCOUNT(DISH_TASTE, "ãŠã„ã—ã„æ°´/")
+	ãƒœãƒ¼ãƒŠã‚¹ç‚¹ += 1
+DISH_BASEPOINT = ABL:CHARA:æ–™ç†æŠ€èƒ½ * 2 + DISH_RANK + ãƒœãƒ¼ãƒŠã‚¹ç‚¹
+DISH_BASEPOINT = MIN(300 + (DISH_BASEPOINT * 20), 700)
+
+;-------------------------------------------------
+;æ–™ç†åã‹ã‚‰æ–™ç†ç•ªå·ã‚’é€†ç®—ã™ã‚‹é–¢æ•°
+;æ–™ç†ç”Ÿæˆã—ãªã„ãªã‚‰ãƒªã‚»ãƒƒãƒˆã™ã‚‹
+;æ°—è»½ã«ä½¿ãˆã¾ã›ã‚“ã€‚è¦æ³¨æ„ã€‚
+;-------------------------------------------------
+@æ–™ç†ç•ªå·å‡ºåŠ›(æ–™ç†å, ç”Ÿæˆ)
+#DIMS æ–™ç†å
+#DIMS ç”Ÿæˆ
+#DIM çµæžœä¿å­˜
+çµæžœä¿å­˜ = 0
+FOR LOCAL, 101, 600
+	CALL DISHDATA(LOCAL)
+	IF DISH_NAME == æ–™ç†å
+		çµæžœä¿å­˜ = LOCAL
+		BREAK
+	ENDIF
+NEXT
+SIF ç”Ÿæˆ != "æ–™ç†ç”Ÿæˆ" || !çµæžœä¿å­˜
+	CALL RESET_DISH
+VARSET RESULT
+RETURN çµæžœä¿å­˜

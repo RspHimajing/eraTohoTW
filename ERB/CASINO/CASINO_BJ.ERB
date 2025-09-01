@@ -1,66 +1,66 @@
-;�ȈՃu���b�N�W���b�N
-;�X�L���Ƃ��g��Ȃ����S�ɉ^�Q�[�ł�, ���Ԓ�~�Ńz�[���J�[�h�`������ł��Ă�����������
-;�����̓��[�����{�ƂƈႤ��łǂ��Ȃ�ł��傤�c�c�B�e�X�g�v���C�ł̓Q�[������195�������-250�Ƃ��ł����i�G���j
-;�J�[�h�̒ǉ�����ɂP�񂵂��ł��Ȃ��̂Ń_�u���̃f�����b�g���Ȃ��̂̓v���C���[�ɗL���ȋC������
-;P_HAND   �~�L��ϐ����A�v���C���[�̎�D, 7�܂ł��邯�ǌ���3�܂ł����g���܂���
-;D_HAND   �~�L��ϐ����A�f�B�[���[�̎�D, ��ɓ�����
-;DECK     �~�L��ϐ����A52���̃J�[�h�������_���ɕ��ׂĂ܂�, �ł��g���̂͏ォ��6������, ���̃J�[�h�������Ă�����ƃC�J�T�}�ɉ��p�ł��邩��
+﻿;簡易ブラックジャック
+;スキルとか使わない完全に運ゲーです, 時間停止でホールカード覗いたりできてもいいかもね
+;勝率はルールが本家と違うんでどうなんでしょう……。テストプレイではゲーム内で195分やって-250とかでした（雑魚）
+;カードの追加が常に１回しかできないのでダブルのデメリットがないのはプレイヤーに有利な気がする
+;P_HAND   ×広域変数化、プレイヤーの手札, 7まであるけど現状3までしか使いません
+;D_HAND   ×広域変数化、ディーラーの手札, 上に同じく
+;DECK     ×広域変数化、52枚のカードをランダムに並べてます, でも使うのは上から6枚だけ, 下のカードを持ってきたりとイカサマに応用できるかも
 
-;�J�W�m��ҁimorph�j�ɂ�����
-;�EHIT�̉\�񐔂𑝂₵��
-;�E�J�[�h�֘A�ϐ��̍L��ϐ�����������Ɨ������Ĕėp��
-;�@�i����֘A��ʊ֐��ɔC������̂ł��̕����֗��A�|�[�J�[�������ꂽ���j
-;�E�J�E���e�B���O���\�ɁA�v���C���[�X�L�����e�������I
-;�E�d�l��̓W���[�J�[����������悤�ɂȂ������Ǐ������őΉ����ĂȂ��i�v�Z�߂�ǂ��̂�j
+;カジノ作者（morph）による改造
+;・HITの可能回数を増やした
+;・カード関連変数の広域変数化＆処理を独立させて汎用化
+;　（判定関連を別関数に任せられるのでこの方が便利、ポーカー実装されたし）
+;・カウンティングを可能に、プレイヤースキルが影響するよ！
+;・仕様上はジョーカーも混ぜられるようになったけど処理側で対応してない（計算めんどいのよ）
 @CASINO_BLACKJACK
-#DIM P_BET        ;�q����
-#DIM ORI_BET      ;�ŏ��̓q����, �_�u����I�������P_BET��2�{�ɂȂ�A���s����Ǝ��̃Q�[���ł�2�{�ɂȂ����܂܂Ȃ̂ŕۑ��p�ł�
-#DIM INS          ;�C���V���A�����X�̕ی���, �q���Ă�ƍēx�C���V���A�����X�ł��Ȃ�
-#DIM LPCOUNT      ;���[�v�J�E���g
+#DIM P_BET        ;賭け金
+#DIM ORI_BET      ;最初の賭け金, ダブルを選択するとP_BETが2倍になり、続行すると次のゲームでも2倍になったままなので保存用です
+#DIM INS          ;インシュアランスの保険金, 賭けてると再度インシュアランスできない
+#DIM LPCOUNT      ;ループカウント
 #DIM TOTAL, 3     ;
-                  ;TOTAL:1  �q�������v, �J���͍Ō�ɂ܂Ƃ߂Đ��Z���܂���
-                  ;TOTAL:2  �z�����v
-#DIM P_WIN        ;�v���C���[�̏�������p
-#DIM CONST DL = 0 ;�萔�A�f�B�[���[�̃J�[�h�v���C���[�ԍ�
-#DIM CONST PL = 1 ;�萔�A�v���C���[�̃J�[�h�v���C���[�ԍ�
-;�Q���v���C���[�͂ӂ���
+                  ;TOTAL:1  賭け金合計, カモは最後にまとめて精算しました
+                  ;TOTAL:2  配当合計
+#DIM P_WIN        ;プレイヤーの勝利判定用
+#DIM CONST DL = 0 ;定数、ディーラーのカードプレイヤー番号
+#DIM CONST PL = 1 ;定数、プレイヤーのカードプレイヤー番号
+;参加プレイヤーはふたり
 NUM_CARD_PL = 2
 
 PRINTFORML 
 IF MONEY:2 <= 0
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@���q�l�A���J�W�m�X���ł͐�p�ʉ݁g�J���X�}�h�݂̂��g�p���Ă��V�т��������Ă���܂�
-	PRINTFORMW �@���萔�ł����J���X�}�̍w�������肢�������܂�
+	PRINTFORML メイド妖精
+	PRINTFORML 　お客様、当カジノ店内では専用通貨“カリスマ”のみを使用してお遊びいただいております
+	PRINTFORMW 　お手数ですがカリスマの購入をお願いいたします
 	RETURN
 ELSE
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@��������Ⴂ�܂�
-	PRINTFORML �@������̓u���b�N�W���b�N�R�[�i�[�ƂȂ��Ă���܂�
-	PRINTFORML �@���׍H��C�J�T�}�͈�ؖ��p�A�����ɃJ�[�h�̘r�O�����̂������Q�[���ł������܂�
-	PRINTFORMW �@�܂��̓Q�[���̓q���������񎦉�����
+	PRINTFORML メイド妖精
+	PRINTFORML 　いらっしゃいませ
+	PRINTFORML 　こちらはブラックジャックコーナーとなっております
+	PRINTFORML 　小細工やイカサマは一切無用、純粋にカードの腕前がものをいうゲームでございます
+	PRINTFORMW 　まずはゲームの賭け金をご提示下さい
 	PRINTFORML 
 ENDIF
-CALL CASINO_INPUTLOOP("�J�[�h�q����")
+CALL CASINO_INPUTLOOP("カード賭け金")
 P_BET = RESULT
 ORI_BET = RESULT
 VARSET TOTAL
 IF P_BET
-	CALL CASINO_MONEY("�J���X�}", -P_BET)
+	CALL CASINO_MONEY("カリスマ", -P_BET)
 	TOTAL:1 += P_BET
 	CALL PLAY_CARDS("SHUFFLE")
 	PRINTFORML 
-	PRINTFORMW ���C�h�d���͐V�i�̃f�b�L�����o���ăV���b�t������
+	PRINTFORMW メイド妖精は新品のデッキを取り出してシャッフルした
 ENDIF
 
 WHILE P_BET
 	IF NEW_CARD > 44
 		CALL PLAY_CARDS("SHUFFLE")
 		PRINTFORML 
-		PRINTFORML ���C�h�d��
-		PRINTFORMW �@�J�[�h�̎c�肪���Ȃ��Ȃ��Ă��܂����̂ŃV���b�t�����܂�
+		PRINTFORML メイド妖精
+		PRINTFORMW 　カードの残りが少なくなってきましたのでシャッフルします
 	ENDIF
 	TIME += 5
-	;��D�����Z�b�g����2���������܂�,INS�����Z�b�g
+	;手札をリセットして2枚ずつ引きます,INSもリセット
 	CALLF CARD_PLAYER("CLEAR_BJ_ALL")
 	CALL PLAY_CARDS("RESET_HAND")
 	CALL PLAY_CARDS("HIT", DL)
@@ -70,76 +70,76 @@ WHILE P_BET
 	CALLF CARD_PLAYER("RENEW_BJ_POINT_ALL")
 	INS = 0
 	P_WIN = 0
-	;�����Ֆ�, ���݂���D�͂Q��, �z�[���J�[�h�P��
+	;初期盤面, お互い手札は２枚, ホールカード１枚
 	DO
 		CALL CASINO_DISP("BJ_CLOSE")
 		SIF NEW_CARD < NUM_CARD
-			PRINTL [1] - �q�b�g
-		PRINTL [2] - �X�^���h
+			PRINTL [1] - ヒット
+		PRINTL [2] - スタンド
 		SIF NEW_CARD < NUM_CARD && NUM_HAND:PL == 2 && MONEY:2 >= P_BET
-			PRINTL [3] - �_�u��
+			PRINTL [3] - ダブル
 		IF NUM_HAND:PL == 2 && CARD_CHECK("RANK", CARD_HAND:DL:0) == 1
 			IF CARD_PLAYER("BJ_BJ", PL)
-				PRINTL [4] - �C�[�u���}�l�[
+				PRINTL [4] - イーブンマネー
 			ELSEIF !INS && MONEY:2 >= P_BET / 2
-				PRINTL [4] - �C���V���A�����X
+				PRINTL [4] - インシュアランス
 			ENDIF
 		ENDIF
-		PRINTL [0] - �T�����_�[
+		PRINTL [0] - サレンダー
 		INPUT
-		DRAWLINEFORM ��
-		PRINTFORML ���C�h�d��
+		DRAWLINEFORM ━
+		PRINTFORML メイド妖精
 		SELECTCASE RESULT
 		CASE 1
-		;�q�b�g�����𖳐����ɕύX
+		;ヒット枚数を無制限に変更
 			SIF NEW_CARD >= NUM_CARD
 				GOTO SURRENDER
-			PRINTFORMW �@�ł̓J�[�h���ǂ���
+			PRINTFORMW 　ではカードをどうぞ
 			CALL PLAY_CARDS("HIT_BJ", PL)
 			SIF CARD_PLAYER("GET_BJ_POINT", PL) >= 21
 				BREAK
 			CONTINUE
 		CASE 2
-		;�X�^���h, ���������܂�
+		;スタンド, 即勝負します
 		CASE 3
-		;�_�u��, �q�������Q�{�ɂ��ăJ�[�h�P���ǉ�, �q������p�ӂł���Ƃ��̂�
+		;ダブル, 賭け金を２倍にしてカード１枚追加, 賭け金を用意できるときのみ
 			SIF MONEY:2 < P_BET || NUM_HAND:PL > 2 || NEW_CARD >= NUM_CARD
 				GOTO SURRENDER
-			PRINTFORML �@�������܂�܂���
-			PRINTFORML �@�q������{P_BET * 2}�J���X�}�ƂȂ�܂�
-			PRINTFORMW �@�ł̓J�[�h���ǂ���
+			PRINTFORML 　かしこまりました
+			PRINTFORML 　賭け金は{P_BET * 2}カリスマとなります
+			PRINTFORMW 　ではカードをどうぞ
 			CALL PLAY_CARDS("HIT_BJ", PL)
 			TOTAL:1 += P_BET
-			CALL CASINO_MONEY("�J���X�}", -P_BET)
+			CALL CASINO_MONEY("カリスマ", -P_BET)
 			P_BET = P_BET * 2
 		CASE 4
 			IF NUM_HAND:PL == 2 && CARD_CHECK("RANK", CARD_HAND:DL:0) == 1
 				IF CARD_PLAYER("GET_BJ_BJ", PL)
-				;�C�[�u���}�l�[, �����������|���̂łQ�{�̔z���ŉ䖝����, �C�ɂȂ�̂Ńz�[���J�[�h�������Ă����
-				;�\�̃J�[�h���`�ł��Ȃ��̎�D���Q�P�_�̎��̂�
-					PRINTFORML �@�������܂�܂���
-					PRINTFORML �@�����炪�z����{P_BET * 2}�J���X�}�ƂȂ�܂�
-					PRINTFORMW �@�ǂ��������肭������
+				;イーブンマネー, 引き分けが怖いので２倍の配当で我慢する, 気になるのでホールカードを見せてくれる
+				;表のカードがＡであなたの手札が２１点の時のみ
+					PRINTFORML 　かしこまりました
+					PRINTFORML 　こちらが配当の{P_BET * 2}カリスマとなります
+					PRINTFORMW 　どうぞお受取りください
 					TOTAL:2 += P_BET * 2
-					CALL CASINO_MONEY("�J���X�}", P_BET * 2)
-					PRINTFORMW �@���Ȃ݂Ƀz�[���J�[�h�́c�c
+					CALL CASINO_MONEY("カリスマ", P_BET * 2)
+					PRINTFORMW 　ちなみにホールカードは……
 					CALL CARD_DISP("CARD", CARD_HAND:DL:1)
 					PRINTW
 					IF CARD_PLAYER("GET_BJ_BJ", DL)
-						PRINTFORMW �ӂӂӁA�����Ȕ��f�ł����˂�
+						PRINTFORMW ふふふ、賢明な判断でしたねぇ
 					ELSE
-						PRINTFORMW ���炠��A�c�O�ł����˂�
+						PRINTFORMW あらあら、残念でしたねぇ
 					ENDIF
 					GOTO CHECK_NEXTGAME
 				ELSEIF !INS && MONEY:2 >= P_BET / 2
-				;�C���V���A�����X, �u���b�N�W���b�N���|���̂ŕی�����ǉ�BET����
-				;�\�̃J�[�h���`��INS�����Ă��炸�ی������̃J���X�}���p�ӂł���Ƃ��̂�
-				;���̌�ēx�I������I��
-					PRINTFORML �@�������܂�܂���
-					PRINTFORMW �@�q�����̔����A{P_BET / 2}�J���X�}��ی����Ƃ��Ēǉ����܂�
+				;インシュアランス, ブラックジャックが怖いので保険金を追加BETする
+				;表のカードがＡでINSをしておらず保険金分のカリスマが用意できるときのみ
+				;その後再度選択肢を選ぶ
+					PRINTFORML 　かしこまりました
+					PRINTFORMW 　賭け金の半分、{P_BET / 2}カリスマを保険金として追加します
 					INS = P_BET / 2
 					TOTAL:1 += P_BET / 2
-					CALL CASINO_MONEY("�J���X�}", -P_BET / 2)
+					CALL CASINO_MONEY("カリスマ", -P_BET / 2)
 					CONTINUE
 				ELSE
 					GOTO SURRENDER
@@ -148,12 +148,12 @@ WHILE P_BET
 				GOTO SURRENDER
 			ENDIF
 		CASEELSE
-		;����͂����肷��ƃT�����_�[, �Q�[�����~��Ĕ��z�Ԃ��Ă��炤
+		;手入力したりするとサレンダー, ゲームを降りて半額返してもらう
 			$SURRENDER
-			PRINTFORML �@����A�~����ł���
-			PRINTFORMW �@����ł͔z����{P_BET / 2}�J���X�}�������肭������
+			PRINTFORML 　あら、降りるんですか
+			PRINTFORMW 　それでは配当の{P_BET / 2}カリスマをお受取りください
 			TOTAL:2 += P_BET / 2
-			CALL CASINO_MONEY("�J���X�}", P_BET / 2)
+			CALL CASINO_MONEY("カリスマ", P_BET / 2)
 			GOTO CHECK_NEXTGAME
 		ENDSELECT
 		BREAK
@@ -163,118 +163,118 @@ WHILE P_BET
 		CALL CASINO_DISP("BJ_CLOSE")
 		IF CARD_PLAYER("GET_BJ_BUST", PL)
 			PRINTW 
-			PRINTFORML ���C�h�d��
-			PRINTFORML �@21�𒴂��Ă��܂��܂�����
+			PRINTFORML メイド妖精
+			PRINTFORML 　21を超えてしまいましたね
 			GOTO YOULOSE
 		ENDIF
 	ENDIF
 
-	;�z�[���J�[�h�����J���ĔՖʂ�����
+	;ホールカードを公開して盤面を見る
 	PRINTW 
-	PRINTFORML ���C�h�d��
-	PRINTFORMW �@�ł̓J�[�h���߂���܂�
+	PRINTFORML メイド妖精
+	PRINTFORMW 　ではカードをめくります
 	PRINTFORML 
 	WHILE CARD_PLAYER("GET_BJ_POINT", DL) < 17
 		IF NEW_CARD >= 52
-			PRINTFORML ���C�h�d��
-			PRINTFORMW �@�����J�[�h������܂����
+			PRINTFORML メイド妖精
+			PRINTFORMW 　もうカードがありませんね
 			BREAK
 		ENDIF
 		CALL CASINO_DISP("BJ_OPEN")
-		PRINTFORML ���C�h�d��
-		PRINTFORMW �@17�_�����Ȃ̂ŃJ�[�h��ǉ����܂�
+		PRINTFORML メイド妖精
+		PRINTFORMW 　17点未満なのでカードを追加します
 		CALL PLAY_CARDS("HIT_BJ", DL)
 	WEND
 
 	CALL CASINO_DISP("BJ_OPEN")
-	;���ʂ̔���
+	;結果の判定
 	IF CARD_PLAYER("GET_BJ_BJ", DL)
-	;�f�B�[���[��BJ
-		PRINTFORML ���C�h�d��
-		PRINTFORML �@�u���b�N�W���b�N�ł���
+	;ディーラーのBJ
+		PRINTFORML メイド妖精
+		PRINTFORML 　ブラックジャックでした
 		IF INS
-		;INS���Ă���Z�[�t
-			PRINTFORMW �@�C���V���A�����X��q���Ă����̂Ŕz����{P_BET + INS}�J���X�}�������肭������
+		;INSしてたらセーフ
+			PRINTFORMW 　インシュアランスを賭けていたので配当の{P_BET + INS}カリスマをお受取りください
 			TOTAL:2 += P_BET + INS
-			CALL CASINO_MONEY("�J���X�}", P_BET + INS)
+			CALL CASINO_MONEY("カリスマ", P_BET + INS)
 		ELSEIF CARD_PLAYER("GET_BJ_BJ", PL)
-			PRINTFORML �@�u���b�N�W���b�N���m�Ȃ̂ň��������ł�
-			PRINTFORMW �@�z����{P_BET}�J���X�}�������肭������
+			PRINTFORML 　ブラックジャック同士なので引き分けです
+			PRINTFORMW 　配当の{P_BET}カリスマをお受取りください
 			TOTAL:2 += P_BET
-			CALL CASINO_MONEY("�J���X�}", P_BET)
+			CALL CASINO_MONEY("カリスマ", P_BET)
 		ELSEIF CARD_PLAYER("GET_BJ_POINT", PL) == 21
-		;�Q�P�ł�BJ�ɂ͏��ĂȂ�
-			PRINTFORML �@������̓u���b�N�W���b�N�Ȃ̂ł��Ȃ��̕����ł�
-			PRINTFORMW �@�q�����͑S�Ă����炪���������܂�
+		;２１でもBJには勝てない
+			PRINTFORML 　こちらはブラックジャックなのであなたの負けです
+			PRINTFORMW 　賭け金は全てこちらがいただきます
 		ELSE
 			GOTO YOULOSE
 		ENDIF
 	ELSEIF CARD_PLAYER("GET_BJ_BUST", DL)
-	;�f�B�[���[BUST�i�����܂ŗ������_�ł��Ȃ���BUST���Ă��Ȃ��j
-		PRINTFORML ���C�h�d��
-		PRINTFORML �@21�𒴂��Ă��܂��܂����̂ł��Ȃ��̏����ł�
+	;ディーラーBUST（ここまで来た時点であなたはBUSTしていない）
+		PRINTFORML メイド妖精
+		PRINTFORML 　21を超えてしまいましたのであなたの勝ちです
 		P_WIN = 1
 	ELSE
-	;���ʂ̌���
-		PRINTFORML ���C�h�d��
+	;普通の結果
+		PRINTFORML メイド妖精
 		IF CARD_PLAYER("GET_BJ_BJ", PL)
-		;21POINT����PL���̂�BJ����������
-			PRINTFORML �@������̓u���b�N�W���b�N�Ȃ̂ł��Ȃ��̏����ł�
+		;21POINTだがPL側のみBJが成立した
+			PRINTFORML 　そちらはブラックジャックなのであなたの勝ちです
 			P_WIN = 1
 		ELSEIF CARD_PLAYER("GET_BJ_POINT", PL) > CARD_PLAYER("GET_BJ_POINT", DL)
-			PRINTFORML �@���Ȃ��̏����ł�
+			PRINTFORML 　あなたの勝ちです
 			P_WIN = 1
 		ELSEIF CARD_PLAYER("GET_BJ_POINT", PL) == CARD_PLAYER("GET_BJ_POINT", DL)
-		;���̑��̈�������
-			PRINTFORML �@���������ł�
-			PRINTFORMW �@�z����{P_BET}�J���X�}�������肭������
+		;その他の引き分け
+			PRINTFORML 　引き分けです
+			PRINTFORMW 　配当の{P_BET}カリスマをお受取りください
 			TOTAL:2 += P_BET
-			CALL CASINO_MONEY("�J���X�}", P_BET)
+			CALL CASINO_MONEY("カリスマ", P_BET)
 		ELSE
-		;�����͂���
+		;負けはここ
 			$YOULOSE
-			PRINTFORML �@���Ȃ��̕����ł�
-			PRINTFORMW �@�q�����͑S�Ă����炪���������܂�
+			PRINTFORML 　あなたの負けです
+			PRINTFORMW 　賭け金は全てこちらがいただきます
 		ENDIF
 	ENDIF
 
 	IF P_WIN
 		IF CARD_PLAYER("GET_BJ_BJ", PL)
-			PRINTFORML �@�u���b�N�W���b�N�ł����̂Ŕz����{P_BET * 5 / 2}�J���X�}�ɂȂ�܂�
-			PRINTFORMW �@�ǂ��������肭������
+			PRINTFORML 　ブラックジャックでしたので配当は{P_BET * 5 / 2}カリスマになります
+			PRINTFORMW 　どうぞお受取りください
 			TOTAL:2 += P_BET * 5 / 2
-			CALL CASINO_MONEY("�J���X�}", P_BET * 5 / 2)
+			CALL CASINO_MONEY("カリスマ", P_BET * 5 / 2)
 		ELSE
-			PRINTFORML �@�z����{P_BET * 2}�J���X�}�ɂȂ�܂�
-			PRINTFORMW �@�ǂ��������肭������
+			PRINTFORML 　配当は{P_BET * 2}カリスマになります
+			PRINTFORMW 　どうぞお受取りください
 			TOTAL:2 += P_BET * 2
-			CALL CASINO_MONEY("�J���X�}", P_BET * 2)
+			CALL CASINO_MONEY("カリスマ", P_BET * 2)
 		ENDIF
 	ENDIF
 	
-	;�Q�[���̑��s����
+	;ゲームの続行判定
 	$CHECK_NEXTGAME
 	IF NEMUKE() >= 700
 		P_BET = 0
 	ELSEIF MONEY:2 <= 0
 		P_BET = 0
-	ELSEIF 500000 - FLAG:�J���X�}���� - P_BET * 25 / 10 < 10000
-	;��������BREAK
+	ELSEIF 500000 - FLAG:カリスマ流通 - P_BET * 25 / 10 < 10000
+	;ここだけBREAK
 		BREAK
 	ELSE
-		PRINTFORML �@���āA�����𑱂��܂����H
+		PRINTFORML 　さて、勝負を続けますか？
 		PRINTFORML 
-		CALL CASINO_INPUTLOOP("�J�[�h���s")
+		CALL CASINO_INPUTLOOP("カード続行")
 		SELECTCASE RESULT
 		CASE 0
 			P_BET = 0
 		CASE 1
 			IF MONEY:2 < P_BET
-				PRINTFORML ���C�h�d��
-				PRINTFORML �@���莝���̃J���X�}������Ȃ��悤�ł���
-				PRINTFORML �@�q�������Đݒ�Ȃ����ĉ�����
+				PRINTFORML メイド妖精
+				PRINTFORML 　お手持ちのカリスマが足りないようですわ
+				PRINTFORML 　賭け金を再設定なさって下さい
 				PRINTFORML 
-				CALL CASINO_INPUTLOOP("�J�[�h�q����")
+				CALL CASINO_INPUTLOOP("カード賭け金")
 				P_BET = RESULT
 				ORI_BET = RESULT
 				SIF RESULT
@@ -283,10 +283,10 @@ WHILE P_BET
 				P_BET = ORI_BET
 			ENDIF
 		CASE 2
-			PRINTFORML ���C�h�d��
-			PRINTFORML �@����ł͓q�����������͉�����
+			PRINTFORML メイド妖精
+			PRINTFORML 　それでは賭け金をご入力下さい
 			PRINTFORML 
-			CALL CASINO_INPUTLOOP("�J�[�h�q����")
+			CALL CASINO_INPUTLOOP("カード賭け金")
 			P_BET = RESULT
 			ORI_BET = RESULT
 			SIF RESULT
@@ -296,38 +296,38 @@ WHILE P_BET
 
 	IF P_BET
 		TOTAL:1 += P_BET
-		CALL CASINO_MONEY("�J���X�}", -P_BET)
-		PRINTFORML ���C�h�d��
-		PRINTFORML �@�͂��A�q����{P_BET}�J���X�}�m���ɒ��Ղ������܂���
-		PRINTFORMW �@����ł͈���������낵�����肢�������܂�
+		CALL CASINO_MONEY("カリスマ", -P_BET)
+		PRINTFORML メイド妖精
+		PRINTFORML 　はい、賭け金{P_BET}カリスマ確かに頂戴いたしました
+		PRINTFORMW 　それでは引き続きよろしくお願いいたします
 	ENDIF
 WEND
 
 PRINTFORML 
 IF NEMUKE() >= 700
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@���́A���q�l�H
-	PRINTFORML �@�����Ƃ����̂��l�q�ł���
-	PRINTFORML �@�����͂����Q�[�����I�����ق����ǂ��̂ł͂Ȃ�������
-	PRINTFORMW �@�܂��̂��z�������҂����Ă���܂���
+	PRINTFORML メイド妖精
+	PRINTFORML 　あの、お客様？
+	PRINTFORML 　随分とお疲れのご様子ですよ
+	PRINTFORML 　今日はもうゲームを終えたほうが良いのではないかしら
+	PRINTFORMW 　またのお越しをお待ちしておりますわ
 ELSEIF MONEY:2 <= 0
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@���莝���̃J���X�}���s���Ă��܂����悤�ł����
-	PRINTFORMW �@�܂��̂��z�������҂����Ă���܂���
+	PRINTFORML メイド妖精
+	PRINTFORML 　お手持ちのカリスマが尽きてしまったようですわね
+	PRINTFORMW 　またのお越しをお待ちしておりますわ
 ELSEIF P_BET
-;�����߂��ɓX���ς����Ȃ���
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@�\���󂠂�܂��񂪂��낻��X�̂悤�ł�
-	PRINTFORMW �@�܂��̂��z�������҂����Ă���܂���
+;払い戻しに店が耐えられない時
+	PRINTFORML メイド妖精
+	PRINTFORML 　申し訳ありませんがそろそろ閉店のようです
+	PRINTFORMW 　またのお越しをお待ちしておりますわ
 ELSE
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@�������܂�܂���
-	PRINTFORMW �@�܂��̂��z�������҂����Ă���܂���
+	PRINTFORML メイド妖精
+	PRINTFORML 　かしこまりました
+	PRINTFORMW 　またのお越しをお待ちしておりますわ
 ENDIF
 CALLF CARD_PLAYER("CLEAR_BJ_ALL")
 
 IF TOTAL:1
-	CALL CASINO_MONEY("�J��", TOTAL:1)
+	CALL CASINO_MONEY("カモ", TOTAL:1)
 	CALL CASINO_DISP("RESULT", TOTAL:1, TOTAL:2)
 ENDIF
 VARSET TOTAL

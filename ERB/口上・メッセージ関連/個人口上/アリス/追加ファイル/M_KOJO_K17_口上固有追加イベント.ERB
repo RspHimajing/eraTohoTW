@@ -1,133 +1,133 @@
-;*********************************************************************************
+﻿;*********************************************************************************
 ;
 ;
-;	K17������Ŏg���C�x���g�n�֐��Q
+;	K17口上内で使うイベント系関数群
 ;
-;	���ڎ�	^[ \t]*(@)	�ŃA�E�g���C���i��
+;	□目次	^[ \t]*(@)	でアウトライン絞込
 ;
-;K17_DATE_EVENT_RELIEF			�f�[�g�C�x���g�Ĕ���p
-;K17_TALENT_UPDOWN				�f���̑���
-;K17_FIRSTKISS					�t�@�[�X�g�L�X-MASTER�p
-;K17_FIRSTKISS_ALICE			�t�@�[�X�g�L�X-�A���X�p
-;K17_CHECK_���Ԓ�~�o��			���Ԓ�~�o���̏�����
-;K17_���Ԓ�~�o��				MASTER�̎��Ԓ�~�o�����̃e�L�X�g
-;K17_�����J�n					�e���̗����J�n�e�L�X�g������
-;K17_�����|���b���^�C�v�I��		�����|�����̃^�C�v�I��
-;K17_�����r��					�����r���������̃C�x���g
-;K17_���ӂӊ��z��				���ӂӂ̏I�����̃C�x���g
-;K17_��������o��				�K�`���C�v��
-;K17_RELATION_EV				�֌W�����i�񂾎��ɌĂԗp�@�q���g�\������
-;K17_RELATION_ANNOUNCE			RELATION_EV���Ă΂ꂽ���Ɏ��ە\������p
-;K17_HINT						�q���g�̕\��
-;K17_�����C�C�x���g				���ł��g����悤�ɂ�����Ǝ���ꂵ����
-;K17_��C�C�x���g				���܂�
-;K17_�I�i�o���ǉ��C�x���g		�I�i�o���C�x���g�̒ǉ��g���C�x���g
-;K17_ONABARE					�{�̂̂��̂������������́@�������ԂŎg��
-;K17_NASIKUZUSI					����
+;K17_DATE_EVENT_RELIEF			デートイベント再判定用
+;K17_TALENT_UPDOWN				素質の操作
+;K17_FIRSTKISS					ファーストキス-MASTER用
+;K17_FIRSTKISS_ALICE			ファーストキス-アリス用
+;K17_CHECK_時間停止バレ			時間停止バレの条件式
+;K17_時間停止バレ				MASTERの時間停止バレ時のテキスト
+;K17_乱交開始					各所の乱交開始テキストを合体
+;K17_押し倒し喘ぎタイプ選択		押し倒し時のタイプ選択
+;K17_処女喪失					処女喪失した時のイベント
+;K17_うふふ感想戦				うふふの終了時のイベント
+;K17_無理矢理中出し				ガチレイプ時
+;K17_RELATION_EV				関係性が進んだ時に呼ぶ用　ヒント表示あり
+;K17_RELATION_ANNOUNCE			RELATION_EVが呼ばれた時に実際表示する用
+;K17_HINT						ヒントの表示
+;K17_お風呂イベント				他でも使えるようにちょっと手入れしたい
+;K17_上海イベント				おまけ
+;K17_オナバレ追加イベント		オナバレイベントの追加拡張イベント
+;K17_ONABARE					本体のものを改造したもの　同居自慰で使う
+;K17_NASIKUZUSI					同上
 ;
 ;*********************************************************************************
 
 
 ;*********************************************************************************
-;		DATE_EVENT���R�s�y�A����
+;		DATE_EVENTをコピペ、改造
 ;
-;	���̌���ł͖{�̂̏�������O��Ă�
-;	M_KOJO_SPEVENT_K17_3�@����@M_KOJO_SPEVENT_K17_1�@M_KOJO_SPEVENT_K17_2�@�ɓ���
+;	この口上では本体の条件から外れても
+;	M_KOJO_SPEVENT_K17_3　から　M_KOJO_SPEVENT_K17_1　M_KOJO_SPEVENT_K17_2　に入る
 ;
-;	�{�̊�����DATE_EVENT�ɂ�����Ǝ����
-;	SP_EVENT3�A����0(�ʏ�A��)�̓��ɓ���āA�C�x���g�ʉ߃t���O(CFLAG:17:1004,1005)�Ŕ���ēx�Ăяo��
-;	�����t�@�[�X�g�L�X�L�X�����ꍇ�A�C�x���g���L�����Z�������ꍇ�Ȃǂ̋~��
-;	�������ė��l�ɂȂ�C�x���g��MASTER�ɗ��l�����Ă������i2�l�ڂ̗��l�ɂȂ�Ƃ��͂ł��Ȃ��j
-;	���̔���ɓ���g���K�[��TCVAR:17:351
-;	���������TCVAR:17:350
-;	�����񂾂��ǂ��炩�̃C�x���g�������ł���A����͉��x�ł�
+;	本体既存のDATE_EVENTにちょっと手入れ
+;	SP_EVENT3、引数0(通常帰宅)の頭に入れて、イベント通過フラグ(CFLAG:17:1004,1005)で判定再度呼び出し
+;	もうファーストキスキスした場合、イベントをキャンセルした場合などの救済
+;	告白して恋人になるイベントもMASTERに恋人がいても発生（2人目の恋人になるとかはできない）
+;	この判定に入るトリガーはTCVAR:17:351
+;	完走判定はTCVAR:17:350
+;	一日一回だけどちらかのイベントを完走できる、判定は何度でも
 ;
-;	�f�[�g�C�x���g�S�̗̂���
-;	SPEVENT_K17_1����(�f�[�g�L�X)��SPEVENT_K17_3(�����������)��SPEVENT_K17_2����(����)��
-;	SPEVENT_K17_3(�ʏ�I��)��K17_DATE_EVENT_RELIEF(����)��SPEVENT_K17_3(�ʏ�I���̎c��ȍ~)
+;	デートイベント全体の流れ
+;	SPEVENT_K17_1判定(デートキス)→SPEVENT_K17_3(反発刻印消去)→SPEVENT_K17_2判定(告白)→
+;	SPEVENT_K17_3(通常終了)→K17_DATE_EVENT_RELIEF(ここ)→SPEVENT_K17_3(通常終了の残り以降)
 ;
-;	�����C�x�͌��t�@�C������CALL����Ă�ȏ㓦����Ȃ��̂�SPEVENT_K17_1���I�����X�L�b�v�d�l
-;	�����炩��Ă΂�ăf�[�g�C�x���g�֖߂������͒ʏ�ʂ�
-;	���v�����ꂩ�Ȃ蕡�G�ɂȂ肷���Ă�
+;	告白イベは元ファイルからCALLされてる以上逃れられないのでSPEVENT_K17_1内選択肢スキップ仕様
+;	こちらから呼ばれてデートイベントへ戻った時は通常通り
+;	大丈夫かこれかなり複雑になりすぎてる
 ;
 ;*********************************************************************************
 ;FileName_DATE_CMN.ERB ----------------------------- Rev1.01
-;�f�[�g�A��C�x���g (CFLAG:13)
+;デート帰りイベント (CFLAG:13)
 ;CALL		USER
-;ARG		�L����NO
+;ARG		キャラNO
 ;RETURN		VOID
 ;COMMENT	
 ;-----------------------------------------------------------
 @K17_DATE_EVENT_RELIEF(ARG)
-TCVAR:K17C_ID:�L�X�L�����Z��=0
+TCVAR:K17C_ID:キスキャンセル=0
 
 VARSET LOCAL
-;�L�����Z���t���O�i�O���Q�ƂɂĎg�p�̂��� ��:LOCAL@DATE_EVENT:99 = 1
+;キャンセルフラグ（外部参照にて使用のこと 例:LOCAL@DATE_EVENT:99 = 1
 ;LOCAL:99 = 0
-;�p�����[�^�ɂ�锭����b�l����
+;パラメータによる発生基礎値生成
 
-LOCAL = MARK:ARG:�s������ * 10 + MARK:ARG:���y���� * 10
-IF TALENT:ARG:����
-	LOCAL += MIN(ABL:ARG:�e�� * 10, 100) + MIN(ABL:ARG:�~�] * 10,100) + MIN(ABL:ARG:��d���_ * 10,100)
-	LOCAL += MIN(EXP:ARG:�f�[�g�o��,100) + MIN(EXP:ARG:����o��,100)
-ELSEIF TALENT:ARG:�v��
-	LOCAL += MIN(ABL:ARG:�e�� * 10, 50) + MIN(ABL:ARG:�~�] * 10,50) + MIN(ABL:ARG:��d���_ * 10,50)
-	LOCAL += MIN(EXP:ARG:�f�[�g�o��,50)
+LOCAL = MARK:ARG:不埒刻印 * 10 + MARK:ARG:快楽刻印 * 10
+IF TALENT:ARG:恋慕
+	LOCAL += MIN(ABL:ARG:親密 * 10, 100) + MIN(ABL:ARG:欲望 * 10,100) + MIN(ABL:ARG:奉仕精神 * 10,100)
+	LOCAL += MIN(EXP:ARG:デート経験,100) + MIN(EXP:ARG:愛情経験,100)
+ELSEIF TALENT:ARG:思慕
+	LOCAL += MIN(ABL:ARG:親密 * 10, 50) + MIN(ABL:ARG:欲望 * 10,50) + MIN(ABL:ARG:奉仕精神 * 10,50)
+	LOCAL += MIN(EXP:ARG:デート経験,50)
 ENDIF
-LOCAL += GETPALAMLV(PALAM:ARG:�~��,10) * 5 + GETPALAMLV(PALAM:ARG:�D��,10) * 5 + GETPALAMLV(PALAM:ARG:����,10) * 5
+LOCAL += GETPALAMLV(PALAM:ARG:欲情,10) * 5 + GETPALAMLV(PALAM:ARG:好意,10) * 5 + GETPALAMLV(PALAM:ARG:恭順,10) * 5
 ;60
-LOCAL += BASE:ARG:���[�h / 50 + (1000 - BASE:ARG:����) / 30
-LOCAL += TALENT:ARG:�x�� * 10 + TALENT:ARG:���I���� * 10 - TALENT:ARG:�����S * 10 - TALENT:ARG:���֐S * 10 
+LOCAL += BASE:ARG:ムード / 50 + (1000 - BASE:ARG:理性) / 30
+LOCAL += TALENT:ARG:度胸 * 10 + TALENT:ARG:性的興味 * 10 - TALENT:ARG:自制心 * 10 - TALENT:ARG:無関心 * 10 
 
-;���̔���ƃL�X�֌W����
-;���Ӗ����i�L�X�������ĂȂ��j
+;この判定とキス関係除去
+;合意無し（キス成功してない）
 ;ELSEIF !(CFLAG:ARG:1 & 1) && !(CFLAG:ARG:13 & 1)
 
-;��������
-IF (LOCAL > 220 + TALENT:ARG:����z���Ȃ� * 30 + TALENT:ARG:�L�X���o�� * 20) && CFLAG:ARG:���Ӕ��� > 180 && (TALENT:ARG:�v�� || TALENT:ARG:����) && !CFLAG:K17C_ID:K17C_CF_�f�[�g�C�x���g
+;成功判定
+IF (LOCAL > 220 + TALENT:ARG:一線越えない * 30 + TALENT:ARG:キス未経験 * 20) && CFLAG:ARG:合意判定 > 180 && (TALENT:ARG:思慕 || TALENT:ARG:恋慕) && !CFLAG:K17C_ID:K17C_CF_デートイベント
 	CALL KOJO_MESSAGE_SEND("SP_EVENT",1,ARG,0)
-	;�L�����Z���t���O
-	IF !TCVAR:ARG:�L�X�L�����Z��
-		IF TALENT:MASTER:�L�X���o��
+	;キャンセルフラグ
+	IF !TCVAR:ARG:キスキャンセル
+		IF TALENT:MASTER:キス未経験
 			CALL SET_FIRSTKISS(MASTER, ARG, 1)
-			EXP:ARG:����o�� += 10
+			EXP:ARG:愛情経験 += 10
 		ENDIF
-		IF TALENT:ARG:�L�X���o��
+		IF TALENT:ARG:キス未経験
 			CALL SET_FIRSTKISS(ARG, MASTER, 1)
-			EXP:ARG:�L�X�o�� ++
-			EXP:MASTER:�L�X�o�� ++
-		EXP:ARG:����o�� += 10
+			EXP:ARG:キス経験 ++
+			EXP:MASTER:キス経験 ++
+		EXP:ARG:愛情経験 += 10
 		ENDIF
-		SETBIT CFLAG:ARG:�������� , 0
-		SETBIT CFLAG:ARG:�f�[�g��C�x���g�t���O , 0
+		SETBIT CFLAG:ARG:既成事実 , 0
+		SETBIT CFLAG:ARG:デート後イベントフラグ , 0
 	ENDIF
 	RETURN 1
-;�������Ă��Ȃ��iMASTER�ɗ��l�����Ȃ��j
-;ELSEIF !(CFLAG:ARG:1 & 4) && !(CFLAG:ARG:13 & 2) && !TALENT:MASTER:���l
-;�����C�x���g	;��������
-ELSEIF CFLAG:K17C_ID:K17C_CF_�f�[�g�C�x���g && (LOCAL > 530 + TALENT:ARG:����z���Ȃ� * 20)
+;告白していない（MASTERに恋人が居ない）
+;ELSEIF !(CFLAG:ARG:1 & 4) && !(CFLAG:ARG:13 & 2) && !TALENT:MASTER:恋人
+;告白イベント	;成功判定
+ELSEIF CFLAG:K17C_ID:K17C_CF_デートイベント && (LOCAL > 530 + TALENT:ARG:一線越えない * 20)
 
 	CALL KOJO_MESSAGE_SEND("SP_EVENT",2,ARG,0)
-	;���l�ɂȂ�I�����͂������Ɂ@��̃C�x���g�ł����肵�Ă���
-	IF !(CFLAG:ARG:1 & 4) && !TALENT:MASTER:���l
-		PRINTFORML %CALLNAME:ARG%�̍������c
-		PRINTFORM [1] - �󂯂�
-		PRINTL �@- ���l��1�l�Ƃ����擾�o���܂��� -
-		PRINTFORM [2] - �f��
+	;恋人になる選択肢はこっちに　上のイベントでも判定しておく
+	IF !(CFLAG:ARG:1 & 4) && !TALENT:MASTER:恋人
+		PRINTFORML %CALLNAME:ARG%の告白を…
+		PRINTFORM [1] - 受ける
+		PRINTL 　- 恋人は1人としか取得出来ません -
+		PRINTFORM [2] - 断る
 		$INPUT_LOOP
 		INPUT
 		IF RESULT > 2 || RESULT < 1
 			CLEARLINE 1
 			GOTO INPUT_LOOP
 		ELSEIF RESULT == 1
-			SETBIT CFLAG:ARG:�������� , 2
-			SETBIT CFLAG:MASTER:��������, 2
-			TALENT:MASTER:���l = NO:ARG
-			TALENT:ARG:���l = NO:ARG
-			SETBIT CFLAG:ARG:�f�[�g��C�x���g�t���O , 1
+			SETBIT CFLAG:ARG:既成事実 , 2
+			SETBIT CFLAG:MASTER:既成事実, 2
+			TALENT:MASTER:恋人 = NO:ARG
+			TALENT:ARG:恋人 = NO:ARG
+			SETBIT CFLAG:ARG:デート後イベントフラグ , 1
 			CALL KOJO_MESSAGE_SEND("SP_EVENT",2,ARG,RESULT)
 			PRINTL
-			PRINTFORMW %CALLNAME:ARG%�Ɨ��l�ɂȂ�܂���
+			PRINTFORMW %CALLNAME:ARG%と恋人になりました
 			RETURN 1
 		ELSE
 			CALL KOJO_MESSAGE_SEND("SP_EVENT",2,ARG,RESULT)
@@ -135,322 +135,322 @@ ELSEIF CFLAG:K17C_ID:K17C_CF_�f�[�g�C�x���g && (LOCAL > 530 + TALENT:ARG:����z�
 		ENDIF
 	ENDIF
 
-ELSEIF !MARK:ARG:��������
-	;�����O�̂��̒n�_�ɓ��������̂�������x�����ōĕ]������
-	;�����Ŗ߂�̂ň�񔻒�݈̂�x�O��
-	;���ʂɎ��s
-	TCVAR:K17C_ID:K17C_TC_�f�[�g�C�x����=1
+ELSEIF !MARK:ARG:反発刻印
+	;改造前のこの地点に入ったものをもう一度ここで再評価する
+	;ここで戻るので一回判定のみ一度外す
+	;普通に失敗
+	TCVAR:K17C_ID:K17C_TC_デートイベ判定=1
 	RETURN 0
 	;CALL KOJO_MESSAGE_SEND("SP_EVENT",3,ARG,0)
 ENDIF
-;��������ŏ������s
-;�t���O���Z
-TCVAR:K17C_ID:K17C_TC_�f�[�g�C�x����=1
+;反発ありで消し失敗
+;フラグリセ
+TCVAR:K17C_ID:K17C_TC_デートイベ判定=1
 RETURN 0
 
 
 
 ;*********************************************************************************
-;	�f���̑���
+;	素質の操作
 ;	
-;	�T�v
-;	������C�x���g�ŏ㉺
-;	���������t���O�Y�ꂻ���ɂȂ�̂ł����ňꊇ����
-;	�f���ɑ΂���1�`-1(�f�� �Ȃ� ���R�I�@�Ȃ�)�͈͂ő���
-;	���̂Ƃ���Ή����Ă�ԍ�
-;	�E�v���C�h	13	K17C_TALENT_�v���C�h	1�v���C�h�����`0�Ȃ��`�v���C�h�Ⴂ
-;	�E�ԓx		11	K17C_TALENT_�ԓx		1�f���`0�Ȃ��`-1���R�I
+;	概要
+;	口上内イベントで上下
+;	書き換えフラグ忘れそうになるのでここで一括処理
+;	素質に対して1～-1(素直 なし 反抗的　など)範囲で操作
+;	今のところ対応してる番号
+;	・プライド	13	K17C_TALENT_プライド	1プライド高い～0なし～プライド低い
+;	・態度		11	K17C_TALENT_態度		1素直～0なし～-1反抗的
 ;
-;	09/05	0�̎���-2�Ƃ��l���ăI�[�o�[�t���[�΍��ǋL�@�F�X�l�������ĉ���
-;	09/08	LIMIT�ɂ������֗��I
+;	09/05	0の時の-2とか考えてオーバーフロー対策追記　色々考えすぎて汚い
+;	09/08	LIMITにした←便利！
 ;
-;	�ϐ�	�FCFLAG:17:1001�@����S�̂ŏ����������s�����̃t���O�@0�A1�ŏ��������A-1�ł��Ȃ�
-;	����0	�F�L����ID
-;	�ϐ�1	�F����������f���ԍ�
-;	�ϐ�2	�F���������鐔�l
-;	�߂�l	�F������������1�@���������Ȃ�������0
+;	変数	：CFLAG:17:1001　口上全体で書き換えを行うかのフラグ　0、1で書き換え、-1でしない
+;	引数0	：キャラID
+;	変数1	：書き換える素質番号
+;	変数2	：書き換える数値
+;	戻り値	：書き換えたら1　書き換えなかったら0
 ;*********************************************************************************
 @K17_TALENT_UPDOWN(ARG=K17C_ID,ARG:1,ARG:2)
 VARSET LOCAL
-;���������t���O
-SIF CFLAG:K17C_ID:K17C_CF_�f���ω��t���O < 0 || ARG!=K17C_ID
+;書き換えフラグ
+SIF CFLAG:K17C_ID:K17C_CF_素質変化フラグ < 0 || ARG!=K17C_ID
 	RETURN 0
-;���݊��ɍō��l�Ȃ�Ԃ�	
+;現在既に最高値なら返す	
 SIF TALENT:ARG:(ARG:1) == -1 && ARG:2 < 0
 	RETURN 0
 SIF TALENT:ARG:(ARG:1) == 1 && ARG:2 > 0
 	RETURN 0
 
-;���̒l��ۑ�
+;元の値を保存
 LOCAL = TALENT:ARG:(ARG:1)
 
 PRINTL
 SELECTCASE ARG:1
-	;�v���C�h�@1�ł�2�ł������̎��߂��ł�����
-	CASE  K17C_TALENT_�v���C�h
+	;プライド　1でも2でも失う⇔取り戻しでいいか
+	CASE  K17C_TALENT_プライド
 		LIMIT (TALENT:ARG:(ARG:1))+ARG:2,-1,1
 		TALENT:ARG:(ARG:1) = RESULT
-		;����������
+		;正負を見る
 		IF ARG:2<0
-			PRINTFORMD %CALLNAME:ARG%��[�v���C�h]��������
+			PRINTFORMD %CALLNAME:ARG%は[プライド]を失った
 			
 		ELSEIF ARG:2>0
-			PRINTFORMD %CALLNAME:ARG%��[�v���C�h]�����߂���
+			PRINTFORMD %CALLNAME:ARG%は[プライド]を取り戻した
 		ENDIF
 		
-	;�ԓx
-	CASE K17C_TALENT_�ԓx
+	;態度
+	CASE K17C_TALENT_態度
 		LIMIT (TALENT:ARG:(ARG:1))+ARG:2,-1,1
 		TALENT:ARG:(ARG:1) = RESULT
-		;�����鎞
+		;下げる時
 		IF ARG:2<0
-			;���R�I������
+			;反抗的→消滅
 			SIF TALENT:ARG:(ARG:1) <= 0 && LOCAL==1
-				PRINTFORMD %CALLNAME:ARG%��[���R�I]��������
+				PRINTFORMD %CALLNAME:ARG%は[反抗的]を失った
 			SIF !LINEISEMPTY()
 				PRINTW
-			;�Ȃ����f��
+			;なし→素直
 			SIF TALENT:ARG:(ARG:1) == -1 && LOCAL>=0
-				PRINTFORMD %CALLNAME:ARG%��[�f��]�ɂȂ���
+				PRINTFORMD %CALLNAME:ARG%は[素直]になった
 		ELSEIF ARG:2>0
-			;�グ�鎞
+			;上げる時
 			SIF TALENT:ARG:(ARG:1) >= 0 && LOCAL==-1
-				PRINTFORMD %CALLNAME:ARG%��[�f��]��������
+				PRINTFORMD %CALLNAME:ARG%は[素直]を失った
 			SIF !LINEISEMPTY()
 				PRINTW
 			SIF TALENT:ARG:(ARG:1) == 1 && LOCAL!=1
-				PRINTFORMD %CALLNAME:ARG%��[���R�I]�ɂȂ���
+				PRINTFORMD %CALLNAME:ARG%は[反抗的]になった
 		ENDIF
-	;�ǉ������炱����CASE���
+	;追加したらここへCASE作る
 	CASEELSE
-		PRINTFORMDL �z��O��TALENT�𑀍삵�܂����@K17_TALENT_UPDOWN
-		PRINTFORML �u�G���[�N����������񍐂��Ă�%K17_HEART()%�v
+		PRINTFORMDL 想定外のTALENTを操作しました　K17_TALENT_UPDOWN
+		PRINTFORML 「エラー起こしたから報告してね%K17_HEART()%」
 ENDSELECT
 SIF !LINEISEMPTY()
 	PRINTW
 RETURN 1
 
 ;*********************************************************************************
-;	�t�@�[�X�g�L�X�C�x���g
-;	���߂ăL�X���Ă΂ꂽ���̌���������ɏ����Ƃ�
-;	�o���Ɋ֌W�Ȃ�MASTER�i�v���C���[����j�\���I�Ɉӎ�����ŌĂ񂾗p
+;	ファーストキスイベント
+;	初めてキスが呼ばれた時の口上をここに書いとく
+;	経験に関係なくMASTER（プレイヤーから）能動的に意識ありで呼んだ用
 ;
-;	09/05	�����ȏ�ʂȂ̂Ŗ��O�ĂтɌŒ�
+;	09/05	微妙な場面なので名前呼びに固定
 ;
-;	����0	�F�L����ID
-;	�߂�l	�F�ʉߏ���̂�1�@��x�ڈȍ~0
+;	引数0	：キャラID
+;	戻り値	：通過初回のみ1　二度目以降0
 ;*********************************************************************************
 @K17_FIRSTKISS(ARG)
 
-IF CFLAG:K17C_ID:K17C_CF_FK�}�X�^�[
-	CFLAG:K17C_ID:K17C_CF_FK�}�X�^�[ = MIN(CFLAG:K17C_ID:K17C_CF_FK�}�X�^�[+1,10000)
+IF CFLAG:K17C_ID:K17C_CF_FKマスター
+	CFLAG:K17C_ID:K17C_CF_FKマスター = MIN(CFLAG:K17C_ID:K17C_CF_FKマスター+1,10000)
 	RETURN 0
 ELSE
 	SELECTCASE K17_GRT(ARG)
-		CASE IS >= K17C_����
-			PRINTFORML �u���イ�������́H�v
-			PRINTFORMW �u����[�c�c����%K17_HEART()%�v
-			PRINTFORML �u�����Ɓc�c�͂ނ�%K17_HEART()%�@�c�c�񂿂�%K17_HEART()%�v
-			PRINTFORML �u�͂��c�c%K17_HEART()%�@����Ɓc�c���Ă��ꂽ%K17_HEART()%�v
-			PRINTFORMDL ���������đ҂����Ă��܂����̂��낤���c�c
-			PRINTFORML �u�����A������B�C�ɂ��Ȃ��ŁA%CALLNAME:MASTER%�v
-			PRINTFORML �u���ꂩ������Ƒ�R���Ăˁv
-		CASE IS >= K17C_�v��
-			IF ABL:ARG:�e�� >= 7
-				PRINTFORML �u�L�X�c�c�������́H�v
-				PRINTFORMW �u����c�c%CALLNAME:MASTER%�c�c����%K17_HEART()%�v
-				PRINTFORML �u�����c�c���ւցc�c�v
-				PRINTFORMDL �v�킸���Ă��܂�������ǁA���C�������񂾂낤���c�c
-				PRINTFORML �u�Ȃ�Ă������c�c�p����������%K17_BLUSH()%�v
+		CASE IS >= K17C_恋慕
+			PRINTFORML 「ちゅうしたいの？」
+			PRINTFORMW 「んっー……ちゅ%K17_HEART()%」
+			PRINTFORML 「もっと……はむっ%K17_HEART()%　……んちゅ%K17_HEART()%」
+			PRINTFORML 「はぁ……%K17_HEART()%　やっと……してくれた%K17_HEART()%」
+			PRINTFORMDL もしかして待たせてしまったのだろうか……
+			PRINTFORML 「もう、いいわ。気にしないで、%CALLNAME:MASTER%」
+			PRINTFORML 「これからもっと沢山してね」
+		CASE IS >= K17C_思慕
+			IF ABL:ARG:親密 >= 7
+				PRINTFORML 「キス……したいの？」
+				PRINTFORMW 「んっ……%CALLNAME:MASTER%……ちゅ%K17_HEART()%」
+				PRINTFORML 「えっ……えへへ……」
+				PRINTFORMDL 思わずしてしまったけれど、平気だったんだろうか……
+				PRINTFORML 「なんていうか……恥ずかしいわ%K17_BLUSH()%」
 			ELSE
-				PRINTFORML �u���H�@�L�A�L�X�H�v
-				PRINTFORMW �u�����c�c%K17_BLUSH()%�v
-				PRINTFORML �u�Ȃ��A�Ȃɂ�}�Ɂc�c�v
-				PRINTFORMDL �v�킸���Ă��܂�������ǁA���������̂��낤��
-				PRINTFORML �u���������Ƃ͎v�������ǁA�}������A����%K17_BLUSH()%�v
+				PRINTFORML 「え？　キ、キス？」
+				PRINTFORMW 「あっ……%K17_BLUSH()%」
+				PRINTFORML 「なっ、なによ急に……」
+				PRINTFORMDL 思わずしてしまったけれど、嫌だったのだろうか
+				PRINTFORML 「いつかされるとは思ったけど、急すぎよ、もう%K17_BLUSH()%」
 			ENDIF
-		CASE IS >= K17C_���F�B
-			PRINTFORML �u�����A%K17_CNAME()%�A�����������Ɓc�c�����������̂ˁc�c�v
-			PRINTFORMDL �v�킸���Ă��܂�������ǁA���������̂��낤��
-			PRINTFORML �u�c�c�c�c�v
+		CASE IS >= K17C_お友達
+			PRINTFORML 「えっ、%K17_CNAME()%、こういうこと……したかったのね……」
+			PRINTFORMDL 思わずしてしまったけれど、嫌だったのだろうか
+			PRINTFORML 「…………」
 		CASEELSE
-			PRINTFORMW �u�b�c�c�c�c�v
-			PRINTFORMDL �v�킸���Ă��܂�������ǁA���������̂��낤��
-			PRINTFORML �u�c�c�c�c�Œ�v
+			PRINTFORMW 「ッ…………」
+			PRINTFORMDL 思わずしてしまったけれど、嫌だったのだろうか
+			PRINTFORML 「…………最低」
 			
 	ENDSELECT
 	
 	
 	
-	;���^�����t�@�[�X�g�L�X
+	;正真正銘ファーストキス
 	
-	IF K17_GRT(ARG)>=K17C_�v�� && !CFLAG:K17C_ID:K17C_CF_FK && !TALENT:ARG:�L�X���o��
-		;�v�灪
+	IF K17_GRT(ARG)>=K17C_思慕 && !CFLAG:K17C_ID:K17C_CF_FK && !TALENT:ARG:キス未経験
+		;思慕↑
 		PRINTW
-		;���Ԓ�~���̃L�X�ŃL�X�o���オ�����Ⴄ�񂾂�˂ǂ����悤
-		;���o���͌���Ă΂��O�ɏ������Ⴄ�c�c���o�����������Ƃ��Ƃ���
-		;���̂Ƃ��냄���}���ł��L�X���o���̂܂܂Ȃ̂ŕ��u����
-		IF EXP:ARG:�L�X�o�� == 1
-			PRINTFORML �u���c�c���߂āc�c��v
-			PRINTFORMDL %CALLNAME:TARGET%�̃L�X�͌����ڂƂ͗����ɂƂĂ����X��������
+		;時間停止中のキスでキス経験上がっちゃうんだよねどうしよう
+		;未経験は口上呼ばれる前に消えちゃう……未経験だったかとっとくか
+		;今のところヤリマンでもキス未経験のままなので放置かな
+		IF EXP:ARG:キス経験 == 1
+			PRINTFORML 「私……初めて……よ」
+			PRINTFORMDL %CALLNAME:TARGET%のキスは見た目とは裏腹にとても初々しかった
 			PRINTW
 		ENDIF
-		IF (EXP:MASTER:�L�X�o�� == 1)
-			PRINTFORML �u%CALLNAME:MASTER%�����߂Ă������́H�v
-			PRINTFORML �u�����c�c�i�悩�����c�c�j�v
-			PRINTFORMDL %CALLNAME:MASTER%�͂��݂��̋C�������ʂ����悤�ȋC������
+		IF (EXP:MASTER:キス経験 == 1)
+			PRINTFORML 「%CALLNAME:MASTER%も初めてだったの？」
+			PRINTFORML 「そう……（よかった……）」
+			PRINTFORMDL %CALLNAME:MASTER%はお互いの気持ちが通じたような気がした
 			PRINTW
 		ENDIF
 		
-	ELSEIF !CFLAG:K17C_ID:K17C_CF_FK && (EXP:MASTER:�L�X�o�� == 1)
-		;�m�荇�����x
+	ELSEIF !CFLAG:K17C_ID:K17C_CF_FK && (EXP:MASTER:キス経験 == 1)
+		;知り合い程度
 		PRINTW
-		IF K17_GRT(ARG) >= K17C_���F�B
-			;���ǂ��Ȃ�n��
-			PRINTFORML �u���̏��߂āc�c�����Ɓc�c�����Ƃ����������̂Ɂv
-			PRINTFORMDL %CALLNAME:TARGET%�͂ƂĂ��s������������
-			IF (EXP:MASTER:�L�X�o�� == 1)
-				PRINTFORML �u%K17_CNAME()%���߂Ă������́H�v
-				IF TALENT:MASTER:���� == 2
-					PRINTFORML �u�����c�c�j�̐l���Ă���܂�S��Ȃ��̂�����ˁc�c�v
+		IF K17_GRT(ARG) >= K17C_お友達
+			;仲良くなり始め
+			PRINTFORML 「私の初めて……もっと……ちゃんとしたかったのに」
+			PRINTFORMDL %CALLNAME:TARGET%はとても不満そうだった
+			IF (EXP:MASTER:キス経験 == 1)
+				PRINTFORML 「%K17_CNAME()%初めてだったの？」
+				IF TALENT:MASTER:性別 == 2
+					PRINTFORML 「そう……男の人ってあんまり拘らないのかしらね……」
 				ELSE
-					PRINTFORML �u�c�c���̎q�Ȃ̂ɂ���܂�S��Ȃ��̂ˁc�c�v
+					PRINTFORML 「……女の子なのにあんまり拘らないのね……」
 				ENDIF
 			ENDIF
-			SIF !CFLAG:K17C_ID:K17C_CF_�f�[�g�C�x���g
-				PRINTFORML �u�������̌v�悪�䖳����A�����v
+			SIF !CFLAG:K17C_ID:K17C_CF_デートイベント
+				PRINTFORML 「こっちの計画が台無しよ、もう」
 		ELSE
-			;���l
-			PRINTFORML �u�c�c�c�c���I�v
-			PRINTFORMDL �т����I�@�ƁA�������r���^�����ł���
-			SIF CFLAG:TARGET:��݈����
-				PRINTFORML �u�������݂�����ꂽ������āA���͂��񂽂̐l�`����Ȃ���c�c�v
-			PRINTFORMDL %CALLNAME:TARGET%�̖ڂɏ����܂�������ł����c�c
-			BASE:ARG:�{�� += 1000
+			;他人
+			PRINTFORML 「…………っ！」
+			PRINTFORMDL びしゃん！　と、すごいビンタが飛んできた
+			SIF CFLAG:TARGET:弱み握られ
+				PRINTFORML 「いくら弱みを握られたからって、私はあんたの人形じゃないわ……」
+			PRINTFORMDL %CALLNAME:TARGET%の目に少し涙が浮かんでいた……
+			BASE:ARG:怒り += 1000
 		ENDIF
 	ENDIF
 	
-	;���[�h�]��
-	IF K17_GRT(ARG) >= K17C_�v��
-		SELECTCASE BASE:ARG:���[�h
+	;ムード評価
+	IF K17_GRT(ARG) >= K17C_思慕
+		SELECTCASE BASE:ARG:ムード
 			CASE IS >= 750
-				PRINTFORML �u���[�h�͍ō���������c�c�v
+				PRINTFORML 「ムードは最高だったわ……」
 			CASE IS >= 500
-				PRINTFORML �u����������Ƃ������[�h���撣���Ăق���������ˁv
+				PRINTFORML 「もうちょっとだけムードを頑張ってほしかったわね」
 			CASEELSE
-				PRINTFORML �u�ł�������͂����������[�h���l���ĂˁH�v
+				PRINTFORML 「でも次からはもう少しムードも考えてね？」
 		ENDSELECT
 	ENDIF
 	
 	
 	
-	;�ǂ������炵������ۑ�
+	;どっちからしたかを保存
 	SIF CFLAG:K17C_ID:K17C_CF_FK == 0
 		CFLAG:K17C_ID:K17C_CF_FK = -1
 	
-	CFLAG:K17C_ID:K17C_CF_FK�}�X�^�[++
-	TRYCALL K17_RELATION_EV( K17C_RTF_�L�X )
+	CFLAG:K17C_ID:K17C_CF_FKマスター++
+	TRYCALL K17_RELATION_EV( K17C_RTF_キス )
 	RETURN 1
 ENDIF
 
 RETURN 0
 
 ;*********************************************************************************
-;	�t�@�[�X�g�L�X�i�A���X�j�C�x���g
-;	�Ăڏo����M_KOJO_SPEVENT_K17_1�A�J�E���^�[�R�}���h�Ƃ���̂�
-;	���߂ăL�X���Ă΂ꂽ���̌���������ɏ����Ƃ�
-;	�o���Ɋ֌W�Ȃ��A���X���珉�߂Ă������p
+;	ファーストキス（アリス）イベント
+;	呼ぼ出しがM_KOJO_SPEVENT_K17_1、カウンターコマンドとあるので
+;	初めてキスが呼ばれた時の口上をここに書いとく
+;	経験に関係なくアリスから初めてした時用
 ;
-;	09/05	�����ȏ�ʂȂ̂Ŗ��O�ĂтɌŒ�
+;	09/05	微妙な場面なので名前呼びに固定
 ;
-;	����0	�F�L����ID
-;	�߂�l	�F�ʉߏ���̂�1�@��x�ڈȍ~0
+;	引数0	：キャラID
+;	戻り値	：通過初回のみ1　二度目以降0
 ;*********************************************************************************
 @K17_FIRSTKISS_ALICE(ARG)
 
-IF CFLAG:K17C_ID:K17C_CF_FK�A���X
-	CFLAG:K17C_ID:K17C_CF_FK�A���X = MIN(CFLAG:K17C_ID:K17C_CF_FK�A���X+1,10000)
+IF CFLAG:K17C_ID:K17C_CF_FKアリス
+	CFLAG:K17C_ID:K17C_CF_FKアリス = MIN(CFLAG:K17C_ID:K17C_CF_FKアリス+1,10000)
 	RETURN 0
 ELSE
 	SELECTCASE K17_GRT(ARG)
-		CASE IS >= K17C_����
-			PRINTFORML �u�����Ă��c�c�v
-			PRINTFORML �u�L�X�A���܂��傤�H�@����c�c����%K17_HEART()%�v
-			PRINTFORMDL %CALLNAME:MASTER%��%CALLNAME:TARGET%�̃L�X���󂯓��ꂽ�c�c
-			PRINTFORML �u�ӂӂ��A���������珉�߂Ă��Ă������ˁv
-		CASE IS >= K17C_�v��
-			PRINTFORML �u�D����c�c����%K17_HEART()%�v
-			PRINTFORMDL %CALLNAME:MASTER%�͕s�ӑł��C����%CALLNAME:TARGET%�ɃL�X�����ꂽ�c�c
-			PRINTFORML �u���������珉�߂Ă����������ˁv
+		CASE IS >= K17C_恋慕
+			PRINTFORML 「愛してるわ……」
+			PRINTFORML 「キス、しましょう？　んっ……ちゅ%K17_HEART()%」
+			PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%のキスを受け入れた……
+			PRINTFORML 「ふふっ、こっちから初めてしてやったわね」
+		CASE IS >= K17C_思慕
+			PRINTFORML 「好きよ……ちゅ%K17_HEART()%」
+			PRINTFORMDL %CALLNAME:MASTER%は不意打ち気味に%CALLNAME:TARGET%にキスをされた……
+			PRINTFORML 「こっちから初めてしちゃったわね」
 		CASEELSE
-			PRINTFORML �u����v
-			PRINTFORMDL %CALLNAME:MASTER%�͕s�ӑł��C����%CALLNAME:TARGET%�ɃL�X�����ꂽ�c�c
-			PRINTFORML �u�����炳����Ȃ�āc�c��̉������̂�A�Y�����l�v
+			PRINTFORML 「ちゅ」
+			PRINTFORMDL %CALLNAME:MASTER%は不意打ち気味に%CALLNAME:TARGET%にキスをされた……
+			PRINTFORML 「私からさせるなんて……一体何したのよ、ズルい人」
 	ENDSELECT
 	
-	;���^�����t�@�[�X�g�L�X�v��ȏ�
-	IF K17_GRT(ARG)>=K17C_�v�� && !CFLAG:K17C_ID:K17C_CF_FK && !TALENT:ARG:�L�X���o��
-		;�R�}���h�Ăяo���p�@M_KOJO_SPEVENT_K17_1�͕ʓr�p��
-		IF EXP:MASTER:�L�X�o�� == 1
-			PRINTFORML �u%CALLNAME:MASTER%�̏��߂āA����������������ˁv
-			PRINTFORML �u�������߂Ă�%CALLNAME:MASTER%�ł悩�����c�c�v
-			PRINTFORMDL ���݂��̋C�������ʂ����悤�ȋC������
+	;正真正銘ファーストキス思慕以上
+	IF K17_GRT(ARG)>=K17C_思慕 && !CFLAG:K17C_ID:K17C_CF_FK && !TALENT:ARG:キス未経験
+		;コマンド呼び出し用　M_KOJO_SPEVENT_K17_1は別途用意
+		IF EXP:MASTER:キス経験 == 1
+			PRINTFORML 「%CALLNAME:MASTER%の初めて、私が貰っちゃったわね」
+			PRINTFORML 「私も初めてが%CALLNAME:MASTER%でよかった……」
+			PRINTFORMDL お互いの気持ちが通じたような気がする
 			
 		ELSE
-			PRINTFORML �u���̏��߂Ă�v
-			PRINTFORMDL %CALLNAME:TARGET%�̃L�X�͌����ڂƂ͗����ɏ��X��������
+			PRINTFORML 「私の初めてよ」
+			PRINTFORMDL %CALLNAME:TARGET%のキスは見た目とは裏腹に初々しかった
 		ENDIF
 	ENDIF
 	
 	
 	
-	;�ǂ������炵������ۑ�
+	;どっちからしたかを保存
 	SIF CFLAG:K17C_ID:K17C_CF_FK == 0
 		CFLAG:K17C_ID:K17C_CF_FK = 1
 	
-	CFLAG:K17C_ID:K17C_CF_FK�A���X++
-	TRYCALL K17_RELATION_EV( K17C_RTF_�L�X )
+	CFLAG:K17C_ID:K17C_CF_FKアリス++
+	TRYCALL K17_RELATION_EV( K17C_RTF_キス )
 	RETURN 1
 ENDIF
 
 RETURN 0
 
 ;*********************************************************************************
-;	���Ԓ�~�o���̏�����
+;	時間停止バレの条件式
 ;
-;	������ƕ��G�ɂȂ����̂ŐV��
-;	�����܂ł��̃A���X�̌���݂̂̏�����
+;	ちょっと複雑になったので新設
+;	あくまでこのアリスの口上のみの条件式
 ;
-;	����0	�F�L����ID �ꉞ����ăA���X�ȊO���݂Ƃ�
-;	����1	�F�����_����{�l
-;	����2	�F�^��臒l
-;	�߂�l	�F�^�U
+;	引数0	：キャラID 一応いれてアリス以外かみとく
+;	引数1	：ランダム基本値
+;	引数2	：疑い閾値
+;	戻り値	：真偽
 ;*********************************************************************************
-@K17_CHECK_���Ԓ�~�o��(iID=K17C_ID,iRand_Base=20,iDoubt_Base=0)
+@K17_CHECK_時間停止バレ(iID=K17C_ID,iRand_Base=20,iDoubt_Base=0)
 #FUNCTION
 #DIM iID
 #DIM iRand_Base
 #DIM iDoubt_Base
 
-;�L����ID�`�F�b�N
+;キャラIDチェック
 SIF iID != K17C_ID
 	RETURNF 0
-;���łɃo���Ă邩
-SIF CFLAG:iID:���Ԓ�~�o�� == 1
+;すでにバレてるか
+SIF CFLAG:iID:時間停止バレ == 1
 	RETURNF 0
-SIF FLAG:�Ȃ肫�� == K17C_���ID
+SIF FLAG:なりきり == K17C_咲夜ID
 	RETURNF 1
-;���������̂�����
-SIF CFLAG:iID:�m�[�p�� == 2
+;あげたものか見る
+SIF CFLAG:iID:ノーパン == 2
 	RETURNF 0
-;�^��50�ȏォ����
-SIF CFLAG:iID:K17C_CF_�^�� < iDoubt_Base
+;疑い50以上か見る
+SIF CFLAG:iID:K17C_CF_疑い < iDoubt_Base
 	RETURNF 0
-;�A���X�̃p���c���邩����
-SIF !K17_CHECK_�A���p���c(iID)
+;アリスのパンツあるか見る
+SIF !K17_CHECK_輸送パンツ(iID)
 	RETURNF 0
-;�����_���ʉ�
-SIF !(K17_PERCENT(iRand_Base + CFLAG:iID:K17C_CF_�^��))
+;ランダム通過
+SIF !(K17_PERCENT(iRand_Base + CFLAG:iID:K17C_CF_疑い))
 	RETURNF 0
 	
 
@@ -458,225 +458,225 @@ RETURNF 1
 
 
 ;*********************************************************************************
-;	MASTER�̎��Ԓ�~�o�����̃e�L�X�g
+;	MASTERの時間停止バレ時のテキスト
 ;
-;	����0	�F�L����ID
-;	�߂�l	�F�^��0��1�@�^�������2
+;	引数0	：キャラID
+;	戻り値	：疑い0で1　疑いありで2
 ;*********************************************************************************
-@K17_���Ԓ�~�o��(ARG=K17C_ID)
-#DIM DYNAMIC iDown_�D���x=0
-#DIM DYNAMIC iDown_�M���x=0
+@K17_時間停止バレ(ARG=K17C_ID)
+#DIM DYNAMIC iDown_好感度=0
+#DIM DYNAMIC iDown_信頼度=0
 RESULT = 0
-IF CFLAG:ARG:K17C_CF_�^�� == 0
-	PRINTFORML �u�ӂ��c�c����Ȕ\�͂������Ă�����Ă����̂ɁA����ȗd���݂����ȃC�^�Y������Ȃ�āv
-	PRINTFORML �u�����H�@%K17_CNAME()%�̂���Ă邱�Ƃ͍˔\�̖��ʌ�����H�v
-	PRINTFORML �u�����m����肱��ȑf���炵���\�͎����Ă�z�Ȃ�āA%K17_CNAME(K17C_���ID)%��l�������Ȃ���v
-	PRINTFORMDW ���ǂ��ǁc�c
-	PRINTFORMDW �c�c�c�c���ǂ���
-	PRINTFORMDW �c�c�c���ǂ��ǁc�c�c���ǂ���
-	PRINTFORMDW %CALLNAME:MASTER%�͐l���ɂ��ď����l�����c�c�I
+IF CFLAG:ARG:K17C_CF_疑い == 0
+	PRINTFORML 「ふぅ……そんな能力を持っているっていうのに、こんな妖精みたいなイタズラするなんて」
+	PRINTFORML 「いい？　%K17_CNAME()%のやってることは才能の無駄遣いよ？」
+	PRINTFORML 「私が知る限りこんな素晴らしい能力持ってる奴なんて、%K17_CNAME(K17C_咲夜ID)%一人しかいないわ」
+	PRINTFORMDW くどくど……
+	PRINTFORMDW …………くどくど
+	PRINTFORMDW ………くどくど………くどくど
+	PRINTFORMDW %CALLNAME:MASTER%は人生について少し考えた……！
 	RESULT = 1
 ELSE
-	;�^����
-	PRINTFORML �u�c�c���܂Ŏ��̐g�̂ɃC�^�Y�����Ă��́A����ς�%K17_CNAME()%�������̂ˁc�c�v
+	;疑い中
+	PRINTFORML 「……今まで私の身体にイタズラしてたの、やっぱり%K17_CNAME()%だったのね……」
 	SELECTCASE K17_GRT(ARG)
-		CASE IS >= K17C_����
-			PRINTFORML �u�ӂ��c�c�m��Ȃ��l�ɃC�^�Y������Ă���񂶂�Ȃ������āA�s���ɂȂ����̂�c�c�v
-			PRINTFORML �u%K17_CNAME()%�ȊO�̐l�ɐg�̐G��ꂽ���Ȃ�ĂȂ��񂾂���c�c�΂����c�c�v
-			PRINTFORMDL %CALLNAME:MASTER%�̋��Ɋ�𖄂߁A%CALLNAME:TARGET%�͂ۂ��ۂ��ƒ@����
-			PRINTFORMDL %CALLNAME:TARGET%�͓{������A���S�̕����傫�������悤�������c�c
+		CASE IS >= K17C_恋慕
+			PRINTFORML 「ふぅ……知らない人にイタズラされているんじゃないかって、不安になったのよ……」
+			PRINTFORML 「%K17_CNAME()%以外の人に身体触られたくなんてないんだから……ばかぁ……」
+			PRINTFORMDL %CALLNAME:MASTER%の胸に顔を埋め、%CALLNAME:TARGET%はぽかぽかと叩いた
+			PRINTFORMDL %CALLNAME:TARGET%は怒りよりも、安心の方が大きかったようだった……
 			PRINTW
-			PRINTFORML �u���A�{���ĂȂ��킯����Ȃ�����ˁA�o���ĂȂ����c�c�v
-			PRINTFORMDL �����ł��Ȃ�����
-			CALL K17_MARK_��������()
-		CASE IS >= K17C_�v�爧��
-			PRINTFORML �u�c�c%K17_CNAME()%�Ȃ畁�ʂɁc�c�����A���Ɍ���ڂ��Ȃ������̂ˁc�c�v
-			iDown_�D���x = CFLAG:ARG:�D���x/6
-			iDown_�M���x = CFLAG:ARG:�M���x/6
-			CALL K17_MARK_��������(1)
-		CASE IS >= K17C_�v��
-			PRINTFORML �u�c�c���؂�ꂽ�C����c�c�����A��������Ɋ��҂�������Ă������Ȃ̂ˁv
-			PRINTFORML �u�c�O��c�c�v
-			iDown_�D���x = CFLAG:ARG:�D���x/4
-			iDown_�M���x = CFLAG:ARG:�M���x/4
-			CALL K17_MARK_��������(2)
+			PRINTFORML 「あ、怒ってないわけじゃないからね、覚えてなさい……」
+			PRINTFORMDL そうでもなかった
+			CALL K17_MARK_反発刻印()
+		CASE IS >= K17C_思慕逢引
+			PRINTFORML 「……%K17_CNAME()%なら普通に……いえ、私に見る目がなかったのね……」
+			iDown_好感度 = CFLAG:ARG:好感度/6
+			iDown_信頼度 = CFLAG:ARG:信頼度/6
+			CALL K17_MARK_反発刻印(1)
+		CASE IS >= K17C_思慕
+			PRINTFORML 「……裏切られた気分よ……いえ、私が勝手に期待しちゃってただけなのね」
+			PRINTFORML 「残念よ……」
+			iDown_好感度 = CFLAG:ARG:好感度/4
+			iDown_信頼度 = CFLAG:ARG:信頼度/4
+			CALL K17_MARK_反発刻印(2)
 		CASEELSE
-			PRINTFORML �u%K17_CNAME()%���Ă��������l�������̂ˁc�c�v
-			PRINTFORML �u�c�O��c�c�v
-			PRINTFORMDL %CALLNAME:MASTER%��%CALLNAME:TARGET%�Ɋ��S�Ɍ����Ă��܂����悤���c�c
-			iDown_�D���x = CFLAG:ARG:�D���x
-			iDown_�M���x = CFLAG:ARG:�M���x
-			CALL K17_MARK_��������(3)
+			PRINTFORML 「%K17_CNAME()%ってそういう人だったのね……」
+			PRINTFORML 「残念よ……」
+			PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%に完全に嫌われてしまったようだ……
+			iDown_好感度 = CFLAG:ARG:好感度
+			iDown_信頼度 = CFLAG:ARG:信頼度
+			CALL K17_MARK_反発刻印(3)
 	ENDSELECT
 	RESULT = 2
 ENDIF
 
-;�D���x�ƐM���x�̕ω�
-IF iDown_�D���x || iDown_�M���x
+;好感度と信頼度の変化
+IF iDown_好感度 || iDown_信頼度
 	PRINTL
-	PRINTFORMDL �D���x�|{iDown_�D���x}
-	PRINTFORMDL �M���x�|{iDown_�M���x}
+	PRINTFORMDL 好感度－{iDown_好感度}
+	PRINTFORMDL 信頼度－{iDown_信頼度}
 ENDIF
-CFLAG:ARG:�D���x-=iDown_�D���x
-CFLAG:ARG:�M���x-=iDown_�M���x
-;��~�o��
-CFLAG:ARG:���Ԓ�~�o�� = 1
-;�^��������A�����o�����r�����Ă���Ύ��o
-SIF TALENT:ARG:����  == -1 && CFLAG:ARG:K17C_CF_�^��
-	TALENT:ARG:���� = 0
+CFLAG:ARG:好感度-=iDown_好感度
+CFLAG:ARG:信頼度-=iDown_信頼度
+;停止バレ
+CFLAG:ARG:時間停止バレ = 1
+;疑いがあり、無自覚処女喪失していれば自覚
+SIF TALENT:ARG:処女  == -1 && CFLAG:ARG:K17C_CF_疑い
+	TALENT:ARG:処女 = 0
 
 RETURN RESULT
 
 ;*********************************************************************************
-;	�������J�n���ꂽ�Ƃ��̃C�x���g
-;	�A���X���痐�𑊎�ɑ΂��锽��
-;	����o�Ƃ��ꏏ�ɉ����|���A�����|����Ȃǂ̔����͊e���ł��
-;	���̂��Ƃ�����������銴��
+;	乱交が開始されたときのイベント
+;	アリスから乱交相手に対する反応
+;	情事発覚とか一緒に押し倒し、押し倒されなどの反応は各所でやる
+;	そのあとこれをくっつける感じ
 ;
-;	����0	�F���𑊎��ID
+;	引数0	：乱交相手のID
 ;*********************************************************************************
-@K17_�����J�n(ARG)
+@K17_乱交開始(ARG)
 
 SELECTCASE ARG
-	;�C�����n
-	CASE K17C_�얲ID,K17C_������ID,K17C_�p�`�����[ID,K17C_�H��ID,K17C_���ID,K17C_���f�B�X��ID
-		;�A���X�����l�ȏꍇ
-		IF TALENT:TARGET:���l
-			PRINTFORML �u�c�c���āA�Ȃ��ɁH�@%K17_CNAME(ARG)%%K17_RS("�Ƃ�Ă�́H/�p���������́H/�Ԃ��Ȃ��Ă���")%�v
-			PRINTFORML �u����%K17_CNAME(ARG)%�A%K17_RS("������/��������Ⴂ/�������ɗ���")%�ꏏ��%K17_RS("�����Ă����܂���/������Ă��܂���")%�v
-			PRINTFORML �u���A�ł��ꉞ�A���̂Ȃ񂾂���˂��v
-			PRINTFORMDL �Ȃ񂾂����������ƂɂȂ���������C������c�c
-		;���肪���l������@������c�c
-		ELSEIF TALENT:ARG:���l
-			PRINTFORML �u���́A�{���Ɉꏏ�ɂ��Ă����́H�@%K17_CNAME(ARG)%�c�c�Ȃ炢�����ǁc�c�������Ȃ�����ˁH�v
-			PRINTFORMDL ����������%CALLNAME:TARGET%�͏�����������������
+	;気安い系
+	CASE K17C_霊夢ID,K17C_魔理沙ID,K17C_パチュリーID,K17C_幽香ID,K17C_咲夜ID,K17C_メディスンID
+		;アリスが恋人な場合
+		IF TALENT:TARGET:恋人
+			PRINTFORML 「……って、なぁに？　%K17_CNAME(ARG)%%K17_RS("照れてるの？/恥ずかしいの？/赤くなってるわよ")%」
+			PRINTFORML 「さぁ%K17_CNAME(ARG)%、%K17_RS("おいで/いらっしゃい/こっちに来て")%一緒に%K17_RS("愛してあげましょ/搾り取ってやりましょ")%」
+			PRINTFORML 「あ、でも一応、私のなんだからねっ」
+			PRINTFORMDL なんだかすごいことになっちゃった気がする……
+		;相手が恋人か見る　あわわわ……
+		ELSEIF TALENT:ARG:恋人
+			PRINTFORML 「その、本当に一緒にしていいの？　%K17_CNAME(ARG)%……ならいいけど……遠慮しないからね？」
+			PRINTFORMDL そう言いつつも%CALLNAME:TARGET%は少し遠慮がちだった
 		ELSE
-			PRINTFORML �u����%K17_CNAME(ARG)%�A%K17_RS("������/��������Ⴂ/�������ɗ���")%�ꏏ��%K17_RS("�����Ă����܂���/������Ă��܂���")%�v
-			PRINTFORMDL �Ȃ񂾂����������ƂɂȂ���������C������c�c
+			PRINTFORML 「さぁ%K17_CNAME(ARG)%、%K17_RS("おいで/いらっしゃい/こっちに来て")%一緒に%K17_RS("愛してあげましょ/搾り取ってやりましょ")%」
+			PRINTFORMDL なんだかすごいことになっちゃった気がする……
 		ENDIF
-	;���h�n
-	CASE K17C_����ID,K17C_���C�YID,K17C_�_�YID,K17C_���qID
+	;尊敬系
+	CASE K17C_魅魔ID,K17C_ルイズID,K17C_神綺ID,K17C_夢子ID
 		
-		;�A���X�����l�ȏꍇ
-		IF TALENT:TARGET:���l
-			PRINTFORML �u%K17_CNAME(ARG)%�ɖ{�C�o���ꂽ��A������G��Ȃ�����v
-			PRINTFORMDL %CALLNAME:MASTER%�Ɋ��Y��%CALLNAME:TARGET%�́A�ڂ���Ƃ����ꂢ��
-			PRINTFORML �u%K17_CNAME(ARG)%�c�c�ꉞ�����Ă����܂����ǁA���̗��l�Ȃ�ł�����˂��v
-		;���肪���l������@���������c�c
-		ELSEIF TALENT:ARG:���l
-			PRINTFORMDL %CALLNAME:TARGET%�͍Q�Ă��l�q�ŋ��Z�܂��𐳂�
-			PRINTFORML �u�c�c%K17_CNAME(ARG)%�A�ꏏ�ɂ�����ł����H�v
-			PRINTFORMDL %CALLNAME:TARGET%�͒������ƂĂ����k�����l�q������
+		;アリスが恋人な場合
+		IF TALENT:TARGET:恋人
+			PRINTFORML 「%K17_CNAME(ARG)%に本気出されたら、私じゃ敵わないもん」
+			PRINTFORMDL %CALLNAME:MASTER%に寄り添う%CALLNAME:TARGET%は、ぼそりとそう呟いた
+			PRINTFORML 「%K17_CNAME(ARG)%……一応言っておきますけど、私の恋人なんですからねっ」
+		;相手が恋人か見る　あわわわわわわ……
+		ELSEIF TALENT:ARG:恋人
+			PRINTFORMDL %CALLNAME:TARGET%は慌てた様子で居住まいを正す
+			PRINTFORML 「……%K17_CNAME(ARG)%、一緒にいいんですか？」
+			PRINTFORMDL %CALLNAME:TARGET%は珍しくとても恐縮した様子だった
 		ELSE
-			PRINTFORML �u%K17_CNAME(ARG)%�c�c�����ƁA�ꏏ�ɂ����Ă��炢�܂��ˁv
-			PRINTFORMDL %CALLNAME:TARGET%�͒��������k�����l�q������
+			PRINTFORML 「%K17_CNAME(ARG)%……えっと、一緒にさせてもらいますね」
+			PRINTFORMDL %CALLNAME:TARGET%は珍しく恐縮した様子だった
 		ENDIF
 		PRINTW
-		PRINTFORML �u�Ȃ�Ċ炵�Ă�̂�%K17_CNAME()%�c�c�΂����A%K17_CNAME(ARG)%�̋����߂�c�c�v
-		PRINTFORML �i����΁A����ׂĂ���ˁc�c�������j
-	;�m��Ȃ��l
+		PRINTFORML 「なんて顔してるのよ%K17_CNAME()%……ばかっ、%K17_CNAME(ARG)%の胸見過よ……」
+		PRINTFORML （今絶対、見比べてたわね……もうっ）
+	;知らない人
 	CASEELSE
-		;�A���X�����l�ȏꍇ
-		IF TALENT:TARGET:���l
-			PRINTFORML �u�c�c�����ƈꉞ�����Ă����܂����ǁA���ꎄ�̂�����ˁH�v
-			PRINTFORML �u�����A���߂�Ȃ����A�����͂��Ȃ��ĕ��C��A���̐l�A���������l�ł���H�v
-			PRINTFORML �u�����ƁA%K17_CNAME(ARG)%�H�@�ł����̂�����c�c�v
-			PRINTFORML �u�c�c�܂������������A����Ȃ������ǂ��ŕ߂܂��Ă����̂�v
-			PRINTFORMDL %CALLNAME:TARGET%��%CALLNAME:(ARG)%��������ƕ������߂Ă݂���
-		;���肪���l
-		ELSEIF TALENT:ARG:���l
-			PRINTFORML �u������Ɓc�c���̖��A�{���̎q��ˁH�v
-			PRINTFORMDL %CALLNAME:TARGET%��%CALLNAME:MASTER%�Ɏ��ł����Ă���
-			PRINTFORML �u�����ƁA%K17_CNAME(ARG)%�H�@�ł����̂�����c�c�v
-			PRINTFORML �u�킩������A��낵���c�c�v
-			PRINTFORMDL ����������%CALLNAME:TARGET%�͏�����������������
-		;���݂����l����Ȃ��ꍇ
+		;アリスが恋人な場合
+		IF TALENT:TARGET:恋人
+			PRINTFORML 「……えっと一応言っておきますけど、これ私のだからね？」
+			PRINTFORML 「ああ、ごめんなさい、遠慮はしなくて平気よ、この人、こういう人でしょ？」
+			PRINTFORML 「えっと、%K17_CNAME(ARG)%？　でいいのかしら……」
+			PRINTFORML 「……まったくもうっ、こんないい娘どこで捕まえてきたのよ」
+			PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:(ARG)%をぎゅっと抱きしめてみせた
+		;相手が恋人
+		ELSEIF TALENT:ARG:恋人
+			PRINTFORML 「ちょっと……あの娘、本命の子よね？」
+			PRINTFORMDL %CALLNAME:TARGET%が%CALLNAME:MASTER%に耳打ちしてくる
+			PRINTFORML 「えっと、%K17_CNAME(ARG)%？　でいいのかしら……」
+			PRINTFORML 「わかったわ、よろしく……」
+			PRINTFORMDL そう言いつつも%CALLNAME:TARGET%は少し遠慮がちだった
+		;お互い恋人じゃない場合
 		ELSE
-			PRINTFORML �u�����ƁA%K17_CNAME(ARG)%�H�@�ł����̂�����c�c�v
-			PRINTFORML �u���������ċC������̂�����ˁc�c�H�v
-			PRINTFORML �u�ӂӂ��A�����ē����l�D���Ȃ�ł���H�v
+			PRINTFORML 「えっと、%K17_CNAME(ARG)%？　でいいのかしら……」
+			PRINTFORML 「私たちって気があるのかしらね……？」
+			PRINTFORML 「ふふっ、だって同じ人好きなんでしょ？」
 		ENDIF
 ENDSELECT
 RETURN 1
 
 ;*********************************************************************************
-;	�����|���b���^�C�v�I��
+;	押し倒し喘ぎタイプ選択
 ;
-;	�Œ������RT�̗��l
-;	�����|����o���ς�
-;	�����|���Œʏ�ȊO�̚b���^�C�v���o���ς�
+;	最低条件はRTの恋人
+;	押し倒され経験済み
+;	押し倒しで通常以外の喘ぎタイプを経験済み
 ;*********************************************************************************
-@K17_�����|���b���^�C�v�I��
+@K17_押し倒し喘ぎタイプ選択
 
-IF FIRSTTIME("�����|���b���^�C�v�I��")
-	PRINTFORML �u���A���߂�Ȃ����B������Ƒ҂��āc�c���́c�c�v
-	PRINTFORML �u�������Ă�����Ă��āA�������񂾂��ǁc�c%K17_CNAME()%�����ɖO�������Ȃ���������ƐS�z�Ȃ́c�c�v
-	PRINTFORML �u%K17_CNAME()%�����������ƁA�������Ȃ��ŁA�D���ɂ��āc�c�����̂�H�v
+IF FIRSTTIME("押し倒し喘ぎタイプ選択")
+	PRINTFORML 「あ、ごめんなさい。ちょっと待って……その……」
+	PRINTFORML 「いつもしてもらっていて、嬉しいんだけど……%K17_CNAME()%が私に飽きちゃわないかちょっと心配なの……」
+	PRINTFORML 「%K17_CNAME()%がしたいこと、遠慮しないで、好きにして……いいのよ？」
 	
 ELSE
-	PRINTFORML �u�����ƁA�����͂ǂ������Ⴂ�����c�c�́H�v
+	PRINTFORML 「えっと、今日はどうしちゃいたい……の？」
 ENDIF
 PRINTL
 {
 CALL K17_ASK_M
-	("�����ʂ蕁�ʂɁc�c",1,
-	@"%CALLNAME:TARGET%�ɐ��~���󂯎~�߂ė~�����c�c",CFLAG:K17C_CF_��_����`���n,
-	@"%CALLNAME:TARGET%�Ɩ�����������������������c�c",CFLAG:K17C_CF_��_���ӏP���n,
-	@"������%CALLNAME:TARGET%��Ƃ������c�c",CFLAG:K17C_CF_��_������n,
-	@"�ނ��뉟���|���ꂽ���c�c",1)
+	("いつも通り普通に……",1,
+	@"%CALLNAME:TARGET%に性欲を受け止めて欲しい……",CFLAG:K17C_CF_受け_お手伝い系,
+	@"%CALLNAME:TARGET%と無理矢理えっちごっこしたい……",CFLAG:K17C_CF_受け_合意襲い系,
+	@"嫌がる%CALLNAME:TARGET%を犯したい……",CFLAG:K17C_CF_受け_無理矢理系,
+	@"むしろ押し倒されたい……",1)
 }
 
 SELECTCASE RESULT
 	CASE 0
-		CALL K17_SET_AUTO_PVOICE(,,K17C_��_���˂���n)
-		PRINTFORML �u�����ʂ�ŁA�����񂾁c�c�ӂӂ��v
-		PRINTFORMDL %CALLNAME:TARGET%�͏������Ԃ�߂Ăɂ₯��
-		PRINTFORMDL �����Ă�����%CALLNAME:MASTER%�̎����֊���񂹂Ě���
-		PRINTFORML �u����%K17_CNAME()%��%K17_RS("���u���u/�ÁX")%�������A�D����H%K17_HEART()%�v
+		CALL K17_SET_AUTO_PVOICE(,,K17C_受け_おねだり系)
+		PRINTFORML 「いつも通りで、いいんだ……ふふっ」
+		PRINTFORMDL %CALLNAME:TARGET%は少し顔を赤らめてにやけた
+		PRINTFORMDL そしてすっと%CALLNAME:MASTER%の耳元へ顔を寄せて囁く
+		PRINTFORML 「私も%K17_CNAME()%と%K17_RS("ラブラブ/甘々")%えっち、好きよ？%K17_HEART()%」
 		PRINTW
 	CASE 1
-		CALL K17_SET_AUTO_PVOICE(,,K17C_��_����`���n)
-		PRINTFORML �u����%K17_RS("�l�`�݂�����/")%�c�c%K17_RS("�D�����肵���Ⴂ������/���~�����̂��߂Ɏg��������")%�c�c�v
-		PRINTFORMDL %CALLNAME:MASTER%�̑I���𕷂��āA%CALLNAME:TARGET%�͈�l���������Ƒ��������C�荇�킹�Ă���
-		PRINTFORML �u�������A���āc�c�v
+		CALL K17_SET_AUTO_PVOICE(,,K17C_受け_お手伝い系)
+		PRINTFORML 「私を%K17_RS("人形みたいに/")%……%K17_RS("好き勝手しちゃいたいんだ/性欲処理のために使いたいんだ")%……」
+		PRINTFORMDL %CALLNAME:MASTER%の選択を聞いて、%CALLNAME:TARGET%は一人もじもじと太ももを擦り合わせていた
+		PRINTFORML 「いいわよ、来て……」
 		PRINTW
 	CASE 2
-		CALL K17_SET_AUTO_PVOICE(,,K17C_��_���ӏP���n)
-		PRINTFORML �u�����H�@��������H�@�{�C�ł���Ȃ��ƁA���̎q�ɂ����Ⴞ�߂Ȃ񂾂���ˁc�c�v
-		PRINTFORMDL %CALLNAME:MASTER%���y���G���ƁA%CALLNAME:TARGET%�͕��i����͍l�����Ȃ��悤�Ɏ�X�����ւ��ꍞ��ł��܂�
-		PRINTFORML �u���₟%K17_HEART()%�@���\���Ȃ��Łc�c�v
-		PRINTFORMDL %CALLNAME:MASTER%�͏����߈����������Č˘f�����A%CALLNAME:TARGET%�͊���񂹗D��������
+		CALL K17_SET_AUTO_PVOICE(,,K17C_受け_合意襲い系)
+		PRINTFORML 「いい？　ごっこよ？　本気でこんなこと、女の子にしちゃだめなんだからね……」
+		PRINTFORMDL %CALLNAME:MASTER%が軽く触れると、%CALLNAME:TARGET%は普段からは考えられないように弱々しくへたれ込んでしまう
+		PRINTFORML 「いやぁ%K17_HEART()%　乱暴しないで……」
+		PRINTFORMDL %CALLNAME:MASTER%は少し罪悪感を感じて戸惑うが、%CALLNAME:TARGET%は顔を寄せ優しく囁く
 		PRINTW
-		PRINTFORML �u%K17_RS("���C/���v")%�A���Z��c�c%K17_RS("�߂��Ⴍ�����/���\��/��")%����%K17_HEART()%�v
+		PRINTFORML 「%K17_RS("平気/大丈夫")%、演技よ……%K17_RS("めちゃくちゃに/乱暴に/犯")%して%K17_HEART()%」
 		PRINTW
 	CASE 3
-		CALL K17_SET_AUTO_PVOICE(,,K17C_��_������n)
-		PRINTFORML �u������c�c�I�@�ӂ����Ȃ��ł��I�@%K17_CNAME()%���čŒ�˂��I�v
-		PRINTFORMDL �}�ɋ��ۂ����%CALLNAME:MASTER%�͔��˓I��%CALLNAME:TARGET%���痣�ꂽ
-		PRINTFORMDL �����%CALLNAME:MASTER%�����āA%CALLNAME:TARGET%�͎����֊���񂹂Ă����ƚ���
+		CALL K17_SET_AUTO_PVOICE(,,K17C_受け_無理矢理系)
+		PRINTFORML 「いやっ……！　ふざけないでっ！　%K17_CNAME()%って最低ねっ！」
+		PRINTFORMDL 急に拒否されて%CALLNAME:MASTER%は反射的に%CALLNAME:TARGET%から離れた
+		PRINTFORMDL そんな%CALLNAME:MASTER%を見て、%CALLNAME:TARGET%は耳元へ顔を寄せてそっと囁く
 		PRINTW
-		PRINTFORML �u���v��c�c�Ƃ���%K17_HEART()%�v
+		PRINTFORML 「大丈夫よ……犯して%K17_HEART()%」
 		PRINTW
 	CASE 4
-		CFLAG:���ӂ� = 2
+		CFLAG:うふふ = 2
 {
 		CALL K17_CHOICE(
-			"�ւ��c�c�ǂ�ȕ��ɂ��ꂿ�Ⴂ�����́H",
-			@"%CALLNAME:TARGET%�̍D���Ȃ悤�Ɂc�c",
-			@"%CALLNAME:TARGET%�ɍi��ꂽ���c�c",
-			@"%CALLNAME:TARGET%�ɏP��ꂿ�Ⴂ�����c�c",
-			@"%CALLNAME:TARGET%�ɂ��d�u�����ꂽ���c�c")
+			"へぇ……どんな風にされちゃいたいの？",
+			@"%CALLNAME:TARGET%の好きなように……",
+			@"%CALLNAME:TARGET%に絞られたい……",
+			@"%CALLNAME:TARGET%に襲われちゃいたい……",
+			@"%CALLNAME:TARGET%にお仕置きされたい……")
 }
-		;�^�C�v���߂Ă���Ăׂ΂���
+		;タイプ決めてから呼べばいい
 		SELECTCASE RESULT
 			CASE 0
-				CFLAG:K17C_ID:K17C_CF_�b���^�C�v = K17C_�U��_����`���n
+				CFLAG:K17C_ID:K17C_CF_喘ぎタイプ = K17C_攻め_お手伝い系
 			CASE 1
-				CFLAG:K17C_ID:K17C_CF_�b���^�C�v = K17C_�U��_���˂���n
+				CFLAG:K17C_ID:K17C_CF_喘ぎタイプ = K17C_攻め_おねだり系
 			CASE 2
-				CFLAG:K17C_ID:K17C_CF_�b���^�C�v = K17C_�U��_���ӏP���n
+				CFLAG:K17C_ID:K17C_CF_喘ぎタイプ = K17C_攻め_合意襲い系
 			CASE 3
-				CFLAG:K17C_ID:K17C_CF_�b���^�C�v = K17C_�U��_������n
+				CFLAG:K17C_ID:K17C_CF_喘ぎタイプ = K17C_攻め_無理矢理系
 		ENDSELECT
 		
 		CALL M_KOJO_EVENT_K17_10(1,0)
@@ -685,353 +685,353 @@ RETURN 1
 
 
 ;*********************************************************************************
-;	�����r�����̃C�x���g
-;	���[���߂��A������̃v���C�I���e�B�Ԉ���Ă�ȁA�n�̕������Ȃ���
+;	処女喪失時のイベント
+;	あーだめだ、無理矢理のプライオリティ間違ってるな、地の文直さないと
 ;
-;	����0	�F�L����ID
-;	�߂�l	�F���۔���
+;	引数0	：キャラID
+;	戻り値	：成否判定
 ;*********************************************************************************
-@K17_�����r��(ARG=K17C_ID)
-;�񏈏��Ȃ�߂�
-SIF TCVAR:ARG:�j�Z == 0 || FLAG:���Ԓ�~
+@K17_処女喪失(ARG=K17C_ID)
+;非処女なら戻す
+SIF TCVAR:ARG:破瓜 == 0 || FLAG:時間停止
 	RETURN 0
 
 ;-------------------------------------------------
-;�����o�����r���̃`�F�b�N
-;���ӂ̂Ƃ��̂�
+;無自覚処女喪失のチェック
+;合意のときのみ
 ;-------------------------------------------------
-IF TCVAR:ARG:�j�Z == -1 && !FLAG:���Ԓ�~ && !TCVAR:ARG:�D�� && !CFLAG:MASTER:�C�^�Y��
-	;PRINTFORMW %CALLNAME:ARG%�͋�ɂ炵����ɂ������Ȃ��������Ƃɍ��f���Ă���c
-	PRINTFORML �i���c�c����A�v�������X�����āc�c������������c�c�H�j
-	IF K17_GRT(ARG) >= K17C_�v�� && TCVAR:ARG:����� != 1 && CFLAG:K17C_ID:K17C_CF_�b���^�C�v != K17C_��_���ӏP���n && CFLAG:K17C_ID:K17C_CF_�b���^�C�v != K17C_��_������n
-		PRINTFORML �u%K17_AP_NUM(2)%�c�c���A���̂ˁc�c���́A���߂Ă������́c�c�v
-		PRINTFORML �u�ł��ˁA�ɂ��Ȃ������́c�c������āc�c���́A�������������������悩�����̂�����H�@%K17_AP_NUM(2,1)%�v
+IF TCVAR:ARG:破瓜 == -1 && !FLAG:時間停止 && !TCVAR:ARG:泥酔 && !CFLAG:MASTER:イタズラ
+	;PRINTFORMW %CALLNAME:ARG%は苦痛らしい苦痛を感じなかったことに困惑している…
+	PRINTFORML （あ……あれ、思ったよりスルって……入っちゃった……？）
+	IF K17_GRT(ARG) >= K17C_思慕 && TCVAR:ARG:無理矢理 != 1 && CFLAG:K17C_ID:K17C_CF_喘ぎタイプ != K17C_受け_合意襲い系 && CFLAG:K17C_ID:K17C_CF_喘ぎタイプ != K17C_受け_無理矢理系
+		PRINTFORML 「%K17_AP_NUM(2)%……あ、あのね……私は、初めてだったの……」
+		PRINTFORML 「でもね、痛くなかったの……これって……その、私たちすごく相性がよかったのかしら？　%K17_AP_NUM(2,1)%」
 	ENDIF
-	PRINTFORMDL �Ƃ��ɑr�����Ă���Ƃ����̂ɁA%CALLNAME:TARGET%�͖����ɏ������ƐM���Ă����悤���c�c
+	PRINTFORMDL とうに喪失しているというのに、%CALLNAME:TARGET%は未だに処女だと信じていたようだ……
 	RETURN 1
 ENDIF
 
 
-;�֌W���ʂɒn�̕����ς��̂őΉ�
-IF TCVAR:ARG:�D��
-	;PRINTFORMW %CALLNAME:ARG%�͍��������ӎ��̒��ŏ�����D���Ă��܂����c�c
-	PRINTFORML �u���J���c�c�Ȃ��ɁH�@�������ɂ��c�c�悧�v
-	PRINTFORMDL �O��s�o��%CALLNAME:TARGET%�͉������ꂽ���悭�킩���Ă��Ȃ��悤��
-;�������@�ǂ��q�͖����Ă���ԂɃ}�}�ɂ����Ⴈ���ˁ`
-ELSEIF CFLAG:ARG:����
-	;PRINTFORMW %CALLNAME:ARG%�̏��߂Ă͖����Ă���ԂɒD���Ă��܂����c�c
-	PRINTFORML �u�c�c�ӂɂ���I�H�@�c�c�v
-	PRINTFORMDL %CALLNAME:TARGET%�̐g�̂���u�r�N���Ɣ����������A�������܂܂�����
-ELSEIF TALENT:ARG:���m
-	;PRINTFORMW ���m���̖R����%CALLNAME:ARG%�͉������ꂽ�̂��킩�炸�A�����r���̒ɂ݂Ɍ˘f�������Ă���c�c
-	;PRINTFORMW %CALLNAME:MASTER%��%CALLNAME:ARG%�𗎂���������
-	PRINTFORML �u���J���c�c�Ȃ񂩂��c�c���҂��񂶂񂵂��c�c�悧�v
+;関係性別に地の文が変わるので対応
+IF TCVAR:ARG:泥酔
+	;PRINTFORMW %CALLNAME:ARG%は混濁した意識の中で処女を奪われてしまった……
+	PRINTFORML 「い゛っ……なぁに？　あそこ痛い……よぉ」
+	PRINTFORMDL 前後不覚の%CALLNAME:TARGET%は何をされたかよくわかっていないようだ
+;睡眠姦　良い子は眠っている間にママにしちゃおうね～
+ELSEIF CFLAG:ARG:睡眠
+	;PRINTFORMW %CALLNAME:ARG%の初めては眠っている間に奪われてしまった……
+	PRINTFORML 「……ふにゃっ！？　……」
+	PRINTFORMDL %CALLNAME:TARGET%の身体が一瞬ビクリと反応したが、眠ったままだった
+ELSEIF TALENT:ARG:無知
+	;PRINTFORMW 性知識の乏しい%CALLNAME:ARG%は何をされたのかわからず、処女喪失の痛みに戸惑い怯えている……
+	;PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:ARG%を落ち着かせた
+	PRINTFORML 「い゛っ……なんかぁ……お股じんじんした……よぉ」
 
-ELSEIF TCVAR:ARG:����� == 1 || (CFLAG:K17C_ID:K17C_CF_�b���^�C�v & K17C_�b��F_�P�� && !(CFLAG:K17C_ID:K17C_CF_�b���^�C�v & K17C_�b��F_�U��))
-	;�������or �P���n�̎�
-	;PRINTFORMW �D�ӂ������Ă�������ɗ��؂�ꂽ%CALLNAME:ARG%�́A�嗱�̗܂𗬂��n�߂��c�c
-	;PRINTFORMW %CALLNAME:ARG%�̒�R�ނȂ����A%CALLNAME:MASTER%�ɏ�����D���Ă��܂����c�c
-	;�������肵�Ă���������͂�
-	PRINTFORML �u�₾��%K17_AP_DEC()%�@�}��Ȃ���%K17_AP_DEC()%�@�킽���A�������Ȃ�%K17_AP_DEC()%�@�����畁�ʂɂ��₠������%K17_AP_DEC(1)%�v
-	PRINTFORML �u�����Ă�c�c����������Ă����c�c%K17_AP_DEC(1)%�v
-	PRINTFORMDL ��R����%CALLNAME:TARGET%�����������A��C��%TINKO(PLAYER)%��˂�����%CALLNAME:MASTER%�͋����ɏ�����D����
-	PRINTFORML �u����ȁc�c���߂ĂȂ̂Ɂc�c�Œ��%K17_AP_DEC(1)%�v
+ELSEIF TCVAR:ARG:無理矢理 == 1 || (CFLAG:K17C_ID:K17C_CF_喘ぎタイプ & K17C_喘ぎF_襲い && !(CFLAG:K17C_ID:K17C_CF_喘ぎタイプ & K17C_喘ぎF_攻め))
+	;無理矢理つきor 襲い系の受け
+	;PRINTFORMW 好意を持っていた相手に裏切られた%CALLNAME:ARG%は、大粒の涙を流し始めた……
+	;PRINTFORMW %CALLNAME:ARG%の抵抗むなしく、%CALLNAME:MASTER%に処女を奪われてしまった……
+	;縛ったりしてもここくるはず
+	PRINTFORML 「やだっ%K17_AP_DEC()%　挿れないで%K17_AP_DEC()%　わたっ、私処女なの%K17_AP_DEC()%　だから普通にいやああああ%K17_AP_DEC(1)%」
+	PRINTFORML 「入ってる……入っちゃってるよっ……%K17_AP_DEC(1)%」
+	PRINTFORMDL 抵抗する%CALLNAME:TARGET%を押さえつけ、一気に%TINKO(PLAYER)%を突き入れ%CALLNAME:MASTER%は強引に処女を奪った
+	PRINTFORML 「こんな……初めてなのに……最低っ%K17_AP_DEC(1)%」
 	
-;�e�������肪��l(���ݐe�����Ȃ��̂ŁA���l�ő�p�@����ꊇ
-ELSEIF TALENT:ARG:����
-	;���灕���l
-	;PRINTFORMW %CALLNAME:ARG%��%CALLNAME:MASTER%�����߂Ă̑���ł��鎖�ɂ��̏�Ȃ��K���������Ă���悤���c�c
-	;����
-	;PRINTFORMW %CALLNAME:ARG%��%CALLNAME:MASTER%�ɏ����������ꂽ���ɍK���������Ă���悤���c�c
-	IF !(CFLAG:K17C_ID:K17C_CF_�b���^�C�v & K17C_�b��F_�U��)
-		;��
-		;�˂���n
+;親愛かつ相手が主人(現在親愛がないので、恋人で代用　恋慕一括
+ELSEIF TALENT:ARG:恋慕
+	;恋慕＆恋人
+	;PRINTFORMW %CALLNAME:ARG%は%CALLNAME:MASTER%が初めての相手である事にこの上ない幸せを感じているようだ……
+	;恋慕
+	;PRINTFORMW %CALLNAME:ARG%は%CALLNAME:MASTER%に処女を捧げられた事に幸福を感じているようだ……
+	IF !(CFLAG:K17C_ID:K17C_CF_喘ぎタイプ & K17C_喘ぎF_攻め)
+		;受け
+		;ねだり系
 		
-		PRINTFORML �u���A�}�ꂿ�Ⴄ�̂ˁc�c���̏��߂Ă�����c�c�������c�c�ˁH�v
-		PRINTFORML �u�����c�c�񂭂��c�c���`�`�`�`�`�I�I�v
-		PRINTFORMDL %CALLNAME:MASTER%��%TINKO(PLAYER)%���Ō�̒�R�𔲂���ƁA%CALLNAME:TARGET%�͊z�Ɋ�����܂��Ί��������
+		PRINTFORML 「い、挿れちゃうのね……あの初めてだから……ゆっくり……ね？」
+		PRINTFORML 「あっ……んくぅ……っ～～～～～！！」
+		PRINTFORMDL %CALLNAME:MASTER%の%TINKO(PLAYER)%が最後の抵抗を抜けると、%CALLNAME:TARGET%は額に汗を滲ませ笑顔を向けた
 		PRINTW
-		PRINTFORML �u�����́c�c�ɂ��̂��c�c�������������̂�A���肪�Ƃ�%K17_CNAME()%�v
-		PRINTFORML �u����ƂЂƂɂȂ�āc�c��������v
-		PRINTFORMDL %CALLNAME:TARGET%�͒ɂ݂������Ȃ���A���C�ɂ���%CALLNAME:MASTER%�ɏ΂��Ă݂����c�c
+		PRINTFORML 「いいの……痛いのより……すごく嬉しいのよ、ありがとう%K17_CNAME()%」
+		PRINTFORML 「やっとひとつになれて……嬉しいわ」
+		PRINTFORMDL %CALLNAME:TARGET%は痛みを堪えながら、健気にそう%CALLNAME:MASTER%に笑ってみせた……
 	ELSE
-		;�U��
-		PRINTFORML �u���A�Ƃ����Ⴄ����c�c�ˁc�c�񂭂��I�v
-		PRINTFORML �i���߂ĂȂ̂Ɂc�c����Ȏ������炵���Ⴄ�c�c�Ȃ�Ă��j
+		;攻め
+		PRINTFORML 「お、犯しちゃうから……ね……んくっ！」
+		PRINTFORML （初めてなのに……こんな自分からしちゃう……なんてっ）
 	ENDIF
 	
-ELSEIF TALENT:ARG:�v��
-	;PRINTFORMW �D�ӂ������Ă����Ƃ͂����A%CALLNAME:ARG%��%CALLNAME:MASTER%�ɒ呀�܂ł������Ă��܂������Ƃɓ��f���Ă���c�c
-	PRINTFORML �i���J���c�c����c�c�v�������ɂ��c�c�I�I�j
-	PRINTFORML �u�����c�c�����c�c���߂�Ȃ����A�ɂ����c�c�v
-	PRINTFORMDL %CALLNAME:TARGET%�͗]��̒ɂ݂ɑς����˂āA��������C�ɗ�߂��悤������
+ELSEIF TALENT:ARG:思慕
+	;PRINTFORMW 好意を持っていたとはいえ、%CALLNAME:ARG%は%CALLNAME:MASTER%に貞操までも許してしまったことに当惑している……
+	PRINTFORML （い゛っ……これ……思ったより痛い……！！）
+	PRINTFORML 「うっ……うう……ごめんなさい、痛いぃ……」
+	PRINTFORMDL %CALLNAME:TARGET%は余りの痛みに耐えかねて、興奮が一気に冷めたようだった
 ELSE
-	;PRINTFORMW %CALLNAME:ARG%�͗������܂�%CALLNAME:MASTER%�ɏ�����D���Ă��܂����c�c
-	PRINTFORML �u�}�ꂿ�Ⴄ�񂾁c�c�����c�c�I�v
+	;PRINTFORMW %CALLNAME:ARG%は流されるまま%CALLNAME:MASTER%に処女を奪われてしまった……
+	PRINTFORML 「挿れちゃうんだ……あっ……！」
 ENDIF
 RETURN 1
 
 ;*********************************************************************************
-;	���ӂӏI���C�x���g
-;	�哱�����r���ŕς�邱�Ƃ�����̂�
-;	�����|�����ǂ������������֌W�Ȃ��I��������̏���
-;	���ӎ擾��RTF�ۑ��Ȃǂ������ňꊇ��������
+;	うふふ終了イベント
+;	主導権が途中で変わることもあるので
+;	押し倒しがどっちだったか関係なく終わった時の処理
+;	合意取得のRTF保存などもここで一括処理する
 ;
-;	����0	�F�J�n���̎哱���@���炭������TARGET�ɂȂ��ĂȂ���������̂ŗ������͕ʂɕԂ�
-;	����1	�F�J�n���̗��܂��Ă�x
+;	引数0	：開始時の主導権　恐らく乱交でTARGETになってない時もあるので乱交時は別に返す
+;	引数1	：開始時の溜まってる度
 ;*********************************************************************************
-@K17_���ӂӊ��z��(ARG,ARG:1)
-#DIM DYNAMIC iRT	= 0		;EX�Ŏ���
-#DIM DYNAMIC iReview = 0	;�]��
-#DIM DYNAMIC iFriends = 0	;�F�B�ۑ�
-#DIM DYNAMIC iTNum = 0		;TARGET�l��
+@K17_うふふ感想戦(ARG,ARG:1)
+#DIM DYNAMIC iRT	= 0		;EXで取る方
+#DIM DYNAMIC iReview = 0	;評価
+#DIM DYNAMIC iFriends = 0	;友達保存
+#DIM DYNAMIC iTNum = 0		;TARGET人数
 
 iTNum = GET_TARGETNUM()
 PRINTL
 
-IF TCVAR:�D��
-	;�D����
-	PRINTFORML �u�Ȃ񂩂��c�c������胊�A���������C������c�c�v
-	PRINTFORML  �i�{���Ɂc�c����������������݂������������c�c�j
-	PRINTFORMDL �O��s�o��%CALLNAME:TARGET%�͖��ł������̂��ƁA���Ⴂ���Ă���悤�������c�c
+IF TCVAR:泥酔
+	;泥酔時
+	PRINTFORML 「なんかぁ……いつもよりリアルだった気がする……」
+	PRINTFORML  （本当に……えっちしちゃったみたいだったぁ……）
+	PRINTFORMDL 前後不覚な%CALLNAME:TARGET%は夢でも見たのだと、勘違いしているようだった……
 	RETURN 1
-;ELSEIF TCVAR:�D�����o��
-;	;�D�����o���@������[�Ȃ���
-;	PRINTFORML �u�c�c�����c�c�����c�c�ǂ������c�c�Ȃ�ŁI�H�v
+;ELSEIF TCVAR:泥酔姦バレ
+;	;泥酔姦バレ　あっれーないや
+;	PRINTFORML 「……えっ……えっ……どういう……なんで！？」
 ENDIF
 
-;������t���O����
-CALL K17_��������o��(TARGET)
+;無理矢理フラグ見る
+CALL K17_無理矢理中出し(TARGET)
 SIF RESULT
 	RETURN 1
 
-;���񊴑z��΂�
-IF !(CFLAG:K17C_ID:K17C_CF_RTF & K17C_RTF_���ӂ�) && CFLAG:TARGET:�������� & ����_���ӂ�
+;初回感想飛ばし
+IF !(CFLAG:K17C_ID:K17C_CF_RTF & K17C_RTF_うふふ) && CFLAG:TARGET:既成事実 & 合意_うふふ
 	
-	;���ӂӍ��ӏ������
+	;うふふ合意初回限定
 	SELECTCASE K17_GRT()
-		CASE IS >= K17C_����
-			PRINTFORML �u�����Ƃˁc�c���́c�c�v
-			PRINTFORMDL %CALLNAME:TARGET%������悹%CALLNAME:MASTER%�̎����ł����ƚ���
-			PRINTFORML �u���ꂩ�牽�x���A�ꏏ�ɂ��܂��傤�c�c�ˁH�v
-			PRINTFORMDL %CALLNAME:TARGET%�͍Ō��%CALLNAME:MASTER%�̖j�ɃL�X�����Ĕ��΂�
-			PRINTFORML �i���ꂩ������Ɓc�c���������ƁA���ꂿ�Ⴄ�̂�����c�c�j
-		CASE IS >= K17C_�v��
-			PRINTFORML �u���̂ˁA���́[�c�c%K17_CNAME()%�A�����������Ɓc�c�܂������Ⴂ�����c�c�́H�v
-			PRINTFORML �u���A�����c�c�킩������c�c�v
-			PRINTFORMDL %CALLNAME:TARGET%�͂��ꂾ�������ĐԖʂ��Ę낢��
-			PRINTFORML �i�����炿���Ə����Ƃ��A������ꂵ�Ă����Ȃ���c�c�j
+		CASE IS >= K17C_恋慕
+			PRINTFORML 「えっとね……その……」
+			PRINTFORMDL %CALLNAME:TARGET%が顔をよせ%CALLNAME:MASTER%の耳元でそっと囁く
+			PRINTFORML 「これから何度も、一緒にしましょう……ね？」
+			PRINTFORMDL %CALLNAME:TARGET%は最後に%CALLNAME:MASTER%の頬にキスをして微笑んだ
+			PRINTFORML （これからもっと……すごいこと、されちゃうのかしら……）
+		CASE IS >= K17C_思慕
+			PRINTFORML 「あのね、そのー……%K17_CNAME()%、こういうこと……またしちゃいたい……の？」
+			PRINTFORML 「そ、そう……わかったわ……」
+			PRINTFORMDL %CALLNAME:TARGET%はそれだけ言って赤面して俯いた
+			PRINTFORML （次からちゃんと準備とか、お手入れしておかなきゃ……）
 		CASEELSE
-			PRINTFORML �u����c�c�I���c�c�H�v
-			PRINTFORML �i�Ȃ񂾂��A�v���Ă���蕁�ʂˁc�c�j
+			PRINTFORML 「んっ……終わり……？」
+			PRINTFORML （なんだか、思ってたより普通ね……）
 	ENDSELECT
 	
 ELSE
 	iRT = K17_GRT_EX(TARGET)
-	IF (!(CFLAG:K17C_ID:K17C_CF_�b���^�C�v & K17C_�b��F_�U��) && !(CFLAG:K17C_ID:K17C_CF_�b���^�C�v & K17C_�b��F_�P��)) || CFLAG:K17C_ID:K17C_CF_�b���^�C�v & K17C_�b��F_�U��
-		;�֌W���ʌ�Y�@�A���X�͂Ȃ񂩗D�������ȋC������i��]
-		SELECTCASE K17_LOWER_LIMIT_RAND(iRT,K17C_�v��,K17C_����)
-			CASE IS >= K17C_����
-				PRINTFORML �u��`�`�����%K17_HEART()%�@�����c�c�ł������H�v
-			CASE IS >= K17C_�v��
-				PRINTFORML �u����`%K17_HEART()%�@�c�c���Ⴀ�A�����܂��ˁc�c�v
+	IF (!(CFLAG:K17C_ID:K17C_CF_喘ぎタイプ & K17C_喘ぎF_攻め) && !(CFLAG:K17C_ID:K17C_CF_喘ぎタイプ & K17C_喘ぎF_襲い)) || CFLAG:K17C_ID:K17C_CF_喘ぎタイプ & K17C_喘ぎF_攻め
+		;関係性別後戯　アリスはなんか優しそうな気がする（願望
+		SELECTCASE K17_LOWER_LIMIT_RAND(iRT,K17C_思慕,K17C_恋慕)
+			CASE IS >= K17C_恋慕
+				PRINTFORML 「ん～～ちゅっ%K17_HEART()%　満足……できたぁ？」
+			CASE IS >= K17C_思慕
+				PRINTFORML 「んっ～%K17_HEART()%　……じゃあ、おしまいね……」
 			CASEELSE
-				PRINTFORML �u����c�c�I���ˁc�c�v
+				PRINTFORML 「んっ……終わりね……」
 		ENDSELECT
 	ELSE
-		;�󂯂̏P���n
-		SELECTCASE K17_LOWER_LIMIT_RAND(iRT,K17C_�v��,K17C_����)
-			CASE IS >= K17C_����
-				PRINTFORML �u��`�`�����%K17_HEART()%�@�c�c�Ƃ��ꂿ�����%K17_HEART()%�@%K17_RS("�ϑԂ�/�����ׂ�/�΂���")%�v
-			CASE IS >= K17C_�v��
-				PRINTFORML �u�������A������������āc�c%K17_RS("���������̍D���Ȃ́H/�ȂɂȂ�����ǂ�����̂�")%�@%K17_RS("�ϑԂ�/�����ׂ�/�΂���")%�v
+		;受けの襲い系
+		SELECTCASE K17_LOWER_LIMIT_RAND(iRT,K17C_思慕,K17C_恋慕)
+			CASE IS >= K17C_恋慕
+				PRINTFORML 「ん～～ちゅっ%K17_HEART()%　……犯されちゃった%K17_HEART()%　%K17_RS("変態っ/すけべっ/ばかぁ")%」
+			CASE IS >= K17C_思慕
+				PRINTFORML 「もうっ、興奮しちゃって……%K17_RS("こういうの好きなの？/癖になったらどうするのよ")%　%K17_RS("変態っ/すけべっ/ばかぁ")%」
 			CASEELSE
-				PRINTFORML �u������Č������̂Ɂc�c�������v
+				PRINTFORML 「いやって言ったのに……もうっ」
 		ENDSELECT
 	ENDIF
 ENDIF
 ;----------------
-;�㏈��
+;後処理
 ;----------------
-;���o���̃J�E���^�[
-IF TCVAR:K17C_ID:K17C_TC_���o���J�E���g
+;中出しのカウンター
+IF TCVAR:K17C_ID:K17C_TC_中出しカウント
 	PRINTW
-	PRINTFORML �u%K17_SPLIT_SHUFFLE(@"%K17_RS("�Ђ��/�ɂ��/�Ђ���/�����")%%K17_BLUSH()%\\�c�c","\\")%�v
-	PRINTFORML �i�S���ɏo���ꂿ������́c�c����Ă���������c�c�j
-	SIF TCVAR:K17C_ID:K17C_TC_���o���J�E���g > 1 && !CFLAG:�D�P���o���
-		PRINTFORML �i{TCVAR:K17C_ID:K17C_TC_���o���J�E���g}���%K17_RS("�S���ɏo���ꂽ/���o�����ꂽ/��t�����ꂽ")%����c�c�j
-	;���֋�Z���N�g
-	SELECTCASE RAND(0,(CFLAG:K17C_ID:������)+1)
+	PRINTFORML 「%K17_SPLIT_SHUFFLE(@"%K17_RS("ひゃん/にゃん/ひぅっ/きゃっ")%%K17_BLUSH()%\\……","\\")%」
+	PRINTFORML （膣内に出されちゃったの……垂れてきちゃった……）
+	SIF TCVAR:K17C_ID:K17C_TC_中出しカウント > 1 && !CFLAG:妊娠自覚状態
+		PRINTFORML （{TCVAR:K17C_ID:K17C_TC_中出しカウント}回も%K17_RS("膣内に出された/中出しされた/種付けされた")%から……）
+	;解禁具合セレクト
+	SELECTCASE RAND(0,(CFLAG:K17C_ID:生解禁)+1)
 		CASE 0
-			PRINTFORML �i����ς�c�c%K17_RS("���ŏo��/����������/���o����")%�ق����C���������̂��Ȃ��H�j
+			PRINTFORML （やっぱり……%K17_RS("中で出す/生えっちの/中出しの")%ほうが気持ちいいのかなぁ？）
 		CASE 1
-			PRINTFORML �i%K17_RS("�󐸂�������/�s�܂�����/�Ԃ�����肽��")%�̂��ȁH�j
+			PRINTFORML （%K17_RS("受精させたい/孕ませたい/赤ちゃん作りたい")%のかな？）
 		CASE 2
-			PRINTFORML �i%K17_RS(@"�󐸁c�c%K17_RS("�������Ȃ�/���Ă邩�Ȃ�")%/�Ԃ����c�c%K17_RS("�ł������Ȃ�/��ꂽ���Ȃ�")%")%�H�j
+			PRINTFORML （%K17_RS(@"受精……%K17_RS("したかなぁ/してるかなぁ")%/赤ちゃん……%K17_RS("できたかなぁ/作れたかなぁ")%")%？）
 	ENDSELECT
 ENDIF
-;�����`�F�b�N
+;服装チェック
 IF EQUIP:0
-	;�ւ��������ȁ[�f��Ƃ��ł悭���邱�������`�ʂ������͂��Ȃ񂾂���
-	PRINTFORMDL %CALLNAME:TARGET%�͉ΏƂ����g�̂̂܂�%CALLNAME:MASTER%�ɔw�������A���ꂽ���𒼂����������ƕ���߂��Ă����c�c
+	;へたくそだなー映画とかでよくあるこういう描写がいいはずなんだけど
+	PRINTFORMDL %CALLNAME:TARGET%は火照った身体のまま%CALLNAME:MASTER%に背を向け、乱れた髪を直しいそいそと服を戻していた……
 ENDIF
 
 RESULT = 0
-;����t���O�ۑ������Ƃ����߂�
-SIF CFLAG:TARGET:�������� & ����_���ӂ�
-	TRYCALL K17_RELATION_EV( K17C_RTF_���ӂ� )
-;���疢�����z��΂�
-SIF iRT < K17C_���� || RESULT || TFLAG:���������[�h
+;初回フラグ保存したときも戻す
+SIF CFLAG:TARGET:既成事実 & 合意_うふふ
+	TRYCALL K17_RELATION_EV( K17C_RTF_うふふ )
+;恋慕未満感想飛ばし
+SIF iRT < K17C_恋慕 || RESULT || TFLAG:抱きつきモード
 	RETURN 1
 PRINTW
 
 ;----------------
-;�������̑Ή�
-;����͂��肦�Ȃ��͂�
+;乱交時の対応
+;初回はありえないはず
 ;----------------
 IF  iTNum > 1
-	;�Ƃ肠�����F�B�D��Ŏ��
+	;とりあえず友達優先で取る
 	iFriends = K17_GET_TARGETS_ID()
-	PRINTFORML �u%K17_CNAME(iFriends)%���A�����ꂳ�܁c�c�v
+	PRINTFORML 「%K17_CNAME(iFriends)%も、おつかれさま……」
 	
-	;�m�荇������
+	;知り合い反応
 	SIF K17_GET_FRIENDS(iFriends)
-		PRINTFORML �i%K17_CNAME(iFriends)%�̑O��\@ARG==-1 ?���ꂿ�Ⴄ#�����Ⴄ\@�Ȃ�āc�c����ς肿�����%K17_RS("�p��������/�Ƃ��/�ْ������Ⴄ")%��ˁj
+		PRINTFORML （%K17_CNAME(iFriends)%の前で\@ARG==-1 ?されちゃう#しちゃう\@なんて……やっぱりちょっと%K17_RS("恥ずかしい/照れる/緊張しちゃう")%わね）
 	RETURN 1
 ENDIF
 
 
 ;----------------
-;���z��
+;感想戦
 ;----------------
-IF ARG == -1 || TALENT:MASTER:���� == 1
-	;�A���X�������|�������̕]��
-	;MASTER���ƂȂ��̏����̏ꍇ��������
+IF ARG == -1 || TALENT:MASTER:性別 == 1
+	;アリスを押し倒した時の評価
+	;MASTERが竿なしの女性の場合もこっち
 	;----------------
-	;�]���v�Z
+	;評価計算
 	;----------------
-	;�J�n���̗��܂��Ă�x����A�ǂ�ʂ̊������������擾
-	iReview =   K17_ROUND( LIMIT(CFLAG:TARGET:���܂��Ă�x,0,1000)*100 , LIMIT(ARG:1,0,1000))
+	;開始時の溜まってる度から、どれ位の割合減ったか取得
+	iReview =   K17_ROUND( LIMIT(CFLAG:TARGET:溜まってる度,0,1000)*100 , LIMIT(ARG:1,0,1000))
 	iReview = 100-iReview
 	SELECTCASE iReview
-		;����
+		;満足
 		CASE IS >= 70
 			PRINTDATAL
-				DATAFORM �i����c�c��������c�c������%K17_HEART()%�j
-				DATAFORM �i���\�c�c�����������%K17_HEART()%�j
-				DATAFORM �i����%K17_HEART()%�@�����c�c�j
+				DATAFORM （うん……すっきり……したぁ%K17_HEART()%）
+				DATAFORM （堪能……しちゃったわ%K17_HEART()%）
+				DATAFORM （あぁ%K17_HEART()%　満足……）
 			ENDDATA
-			PRINTFORML �u%K17_RS("�����Ƃ�/")%�c�c������%K17_RS("�悩����/�C�����悩����/�������������")%���c�c�v
+			PRINTFORML 「%K17_RS("えっとね/")%……すごく%K17_RS("よかった/気持ちよかった/満足しちゃった")%わよ……」
 			PRINTDATADL
-				DATAFORM %CALLNAME:TARGET%�͖�������%CALLNAME:MASTER%�ɏΊ�������A�������X�ɂȂ��Ă���
-				DATAFORM %CALLNAME:TARGET%�͏����p�����������ɘ낢�āA%CALLNAME:MASTER%�Ɏw�𗍂߂Ă���
-				DATAFORM %CALLNAME:TARGET%�͖����C�ɏ΂��āA%CALLNAME:MASTER%�ɐg�̂��񂹂ĊÂ��Ă���
+				DATAFORM %CALLNAME:TARGET%は満足して%CALLNAME:MASTER%に笑顔を向け、少し艶々になっていた
+				DATAFORM %CALLNAME:TARGET%は少し恥ずかしそうに俯いて、%CALLNAME:MASTER%に指を絡めていた
+				DATAFORM %CALLNAME:TARGET%は満足気に笑って、%CALLNAME:MASTER%に身体を寄せて甘えていた
 			ENDDATA
-		;�����������
+		;もうちょっと
 		CASE IS >= 45
 			PRINTDATAL
-				DATAFORM �i�c�c����������Ɓc�c�͂��A%K17_RS("�����Ȃ���/�͂����Ȃ���")%%K17_BLUSH()%�j
-				DATAFORM �i���[��c�c%K17_RS("����/����")%%K17_RS("����/�������/���")%�A����Ă��悩�������ǁc�c�������Ȃ���ˁj
-				DATAFORM �i%K17_RS("������Ȃ�/�����������/���Ə���")%���Ďv�����Ⴄ�̂́c�c�������ɂȂ���������̂�����c�c�j
+				DATAFORM （……もうちょっと……はっ、%K17_RS("いけないわ/はしたないわ")%%K17_BLUSH()%）
+				DATAFORM （うーん……%K17_RS("もう/あと")%%K17_RS("少し/ちょっと/一回")%、されてもよかったけど……しかたないわね）
+				DATAFORM （%K17_RS("物足りない/もうちょっと/あと少し")%って思っちゃうのは……えっちになっちゃったのかしら……）
 			ENDDATA
-			PRINTFORMDL %CALLNAME:TARGET%�͂܂������ځ[���Ă��āA���%K17_RS("�Ԃ�߂�/�Ԃ����߂�/�ΏƂ点��")%����
-		;�s��
+			PRINTFORMDL %CALLNAME:TARGET%はまだ少しぼーってして、顔を%K17_RS("赤らめて/赤く染めて/火照らせて")%いた
+		;不満
 		CASEELSE
 			PRINTDATAL
-				DATAFORM �i�c�c������āc�c%K17_RS("�ł炵�Ă��/���a���Ȃ�/�䖝������Ă��ƂȂ�")%�c�c�H�j
-				DATAFORM �i���������܂����Ȃ�āc�c%K17_RS("�ǂ�����������́c�c�H/��ꂿ������́c�c�H/���ɖO����������c�c�H/���ɂ����Ɩ��͂�����΁c�c")%�j
-				DATAFORM �i�Ȃɂ�c�c��������%K17_RS("�t��������/���Ă����")%����Ă��c�c��������Ȃ��j
+				DATAFORM （……これって……%K17_RS("焦らしてるの/お預けなの/我慢しろってことなの")%……？）
+				DATAFORM （もうおしまいだなんて……%K17_RS("どうしちゃったの……？/疲れちゃったの……？/私に飽きちゃった……？/私にもっと魅力があれば……")%）
+				DATAFORM （なによ……もう少し%K17_RS("付き合って/してくれて")%くれても……いいじゃない）
 			ENDDATA
-			PRINTFORMDL %CALLNAME:TARGET%�͏����s������%K17_RS(@"�j��c��܂��Ă���/%CALLNAME:MASTER%�����グ�Ă���/���������C�荇�킹�Ă���")%
+			PRINTFORMDL %CALLNAME:TARGET%は少し不満げに%K17_RS(@"頬を膨らませていた/%CALLNAME:MASTER%を見上げていた/太ももを擦り合わせていた")%
 	ENDSELECT
 ELSEIF ARG == K17C_ID
-	;�Ƃ���MASTER�ŃA���X�������|������
+	;竿ありMASTERでアリスが押し倒した時
 	;----------------
-	;�]���v�Z
+	;評価計算
 	;----------------
-	;�J�n���̐��͂���A�ǂ�ʂ̊������������擾
-	iReview =   K17_ROUND( LIMIT(BASE:MASTER:����,0,MAXBASE:MASTER:����)*100 , LIMIT(ARG:1,0,MAXBASE:MASTER:����))
+	;開始時の精力から、どれ位の割合減ったか取得
+	iReview =   K17_ROUND( LIMIT(BASE:MASTER:精力,0,MAXBASE:MASTER:精力)*100 , LIMIT(ARG:1,0,MAXBASE:MASTER:精力))
 	iReview = 100-iReview
 	
 	SELECTCASE iReview
-		;����
+		;満足
 		CASE IS >= 60
 			PRINTDATAL
-				DATAFORM �i��肷����������c�c������%K17_HEART()%�j
-				DATAFORM �i�喞���݂����ˁc�c%K17_HEART()%�j
-				DATAFORM �i�������肵���炵������āc�c���킢��%K17_HEART()%�j
+				DATAFORM （やりすぎちゃった……かしら%K17_HEART()%）
+				DATAFORM （大満足みたいね……%K17_HEART()%）
+				DATAFORM （すっきりした顔しちゃって……かわいい%K17_HEART()%）
 			ENDDATA
-			PRINTFORML �u�ǂ�������%K17_RS("��/������/")%�H�@�ӂӂ��c�c�v
-			PRINTFORMDL %K17_RS("���ӂ���/��������/�d���ɔ��΂�")%%CALLNAME:TARGET%�ɍi��s������āA%CALLNAME:MASTER%�͂��΂炭�ڂ��肵�Ă���
+			PRINTFORML 「どうだった%K17_RS("ぁ/かしら/")%？　ふふっ……」
+			PRINTFORMDL %K17_RS("得意げな/満足げな/妖艶に微笑む")%%CALLNAME:TARGET%に絞り尽くされて、%CALLNAME:MASTER%はしばらくぼんやりしていた
 		
-		;�����������
+		;もうちょっと
 		CASE IS >= 30
 			PRINTDATAL
-				DATAFORM �i�����́c�c%K17_RS("�p������������/�|��������/�C��������")%�̂�����c�c�j
-				DATAFORM �i�������������Ⴂ�����������ǁc�c%K17_RS("�p���������Ȃ��������/�|���Ȃ��������/���ɂȂ��������")%�̂�����c�c%K17_RS("�͂�/����/�ނ�")%�j
-				DATAFORM �i���[��c�c����%K17_RS("�������/����")%�c�c�������Ȃ���ˁj
+				DATAFORM （されるの……%K17_RS("恥ずかしかった/怖かったの/イヤだった")%のかしら……）
+				DATAFORM （もう少ししちゃいたかったけど……%K17_RS("恥ずかしくなっちゃった/怖くなっちゃった/嫌になっちゃった")%のかしら……%K17_RS("はぅ/うぅ/むぅ")%）
+				DATAFORM （うーん……もう%K17_RS("ちょっと/少し")%……しかたないわね）
 			ENDDATA
-			PRINTFORMDL %CALLNAME:MASTER%�͏����s�����Ɍ��߂�%CALLNAME:TARGET%�̓���D�������łĂ�����
+			PRINTFORMDL %CALLNAME:MASTER%は少し不安げに見つめる%CALLNAME:TARGET%の頭を優しく撫でてあげた
 			
-		;�s��
+		;不満
 		CASEELSE
 			PRINTDATAL
-				DATAFORM �i�c�c������āc�c%K17_RS("���߂�������/�C����������/�䖝���Ă��")%�c�c�H�j
-				DATAFORM �i���������܂����Ȃ�āc�c%K17_RS("�ǂ�����������́c�c�H/��ꂿ������́c�c�H/���ɖO����������c�c�H/���ɂ����Ɩ��͂�����΁c�c")%�j
-				DATAFORM �i�Ȃɂ�c�c��������%K17_RS("�t��������/���Ă����")%����Ă��c�c��������Ȃ��j
+				DATAFORM （……これって……%K17_RS("だめだったの/イヤだったの/我慢してるの")%……？）
+				DATAFORM （もうおしまいだなんて……%K17_RS("どうしちゃったの……？/疲れちゃったの……？/私に飽きちゃった……？/私にもっと魅力があれば……")%）
+				DATAFORM （なによ……もう少し%K17_RS("付き合って/してくれて")%くれても……いいじゃない）
 			ENDDATA
-			PRINTFORMDL %CALLNAME:TARGET%�͏����s������%K17_RS(@"�j��c��܂��Ă���/%CALLNAME:MASTER%�����グ�Ă���/���������C�荇�킹�Ă���")%
+			PRINTFORMDL %CALLNAME:TARGET%は少し不満げに%K17_RS(@"頬を膨らませていた/%CALLNAME:MASTER%を見上げていた/太ももを擦り合わせていた")%
 	ENDSELECT
 ENDIF
 
 RETURN 1
 
 ;*********************************************************************************
-;	��������o�������ꍇ�̓{�聨���ӂӉ���
-;	�܂����ʂɂ��ӂӏI���ł����p�^�[���ɑΉ�
+;	無理矢理中出しした場合の怒り→うふふ解除
+;	また普通にうふふ終了できたパターンに対応
 ;
-;	���o���J�E���g�Ɩ�����t���O�����������Ė߂�
+;	中出しカウントと無理矢理フラグを初期化して戻す
 ;
-;	����0	�F�L����ID�@���A���X
-;	�߂�l	�F������t���O�����ĕ\��������1�@�\�����Ȃ�������0
+;	引数0	：キャラID　略アリス
+;	戻り値	：無理矢理フラグを見て表示したら1　表示しなかったら0
 ;*********************************************************************************
-@K17_��������o��(iID=K17C_ID)
+@K17_無理矢理中出し(iID=K17C_ID)
 #DIM iID
 
-SIF !TCVAR:iID:�����
+SIF !TCVAR:iID:無理矢理
 	RETURN 0
 
-PRINTFORML �u%K17_RS("����/�₾/��߂�")%���Č������̂Ɂc�c�����%K17_RS("�Œ�/���؂��/�Ђǂ�")%���c�c�v
+PRINTFORML 「%K17_RS("いや/やだ/やめて")%って言ったのに……こんな%K17_RS("最低/裏切り者/ひどい")%っ……」
 
-;���o��
-IF TCVAR:K17C_ID:K17C_TC_���o���J�E���g
-	;�댯������
+;中出し
+IF TCVAR:K17C_ID:K17C_TC_中出しカウント
+	;危険日見る
 	IF ESTRUS_CYCLE(iID) >= 7
-		PRINTFORML �i�ǂ����悤�A�ǂ����悤���I�@�c�c������%K17_RS("�Ԃ����ł����Ⴄ/�D�P�����Ⴄ")%�c�c�j
+		PRINTFORML （どうしよう、どうしようっ！　……今日は%K17_RS("赤ちゃんできちゃう/妊娠しちゃう")%……）
 	ELSE
-		PRINTFORML �i�c�c������%K17_RS("�Ԃ����/�D�P")%���C����ˁc�c�H�j
+		PRINTFORML （……今日は%K17_RS("赤ちゃん/妊娠")%平気だよね……？）
 	ENDIF
 ENDIF
 
-PRINTFORMDL %CALLNAME:iID%�͏ő����������l�q�ōǂ�����ł��܂����c�c
+PRINTFORMDL %CALLNAME:iID%は焦燥しきった様子で塞ぎ込んでしまった……
 
-;TCVAR:iID:����� = 0
-TCVAR:K17C_ID:K17C_TC_���o���J�E���g = 0
+;TCVAR:iID:無理矢理 = 0
+TCVAR:K17C_ID:K17C_TC_中出しカウント = 0
 RETURN 1
 
 
 ;*********************************************************************************
-;	�֌W����]������
+;	関係性を評価する
 ;
-;	09/08	���ꂱ��Ȃ񂩓��キ�ˁ@���������ǂ����邩���Ƃōl����
-;	09/09	�Ȃ�Ƃ��X�b�L�� ���ۏオ��^�C�~���O�ɍ��ق�����̂ŌĂԂƂ��ɏ��񔻒�
-;	09/10	����CFLAG�g�����Ƃ� ���I����Ńt���O�����ĂĂ������֗������ɏ��񔻒�ł���͂�
-;			�t���O�グ�Ă���Ă�ł�����
-;	11/24	�t���O�l�̉��Z��or���Z�Ɂ@���I�ƃO���[�o���ɍ��ق�����ꍇUPDATE���邱�Ƃ�
+;	09/08	あれこれなんか頭弱くね　初回限定をどうするかあとで考える
+;	09/09	なんとかスッキリ 実際上がるタイミングに差異があるので呼ぶときに初回判定
+;	09/10	結局CFLAG使うことに 動的判定でフラグ立っててもここへ来た時に初回判定できるはず
+;			フラグ上げてから呼んであげて
+;	11/24	フラグ値の加算をor演算に　動的とグローバルに差異がある場合UPDATEすることに
 ;
-;	����0	�F�擾�t���O�iK17C_RTF_
-;	����1	�F�L����ID �ȗ��ŃA���X
-;	�߂�l	�F������������1�@�O���[�o���ɂ����ǉ�����Ă�����0
+;	引数0	：取得フラグ（K17C_RTF_
+;	引数1	：キャラID 省略でアリス
+;	戻り値	：書き換えたら1　グローバルにもう追加されていたら0
 ;*********************************************************************************
 @K17_RELATION_EV(ARG:0,ARG:1=K17C_ID)
 #DIM iRTnum
@@ -1044,9 +1044,9 @@ SIF CFLAG:K17C_ID:K17C_CF_RTF & ARG:0
 
 iRTnum = FINDELEMENT (K17C_RTF,ARG:0)
 SIF iRTnum == -1
-	THROW ����({ARG:0})�s���ȃt���O���擾
+	THROW 引数({ARG:0})不正なフラグを取得
 
-;�擾�t���O�ۑ�
+;取得フラグ保存
 CFLAG:K17C_ID:K17C_CF_RTF |= K17C_RTF:iRTnum
 
 ;UPTATE
@@ -1056,23 +1056,23 @@ SIF iRTF != CFLAG:K17C_ID:K17C_CF_RTF
 CALL K17_RELATION_ANNOUNCE(iRTnum)
 
 
-;�q���g�\�� �Ƃ肠�������̂Ƃ��떈��\��
-SIF RESULT == 1 ;&& CFLAG:K17C_ID:K17C_CF_��C�C�x���g >= 1
+;ヒント表示 とりあえず今のところ毎回表示
+SIF RESULT == 1 ;&& CFLAG:K17C_ID:K17C_CF_上海イベント >= 1
 	CALL K17_HINT(iRTnum)
 PRINTW
 RETURN 1
 
 
 ;*********************************************************************************
-;	�擾�����t���O�ƌ��݂̊֌W�����r���ăA�i�E���X����
+;	取得したフラグと現在の関係性を比較してアナウンスする
 ;
-;	�����Č�
-;	09/16	���Ԃ񂱂�ł���
-;	10/07	�ō��l�̐ݒ��ǉ�
+;	手入れ案件
+;	09/16	たぶんこれでおｋ
+;	10/07	最高値の設定を追加
 ;
-;	����0	�F�擾�t���O�i���o�[
-;	����1	�F�L����ID �ȗ��ŃA���X
-;	�߂�l	�F�ǂ߂���1
+;	引数0	：取得フラグナンバー
+;	引数1	：キャラID 省略でアリス
+;	戻り値	：読めたら1
 ;*********************************************************************************
 @K17_RELATION_ANNOUNCE(ARG:0,ARG:1=K17C_ID)
 #DIM iRTnum
@@ -1081,41 +1081,41 @@ iRTnum=K17_GRT(ARG:1)
 
 	PRINTL
 
-	;�ō��l�𓾂�
-	IF CFLAG:K17C_ID:K17C_CF_RTF >= K17C_RTM_���l
-		PRINTFORMDL %CALLNAME:(ARG:1)%�Ƃ̊֌W���[�܂���
-		PRINTFORMDL ������%CALLNAME:(ARG:1)%�Ƃ͍ō��̊֌W��ۂ��Ă���
+	;最高値を得た
+	IF CFLAG:K17C_ID:K17C_CF_RTF >= K17C_RTM_恋人
+		PRINTFORMDL %CALLNAME:(ARG:1)%との関係が深まった
+		PRINTFORMDL 今現在%CALLNAME:(ARG:1)%とは最高の関係を保っている
 		RETURN 0
 	ENDIF
 
 	IF ARG <= iRTnum
-		;���݂̊֌W���Ɠ���ꂽ�t���O��RT�����v������
+		;現在の関係性と得られたフラグとRTが合致か下か
 		IF ARG:0 <= (K17C_RT_MAX/2)
-			PRINTFORMDL %CALLNAME:(ARG:1)%�Ƃ̊֌W�͏����ɐi��ł���C������c�c�I
+			PRINTFORMDL %CALLNAME:(ARG:1)%との関係は順調に進んでいる気がする……！
 		ELSE
-			PRINTFORMDL %CALLNAME:(ARG:1)%�Ƃ̊֌W�͏����ɐ[�܂��Ă���C������c�c�I
+			PRINTFORMDL %CALLNAME:(ARG:1)%との関係は順調に深まっている気がする……！
 		ENDIF
 		RETURN 1
 		
 	ELSEIF ARG == iRTnum+1
-		;���݂̊֌W����蓾���t���O��1��ŏオ��Ȃ��i�Ȃɂ��Y��
+		;現在の関係性より得たフラグが1つ上で上がらない（なにか忘れ
 		IF ARG <= (K17C_RT_MAX/2)
-			PRINTFORMDL %CALLNAME:(ARG:1)%�Ƃ̊֌W�͐i�܂Ȃ�����
-			PRINTFORMDL �Ȃɂ���؂Ȃ��Ƃ�Y��Ă���c�c
+			PRINTFORMDL %CALLNAME:(ARG:1)%との関係は進まなかった
+			PRINTFORMDL なにか大切なことを忘れている……
 		ELSE
-			PRINTFORMDL %CALLNAME:(ARG:1)%�Ƃ̊֌W�͐[�܂�Ȃ�����
-			PRINTFORMDL �Ȃɂ������Ƃ��Ă���c�c
+			PRINTFORMDL %CALLNAME:(ARG:1)%との関係は深まらなかった
+			PRINTFORMDL なにか見落としている……
 		ENDIF
 		RETURN 1
 		
 	ELSEIF ARG > iRTnum+1
-		;1�ȏ��@�i��΂��߂�
+		;1以上上　（飛ばし過ぎ
 		IF ARG <= (K17C_RT_MAX/2)
-			PRINTFORMDL %CALLNAME:(ARG:1)%�Ƃ̊֌W�͐i�񂾂�������Ȃ��c�c
-			;PRINTFORMDL ����}���������C������c�c
+			PRINTFORMDL %CALLNAME:(ARG:1)%との関係は進んだかもしれない……
+			;PRINTFORMDL 先を急ぎすぎた気がする……
 		ELSE
-			PRINTFORMDL %CALLNAME:(ARG:1)%�Ƃ̊֌W�͐[�܂�����������Ȃ��c�c
-			;PRINTFORMDL ����}���������C������c�c
+			PRINTFORMDL %CALLNAME:(ARG:1)%との関係は深まったかもしれない……
+			;PRINTFORMDL 先を急ぎすぎた気がする……
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1125,16 +1125,16 @@ iRTnum=K17_GRT(ARG:1)
 RETURN 0
 
 ;*********************************************************************************
-;	�Ђ�ƕ\��
+;	ひんと表示
 ;
-;	������l���ăO���[�o���ł��Ăׂ�悤��
-;	���݂�RELATION_TYPE�ɑ΂��đ���Ȃ��t���O�ɑ΂��ăA�i�E���X����
-;	CSTR�ɂԂ�����Ŕ\�͕\�����L�����Љ�ɂł��\���������񂾂��ǐ݌v�I�ɖ�������
+;	万一を考えてグローバルでも呼べるように
+;	現在のRELATION_TYPEに対して足りないフラグに対してアナウンスする
+;	CSTRにぶっこんで能力表示→キャラ紹介にでも表示したいんだけど設計的に無理かな
 ;
-;	10/07	�ō��l�̏�������ǉ�
-;	11/24	�}�[�W��~�@UPDATE�O�̏�Ԃ̗�O������ǉ�
+;	10/07	最高値の条件式を追加
+;	11/24	マージ停止　UPDATE前の状態の例外処理を追加
 ;
-;	����0	�F�擾�t���O�i���o�[�@�ȗ��Ō��݂̊֌W���̎��i�K��\��
+;	引数0	：取得フラグナンバー　省略で現在の関係性の次段階を表示
 ;*********************************************************************************
 @K17_HINT(ARG=0)
 #DIMS cHINT,K17C_RT_MAX
@@ -1143,24 +1143,24 @@ RETURN 0
 VARSET LOCALS
 
 ;--------------------
-;������
+;初期化
 ;--------------------
 iRT_Flag	= K17_RT_FG()
 iRTnum		= K17_GRT()
 
 ;--------------------
-;�ۑ��ƍ��ق�����
+;保存と差異を見る
 ;--------------------
 SIF iRT_Flag != CFLAG:K17C_ID:K17C_CF_RTF
 	CFLAG:K17C_ID:K17C_CF_RTF = iRT_Flag
 
 ;--------------------
-;�Ђ�ƕ��͂̏�����
+;ひんと文章の初期化
 ;--------------------
 VARSET cHINT
 FOR p,1,K17C_RT_MAX
 
-;	;�擾�t���O�̕\��������
+;	;取得フラグの表示初期化
 ;	IF iRT_Flag & K17C_RTF:p
 ;		LOCALS += UNICODE(0x2665)
 ;	ELSE
@@ -1169,65 +1169,65 @@ FOR p,1,K17C_RT_MAX
 
 	SELECTCASE p
 		
-		CASE K17C_���F�B
-			IF ABL:K17C_ID:�e�� >= 5
-				cHINT:p += CALLNAME:K17C_ID+"�͏�����b���������悤���c�c"
+		CASE K17C_お友達
+			IF ABL:K17C_ID:親密 >= 5
+				cHINT:p += CALLNAME:K17C_ID+"は少し会話をしたいようだ……"
 			ELSE
-				cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�ɗF�l�Ƃ��ĔF�߂��Ă��Ȃ��悤���c�c"
+				cHINT:p += "まだ"+CALLNAME:K17C_ID+"に友人として認められていないようだ……"
 			ENDIF
-		CASE K17C_�v��
-			IF (ABL:17:�~�] - ABL:K17C_ID:�e��) >= 1
-				;�Z�t�����[�g
-				cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�̐g�̂̊J�����ς�ł��Ȃ��c�c"
+		CASE K17C_思慕
+			IF (ABL:17:欲望 - ABL:K17C_ID:親密) >= 1
+				;セフレルート
+				cHINT:p += "まだ"+CALLNAME:K17C_ID+"の身体の開発が済んでいない……"
 			ELSE
-				;�������[�g
-				cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�ɗ��S�͉萶���ĂȂ��悤���c�c"
-			ENDIF
-			
-		CASE K17C_�v��L�X
-			cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�ƃL�X�����Ă��Ȃ��c�c"
-			
-		CASE K17C_�v�爧��
-			cHINT:p += CALLNAME:K17C_ID+"�̓f�[�g�ł����Ƙb�𕷂��ė~�����悤���c�c"
-			
-		CASE K17C_�v�炤�ӂ�
-			cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�Ɛ����̍��ӂ𓾂Ă��Ȃ��c�c"
-			
-		CASE K17C_����
-			IF (ABL:17:�~�] - ABL:K17C_ID:�e��) >= 2 && ABL:K17C_ID:�~�] <= 10
-				cHINT:p += CALLNAME:K17C_ID+"�͂����Ɛg�̂��d�˂����悤���c�c"
-			ELSE
-				cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�Ƃ̊ԂɈ������܂�Ă��Ȃ��c�c"
+				;純愛ルート
+				cHINT:p += "まだ"+CALLNAME:K17C_ID+"に恋心は芽生えてないようだ……"
 			ENDIF
 			
-		CASE K17C_���獐��
-			cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�̈��̍����������ƕ����ĂȂ��c�c"
+		CASE K17C_思慕キス
+			cHINT:p += "まだ"+CALLNAME:K17C_ID+"とキスもしていない……"
 			
-		CASE K17C_���琶����
-			cHINT:p += "�܂�"+CALLNAME:K17C_ID+"�Ǝq��荇�ӂ𓾂Ă��Ȃ��c�c"
+		CASE K17C_思慕逢引
+			cHINT:p += CALLNAME:K17C_ID+"はデートでちゃんと話を聞いて欲しいようだ……"
 			
-		CASE K17C_����
-			cHINT:p += CALLNAME:K17C_ID+"�ɂ͂܂��閧������悤���c�c"
+		CASE K17C_思慕うふふ
+			cHINT:p += "まだ"+CALLNAME:K17C_ID+"と性交渉の合意を得ていない……"
 			
-		CASE K17C_���l
-			IF TALENT:MASTER:���l!=0 && TALENT:MASTER:���l!=K17C_ID
-				cHINT:p += CALLNAME:K17C_ID+"�̐g�̂ɂ����Ɖ��y���������񂾂ق����悳�������c�c"
+		CASE K17C_恋慕
+			IF (ABL:17:欲望 - ABL:K17C_ID:親密) >= 2 && ABL:K17C_ID:欲望 <= 10
+				cHINT:p += CALLNAME:K17C_ID+"はもっと身体を重ねたいようだ……"
 			ELSE
-				cHINT:p += CALLNAME:K17C_ID+"��"+CALLNAME:MASTER+"�̗��l�ɂȂ肽���悤���c�c"
+				cHINT:p += "まだ"+CALLNAME:K17C_ID+"との間に愛が生まれていない……"
+			ENDIF
+			
+		CASE K17C_恋慕告白
+			cHINT:p += "まだ"+CALLNAME:K17C_ID+"の愛の告白をちゃんと聞いてない……"
+			
+		CASE K17C_恋慕生解禁
+			cHINT:p += "まだ"+CALLNAME:K17C_ID+"と子作り合意を得ていない……"
+			
+		CASE K17C_性癖
+			cHINT:p += CALLNAME:K17C_ID+"にはまだ秘密があるようだ……"
+			
+		CASE K17C_恋人
+			IF TALENT:MASTER:恋人!=0 && TALENT:MASTER:恋人!=K17C_ID
+				cHINT:p += CALLNAME:K17C_ID+"の身体にもっと快楽を教え込んだほうがよさそうだ……"
+			ELSE
+				cHINT:p += CALLNAME:K17C_ID+"は"+CALLNAME:MASTER+"の恋人になりたいようだ……"
 			ENDIF
 			
 		CASE IS >= K17C_RT_MAX
-			cHINT:p += "������"+CALLNAME:K17C_ID+"�Ƃ͍ō��̊֌W��ۂ��Ă���"
+			cHINT:p += "今現在"+CALLNAME:K17C_ID+"とは最高の関係を保っている"
 		CASEELSE
-			cHINT:p += "�u�c�c���������āA���ɂ������Ȃ��Ƃ��Ȃ�����������H�v\n"
-			cHINT:p += "�u�����Ă����Ə������c�c�v"
+			cHINT:p += "「……もしかして、私におかしなことしなかったかしら？」\n"
+			cHINT:p += "「教えてくれると助かるわ……」"
 	ENDSELECT
 NEXT
 
 
 
-;PRINTFORMDL ���݂�%CALLNAME:K17C_ID%�Ƃ̊֌W�����l�@{iRTnum}/10�@���݂̊֌W�F{K17_GET_RELATION_NAME(iRTnum)}
-;PRINTFORMD �擾�t���O�@
+;PRINTFORMDL 現在の%CALLNAME:K17C_ID%との関係性数値　{iRTnum}/10　現在の関係：{K17_GET_RELATION_NAME(iRTnum)}
+;PRINTFORMD 取得フラグ　
 ;SETCOLOR C_PINK
 ;SETFONT "Times New Roman"
 ;PRINTFORML %LOCALS%
@@ -1236,30 +1236,30 @@ NEXT
 
 
 ;--------------------
-;�ō��l�𓾂Ă���
+;最高値を得ている
 ;--------------------
-IF CFLAG:K17C_ID:K17C_CF_RTF == K17C_RTM_���l || iRT_Flag == K17C_RTM_���l
-	PRINTFORMDL ������%CALLNAME:K17C_ID%�Ƃ͍ō��̊֌W��ۂ��Ă���
+IF CFLAG:K17C_ID:K17C_CF_RTF == K17C_RTM_恋人 || iRT_Flag == K17C_RTM_恋人
+	PRINTFORMDL 今現在%CALLNAME:K17C_ID%とは最高の関係を保っている
 	RETURN 0
 ENDIF
 
-;SIF CFLAG:K17C_ID:K17C_CF_RTF > K17C_RTM_���l
-;	THROW CFLAG:K17C_ID:K17C_CF_RTF({CFLAG:K17C_ID:K17C_CF_RTF})�s���ȃt���O�l
+;SIF CFLAG:K17C_ID:K17C_CF_RTF > K17C_RTM_恋人
+;	THROW CFLAG:K17C_ID:K17C_CF_RTF({CFLAG:K17C_ID:K17C_CF_RTF})不正なフラグ値
 
 
-;����܂ł�\�� �����A��΂��߂�
+;次回までを表示 順調、飛ばし過ぎ
 IF ARG != iRTnum+1
 	iRTnum += 1
-	PRINTFORMDL ���̒i�K�֐i�ނɂ́c�c
-	;CSTR:K17C_ID:5 = ���̒i�K�֐i�ނɂ́c�c
+	PRINTFORMDL 次の段階へ進むには……
+	;CSTR:K17C_ID:5 = 次の段階へ進むには……
 ENDIF
 
 
 ;SIF ARG > iRTnum
 ;	iRTnum =ARG
-;PRINTFORML �uiRTnum{iRTnum}iRT_Flag{iRT_Flag}
+;PRINTFORML 「iRTnum{iRTnum}iRT_Flag{iRT_Flag}
 
-;�}�X�N�����ė����ĂȂ��t���O�̃q���g��\��
+;マスクを見て立ってないフラグのヒントを表示
 FOR i,iRTnum,i<=-1,-1
 	IF !(iRT_Flag & K17C_RTF:i)
 		PRINTFORMDL %cHINT:i%
@@ -1270,315 +1270,315 @@ RETURN 1
 
 
 ;*********************************************************************************
-;	���t�F���C�x���g
-;	���N�������ɓ����ꏊ�ɂ���Ƃ�
+;	朝フェライベント
+;	朝起きた時に同じ場所にいるとき
 ;
-;	����0	�F�L����ID
-;	���l	�F����Ɏg��TCVAR�t���O���K�v
+;	引数0	：キャラID
+;	備考	：判定に使うTCVARフラグが必要
 ;*********************************************************************************
-@K17_���t�F���C�x���g(ARG=K17C_ID)
+@K17_朝フェライベント(ARG=K17C_ID)
 
-SIF TCVAR:ARG:K17C_TC_���t�F��
+SIF TCVAR:ARG:K17C_TC_朝フェラ
 	RETURN 0
-;�Ƃ肠�������̂Ƃ���Ǝ�������
-SIF !(TALENT:MASTER:���� >= 2)
+;とりあえず今のところ竿持ちだけ
+SIF !(TALENT:MASTER:性別 >= 2)
 	RETURN 0
 
-TCVAR:K17C_ID:K17C_TC_���t�F�� = 1
+TCVAR:K17C_ID:K17C_TC_朝フェラ = 1
 
-;MASTER�̗��܂��Ă�x�̔���Ƃ����K�v���ȁ@���̂Ƃ���t���[�o�[
-PRINTFORML �u�����A�������������ˁv
-PRINTFORMDL �����O�c�c
-PRINTFORMDL �c�c
-PRINTFORMDL �c�c�c�c
-PRINTFORMDW �c�c�c�c�c�c
-PRINTFORML �u%K17_�`���p��(K17C_��_���˂���n,ABL:K17C_����M_�L�X,3)%%K17_SEXY_CONVERT("�c�c�܂��A�N���Ȃ��̂�")%�v
-PRINTFORML �u%K17_�`���p��(K17C_��_���˂���n,ABL:K17C_����M_�L�X,2)%%K17_SEXY_CONVERT(K17_CALL_G()+"�A����Ȃɂ���",8)%�v
-PRINTFORML �u%K17_SEXY_CONVERT(K17_CALL_G(MASTER,0,1)+"�A�炵�Ă��c")%%K17_�`���p��(K17C_��_���˂���n,ABL:K17C_����M_�L�X,2,1)%�v
-PRINTFORMDL �Ȃɂ��ނ��ނ�����Ǝv������A�V�[�c������%CALLNAME:TARGET%��%CALLNAME:MASTER%�̌ҊԂɊ�𖄂߂Ă���
-PRINTFORML �u������A���͂��%K17_BLUSH()%�@��`�`��������%K17_HEART(2)%�v
-PRINTFORMDL ���߂Ċ�𗣂��Ă��璝���ė~�����c�c
+;MASTERの溜まってる度の判定とかも必要かな　今のところフレーバー
+PRINTFORML 「さぁ、今日もいい朝ね」
+PRINTFORMDL 少し前……
+PRINTFORMDL ……
+PRINTFORMDL …………
+PRINTFORMDW ………………
+PRINTFORML 「%K17_チュパ音(K17C_受け_おねだり系,ABL:K17C_部位M_キス,3)%%K17_SEXY_CONVERT("……まだ、起きないのね")%」
+PRINTFORML 「%K17_チュパ音(K17C_受け_おねだり系,ABL:K17C_部位M_キス,2)%%K17_SEXY_CONVERT(K17_CALL_G()+"、こんなにして",8)%」
+PRINTFORML 「%K17_SEXY_CONVERT(K17_CALL_G(MASTER,0,1)+"、らしてぇ…")%%K17_チュパ音(K17C_受け_おねだり系,ABL:K17C_部位M_キス,2,1)%」
+PRINTFORMDL なにかむずむずすると思ったら、シーツを被った%CALLNAME:TARGET%が%CALLNAME:MASTER%の股間に顔を埋めていた
+PRINTFORML 「あんっ、おはよっ%K17_BLUSH()%　ん～～っじゅるっ%K17_HEART(2)%」
+PRINTFORMDL せめて顔を離してから喋って欲しい……
 PRINTW
-PRINTFORMDL �Ȃ�ł���Ȃ��Ƃ����񂾂낤��
-PRINTFORML �u����A%K17_CNAME()%�����ɂ�������ċN�������Č�������ł�����v
-PRINTFORMDL ����Ȃ��ƌ������̂��A�����Y��Ă����c�c
+PRINTFORMDL なんであんなことしたんだろうか
+PRINTFORML 「ちょ、%K17_CNAME()%が朝にこうやって起こせって言ったんでしょっ」
+PRINTFORMDL そんなこと言ったのか、もう忘れていた……
 RETURN 1
 ;*********************************************************************************
-;	�����C�C�x���g
-;	ONABARE�݂����Ȃ�y������Ă݂�
-;	�ėp���ɂ��čl����̂͂�߂��c�c���̂����n�̕��ƌ��㕪��
-;	����v�������Ȃ񂩃G����
+;	お風呂イベント
+;	ONABAREみたいなやつ軽く作ってみる
+;	汎用性について考えるのはやめた……そのうち地の文と口上分離
+;	あれ思ったよりなんかエロい
 ;
-;	����0	�F�L����ID
-;	�߂�l	�F���������́H�̓���
-;			�F1�䖝���Č��Ȃ�	�Ŏ��s
-;			�F2�䖝���Č��Ȃ�	�Ő���
-;			�F3�������I			�Ŏ��s
-;			�F4�������I			�Ő���
-;			�F0���������ǂ����������I�Ȗڂł݂ĂȂ������̂łȂ���Ȃ� ���ꂩ���������͂����
+;	引数0	：キャラID
+;	戻り値	：裸見たいの？の答え
+;			：1我慢して見ない	で失敗
+;			：2我慢して見ない	で成功
+;			：3見たい！			で失敗
+;			：4見たい！			で成功
+;			：0そもそもどっちかが性的な目でみてなかったのでなんもなし それかもう今日はやった
 ;*********************************************************************************
-@K17_�����C�C�x���g(ARG)
-#DIM �����K�v�l = 0
+@K17_お風呂イベント(ARG)
+#DIM 視姦必要値 = 0
 #DIM iRand = 0
-;�C�x���g�͈�����
-SIF TCVAR:K17C_ID:K17C_TC_�����C�C�x���g
+;イベントは一日一回
+SIF TCVAR:K17C_ID:K17C_TC_お風呂イベント
 	RETURN 0
-TCVAR:K17C_ID:K17C_TC_�����C�C�x���g = 1
+TCVAR:K17C_ID:K17C_TC_お風呂イベント = 1
 
 IF HETEROSEX(MASTER,ARG)
-	SIF TALENT:ARG:���ʚn�D == -1 || TALENT:MASTER:���ʚn�D == -1
+	SIF TALENT:ARG:性別嗜好 == -1 || TALENT:MASTER:性別嗜好 == -1
 		RETURN 0
 ENDIF
 
 PRINTL
-PRINTFORML �u%K17_RS("�����/���ɂ��/�Ђ���")%�I�H�v
-PRINTFORMDL �ǂ���A�Ƃ������Ƌ��ɕ��i����͑z���ł��Ȃ�%CALLNAME:ARG%�̃}�k�P�Ȑ�����������
-PRINTFORML �u�������c�c�]�񂶂������c�c�v
-PRINTFORMDL �]�񂾔��q�ɂ��K���Ԃ����悤�ŁA�������܂��Ă��܂��Ă���
-PRINTFORMDL %CALLNAME:MASTER%����͔������Y��Ȕw���ƁA%HIP(ARG)%�������Ă��܂��Ă���
+PRINTFORML 「%K17_RS("きゃん/ぎにゃん/ひゃんっ")%！？」
+PRINTFORMDL どしん、という音と共に普段からは想像できない%CALLNAME:ARG%のマヌケな声が聞こえた
+PRINTFORML 「いたた……転んじゃったわ……」
+PRINTFORMDL 転んだ拍子にお尻をぶつけたようで、うずくまってしまっていた
+PRINTFORMDL %CALLNAME:MASTER%からは白くて綺麗な背中と、%HIP(ARG)%が見えてしまっている
 PRINTW
-PRINTFORML �u����A���C������A���Ȃ��Ă���������I�@�O�I�@�O�B���Ȃ�����I�v
-PRINTFORMDL �����͌����Ă����C�Ȃ񂾂���d�����Ȃ�
-PRINTFORMDL %CALLNAME:ARG%�͋Ǖ��������Ȃ��悤�ɕK���Ɏ�ŉB���Ă���
-PRINTFORMDL �����%CALLNAME:ARG%�̖ڂ̑O�܂ōs���A%CALLNAME:MASTER%�͎��݂����ƍ����L�ׂ�
+PRINTFORML 「いや、平気だから、来なくていいからっ！　前！　前隠しなさいよ！」
+PRINTFORMDL そうは言っても風呂なんだから仕方がない
+PRINTFORMDL %CALLNAME:ARG%は局部が見えないように必死に手で隠している
+PRINTFORMDL そんな%CALLNAME:ARG%の目の前まで行き、%CALLNAME:MASTER%は手を貸そうと差し伸べた
 
-PRINTFORML �u���`�`�`�`�I�I�@%K17_BLUSH()%�v
-PRINTFORMDL ���A������%CALLNAME:MASTER%�����Ċ��^���Ԃɂ��Čł܂��Ă��܂���
+PRINTFORML 「っ～～～～！！　%K17_BLUSH()%」
+PRINTFORMDL が、しかし%CALLNAME:MASTER%を見て顔を真っ赤にして固まってしまった
 PRINTW
-;���ӂӑO
-IF !(K17_RT_FG(ARG) & K17C_RTF_���ӂ�)
-	;MASTER�Ɣ���̂�
-	IF TALENT:MASTER:���� >= 2
-		;�A���X�ɂ͂Ȃ�
-		SIF !(TALENT:ARG:���� >= 2)
-			PRINTFORML �i�Ȃ��A�ȂȂȂȁA�Ȃ񂩂Ԃ�[����Ă��Ă�I�H�j
+;うふふ前
+IF !(K17_RT_FG(ARG) & K17C_RTF_うふふ)
+	;MASTER竿判定のみ
+	IF TALENT:MASTER:性別 >= 2
+		;アリスにはない
+		SIF !(TALENT:ARG:性別 >= 2)
+			PRINTFORML （なっ、なななな、なんかぶらーんってしてる！？）
 		
-		;���z�Ȃ�
-		SELECTCASE TALENT:MASTER:�`��
-			;����
+		;感想など
+		SELECTCASE TALENT:MASTER:形状
+			;可愛い
 			CASE 1
-				PRINTFORML �i�c�c�v�������J���C�C��ˁc�c�j
-			;�e�`��
+				PRINTFORML （……思ったよりカワイイわね……）
+			;粗チン
 			CASE 2
-				PRINTFORML �i�c�c�c�c����A�������c�c�j
-			;����I�N���悱��l������΂��킱��Ȃ�
+				PRINTFORML （…………うわ、ちっさ……）
+			;光る！誰だよこれ考えたやつ笑うわこんなん
 			CASE 4
-				PRINTFORML �i�Ȃ񂩃s�J�s�J���Ă��ł����ǁI�H�j
-			;�C�{�t��
+				PRINTFORML （なんかピカピカしてるんですけど！？）
+			;イボ付き
 			CASE 5
-				PRINTFORML �i�Ȃ񂩃S�c�S�c���Ă��ł����ǁI�H�j
-			;�ł����I
+				PRINTFORML （なんかゴツゴツしてるんですけど！？）
+			;でかい！
 			CASE 6
-				PRINTFORML �i����c�c�傫�����Ȃ��c�c�H�j
-			;���ʁ@�Ȃ񂩂ق߂Ƃ�
+				PRINTFORML （ちょ……大きすぎない……？）
+			;普通　なんかほめとけ
 			CASEELSE
-				PRINTFORML �i�v���Ă����c�c�Ȃ񂩁c�c%K17_RS("������/��������/���낢��")%�ˁj
+				PRINTFORML （思ってたより……なんか……%K17_RS("えっち/すごいわ/えろいわ")%ね）
 		ENDSELECT
-	;�ƂȂ��@�����
+	;竿なし　乳比べ
 	ELSE
-		IF TALENT:MASTER:�o�X�g�T�C�Y > TALENT:ARG:�o�X�g�T�C�Y
-			PRINTFORML �i�����ς��c�c�����傫���c�c%K17_RS("����񂽂��/�Ղ��Ղ��/�΂���΂���")%���Ă��j
-		ELSEIF TALENT:MASTER:�o�X�g�T�C�Y < TALENT:ARG:�o�X�g�T�C�Y
-			PRINTFORML �i�����ς��c�c%K17_RS("�ՂɂՂɂ��Ă�����/�������Ⴍ��/")%���킢���j
+		IF TALENT:MASTER:バストサイズ > TALENT:ARG:バストサイズ
+			PRINTFORML （おっぱい……私より大きい……%K17_RS("たゆんたゆん/ぷるんぷるん/ばいんばいん")%してるわ）
+		ELSEIF TALENT:MASTER:バストサイズ < TALENT:ARG:バストサイズ
+			PRINTFORML （おっぱい……%K17_RS("ぷにぷにしてそうで/ちっちゃくて/")%かわいい）
 		ELSE
-			PRINTFORML �i�������炢�����ǁc�c�Ȃ�%K17_RS("������/������/���낢")%�c�c�j
+			PRINTFORML （同じくらいだけど……なんか%K17_RS("えっち/すごい/えろい")%……）
 		ENDIF
 	ENDIF
-;���ӂӌ�
+;うふふ後
 ELSE
-	PRINTFORML �i���ς�炸�c�c%K17_RS("�f�G��/����/������/���߂�����")%�g�̂��Ă�񂾂��ǁc�c�j
-	;MASTER�Ɣ���̂�
-	IF TALENT:MASTER:���� >= 2
-		PRINTFORML �i%K17_CALL_G(MASTER,0,1)%�A������������c�c�j
+	PRINTFORML （相変わらず……%K17_RS("素敵な/いい/すごい/艶めかしい")%身体してるんだけど……）
+	;MASTER竿判定のみ
+	IF TALENT:MASTER:性別 >= 2
+		PRINTFORML （%K17_CALL_G(MASTER,0,1)%、見せつけすぎよ……）
 	ELSE
-		PRINTFORML �i�v�킸%K17_CALL_P(K17C_����B,1,MASTER)%�A����������j
+		PRINTFORML （思わず%K17_CALL_P(K17C_部位B,1,MASTER)%、見ちゃった）
 	ENDIF
-;���ӂӔ���I�[
+;うふふ判定終端
 ENDIF
 
-PRINTFORMDL %CALLNAME:ARG%�̍A��������c�c�Ɩ����C������
+PRINTFORMDL %CALLNAME:ARG%の喉がごくり……と鳴った気がした
 PRINTW
-PRINTFORML �u�c�c�n�b�I�H�v
-PRINTFORML �u����͈Ⴍ�āA���āA����c�c�H�@�����c�c�����āA���A���ĂȂ��c�c�v
-PRINTFORMDL %CALLNAME:ARG%�͂؂���Ə��ɂ��K��t���č��荞�񂾂܂ܓ����Ȃ��ł���
-PRINTFORMDL ���̂܂܋Ǖ��������Ȃ��悤�Ɏ�ŉB���Ă��邪�A
-PRINTFORMDL ���i���̏ォ��͂Ȃ��Ȃ������Ȃ�%THIGHS(ARG)%��
-PRINTFORMDL �r�̌��Ԃ������%OPPAI_DESCRIPTION(ARG,1)%�Ɏv�킸�ڂ��s���Ă��܂�
-PRINTFORML �u������Ƃ��낶�댩�߂���I�@������炷���炢�̋C���񂵂Ă�c�c�v
-PRINTFORMDL �p�����������ɐg�̂��B��%CALLNAME:ARG%�Ɏ��݂��ė�������
+PRINTFORML 「……ハッ！？」
+PRINTFORML 「これは違くて、って、あれ……？　腰が……抜けて、た、立てない……」
+PRINTFORMDL %CALLNAME:ARG%はぺたりと床にお尻を付いて座り込んだまま動けないでいた
+PRINTFORMDL 裸のまま局部が見えないように手で隠しているが、
+PRINTFORMDL 普段服の上からはなかなか見えない%THIGHS(ARG)%や
+PRINTFORMDL 腕の隙間から零れる%OPPAI_DESCRIPTION(ARG,1)%に思わず目が行ってしまう
+PRINTFORML 「ちょっとじろじろ見過ぎよ！　視線逸らすくらいの気を回してよ……」
+PRINTFORMDL 恥ずかしそうに身体を隠す%CALLNAME:ARG%に手を貸して立たせた
 PRINTW
-PRINTFORML �u���肪�Ƃ��c�c�����猩�߂������āc�c�v
-PRINTFORML �i�ڂ��������c�c�����%K17_RS("�������Ȋ��/�H������悤��/�Q�����b�݂����Ȋ��/�M���������")%����ꂽ��c�c�����Ȃ����������݂�������Ȃ��c�c�j
+PRINTFORML 「ありがとう……だから見過ぎだって……」
+PRINTFORML （目つきすごっ……そんな%K17_RS("えっちな眼で/食い入るように/飢えた獣みたいな眼で/ギラついた眼で")%見られたら……見せない私が悪いみたいじゃない……）
 
 
-CALL K17_CHOICE("�u���A����ȂɌ������́c�c�H�v","����Ȃ��Ƃ͂Ȃ���"+\@ TALENT:MASTER:2 == 2 ? �a�m # �i�� \@+"�Ԃ�","�������茩����")
-;�`�������ȁ[
-;�����������ł�������肽��
+CALL K17_CHOICE("「そ、そんなに見たいの……？」","そんなことはないと"+\@ TALENT:MASTER:2 == 2 ? 紳士 # 淑女 \@+"ぶる","じっくり見たい")
+;チョロいなー
+;見抜きいいですかも作りたい
 
-;ONABARE�@"���ĂĂ����邩��ǂ������̂܂�"�@�̏����R�s�y���傢���ϗv����
-�����K�v�l = �����񂹕K�v�l(ARG) - 30 + TALENT:ARG:㵒p�S * 50 - ABL:ARG:�I�o�� * 50 - CFLAG:ARG:���܂��Ă�x / 20
-SIF  TALENT:ARG:�v���C�h > 0
-	�����K�v�l += 100
-SIF CFLAG:ARG:�������� & ����_���ӂ�
-	�����K�v�l -= 50
-SIF TALENT:ARG:�x�� < 0
-	�����K�v�l -= 200
+;ONABARE　"見ててあげるからどうぞそのまま"　の条件コピペちょい改変要調整
+視姦必要値 = 抱き寄せ必要値(ARG) - 30 + TALENT:ARG:羞恥心 * 50 - ABL:ARG:露出癖 * 50 - CFLAG:ARG:溜まってる度 / 20
+SIF  TALENT:ARG:プライド > 0
+	視姦必要値 += 100
+SIF CFLAG:ARG:既成事実 & 合意_うふふ
+	視姦必要値 -= 50
+SIF TALENT:ARG:度胸 < 0
+	視姦必要値 -= 200
 
 ;-----------------------------
-;����Ȃ��Ƃ͂Ȃ��@�Ŏ��s
+;そんなことはない　で失敗
 ;-----------------------------
-IF RESULT == 0 && CFLAG:ARG:���Ӕ��� <= �����K�v�l
+IF RESULT == 0 && CFLAG:ARG:合意判定 <= 視姦必要値
 	
-	PRINTFORML �u�����Ă��ꂽ���Ƃ͊��ӂ����c�c�v
-	PRINTFORML �u�ł���΂��́c�c���̂��Ƃ�%K17_RS("����/�閧")%�ɂ��Ă����āc�c�v
+	PRINTFORML 「助けてくれたことは感謝するわ……」
+	PRINTFORML 「できればその……このことは%K17_RS("内緒/秘密")%にしておいて……」
 	
 	TIME += 5
 	RETURN 1
 	
 ;-----------------------------
-;����Ȃ��Ƃ͂Ȃ��@�Ő���
+;そんなことはない　で成功
 ;-----------------------------
-ELSEIF RESULT == 0 && CFLAG:ARG:���Ӕ��� > �����K�v�l
+ELSEIF RESULT == 0 && CFLAG:ARG:合意判定 > 視姦必要値
 	
-	PRINTFORML �u�c�c�����Ɓc�c����Ȍ��鉿�l���Ȃ�����������H�v
-	PRINTFORMDL �����ł͂Ȃ�
-	PRINTFORMDL ������Ƃ��Ă����Ȃ��悤�ɂ���̂ŕK���Ȃ̂��Ǝ@���ė~����
-	PRINTFORML �u���A�����B���肪�Ƃ��c�c�v
-	PRINTFORMDL ���������ĐԂ�񂾊�̂܂�%CALLNAME:ARG%���߂Â��Ă���Ɓc�c
+	PRINTFORML 「……えっと……そんな見る価値もなかったかしら？」
+	PRINTFORMDL そうではない
+	PRINTFORMDL こちらとしても見ないようにするので必死なのだと察して欲しい
+	PRINTFORML 「そ、そう。ありがとう……」
+	PRINTFORMDL そう言って赤らんだ顔のまま%CALLNAME:ARG%が近づいてくると……
 	PRINTW
 	
-	;SIF ABL:ARG:�I�o��
-	;	iRand = RAND(1,(LIMIT(ABL:ARG:�I�o��,1,5))+1)
-	iRand = K17_LOWER_LIMIT_RAND(ABL:ARG:�I�o��,1,5)
+	;SIF ABL:ARG:露出癖
+	;	iRand = RAND(1,(LIMIT(ABL:ARG:露出癖,1,5))+1)
+	iRand = K17_LOWER_LIMIT_RAND(ABL:ARG:露出癖,1,5)
 	IF iRand
 		SELECTCASE iRand
 			CASE IS >= 5
-			 	PRINTFORMDL %CALLNAME:MASTER%�̎�����%K17_RS("�����ς�/��")%�ɐG�ꂳ���Ă���
-				PRINTFORML �u�ق�̂�����Ɓc�c����%K17_HEART()%�@%K17_RS("���J��/�T�[�r�X")%��%K17_BLUSH()%�v
-				PRINTFORMDL %OPPAI_DESCRIPTION(ARG,1)%�̊��G����̂Ђ�ŏ��������������
+			 	PRINTFORMDL %CALLNAME:MASTER%の手を取り%K17_RS("おっぱい/胸")%に触れさせてきた
+				PRINTFORML 「ほんのちょっと……ぁん%K17_HEART()%　%K17_RS("ご褒美/サービス")%よ%K17_BLUSH()%」
+				PRINTFORMDL %OPPAI_DESCRIPTION(ARG,1)%の感触を手のひらで少しだけ味わった
 			CASE IS >= 3
-				PRINTFORMDL ���̂܂�%K17_RS("����/��/���")%����������Ă���
-				PRINTFORML �u�������Ă�c�c�H�@���ĂĂ�̂�H�@�₟��%K17_HEART()%�@�������Ⴞ�[��%K17_BLUSH()%�v
-				PRINTFORMDL %OPPAI_DESCRIPTION(ARG,1)%�̊��G�����������������
+				PRINTFORMDL 裸のまま%K17_RS("正面/横/後ろ")%から抱きついてくる
+				PRINTFORML 「当たってる……？　当ててるのよ？　やぁん%K17_HEART()%　動いちゃだーめ%K17_BLUSH()%」
+				PRINTFORMDL %OPPAI_DESCRIPTION(ARG,1)%の感触を少しだけ味わった
 			CASE IS >= 1
-				PRINTFORMDL %CALLNAME:MASTER%�̎�������Ă���
-				PRINTFORML �u������Ƃ����Ȃ�c�c���Ă�������H�v
-				PRINTFORMDL %CALLNAME:ARG%�͊��w��������Ɩڂ���A�������Ƌ����B���Ă����r��������
-				PRINTFORMDL %NIPPLE_DESCRIPTION(ARG,1)%���`�����ƌ�����
+				PRINTFORMDL %CALLNAME:MASTER%の手を引いてくる
+				PRINTFORML 「ちょっとだけなら……見てもいいよ？」
+				PRINTFORMDL %CALLNAME:ARG%は顔を背けぎゅっと目を閉じ、ゆっくりと胸を隠していた腕を下げた
+				PRINTFORMDL %NIPPLE_DESCRIPTION(ARG,1)%がチラリと見えた
 		ENDSELECT
-		PRINTFORMD �Ō��
+		PRINTFORMD 最後に
 	ENDIF
-	PRINTFORMDL ������A��%K17_RS("�ق���/���ł�/��/���")%�ɃL�X���ꂽ
-	PRINTFORML �u�����H�@%K17_RS("����/�閧")%�A��H%K17_BLUSH()%�v
-	PRINTFORML �u����A����Łc�c�����܂���%K17_BLUSH()%�v
+	PRINTFORMDL ちゅっ、と%K17_RS("ほっぺ/おでこ/胸/首筋")%にキスされた
+	PRINTFORML 「いい？　%K17_RS("内緒/秘密")%、よ？%K17_BLUSH()%」
+	PRINTFORML 「じゃ、これで……おしまいっ%K17_BLUSH()%」
 	TIME += 10
 	RETURN 2
 
 ;-----------------------------
-;�������茩�����@���s
+;じっくり見たい　失敗
 ;-----------------------------
-ELSEIF RESULT == 1 && CFLAG:ARG:���Ӕ��� <= �����K�v�l
+ELSEIF RESULT == 1 && CFLAG:ARG:合意判定 <= 視姦必要値
 	
-	PRINTFORMDL %CALLNAME:ARG%�͂���𕷂����u�Ԃт���Ɛg�̂��k����
-	PRINTFORML �u�΂����I�@��]�ۏo����������v
-	PRINTFORMDL ����ł����悤�Ƙr��U��グ���%K17_RS("����/��/�Ҋ�")%���I��ɂȂ��Ă��܂�
-	PRINTFORML �u������[�[�v
-	PRINTFORMDL �����Ă܂��g�̂��B�����Ɗۂ܂��Ă��܂���
-	PRINTFORML �u���A�ň���c�c�v
+	PRINTFORMDL %CALLNAME:ARG%はそれを聞いた瞬間びくりと身体が震えた
+	PRINTFORML 「ばかっ！　願望丸出しすぎよっ」
+	PRINTFORMDL 平手打ちしようと腕を振り上げると%K17_RS("乳首/胸/股間")%が露わになってしまう
+	PRINTFORML 「きゃっーー」
+	PRINTFORMDL そしてまた身体を隠そうと丸まってしまった
+	PRINTFORML 「さ、最悪よ……」
 	
-	SIF MARK:ARG:�������� < 3
-		MARK:ARG:�������� ++
+	SIF MARK:ARG:反発刻印 < 3
+		MARK:ARG:反発刻印 ++
 	TIME += 5
 	RETURN 3
 
 ;-----------------------------
-;�������茩�����@����
+;じっくり見たい　成功
 ;-----------------------------
-ELSEIF RESULT == 1 && CFLAG:ARG:���Ӕ��� > �����K�v�l
+ELSEIF RESULT == 1 && CFLAG:ARG:合意判定 > 視姦必要値
 	
 	
-	IF ABL:ARG:�I�o�� >=5
+	IF ABL:ARG:露出癖 >=5
 		iRand = RAND(0,6)
-	ELSEIF ABL:ARG:�I�o��
-		iRand = RAND(0,ABL:ARG:�I�o��+1)
+	ELSEIF ABL:ARG:露出癖
+		iRand = RAND(0,ABL:ARG:露出癖+1)
 	ENDIF
-	;�I�o����@�p���炢�͎����Ă�����
+	;露出判定　恥じらいは持っておこう
 	SELECTCASE iRand
 		CASE IS >= 5
-			PRINTFORML �u���邾���ł����Ȃ�āc�c�����͂�����������Ȃ́H�v
+			PRINTFORML 「見るだけでいいなんて……今日はそういう趣向なの？」
 			PRINTW
-			PRINTFORMDL %CALLNAME:ARG%�͋����y�������%CALLNAME:MASTER%�Ɍ�������
-			PRINTFORML �i�����%K17_RS("������/��������/�b�݂�����")%��Ō���ꂽ��c�c%K17_RS("������/�G��/���/�����������Ȃ�")%���Ⴄ�c�c�j
-			PRINTFORMDL �����Ă����Ƃ肵���ڂ���%CALLNAME:MASTER%�ɂ��肬���G��Ȃ��悤�ɂ��Đg�̂��㉺�ɗh�����Č����Ă���
-			PRINTFORMDL %CALLNAME:ARG%�͋������Ă���̂��A�����r��
+			PRINTFORMDL %CALLNAME:ARG%は胸を軽く揉んで%CALLNAME:MASTER%に見せつけた
+			PRINTFORML （そんな%K17_RS("すごい/えっちな/獣みたいな")%眼で見られたら……%K17_RS("興奮し/濡れ/発情し/挑発したくなっ")%ちゃう……）
+			PRINTFORMDL そしてうっとりした目つきで%CALLNAME:MASTER%にぎりぎりを触れないようにして身体を上下に揺すって見せていた
+			PRINTFORMDL %CALLNAME:ARG%は興奮しているのか、息が荒い
 			
 		CASE IS >= 3
-			PRINTFORML �u�����͖{���Ɍ��邾���c�c��H�v
+			PRINTFORML 「今日は本当に見るだけ……よ？」
 			PRINTW
-			PRINTFORMDL %CALLNAME:ARG%�͋����B���Ă����r���i��A���̂܂ܒJ�Ԃ������%CALLNAME:MASTER%�Ɍ������Ă���
-			PRINTFORML �i%K17_RS("�������Ȋ�Ō��Ă�����/�������Ă��炦���/���a�����Ă�݂�����")%�c�c������Ɗy�����Ȃ��Ă���������c�c�j
-			PRINTFORMDL ����������悤�Ƀ��U�ƍۂǂ��Ƃ�����`���`���ƌ����Ȃ���A�l�X�ȃ|�[�Y���Ƃ�
-			PRINTFORMDL %CALLNAME:ARG%�͋������Ă���̂��A�����r��
+			PRINTFORMDL %CALLNAME:ARG%は胸を隠していた腕を絞り、そのまま谷間を作って%CALLNAME:MASTER%に見せつけてきた
+			PRINTFORML （%K17_RS("えっちな眼で見てくれるの/興奮してもらえるの/お預けしてるみたいで")%……ちょっと楽しくなってきちゃった……）
+			PRINTFORMDL こちらを煽るようにワザと際どいところをチラチラと見せながら、様々なポーズをとる
+			PRINTFORMDL %CALLNAME:ARG%は興奮しているのか、息が荒い
 			
 		CASE IS >= 1
-			PRINTFORML �u����͂��炾����c�c%K17_BLUSH()%�v
+			PRINTFORML 「これはお礼だから……%K17_BLUSH()%」
 			PRINTW
-			PRINTFORMDL %CALLNAME:ARG%�͊��w��������Ɩڂ���A�������ƋǕ����B���Ă����r��������
-			PRINTFORML �u�����c�c�z���g�Ɍ���c�c�����c�c��H�v
-			PRINTFORMDL %CALLNAME:ARG%�ْ͋����Ă���̂��A�����r��
+			PRINTFORMDL %CALLNAME:ARG%は顔を背けぎゅっと目を閉じ、ゆっくりと局部を隠していた腕を下げた
+			PRINTFORML 「くっ……ホントに見る……だけ……よ？」
+			PRINTFORMDL %CALLNAME:ARG%は緊張しているのか、息が荒い
 			
 		CASEELSE
-			;���ꂪ��肽�������������Ă͂�����킩�񂾂�
-			PRINTFORML �u����ς�A���́A�p������������񂾂��ǁc�c�v
+			;これがやりたかっただけってはっきりわかんだね
+			PRINTFORML 「やっぱり、その、恥ずかしすぎるんだけど……」
 			PRINTW
-			PRINTFORMDL %CALLNAME:MASTER%�͌˘f��%CALLNAME:TARGET%�̗�����͂�ŁA���̂܂ܕǂɉ����t���r���J������
-			PRINTFORML �u������I�@����c�c�z���g�Ɍ���c�c�����c�c��H�v
-			PRINTFORMDL %CALLNAME:ARG%�ْ͋����Ă���̂��A�g�̂͐k�������r��
+			PRINTFORMDL %CALLNAME:MASTER%は戸惑う%CALLNAME:TARGET%の両手首を掴んで、そのまま壁に押し付け腕を開かせた
+			PRINTFORML 「きゃっ！　ちょ……ホントに見る……だけ……よ？」
+			PRINTFORMDL %CALLNAME:ARG%は緊張しているのか、身体は震え息が荒い
 	ENDSELECT
 	
 	
-	PRINTFORMDL ���̓x��%OPPAI_DESCRIPTION(ARG,1)%���㉺���ėh��Ă���
+	PRINTFORMDL その度に%OPPAI_DESCRIPTION(ARG,1)%が上下して揺れていた
 	PRINTW
-	PRINTFORMDL ����܂ł͉B��Ă���%NIPPLE_DESCRIPTION(ARG,1)%���I��ɂȂ��Ă���
-	PRINTFORMDL ���������邭�炢�߂��Ŏ��̂𒭂߂Ă����ƁA%CALLNAME:ARG%�͂��������������ɐg�̂𝀂���
-	PRINTFORMDL ���A�����A���ւ��Ɖ������āA��������ɉ��
-	PRINTFORMDL %HIP(ARG)%���߂��Ō��Ă݂�ƁA����ł��t�����ӏ�����������Ԃ��Ȃ��Ă��邱�ƂɋC�Â���
-	PRINTFORMDL �������������Ă悤�₭�̐S�ȏꏊ���Î�����
+	PRINTFORMDL 先程までは隠れていた%NIPPLE_DESCRIPTION(ARG,1)%が露わになっている
+	PRINTFORMDL 息が当たるくらい近くで肢体を眺めていくと、%CALLNAME:ARG%はくすぐったそうに身体を捩った
+	PRINTFORMDL 胸、お腹、おへそと下がって、腰から後ろに回る
+	PRINTFORMDL %HIP(ARG)%を近くで見てみると、先程打ち付けた箇所が薄っすら赤くなっていることに気づいた
+	PRINTFORMDL そこから一周してようやく肝心な場所を凝視した
 	PRINTW
-;	;�����J�b�g�@���݂̏�ԁi����⑊��̐��i�Ȃǁj���l�����`�ʂ���@���̂���
+;	;長いカット　現在の状態（汚れや相手の性格など）を考えた描写する　そのうち
 ;	PRINTW
-;	PRINTFORML �u%K17_RS("�Ђ��/�ɂ��/�����/�����")%%K17_BLUSH()%�@���Ă�����ƁI�@�G����̂́A���߂���%K17_HEART()%�v
-;	PRINTFORMDL �G�f�̂���ŗD�������ł����肾�������A%CALLNAME:ARG%�͕q���ɔ������Đ����グ�Ă���
-;	PRINTFORML �u�G��̂͂��A�Ȃ���%K17_BLUSH()%�v
-;	PRINTFORMDL ���ꂩ�������Ă悤�₭�\���ɖ߂邪�A%CALLNAME:ARG%�����������Ă��܂��Ă��Ċ̐S�ȕ������悭�����Ȃ�
-;	PRINTFORMDL �K��͂܂��̂Ǝ����ŋr���J���̂ǂ��炪�������ƕ����ƁA�ϔO�����悤��%CALLNAME:ARG%����r�����������J���Ă݂���
+;	PRINTFORML 「%K17_RS("ひゃん/にゃん/やっん/あんっ")%%K17_BLUSH()%　ってちょっと！　触るっのは、だめぇん%K17_HEART()%」
+;	PRINTFORMDL 触診のつもりで優しく撫でたつもりだったが、%CALLNAME:ARG%は敏感に反応して声を上げていた
+;	PRINTFORML 「触るのはっ、なしぃ%K17_BLUSH()%」
+;	PRINTFORMDL それから一周してようやく表側に戻るが、%CALLNAME:ARG%が腰を引いてしまっていて肝心な部分がよく見えない
+;	PRINTFORMDL 尻を掴まれるのと自分で脚を開くのどちらがいいかと聞くと、観念したように%CALLNAME:ARG%自ら脚を少しだけ開いてみせた
 	
-	IF ABL:ARG:�I�o�� >= 3
-		PRINTFORML �u�c�c%K17_HEART()%�v
-		PRINTFORMDL %CALLNAME:ARG%�͌y�����������ƍ��荞�݁A�������Ɨ��r���L����
-		;���ς��ł��˂킩��܂�����
-		PRINTFORMDL �����Č҂ɓ�{�A�w�𓖂Ă�Ƃ�����J���ď�����̉��܂ŎN����
-		PRINTFORMDL ���̔錊��%K17_RS("�G��Ă���悤�Ƀe���e��������/�}���𑣂��悤��忂���")%������
+	IF ABL:ARG:露出癖 >= 3
+		PRINTFORML 「……%K17_HEART()%」
+		PRINTFORMDL %CALLNAME:ARG%は軽く溜息をつくと座り込み、ゆっくりと両脚を広げた
+		;くぱぁですねわかりますかね
+		PRINTFORMDL そして股に二本、指を当てるとそれを開いて女性器の奥まで晒した
+		PRINTFORMDL その秘穴は%K17_RS("濡れているようにテラテラ光って/挿入を促すように蠢いて")%見えた
 	ELSE
-		PRINTFORML �u�c�c%K17_BLUSH()%�v
-		PRINTFORMDL %CALLNAME:ARG%�͒p�����������ɂ��������ƁA������ɑ��������C�荇�킹�Ă���c�c
-		PRINTFORMDL �������c�c�Ɛ��������������C������
+		PRINTFORML 「……%K17_BLUSH()%」
+		PRINTFORMDL %CALLNAME:ARG%は恥ずかしそうにもじもじと、しきりに太ももを擦り合わせている……
+		PRINTFORMDL くちゅり……と水音が聞こえた気がした
 	ENDIF
-	PRINTFORMDL ���ꂩ�炵�΂炭���������%CALLNAME:ARG%�̗��̂��ӏ܂����c�c
+	PRINTFORMDL それからしばらくじっくりと%CALLNAME:ARG%の裸体を鑑賞した……
 	PRINTW
-	PRINTFORML �u���A����ŏI����c�c�v
+	PRINTFORML 「こ、これで終わりよ……」
 	
-	;�I�i�o���̃R�s�y�@�v����
-	CFLAG:ARG:�D���x += ABL:ARG:�~�] * CFLAG:ARG:���܂��Ă�x / 200 * ABL:ARG:�I�o��
-	;�p������Ԓ��Ń��x�������ŏグ���
-	CALL JUEL_UP_SPECIAL(ARG,"�p��","���Ԓ���",30,1)
-	;�~������Ԓ��ŏ����ŏグ���
-	CALL JUEL_UP_SPECIAL(ARG,"�~��","���Ԓ���",30,1)
-	EXP:ARG:�I�o���y�o�� += CFLAG:ARG:���܂��Ă�x / 200 * ABL:ARG:�I�o��
-	PALAM:ARG:���� += 1000
+	;オナバレのコピペ　要精査
+	CFLAG:ARG:好感度 += ABL:ARG:欲望 * CFLAG:ARG:溜まってる度 / 200 * ABL:ARG:露出癖
+	;恥情を自慰中毒レベル準拠で上げるよ
+	CALL JUEL_UP_SPECIAL(ARG,"恥情","自慰中毒",30,1)
+	;欲情を自慰中毒準拠で上げるよ
+	CALL JUEL_UP_SPECIAL(ARG,"欲情","自慰中毒",30,1)
+	EXP:ARG:露出快楽経験 += CFLAG:ARG:溜まってる度 / 200 * ABL:ARG:露出癖
+	PALAM:ARG:潤滑 += 1000
 	
-	;�v���C�h����
-	CALL K17_TALENT_UPDOWN(ARG,K17C_TALENT_�v���C�h,-1)
+	;プライド下げ
+	CALL K17_TALENT_UPDOWN(ARG,K17C_TALENT_プライド,-1)
 	
 	TIME += 30
 	RETURN 4
@@ -1587,32 +1587,32 @@ ENDIF
 
 
 ;*********************************************************************************
-;	��C���g���Ă݂�e�X�g
-;	�����܂ŃA���X�̕t���i�Ƃ��Ẵt���[�o�[�ł�
-;	��C�Ƃ������O�����L�������Ɨ��ǉ�(�}�X�^�[�܂�)���ꂽ��߂�
-;	����Ƃ��͂Ȃ񂩕ʂ̍l����
-;	���q����čD�����������A���͔��Ȃ��Ă�@��C�c�c�������Ȏq��
+;	上海を使ってみるテスト
+;	あくまでアリスの付属品としてのフレーバーです
+;	上海という名前を持つキャラが独立追加(マスター含む)されたら戻る
+;	そんときはなんか別の考える
+;	調子乗って好き勝手やった、今は反省してる　上海……えっちな子っ
 ;
-;	�����F�L�����ɏ�C�����Ȃ�
-;		�F�A���X�Ɩʎ�������
-;		�F�A���X���Q�Ă���Ƃ��̔E�э���
-;		�F��C�D���x��0�ȏ� �C�x���g�t���O��0�ȏ�
-;		�F������
-;	���т����ˁH�@�����_����Ȃ��Ƃ��������Q�Ă�Ƃ��ɐN���ł��Ȃ�
-;	�Ȃ񂩑��ɂ��Ăׂ�悤�ɂ��邩�l����
+;	条件：キャラに上海がいない
+;		：アリスと面識がある
+;		：アリスが寝ているときの忍び込み
+;		：上海好感度が0以上 イベントフラグが0以上
+;		：一日一回
+;	きびしくね？　同拠点じゃないとそもそも寝てるとこに侵入できない
+;	なんか他にも呼べるようにするか考える
 ;
-;	����1	�F�L����ID �ȗ��ŃA���X�@�O�̂��߃A���X�ȊO�ǂ��Ԃ�
-;	�߂�l	�F��������
-;	���l	�F�O�̂���TRYCALL�ŌĂ�
+;	引数1	：キャラID 省略でアリス　念のためアリス以外追い返し
+;	戻り値	：完走判定
+;	備考	：念のためTRYCALLで呼ぶ
 ;*********************************************************************************
-@K17_��C�C�x���g(ARG=K17C_ID)
-#DIMS			cName	;��C��MASTER�ւ̌Ăѕ�
-#DIM	iSelectFlag,3	;�Z���N�g�t���O
-#DIM DYNAMIC	iTmp=0	;RESULT�̑ޔ�
+@K17_上海イベント(ARG=K17C_ID)
+#DIMS			cName	;上海のMASTERへの呼び方
+#DIM	iSelectFlag,3	;セレクトフラグ
+#DIM DYNAMIC	iTmp=0	;RESULTの退避
 VARSET iSelectFlag
 VARSET cName
 
-FINDCHARA CALLNAME, "��C"
+FINDCHARA CALLNAME, "上海"
 SIF RESULT != -1
 	RETURN 0
 SIF ARG != K17C_ID || TARGET != K17C_ID
@@ -1620,37 +1620,37 @@ SIF ARG != K17C_ID || TARGET != K17C_ID
 SIF K17_GET_CHARA_POSNUM(ARG) > 1
 	RETURN 0
 	
-;�Ƃ肠�������̂Ƃ���N��������Ă����C�Ȃ悤��
-;SIF !CFLAG:ARG:����
+;とりあえず今のところ起きちゃっても平気なように
+;SIF !CFLAG:ARG:睡眠
 ;	RETURN 0
 
-;����I���܂ňꉞ���Ă݂�
-IF !FIRSTTIME("��C�C�x���g",1)
-	SIF CFLAG:K17C_ID:K17C_CF_��C�D���x<0 || CFLAG:K17C_ID:K17C_CF_��C�C�x���g<0
+;初回終わるまで一応見てみる
+IF !FIRSTTIME("上海イベント",1)
+	SIF CFLAG:K17C_ID:K17C_CF_上海好感度<0 || CFLAG:K17C_ID:K17C_CF_上海イベント<0
 		RETURN 0
 ENDIF
 
-;������t���O
-SIF TCVAR:K17C_ID:K17C_TC_��C == 1
+;一日一回フラグ
+SIF TCVAR:K17C_ID:K17C_TC_上海 == 1
 	RETURN 0
-TCVAR:K17C_ID:K17C_TC_��C = 1
+TCVAR:K17C_ID:K17C_TC_上海 = 1
 
-PRINTFORMDL �c�c
-PRINTFORMDL �c�c�c�c
-PRINTFORMDW �c�c�c�c�c�c
-PRINTFORMDL ����������������Ă���悤�Ɋ�����
+PRINTFORMDL ……
+PRINTFORMDL …………
+PRINTFORMDW ………………
+PRINTFORMDL 何かがこちらを見ているように感じた
 
-IF !CFLAG:ARG:�ʎ�
-	PRINTFORMDL �悭���Ă݂�Ɛl�`�Ɩڂ�������
-	PRINTFORMDL �Ȃ񂾂��|���Ȃ��Ă���ȏ�F������̂͂�߂�
+IF !CFLAG:ARG:面識
+	PRINTFORMDL よく見てみると人形と目があった
+	PRINTFORMDL なんだか怖くなってこれ以上詮索するのはやめた
 	PRINTW
 	RETURN 0
 ENDIF
 
-;��C�e�L�X�g�J���[
-IF FLAG:����e�L�X�g�ݒ� > 0
-	IF FLAG:����F
-		SETCOLOR K17C_��CCOLOR
+;上海テキストカラー
+IF FLAG:口上テキスト設定 > 0
+	IF FLAG:口上色
+		SETCOLOR K17C_上海COLOR
 	ELSE
 		RESETCOLOR
 	ENDIF
@@ -1658,48 +1658,48 @@ ELSE
 	RESETCOLOR
 ENDIF
 
-;�Ăі��̏������@�N���C�Â��񂾂���ȂƂ�
-cName = �M�l
-SIF CFLAG:K17C_ID:K17C_CF_��C�D���x > 50 && CFLAG:K17C_ID:K17C_CF_��C�C�x���g>=1
-	cName = ���O
-SIF CFLAG:K17C_ID:K17C_CF_��C�D���x > 350 && CFLAG:K17C_ID:K17C_CF_��C�C�x���g>=2
+;呼び名の初期化　誰が気づくんだこんなとこ
+cName = 貴様
+SIF CFLAG:K17C_ID:K17C_CF_上海好感度 > 50 && CFLAG:K17C_ID:K17C_CF_上海イベント>=1
+	cName = お前
+SIF CFLAG:K17C_ID:K17C_CF_上海好感度 > 350 && CFLAG:K17C_ID:K17C_CF_上海イベント>=2
 	cName = %CALLNAME:MASTER%
-SIF CFLAG:K17C_ID:K17C_CF_��C�D���x > 1000 && CFLAG:K17C_ID:K17C_CF_��C�C�x���g>=3
-	cName = ����l�l
+SIF CFLAG:K17C_ID:K17C_CF_上海好感度 > 1000 && CFLAG:K17C_ID:K17C_CF_上海イベント>=3
+	cName = ご主人様
 
-IF FIRSTTIME("��C�C�x���g")
-	PRINTFORMDL �Ȃ񂾂낤�A�ƌ��񂵂Ă݂�ƁA��C�l�`�Ɩڂ�������
-	PRINTFORML �u�c�c�c�c�v
-	PRINTFORMDL ����Ό���قǂ悭�o���Ă���
+IF FIRSTTIME("上海イベント")
+	PRINTFORMDL なんだろう、と見回してみると、上海人形と目があった
+	PRINTFORML 「…………」
+	PRINTFORMDL 見れば見るほどよく出来ている
 	$INPUT_LOOP1
 	PRINTL
-	PRINTFORMDL ���ꂾ���悭�o���Ă���΁A�F�X�ƋC�ɂȂ��Ă��܂��c�c
+	PRINTFORMDL これだけよく出来ていれば、色々と気になってしまう……
 	PRINTL
-	;PRINTFORMDL �ق�̏o���S�ŏ�C�l�`�̃X�J�[�g���߂����Ă݂�
-	PRINTFORMDL [0]�ق��؂���񂵂Ă݂�
-	PRINTFORMDL [1]�X�J�[�g���߂����Ă݂�
-	PRINTFORMDL [2]�����ς��𝆂�ł݂�
-	PRINTFORMDL [3]�l�`����������킯���Ȃ��̂łȂɂ����Ȃ�
-	PRINTFORMDL [4]���̑I�����ɂ��Đ�����v������
+	;PRINTFORMDL ほんの出来心で上海人形のスカートをめくってみた
+	PRINTFORMDL [0]ほっぺをつんつんしてみる
+	PRINTFORMDL [1]スカートをめくってみる
+	PRINTFORMDL [2]ちっぱいを揉んでみる
+	PRINTFORMDL [3]人形が反応するわけがないのでなにもしない
+	PRINTFORMDL [4]この選択肢について説明を要求する
 	
 	INPUT
 	SELECTCASE RESULT
 		CASE 0
-			PRINTFORMDL �ق��؂���񂵂Ă݂�ƁA�v���̊O�_�炩������
-			PRINTFORML �u�c�c������߂�v
-			CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 10,10000)
+			PRINTFORMDL ほっぺをつんつんしてみると、思いの外柔らかかった
+			PRINTFORML 「……おいやめろ」
+			CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 10,10000)
 		CASE 1
-			PRINTFORMDL �X�J�[�g���߂����Ă݂�ƁA�����h�����[�Y���I��ɂȂ���
-			PRINTFORML �u�c�c�����΂���߂�v
-			CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 5,10000)
+			PRINTFORMDL スカートをめくってみると、白いドロワーズが露わになった
+			PRINTFORML 「……おいばかやめろ」
+			CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 5,10000)
 		CASE 2
-			PRINTFORMDL �����ς��𝆂�ł݂�ƁA�v���̊O�_�炩���A��u�҂���Ɣ��������悤�Ɋ�����
-			PRINTFORML �u�c�c���%K17_BLUSH()%�v
-			CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 20,10000)
+			PRINTFORMDL ちっぱいを揉んでみると、思いの外柔らかく、一瞬ぴくりと反応したように感じた
+			PRINTFORML 「……ゃん%K17_BLUSH()%」
+			CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 20,10000)
 		CASE 3
-			PRINTFORMDL �o�J�Ȃ��Ƃ��l����̂͂�߂悤�c�c
-			IF FLAG:����e�L�X�g�ݒ� > 0
-				IF FLAG:����F
+			PRINTFORMDL バカなことを考えるのはやめよう……
+			IF FLAG:口上テキスト設定 > 0
+				IF FLAG:口上色
 					TRYCALLFORM M_KOJO_COLOR_K{NO:ARG}
 				ELSE
 					RESETCOLOR
@@ -1707,104 +1707,104 @@ IF FIRSTTIME("��C�C�x���g")
 			ELSE
 				RESETCOLOR
 			ENDIF
-			CFLAG:K17C_ID:K17C_CF_��C�C�x���g = -1
+			CFLAG:K17C_ID:K17C_CF_上海イベント = -1
 			RETURN 0
 		CASE 4
-			PRINTFORMDL 0�`2��I�ԂƏ�C�C�x���g���X�^�[�g���܂�
-			PRINTFORMDL ���̃C�x���g�͏�C������ɒ������蓮������A���ӂӂȂ��ƂɂȂ�܂�
-			PRINTFORMDL �C���[�W�ɍ���Ȃ��Ǝv������3��I�Ԃ��Ƃ��I�X�X�����܂�
-			PRINTFORMDL 3��I�ԂƂ���ȍ~�A��C�C�x���g�͔������܂���
+			PRINTFORMDL 0～2を選ぶと上海イベントがスタートします
+			PRINTFORMDL このイベントは上海が勝手に喋ったり動いたり、うふふなことになります
+			PRINTFORMDL イメージに合わないと思ったら3を選ぶことをオススメします
+			PRINTFORMDL 3を選ぶとこれ以降、上海イベントは発生しません
 			GOTO INPUT_LOOP1
 		CASEELSE
 			GOTO INPUT_LOOP1
 	ENDSELECT
 	
 	
-	PRINTFORMDL �c�c�I�H�I�H
+	PRINTFORMDL ……！？！？
 	PRINTW
-	PRINTFORML �u�܂�����%cName%�A�����Ȃ����v
-	PRINTFORMDL ��������������Ȃ����C�l�`�͋��Z�܂��𐳂�
-	PRINTFORML �u%CALLNAME:ARG%�͌��ݐ��������A�o�����v
+	PRINTFORML 「まったく%cName%、見境なしか」
+	PRINTFORMDL そう文句を言いながら上海人形は居住まいを正す
+	PRINTFORML 「%CALLNAME:ARG%は現在睡眠中だ、出直せ」
 	PRINTW
-	PRINTFORMDL �Q�Ă���H�@�Q�Ă���̂ɐl�`������ɓ����Ă���̂��c�c
-	PRINTFORMDL %CALLNAME:MASTER%�͂悭�ł��������l�`���ȁA�Ɖ��߂Ċ֐S����
-	PRINTFORMDL ������C�l�`�Ɏ��L�΂��A���𕏂łĂ��܂��Ă���
-	PRINTFORML �u��߂������c�c�����G���ȁc�c�v
-	PRINTFORMDL �Ȃ񂾂����i�̗l�q��肸���Ɛl�Ԃ��ۂ��C������c�c
-	PRINTFORML �u�c�c�ӂށA�܂��������낤�B%cName%�ɂ͘b�����v
+	PRINTFORMDL 寝ている？　寝ているのに人形が勝手に動いているのか……
+	PRINTFORMDL %CALLNAME:MASTER%はよくできた自動人形だな、と改めて関心した
+	PRINTFORMDL ついつい上海人形に手を伸ばし、頭を撫でてしまっていた
+	PRINTFORML 「やめろったら……安く触れるな……」
+	PRINTFORMDL なんだか普段の様子よりずっと人間っぽい気がする……
+	PRINTFORML 「……ふむ、まあいいだろう。%cName%には話そう」
 	PRINTW
-	PRINTFORML �u���͂���%CALLNAME:ARG%�̖T�ɂ����C�l�`����v
-	PRINTFORMDL ����͌���΂킩��̂����A����Ȃɗ����ɘb���Ă���Ƃ���͏��߂Č���
-	PRINTFORMDL �{���ɖ��@�ł���Ȃ��Ƃ��ł���̂��낤���c�c�H
-	PRINTFORML �u���ꂪ�ł����̂Ȃ�A%CALLNAME:TARGET%�̔ߊ�͒B�������񂾂낤�ȁc�c�v
+	PRINTFORML 「私はいつも%CALLNAME:ARG%の傍にいる上海人形だよ」
+	PRINTFORMDL それは見ればわかるのだが、こんなに流暢に話しているところは初めて見た
+	PRINTFORMDL 本当に魔法でこんなことができるのだろうか……？
+	PRINTFORML 「それができたのなら、%CALLNAME:TARGET%の悲願は達成されるんだろうな……」
 	PRINTW
-	PRINTFORMDL �ǂ��������Ƃ��낤�c�c�H
-	PRINTFORML �u���͂��Ƃ��Ǝ���������Ȃ��l�`���������A���̏��ٕ̈ϑ����Łc�c������Ɨd�����i�񂾁v
-	PRINTFORML �u�܂�A���́A�d���Ƃ��Ď���ɖڊo�߂Ă��܂����A�Ƃ������Ƃ��v
-	PRINTFORMDL �悭�킩��Ȃ�����ǁA�������Ęb���ł���̂Ȃ炢�����Ƃł͂Ȃ��̂��낤���H
+	PRINTFORMDL どういうことだろう……？
+	PRINTFORML 「私はもともと自我を持たない人形だったが、この所の異変騒ぎで……ちょっと妖化が進んだ」
+	PRINTFORML 「つまり、その、妖怪として自我に目覚めてしまった、ということだ」
+	PRINTFORMDL よくわからないけれど、こうして話ができるのならいいことではないのだろうか？
 	PRINTW
-	PRINTFORML �u����A�����ł��Ȃ��v
-	PRINTFORML �u%CALLNAME:TARGET%�������Ă��鎞�����e�������瓦��āA�������Ď��R�ɓ�������Ă���ɉ߂��Ȃ��v
-	PRINTFORMDL �Ȃ炻�̂��Ƃ�%CALLNAME:ARG%�ɒm�点��΂����̂ł́c�c�H
+	PRINTFORML 「いや、そうでもない」
+	PRINTFORML 「%CALLNAME:TARGET%が眠っている時だけ影響下から逃れて、こうして自由に動き回っているに過ぎない」
+	PRINTFORMDL ならそのことを%CALLNAME:ARG%に知らせればいいのでは……？
 	PRINTW
-	PRINTFORML �u��߂�I�@��߂Ă���c�c%CALLNAME:TARGET%�͂���Ȃ��Ƃ�]��ł͂��Ȃ��񂾁c�c�v
-	PRINTFORMDL �{���ɂ����Ȃ񂾂낤���c�c
-	PRINTFORML �u�Ƃɂ������̂��Ƃ�%CALLNAME:TARGET%�ɂ͖ق��Ă��Ă���c�c�v
+	PRINTFORML 「やめろ！　やめてくれ……%CALLNAME:TARGET%はこんなことを望んではいないんだ……」
+	PRINTFORMDL 本当にそうなんだろうか……
+	PRINTFORML 「とにかくこのことは%CALLNAME:TARGET%には黙っていてくれ……」
 	PRINTW
-	PRINTFORML �u�܂��A���̂��Ƃ͂����񂾂�c�c������%cName%�v
-	PRINTFORML �u%cName%�A%CALLNAME:TARGET%�Ƃǂ��������񂾁H�v
-	PRINTFORMDL �v���������b��̖��悪������Ɍ����Ă���
-	PRINTFORML �u�Ȃ�Ȃ�A�h�o�C�X���Ă���Ă��������v
-	;��C�D���x�グ
-	CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 10,10000)
+	PRINTFORML 「まあ、私のことはいいんだよ……それより%cName%」
+	PRINTFORML 「%cName%、%CALLNAME:TARGET%とどうしたいんだ？」
+	PRINTFORMDL 思いがけず話題の矛先がこちらに向いてきた
+	PRINTFORML 「なんならアドバイスしてやってもいいぞ」
+	;上海好感度上げ
+	CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 10,10000)
 ;-----------------------------
-;���ڈȍ~
+;二回目以降
 ;-----------------------------
 ELSE
-	PRINTFORMDL ��C��������ɂ���Ă���
-	PRINTFORML �u%CALLNAME:TARGET%�Ȃ�܂������������v
-	IF CFLAG:K17C_ID:K17C_CF_��C�C�x���g<10
-		PRINTFORML �u���āA%cName%���肸�ɂ܂������̂��c�c�v
+	PRINTFORMDL 上海がこちらにやってきた
+	PRINTFORML 「%CALLNAME:TARGET%ならまだ睡眠中だぞ」
+	IF CFLAG:K17C_ID:K17C_CF_上海イベント<10
+		PRINTFORML 「って、%cName%懲りずにまた来たのか……」
 	ELSE
-		PRINTFORML �u���Ă����A%cName%�A����10��ȏ㗈�Ă��邼�v
-		PRINTFORML �u���������āc�c%K17_RS("���ɍ��ꂽ�̂��H/�����D���Ȃ̂��H/���������Ă��܂������H")%�v
-		PRINTFORMDL ��������%CALLNAME:ARG%�ɂ悭���ĉ��炵���Ǝv��
-		PRINTFORML �u�����܂ŕt���i���c�c�܂��_�l�ł����Ȃ����莄���U���Ȃ�Ăł��Ȃ���v
-		PRINTFORMDL �_�l�Ȃ�%K17_RS("����ň��񂾂���Ă�/�𔨍k���Ă�/�t���ςɐF��h���Ă�/�����������Ō���/���邭�����Ă���/�ς�T�V���c���Ă�")%
-		PRINTFORML �u���������킯����Ȃ��񂾂��ȁc�c�܂������v
+		PRINTFORML 「っておい、%cName%、もう10回以上来ているぞ」
+		PRINTFORML 「もしかして……%K17_RS("私に惚れたのか？/私が好きなのか？/私を愛してしまったか？")%」
+		PRINTFORMDL たしかに%CALLNAME:ARG%によく似て可愛らしいと思う
+		PRINTFORML 「あくまで付属品か……まあ神様でも居ない限り私を攻略なんてできないよ」
+		PRINTFORMDL 神様なら%K17_RS("宴会で飲んだくれてた/芋畑耕してた/葉っぱに色を塗ってた/さっきそこで見た/くるくる回っていた/変なTシャツ着てた")%
+		PRINTFORML 「そういうわけじゃないんだがな……まあいい」
 		PRINTW
 	ENDIF
 	
-	PRINTFORML �u�c�c�ŁA%CALLNAME:ARG%�Ƃǂ��������񂾁H�v
-	PRINTFORML �u�A�h�o�C�X���Ă���Ă��������v
-	;��C�D���x�グ
-	CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 5,10000)
+	PRINTFORML 「……で、%CALLNAME:ARG%とどうしたいんだ？」
+	PRINTFORML 「アドバイスしてやってもいいぞ」
+	;上海好感度上げ
+	CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 5,10000)
 	
 ENDIF
 
-;��C�C�x���g��++
-CFLAG:K17C_ID:K17C_CF_��C�C�x���g = MIN(CFLAG:K17C_ID:K17C_CF_��C�C�x���g + 1,10000)
+;上海イベント回数++
+CFLAG:K17C_ID:K17C_CF_上海イベント = MIN(CFLAG:K17C_ID:K17C_CF_上海イベント + 1,10000)
 
 PRINTL
-IF CFLAG:K17C_ID:K17C_CF_��C�C�x���g > 1
+IF CFLAG:K17C_ID:K17C_CF_上海イベント > 1
 {
 	CALL K17_ASK_M(
-		"����������",1,
-		"���l�ɂ�����",TALENT:MASTER:���l != K17C_ID,
-		"�֌W����i�߂���",1,
-		"�����ƃG�b�`�ɂȂ��Ăق���",CFLAG:ARG:�������� & ����_���ӂ�,
-		"�ނ����C�ƒ��ǂ�������",1,
-		"����Ȃ��Ƃ��p���c���ق���",1)
+		"結婚したい",1,
+		"恋人にしたい",TALENT:MASTER:恋人 != K17C_ID,
+		"関係性を進めたい",1,
+		"もっとエッチになってほしい",CFLAG:ARG:既成事実 & 合意_うふふ,
+		"むしろ上海と仲良くしたい",1,
+		"そんなことよりパンツがほしい",1)
 }
 ELSE
-	;����͊֌W���i�߂�Œ�
+	;初回は関係性進める固定
 	RESULT = 2
 ENDIF
 iTmp = RESULT
-;��C�e�L�X�g�J���[
-IF FLAG:����e�L�X�g�ݒ� > 0
-	IF FLAG:����F
-		SETCOLOR K17C_��CCOLOR
+;上海テキストカラー
+IF FLAG:口上テキスト設定 > 0
+	IF FLAG:口上色
+		SETCOLOR K17C_上海COLOR
 	ELSE
 		RESETCOLOR
 	ENDIF
@@ -1815,131 +1815,131 @@ ENDIF
 SELECTCASE iTmp
 
 	;-----------------------------
-	;����������
+	;結婚したい
 	;-----------------------------
 	CASE 0
-		IF CFLAG:K17C_ID:K17C_CF_��C�D���x > 1000
-			PRINTFORML �u�{����%cName%�ɂȂ�̂��c�c%K17_HEART()%�v
+		IF CFLAG:K17C_ID:K17C_CF_上海好感度 > 1000
+			PRINTFORML 「本当に%cName%になるのか……%K17_HEART()%」
 		ELSE
-			PRINTFORML �u�c�c�����Ȃ�Ɓc�c%cName%�����̎�l�ɂȂ�̂����H�@�����Ȃ��v
+			PRINTFORML 「……そうなると……%cName%も私の主人になるのかぁ？　嫌だなぁ」
 		ENDIF
-		PRINTFORMDL %CALLNAME:ARG%�ƌ���������́A��C���q���ɂ��ĕ�炵����
-		PRINTFORML �u�o�A�o�J�W���l�[�m�c�c%K17_BLUSH()%�v
-		CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 50,10000)
+		PRINTFORMDL %CALLNAME:ARG%と結婚した後は、上海を子供にして暮らしたい
+		PRINTFORML 「バ、バカジャネーノ……%K17_BLUSH()%」
+		CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 50,10000)
 		PRINTW
-		IF CFLAG:ARG:������ >= 2
-			PRINTFORML �u�q���ɋ΂��߂΃C�C���W���l�[�m�v
+		IF CFLAG:ARG:生解禁 >= 2
+			PRINTFORML 「子作りに勤しめばイインジャネーノ」
 		ELSE
-			PRINTFORML �u�܁A�q������鋖��Ⴄ������Ȃ�W���l�[�m�v
+			PRINTFORML 「ま、子供を作る許可を貰う方が先なんジャネーノ」
 		ENDIF
 		TIME += 5
 		
 	;-----------------------------
-	;���l�ɂ������@�A���X�����l�ł͂Ȃ��Ƃ����������
+	;恋人にしたい　アリスが恋人ではないときだけ入れる
 	;-----------------------------
 	CASE 1
 		
-		;����͂�������
-		IF TALENT:MASTER:���l!=0 && TALENT:MASTER:���l!=K17C_ID
-			PRINTFORML �u���ɗ��l��������Ă����̂ɍ����z����A%cName%�v
-			PRINTFORMDL �o���Ă����c�c
-			CFLAG:K17C_ID:K17C_CF_��C�D���x = MAX(CFLAG:K17C_ID:K17C_CF_��C�D���x - 20,-10000)
+		;これはもちろん罠
+		IF TALENT:MASTER:恋人!=0 && TALENT:MASTER:恋人!=K17C_ID
+			PRINTFORML 「他に恋人がいるっていうのに酷い奴だよ、%cName%」
+			PRINTFORMDL バレていた……
+			CFLAG:K17C_ID:K17C_CF_上海好感度 = MAX(CFLAG:K17C_ID:K17C_CF_上海好感度 - 20,-10000)
 		
-		ELSEIF CFLAG:ARG:K17C_CF_�����C�x���g
-			IF CFLAG:ARG:K17C_CF_�����C�x���g >= 2
-				PRINTFORML �u%cName%�A���x���U���Ă����Ă悭������c�c�v
-				PRINTFORMDL �o���Ă����c�c
-				CFLAG:K17C_ID:K17C_CF_��C�D���x = MAX(CFLAG:K17C_ID:K17C_CF_��C�D���x - 10,-10000)
+		ELSEIF CFLAG:ARG:K17C_CF_告白イベント
+			IF CFLAG:ARG:K17C_CF_告白イベント >= 2
+				PRINTFORML 「%cName%、何度も振っておいてよく言うよ……」
+				PRINTFORMDL バレていた……
+				CFLAG:K17C_ID:K17C_CF_上海好感度 = MAX(CFLAG:K17C_ID:K17C_CF_上海好感度 - 10,-10000)
 			ELSE
-				PRINTFORML �u%cName%�A�U���Ă����Ă悭������c�c�v
-				PRINTFORMDL �o���Ă����c�c
-				CFLAG:K17C_ID:K17C_CF_��C�D���x = MAX(CFLAG:K17C_ID:K17C_CF_��C�D���x - 5,-10000)
+				PRINTFORML 「%cName%、振っておいてよく言うよ……」
+				PRINTFORMDL バレていた……
+				CFLAG:K17C_ID:K17C_CF_上海好感度 = MAX(CFLAG:K17C_ID:K17C_CF_上海好感度 - 5,-10000)
 			ENDIF
 			
 		ELSE
-			PRINTFORML �u�Ӂ[��A����Ȃ炳�����ƍ�������΃C�C���W���l�[�J�v
-			PRINTFORMDL ����͂����Ȃ񂾂��ǁA�Ȃ񂾂�����؂肪���Ȃ�
+			PRINTFORML 「ふーん、それならさっさと告白すればイインジャネーカ」
+			PRINTFORMDL それはそうなんだけど、なんだか踏ん切りがつかない
 		ENDIF
 		
-		IF !(TALENT:MASTER:���l!=0 && TALENT:MASTER:���l!=K17C_ID)
-			PRINTFORML �u�Ӂ[�ށc�c�Ƃ肠����������Ă����Ă���v
+		IF !(TALENT:MASTER:恋人!=0 && TALENT:MASTER:恋人!=K17C_ID)
+			PRINTFORML 「ふーむ……とりあえず一つ教えておいてやるよ」
 			PRINTW
-			PRINTFORML �u%CALLNAME:TARGET%�͂ȁA��Ȗ�Ȏ���%cName%�Ɍ����ĂāA�����̗��K�����Ă�񂾁v
-			PRINTFORMDL ����Ȃ��Ƃ����Ă�̂��c�c
-			IF !CFLAG:ARG:K17C_CF_�����C�x���g
-				PRINTFORML �u�����p���������Ď��ɂ����Ȃ邩��A���������𕷂��Ă��񂾂ȁv
-				PRINTFORML �u�f�[�g�Ȃ񂩈ꏏ�ɂ����΃C�C���W���l�[�m�J�v
+			PRINTFORML 「%CALLNAME:TARGET%はな、夜な夜な私を%cName%に見立てて、告白の練習をしてるんだ」
+			PRINTFORMDL そんなことをしてるのか……
+			IF !CFLAG:ARG:K17C_CF_告白イベント
+				PRINTFORML 「私が恥ずかしくて死にたくなるから、早く告白を聞いてやるんだな」
+				PRINTFORML 「デートなんか一緒にいけばイインジャネーノカ」
 			ELSE
-				PRINTFORML �u�����p���������Ď��ɂ����Ȃ邩��A�����Ԏ����Ă��񂾂ȁv
+				PRINTFORML 「私が恥ずかしくて死にたくなるから、早く返事してやるんだな」
 			ENDIF
 		ENDIF
 		
 		TIME += 5
 		
 	;-----------------------------
-	;�֌W����i�߂��� �������肽�������߂ɂ��炢����������
+	;関係性を進めたい これをやりたいがためにえらいかかったな
 	;-----------------------------
 	CASE 2
-		PRINTFORMDL ������񂱂ꂩ������ǂ����Ă��������A�Ƃ͎v���Ă��邪�c�c�ǂ������炢���񂾂낤
-		PRINTFORML �u�c�c����Ȃ��z���Ȃ��B�܂�������A�A�h�o�C�X���Ă�낤�c�c�v
+		PRINTFORMDL もちろんこれからも仲良くしていきたい、とは思っているが……どうしたらいいんだろう
+		PRINTFORML 「……頼りない奴だなぁ。まあいいや、アドバイスしてやろう……」
 		TRYCALL K17_HINT()
 		TIME += 5
 		
 	;-----------------------------
-	;�������ɂȂ��Ăق���
+	;えっちになってほしい
 	;-----------------------------
 	CASE 3
-		PRINTFORML �u�{�\�ɒ����Ȃ񂾂ȁ[�c�c�v
-		PRINTFORML �u���ɂ͂��������@�\�����ĂȂ�����킩��Ȃ�����ȁ[�v
-		PRINTFORML �u����ăA�h�o�C�X�͂ł���v
-		PRINTFORMDL �������A����͎c�O���c�c
+		PRINTFORML 「本能に忠実なんだなー……」
+		PRINTFORML 「私にはそういう機能がついてないからわからない感情だなー」
+		PRINTFORML 「よってアドバイスはできん」
+		PRINTFORMDL そうか、それは残念だ……
 		PRINTW
-		PRINTFORML �u%CALLNAME:TARGET%�͂悭���K�����Ă�݂��������ȁv
-		PRINTFORMDL �c�c�c�c�����ƁH
-		PRINTFORML �u����A��l�Őg�̂�M���Ă�%cName%�̖��O������ł邼�v
-		IF !CFLAG:K17C_ID:K17C_CF_���Ȏ擾
-			PRINTFORMDL �Ȃ񂩂��������Ƃ𕷂��Ă��܂����C������c�c
-			PRINTFORML �u������������%cName%�����K�ɕt�������Ăق����̂����ȁH�v
-			PRINTFORMDL ������ƁA�ǂ��������ƂȂ́c�c
+		PRINTFORML 「%CALLNAME:TARGET%はよく練習をしてるみたいだがな」
+		PRINTFORMDL …………えっと？
+		PRINTFORML 「いや、一人で身体を弄っては%cName%の名前を叫んでるぞ」
+		IF !CFLAG:K17C_ID:K17C_CF_性癖取得
+			PRINTFORMDL なんかすごいことを聞いてしまった気がする……
+			PRINTFORML 「もしかしたら%cName%も練習に付き合ってほしいのかもな？」
+			PRINTFORMDL ちょっと、どういうことなの……
 		ELSE
-			PRINTFORMDL �������ɕςȐ��Ȃ��t���Ă��܂�����������Ȃ��c�c
+			PRINTFORMDL たしかに変な性癖が付いてしまったかもしれない……
 		ENDIF
 		TIME += 5
 		
 	;-----------------------------
-	;��C�ƒ��ǂ�������
+	;上海と仲良くしたい
 	;-----------------------------
 	CASE 4
-		CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 10,10000)
-		PRINTFORML �u�c�c�́H�@���͐l�`�����H�v
-		PRINTFORML �u���̂��Ƃ��%CALLNAME:TARGET%��厖�ɂ��Ă���Ă����c�c�v
-		PRINTFORMDL ��C�ƒ��ǂ����邽�߂ɍ����͂Ȃɂ����悤�c�c
-		PRINTFORML �u�܂����͐l�`������A��������Ă����C�����ȁv
-		;��΂������Ȃ��ƂȂ񂩂ɕ����Ȃ��I�د
+		CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 10,10000)
+		PRINTFORML 「……は？　私は人形だぞ？」
+		PRINTFORML 「私のことより%CALLNAME:TARGET%を大事にしてやってくれよ……」
+		PRINTFORMDL 上海と仲良くするために今日はなにをしよう……
+		PRINTFORML 「まあ私は人形だから、何をされても平気だがな」
+		;絶対えっちなことなんかに負けない！ｷﾘｯ
 		TIME += 5
 		
-		;�A���X�Ƃ��ӂӑO�͏�C���ӂӂ͂�߂Ă�����
-		IF CFLAG:ARG:�������� & ����_���ӂ�
-			SIF CFLAG:K17C_ID:K17C_CF_��C�D���x>=50
+		;アリスとうふふ前は上海うふふはやめておこう
+		IF CFLAG:ARG:既成事実 & 合意_うふふ
+			SIF CFLAG:K17C_ID:K17C_CF_上海好感度>=50
 				iSelectFlag:0 = 1
-			SIF CFLAG:K17C_ID:K17C_CF_��C�D���x>=150
+			SIF CFLAG:K17C_ID:K17C_CF_上海好感度>=150
 				iSelectFlag:1 =1
-			SIF CFLAG:K17C_ID:K17C_CF_��C�D���x>=350
+			SIF CFLAG:K17C_ID:K17C_CF_上海好感度>=350
 				iSelectFlag:2 =1
 		ENDIF
 		PRINTL
 		{
 		CALL K17_ASK_M(
-			"���𕏂ł�",1,
-			"�g�̂����łĂ݂�",iSelectFlag:0 ,
-			"�؂�؂낵�Ă݂�",iSelectFlag:1 ,
-			"�C�P�i�C�R�g�������Ⴄ",iSelectFlag:2 )
+			"頭を撫でる",1,
+			"身体も撫でてみる",iSelectFlag:0 ,
+			"ぺろぺろしてみる",iSelectFlag:1 ,
+			"イケナイコトをしちゃう",iSelectFlag:2 )
 		}
 		iTmp = RESULT
-		;��C�e�L�X�g�J���[
-		IF FLAG:����e�L�X�g�ݒ� > 0
-			IF FLAG:����F
-				SETCOLOR K17C_��CCOLOR
+		;上海テキストカラー
+		IF FLAG:口上テキスト設定 > 0
+			IF FLAG:口上色
+				SETCOLOR K17C_上海COLOR
 			ELSE
 				RESETCOLOR
 			ENDIF
@@ -1950,192 +1950,192 @@ SELECTCASE iTmp
 		SELECTCASE iTmp
 			
 			;-----------------------------
-			;���𕏂ł�
+			;頭を撫でる
 			;-----------------------------
 			CASE 0
-				PRINTFORMDL �����͏�C���v���������ŉ񂷂��Ƃɂ���
-				PRINTFORMDW �ȂłȂ�
-				PRINTFORMDW �@�@�@�@�ȂłȂ�
-				PRINTFORMDW �@�@�@�@�@�@�@�@�ȂłȂ�
-				PRINTFORML �u�����c�c�y�����̂�����H�v
+				PRINTFORMDL 今日は上海を思う存分撫で回すことにした
+				PRINTFORMDW なでなで
+				PRINTFORMDW 　　　　なでなで
+				PRINTFORMDW 　　　　　　　　なでなで
+				PRINTFORML 「おい……楽しいのかこれ？」
 				PRINTW
-				PRINTFORMDL ������Ƃ��Ă͈���\�����Ǝv���Ă���̂����c�c
-				PRINTFORML �u���A�����Ȃ̂��c�c%K17_BLUSH()%�v
-				PRINTFORMDL ���΂炭�̊ԁA���Ԃ�߂���C�̓��𕏂ő�����
+				PRINTFORMDL こちらとしては愛情表現だと思っているのだが……
+				PRINTFORML 「そ、そうなのか……%K17_BLUSH()%」
+				PRINTFORMDL しばらくの間、顔を赤らめた上海の頭を撫で続けた
 				TIME += 5
 				
 			;-----------------------------
-			;�g�̂����łĂ݂�
+			;身体も撫でてみる
 			;-----------------------------
 			CASE 1
-				PRINTFORMDL �����͏�C���v���������ŉ񂷂��Ƃɂ���
-				PRINTFORMDW �ȂłȂ�
-				PRINTFORMDW �@�@�@�@�ȂłȂ�
-				PRINTFORMDW �@�@�@�@�@�@�@�@�ȂłȂ�
-				PRINTFORML �u�����c�c�v
+				PRINTFORMDL 今日は上海を思う存分撫で回すことにした
+				PRINTFORMDW なでなで
+				PRINTFORMDW 　　　　なでなで
+				PRINTFORMDW 　　　　　　　　なでなで
+				PRINTFORML 「おい……」
 				PRINTW
-				PRINTFORMDL �n�C�p�[�ȂłȂŃ^�C���̎ז������Ȃ��łق���
-				PRINTFORML �u����Ȃɓ��΂��蕏�łȂ��ł���A��������邾��v
-				PRINTFORMDL �������A�������ł͕s���������̂�
-				PRINTFORML �u�������H�@���̔��͖���%CALLNAME:TARGET%���Y��Ɂc�c�v
+				PRINTFORMDL ハイパーなでなでタイムの邪魔をしないでほしい
+				PRINTFORML 「そんなに頭ばかり撫でないでくれ、髪が乱れるだろ」
+				PRINTFORMDL そうか、頭だけでは不満だったのか
+				PRINTFORML 「いいか？　この髪は毎日%CALLNAME:TARGET%が綺麗に……」
 				PRINTW
-				PRINTFORMDL �ł͂��̔����������łĂ����悤
-				PRINTFORML �u���āA�����ǂ��G���c�c�I�v
-				PRINTFORML �u������%K17_HEART()%�v
+				PRINTFORMDL ではこの薄い胸も撫でてあげよう
+				PRINTFORML 「って、おいどこ触っ……！」
+				PRINTFORML 「あぁん%K17_HEART()%」
 				PRINTW
-				PRINTFORML �u�Ȃ��A�Ȃ񂾍��̂�����%K17_BLUSH()%�v
-				PRINTFORMDL ����A���������ł��悤�ȁc�c
-				PRINTFORML �u%K17_RS("����/��߂�/�₾��")%%K17_HEART()%�@�c�c������ȁA�����o���Ⴃ%K17_BLUSH()%�@�c�c%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_HEART()%�v
+				PRINTFORML 「なっ、なんだ今のぉぉん%K17_BLUSH()%」
+				PRINTFORMDL おや、いい声がでたような……
+				PRINTFORML 「%K17_RS("やんっ/やめっ/やだっ")%%K17_HEART()%　……こんっな、声っ出ちゃぅ%K17_BLUSH()%　……%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_HEART()%」
 				PRINTW
-				PRINTFORML �u�₾���c�c%K17_RS("�₾��/���/��Ȃ̂�")%�`�`�`�`%K17_HEART(2)%�v
-				PRINTFORMDL ���΂炭�̊ԁA��C�̋����w�ŝ��ݑ�����Ƃт��т��Ɛg�̂��z��������
-				PRINTFORML �u�͂��͂��c�c����Ȃ́c�c�m��Ȃ������c�c%K17_BLUSH()%�v
-				PRINTFORMDL %CALLNAME:MASTER%�͍����w�����ɏP��ꂽ
+				PRINTFORML 「やだっ……%K17_RS("やだぁ/やっ/ゃなのぉ")%～～～～%K17_HEART(2)%」
+				PRINTFORMDL しばらくの間、上海の胸を指で揉み続けるとびくびくと身体を痙攣させた
+				PRINTFORML 「はぁはぁ……こんなの……知らなかった……%K17_BLUSH()%」
+				PRINTFORMDL %CALLNAME:MASTER%は酷い背徳感に襲われた
 				TIME += 10
 				
 			;-----------------------------
-			;�؂�؂�
+			;ぺろぺろ
 			;-----------------------------
 			CASE 2
-				PRINTFORMDL �����͂؂�؂낵�悤�Ǝv��
-				PRINTFORML �u�Ȃ��A��������H�v
-				PRINTFORML �u%CALLNAME:TARGET%��%cName%�̑O�ɏo��O�ɁA���Ԃ������Ă߂�������ł���񂾁v
-				PRINTFORML �u�������u�ŉ󂷂悤�Ȃ��Ɓc�c���Ă��킠���I�@�Ȃɂ��Ă�񂾂��v
-				PRINTFORMDL �Ȃɂ��ď�C�̃h�����[�Y�������Ă�񂾂�
+				PRINTFORMDL 今日はぺろぺろしようと思う
+				PRINTFORML 「なあ、一ついいか？」
+				PRINTFORML 「%CALLNAME:TARGET%は%cName%の前に出る前に、時間をかけてめかし込んでいるんだ」
+				PRINTFORML 「それを一瞬で壊すようなこと……ってうわああ！　なにしてるんだっ」
+				PRINTFORMDL なにって上海のドロワーズを下げてるんだが
 				PRINTW
-				PRINTFORML �u�Ȃ��A�Ȃ��A�Ȃ���c�c�v
-				PRINTFORMDL �ǂ����Ȃ�ŌҊԂ��؂�؂낵�悤�Ǝv��
-				PRINTFORML �u���`�`�`�`�`�`�I�H�v
-				PRINTFORMDL %CALLNAME:MASTER%�͏�C�̃h�����[�Y����������A������͂�ŌҊԂɊ���񂹂�
+				PRINTFORML 「なっ、なっ、なんっ……」
+				PRINTFORMDL どうせなんで股間をぺろぺろしようと思う
+				PRINTFORML 「っ～～～～～～！？」
+				PRINTFORMDL %CALLNAME:MASTER%は上海のドロワーズを取っ払い、両足を掴んで股間に顔を寄せる
 				PRINTW
-				PRINTFORMDL �؂�c�c�؂�c�c�؂�؂�c�c�؂�؂�؂�؂�c�c
-				PRINTFORML �u���`�`�`�I�@�����I�I�v
-				PRINTFORMDL ��C�͗���Ō����������A�����o�Ȃ��悤�ɕK���ŉ䖝���Ă���
-				PRINTFORML �u��߂��c�c��߂Ă����c�c�v
+				PRINTFORMDL ぺろ……ぺろ……ぺろぺろ……ぺろぺろぺろぺろ……
+				PRINTFORML 「っ～～～！　っっ！！」
+				PRINTFORMDL 上海は両手で口を押さえ、声が出ないように必死で我慢していた
+				PRINTFORML 「やめっ……やめてぇぇ……」
 				PRINTW
-				PRINTFORMDL �l�`�����牽������Ă����C�������񂶂�Ȃ��̂��H
-				PRINTFORML �u�����A�����ł������A������A��߂āc�c%K17_RS("�����/�����/�����")%%K17_BLUSH()%�v
-				PRINTFORMDL �����ƋC�����悳�����Ɍ�����c�c
+				PRINTFORMDL 人形だから何をされても平気だったんじゃないのか？
+				PRINTFORML 「うっ、うそでしたっ、だから、やめて……%K17_RS("きゃん/あんっ/やっん")%%K17_BLUSH()%」
+				PRINTFORMDL 随分と気持ちよさそうに見える……
 				PRINTW
-				PRINTFORML �u�Ȃ��A�r�߂��āA�C����������%K17_HEART()%�@�悭�Ȃ�A�킯��%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_HEART()%�v
-				PRINTFORML �u��������A��߂��A%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_HEART()%�@��߂Ă�%K17_HEART()%�v
-				PRINTFORMDL �����Ɛ������Ă���Ȃ��Ƃ킩��Ȃ�
+				PRINTFORML 「なっ、舐められて、気持ちっあん%K17_HEART()%　よくなる、わけっ%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_HEART()%」
+				PRINTFORML 「だからっ、やめっ、%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_HEART()%　やめてぇ%K17_HEART()%」
+				PRINTFORMDL ちゃんと説明してくれないとわからない
 				PRINTW
-				PRINTFORML �u�l�`�Ȃ̂ɂ��A���҂؂�؂낳��āc�c�C�����悭�Ȃ�܂������c�c%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_HEART()%�v
-				PRINTFORMDL �Ȃ񂾂��������C���ɂȂ����̂Œ��q�ɏ�����r�ߑ������c�c
+				PRINTFORML 「人形なのにっ、お股ぺろぺろされて……気持ちよくなりましたぁ……%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_HEART()%」
+				PRINTFORMDL なんだか勝った気分になったので調子に乗って舐め続けた……
 				PRINTW
-				PRINTFORML �u���A�C�������������c�c%K17_RS("�C������/�C���ィ")%�`�`�`%K17_HEART(3)%�v
-				PRINTFORMDL ���΂炭�r�ߑ����Ă���ƁA��C�͐g�̂��т��т��z�������A�ڂ̏œ_������Ȃ��Ȃ�قǌ������Ⓒ����
-				PRINTFORML �u�͂��͂��c�c%cName%�A�l�`����Ɂc�c����ȓ����������c�c%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_HEART()%�v
+				PRINTFORML 「き、気持ちっいいぃ……%K17_RS("イっくぅ/イきゅぅ")%～～～%K17_HEART(3)%」
+				PRINTFORMDL しばらく舐め続けていると、上海は身体をびくびく痙攣させ、目の焦点が合わなくなるほど激しく絶頂した
+				PRINTFORML 「はぁはぁ……%cName%、人形相手に……こんな頭おかしぃ……%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_HEART()%」
 				PRINTW
-				PRINTFORMDL �Ⓒ�̗]�C�ɐZ��Ȃ��瑧������C
-				PRINTFORMDL �т���т���ɂȂ����ҊԂ�@���Ă��ƁA�܂��q���ɔ�������
-				PRINTFORMDL �C�W���������悤���A���Ȃ��悤�c�c
+				PRINTFORMDL 絶頂の余韻に浸りながら息をつく上海
+				PRINTFORMDL びちょびちょになった股間を拭ってやると、また敏感に反応した
+				PRINTFORMDL イジメすぎたようだ、反省しよう……
 				TIME += 20
 				
 			;-----------------------------
-			;�C�P�i�C�R�g�@�ː��̕��@���v�����Ȃ�������Ńt���[�o�[
-			;�����ƃC���Ȃ����ƂɂȂ����ȁi���E�}
+			;イケナイコト　射精の方法が思いつかなかったんでフレーバー
+			;ちゃんとイけないことになったな（激ウマ
 			;-----------------------------
 			CASE 3
-				PRINTFORMDL �����̓C�P�i�C�R�g�����悤�Ǝv��
-				PRINTFORMDL �c�c
-				PRINTFORMDL �c�c�c�c
-				PRINTFORMDW �c�c�c�c�c�c
-				PRINTFORML �u%cName%�A�ق���ƁA�o�J�W���l�[�m�I�I�v
-				PRINTFORML �u��Ζ񑩒ʂ�ɂ����c�c�v
+				PRINTFORMDL 今日はイケナイコトをしようと思う
+				PRINTFORMDL ……
+				PRINTFORMDL …………
+				PRINTFORMDW ………………
+				PRINTFORML 「%cName%、ほんっと、バカジャネーノ！！」
+				PRINTFORML 「絶対約束通りにしろよ……」
 				PRINTW
-				PRINTFORMDL ��C�͕��������Ȃ��悤�ɒE�����Y��ɏ��
-				PRINTFORMDL �c�O�Ȃ��Ƃɏ�C�̌ҊԂɂ͔��͂��ĂȂ�����
+				PRINTFORMDL 上海は服を汚さないように脱いで綺麗に畳んだ
+				PRINTFORMDL 残念なことに上海の股間には秘裂はついてなかった
 				
-				;�ƁE�̌^����
-				IF TALENT:MASTER:�̌^ > -5
-					IF TALENT:MASTER:���� >= 2
-						PRINTFORMDL %CALLNAME:MASTER%�͏�C�̑O�ŕ���E���A���������o���Ə�C�ɕ���������
+				;竿・体型判定
+				IF TALENT:MASTER:体型 > -5
+					IF TALENT:MASTER:性別 >= 2
+						PRINTFORMDL %CALLNAME:MASTER%は上海の前で服を脱ぎ、剛直を取り出すと上海に抱きつかせる
 					ELSE
-						PRINTFORMDL %CALLNAME:MASTER%�͏�C�̑O�ŕ���E���A�����L���ČҊԂɏ�C���������Ă�
+						PRINTFORMDL %CALLNAME:MASTER%は上海の前で服を脱ぎ、足を広げて股間に上海を押し当てる
 					ENDIF
 				ELSE
-					PRINTFORMDL %CALLNAME:MASTER%�͏�C�̑O�ŕ���E���A��C�ɕ������Ԃ�����
+					PRINTFORMDL %CALLNAME:MASTER%は上海の前で服を脱ぎ、上海に覆いかぶさった
 				ENDIF
 				PRINTW
-				PRINTFORML �u����Ȃ��c�c�ق�Ɓc�c�o�J�W���l�[�m�c�c�v
-				PRINTFORML �u����A����A�ق�A�C���c�c�͂₭���c�c�v
-				IF TALENT:MASTER:�̌^ > -5
-					PRINTFORMDL ��C�͑S�g���g����%CALLNAME:MASTER%��\@TALENT:MASTER:���� >= 2 ? �y�j�X # ���@�M�i\@�ɕ�d���Ă���
+				PRINTFORML 「こんなっ……ほんと……バカジャネーノ……」
+				PRINTFORML 「んっ、んっ、ほら、イけ……はやくっ……」
+				IF TALENT:MASTER:体型 > -5
+					PRINTFORMDL 上海は全身を使って%CALLNAME:MASTER%の\@TALENT:MASTER:性別 >= 2 ? ペニス # ヴァギナ\@に奉仕している
 				ELSE
-					PRINTFORMDL ��C�͌ҊԂ�h�炵%CALLNAME:MASTER%��\@TALENT:MASTER:���� >= 2 ? �y�j�X # ���@�M�i\@�ɕ�d���Ă���
+					PRINTFORMDL 上海は股間を揺らし%CALLNAME:MASTER%の\@TALENT:MASTER:性別 >= 2 ? ペニス # ヴァギナ\@に奉仕している
 				ENDIF
 				PRINTW
-				PRINTFORMDL �Ȃ񂾂��C�邾���ł́A�v���Ă������C�����悭�Ȃ��c�c
-				PRINTFORML �u�����c�c��͂莄�ł́c�c���߁A���c�c�H�v
-				PRINTFORMDL �������s�������Ɍ��グ�Ă���ڂɂȂ񂾂������Ƃ��āA%CALLNAME:MASTER%�͋�����������
+				PRINTFORMDL なんだか擦るだけでは、思っていたより気持ちよくない……
+				PRINTFORML 「くっ……やはり私では……だめ、か……？」
+				PRINTFORMDL こちらを不安そうに見上げてくる目になんだかぐっときて、%CALLNAME:MASTER%は興奮しだした
 				PRINTW
-				;�����肽����������
-				PRINTFORMW �u�ق�%K17_HEART()%�@
+				;これやりたかっただけ
+				PRINTFORMW 「ほら%K17_HEART()%　
 				CLEARLINE 1
-				PRINTFORMW �u�ق�%K17_HEART()%�@����΂�%K17_HEART()%�@
+				PRINTFORMW 「ほら%K17_HEART()%　がんばれ%K17_HEART()%　
 				CLEARLINE 1
-				PRINTFORMW �u�ق�%K17_HEART()%�@����΂�%K17_HEART()%�@����΂�%K17_HEART()%�@
+				PRINTFORMW 「ほら%K17_HEART()%　がんばれ%K17_HEART()%　がんばれ%K17_HEART()%　
 				CLEARLINE 1
-				PRINTFORMW �u�ق�%K17_HEART()%�@����΂�%K17_HEART()%�@����΂�%K17_HEART()%�@%K17_HEART()%%K17_CALL_G()%%K17_HEART()%�v
+				PRINTFORMW 「ほら%K17_HEART()%　がんばれ%K17_HEART()%　がんばれ%K17_HEART()%　%K17_HEART()%%K17_CALL_G()%%K17_HEART()%」
 				PRINTL
-				PRINTFORMDL ����c�c����c�c����c�c
+				PRINTFORMDL ずり……ずり……ずり……
 				PRINTW
-				PRINTFORML �u�₾���c�c������A���̂ق�����ɂ�%K17_HEART()%�@%K17_RS("����/���/�ӂɂ႟")%�`�`�`�`%K17_HEART(2)%�v
-				PRINTFORMDL \@TALENT:MASTER:�̌^ > -5 ? �S�g# ��\@��O�コ���Ă�����C�͂��΂炭����ƁA�т��т��Ɛg�̂��z��������
-				PRINTFORMDL ���̎p�����āA�����w�����ɏP��ꂽ%CALLNAME:MASTER%�͋��������܂����c�c
+				PRINTFORML 「やだっ……これっ、私のほうが先にっ%K17_HEART()%　%K17_RS("くっ/やっ/ふにゃぁ")%～～～～%K17_HEART(2)%」
+				PRINTFORMDL \@TALENT:MASTER:体型 > -5 ? 全身# 腰\@を前後させていた上海はしばらくすると、びくびくと身体を痙攣させた
+				PRINTFORMDL その姿を見て、酷い背徳感に襲われた%CALLNAME:MASTER%は興奮が収まった……
 				PRINTW
-				PRINTFORML �u�͂��͂�%K17_HEART()%�@�c�c�I���c�c���H�v
-				PRINTFORML �u�񑩒ʂ�A�Y��ɂ���c�c��v
-				PRINTFORMDL �ŏ��̖񑩒ʂ�т���т���ɂȂ�����C���Y��ɂ��Ă�����
+				PRINTFORML 「はぁはぁ%K17_HEART()%　……終わり……か？」
+				PRINTFORML 「約束通り、綺麗にしろ……よ」
+				PRINTFORMDL 最初の約束通りびちょびちょになった上海を綺麗にしてあげた
 				TIME += 30
 		ENDSELECT
 		
 		
 	;-----------------------------
-	;�p���c�ق���
+	;パンツほしい
 	;-----------------------------
 	CASE 5
-		PRINTFORML �u%cName%�ق�ƁA�������ȁA�Ȃ�[���A�n�[�g�H�@������ȁv
-		PRINTFORML �u�Ԉ���Ă�%CALLNAME:TARGET%�Ƌ���Ƃ��́A����Ȃ��ƌ����Ȃ�v
-		PRINTFORMDL �H�悭�킩��Ȃ�����ǁA��������
+		PRINTFORML 「%cName%ほんと、すごいな、なんつーか、ハート？　強いよな」
+		PRINTFORML 「間違っても%CALLNAME:TARGET%と居るときは、こんなこと言うなよ」
+		PRINTFORMDL ？よくわからないけれど、了解した
 		PRINTW
-		PRINTFORML �u����Ƃ������A%CALLNAME:TARGET%�̃p���c���Ȃ��Ȃ�����F�X�Ɖ����܂�邾��c�c�v
-		PRINTFORMDL ���������C�������Ă���̂ł���
-		PRINTFORML �u�ǂ��������̍\�����Ă�񂾂�c�c�A���̃p���c�����ĂȂ��Ȃ���������܂�邾�낤���v
-		PRINTFORML �u�Ƃ��������̃p���c�ɋ�������̂���v
+		PRINTFORML 「それともし今、%CALLNAME:TARGET%のパンツがなくなったら色々と怪しまれるだろ……」
+		PRINTFORMDL だったら上海が履いているのでいい
+		PRINTFORML 「どういう頭の構造してるんだよ……、私のパンツだってなくなったら怪しまれるだろうが」
+		PRINTFORML 「というか私のパンツに興味あるのかよ」
 		PRINTW
-		PRINTFORMDL ���Ⴀ���邾���ł�������I
-		PRINTFORML �u%cName%�A��X�ϑԂ��Ƃ͎v���Ă������A�z��O�̕ϑԂ��ȁc�c�v
-		PRINTFORML �u�c�c�͂��c�c�����D���ɂ����v
-		PRINTFORMDL ����𕷂��ĉ����Ȃ��X�J�[�g���߂����Ă݂邪�A�������ł͂܂�Ȃ��c�c
-		PRINTFORMDL �ǂ����Ȃ�X�J�[�g���������グ�ė~����
+		PRINTFORMDL じゃあ見るだけでいいから！
+		PRINTFORML 「%cName%、常々変態だとは思っていたが、想定外の変態だな……」
+		PRINTFORML 「……はぁ……もう好きにしろよ」
+		PRINTFORMDL それを聞いて遠慮なくスカートをめくってみるが、無反応ではつまらない……
+		PRINTFORMDL どうせならスカートをたくし上げて欲しい
 		PRINTW
-		PRINTFORML �u%cName%�c�c�o�J�W���l�[�m�v
-		PRINTFORMDL ���ꂽ�l�q�ł���C�͌���ꂽ�ʂ�X�J�[�g�������グ��ƁA�������Ԃ�߂�
-		PRINTFORMDL �Ȃ񂾂��C�^�Y���S�������āA�ҊԂɂӂ��Ƒ��𐁂������Ă݂�
-		PRINTFORML �u�Ђ��%K17_BLUSH()%�v
+		PRINTFORML 「%cName%……バカジャネーノ」
+		PRINTFORMDL 呆れた様子でも上海は言われた通りスカートを持ち上げると、少し顔を赤らめた
+		PRINTFORMDL なんだかイタズラ心が沸いて、股間にふうと息を吹きかけてみる
+		PRINTFORML 「ひゃん%K17_BLUSH()%」
 		PRINTW
-		PRINTFORML �u�Ȃ��A�Ȃ��A�Ȃɂ�����v
-		PRINTFORML �u��߂��c�c%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_BLUSH()%�@%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_BLUSH()%�@�₾��������A%K17_RS("�ɂ��/�����/�����/�Ђ��")%%K17_HEART()%�v
-		PRINTFORMDL %CALLNAME:MASTER%�͂��΂炭�̊ԌҊԂɑ��𐁂������A���˂��˂ƍ���h�炷��C�ŗV�񂾁c�c
-		CFLAG:K17C_ID:K17C_CF_��C�D���x = MIN(CFLAG:K17C_ID:K17C_CF_��C�D���x + 10,10000)
+		PRINTFORML 「なっ、なっ、なにをする」
+		PRINTFORML 「やめっ……%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_BLUSH()%　%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_BLUSH()%　やだったらっ、%K17_RS("にゃん/あんっ/やっん/ひゃん")%%K17_HEART()%」
+		PRINTFORMDL %CALLNAME:MASTER%はしばらくの間股間に息を吹きかけ、くねくねと腰を揺らす上海で遊んだ……
+		CFLAG:K17C_ID:K17C_CF_上海好感度 = MIN(CFLAG:K17C_ID:K17C_CF_上海好感度 + 10,10000)
 		TIME += 10
 ENDSELECT
 PRINTL
-PRINTFORMDL �c�c
-PRINTFORMDL �c�c�c�c
-PRINTFORMDW �c�c�c�c�c�c
-PRINTFORML �u��c�c����ȏ㑛���������Ă���ƁA%CALLNAME:TARGET%�Ɋ��Â���邩������Ȃ��ȁv
-PRINTFORML �u�c�c�����́c�c�����c�c�I���_�i�c�c�v
-PRINTFORMDL �������ǂ��ǂ��������I���ƁA��C�͂�����������l�`�ɖ߂��Ă��܂��Ă���
-PRINTFORMDL �c�c�c�c�c�c
-PRINTFORMDL �c�c�c�c
-PRINTFORMDW �c�c
+PRINTFORMDL ……
+PRINTFORMDL …………
+PRINTFORMDW ………………
+PRINTFORML 「ん……これ以上騒がしくしていると、%CALLNAME:TARGET%に感づかれるかもしれないな」
+PRINTFORML 「……今日は……もう……終わりダナ……」
+PRINTFORMDL そうたどたどしく言い終わると、上海はもうすっかり人形に戻ってしまっていた
+PRINTFORMDL ………………
+PRINTFORMDL …………
+PRINTFORMDW ……
 PRINTL
-IF FLAG:����e�L�X�g�ݒ� > 0
-	IF FLAG:����F
+IF FLAG:口上テキスト設定 > 0
+	IF FLAG:口上色
 		TRYCALLFORM M_KOJO_COLOR_K{NO:ARG}
 	ELSE
 		RESETCOLOR
@@ -2150,347 +2150,347 @@ RETURN 1
 
 
 ;*********************************************************************************
-;	�I�i�o���ǉ��C�x���g
-;	���Ȃ������
-;	�݌v���Ђǂ��ȁA���̂�������1�̓^�C�v�ɂȂ邩��
+;	オナバレ追加イベント
+;	性癖がつくやつ
+;	設計がひどいな、そのうち引数1はタイプになるかな
 ;
-;	����0	�F�^������C�x���g�̔ԍ��iM_KOJO_EVENT_K17_26��ARG�j�@�ӏ܂Ȃ�2�@�I�i�o���b�N�X�Ȃ�4
-;	����1	�F�󂯂̎�ނ݂̂��ƂŎg�������̂ŔԒn�Ⴄ
-;	����2	�F�L����ID�@�ȗ��ŃA���X
-;	�߂�l	�F�ǂ��Ԃ��ꂽ��0�@�v��ȏ�Ŋ���1
-;	���l	�FCFLAG:1011�@0bit���ӏ܁@1bit���I�i�o���b�N�X
+;	引数0	：与えられるイベントの番号（M_KOJO_EVENT_K17_26のARG）　鑑賞なら2　オナバレックスなら4
+;	引数1	：受けの種類のみあとで使いたいので番地貰う
+;	引数2	：キャラID　省略でアリス
+;	戻り値	：追い返されたら0　思慕以上で完走1
+;	備考	：CFLAG:1011　0bitが鑑賞　1bitがオナバレックス
 ;*********************************************************************************
-@K17_�I�i�o���ǉ��C�x���g(ARG,pRand,ARG:2=K17C_ID)
+@K17_オナバレ追加イベント(ARG,pRand,ARG:2=K17C_ID)
 #DIM REF pRand
-#DIM DYNAMIC fChange = 1 ;�ϑz���ǂɂ��ύX�ݒ�@�Œ�C�x�̎��͕ς��Ȃ�
+#DIM DYNAMIC fChange = 1 ;妄想既読による変更設定　固定イベの時は変えない
 
-;�ǂ��Ԃ�����&�G���[�`�F�b�N
+;追い返し条件&エラーチェック
 SIF ARG:2 != K17C_ID || !(ARG==2 || ARG==4)
 	RETURN 0
-SIF K17_GRT(TARGET) < K17C_�v��
+SIF K17_GRT(TARGET) < K17C_思慕
 	RETURN 0
-SIF CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x  > 3
-	THROW �t���O�l�z��O�G���[�@K17C_CF_�I�i�o���ǉ��C�x
+SIF CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ  > 3
+	THROW フラグ値想定外エラー　K17C_CF_オナバレ追加イベ
 ;------------------------------------------
-;�������
+;初回限定
 ;------------------------------------------
-IF CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x  == 0
+IF CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ  == 0
 	PRINTW
-	PRINTFORMDL "�����M�S"�@��%CALLNAME:TARGET%�̂��Ƃ��A
-	PRINTFORMDL ���������ā@"�����ޗ�"�@�ɂ��ꂽ���Ƃ�����̂��낤���c�c
-	PRINTFORMDL ����𕷂����u�ԁA%CALLNAME:TARGET%�͐^���ԂɂȂ��Ă��܂���
-	PRINTFORMW �u�c�c�����A���܂������c�c���߂�Ȃ����b�v
-	PRINTFORML �u�c�c��������ā@"�������\"�@������ꂿ�Ⴄ�̂����A�z�����܂������v
-	PRINTFORMDL �������\�I�𕷂��Ă��܂����C������
+	PRINTFORMDL "研究熱心"　な%CALLNAME:TARGET%のことだ、
+	PRINTFORMDL もしかして　"研究材料"　にされたこともあるのだろうか……
+	PRINTFORMDL それを聞いた瞬間、%CALLNAME:TARGET%は真っ赤になってしまった
+	PRINTFORMW 「……しっ、しましたぁ……ごめんなさいッ」
+	PRINTFORML 「……こうやって　"研究発表"　させられちゃうのもっ、想像しましたっ」
+	PRINTFORMDL すごい暴露を聞いてしまった気がする
 	PRINTW
 ENDIF
 
 ;------------------------------------------
-;���ڈȍ~��������
-;MASTER�Ƃ��ӂӌo���������Ƃ��邩����
+;二回目以降ここから
+;MASTERとうふふ経験したことあるか見る
 ;------------------------------------------
-IF GETBIT(CFLAG:TARGET:��������,1) 
+IF GETBIT(CFLAG:TARGET:既成事実,1) 
 
-	PRINTFORMDL �����͈�̂ǂ�Ȗϑz�����Ă����񂾂낤
+	PRINTFORMDL 今日は一体どんな妄想をしていたんだろう
 	PRINTW
-	;�󂯖ϑz
-	;pRand = RAND:K17C_�󂯖ϑz��
-	;��������or����Ȃ珬�����󂯌Œ�
-	IF ARG==4 && (TALENT:(ARG:2):���� || !(CFLAG:K17C_ID:K17C_CF_�I�i�o���ǉ��C�x & 2))
-		pRand = K17C_��������
+	;受け妄想
+	;pRand = RAND:K17C_受け妄想数
+	;もし処女or初回なら小悪魔受け固定
+	IF ARG==4 && (TALENT:(ARG:2):処女 || !(CFLAG:K17C_ID:K17C_CF_オナバレ追加イベ & 2))
+		pRand = K17C_小悪魔受け
 		fChange = 0
 	ENDIF
-	PRINTFORM �u%K17_H�ϑz(K17C_��,pRand,fChange)%%K17_RS("�ϑz/�z��/�ݒ�")%
+	PRINTFORM 「%K17_H妄想(K17C_受け,pRand,fChange)%%K17_RS("妄想/想像/設定")%
 	pRand = RESULT:1
-	;���灪�ōU�ߖϑz��
-	IF K17_GRT(TARGET) >= K17C_����
-		;�U�ߖϑz
-		PRINTFORML �Ƃ��c�c
+	;恋慕↑で攻め妄想も
+	IF K17_GRT(TARGET) >= K17C_恋慕
+		;攻め妄想
+		PRINTFORML とか……
 		PRINTW
-		PRINTFORM �@%K17_H�ϑz(K17C_�U��)%%K17_RS("�ϑz/�z��/�ݒ�")%
+		PRINTFORM 　%K17_H妄想(K17C_攻め)%%K17_RS("妄想/想像/設定")%
 	ENDIF
-	;���̂������Ԓ��łŒǉ�
+	;そのうち自慰中毒で追加
 	
-	PRINTFORML �Łc�c%K17_RS("����/�����Ⴂ")%�܂���%K17_BLUSH()%�v
+	PRINTFORML で……%K17_RS("して/しちゃい")%ました%K17_BLUSH()%」
 	PRINTW
-	PRINTFORMDL ���炭�炷��
-	PRINTFORMDL %CALLNAME:MASTER%��%CALLNAME:TARGET%�̖ϑz�ɏ���Ɏg���Ă���
+	PRINTFORMDL くらくらする
+	PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%の妄想に勝手に使われていた
 	
 	
 	;------------------------------------------
-	;���Ȏ擾����@����ȏ�
-	;�K�R�I�ɓ��ڈȍ~
+	;性癖取得判定　恋慕以上
+	;必然的に二回目以降
 	;------------------------------------------
-	IF CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x  && K17_GRT(TARGET) >= K17C_����
+	IF CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ  && K17_GRT(TARGET) >= K17C_恋慕
 		PRINTW
-		PRINTFORML �u�c�c���ꕷ����������̂�����c�c���́c�c�v
-		PRINTFORMDL �����܂Ŗ\�I�����Ȃ�֌W�Ȃ��Ǝv���c�c
+		PRINTFORML 「……これ聞いたら引くのかしら……その……」
+		PRINTFORMDL ここまで暴露したなら関係ないと思う……
 		
-		;�ӏ܍ς�
-		SIF CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x  & 1
-			PRINTFORML �u�����ƁA���������%K17_CNAME()%��%K17_RS("�ϑz/�z��/�ݒ�")%�\�����́A%K17_RS("�ȂɂȂ���/�D���Ȃ�/��������")%�c�c�����v
-		;�����ς�
-		SIF CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x  >= 3 && ARG == 4
-			PRINTFORML �u����ƂˁA���̂܂܂��ꂿ�Ⴄ�́c�c%K17_RS("�����Ƒ҂��Ă��񂾂����/�������A�悩������/�����A�U���Ă��̂�H")%�v
+		;鑑賞済み
+		SIF CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ  & 1
+			PRINTFORML 「えっと、こうやって%K17_CNAME()%に%K17_RS("妄想/想像/設定")%暴かれるの、%K17_RS("癖になった/好きなの/興奮する")%……かも」
+		;両方済み
+		SIF CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ  >= 3 && ARG == 4
+			PRINTFORML 「それとね、このままされちゃうの……%K17_RS("ずっと待ってたんだからね/すごく、よかったの/いつも、誘ってたのよ？")%」
 		
-		PRINTFORMDL �p���������ɐk���Ȃ���A���������Ȋ��%CALLNAME:TARGET%�͂�����������
+		PRINTFORMDL 恥ずかしさに震えながら、泣きそうな顔で%CALLNAME:TARGET%はそう告白した
 		
-		;�����擾
-		IF CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x  >= 3 && ARG == 4
-			PRINTFORML �u%K17_CNAME()%�̂����Ȃ񂾂���ˁc�c�ӔC����Ă�ˁc�c�v
-			;�֌W���i�񂾂��ĕ\������֐���邩�@������[
-			CFLAG:K17C_ID:K17C_CF_���Ȏ擾 = 1
-			CALL K17_RELATION_EV(K17C_RTF_����)
+		;両方取得
+		IF CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ  >= 3 && ARG == 4
+			PRINTFORML 「%K17_CNAME()%のせいなんだからね……責任取ってよね……」
+			;関係が進んだって表示する関数作るか　作ったー
+			CFLAG:K17C_ID:K17C_CF_性癖取得 = 1
+			CALL K17_RELATION_EV(K17C_RTF_性癖)
 			SIF !RESULT
 				PRINTW
 			
-		;�Е��̂�
+		;片方のみ
 		ELSE
-			PRINTFORML �u%K17_CNAME()%�̂����ŕςȐ��Ȃ�������c�c�ǂ����Ă����́v
+			PRINTFORML 「%K17_CNAME()%のせいで変な性癖つきそうよ……どうしてくれるの」
 			PRINTW
 		ENDIF
 	ENDIF
 
 ;------------------------------------------
-;���ӂӌo���Ȃ�
-;����g���I�@����g��������I
+;うふふ経験なし
+;自主トレ！　自主トレだから！
 ;------------------------------------------
-ELSEIF !CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x 
-	;����
-	PRINTFORML �u�����āI�@�����āI�@%K17_CNAME()%�ɂ�����������邩��c�c�v
-	PRINTFORML �u���������Ⴄ�̂������āc�c�v
-	PRINTFORML �u�z�������Ⴃ�c�c�́c�c�v
-	PRINTFORMDL ��̂ǂ�ȑz�������Ă����񂾂낤
-	;��������
-	pRand = K17C_��������
-	PRINTFORML �u������%K17_H�ϑz(K17C_��,pRand,0)%%K17_RS("�ϑz/�z��")%�Łc�c%K17_RS("����/�����Ⴂ")%�܂���%K17_BLUSH()%�v
+ELSEIF !CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ 
+	;初回
+	PRINTFORML 「だって！　だって！　%K17_CNAME()%にいつも口説かれるから……」
+	PRINTFORML 「いつかしちゃうのかもって……」
+	PRINTFORML 「想像しちゃぅ……の……」
+	PRINTFORMDL 一体どんな想像をしていたんだろう
+	;小悪魔受け
+	pRand = K17C_小悪魔受け
+	PRINTFORML 「今日は%K17_H妄想(K17C_受け,pRand,0)%%K17_RS("妄想/想像")%で……%K17_RS("して/しちゃい")%ました%K17_BLUSH()%」
 	PRINTW
 ELSE
-	;���ڈȍ~
-	;�������󂯁A�U���󂯖ϑz�̂�
-	PRINTFORMDL �����͈�̂ǂ�Ȗϑz�����Ă����񂾂낤
-	pRand = K17C_��������
+	;二回目以降
+	;小悪魔受け、誘い受け妄想のみ
+	PRINTFORMDL 今日は一体どんな妄想をしていたんだろう
+	pRand = K17C_小悪魔受け
 	SIF RAND:2
-		pRand = K17C_�U����
-	PRINTFORML �u%K17_H�ϑz( K17C_��,pRand,0)%%K17_RS("�ϑz/�z��")%�Łc�c%K17_RS("����/�����Ⴂ")%�܂���%K17_BLUSH()%�v
+		pRand = K17C_誘い受け
+	PRINTFORML 「%K17_H妄想( K17C_受け,pRand,0)%%K17_RS("妄想/想像")%で……%K17_RS("して/しちゃい")%ました%K17_BLUSH()%」
 	PRINTW
 ENDIF
 
-;�ϑz�\�I�Ŏ��
-IF !CFLAG:TARGET:��݈����
+;妄想暴露で弱み
+IF !CFLAG:TARGET:弱み握られ
 	PRINTL
-	PRINTFORMDL %CALLNAME:TARGET%�́y�㖡�z��������
+	PRINTFORMDL %CALLNAME:TARGET%の【弱味】を握った
 	PRINTW
-	CFLAG:TARGET:��݈���� = 1
+	CFLAG:TARGET:弱み握られ = 1
 ENDIF
 
-;�ϑz���Ǖۑ�
-CALLF K17_H�ϑz����(K17C_��,pRand,0)
-;�ǉ��C�x�����t���O�擾
+;妄想既読保存
+CALLF K17_H妄想既読(K17C_受け,pRand,0)
+;追加イベ完走フラグ取得
 SIF ARG==2
-	SETBIT CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x ,0
+	SETBIT CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ ,0
 SIF ARG==4
-	SETBIT CFLAG:(ARG:2):K17C_CF_�I�i�o���ǉ��C�x ,1
+	SETBIT CFLAG:(ARG:2):K17C_CF_オナバレ追加イベ ,1
 
 RETURN 1
 
 
 ;*********************************************************************************
-;	�I�i�o���𓯋����Ԃ���ĂԂ��߂ɖ{�̂����̉���
+;	オナバレを同居自慰から呼ぶために本体から解体改造
 ;
-;	�Ɨ���̂ł���悤�Ɍ���ŗL�֐��͎g��Ȃ�
+;	独立解体できるように口上固有関数は使わない
 ;	
-;	�z���g�܂��R�s�y���������̃e�X�g��
-;	�Ƃ肠�������삨��
+;	ホントまだコピペしただけのテスト版
+;	とりあえず動作おｋ
 ;	KOJO_MESSAGE_SEND("EVENT",26,ARG,0,1)
-;	���̂悤�Ɉ���4��1��ǉ��@EVENT26��ARG:1�ɓ����Ă���͂�
-;	���̌���ł͓������ԂŌ���ꂽ�u�ԁA���炵�܂����̂�ARG:1==1�ŕ���
-;	�{���͑S�����򂳂����ق�����������
-;	�Ƃ肠�����̉��u��
+;	↑のように引数4に1を追加　EVENT26でARG:1に入ってくるはず
+;	この口上では同居自慰で見られた瞬間、失礼しましたのみARG:1==1で分岐
+;	本当は全部分岐させたほうがいいかも
+;	とりあえずの仮置き
 ;
-;	��Ӓ�����΂�I��
-;	�Ƃ肠������Ӓ��撣��ƓO�邪���悤�ɂ���
-;	�o���l�v�Z�Ƃ��܂��S�R�킩���̂ŁA�Ƃ肠�����{�Ǝd�l�̔����ɂ����
+;	一晩中がんばる選択
+;	とりあえず一晩中頑張ると徹夜がつくようにした
+;	経験値計算とかまだ全然わからんので、とりあえず本家仕様の半分にやっつけ
 ;
-;	����0	�F�L����ID
+;	引数0	：キャラID
 ;*********************************************************************************
 @K17_ONABARE(ARG)
-#DIM �Ȃ������K�v�l
+#DIM なし崩し必要値
 LOCAL:2 = RAND:2
 
-;���ォ��ĂԂ̂Ńt�H���g�F������
+;口上から呼ぶのでフォント色初期化
 RESETCOLOR
 
 
-;PRINTFORMW �����J���Ă����̂ŏ���ɏオ����
-;PRINTFORMW �����炭��������������������c�c
+;PRINTFORMW 鍵が開いていたので勝手に上がった
+;PRINTFORMW 奥からくぐもった声が聞こえる……
 ;
-;PRINTFORMW %CALLNAME:MASTER%���A�C�Â���Ȃ��悤�ɕ����̒���`���ƁA%CALLNAME:ARG%���I�i�j�[�ɒ^���Ă���
+;PRINTFORMW %CALLNAME:MASTER%が、気づかれないように部屋の中を覗くと、%CALLNAME:ARG%がオナニーに耽っていた
 
 
-;----�ȉ����������Ԃ̒n�̕�----
-;PRINTFORML �钆�A%CALLNAME:MASTER%�͕����𕷂��Ėڂ��o�܂���
-;PRINTFORML �c�c%CALLNAME:LOCAL%��%CALLNAME:MASTER%�̎������Ȃ��琺�������E���Ď��Ԃɒ^���Ă����c�c
-;----�����\�����Ă������-----
+;----以下が同居自慰の地の文----
+;PRINTFORML 夜中、%CALLNAME:MASTER%は物音を聞いて目を覚ました
+;PRINTFORML ……%CALLNAME:LOCAL%が%CALLNAME:MASTER%の手を握りながら声を押し殺して自慰に耽っていた……
+;----これを表示してから入る-----
 
-PRINTFORM �����͂����������N����%CALLNAME:ARG%�́A
+PRINTFORM 服をはだけ下腹を晒した%CALLNAME:ARG%は、
 
-IF TALENT:ARG:����
-	PRINTFORM %CALLNAME:MASTER%�̖����Ă�
-;�C��n,�^�ʖڌn
-ELSEIF CFLAG:ARG:���i�X�� == 1 || CFLAG:ARG:���i�X�� == 4
-	PRINTFORM ���������E��
-;���C�n
-ELSEIF CFLAG:ARG:���i�X�� == 2 || CFLAG:ARG:���i�X�� == 3 || CFLAG:ARG:���i�X�� == 5
-	PRINTFORM �Â������グ
+IF TALENT:ARG:恋慕
+	PRINTFORM %CALLNAME:MASTER%の名を呼び
+;気弱系,真面目系
+ELSEIF CFLAG:ARG:性格傾向 == 1 || CFLAG:ARG:性格傾向 == 4
+	PRINTFORM 声を押し殺し
+;強気系
+ELSEIF CFLAG:ARG:性格傾向 == 2 || CFLAG:ARG:性格傾向 == 3 || CFLAG:ARG:性格傾向 == 5
+	PRINTFORM 甘い声を上げ
 ENDIF
-PRINTFORMW �Ȃ���A�������Ǝw�𓮂����Ă���
+PRINTFORMW ながら、ゆっくりと指を動かしている
 
-;�f�J�p�C
-IF TALENT:ARG:�o�X�g�T�C�Y > 0
-	PRINTFORM �Ԃ��Ɨh���L���ȓ��[
-;�����ς�
-ELSEIF TALENT:ARG:�o�X�g�T�C�Y < 0
-	PRINTFORM �ӂ�ӂ�Ɛk���锖������
-;����
+;デカパイ
+IF TALENT:ARG:バストサイズ > 0
+	PRINTFORM ぶるんと揺れる豊満な乳房
+;ちっぱい
+ELSEIF TALENT:ARG:バストサイズ < 0
+	PRINTFORM ふるふると震える薄い胸板
+;普通
 ELSE
-	PRINTFORM �Ղ��Ɨh��邨���ς�
+	PRINTFORM ぷるんと揺れるおっぱい
 ENDIF
-PRINTFORMW ���Ȃŉ񂵁A�����L���Ĕ鏈�̕��ւƎw�������čs��%CALLNAME:ARG%
-PRINTFORMW ���̂܂܁A�Ղ��\@ !LOCAL:2 ? �鏈 # �A�k�X \@�֒��w���������ގp�ɐ��������݂���
-;PRINTFORMW �����A����ƁA�h�A�Ɋz���������Ă��܂���
-PRINTFORMDL ���낻��B����̂��A%CALLNAME:ARG%���������%CALLNAME:MASTER%�̎�������Ă���̂ŁA�v�킸����Ԃ��Ă��܂���
+PRINTFORMW をなで回し、足を広げて秘処の方へと指を持って行く%CALLNAME:ARG%
+PRINTFORMW そのまま、つぷりと\@ !LOCAL:2 ? 秘処 # アヌス \@へ中指を差し込む姿に生唾を飲みこむ
+;PRINTFORMW 同時、かつんと、ドアに額があたってしまった
+PRINTFORMDL そろそろ達するのか、%CALLNAME:ARG%がぎゅっと%CALLNAME:MASTER%の手を握ってくるので、思わず握り返してしまった
 
-;PRINTFORMW %CALLNAME:MASTER%�������̒���`���ƁA%CALLNAME:ARG%���I�i�j�[�ɒ^���Ă���
-;PRINTFORML ���K�҂ɋC�t����%CALLNAME:ARG%�͍d�����A�̂��B�����Ƃ���Y���%CALLNAME:MASTER%�̂ق������߂Ă���c�c
-PRINTFORML %CALLNAME:MASTER%���ڂ��o�܂������ƂɋC�t����%CALLNAME:ARG%�͍d�����A�̂��B�����Ƃ���Y���%CALLNAME:MASTER%�̂ق������߂Ă���c�c
+;PRINTFORMW %CALLNAME:MASTER%が部屋の中を覗くと、%CALLNAME:ARG%がオナニーに耽っていた
+;PRINTFORML 来訪者に気付いた%CALLNAME:ARG%は硬直し、体を隠すことすら忘れて%CALLNAME:MASTER%のほうを見つめている……
+PRINTFORML %CALLNAME:MASTER%が目を覚ましたことに気付いた%CALLNAME:ARG%は硬直し、体を隠すことすら忘れて%CALLNAME:MASTER%のほうを見つめている……
 CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,0,1)
 PRINTFORMW 
 $LOOP
-CALL CHOICE("�ǂ����悤�H","���炵�܂���","���ĂĂ����邩��ǂ������̂܂�","��l����l�ł�������C����������")
+CALL CHOICE("どうしよう？","失礼しました","見ててあげるからどうぞそのまま","一人より二人でする方が気持ちいいよ")
 IF RESULT == 0
-	;PRINTFORML %CALLNAME:MASTER%�͖ڂ̑O�̌��i��Ԗ��ɏĂ��t������ŁA���h����%CALLNAME:ARG%����ɕԂ�O�Ɉꌾ�l�тċ�����
-	PRINTFORML %CALLNAME:MASTER%�͖ڂ̑O�̌��i��Ԗ��ɏĂ��t������ŁA���h����%CALLNAME:ARG%����ɕԂ�O�Ɉꌾ�l�тĔw�������ĕz�c�ɓ�����
-	SIF !CFLAG:ARG:��݈����
-		PRINTFORML %CALLNAME:ARG%�́y�㖡�z��������
+	;PRINTFORML %CALLNAME:MASTER%は目の前の光景を網膜に焼き付けた上で、動揺する%CALLNAME:ARG%が我に返る前に一言詫びて去った
+	PRINTFORML %CALLNAME:MASTER%は目の前の光景を網膜に焼き付けた上で、動揺する%CALLNAME:ARG%が我に返る前に一言詫びて背を向けて布団に入った
+	SIF !CFLAG:ARG:弱み握られ
+		PRINTFORML %CALLNAME:ARG%の【弱味】を握った
 	CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,1,1)
-	CFLAG:ARG:�I�i�o�� = 1
-	CFLAG:ARG:��݈���� = 1
+	CFLAG:ARG:オナバレ = 1
+	CFLAG:ARG:弱み握られ = 1
 	;TIME += 5
 ELSEIF RESULT == 1
-	�Ȃ������K�v�l = �����񂹕K�v�l(ARG) - 50 + TALENT:ARG:㵒p�S * 50 - ABL:ARG:�I�o�� * 30 - CFLAG:ARG:���܂��Ă�x / 20
-	SIF  TALENT:ARG:�v���C�h > 0
-		�Ȃ������K�v�l += 100
-	SIF CFLAG:ARG:�������� & ����_���ӂ�
-		�Ȃ������K�v�l -= 50
-	SIF TALENT:ARG:�x�� < 0
-		�Ȃ������K�v�l -= 200
-	;���s
-	IF CFLAG:ARG:���Ӕ��� <= �Ȃ������K�v�l
+	なし崩し必要値 = 抱き寄せ必要値(ARG) - 50 + TALENT:ARG:羞恥心 * 50 - ABL:ARG:露出癖 * 30 - CFLAG:ARG:溜まってる度 / 20
+	SIF  TALENT:ARG:プライド > 0
+		なし崩し必要値 += 100
+	SIF CFLAG:ARG:既成事実 & 合意_うふふ
+		なし崩し必要値 -= 50
+	SIF TALENT:ARG:度胸 < 0
+		なし崩し必要値 -= 200
+	;失敗
+	IF CFLAG:ARG:合意判定 <= なし崩し必要値
 		GOTO GOOUT
-	;����
+	;成功
 	ELSE
 		CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,2,1)
-		PRINTFORM ���΂�
-		IF TALENT:ARG:����
-			PRINTFORM ���ꂵ���ƌ˘f����������
-		;�C��n,�^�ʖڌn
-		ELSEIF CFLAG:ARG:���i�X�� == 1 || CFLAG:ARG:���i�X�� == 4
-			PRINTFORM ���������ƏƂꂭ�������ɂ�
-		;���C�n,�f���n,���̑�
-		ELSEIF CFLAG:ARG:���i�X�� == 2 || CFLAG:ARG:���i�X�� == 3 || CFLAG:ARG:���i�X�� == 5
-			PRINTFORM ���ꂽ�悤�ȍ������悤�Ȋ����
+		PRINTFORM しばし
+		IF TALENT:ARG:恋慕
+			PRINTFORM うれしさと戸惑いをうかべ
+		;気弱系,真面目系
+		ELSEIF CFLAG:ARG:性格傾向 == 1 || CFLAG:ARG:性格傾向 == 4
+			PRINTFORM もじもじと照れくさそうにし
+		;強気系,素直系,その他
+		ELSEIF CFLAG:ARG:性格傾向 == 2 || CFLAG:ARG:性格傾向 == 3 || CFLAG:ARG:性格傾向 == 5
+			PRINTFORM 呆れたような困ったような顔をし
 		ENDIF
-		PRINTFORML �Ă���%CALLNAME:ARG%���A���������ߑ�������
-		IF TALENT:ARG:���l
-			PRINTFORML �����ɕ���E���̂āA%CALLNAME:MASTER%�ɐ��΂��đ傫�������L����
-		;�C��n,�^�ʖڌn
-		ELSEIF CFLAG:ARG:���i�X�� == 1 || CFLAG:ARG:���i�X�� == 4
-			PRINTFORML �p�����������ɏ������������͂����������ŁA���͕������܂܂�
-		;���C�n,�f���n,���̑�
-		ELSEIF CFLAG:ARG:���i�X�� == 2 || CFLAG:ARG:���i�X�� == 3 || CFLAG:ARG:���i�X�� == 5
-			PRINTFORML ����E���Ȃ���A����ł��̐S�ȕ����͎�ŉB���Ă���
+		PRINTFORML ていた%CALLNAME:ARG%が、小さくため息をついた
+		IF TALENT:ARG:恋人
+			PRINTFORML 諸肌に服を脱ぎ捨て、%CALLNAME:MASTER%に正対して大きく足を広げた
+		;気弱系,真面目系
+		ELSEIF CFLAG:ARG:性格傾向 == 1 || CFLAG:ARG:性格傾向 == 4
+			PRINTFORML 恥ずかしそうに少しだけ服をはだけただけで、足は閉ざしたままだ
+		;強気系,素直系,その他
+		ELSEIF CFLAG:ARG:性格傾向 == 2 || CFLAG:ARG:性格傾向 == 3 || CFLAG:ARG:性格傾向 == 5
+			PRINTFORML 服を脱ぎながら、それでも肝心な部分は手で隠している
 		ENDIF
-		PRINTFORML ����ȁA%CALLNAME:ARG%�ɁA�����𑣂�%CALLNAME:MASTER%
-		PRINTFORMW ���������ߑ�������%CALLNAME:ARG%���������ƁA��𓮂����n�߂�
+		PRINTFORML そんな、%CALLNAME:ARG%に、続きを促す%CALLNAME:MASTER%
+		PRINTFORMW 小さくため息をついた%CALLNAME:ARG%がゆっくりと、手を動かし始めた
 
-		PRINTFORML �ʂ������Ɖ������Ă�\@ !LOCAL:2 ? �S�� # �e�� \@�ւƖ��܂钆�w
-		;�f�J�p�C
-		IF TALENT:�o�X�g�T�C�Y > 0
-			PRINTFORML ���ɂނɂƎw�����܂�J�^�`��ς�����[
-		;�����ς�
-		ELSEIF TALENT:�o�X�g�T�C�Y < 0
-			PRINTFORML ���肭��Ǝw�̐�[�������藧�Ă����
-		;����
+		PRINTFORML ぬちくちと音をたてて\@ !LOCAL:2 ? 膣口 # 菊座 \@へと埋まる中指
+		;デカパイ
+		IF TALENT:バストサイズ > 0
+			PRINTFORML ぐにむにと指が埋まりカタチを変える乳房
+		;ちっぱい
+		ELSEIF TALENT:バストサイズ < 0
+			PRINTFORML くりくりと指の先端がこすり立てる乳首
+		;普通
 		ELSE
-			PRINTFORML �ӂɂӂɂƎ�ŗh�炳��Ă��邨���ς�
+			PRINTFORML ふにふにと手で揺らされているおっぱい
 		ENDIF
-		PRINTFORMW ���̐��I�Ȍ��i������ɂ킢���ɂ���Â������A�����n�߂�
-		IF TALENT:ARG:���l
-			PRINTFORML ���ʂ��Ȃ��A%CALLNAME:MASTER%�̖��O���ĂтȂ���A�������w�𓮂����n�߂�
-			PRINTFORML �Ƃ�Ƃ�ƁA��Ɖ��̌����矵�𐂂炵�A�����Ƃ�Ƃ����\��������Ă���%CALLNAME:ARG%
-			PRINTFORMW �S�N���Ƃ΂����ݍ���%CALLNAME:MASTER%
-			PRINTFORML ���X�ɋ��𝆂݂�������ƁA\@ !LOCAL ? �S�� # �e�� \@���������܂ꂽ�w�̓����������Ȃ��Ă���
-			PRINTFORMW �����āA%CALLNAME:MASTER%�̖����ĂтȂ���A�S�g��k�킹�ĐⒸ����
-		;�C��n,�^�ʖڌn
-		ELSEIF CFLAG:ARG:���i�X�� == 1 || CFLAG:ARG:���i�X�� == 4
-			PRINTFORML �p�����������ɁA����\@ !LOCAL ? �鏈 # �A�k�X \@��M��%CALLNAME:ARG%
-			PRINTFORML ����ǁA�ق�̂�ƌ��F�̗ǂ��Ȃ锧�ɁA�ڂɌ����ĂƂ������ɁA�x�y���_�Ԍ�����
-			PRINTFORMW ���X�ɐ����傫���Ȃ�A�������Â����J���Ă���
-			PRINTFORML %CALLNAME:MASTER%�̎����ɋC�Â��Ă��Ȃ��̂��A�T���߂����B���Ȃ����x�ɑ����J����
-			PRINTFORML �Ƃ��ƁA����������A�����ɁA�т����Ƒ��������z������
-			PRINTFORMW �]��ɂ����˂ɒ��𐁂��Ȃ���A%CALLNAME:ARG%�͒��ɏ��l�߂�
-		;���C�n,�f���n,���̑�
-		ELSEIF CFLAG:ARG:���i�X�� == 2 || CFLAG:ARG:���i�X�� == 3 || CFLAG:ARG:���i�X�� == 5
-			PRINTFORML ����o�������Ƌߊ��%CALLNAME:MASTER%�ɁA�����邾���ƓB���h���Ă���%CALLNAME:ARG%
-			PRINTFORML ����M��Ȃ���A���キ���キ�Ƃ�炵�����𗧂ĂāA\@ !LOCAL:2 ? �鏈 # �A�k�X \@��M���Ă���
-			PRINTFORMW ������́A�s�����ȗl�q�ɋC�Â����̂��A���ߑ�������%CALLNAME:ARG%���傫�������L����
-			PRINTFORML ���炽��Ɨ��鈤�t�ƁA�҂�ƂƂ��肫�����N���g���X�͐��I��
-			PRINTFORML ������̎����������Ă���̂��A%CALLNAME:ARG%�̎w�̓��������܂��Ă���
-			PRINTFORMW �s�ӂɁA\@ !LOCAL:2 ? �S�o # ��o \@�[���Ɏw��˂�����ŁA%CALLNAME:ARG%���B����
+		PRINTFORMW その扇情的な光景をさらにわいせつにする甘い声が、響き始めた
+		IF TALENT:ARG:恋人
+			PRINTFORML 臆面もなく、%CALLNAME:MASTER%の名前を呼びながら、激しく指を動かし始めた
+			PRINTFORML とろとろと、上と下の口から涎を垂らし、うっとりとした表情を向けてくる%CALLNAME:ARG%
+			PRINTFORMW ゴクリとつばを飲み込む%CALLNAME:MASTER%
+			PRINTFORML 徐々に胸を揉みしだく手と、\@ !LOCAL ? 膣口 # 菊座 \@に銜え込まれた指の動きが速くなっていく
+			PRINTFORMW そして、%CALLNAME:MASTER%の名を呼びながら、全身を震わせて絶頂した
+		;気弱系,真面目系
+		ELSEIF CFLAG:ARG:性格傾向 == 1 || CFLAG:ARG:性格傾向 == 4
+			PRINTFORML 恥ずかしそうに、胸と\@ !LOCAL ? 秘処 # アヌス \@を弄る%CALLNAME:ARG%
+			PRINTFORML けれど、ほんのりと血色の良くなる肌に、目に見えてとがる乳首に、悦楽が垣間見える
+			PRINTFORMW 徐々に声が大きくなり、すこしづつ足が開いていく
+			PRINTFORML %CALLNAME:MASTER%の視線に気づいていないのか、控えめだが隠せない程度に足が開いた
+			PRINTFORML とろりと、愛蜜が垂れ、同時に、びくっと太ももが痙攣する
+			PRINTFORMW 余りにも唐突に潮を吹きながら、%CALLNAME:ARG%は頂に上り詰めた
+		;強気系,素直系,その他
+		ELSEIF CFLAG:ARG:性格傾向 == 2 || CFLAG:ARG:性格傾向 == 3 || CFLAG:ARG:性格傾向 == 5
+			PRINTFORML 手を出そうかと近寄る%CALLNAME:MASTER%に、見せるだけと釘を刺してくる%CALLNAME:ARG%
+			PRINTFORML 胸を弄りながら、ちゅくちゅくとやらしい音を立てて、\@ !LOCAL:2 ? 秘処 # アヌス \@を弄っている
+			PRINTFORMW こちらの、不満げな様子に気づいたのか、ため息をついた%CALLNAME:ARG%が大きく足を広げた
+			PRINTFORML たらたらと零れる愛液と、ぴんととがりきったクリトリスは扇情的で
+			PRINTFORML こちらの視線を感じているのか、%CALLNAME:ARG%の指の動きが早まっていく
+			PRINTFORMW 不意に、\@ !LOCAL:2 ? 膣腔 # 肛腔 \@深くに指を突き込んで、%CALLNAME:ARG%が達した
 		ENDIF
 	ENDIF
-	PRINTFORML �s�N�s�N�A�҂���҂���ƁA���������z�������A�S�g��k�킹��%CALLNAME:ARG%
-	;PRINTFORML ��������Ƃ������̗l�q�ɁA�������Ɏ���o���̜݂�ꂽ%CALLNAME:MASTER%�͂��̂܂܋A�邱�Ƃɂ���
-	;PRINTFORML ���������Ȃ̂ŁA���y�Y��������ċA��܂����H
-	PRINTFORML ��������Ƃ������̗l�q�ɁA�������Ɏ���o���̂�݂�ꂽ%CALLNAME:MASTER%�͂��̂܂ܐQ�邱�Ƃɂ���
-	PRINTFORML ���������Ȃ̂ŁA���y�Y�����炢�܂����H
+	PRINTFORML ピクピク、ぴくんぴくんと、内ももを痙攣させ、全身を震わせる%CALLNAME:ARG%
+	;PRINTFORML ぐったりとしたその様子に、さすがに手を出すの憚られた%CALLNAME:MASTER%はそのまま帰ることにした
+	;PRINTFORML せっかくなので、お土産をもらって帰りますか？
+	PRINTFORML ぐったりとしたその様子に、さすがに手を出すのを憚られた%CALLNAME:MASTER%はそのまま寝ることにした
+	PRINTFORML せっかくなので、お土産をもらいますか？
 	CALL ASK_YN
 	IF !RESULT
-		PRINTFORML �A��ہA%CALLNAME:MASTER%��%CALLNAME:ARG%��%PANTSNAME(EQUIP:ARG:�����g�����Q, ARG)%���E���ĉ��ɓ��ꂽ
-		;TSTR:3 = %CALLNAME:ARG%{EQUIP:ARG:�����g�����Q}/
+		PRINTFORML 帰り際、%CALLNAME:MASTER%は%CALLNAME:ARG%の%PANTSNAME(EQUIP:ARG:下半身下着２, ARG)%を拾って懐に入れた
+		;TSTR:3 = %CALLNAME:ARG%{EQUIP:ARG:下半身下着２}/
 		;CSTR:MASTER:12 += TSTR:3
 		CALL PANTS_GET(ARG)
 	ENDIF
 	
-	CFLAG:ARG:�I�i�o�� = 3
-	CFLAG:ARG:�D���x += ABL:ARG:�~�] * CFLAG:ARG:���܂��Ă�x / 200 * ABL:ARG:�I�o��
-	;�p������Ԓ��Ń��x�������ŏグ���
-	CALL JUEL_UP_SPECIAL(ARG,"�p��","���Ԓ���",30,1)
-	;�~������Ԓ��ŏ����ŏグ���
-	CALL JUEL_UP_SPECIAL(ARG,"�~��","���Ԓ���",30,1)
-	EXP:ARG:�I�o���y�o�� += CFLAG:ARG:���܂��Ă�x / 200 * ABL:ARG:�I�o��
-	EXP:ARG:���Ԍo�� +=  CFLAG:ARG:���܂��Ă�x / 200 * ABL:ARG:�I�o��
+	CFLAG:ARG:オナバレ = 3
+	CFLAG:ARG:好感度 += ABL:ARG:欲望 * CFLAG:ARG:溜まってる度 / 200 * ABL:ARG:露出癖
+	;恥情を自慰中毒レベル準拠で上げるよ
+	CALL JUEL_UP_SPECIAL(ARG,"恥情","自慰中毒",30,1)
+	;欲情を自慰中毒準拠で上げるよ
+	CALL JUEL_UP_SPECIAL(ARG,"欲情","自慰中毒",30,1)
+	EXP:ARG:露出快楽経験 += CFLAG:ARG:溜まってる度 / 200 * ABL:ARG:露出癖
+	EXP:ARG:自慰経験 +=  CFLAG:ARG:溜まってる度 / 200 * ABL:ARG:露出癖
 	;TIME += 27
 ELSEIF RESULT == 2
-	�Ȃ������K�v�l = �����񂹕K�v�l(ARG) - 150 + TALENT:ARG:㵒p�S * 30 - CFLAG:ARG:���܂��Ă�x / 20
-	SIF  TALENT:ARG:�v���C�h > 0
-		�Ȃ������K�v�l += 50
-	SIF CFLAG:ARG:�������� & ����_���ӂ�
-		�Ȃ������K�v�l -= 50
-	SIF TALENT:ARG:�x�� < 0
-		�Ȃ������K�v�l -= 200
+	なし崩し必要値 = 抱き寄せ必要値(ARG) - 150 + TALENT:ARG:羞恥心 * 30 - CFLAG:ARG:溜まってる度 / 20
+	SIF  TALENT:ARG:プライド > 0
+		なし崩し必要値 += 50
+	SIF CFLAG:ARG:既成事実 & 合意_うふふ
+		なし崩し必要値 -= 50
+	SIF TALENT:ARG:度胸 < 0
+		なし崩し必要値 -= 200
 	$ GOOUT
-	IF CFLAG:ARG:���Ӕ��� <= �Ȃ������K�v�l
+	IF CFLAG:ARG:合意判定 <= なし崩し必要値
 ;		CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,3,0)
-;		PRINTFORML %CALLNAME:ARG%�͂킯�̂킩��Ȃ����Ƃ������U�炵��%CALLNAME:MASTER%��ǂ��o����
-		PRINTFORML %CALLNAME:ARG%�͂킯�̂킩��Ȃ����Ƃ������U�炵�āA%CALLNAME:MASTER%�ɖ��𓊂�����Ƃ��̂܂܂ӂĐQ���Ă��܂���
-		SIF !CFLAG:ARG:��݈����
-			PRINTFORML %CALLNAME:ARG%�́y�㖡�z��������
-		SIF MARK:ARG:�������� < 3
-			MARK:ARG:�������� ++
-		CFLAG:ARG:�I�i�o�� = 1
-		CFLAG:ARG:��݈���� = 1
+;		PRINTFORML %CALLNAME:ARG%はわけのわからないことを喚き散らして%CALLNAME:MASTER%を追い出した
+		PRINTFORML %CALLNAME:ARG%はわけのわからないことを喚き散らして、%CALLNAME:MASTER%に枕を投げつけるとそのままふて寝してしまった
+		SIF !CFLAG:ARG:弱み握られ
+			PRINTFORML %CALLNAME:ARG%の【弱味】を握った
+		SIF MARK:ARG:反発刻印 < 3
+			MARK:ARG:反発刻印 ++
+		CFLAG:ARG:オナバレ = 1
+		CFLAG:ARG:弱み握られ = 1
 		;TIME += 5
 	ELSE
 		CALL K17_NASIKUZUSI(ARG)
@@ -2498,300 +2498,300 @@ ELSEIF RESULT == 2
 ENDIF
 
 ;*********************************************************************************
-;	�Ȃ�����
-;	����0	�F�L����ID
+;	なし崩し
+;	引数0	：キャラID
 ;*********************************************************************************
 @K17_NASIKUZUSI(ARG)
-#DIM �O�Y�P
+#DIM 前戯１
 ;1=C 2=B 3=M
-#DIM �O�Y�Q
-#DIM �{�Ԃ͂ǂ�����
-#DIM ������
-#DIM �D���x�㏸��
-#DIM �o��������,58
-;�O�Ȃ�u�A�P�Ȃ�`
-VARSET �o��������
+#DIM 前戯２
+#DIM 本番はどっちか
+#DIM 注入量
+#DIM 好感度上昇量
+#DIM 経験増加数,58
+;０ならＶ、１ならＡ
+VARSET 経験増加数
 CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,4,1)
-LOCAL:1 = MIN(ABL:ARG:�~�], 10) + CFLAG:ARG:���܂��Ă�x / 200
-;PRINTFORML %CALLNAME:MASTER%�͓��h����%CALLNAME:ARG%���悻�Ɍ���Ŕ���߂Ă��������Əオ�荞�ނƁA
-PRINTFORML %CALLNAME:MASTER%�͓��h����%CALLNAME:ARG%���悻�ɒ��ˋN���āA
-PRINTFORMW %CALLNAME:ARG%������񂹂ĉ����l���Ȃ���V�Ă����̂��u����
-PRINTFORM �����Ĕޏ����]�񂾂Ƃ���A
+LOCAL:1 = MIN(ABL:ARG:欲望, 10) + CFLAG:ARG:溜まってる度 / 200
+;PRINTFORML %CALLNAME:MASTER%は動揺する%CALLNAME:ARG%をよそに後ろ手で扉を閉めてずかずかと上がり込むと、
+PRINTFORML %CALLNAME:MASTER%は動揺する%CALLNAME:ARG%をよそに跳ね起きて、
+PRINTFORMW %CALLNAME:ARG%を抱き寄せて何を考えながらシていたのか訊いた
+PRINTFORM そして彼女が望んだとおり、
 
-IF TALENT:ARG:�L�X���o��
-	�O�Y�P = 3
+IF TALENT:ARG:キス未経験
+	前戯１ = 3
 	JUEL:ARG:4 += 100
-	�o��������:4 += 3 + ABL:ARG:�l���o * 2
-	�o��������:27 = �o��������:4
+	経験増加数:4 += 3 + ABL:ARG:Ｍ感覚 * 2
+	経験増加数:27 = 経験増加数:4
 ELSEIF !RAND:3
-	�O�Y�P = 3
-	�o��������:4 += 3 + ABL:ARG:�l���o * 2
-	�o��������:27 = �o��������:4
-	;M���o�ɉ����ĉ��l�ǉ�
-	CALL JUEL_UP_SPECIAL(ARG,"���l","�l���o",20)
-ELSEIF ABL:ARG:�b���o >= ABL:ARG:�a���o
-	�O�Y�P = 1
-	;C���o�ɉ����ĉ�C�ǉ�
-	CALL JUEL_UP_SPECIAL(ARG,"���b","�b���o",20)
-	�o��������:0 += RAND:(LOCAL:1 * 2) 
-	�o��������:5 += �o��������:0 / 2
+	前戯１ = 3
+	経験増加数:4 += 3 + ABL:ARG:Ｍ感覚 * 2
+	経験増加数:27 = 経験増加数:4
+	;M感覚に応じて快Ｍ追加
+	CALL JUEL_UP_SPECIAL(ARG,"快Ｍ","Ｍ感覚",20)
+ELSEIF ABL:ARG:Ｃ感覚 >= ABL:ARG:Ｂ感覚
+	前戯１ = 1
+	;C感覚に応じて快C追加
+	CALL JUEL_UP_SPECIAL(ARG,"快Ｃ","Ｃ感覚",20)
+	経験増加数:0 += RAND:(LOCAL:1 * 2) 
+	経験増加数:5 += 経験増加数:0 / 2
 ELSE
-	�O�Y�P = 2
-	;B���o�ɉ����ĉ�B�ǉ�
-	CALL JUEL_UP_SPECIAL(ARG,"���a","�a���o",20)
-	�o��������:3 += RAND:(LOCAL:1 * 2) 
-	�o��������:8 += �o��������:3 / 2
+	前戯１ = 2
+	;B感覚に応じて快B追加
+	CALL JUEL_UP_SPECIAL(ARG,"快Ｂ","Ｂ感覚",20)
+	経験増加数:3 += RAND:(LOCAL:1 * 2) 
+	経験増加数:8 += 経験増加数:3 / 2
 ENDIF
 
-SELECTCASE �O�Y�P
+SELECTCASE 前戯１
 	CASE 1
 		PRINTDATA
-			DATAFORM �N���g���X��E�܂�
-			DATAFORM �N���g���X���w��Œe��
-			DATAFORM �A�j���w��ł��ˉ�
-			DATAFORM �A�j���r�߂���Ԃ�
+			DATAFORM クリトリスを摘まみ
+			DATAFORM クリトリスを指先で弾き
+			DATAFORM 陰核を指先でこね回し
+			DATAFORM 陰核を舐めしゃぶり
 		ENDDATA
 	CASE 2
 		PRINTDATA
-			DATAFORM ������w�œE�܂�
-			DATAFORM ����������
-			DATAFORM ���[����ŝ��݂�����
-			DATAFORM ������œ]����
-			DATAFORM ������Ê��݂�
+			DATAFORM 乳首を指で摘まみ
+			DATAFORM 胸を愛撫し
+			DATAFORM 乳房を手で揉みしだき
+			DATAFORM 乳首を舌で転がし
+			DATAFORM 乳首を甘噛みし
 		ENDDATA
 	CASE 3
 		PRINTDATA
-			DATAFORM ���𕏂łĂ���
-			DATAFORM ������
-			DATAFORM ��M�I��
+			DATAFORM 髪を撫でてから
+			DATAFORM そっと
+			DATAFORM 情熱的に
 		ENDDATA
 ENDSELECT
-IF �O�Y�P == 3
-	IF TALENT:ARG:�L�X���o��
-		PRINTFORM �t�@�[�X�g�L�X��D��
+IF 前戯１ == 3
+	IF TALENT:ARG:キス未経験
+		PRINTFORM ファーストキスを奪い
 	ELSE
-		PRINTFORM ���Â�
+		PRINTFORM 口づけ
 	ENDIF
 ENDIF
-PRINT �A
-�{�Ԃ͂ǂ����� = 0
-�O�Y�Q = RAND:3
-IF !TALENT:ARG:���� & ABL:ARG:�`���o >= ABL:ARG:�u���o
-	�{�Ԃ͂ǂ����� = 1
-	�O�Y�Q += 10
+PRINT 、
+本番はどっちか = 0
+前戯２ = RAND:3
+IF !TALENT:ARG:処女 & ABL:ARG:Ａ感覚 >= ABL:ARG:Ｖ感覚
+	本番はどっちか = 1
+	前戯２ += 10
 ENDIF
 
-SELECTCASE �O�Y�Q
+SELECTCASE 前戯２
 	CASE 0
-		PRINTFORM �A�O�̂܂��𕏂ł܂킵
+		PRINTFORM 陰唇のまわりを撫でまわし
 	CASE 1
-		PRINTFORM �S���ɐ󂭎w��}����
+		PRINTFORM 膣口に浅く指を挿入し
 	CASE 2
-		PRINTFORM �S�����łق�����
+		PRINTFORM 膣口を舌でほじくり
 	CASE 10
-		PRINTFORM �K����������Ɲ��݂�����
+		PRINTFORM 尻をじっくりと揉みしだき
 	CASE 11
-		PRINTFORM ���̂܂��𕏂ł܂킵
+		PRINTFORM 肛門のまわりを撫でまわし
 	CASE 12
-		PRINTFORM ���ɐ󂭎w��}����
+		PRINTFORM 肛門に浅く指を挿入し
 ENDSELECT
-PRINT �A
+PRINT 、
 
 PRINTDATA
-	DATAFORM �U�X�ł炵�Ă����
-	DATAFORM �O��I�ɃC�����Ă����
-	DATAFORM ���΂Ȍ��t�Őӂߗ��Ă�
+	DATAFORM 散々焦らしてやった
+	DATAFORM 徹底的にイかせてやった
+	DATAFORM 卑猥な言葉で責め立てた
 ENDDATA
 PRINTW
-PRINT ������
+PRINT そして
 PRINTDATA
-	DATAFORM �l�񔇂��ɂ����w�ォ��b�̂悤�ɕ������Ԃ���
-	DATAFORM ���ʂ������������
-	DATAFORM �܂񂮂�Ԃ��̎p������点
-	DATAFORM ���ʂ������������
+	DATAFORM 四つん這いにさせ背後から獣のように覆いかぶさり
+	DATAFORM 正面から抱き合って
+	DATAFORM まんぐり返しの姿勢を取らせ
+	DATAFORM 正面から抱き合って
 ENDDATA
 PRINTDATA
-	DATAFORM �Â����t�𚑂���
-	DATAFORM �D����
-	DATAFORM �r�X����
-	DATAFORM �˂��Ƃ��
+	DATAFORM 甘い言葉を囁いて
+	DATAFORM 優しく
+	DATAFORM 荒々しく
+	DATAFORM ねっとりと
 ENDDATA
 
-IF TALENT:ARG:���� && !�{�Ԃ͂ǂ�����
-	PRINTFORM ������D���A
+IF TALENT:ARG:処女 && !本番はどっちか
+	PRINTFORM 純潔を奪い、
 ELSE
-	PRINTFORM {LOCAL:1}�x
+	PRINTFORM {LOCAL:1}度
 	PRINTDATA
-		DATAFORM �Ƃ��A
-		DATAFORM �����A
-		DATAFORM �т��A
+		DATAFORM 犯し、
+		DATAFORM 交わり、
+		DATAFORM 貫き、
 	ENDDATA
 ENDIF
 
-IF �{�Ԃ͂ǂ�����
-	������ = ABL:ARG:�A�i�� * 40
-	;A���o�ɉ����ĉ�A�ǉ�
-	CALL JUEL_UP_SPECIAL(ARG,"���`","�`���o",20)
+IF 本番はどっちか
+	注入量 = ABL:ARG:アナル * 40
+	;A感覚に応じて快A追加
+	CALL JUEL_UP_SPECIAL(ARG,"快Ａ","Ａ感覚",20)
 	;JUEL:ARG:2 += JUEL_DEMAND_2(0,0,ARG) / 5
-	�o��������:21 += LOCAL:1
-	�o��������:17 += LOCAL:1
-	�o��������:7 += 2 * LOCAL:1
-	�o��������:2 += LOCAL:1 * 2
+	経験増加数:21 += LOCAL:1
+	経験増加数:17 += LOCAL:1
+	経験増加数:7 += 2 * LOCAL:1
+	経験増加数:2 += LOCAL:1 * 2
 ELSE
-	������ = ABL:ARG:�S * 40
-	;V���o�ɉ����ĉ�V�ǉ�
-	CALL JUEL_UP_SPECIAL(ARG,"���u","�u���o",20,1)
-	�o��������:20 += LOCAL:1
-	�o��������:16 += LOCAL:1
-	�o��������:6 += 2 * LOCAL:1
-	�o��������:1 += 2 * LOCAL:1
+	注入量 = ABL:ARG:膣 * 40
+	;V感覚に応じて快V追加
+	CALL JUEL_UP_SPECIAL(ARG,"快Ｖ","Ｖ感覚",20,1)
+	経験増加数:20 += LOCAL:1
+	経験増加数:16 += LOCAL:1
+	経験増加数:6 += 2 * LOCAL:1
+	経験増加数:1 += 2 * LOCAL:1
 ENDIF
-������ += ABL:ARG:�~�] * LOCAL:1 * 3
-������ = MIN(������, BASE:MASTER:����)
-;�~���~�]�����ŏグ���
-CALL JUEL_UP_SPECIAL(ARG,"�~��","�~�]",25)
-BASE:MASTER:���� = MAX(BASE:MASTER:���� - ������,0)
-PRINTFORML \@�{�Ԃ͂ǂ����� ? �A�i��# �S\@��{������}�̐��t�𒍂����񂾁c�c
-IF !�{�Ԃ͂ǂ�����
-	CFLAG:ARG:�݌v�S�����t += ������
-	EX:ARG:�S�����t += ������
-	CALL SAMEN_SHOOT3(������ , MASTER, ARG)
+注入量 += ABL:ARG:欲望 * LOCAL:1 * 3
+注入量 = MIN(注入量, BASE:MASTER:精力)
+;欲情を欲望準拠で上げるよ
+CALL JUEL_UP_SPECIAL(ARG,"欲情","欲望",25)
+BASE:MASTER:精力 = MAX(BASE:MASTER:精力 - 注入量,0)
+PRINTFORML \@本番はどっちか ? アナル# 膣\@に{注入量}の精液を注ぎ込んだ……
+IF !本番はどっちか
+	CFLAG:ARG:累計膣内精液 += 注入量
+	EX:ARG:膣内精液 += 注入量
+	CALL SAMEN_SHOOT3(注入量 , MASTER, ARG)
 ELSE
-	CFLAG:ARG:�݌v�A�i�����t += ������
-	EX:ARG:�A�i�������t += ������
+	CFLAG:ARG:累計アナル精液 += 注入量
+	EX:ARG:アナル内精液 += 注入量
 ENDIF
-IF �O�Y�P == 3 
-	SIF TALENT:MASTER:�L�X���o��
+IF 前戯１ == 3 
+	SIF TALENT:MASTER:キス未経験
 		CALL SET_FIRSTKISS(MASTER, ARG, 2)
-	SIF TALENT:ARG:�L�X���o��
-		CALL SET_FIRSTKISS(ARG, MASTER, 2, "�������܂܂�")
+	SIF TALENT:ARG:キス未経験
+		CALL SET_FIRSTKISS(ARG, MASTER, 2, "流されるままに")
 ENDIF
-IF TALENT:ARG:���� == 1 && !�{�Ԃ͂ǂ�����
+IF TALENT:ARG:処女 == 1 && !本番はどっちか
 	SETCOLOR 247,171,166
-	PRINTFORMW �y�����r���z
-	CALL SET_HISTORY_LOST_V(ARG, MASTER, "�y�j�X", "����", "�������܂܂�")
+	PRINTFORMW 【処女喪失】
+	CALL SET_HISTORY_LOST_V(ARG, MASTER, "ペニス", "自室", "流されるままに")
 ENDIF
-IF !CFLAG:ARG:�A�i�������r���L�O�� && �{�Ԃ͂ǂ�����
+IF !CFLAG:ARG:アナル処女喪失記念日 && 本番はどっちか
 	SETCOLOR 247,171,166
-	PRINTFORMW �y�A�i�������r���z
-	CALL SET_HISTORY_LOST_A(ARG, MASTER, "�y�j�X", "����", "�������܂܂�")
+	PRINTFORMW 【アナル処女喪失】
+	CALL SET_HISTORY_LOST_A(ARG, MASTER, "ペニス", "自室", "流されるままに")
 ENDIF
 RESETCOLOR
 FOR LOCAL,0,58
-	IF �o��������:LOCAL
-		PRINTFORML %EXPNAME:LOCAL% �{{�o��������:LOCAL}
-		EXP:ARG:LOCAL += �o��������:LOCAL
+	IF 経験増加数:LOCAL
+		PRINTFORML %EXPNAME:LOCAL% ＋{経験増加数:LOCAL}
+		EXP:ARG:LOCAL += 経験増加数:LOCAL
 	ENDIF
 NEXT
-PRINTFORMW �c
-PRINTFORMW �c�c
-PRINTFORMW �c�c�c
+PRINTFORMW …
+PRINTFORMW ……
+PRINTFORMW ………
 
 CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,5,1)
 ;TIME += 117
-EXP:MASTER:���|�o�� ++
-DOWNBASE:MASTER:�̗� = LOCAL:1 * 80
-DOWNBASE:MASTER:�C�� = LOCAL:1 * 100
-�D���x�㏸�� = ABL:ARG:�~�] * CFLAG:ARG:���܂��Ă�x / 25
-CFLAG:ARG:�D���x += �D���x�㏸��
-PRINTFORML �D���x�{{�D���x�㏸��}
-CFLAG:ARG:���܂��Ă�x = 0
+EXP:MASTER:清掃経験 ++
+DOWNBASE:MASTER:体力 = LOCAL:1 * 80
+DOWNBASE:MASTER:気力 = LOCAL:1 * 100
+好感度上昇量 = ABL:ARG:欲望 * CFLAG:ARG:溜まってる度 / 25
+CFLAG:ARG:好感度 += 好感度上昇量
+PRINTFORML 好感度＋{好感度上昇量}
+CFLAG:ARG:溜まってる度 = 0
 
-IF TALENT:ARG:����
-	;PRINTFORML �s�ׂ��I����%CALLNAME:MASTER%�͗����オ�낤�Ƃ������A%CALLNAME:ARG%�͂܂��ꏏ�ɂ��ė~���������c�c
-	PRINTFORML �s�ׂ��I����%CALLNAME:MASTER%�͖���ɂ����Ƃ������A%CALLNAME:ARG%�͂܂����ė~���������c�c
-	;CALL ASK_YN("����ł��A��","���܂��Ă�����")
-	CALL ASK_YN("����ł��Q��","��Ӓ��撣�邩")
+IF TALENT:ARG:恋慕
+	;PRINTFORML 行為を終えた%CALLNAME:MASTER%は立ち上がろうとしたが、%CALLNAME:ARG%はまだ一緒にいて欲しそうだ……
+	PRINTFORML 行為を終えた%CALLNAME:MASTER%は眠りにつこうとしたが、%CALLNAME:ARG%はまだして欲しそうだ……
+	;CALL ASK_YN("それでも帰る","泊まっていくか")
+	CALL ASK_YN("それでも寝る","一晩中頑張るか")
 	IF !RESULT
 		GOTO BYEBYE
 	ELSE
-		;�������t���O��ARG����
-;		CFLAG:ARG:������ = ARG
-;		CFLAG:MASTER:������ = ARG
-;		;�����ʒu��OMANEKIBEYA()=98�ɂ���
-;		CFLAG:ARG:�����ʒu = OMANEKIBEYA()
-;		;�ړ�������
-;		CFLAG:ARG:���݈ʒu = OMANEKIBEYA()
-;		CFLAG:MASTER:���݈ʒu = OMANEKIBEYA()
+		;お招きフラグにARGを代入
+;		CFLAG:ARG:お招き = ARG
+;		CFLAG:MASTER:お招き = ARG
+;		;初期位置をOMANEKIBEYA()=98にする
+;		CFLAG:ARG:初期位置 = OMANEKIBEYA()
+;		;移動させる
+;		CFLAG:ARG:現在位置 = OMANEKIBEYA()
+;		CFLAG:MASTER:現在位置 = OMANEKIBEYA()
 		;IF NEMUKE() < 720
-		CFLAG:MASTER:�O�� = 1
-;			PRINTFORML %CALLNAME:MASTER%�͍������%CALLNAME:ARG%�̂Ƃ���ŉ߂������Ƃɂ���
-;			PRINTFORML ���΂炭�ꏏ�ɖ����āA�N���āA�|�������āA�C�`���C�`�����āA�H��������ĐH�ׂāA
-;			PRINTFORMW �܂��C�`���C�`�����āA�Z�b�N�X���ĐQ��
-		PRINTFORMDL %CALLNAME:MASTER%�͐Q��Ԃ��ɂ����%CALLNAME:ARG%�ƈ����������Ƃɂ���
-		PRINTFORMDL �����ł��݂��̐g�̂��Â荇���Ă���ƁA���������Ȃ�N�����鎞�ԂɂȂ��Ă���
-		PRINTFORMDL �C�Â��ƕ������Ɉ��r�ȍ��肪�[�����A���݂��̉����@��������z���z�c��畞��炪�U�����Ă���
-		PRINTFORMDW ���x���Ⓒ���ʂ����A�ڂ̏œ_���������Ȃ��Ă���%CALLNAME:ARG%�́A�悤�₭������������ɂ���
+		CFLAG:MASTER:徹夜 = 1
+;			PRINTFORML %CALLNAME:MASTER%は今日一日%CALLNAME:ARG%のところで過ごすことにした
+;			PRINTFORML しばらく一緒に眠って、起きて、掃除をして、イチャイチャして、食事を作って食べて、
+;			PRINTFORMW またイチャイチャして、セックスして寝た
+		PRINTFORMDL %CALLNAME:MASTER%は寝る間も惜しんで%CALLNAME:ARG%と愛し合うことにした
+		PRINTFORMDL 夢中でお互いの身体を貪り合っていると、もういつもなら起床する時間になっていた
+		PRINTFORMDL 気づくと部屋中に淫靡な香りが充満し、お互いの汚れを拭き取った布やら布団やら服やらが散乱していた
+		PRINTFORMDW 何度も絶頂を果たし、目の焦点も怪しくなっている%CALLNAME:ARG%は、ようやく満足した眠りについた
 		
-		;�v�����Ƃ肠�����{�Ǝd�l�̔�����
-		VARSET �o��������
-		IF �{�Ԃ͂ǂ�����
-			������ = ABL:ARG:�A�i�� * MIN(ABL:ARG:�e��,15) * 10 /2
-			CALL JUEL_UP_SPECIAL(LOCAL,"���`","�`���o",20)
-			�o��������:21 += MIN(ABL:ARG:�e��,15)
-			�o��������:17 += MIN(ABL:ARG:�e��,15)
-			�o��������:7 += MIN(ABL:ARG:�e��,15) * 2
-			�o��������:2 += MIN(ABL:ARG:�e��,15) * 2
+		;要精査とりあえず本家仕様の半分で
+		VARSET 経験増加数
+		IF 本番はどっちか
+			注入量 = ABL:ARG:アナル * MIN(ABL:ARG:親密,15) * 10 /2
+			CALL JUEL_UP_SPECIAL(LOCAL,"快Ａ","Ａ感覚",20)
+			経験増加数:21 += MIN(ABL:ARG:親密,15)
+			経験増加数:17 += MIN(ABL:ARG:親密,15)
+			経験増加数:7 += MIN(ABL:ARG:親密,15) * 2
+			経験増加数:2 += MIN(ABL:ARG:親密,15) * 2
 		ELSE
-			������ = ABL:ARG:�S * MIN(ABL:ARG:�e��,15) * 10 /2
-			CALL JUEL_UP_SPECIAL(LOCAL,"���u","�u���o",20)
-			�o��������:20 += MIN(ABL:ARG:�e��,15)
-			�o��������:16 += MIN(ABL:ARG:�e��,15)
-			�o��������:6 += 2 * MIN(ABL:ARG:�e��,15)
-			�o��������:1 += 2 * MIN(ABL:ARG:�e��,15)
+			注入量 = ABL:ARG:膣 * MIN(ABL:ARG:親密,15) * 10 /2
+			CALL JUEL_UP_SPECIAL(LOCAL,"快Ｖ","Ｖ感覚",20)
+			経験増加数:20 += MIN(ABL:ARG:親密,15)
+			経験増加数:16 += MIN(ABL:ARG:親密,15)
+			経験増加数:6 += 2 * MIN(ABL:ARG:親密,15)
+			経験増加数:1 += 2 * MIN(ABL:ARG:親密,15)
 		ENDIF
-		�o��������:41 =  MIN(ABL:ARG:�e��,15) * 2
-		������ = MIN(������, BASE:MASTER:����)
-		;�~���~�]�����ŏグ���
-		CALL JUEL_UP_SPECIAL(ARG,"�~��","�~�]",20)
-		BASE:MASTER:���� = MAX(BASE:MASTER:���� - ������,0)
-		IF !�{�Ԃ͂ǂ�����
-			CFLAG:ARG:�݌v�S�����t += ������
-			EX:ARG:�S�����t += ������
-			CALL SAMEN_SHOOT3(������ , MASTER, ARG)
+		経験増加数:41 =  MIN(ABL:ARG:親密,15) * 2
+		注入量 = MIN(注入量, BASE:MASTER:精力)
+		;欲情を欲望準拠で上げるよ
+		CALL JUEL_UP_SPECIAL(ARG,"欲情","欲望",20)
+		BASE:MASTER:精力 = MAX(BASE:MASTER:精力 - 注入量,0)
+		IF !本番はどっちか
+			CFLAG:ARG:累計膣内精液 += 注入量
+			EX:ARG:膣内精液 += 注入量
+			CALL SAMEN_SHOOT3(注入量 , MASTER, ARG)
 		ELSE
-			CFLAG:ARG:�݌v�A�i�����t += ������
-			EX:ARG:�A�i�������t += ������
+			CFLAG:ARG:累計アナル精液 += 注入量
+			EX:ARG:アナル内精液 += 注入量
 		ENDIF
 		FOR LOCAL,0,58
-			IF �o��������:LOCAL
-				PRINTFORML %EXPNAME:LOCAL% �{{(�o��������:LOCAL)/2}
-				EXP:ARG:LOCAL += (�o��������:LOCAL)/2
+			IF 経験増加数:LOCAL
+				PRINTFORML %EXPNAME:LOCAL% ＋{(経験増加数:LOCAL)/2}
+				EXP:ARG:LOCAL += (経験増加数:LOCAL)/2
 			ENDIF
 		NEXT
-;		DOWNBASE:MASTER:�̗� += MIN(ABL:ARG:�e��,15) * 40
-;		DOWNBASE:MASTER:�C�� += MIN(ABL:ARG:�e��,15) * 60
+;		DOWNBASE:MASTER:体力 += MIN(ABL:ARG:親密,15) * 40
+;		DOWNBASE:MASTER:気力 += MIN(ABL:ARG:親密,15) * 60
 		
-		;���̂��ƓO�鍞�݂̉񕜂ƂȂ�
-		BASE:MASTER:�̗� = 0
-		BASE:MASTER:�C�� = 0
-		�D���x�㏸�� = ABL:ARG:�e�� * 40
-;			EXP:MASTER:���|�o�� ++
-;			EXP:MASTER:�����o�� ++
+		;このあと徹夜込みの回復となる
+		BASE:MASTER:体力 = 0
+		BASE:MASTER:気力 = 0
+		好感度上昇量 = ABL:ARG:親密 * 40
+;			EXP:MASTER:清掃経験 ++
+;			EXP:MASTER:料理経験 ++
 ;			TIME += 360 - NEMUKE()
 ;		ELSE
-;			PRINTFORML �����Ȃ��Ă����̂ŁA���̂܂�%CALLNAME:ARG%�ƈꏏ�ɐQ��
-;			�D���x�㏸�� = ABL:ARG:�e�� * 25
+;			PRINTFORML 眠くなってきたので、そのまま%CALLNAME:ARG%と一緒に寝た
+;			好感度上昇量 = ABL:ARG:親密 * 25
 ;		ENDIF
-		CFLAG:ARG:�D���x += �D���x�㏸��/2
-		PRINTFORML �D���x�{{�D���x�㏸��/2}
-;		CFLAG:MASTER:�A�Q���� = DAY * 1440 + TIME
+		CFLAG:ARG:好感度 += 好感度上昇量/2
+		PRINTFORML 好感度＋{好感度上昇量/2}
+;		CFLAG:MASTER:就寝時間 = DAY * 1440 + TIME
 		BEGIN AFTERTRAIN
 		RETURN 1
 	ENDIF
 ENDIF
 
-;TW���Ȃ��͕ЂÂ������ɂ͂����Ȃ�
+;TWあなたは片づけせずにはいられない
 $BYEBYE
-;PRINTFORMW %CALLNAME:MASTER%�͌�n�������āA�Q���̏�ŕ�����%CALLNAME:ARG%�ɁA�������悩�����A����%GET_MAPNAME(MAIN_MAP)%�ł��悤�ƌ����ė���������
-PRINTFORMW %CALLNAME:MASTER%�͌�n�������āA�Q���̏�ŕ�����%CALLNAME:ARG%�ɁA�������悩�����A�ƌ����Ė���ɂ���
-IF !CFLAG:ARG:�m�[�p��
-	;PRINTFORML ���������Ȃ̂ŁA���y�Y��������ċA��܂����H
-	PRINTFORML ���������Ȃ̂ŁA���y�Y�����炢�܂����H
+;PRINTFORMW %CALLNAME:MASTER%は後始末をして、寝床の上で呆ける%CALLNAME:ARG%に、すごくよかった、次は%GET_MAPNAME(MAIN_MAP)%でしようと言って立ち去った
+PRINTFORMW %CALLNAME:MASTER%は後始末をして、寝床の上で呆ける%CALLNAME:ARG%に、すごくよかった、と言って眠りについた
+IF !CFLAG:ARG:ノーパン
+	;PRINTFORML せっかくなので、お土産をもらって帰りますか？
+	PRINTFORML せっかくなので、お土産をもらいますか？
 	CALL ASK_YN
 	IF !RESULT
-		PRINTFORML �A��ہA%CALLNAME:MASTER%��%CALLNAME:ARG%��%PANTSNAME(EQUIP:ARG:�����g�����Q, ARG)%���E���ĉ��ɓ��ꂽ
+		PRINTFORML 帰り際、%CALLNAME:MASTER%は%CALLNAME:ARG%の%PANTSNAME(EQUIP:ARG:下半身下着２, ARG)%を拾って懐に入れた
 		CALL PANTS_GET(ARG)
 	ENDIF
-	CFLAG:ARG:�I�i�o�� = 2
+	CFLAG:ARG:オナバレ = 2
 ENDIF

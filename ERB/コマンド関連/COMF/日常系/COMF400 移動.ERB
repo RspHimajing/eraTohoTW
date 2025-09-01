@@ -1,71 +1,71 @@
-;-------------------------------------------------
-;�ړ�
-;����n�R�}���h�A���x��1
+﻿;-------------------------------------------------
+;移動
+;日常系コマンド、レベル1
 ;-------------------------------------------------
 @COM400
-#DIM ��������
-#DIM ������
-#DIM �E�э���
-#DIM �����~�܂�Ώ�
-#DIM BUTTON�߂�
-#DIM BUTTON�ؑ֍� 
-#DIM BUTTON�ؑ֒� 
-#DIM BUTTON�ؑ։E
-#DIM ����܂���
-BUTTON�߂� = MAXROOM + 1
-BUTTON�ؑ֍� = MAXROOM + 2
-BUTTON�ؑ֒� = MAXROOM + 4
-BUTTON�ؑ։E = MAXROOM + 4
-����܂��� = 0
+#DIM 入浴拒否
+#DIM 虫かご
+#DIM 忍び込み
+#DIM 立ち止まり対象
+#DIM BUTTON戻る
+#DIM BUTTON切替左 
+#DIM BUTTON切替中 
+#DIM BUTTON切替右
+#DIM 入れません
+BUTTON戻る = MAXROOM + 1
+BUTTON切替左 = MAXROOM + 2
+BUTTON切替中 = MAXROOM + 4
+BUTTON切替右 = MAXROOM + 4
+入れません = 0
 
 IF IN_HOME(TFLAG:195) != 1 && NEXTCOM != -1
 	NEXTCOM = -1
 	RETURN 0
 ENDIF
-;�l���J�E���g�����Z�b�g
+;人数カウントをリセット
 VARSET COUNTCHARA
-;�����̐l���J�E���g��ݒ�
+;部屋の人数カウントを設定
 FOR LOCAL,1,CHARANUM
-	COUNTCHARA:(CFLAG:LOCAL:���݈ʒu) ++
+	COUNTCHARA:(CFLAG:LOCAL:現在位置) ++
 NEXT
-�������� = 0
+入浴拒否 = 0
 CALL TURN_RESET
 
 DRAWLINE
 ;
-;	// ����}�b�v�̕\����V�`�������
+;	// 自宅マップの表示を新描画方式に
 ;
 
 CALL DRAW_MAP
 
 
 PRINTL 
-PRINTFORM ����{(CFLAG:MASTER:���݈ʒu)}:
-PRINTFORMS NAME_FROM_PLACE(CFLAG:MASTER:���݈ʒu)
-PRINTL �ɂ��܂�
+PRINTFORM 現在{(CFLAG:MASTER:現在位置)}:
+PRINTFORMS NAME_FROM_PLACE(CFLAG:MASTER:現在位置)
+PRINTL にいます
 
-IF FLAG:�@�m���[�h == 1
+IF FLAG:察知モード == 1
 	PRINTL
-	PRINT �F�̐����F
-	CALL COLORMESSAGE("�؍ݒ��@", 0xFF64C8, 0)
-	CALL COLORMESSAGE("�d�����@", 0xFF6400, 0)
-	CALL COLORMESSAGE("�������@", 0x0078b4, 0)
-	CALL COLORMESSAGE("���u�@", C_D_PINK, 0)
-	CALL COLORMESSAGE("���R�s��", C_YELLOW, 1)
-ELSEIF FLAG:�@�m���[�h == 2
-	PRINT �����x�F
-	CALL COLORMESSAGE("�@���@", 0xFFFF00, 0)
-	CALL COLORMESSAGE("�@��@", 0xFF00FF, 0)
-	CALL COLORMESSAGE("�S�~�̎R", 0xFF0000, 1)
+	PRINT 色の説明：
+	CALL COLORMESSAGE("滞在中　", 0xFF64C8, 0)
+	CALL COLORMESSAGE("仕事中　", 0xFF6400, 0)
+	CALL COLORMESSAGE("睡眠中　", 0x0078b4, 0)
+	CALL COLORMESSAGE("モブ　", C_D_PINK, 0)
+	CALL COLORMESSAGE("自由行動", C_YELLOW, 1)
+ELSEIF FLAG:察知モード == 2
+	PRINT 清潔度：
+	CALL COLORMESSAGE("　中　", 0xFFFF00, 0)
+	CALL COLORMESSAGE("　低　", 0xFF00FF, 0)
+	CALL COLORMESSAGE("ゴミの山", 0xFF0000, 1)
 ENDIF
 
-PRINTL [0] - �����֖߂�
+PRINTL [0] - 私室へ戻る
 FOR LOCAL, MINROOM(), MAXROOM
-	SIF !CAN_MOVE(CFLAG:MASTER:���݈ʒu, LOCAL) & 1
+	SIF !CAN_MOVE(CFLAG:MASTER:現在位置, LOCAL) & 1
 		CONTINUE
 	SIF NAME_FROM_PLACE(LOCAL) == ""
 		CONTINUE
-	SELECTCASE FLAG:�ړ���\��
+	SELECTCASE FLAG:移動先表示
 		CASE 2
 			PRINTFORM [{LOCAL}] - 
 			PRINTFORMSL NAME_FROM_PLACE(LOCAL)
@@ -75,339 +75,339 @@ FOR LOCAL, MINROOM(), MAXROOM
 	ENDSELECT
 NEXT
 
-IF !CAN_MOVE(CFLAG:MASTER:���݈ʒu, ENTRANCE) & 1 && CFLAG:MASTER:���݈ʒu != ENTRANCE
+IF !CAN_MOVE(CFLAG:MASTER:現在位置, ENTRANCE) & 1 && CFLAG:MASTER:現在位置 != ENTRANCE
 	PRINTFORM [{ENTRANCE}] - 
 	PRINTFORMSL NAME_FROM_PLACE(ENTRANCE)
 ENDIF
-PRINTFORM [{BUTTON�߂�}] - �߂�@�@
-PRINTBUTTON "��]", BUTTON�ؑ֍�
-PRINTBUTTON "�}�b�v�؂�ւ�",BUTTON�ؑ֒�
-PRINTFORM ({TFLAG:�}�b�v�؂�ւ�})
-PRINTBUTTON "[��",BUTTON�ؑ։E
-SIF TALENT:MASTER:���ꏊ�@�m || TALENT:MASTER:�������@�m
-	PRINTFORM �@�@[200] - �@�m���[�h
-IF FLAG:�@�m���[�h == 1
-	PRINT (��)
-ELSEIF FLAG:�@�m���[�h == 2
-	PRINT (��)
+PRINTFORM [{BUTTON戻る}] - 戻る　　
+PRINTBUTTON "＜]", BUTTON切替左
+PRINTBUTTON "マップ切り替え",BUTTON切替中
+PRINTFORM ({TFLAG:マップ切り替え})
+PRINTBUTTON "[＞",BUTTON切替右
+SIF TALENT:MASTER:居場所察知 || TALENT:MASTER:汚部屋察知
+	PRINTFORM 　　[200] - 察知モード
+IF FLAG:察知モード == 1
+	PRINT (居)
+ELSEIF FLAG:察知モード == 2
+	PRINT (汚)
 ENDIF
-IF TALENT:MASTER:���ꏊ�@�m && FLAG:�@�m���[�h == 1
-	PRINTBUTTON "[Z] - ���ꏊ�@�m�@�@ ", "Z"
+IF TALENT:MASTER:居場所察知 && FLAG:察知モード == 1
+	PRINTBUTTON "[Z] - 居場所察知　　 ", "Z"
 ENDIF
-IF TALENT:MASTER:�������@�m && FLAG:�@�m���[�h == 2
-	PRINTBUTTON "[X] - �������@�m�@�@ ", "X"
+IF TALENT:MASTER:汚部屋察知 && FLAG:察知モード == 2
+	PRINTBUTTON "[X] - 汚部屋察知　　 ", "X"
 ENDIF
-PRINTBUTTON "[C] - �ړ���\���ؑց@�@", "C"
-IF TALENT:MASTER:100 < -4 && !CFLAG:MASTER:���s
+PRINTBUTTON "[C] - 移動先表示切替　　", "C"
+IF TALENT:MASTER:100 < -4 && !CFLAG:MASTER:同行
 	PRINTL
-	PRINT �i�����̂����J���c�j
-ELSEIF TALENT:MASTER:100 < -4 && CFLAG:MASTER:���s
+	PRINT （歩くのも一苦労だ…）
+ELSEIF TALENT:MASTER:100 < -4 && CFLAG:MASTER:同行
 	PRINTL
-	PRINT �i������Ă��炦�Ίy���j
+	PRINT （乗っけてもらえば楽だ）
 ENDIF
 
 DO
 	INPUTS
-	;�V�X�e���n���ɏ���
+	;システム系を先に処理
 	SELECTCASE RESULTS
 	CASE "Z", "z"
-		SIF !TALENT:MASTER:���ꏊ�@�m || !AT_HOME(MASTER) || CFLAG:���ӂ�
+		SIF !TALENT:MASTER:居場所察知 || !AT_HOME(MASTER) || CFLAG:うふふ
 			GOTO STR_RETRY
-		TFLAG:206 = CFLAG:MASTER:���݈ʒu
+		TFLAG:206 = CFLAG:MASTER:現在位置
 		CALL HITOSAGASI()
 		INPUT
-		SIF GROUPMATCH(RESULT, 0, CFLAG:MASTER:���݈ʒu)
+		SIF GROUPMATCH(RESULT, 0, CFLAG:MASTER:現在位置)
 			RESTART
 		IF MAP_CAN_MOVE(RESULT) == 0
-			IF TFLAG:�ړ��s�\���b�Z�[�W == 999
-				PRINTFORMW �����������Ă���
+			IF TFLAG:移動不能メッセージ == 999
+				PRINTFORMW 鍵がかかっている
 				CLEARLINE 2
 				REUSELASTLINE 
 			ELSE
 				TRYCALLFORM MAP_CANNOT_WORD_{MAIN_MAP}(RESULT)
 			ENDIF
-			TFLAG:�ړ��s�\���b�Z�[�W = 0
+			TFLAG:移動不能メッセージ = 0
 			NEXTCOM = -1
 			RETURN 0
 		ELSEIF IN_HOME(RESULT) == 1
-			CALL SKIP_MOVE(CFLAG:MASTER:���݈ʒu, RESULT)
+			CALL SKIP_MOVE(CFLAG:MASTER:現在位置, RESULT)
 			RETURN
 		ENDIF
 		RESTART
 	CASE "X", "x"
-		SIF !TALENT:MASTER:�������@�m || !AT_HOME(MASTER) || CFLAG:���ӂ�
+		SIF !TALENT:MASTER:汚部屋察知 || !AT_HOME(MASTER) || CFLAG:うふふ
 			GOTO STR_RETRY
-		TFLAG:206 = CFLAG:MASTER:���݈ʒu
+		TFLAG:206 = CFLAG:MASTER:現在位置
 		CALL OHEYA_CHECK
 		INPUT
-		SIF GROUPMATCH(RESULT, 0, CFLAG:MASTER:���݈ʒu)
+		SIF GROUPMATCH(RESULT, 0, CFLAG:MASTER:現在位置)
 			RESTART
 		IF MAP_CAN_MOVE(RESULT) == 0
-			IF TFLAG:�ړ��s�\���b�Z�[�W == 999
-				PRINTFORMW �����������Ă���
+			IF TFLAG:移動不能メッセージ == 999
+				PRINTFORMW 鍵がかかっている
 				CLEARLINE 2
 				REUSELASTLINE 
 			ELSE
 				TRYCALLFORM MAP_CANNOT_WORD_{MAIN_MAP}(RESULT)
 			ENDIF
-			TFLAG:�ړ��s�\���b�Z�[�W = 0
+			TFLAG:移動不能メッセージ = 0
 			NEXTCOM = -1
 			RETURN 0
 		ELSEIF IN_HOME(RESULT) == 1
-			CALL SKIP_MOVE(CFLAG:MASTER:���݈ʒu, RESULT)
+			CALL SKIP_MOVE(CFLAG:MASTER:現在位置, RESULT)
 			RETURN
 		ENDIF
 		RESTART
 	CASE "C", "c"
-		FLAG:�ړ���\�� += 1
-		SIF FLAG:�ړ���\�� > 2
-			FLAG:�ړ���\�� = 0
+		FLAG:移動先表示 += 1
+		SIF FLAG:移動先表示 > 2
+			FLAG:移動先表示 = 0
 		RESTART
 	CASE ""
 		CONTINUE
 	ENDSELECT
 	
-	;���p�����̏ꍇ�̂ݔ���𑱍s
+	;半角数字の場合のみ判定を続行
 	IF ISNUMERIC(RESULTS)
 		RESULT = TOINT(RESULTS)
 	ELSE
 		$STR_RETRY
-		PRINTW �s���ȓ��͂ł�
+		PRINTW 不正な入力です
 		CLEARLINE 2
 		REUSELASTLINE 
 		CONTINUE
 	ENDIF
 	
-	;�V�X�e���n���ɏ���
+	;システム系を先に処理
 	SELECTCASE RESULT
-	CASE BUTTON�߂�, CFLAG:MASTER:���݈ʒu
+	CASE BUTTON戻る, CFLAG:MASTER:現在位置
 		$MOVE_CANCEL
 		NEXTCOM = -1
 		RETURN -1
-	CASE BUTTON�ؑ֍�
-		TFLAG:�}�b�v�؂�ւ� -= 1
-		SIF TFLAG:�}�b�v�؂�ւ� <= 0
-			TFLAG:�}�b�v�؂�ւ� = MAP_PAGES
+	CASE BUTTON切替左
+		TFLAG:マップ切り替え -= 1
+		SIF TFLAG:マップ切り替え <= 0
+			TFLAG:マップ切り替え = MAP_PAGES
 		RESTART
-	CASE BUTTON�ؑ։E
-		TFLAG:�}�b�v�؂�ւ� += 1
-		SIF TFLAG:�}�b�v�؂�ւ� > MAP_PAGES
-			TFLAG:�}�b�v�؂�ւ� = 1
+	CASE BUTTON切替右
+		TFLAG:マップ切り替え += 1
+		SIF TFLAG:マップ切り替え > MAP_PAGES
+			TFLAG:マップ切り替え = 1
 		RESTART
 	CASE 0
-		IF IN_HOME(CFLAG:MASTER:�����ʒu) != 1
-			PRINTW �����ʒu���s���ł��B�����ɕύX���܂��B
-			CFLAG:MASTER:�����ʒu = �f�t�H���g�����ʒu
+		IF IN_HOME(CFLAG:MASTER:初期位置) != 1
+			PRINTW 初期位置が不正です。私室に変更します。
+			CFLAG:MASTER:初期位置 = デフォルト初期位置
 		ENDIF
-		CALL SKIP_MOVE(CFLAG:MASTER:���݈ʒu, CFLAG:MASTER:�����ʒu)
+		CALL SKIP_MOVE(CFLAG:MASTER:現在位置, CFLAG:MASTER:初期位置)
 		RETURN
 	CASE 200
-		IF TALENT:MASTER:���ꏊ�@�m && TALENT:MASTER:�������@�m
-			FLAG:�@�m���[�h += 1
-			SIF FLAG:�@�m���[�h >= 3
-				FLAG:�@�m���[�h = 0
-		ELSEIF TALENT:MASTER:���ꏊ�@�m
-			FLAG:�@�m���[�h = !FLAG:�@�m���[�h
-		ELSEIF TALENT:MASTER:�������@�m
-			FLAG:�@�m���[�h = (!FLAG:�@�m���[�h) * 2
+		IF TALENT:MASTER:居場所察知 && TALENT:MASTER:汚部屋察知
+			FLAG:察知モード += 1
+			SIF FLAG:察知モード >= 3
+				FLAG:察知モード = 0
+		ELSEIF TALENT:MASTER:居場所察知
+			FLAG:察知モード = !FLAG:察知モード
+		ELSEIF TALENT:MASTER:汚部屋察知
+			FLAG:察知モード = (!FLAG:察知モード) * 2
 		ENDIF
 		RESTART
 	ENDSELECT
 	
-	;�c��͒ʏ�̏ꏊ�̑I���������͌����
+	;残るは通常の場所の選択もしくは誤入力
 	
-	;TW�̕��j�Ƃ��Ĕ񐄏��Ȃ񂾂��ǎ�ł����͂ł��ꂪ����Ɠ��͕����������ĕ֗��Ȃ�
+	;TWの方針として非推奨なんだけど手打ち入力でこれがあると入力文字数減って便利なんだ
 	SIF INRANGE(RESULT, 1, 99)
 		RESULT += MAIN_MAP * 100
 	
-	SIF RESULT == CFLAG:MASTER:���݈ʒu
+	SIF RESULT == CFLAG:MASTER:現在位置
 		GOTO MOVE_CANCEL
 	
-	;�ړ��s�\�Ȃ�e����
-	;�ړ��͈͊O
+	;移動不可能なら弾くよ
+	;移動範囲外
 	IF IN_HOME(RESULT) != 1
-		TFLAG:�}�b�v�؂�ւ� = 0
-		PRINTW �ړ��͈͊O
+		TFLAG:マップ切り替え = 0
+		PRINTW 移動範囲外
 		CLEARLINE 2
 		REUSELASTLINE 
 		CONTINUE
-	;�ړ��s�\��
+	;移動不能な
 	ELSEIF MAP_CAN_MOVE(RESULT) == 0
-		TFLAG:�}�b�v�؂�ւ� = 0
-		IF TFLAG:�ړ��s�\���b�Z�[�W == 999
-			PRINTFORMW �����������Ă���
+		TFLAG:マップ切り替え = 0
+		IF TFLAG:移動不能メッセージ == 999
+			PRINTFORMW 鍵がかかっている
 			CLEARLINE 2
 			REUSELASTLINE 
 		ELSE
 			TRYCALLFORM MAP_CANNOT_WORD_{MAIN_MAP}(RESULT)
 		ENDIF
-		TFLAG:�ړ��s�\���b�Z�[�W = 0
+		TFLAG:移動不能メッセージ = 0
 		CONTINUE
 	ENDIF
 	
-	;ELSEIF CAN_SKIPMOVE(MAIN_MAP)	�����S���X�L�b�v���[�u�ɂ���
-	CALL SKIP_MOVE(CFLAG:MASTER:���݈ʒu, RESULT)
+	;ELSEIF CAN_SKIPMOVE(MAIN_MAP)	もう全部スキップムーブにする
+	CALL SKIP_MOVE(CFLAG:MASTER:現在位置, RESULT)
 	RETURN
 	
 	
-	;eraTW4.570proto���_�ł͈ȉ��܂�܂鎀�ɕ���
-	;�K��RETURN��RESTART�Ŕ�ԏ�ɁA���Ԍo�ߏ����Ȃǂ�SKIP_MOVE���ł���Ă���
+	;eraTW4.570proto時点では以下まるまる死に分岐
+	;必ずRETURNやRESTARTで飛ぶ上に、時間経過処理などはSKIP_MOVE側でやっている
 	IF FLAG:70 == 1
 		SIF TALENT:MASTER:100 < -4
 		BASE:MASTER:TSP -= 15
 		BASE:MASTER:TSP -= 5
-		IF TFLAG:�^��
+		IF TFLAG:運搬
 			BASE:MASTER:TSP -= 3
-			CFLAG:(TFLAG:�^��):���݈ʒu = CFLAG:MASTER:���݈ʒu
+			CFLAG:(TFLAG:運搬):現在位置 = CFLAG:MASTER:現在位置
 		ENDIF
 	ELSE
-		;���l���m�œ��s���ĂĂ������ʂ�̑��x�ɂȂ�̂͏��l�̒m�b�̂�������
-		SIF TALENT:MASTER:100 < -4 && !CFLAG:MASTER:���s
+		;小人同士で同行しててもいつも通りの速度になるのは小人の知恵のおかげだ
+		SIF TALENT:MASTER:100 < -4 && !CFLAG:MASTER:同行
 		TIME += 7
 		TIME += 3
-		IF CFLAG:93:���s && !GETBIT (FLAG:�v�[��, 0)
+		IF CFLAG:93:同行 && !GETBIT (FLAG:プール, 0)
 			TIME += 2
-			BASE:MASTER:�̗� = MAX(BASE:MASTER:�̗� - 5,500)
+			BASE:MASTER:体力 = MAX(BASE:MASTER:体力 - 5,500)
 		ENDIF
 	ENDIF
 	
-	;eraTW4.570proto���_�ł͉B�����t���O���g���ĂȂ����ۂ��H�H�H
-	;�ڂ����d�l��������Ƃ悭�킩��Ȃ�
+	;eraTW4.570proto時点では隠密中フラグを使ってないっぽい？？？
+	;詳しい仕様がちょっとよくわからない
 	
-		;�B����������
-	;	�v����
-	;IF CFLAG:MASTER:�B����
+		;隠密解除処理
+	;	要検証
+	;IF CFLAG:MASTER:隠密中
 	;	FOR LOCAL, 1, CHARANUM
-	;		;MASTER�̑O�^�[���ʒu�������������ꍇ
-	;		IF (CFLAG:LOCAL:311 == CFLAG:MASTER:�O�^�[���ʒu) || (CFLAG:LOCAL:���݈ʒu == CFLAG:MASTER:311 && CFLAG:MASTER:�O�^�[���ʒu == CFLAG:MASTER:311)
-	;			CFLAG:LOCAL:�B���� = 0
-	;			CFLAG:LOCAL:�C�^�Y�� = 0
+	;		;MASTERの前ターン位置が私室だった場合
+	;		IF (CFLAG:LOCAL:311 == CFLAG:MASTER:前ターン位置) || (CFLAG:LOCAL:現在位置 == CFLAG:MASTER:311 && CFLAG:MASTER:前ターン位置 == CFLAG:MASTER:311)
+	;			CFLAG:LOCAL:隠密中 = 0
+	;			CFLAG:LOCAL:イタズラ = 0
 	;		ENDIF
-	;		;MASTER�̌��݈ʒu�������������ꍇ
-	;		SIF ((CFLAG:MASTER:���݈ʒu == CFLAG:LOCAL:311) && CFLAG:LOCAL:����) || ((CFLAG:LOCAL:���݈ʒu == CFLAG:MASTER:311 && CFLAG:MASTER:���݈ʒu == CFLAG:MASTER:311) && CFLAG:LOCAL:����)
-	;			CFLAG:LOCAL:�B���� = 1
+	;		;MASTERの現在位置が私室だった場合
+	;		SIF ((CFLAG:MASTER:現在位置 == CFLAG:LOCAL:311) && CFLAG:LOCAL:睡眠) || ((CFLAG:LOCAL:現在位置 == CFLAG:MASTER:311 && CFLAG:MASTER:現在位置 == CFLAG:MASTER:311) && CFLAG:LOCAL:睡眠)
+	;			CFLAG:LOCAL:隠密中 = 1
 	;	NEXT
-	;	;�����ȊO�͉B���o���Ȃ��c�n�Y
-	;	IF CFLAG:MASTER:���݈ʒu < 13
-	;		CFLAG:MASTER:�B���� = 0
-	;		CFLAG:MASTER:�C�^�Y�� = 0
+	;	;私室以外は隠密出来ない…ハズ
+	;	IF CFLAG:MASTER:現在位置 < 13
+	;		CFLAG:MASTER:隠密中 = 0
+	;		CFLAG:MASTER:イタズラ = 0
 	;	ENDIF
 	;ENDIF
 	PREVCOM = 400
-	STR:0 = �ړ�
-	;NEXTCOM�ɉ�������̒l�������Ă���ꍇ�͂�������������Ȃ�
-	;�����łȂ��΂���-1�Ń��Z�b�g
+	STR:0 = 移動
+	;NEXTCOMに何かしらの値が入っている場合はそれを書き換えない
+	;そうでないばあい-1でリセット
 	SIF NEXTCOM == 0
 		NEXTCOM = -1
 	RETURN 0
-	;���ɕ��򂱂��܂�
+	;死に分岐ここまで
 LOOP 1
 
-;�ړ�
+;移動
 @COM_ABLE400
-;�ړ����s����
+;移動実行判定
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(400)
 	RETURN RESULT
-SIF CFLAG:���ӂ� == 2
+SIF CFLAG:うふふ == 2
 	RETURN 0
-SIF CFLAG:MASTER:�C�^�Y��
+SIF CFLAG:MASTER:イタズラ
 	RETURN 0
-SIF CFLAG:MASTER:�Y���Q��
+SIF CFLAG:MASTER:添い寝中
 	RETURN 0
-SIF CHK_DATENOW(CFLAG:MASTER:�f�[�g��)
+SIF CHK_DATENOW(CFLAG:MASTER:デート中)
 	RETURN 0
-;����łȂ�
+;自宅でない
 SIF AT_HOME(MASTER) == 0
 	RETURN 0
 RETURN 1
 
-@SKIP_MOVE(ARG, �ŏI�ړI�n)
-#DIM �b��ړI�n,10
-#DIM �b��ړI�n�����
-#DIM �ŏI�ړI�n
-#DIM ���O�ʒu
-#DIM �o���n�_
-#DIM �o�ߎ���
-#DIM ���p�n�_,20
-#DIM ���p��
+@SKIP_MOVE(ARG, 最終目的地)
+#DIM 暫定目的地,10
+#DIM 暫定目的地決定回数
+#DIM 最終目的地
+#DIM 直前位置
+#DIM 出発地点
+#DIM 経過時間
+#DIM 中継地点,20
+#DIM 中継回数
 #DIM RELAY_COUNT
-#DIM ���O�̖ړI�n
-#DIM TSP����{��
+#DIM 直前の目的地
+#DIM TSP消費倍率
 
-;ARG:0	�o���ʒu
-;ARG:1	�ŏI�ړI�n
+;ARG:0	出発位置
+;ARG:1	最終目的地
 VARSET LOCAL
-VARSET ���p�n�_
-�b��ړI�n = �ŏI�ړI�n
-�o�ߎ��� = 0
-���p�� = 0
-TFLAG:�}�b�v�؂�ւ� = 0
-IF (CAN_MOVE(CFLAG:MASTER:���݈ʒu, �b��ړI�n) & 1)
-	���O�ʒu = ARG
-	�o�ߎ��� = 1
-	CFLAG:MASTER:���݈ʒu = �ŏI�ړI�n
-	RESULT = �ŏI�ړI�n
+VARSET 中継地点
+暫定目的地 = 最終目的地
+経過時間 = 0
+中継回数 = 0
+TFLAG:マップ切り替え = 0
+IF (CAN_MOVE(CFLAG:MASTER:現在位置, 暫定目的地) & 1)
+	直前位置 = ARG
+	経過時間 = 1
+	CFLAG:MASTER:現在位置 = 最終目的地
+	RESULT = 最終目的地
 	GOTO STOP
 ELSE
-	TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(�ŏI�ړI�n)
-	���O�ʒu = RESULT
+	TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(最終目的地)
+	直前位置 = RESULT
 ENDIF
 
-�o���n�_ = CFLAG:MASTER:���݈ʒu
-���O�̖ړI�n = -1
+出発地点 = CFLAG:MASTER:現在位置
+直前の目的地 = -1
 
-FOR ���p��,0,20
-	WHILE !(CAN_MOVE(�o���n�_, �b��ړI�n) & 1)
-		TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(�b��ړI�n,�o���n�_)
+FOR 中継回数,0,20
+	WHILE !(CAN_MOVE(出発地点, 暫定目的地) & 1)
+		TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(暫定目的地,出発地点)
 		[IF_DEBUG]
-		PRINTFORML {�b��ړI�n}�ɒ��ڍs���Ȃ�����{RESULT}��ڎw����	
+		PRINTFORML {暫定目的地}に直接行けないから{RESULT}を目指すよ	
 		[ENDIF]
-		SIF ���O�̖ړI�n == RESULT
-			THROW �������[�v���������Ă��܂��B
-		���O�̖ړI�n = �b��ړI�n
-		�b��ړI�n = RESULT
+		SIF 直前の目的地 == RESULT
+			THROW 無限ループが発生しています。
+		直前の目的地 = 暫定目的地
+		暫定目的地 = RESULT
 	WEND
 	[IF_DEBUG]
 	SETCOLOR C_YELLOW
-	PRINTFORML {���p��+1}�߂̎b��ړI�n��%NAME_FROM_PLACE(�b��ړI�n)%�Ɍ���
+	PRINTFORML {中継回数+1}個めの暫定目的地を%NAME_FROM_PLACE(暫定目的地)%に決定
 	RESETCOLOR
 	[ENDIF]
-	���O�̖ړI�n = -1
-	�o�ߎ��� += 1
-	���p�n�_:���p�� = �b��ړI�n
-	SIF CAN_MOVE(�b��ړI�n,�ŏI�ړI�n) & 1
+	直前の目的地 = -1
+	経過時間 += 1
+	中継地点:中継回数 = 暫定目的地
+	SIF CAN_MOVE(暫定目的地,最終目的地) & 1
 		BREAK
-	�o���n�_ = �b��ړI�n
-	�b��ړI�n = �ŏI�ړI�n
+	出発地点 = 暫定目的地
+	暫定目的地 = 最終目的地
 NEXT
 
-FOR RELAY_COUNT,1,���p�� + 1
+FOR RELAY_COUNT,1,中継回数 + 1
 	LOCAL:3 = 0
 	FOR LOCAL,1,CHARANUM
-		IF CFLAG:LOCAL:���݈ʒu == ���p�n�_:(RELAY_COUNT-1)
+		IF CFLAG:LOCAL:現在位置 == 中継地点:(RELAY_COUNT-1)
 			LOCAL:3 = LOCAL
 			BREAK
 		ENDIF
 	NEXT
-	PRINTFORM {RELAY_COUNT}�Ԗڂ̒��p�n��%NAME_FROM_PLACE(���p�n�_:(RELAY_COUNT-1))%
+	PRINTFORM {RELAY_COUNT}番目の中継地の%NAME_FROM_PLACE(中継地点:(RELAY_COUNT-1))%
 	IF LOCAL:3
 		RESULT = 0
 		TRYCALLFORM M_KOJO_K{(LOCAL:3)}
-		PRINTFORML ��%CALLNAME:(LOCAL:3)%���݂�����
-		IF FLAG:�����~�܂� == 2
-			;�����~�܂�Ȃ�
-		ELSEIF FLAG:�����~�܂� == 1 && !RESULT
-			;���オ����ꍇ�̂�
+		PRINTFORML で%CALLNAME:(LOCAL:3)%をみかけた
+		IF FLAG:立ち止まり == 2
+			;立ち止まらない
+		ELSEIF FLAG:立ち止まり == 1 && !RESULT
+			;口上がある場合のみ
 		ELSE
-			CALL ASK_M("��߂��Ĉړ�����",!FLAG:70,"�������Ĉړ�����",1,"�����~�܂�",1)
+			CALL ASK_M("会釈して移動する",!FLAG:70,"無視して移動する",1,"立ち止まる",1)
 			IF RESULT == 2
 				CALL KOJO_MESSAGE_SEND("EVENT",4,LOCAL:3,1,0)
-				�o�ߎ��� = RELAY_COUNT
-				CFLAG:MASTER:���݈ʒu = ���p�n�_:(RELAY_COUNT - 1)
-				RESULT = ���p�n�_:RELAY_COUNT
+				経過時間 = RELAY_COUNT
+				CFLAG:MASTER:現在位置 = 中継地点:(RELAY_COUNT - 1)
+				RESULT = 中継地点:RELAY_COUNT
 				GOTO STOP
 			ELSEIF RESULT == 1
 				CALL KOJO_MESSAGE_SEND("EVENT",4,LOCAL:3,3,0)
@@ -416,126 +416,126 @@ FOR RELAY_COUNT,1,���p�� + 1
 			ENDIF
 		ENDIF
 	ELSE
-		PRINTFORML �ɂ͒N�����Ȃ�����
+		PRINTFORML には誰もいなかった
 	ENDIF
 NEXT
 
-�o�ߎ��� = ���p�� + 1
-CFLAG:MASTER:���݈ʒu = �ŏI�ړI�n
-RESULT = �ŏI�ړI�n
+経過時間 = 中継回数 + 1
+CFLAG:MASTER:現在位置 = 最終目的地
+RESULT = 最終目的地
 
 $STOP
 IF IN_TOILET(RESULT)
-	CALL �g�C���N��(RESULT)
+	CALL トイレ侵入(RESULT)
 	SIF RESULT == -1
-		CFLAG:MASTER:���݈ʒu = ���O�ʒu
+		CFLAG:MASTER:現在位置 = 直前位置
 ELSEIF BATHCHECK(RESULT)
 	LOCAL:1 = IN_ROOM_MEMBER("MIN", RESULT, "CFLAG", 6)
-	IF !LOCAL:1 && !CFLAG:MASTER:���s
-		PRINTFORMW ����ɓ�������%CALLNAME:MASTER%�͕��C�ɐZ������
-	ELSEIF LOCAL:1 && ���C�ǂ��o������(LOCAL:1) && !CFLAG:MASTER:���s
-		PRINTFORMW ����ɋ���%CALLNAME:(LOCAL:1)%�ɒǂ��o����Ă��܂����c
+	IF !LOCAL:1 && !CFLAG:MASTER:同行
+		PRINTFORMW 浴場に到着した%CALLNAME:MASTER%は風呂に浸かった
+	ELSEIF LOCAL:1 && 風呂追い出し条件(LOCAL:1) && !CFLAG:MASTER:同行
+		PRINTFORMW 浴場に居た%CALLNAME:(LOCAL:1)%に追い出されてしまった…
 		CALL KOJO_MESSAGE_SEND("EVENT",11,LOCAL:1,1,0)
-		CFLAG:MASTER:���݈ʒu = ���O�ʒu
-	ELSEIF LOCAL:1 && !CFLAG:MASTER:���s
+		CFLAG:MASTER:現在位置 = 直前位置
+	ELSEIF LOCAL:1 && !CFLAG:MASTER:同行
 		IF FLAG:70 == 1
-			PRINTFORMW %CALLNAME:(LOCAL:1)%���������������悤���c
+			PRINTFORMW %CALLNAME:(LOCAL:1)%が入浴中だったようだ…
 		ELSE
-			PRINTFORMW ����ɋ���%CALLNAME:(LOCAL:1)%�Ɩڂ��������c
+			PRINTFORMW 浴場に居た%CALLNAME:(LOCAL:1)%と目が合った…
 			CALL KOJO_MESSAGE_SEND("EVENT",11,LOCAL:1,2,0)
 		ENDIF
-		CFLAG:MASTER:���݈ʒu = �ŏI�ړI�n
+		CFLAG:MASTER:現在位置 = 最終目的地
 	ELSE
 		FOR LOCAL, 1, CHARANUM
-			IF ���C�ǂ��o������(LOCAL) && CFLAG:LOCAL:���s
-				PRINTFORMW %CALLNAME:LOCAL%�Ƃ����C�ɓ��낤�Ƃ������f��ꂽ
+			IF 風呂追い出し条件(LOCAL) && CFLAG:LOCAL:同行
+				PRINTFORMW %CALLNAME:LOCAL%とお風呂に入ろうとしたが断られた
 				CALL KOJO_MESSAGE_SEND("EVENT",23,LOCAL,1,0)
-				CFLAG:MASTER:���݈ʒu = ���O�ʒu
+				CFLAG:MASTER:現在位置 = 直前位置
 				GOTO END
-			ELSEIF LOCAL:1 && ���C�ǂ��o������(LOCAL:1)
-				PRINTFORMW ����ɋ���%CALLNAME:(LOCAL:1)%�ɒǂ��o����Ă��܂����c
+			ELSEIF LOCAL:1 && 風呂追い出し条件(LOCAL:1)
+				PRINTFORMW 浴場に居た%CALLNAME:(LOCAL:1)%に追い出されてしまった…
 				CALL KOJO_MESSAGE_SEND("EVENT",11,LOCAL:1,1,0)
-				CFLAG:MASTER:���݈ʒu = ���O�ʒu
+				CFLAG:MASTER:現在位置 = 直前位置
 				GOTO END
 			ENDIF
 		NEXT
 		FOR LOCAL, 1, CHARANUM
-			IF CFLAG:LOCAL:���s
-				PRINTFORMW %CALLNAME:LOCAL%�͈ꏏ�ɂ����C�ɓ����Ă��ꂻ����
+			IF CFLAG:LOCAL:同行
+				PRINTFORMW %CALLNAME:LOCAL%は一緒にお風呂に入ってくれそうだ
 				CALL KOJO_MESSAGE_SEND("EVENT",23,LOCAL,2,0)
 				BREAK
 			ENDIF
 		NEXT
-		CFLAG:MASTER:���݈ʒu = �ŏI�ړI�n
+		CFLAG:MASTER:現在位置 = 最終目的地
 	ENDIF
 ELSEIF RESULT == 54
-	CALL �������N��(RESULT)
+	CALL 虫かご侵入(RESULT)
 	SIF RESULT == -1
-		CFLAG:MASTER:���݈ʒu = ���O�ʒu
+		CFLAG:MASTER:現在位置 = 直前位置
 ELSEIF LOCK:(RESULT)
 	LOCAL:4 = RESULT
 	IF FLAG:70 == 1
 		FOR LOCAL, 1, CHARANUM
-			IF CFLAG:LOCAL:311 == RESULT && CFLAG:LOCAL:���� && !CFLAG:LOCAL:�o��
-				PRINTFORMW �ǂ����%CALLNAME:LOCAL%�͖����Ă���悤��
+			IF CFLAG:LOCAL:311 == RESULT && CFLAG:LOCAL:睡眠 && !CFLAG:LOCAL:出禁
+				PRINTFORMW どうやら%CALLNAME:LOCAL%は眠っているようだ
 			ENDIF
 		NEXT
-		;�ړ�����
-		CFLAG:MASTER:���݈ʒu = �ŏI�ړI�n
+		;移動成立
+		CFLAG:MASTER:現在位置 = 最終目的地
 	ELSEIF FLAG:70 == 0
 		FOR LOCAL, 1, CHARANUM
-			IF CFLAG:LOCAL:311 == RESULT && CFLAG:LOCAL:���� && !CFLAG:LOCAL:�o��
-				PRINTFORMW �ǂ����%CALLNAME:LOCAL%�͖����Ă���悤��
-			ELSEIF CFLAG:LOCAL:311 == RESULT && !CFLAG:LOCAL:���� && !CFLAG:LOCAL:�o��
-				PRINTFORML �ǂ����%CALLNAME:LOCAL%�͖����Ă���悤��
-				PRINTFORMW ������������������c
+			IF CFLAG:LOCAL:311 == RESULT && CFLAG:LOCAL:睡眠 && !CFLAG:LOCAL:出禁
+				PRINTFORMW どうやら%CALLNAME:LOCAL%は眠っているようだ
+			ELSEIF CFLAG:LOCAL:311 == RESULT && !CFLAG:LOCAL:睡眠 && !CFLAG:LOCAL:出禁
+				PRINTFORML どうやら%CALLNAME:LOCAL%は眠っているようだ
+				PRINTFORMW 少し物音も聞こえる…
 			ENDIF
-			IF CFLAG:LOCAL:���s
+			IF CFLAG:LOCAL:同行
 				LOCAL:2 = 1
 			ELSE
 				LOCAL:2 = 0
 			ENDIF
 		NEXT
 		IF LOCAL:2
-			CFLAG:MASTER:���݈ʒu = ���O�ʒu
-		ELSEIF LOCAL:4 != CFLAG:MASTER:�����ʒu
-			CALL ASK_YN("�����ɔE�э���","��߂Ă���")
+			CFLAG:MASTER:現在位置 = 直前位置
+		ELSEIF LOCAL:4 != CFLAG:MASTER:初期位置
+			CALL ASK_YN("部屋に忍び込む","やめておく")
 			IF RESULT == 0
-				CALL �����ɔE�э���(LOCAL:4)
+				CALL 部屋に忍び込む(LOCAL:4)
 				GOTO END
 			ELSEIF RESULT == 1
-				CFLAG:MASTER:���݈ʒu = ���O�ʒu
+				CFLAG:MASTER:現在位置 = 直前位置
 			ENDIF
 		ENDIF
 	ENDIF
 ENDIF
 $END
 [IF_DEBUG]
-PRINTFORML {�o�ߎ���}��ړ�������
+PRINTFORML {経過時間}回移動したよ
 [ENDIF]
 
-TSP����{�� = 5
+TSP消費倍率 = 5
 SIF TALENT:MASTER:100 < -4
-	TSP����{�� += 15
-SIF TFLAG:�^��
-	TSP����{�� += 3
-IF FLAG:70 == 1 || (GETBIT(FLAG:�u�Ԉړ�, 1) && !CFLAG:MASTER:���s && BASE:MASTER:TSP > TSP����{�� * �o�ߎ���)
-	BASE:MASTER:TSP -= TSP����{�� * �o�ߎ���
-	SIF TFLAG:�^��
-		CFLAG:(TFLAG:�^��):���݈ʒu = CFLAG:MASTER:���݈ʒu
+	TSP消費倍率 += 15
+SIF TFLAG:運搬
+	TSP消費倍率 += 3
+IF FLAG:70 == 1 || (GETBIT(FLAG:瞬間移動, 1) && !CFLAG:MASTER:同行 && BASE:MASTER:TSP > TSP消費倍率 * 経過時間)
+	BASE:MASTER:TSP -= TSP消費倍率 * 経過時間
+	SIF TFLAG:運搬
+		CFLAG:(TFLAG:運搬):現在位置 = CFLAG:MASTER:現在位置
 ELSE
-	SIF TALENT:MASTER:100 < -4 && !CFLAG:MASTER:���s
-		TIME += 7 * �o�ߎ���
-	TIME += 3 * �o�ߎ���
-	IF CFLAG:93:���s && !GETBIT (FLAG:�v�[��, 0)
-		TIME += 2 * �o�ߎ���
-		BASE:MASTER:�̗� = MAX(BASE:MASTER:�̗� - (5 * �o�ߎ���), 500)
+	SIF TALENT:MASTER:100 < -4 && !CFLAG:MASTER:同行
+		TIME += 7 * 経過時間
+	TIME += 3 * 経過時間
+	IF CFLAG:93:同行 && !GETBIT (FLAG:プール, 0)
+		TIME += 2 * 経過時間
+		BASE:MASTER:体力 = MAX(BASE:MASTER:体力 - (5 * 経過時間), 500)
 	ENDIF
 ENDIF
 
 PREVCOM = 400
-STR:0 = �ړ�
-;NEXTCOM�ɉ�������̒l�������Ă���ꍇ�͂�������������Ȃ�
-;�����łȂ��΂���-1�Ń��Z�b�g
+STR:0 = 移動
+;NEXTCOMに何かしらの値が入っている場合はそれを書き換えない
+;そうでないばあい-1でリセット
 SIF NEXTCOM == 0
 	NEXTCOM = -1

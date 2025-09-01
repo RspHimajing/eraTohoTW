@@ -1,595 +1,595 @@
-@���R�s������(ARG)
-;���R�s�������𖞂����Ă��Ȃ��ꍇ�͔��������A���f�����
-IF !���R�s������(ARG)
+﻿@自由行動処理(ARG)
+;自由行動条件を満たしていない場合は発生せず、中断される
+IF !自由行動条件(ARG)
 	SIF Activity_Duration:ARG
-		CALL ���R�s�����e(ARG, Activity_Type:ARG, "���f")
+		CALL 自由行動内容(ARG, Activity_Type:ARG, "中断")
 	Activity_Duration:ARG = 0
 	Activity_Type:ARG = 0
 	RETURN
 ENDIF
-;���R�s�����̏���
+;自由行動中の処理
 IF Activity_Duration:ARG
-	;�o�ߎ��ԕ������Ă���
+	;経過時間分減っていく
 	Activity_Duration:ARG = MAX(Activity_Duration:ARG - TIME_PROGRESS(TIME:1), 0)
-	;0�ɂȂ����犮��
+	;0になったら完了
 	IF !Activity_Duration:ARG
-		CALL ���R�s�����e(ARG, Activity_Type:ARG, "����")
-	;�܂��s����
+		CALL 自由行動内容(ARG, Activity_Type:ARG, "完了")
+	;まだ行動中
 	ELSE
-		CALL ���R�s�����e(ARG, Activity_Type:ARG, "�s����")
-		;�A������,�Ȃ񂩂���������ƃX�}�[�g�ɂ�肽������
-		;�A�����Ȃ��s���͏����i�l����,�Ǐ��j
+		CALL 自由行動内容(ARG, Activity_Type:ARG, "行動中")
+		;連鎖処理,なんかもうちょっとスマートにやりたかった
+		;連鎖しない行動は除く（考え事,読書）
 		IF !GROUPMATCH(Activity_Type:ARG, 0, 6)
 			FOR LOCAL, 1, CHARANUM
-				;LOCAL���A���Ώۂ�ARG���A����
-				IF !Activity_Duration:LOCAL && CFLAG:LOCAL:���݈ʒu == CFLAG:ARG:���݈ʒu && RELATION:LOCAL:ARG > 100 && LOCAL != ARG && ���R�s������(LOCAL)
-					;������t���Ĕ���
-					CALL ���R�s�����e(LOCAL, Activity_Type:ARG, "����", ARG)
+				;LOCALが連鎖対象でARGが連鎖主
+				IF !Activity_Duration:LOCAL && CFLAG:LOCAL:現在位置 == CFLAG:ARG:現在位置 && RELATION:LOCAL:ARG > 100 && LOCAL != ARG && 自由行動条件(LOCAL)
+					;引数を付けて発生
+					CALL 自由行動内容(LOCAL, Activity_Type:ARG, "発生", ARG)
 					IF RESULT
-						;�A����̍s�����g���[�X����
+						;連鎖主の行動をトレースする
 						Activity_Duration:LOCAL = Activity_Duration:ARG
 						Activity_Type:LOCAL = Activity_Type:ARG
-						TCVAR:LOCAL:�Ȃ�ׂ������Ȃ� = 1
+						TCVAR:LOCAL:なるべく動かない = 1
 					ENDIF
 				ENDIF
 			NEXT
 		ENDIF
 	ENDIF
-	;�Ȃ�ׂ������Ȃ��悤�ɂ���
-	TCVAR:ARG:�Ȃ�ׂ������Ȃ� = 1
+	;なるべく動かないようにする
+	TCVAR:ARG:なるべく動かない = 1
 	RETURN
 ENDIF
 
-;���R�s����������
+;自由行動発生処理
 
-;��{������,�ړ�����15���Q�l
+;基本発生率,移動率の15を参考
 SIF 5 * TIME_PROGRESS(TIME:1) < RAND:1000
 	RETURN
-;�Ƃ肠����20����
+;とりあえず20個分回す
 CALL FISHER_YATES_SHAFFLE(20)
 FOR LOCAL, 0, 20
-	CALL ���R�s�����e(ARG, SHAFFLE_ARRAY:LOCAL, "����")
+	CALL 自由行動内容(ARG, SHAFFLE_ARRAY:LOCAL, "発生")
 	IF RESULT
-		;RESULT=�s������
+		;RESULT=行動時間
 		Activity_Duration:ARG = RESULT
 		Activity_Type:ARG = SHAFFLE_ARRAY:LOCAL
-		TCVAR:ARG:�Ȃ�ׂ������Ȃ� = 1
+		TCVAR:ARG:なるべく動かない = 1
 		BREAK
 	ENDIF
 NEXT
 
 
-@���R�s�����e(CHARA, ARG, ARGS, CHAIN)
+@自由行動内容(CHARA, ARG, ARGS, CHAIN)
 #DIM CHARA
 #DIM CHAIN
-#DIM ���ݒn
-#DIM ���b�Z�[�W�\��
-���ݒn = CFLAG:CHARA:���݈ʒu
-���b�Z�[�W�\�� = ���ݒn == CFLAG:MASTER:���݈ʒu ? 1 # 0
+#DIM 現在地
+#DIM メッセージ表示
+現在地 = CFLAG:CHARA:現在位置
+メッセージ表示 = 現在地 == CFLAG:MASTER:現在位置 ? 1 # 0
 SELECTCASE ARG
-;�l�����i���̑��j
+;考え事（その他）
 CASE 0
 	SELECTCASE ARGS
-	CASE "����"
-		;�ݏZ�L�����������ɂ��鎞
-		SIF !CFLAG:CHARA:�_�ЍݏZ
+	CASE "発生"
+		;在住キャラが自室にいる時
+		SIF !CFLAG:CHARA:神社在住
 			RETURN 0
-		SIF ���ݒn != CFLAG:CHARA:�_�ЍݏZ
+		SIF 現在地 != CFLAG:CHARA:神社在住
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͂Ȃɂ��l���������n�߂��B
-		;�Ԃ��l�͍s������
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%はなにやら考え事をし始めた。
+		;返し値は行動時間
 		RETURN 20 + RAND:20
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("���v�ٍl���Ă���/�ق��Â������čl���Ă���/��̋�ōl���������Ă���/�l���ɒ^���Ă���")%�B
+	CASE "行動中"
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("沈思黙考している/ほおづえをついて考えている/上の空で考え事をしている/考えに耽っている")%。
 		ENDIF
-	CASE "����"
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͍l�������I�����悤���B
-	CASE "���f"
-		;���f���b�Z�[�W�͂��ӂӓ˓������ł��\������Ă��܂��̂ŕ\�����Ȃ�
+	CASE "完了"
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は考え事を終えたようだ。
+	CASE "中断"
+		;中断メッセージはうふふ突入時等でも表示されてしまうので表示しない
 	ENDSELECT
-;�V��
+;遊ぶ
 CASE 1
 	SELECTCASE ARGS
-	CASE "����"
-		;�m�c�t�n���������O�ɂ��鎞
-		SIF !TALENT:CHARA:�c�t
+	CASE "発生"
+		;［幼稚］持ちが屋外にいる時
+		SIF !TALENT:CHARA:幼稚
 			RETURN 0
-		SIF !OUTROOF(���ݒn) && !�퓬�P����(���ݒn)
+		SIF !OUTROOF(現在地) && !戦闘訓練可(現在地)
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ƈꏏ�ɗV�юn�߂��B # %NAME_FROM_PLACE(���ݒn)%�ŗV�юn�߂��B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%と一緒に遊び始めた。 # %NAME_FROM_PLACE(現在地)%で遊び始めた。\@
 		RETURN 60 + RAND:60
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
+	CASE "行動中"
+		IF メッセージ表示
 			SELECTCASE RAND:4
 			CASE 1
-				PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:MASTER%�ɂ�����������o�����Ƃ��Ă���B
+				PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:MASTER%にちょっかいを出そうとしている。
 			CASE 2
-				PRINTFORMW %CALLNAME:CHARA%�͑������Ă���B
+				PRINTFORMW %CALLNAME:CHARA%は走り回っている。
 			CASE 3
-				PRINTFORMW %CALLNAME:CHARA%�͂͂��Ⴂ�ł���B
+				PRINTFORMW %CALLNAME:CHARA%ははしゃいでいる。
 			CASEELSE
-				PRINTFORMW %CALLNAME:CHARA%�͌��C�ɗV��ł���B
+				PRINTFORMW %CALLNAME:CHARA%は元気に遊んでいる。
 			ENDSELECT
 		ENDIF
-	CASE "����"
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͗V�є�ꂽ�悤���B
-	CASE "���f"
+	CASE "完了"
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は遊び疲れたようだ。
+	CASE "中断"
 	ENDSELECT
-;�H��
+;食事
 CASE 2
 	SELECTCASE ARGS
-	CASE "����"
-		;�i�ݏZ�L�������j�󕠏�ԂŌe���X�y�[�X�܂��͎����ɂ��鎞
-		;�����ɔ����Ă݂�
-;		SIF !CFLAG:CHARA:�_�ЍݏZ
+	CASE "発生"
+		;（在住キャラが）空腹状態で憩いスペースまたは自室にいる時
+		;試しに抜いてみる
+;		SIF !CFLAG:CHARA:神社在住
 ;			RETURN 0
-		SIF !�e���X�y�[�X(���ݒn) && ���ݒn != CFLAG:CHARA:�_�ЍݏZ
+		SIF !憩いスペース(現在地) && 現在地 != CFLAG:CHARA:神社在住
 			RETURN 0
-		SIF TIME_PROGRESS(TCVAR:CHARA:�󕠎���) <= 0
+		SIF TIME_PROGRESS(TCVAR:CHARA:空腹時刻) <= 0
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ƈꏏ�ɐH�����n�߂��B# �H����p�ӂ����B\@
-		;�s�����n�܂����i�K�ŋ󕠂͖��������,�ȍ~���s�����I���܂ň��̖����𓾂�,���̎��_�ł͖�������
-		TCVAR:CHARA:�󕠎��� = 1440 * DAY + TIME + 120
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%と一緒に食事を始めた。# 食事を用意した。\@
+		;行動が始まった段階で空腹は満たされる,以降も行動が終わるまで一定の満腹を得る,この時点では満腹だけ
+		TCVAR:CHARA:空腹時刻 = 1440 * DAY + TIME + 120
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		CALL ���R�s���H��(CHARA)
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͐H����ۂ��Ă���B
-	CASE "����"
-		CALL ���R�s���H��(CHARA)
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͐H�����I�����悤���B
-	CASE "���f"
-		CALL ���R�s���H��(CHARA)
+	CASE "行動中"
+		CALL 自由行動食事(CHARA)
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は食事を摂っている。
+	CASE "完了"
+		CALL 自由行動食事(CHARA)
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は食事を終えたようだ。
+	CASE "中断"
+		CALL 自由行動食事(CHARA)
 	ENDSELECT
-;�܂ݐH��
+;つまみ食い
 CASE 3
 	SELECTCASE ARGS
-	CASE "����"
-		;�d������ѓ���̃L�������󕠏�Ԃł܂ݐH���X�|�b�g�ɂ��鎞
-		SIF !TALENT:CHARA:�d�� && !GROUPMATCH(CHARA, [[���[�~�A]], [[������]], [[�H�X�q]], [[����]])
+	CASE "発生"
+		;妖精および特定のキャラが空腹状態でつまみ食いスポットにいる時
+		SIF !TALENT:CHARA:妖精 && !GROUPMATCH(CHARA, [[ルーミア]], [[こいし]], [[幽々子]], [[紫苑]])
 			RETURN 0
-		SIF !�܂ݐH���X�|�b�g(���ݒn)
+		SIF !つまみ食いスポット(現在地)
 			RETURN 0
-		SIF TIME_PROGRESS(TCVAR:CHARA:�󕠎���) <= 0
+		SIF TIME_PROGRESS(TCVAR:CHARA:空腹時刻) <= 0
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ƈꏏ�ɂ܂ݐH�������n�߂��B# ��������܂ݐH�������n�߂��B\@
-		TCVAR:CHARA:�󕠎��� = 1440 * DAY + TIME + 120
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%と一緒につまみ食いをし始めた。# こっそりつまみ食いをし始めた。\@
+		TCVAR:CHARA:空腹時刻 = 1440 * DAY + TIME + 120
 		RETURN 30 + RAND:30
-	CASE "�s����"
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͂�������܂ݐH�������Ă���B
-		CALL ���R�s���H��(CHARA)
-	CASE "����"
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͂܂ݐH�����I���Ė��������悤���B
-		CALL ���R�s���H��(CHARA)
-	CASE "���f"
-		CALL ���R�s���H��(CHARA)
+	CASE "行動中"
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%はこっそりつまみ食いをしている。
+		CALL 自由行動食事(CHARA)
+	CASE "完了"
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%はつまみ食いを終えて満足したようだ。
+		CALL 自由行動食事(CHARA)
+	CASE "中断"
+		CALL 自由行動食事(CHARA)
 	ENDSELECT
-;�|��
+;掃除
 CASE 4
 	SELECTCASE ARGS
-	CASE "����"
-		;���ɂ��鎞
-		SIF !BEDROOM(���ݒn)
+	CASE "発生"
+		;個室にいる時
+		SIF !BEDROOM(現在地)
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		;���L�ϐ��i�|���W�j�ɂ���Đϋɐ����ς��
-		IF TALENT:CHARA:���L�ϐ� < 0 || TALENT:CHARA:�|���W
-			SIF YOGORE:(���ݒn) < 2000
+		;汚臭耐性（掃除係）によって積極性が変わる
+		IF TALENT:CHARA:汚臭耐性 < 0 || TALENT:CHARA:掃除係
+			SIF YOGORE:(現在地) < 2000
 				RETURN 0
-		ELSEIF TALENT:CHARA:���L�ϐ� == 0
-			SIF YOGORE:(���ݒn) < 3500
+		ELSEIF TALENT:CHARA:汚臭耐性 == 0
+			SIF YOGORE:(現在地) < 3500
 				RETURN 0
-		ELSEIF TALENT:CHARA:���L�ϐ� > 0
-			SIF YOGORE:(���ݒn) < 5000
+		ELSEIF TALENT:CHARA:汚臭耐性 > 0
+			SIF YOGORE:(現在地) < 5000
 				RETURN 0
 		ENDIF
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%����`���n�߂��B# ���ꂪ�C�ɂȂ�|�����n�߂��B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%を手伝い始めた。# 汚れが気になり掃除を始めた。\@
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		;���ۂɑ|������
-		YOGORE:(���ݒn) = MAX(YOGORE:(���ݒn) -100 * TIME_PROGRESS(TIME:1) / 5, 0)
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("�S�~���܂Ƃ߂Ă���/�������ڂ����Ă���/���𕥂��Ă���/�e�L�p�L�ƕ����̑|�������Ă���")%�B
+	CASE "行動中"
+		;実際に掃除する
+		YOGORE:(現在地) = MAX(YOGORE:(現在地) -100 * TIME_PROGRESS(TIME:1) / 5, 0)
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("ゴミをまとめている/整理整頓をしている/埃を払っている/テキパキと部屋の掃除をしている")%。
 		ENDIF
-	CASE "����"
-		;���|�o��������
-		EXP:CHARA:���|�o�� += 1
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͑|�����I�����悤���B
-	CASE "���f"
-		;���f����Ă����|�o���͓���
-		EXP:CHARA:���|�o�� += 1
+	CASE "完了"
+		;清掃経験が入る
+		EXP:CHARA:清掃経験 += 1
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は掃除を終えたようだ。
+	CASE "中断"
+		;中断されても清掃経験は入る
+		EXP:CHARA:清掃経験 += 1
 	ENDSELECT
-;�^��
+;運動
 CASE 5
 	SELECTCASE ARGS
-	CASE "����"
-		;�퓬�\��1�ȏ�̃L�������P���ł���ꏊ�ɂ��鎞,���������t�D��
-		SIF ABL:CHARA:�퓬�\�� < 1
+	CASE "発生"
+		;戦闘能力1以上のキャラが訓練できる場所にいる時,ただし演奏優先
+		SIF ABL:CHARA:戦闘能力 < 1
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= MAXBASE:CHARA:�C�� / 2
+		SIF BASE:CHARA:気力 <= MAXBASE:CHARA:気力 / 2
 			RETURN 0
-		SIF TALENT:CHARA:���y�m��
+		SIF TALENT:CHARA:音楽知識
 			RETURN 0
-		SIF !�퓬�P����(���ݒn)
+		SIF !戦闘訓練可(現在地)
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ɕt�������n�߂��B# ��ċz����ĉ^�����n�߂��B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に付き合い始めた。# 一呼吸入れて運動を始めた。\@
 		RETURN 60 + RAND:60
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("�e���������̗��K�����Ă���/����؂炵�Ă���/�ċz�𐮂��Ă���/����؂��ĉ^�����Ă���")%�B
+	CASE "行動中"
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("弾幕ごっこの練習をしている/息を切らしている/呼吸を整えている/張り切って運動している")%。
 		ENDIF
-	CASE "����"
-		EXP:CHARA:�퓬�o�� += 1
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͉^�����I���Ĉꑧ�����B
-	CASE "���f"
-		EXP:CHARA:�퓬�o�� += 1
+	CASE "完了"
+		EXP:CHARA:戦闘経験 += 1
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は運動を終えて一息ついた。
+	CASE "中断"
+		EXP:CHARA:戦闘経験 += 1
 	ENDSELECT
-;�Ǐ�
+;読書
 CASE 6
 	SELECTCASE ARGS
-	CASE "����"
-		;���{1�ȏ�̃L�������Ǐ��ł���ꏊ�܂��͎����ɂ��鎞
-		SIF ABL:CHARA:���{ < 1
+	CASE "発生"
+		;教養1以上のキャラが読書できる場所または自室にいる時
+		SIF ABL:CHARA:教養 < 1
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		SIF !IS_LIBRARY(���ݒn, 1) || ���ݒn != CFLAG:CHARA:�_�ЍݏZ
+		SIF !IS_LIBRARY(現在地, 1) || 現在地 != CFLAG:CHARA:神社在住
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͖{��ǂݎn�߂��B
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は本を読み始めた。
 		RETURN 60 + RAND:60
-	CASE "�s����"
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͖فX�Ɩ{��ǂ�ł���B
-	CASE "����"
-		EXP:CHARA:�w�K�o�� += 1
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͖{��ǂݏI�����悤���B
-	CASE "���f"
-		EXP:CHARA:�w�K�o�� += 1
+	CASE "行動中"
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は黙々と本を読んでいる。
+	CASE "完了"
+		EXP:CHARA:学習経験 += 1
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は本を読み終えたようだ。
+	CASE "中断"
+		EXP:CHARA:学習経験 += 1
 	ENDSELECT
-;����
+;料理
 CASE 7
 	SELECTCASE ARGS
-	CASE "����"	
-		;�����Z�\1�ȏ�̃L�������󕠏�Ԃő䏊�ɂ��鎞
-		SIF ABL:CHARA:�����Z�\ < 1
+	CASE "発生"	
+		;料理技能1以上のキャラが空腹状態で台所にいる時
+		SIF ABL:CHARA:料理技能 < 1
 			RETURN 0
-		SIF !KITCHEN(���ݒn)
+		SIF !KITCHEN(現在地)
 			RETURN 0
-		SIF TIME_PROGRESS(TCVAR:CHARA:�󕠎���) <= 0
+		SIF TIME_PROGRESS(TCVAR:CHARA:空腹時刻) <= 0
 			RETURN 0
-		IF ���b�Z�[�W�\��
+		IF メッセージ表示
 			IF CHAIN
 				IF Activity_Duration:CHARA > 30
-					PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%����`���n�߂��B
+					PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%を手伝い始めた。
 				ELSE
-					PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�̗����𕪂��Ă�������B
+					PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%の料理を分けてもらった。
 				ENDIF
 			ELSE
-				PRINTFORMW %CALLNAME:CHARA%�͋󕠂������A�������n�߂��B
+				PRINTFORMW %CALLNAME:CHARA%は空腹を感じ、料理を始めた。
 			ENDIF
 		ENDIF
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		;�H���ƃZ�b�g
+	CASE "行動中"
+		;食事とセット
 		IF Activity_Duration:CHARA > 30
-			SIF ���b�Z�[�W�\��
-				PRINTFORMW %CALLNAME:CHARA%�͌y���ɗ��������Ă���B
+			SIF メッセージ表示
+				PRINTFORMW %CALLNAME:CHARA%は軽快に料理をしている。
 		ELSE
-			SIF ���b�Z�[�W�\��
-				PRINTFORMW %CALLNAME:CHARA%�͍����������H�ׂĂ���B
-			CALL ���R�s���H��(CHARA)
+			SIF メッセージ表示
+				PRINTFORMW %CALLNAME:CHARA%は作った料理を食べている。
+			CALL 自由行動食事(CHARA)
 		ENDIF
-	CASE "����"
-		;�����܂ł����痿���o��+2
-		EXP:CHARA:�����o�� += 2
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͐H�����I�����悤���B
-		CALL ���R�s���H��(CHARA)
-	CASE "���f"
-		EXP:CHARA:�����o�� += 1
+	CASE "完了"
+		;完了までしたら料理経験+2
+		EXP:CHARA:料理経験 += 2
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は食事を終えたようだ。
+		CALL 自由行動食事(CHARA)
+	CASE "中断"
+		EXP:CHARA:料理経験 += 1
 		SIF Activity_Duration:CHARA <= 30
-			CALL ���R�s���H��(CHARA)
+			CALL 自由行動食事(CHARA)
 	ENDSELECT
-;���t
+;演奏
 CASE 8
 	SELECTCASE ARGS
-	CASE "����"
-		;�m���y�m���n�����̃L�������P���ł���ꏊ�ɂ��鎞
-		SIF !TALENT:CHARA:���y�m��
+	CASE "発生"
+		;［音楽知識］持ちのキャラが訓練できる場所にいる時
+		SIF !TALENT:CHARA:音楽知識
 			RETURN 0
-		SIF !�퓬�P����(���ݒn)
+		SIF !戦闘訓練可(現在地)
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= MAXBASE:CHARA:�C�� / 2
+		SIF BASE:CHARA:気力 <= MAXBASE:CHARA:気力 / 2
 			RETURN 0
-		IF ���b�Z�[�W�\��
+		IF メッセージ表示
 			IF CHAIN
-				SELECTCASE TALENT:CHAIN:���y�m��
+				SELECTCASE TALENT:CHAIN:音楽知識
 				CASE 1
-					SELECTCASE TALENT:CHARA:���y�m��
+					SELECTCASE TALENT:CHARA:音楽知識
 					CASE 1
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�Ƃ̃Z�b�V�������n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%とのセッションを始めた。
 					CASE 2
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�̉��t�ɍ��킹�ĉ̂��n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%の演奏に合わせて歌い始めた。
 					CASE 3
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�̉��t�ɍ��킹�ėx��n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%の演奏に合わせて踊り始めた。
 					ENDSELECT
 				CASE 2
-					SELECTCASE TALENT:CHARA:���y�m��
+					SELECTCASE TALENT:CHARA:音楽知識
 					CASE 1
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�̉̂ɍ��킹�ĉ��t���n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%の歌に合わせて演奏を始めた。
 					CASE 2
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�Ƃ̃R�[���X���n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%とのコーラスを始めた。
 					CASE 3
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�̉̂ɍ��킹�ėx��n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%の歌に合わせて踊り始めた。
 					ENDSELECT
 				CASE 3
-					SELECTCASE TALENT:CHARA:���y�m��
+					SELECTCASE TALENT:CHARA:音楽知識
 					CASE 1
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�̕��x�ɍ��킹�ĉ��t���n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%の舞踊に合わせて演奏を始めた。
 					CASE 2
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�̕��x�ɍ��킹�ĉ̂��n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%の舞踊に合わせて歌い始めた。
 					CASE 3
-						PRINTFORMW %CALLNAME:CHARA%��%CALLNAME:CHAIN%�ƈꏏ�ɗx��n�߂��B
+						PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:CHAIN%と一緒に踊り始めた。
 					ENDSELECT
 				ENDSELECT
 			ELSE
-				SELECTCASE TALENT:CHARA:���y�m��
+				SELECTCASE TALENT:CHARA:音楽知識
 				CASE 1
-					PRINTFORMW %CALLNAME:CHARA%�͂����ނ�ɉ��t���n�߂��B
+					PRINTFORMW %CALLNAME:CHARA%はおもむろに演奏を始めた。
 				CASE 2
-					PRINTFORMW %CALLNAME:CHARA%�͂����ނ�ɉ̂��n�߂��B
+					PRINTFORMW %CALLNAME:CHARA%はおもむろに歌い始めた。
 				CASE 3
-					PRINTFORMW %CALLNAME:CHARA%�͂����ނ�ɕ��x���n�߂��B
+					PRINTFORMW %CALLNAME:CHARA%はおもむろに舞踊を始めた。
 				ENDSELECT
 			ENDIF
 		ENDIF
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
-			SELECTCASE TALENT:CHARA:���y�m��
+	CASE "行動中"
+		IF メッセージ表示
+			SELECTCASE TALENT:CHARA:音楽知識
 			CASE 1
-				PRINTFORMW %CALLNAME:CHARA%�͏��C���悭���t���Ă���B
+				PRINTFORMW %CALLNAME:CHARA%は小気味よく演奏している。
 			CASE 2
-				PRINTFORMW %CALLNAME:CHARA%�͋C�܂܂ɉ̂��Ă���B
+				PRINTFORMW %CALLNAME:CHARA%は気ままに歌っている。
 			CASE 3
-				PRINTFORMW %CALLNAME:CHARA%�͉ؗ�ɗx���Ă���B
+				PRINTFORMW %CALLNAME:CHARA%は華麗に踊っている。
 			ENDSELECT
 		ENDIF
-	CASE "����"
-		SELECTCASE TALENT:CHARA:���y�m��
+	CASE "完了"
+		SELECTCASE TALENT:CHARA:音楽知識
 		CASE 1
-			EXP:CHARA:���t�o�� += 1
-			SIF ���b�Z�[�W�\��
-				PRINTFORMW %CALLNAME:CHARA%�͉��t���I���Ĉꑧ�����B
+			EXP:CHARA:演奏経験 += 1
+			SIF メッセージ表示
+				PRINTFORMW %CALLNAME:CHARA%は演奏を終えて一息ついた。
 		CASE 2
-			EXP:CHARA:�̏��o�� += 1
-			SIF ���b�Z�[�W�\��
-				PRINTFORMW %CALLNAME:CHARA%�͉̂��I���Ĉꑧ�����B
+			EXP:CHARA:歌唱経験 += 1
+			SIF メッセージ表示
+				PRINTFORMW %CALLNAME:CHARA%は歌い終えて一息ついた。
 		CASE 3
-			EXP:CHARA:�����o�� += 1
-			SIF ���b�Z�[�W�\��
-				PRINTFORMW %CALLNAME:CHARA%�͕��x���I���Ĉꑧ�����B
+			EXP:CHARA:舞踏経験 += 1
+			SIF メッセージ表示
+				PRINTFORMW %CALLNAME:CHARA%は舞踊を終えて一息ついた。
 		ENDSELECT
-	CASE "���f"
-		SELECTCASE TALENT:CHARA:���y�m��
+	CASE "中断"
+		SELECTCASE TALENT:CHARA:音楽知識
 		CASE 1
-			EXP:CHARA:���t�o�� += 1
+			EXP:CHARA:演奏経験 += 1
 		CASE 2
-			EXP:CHARA:�̏��o�� += 1
+			EXP:CHARA:歌唱経験 += 1
 		CASE 3
-			EXP:CHARA:�����o�� += 1
+			EXP:CHARA:舞踏経験 += 1
 		ENDSELECT
 	ENDSELECT
-;�̏W
+;採集
 CASE 9
 	SELECTCASE ARGS
-	CASE "����"
-		;�̏W�Z�\1�ȏ�̃L�������̏W�ł���ꏊ�ɂ��鎞
-		SIF ABL:CHARA:�̏W�Z�\ < 1
+	CASE "発生"
+		;採集技能1以上のキャラが採集できる場所にいる時
+		SIF ABL:CHARA:採集技能 < 1
 			RETURN 0
-		SIF !GATHERING_SPOT(���ݒn)
+		SIF !GATHERING_SPOT(現在地)
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%����`���n�߂��B# �ӂ�����񂵁A�̏W��Ƃ��n�߂��B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%を手伝い始めた。# 辺りを見回し、採集作業を始めた。\@
 		RETURN 60 + RAND:120
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("���͂����܂Ȃ��T���Ă���/�������������悤��/�M�S�ɍ̏W���Ă���/�g����f�ނ�T���Ă���")%�B
+	CASE "行動中"
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("周囲をくまなく探っている/何かを見つけたようだ/熱心に採集している/使える素材を探している")%。
 		ENDIF
-	CASE "����"
-		EXP:CHARA:�̏W�o�� += 1
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͍̏W���I�����悤���B
-	CASE "���f"
-		EXP:CHARA:�̏W�o�� += 1
+	CASE "完了"
+		EXP:CHARA:採集経験 += 1
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は採集を終えたようだ。
+	CASE "中断"
+		EXP:CHARA:採集経験 += 1
 	ENDSELECT
-;�ނ�
+;釣り
 CASE 10
 	SELECTCASE ARGS
-	CASE "����"
-		;�ނ�Z�\1�ȏ�̃L�������ނ�ł���ꏊ�ɂ��鎞
-		SIF ABL:CHARA:�ނ�Z�\ < 1
+	CASE "発生"
+		;釣り技能1以上のキャラが釣りできる場所にいる時
+		SIF ABL:CHARA:釣り技能 < 1
 			RETURN 0
-		SIF !FISHING_SPOT(���ݒn)
+		SIF !FISHING_SPOT(現在地)
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ɕt�������n�߂��B# �ނ�Ƃ����o�����B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に付き合い始めた。# 釣り竿を取り出した。\@
 		RETURN 60 + RAND:120
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
+	CASE "行動中"
+		IF メッセージ表示
 			SELECTCASE RAND:4
 			CASE 1
-				PRINTFORMW %CALLNAME:CHARA%�͋���ނ�グ���B
+				PRINTFORMW %CALLNAME:CHARA%は魚を釣り上げた。
 			CASEELSE
-				PRINTFORMW %CALLNAME:CHARA%�͂̂�т�ނ�����Ă���B
+				PRINTFORMW %CALLNAME:CHARA%はのんびり釣りをしている。
 			ENDSELECT
 		ENDIF
-	CASE "����"
-		;�����܂ł�������o��+2
-		EXP:CHARA:�ނ�o�� += 2
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͒ނ���I�����悤���B
-	CASE "���f"
-		EXP:CHARA:�ނ�o�� += 1
+	CASE "完了"
+		;完了までいったら経験+2
+		EXP:CHARA:釣り経験 += 2
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は釣りを終えたようだ。
+	CASE "中断"
+		EXP:CHARA:釣り経験 += 1
 	ENDSELECT
-;����
+;実験
 CASE 11
 	SELECTCASE ARGS
-	CASE "����"
-		;�����Z�\1�ȏ�̃L�����������ł���ꏊ�i���Ȃ������ȊO�j�܂��͎����ɂ��鎞
-		SIF ABL:CHARA:�����Z�\ < 1
+	CASE "発生"
+		;調合技能1以上のキャラが調合できる場所（あなた私室以外）または自室にいる時
+		SIF ABL:CHARA:調合技能 < 1
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		;�A�����̓X�L�b�v
+		;連鎖時はスキップ
 		IF !CHAIN
-			SIF PHARMACY_SPOT(���ݒn) != 2 && ���ݒn != CFLAG:CHARA:�_�ЍݏZ
+			SIF PHARMACY_SPOT(現在地) != 2 && 現在地 != CFLAG:CHARA:神社在住
 				RETURN 0
 		ENDIF
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%����`���n�߂��B# �����̏������n�߂��B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%を手伝い始めた。# 実験の準備を始めた。\@
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("�������𒲐߂��Ă���/�����������ׂĂ���/�����̋L�^��t���Ă���/���������������Ă���")%�B
+	CASE "行動中"
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("実験器具を調節している/実験道具を並べている/実験の記録を付けている/怪しい実験をしている")%。
 		ENDIF
-	CASE "����"
-		EXP:CHARA:�����o�� += 1
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͎������I�����悤���B
-	CASE "���f"
-		EXP:CHARA:�����o�� += 1
+	CASE "完了"
+		EXP:CHARA:調合経験 += 1
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は実験を終えたようだ。
+	CASE "中断"
+		EXP:CHARA:調合経験 += 1
 	ENDSELECT
-;�̂�т�
+;のんびり
 CASE 12
 	SELECTCASE ARGS
-	CASE "����"
-		;���Ԃɋx�e�ł���ꏊ�܂��͌e���X�y�[�X�ɂ��鎞
+	CASE "発生"
+		;昼間に休憩できる場所または憩いスペースにいる時
 		SIF !INRANGE(TIME, 600, 960)
 			RETURN 0
-		SIF !�x�e��(���ݒn) && !�e���X�y�[�X(���ݒn)
+		SIF !休憩可(現在地) && !憩いスペース(現在地)
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ɒނ��Ă܂����肵�n�߂��B# �ꑧ���Ă܂����肵�n�߂��B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に釣られてまったりし始めた。# 一息ついてまったりし始めた。\@
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("�����т����Ă���/�܂����肵�Ă���/�ځ[���Ƃ��Ă���/�̂�т肵�Ă���")%�B
+	CASE "行動中"
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("あくびをしている/まったりしている/ぼーっとしている/のんびりしている")%。
 		ENDIF
-	CASE "����"
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͋x�����I�����悤���B
-	CASE "���f"
+	CASE "完了"
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は休息を終えたようだ。
+	CASE "中断"
 	ENDSELECT
-;�ӎ�
+;晩酌
 CASE 13
 	SELECTCASE ARGS
-	CASE "����"
-		;�����߂�L��������ԂɌe���X�y�[�X�ɂ��鎞
-		SIF TALENT:CHARA:��ϐ� < 0
+	CASE "発生"
+		;酒飲めるキャラが夜間に憩いスペースにいる時
+		SIF TALENT:CHARA:酒耐性 < 0
 			RETURN 0
 		SIF !INRANGE(TIME, 1200, 1440) && !INRANGE(TIME, 0, 120)
 			RETURN 0
-		SIF !�e���X�y�[�X(���ݒn)
+		SIF !憩いスペース(現在地)
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ɕt�������n�߂��B# ���������o���ӎނ��n�߂��B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に付き合い始めた。# お酒を取り出し晩酌を始めた。\@
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		;������Ƃ�����,�����������SHIRAHU�ł͂Ȃ��Ȃ蒆�f�����̂Œ���
-		BASE:CHARA:���C += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:��ϐ�)
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("����������Ŕ��΂�ł���/��������Ƃ����𖡂���Ă���/�ق됌���C���ɐZ���Ă���/�܂�����Ƃ���������ł���")%�B
+	CASE "行動中"
+		;ちょっとずつ酔う,酔いすぎるとSHIRAHUではなくなり中断されるので注意
+		BASE:CHARA:酒気 += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:酒耐性)
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("お酒を飲んで微笑んでいる/じっくりとお酒を味わっている/ほろ酔い気分に浸っている/まったりとお酒を飲んでいる")%。
 		ENDIF
-	CASE "����"
-		BASE:CHARA:���C += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:��ϐ�)
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͔ӎނ��I�����悤���B
-	CASE "���f"
-		BASE:CHARA:���C += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:��ϐ�)
+	CASE "完了"
+		BASE:CHARA:酒気 += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:酒耐性)
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は晩酌を終えたようだ。
+	CASE "中断"
+		BASE:CHARA:酒気 += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:酒耐性)
 	ENDSELECT
-;������
+;買い物
 CASE 14
 	SELECTCASE ARGS
-	CASE "����"
-		;���X�ɂ��鎞
-		SIF !KAIDASHI_SHOP(���ݒn) && !FLOWER_SHOP(���ݒn) && !SAKE_SHOP(���ݒn) && !YASAI_SHOP(���ݒn)
+	CASE "発生"
+		;お店にいる時
+		SIF !KAIDASHI_SHOP(現在地) && !FLOWER_SHOP(現在地) && !SAKE_SHOP(現在地) && !YASAI_SHOP(現在地)
 			RETURN 0
-		SIF BASE:CHARA:�C�� <= 500
+		SIF BASE:CHARA:気力 <= 500
 			RETURN 0
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��\@ CHAIN ? %CALLNAME:CHAIN%�ɕt�������n�߂��B# ���������������o�����B\@
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に付き合い始めた。# 買い物かごを取り出した。\@
 		RETURN 60 + RAND:30
-	CASE "�s����"
-		IF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%��%TEXTR("�@��o������T���Ă���/�i������ɂƂ��Ēl���݂��Ă���/���𔃂������Y��ł���/�C�܂܂ɔ��������Ă���")%�B
+	CASE "行動中"
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("掘り出し物を探している/品物を手にとって値踏みしている/何を買おうか悩んでいる/気ままに買い物している")%。
 		ENDIF
-	CASE "����"
-		SIF ���b�Z�[�W�\��
-			PRINTFORMW %CALLNAME:CHARA%�͔��������I�����悤���B
-	CASE "���f"
+	CASE "完了"
+		SIF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は買い物を終えたようだ。
+	CASE "中断"
 	ENDSELECT
 ENDSELECT
 
-@���R�s������(ARG)
+@自由行動条件(ARG)
 #FUNCTION
-;���_�ɂ��Ȃ�
+;拠点にいない
 SIF !AT_HOME(ARG)
 	RETURNF 0
-;����ȏ�Ԃł͂Ȃ�
+;正常な状態ではない
 SIF !SHIRAHU(ARG)
 	RETURNF 0
-;���ӂӒ�
-SIF CFLAG:ARG:���ӂ�
+;うふふ中
+SIF CFLAG:ARG:うふふ
 	RETURNF 0
-;�d�����i�s�����j
-SIF CFLAG:ARG:�s��
+;仕事中（行動中）
+SIF CFLAG:ARG:行動
 	RETURNF 0
-;�f�B���C��
-SIF CFLAG:ARG:�f�B���C
+;ディレイ中
+SIF CFLAG:ARG:ディレイ
 	RETURNF 0
-;���s��
-SIF CFLAG:ARG:���s
+;同行中
+SIF CFLAG:ARG:同行
 	RETURNF 0
-;�ړ����Ă���
-SIF CFLAG:ARG:���݈ʒu != CFLAG:ARG:�O�^�[���ʒu
+;移動している
+SIF CFLAG:ARG:現在位置 != CFLAG:ARG:前ターン位置
 	RETURNF 0
-;�V��_���[�W������
-SIF �V��ɂ��e��(ARG, CFLAG:ARG:���݈ʒu) < 0
+;天候ダメージがある
+SIF 天候による影響(ARG, CFLAG:ARG:現在位置) < 0
 	RETURNF 0
-;�D�P��
-SIF CFLAG:ARG:�D�P���o��� == 1
+;妊娠中
+SIF CFLAG:ARG:妊娠自覚状態 == 1
 	RETURNF 0
 RETURNF 1
 
-@���R�s���H��(CHARA)
+@自由行動食事(CHARA)
 #DIM CHARA
-;2���ԕ��̐H��,���܂�p������Ƃ��Ȃ����H�ׂ������Ȃ��Ȃ��Ă��܂��̂ŏ��Ȃ�
-TCVAR:CHARA:�󕠎��� = 1440 * DAY + TIME + 120
-CALL RECOVER(CHARA, 3 * TIME_PROGRESS(TIME:1), "�̗�", "�H���ɂ���")
-CALL RECOVER(CHARA, 3 * TIME_PROGRESS(TIME:1), "�C��", "�H���ɂ���")
+;2時間分の食事,あまり頻発するとあなたが食べさせられなくなってしまうので少なめ
+TCVAR:CHARA:空腹時刻 = 1440 * DAY + TIME + 120
+CALL RECOVER(CHARA, 3 * TIME_PROGRESS(TIME:1), "体力", "食事による回復")
+CALL RECOVER(CHARA, 3 * TIME_PROGRESS(TIME:1), "気力", "食事による回復")

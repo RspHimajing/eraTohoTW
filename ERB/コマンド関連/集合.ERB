@@ -1,76 +1,76 @@
-@SYUGO
-#DIM �W��, �L�����N�^�����, 3 ;�W��:X:Y
-                               ;Y=0�F�L�����o�^�ԍ�
-                               ;  1�F�ݒ�A�ړ���(1p0:�ړ��s��,1p3:�ړ��Ώ�)
-                               ;  2�F�ړ��R�X�g
-#DIM �l��                      ;����}�b�v�ɂ���l���A�ړ��ł��Ȃ��L�������\������A�l���ɉ��Z����Ă���
-#DIM ���͒l                    ;RESULT�擾�p
-CALL SYUGOS_GETDATA(�l��, �W��)
-IF �l�� == 0
-	PRINTW �N�����Ȃ�
+﻿@SYUGO
+#DIM 集合, キャラクタ数上限, 3 ;集合:X:Y
+                               ;Y=0：キャラ登録番号
+                               ;  1：設定、移動可否(1p0:移動不可,1p3:移動対象)
+                               ;  2：移動コスト
+#DIM 人数                      ;同一マップにいる人数、移動できないキャラも表示され、人数に加算されている
+#DIM 入力値                    ;RESULT取得用
+CALL SYUGOS_GETDATA(人数, 集合)
+IF 人数 == 0
+	PRINTW 誰もいない
 	RETURN
 ENDIF
-IF CFLAG:MASTER:���݈ʒu == 54
-	PRINTFORMW �����ł͖�����
+IF CFLAG:MASTER:現在位置 == 54
+	PRINTFORMW ここでは無理だ
 	RETURN
 ENDIF
 
-;�S�����̃R�X�g�v�Z���ɍs���i���Ԃ�S���W���̕p�x�������̂Łj
-CALL SYUGOS_COST(�l��, �W��)
+;全員分のコスト計算を先に行う（たぶん全員集合の頻度が多いので）
+CALL SYUGOS_COST(人数, 集合)
 
-PRINTL �N���Ăъ񂹂܂����H
+PRINTL 誰を呼び寄せますか？
 DO
-	CALL SYUGOS_DISPDATA(�l��, �W��)
-	PRINTBUTTON "[444:�S���ݒ�]", 444
-	PRINTBUTTON "[555:�S������]", 555
-	PRINTBUTTON "[666:���s�J�n]", 666
+	CALL SYUGOS_DISPDATA(人数, 集合)
+	PRINTBUTTON "[444:全員設定]", 444
+	PRINTBUTTON "[555:全員解除]", 555
+	PRINTBUTTON "[666:実行開始]", 666
 	PRINTFORML 
-	PRINTBUTTON "[999:�L�����Z��]", 999
+	PRINTBUTTON "[999:キャンセル]", 999
 	INPUT
-	���͒l = RESULT
-	SELECTCASE ���͒l
-	;�l�I��
-	CASE 0 TO �l�� - 1
-		SIF !GETBIT(�W��:���͒l:1, 0)
-			INVERTBIT �W��:���͒l:1, 3
-	;�S�̐ݒ�
+	入力値 = RESULT
+	SELECTCASE 入力値
+	;個人選択
+	CASE 0 TO 人数 - 1
+		SIF !GETBIT(集合:入力値:1, 0)
+			INVERTBIT 集合:入力値:1, 3
+	;全体設定
 	CASE 444
-		FOR LOCAL, 0, �l��
-			SIF GETBIT(�W��:LOCAL:1, 0)
+		FOR LOCAL, 0, 人数
+			SIF GETBIT(集合:LOCAL:1, 0)
 				CONTINUE
-			SETBIT �W��:LOCAL:1, 3
+			SETBIT 集合:LOCAL:1, 3
 		NEXT
-	;�S�̉���
+	;全体解除
 	CASE 555
-		FOR LOCAL, 0, �l��
-			CLEARBIT �W��:LOCAL:1, 3
+		FOR LOCAL, 0, 人数
+			CLEARBIT 集合:LOCAL:1, 3
 		NEXT
-	;���s����
+	;実行処理
 	CASE 666
-		IF TFLAG:�^��
-			PRINTFORMW %CALLNAME:MASTER%��%CALLNAME:(TFLAG:�^��)%���~�낵��
-			TFLAG:�^�� = 0
+		IF TFLAG:運搬
+			PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:(TFLAG:運搬)%を降ろした
+			TFLAG:運搬 = 0
 		ENDIF
-		FOR LOCAL, 0, �l��
-			SIF !GETBIT(�W��:LOCAL:1, 3)
+		FOR LOCAL, 0, 人数
+			SIF !GETBIT(集合:LOCAL:1, 3)
 				CONTINUE
 			
-			;���H����
-			SIF TALENT:MASTER:�̌^ < -4
-				BASE:MASTER:TSP -= (15 * �W��:LOCAL:2)
-			BASE:MASTER:TSP -= (5 * �W��:LOCAL:2)
+			;往路消費
+			SIF TALENT:MASTER:体型 < -4
+				BASE:MASTER:TSP -= (15 * 集合:LOCAL:2)
+			BASE:MASTER:TSP -= (5 * 集合:LOCAL:2)
 			SIF BASE:MASTER:TSP <= 0
 				BREAK
-			;���H����
-			SIF TALENT:MASTER:�̌^ < -4
-				BASE:MASTER:TSP -= (15 * �W��:LOCAL:2)
-			BASE:MASTER:TSP -= (5 * �W��:LOCAL:2)
-			BASE:MASTER:TSP -= (3 * �W��:LOCAL:2)
-			CFLAG:(�W��:LOCAL:0):���݈ʒu = CFLAG:MASTER:���݈ʒu
-			;���R�s���̒��f
-			Activity_Duration:(�W��:LOCAL:0) = 0
-			Activity_Type:(�W��:LOCAL:0) = 0
-			PRINTFORMW %CALLNAME:(�W��:LOCAL:0)%��%NAME_FROM_PLACE(CFLAG:MASTER:���݈ʒu)%�ɔw�����Ă��č~�낵��
+			;復路消費
+			SIF TALENT:MASTER:体型 < -4
+				BASE:MASTER:TSP -= (15 * 集合:LOCAL:2)
+			BASE:MASTER:TSP -= (5 * 集合:LOCAL:2)
+			BASE:MASTER:TSP -= (3 * 集合:LOCAL:2)
+			CFLAG:(集合:LOCAL:0):現在位置 = CFLAG:MASTER:現在位置
+			;自由行動の中断
+			Activity_Duration:(集合:LOCAL:0) = 0
+			Activity_Type:(集合:LOCAL:0) = 0
+			PRINTFORMW %CALLNAME:(集合:LOCAL:0)%を%NAME_FROM_PLACE(CFLAG:MASTER:現在位置)%に背負ってきて降ろした
 			SIF BASE:MASTER:TSP <= 0
 				BREAK
 		NEXT
@@ -78,75 +78,75 @@ DO
 	CASE 999
 		RETURN
 	ENDSELECT
-	CLEARLINE �l�� + 3
+	CLEARLINE 人数 + 3
 LOOP 1
 
 
 
-@SYUGOS_GETDATA(�l��, �W��)
-#DIM REF �W��, , 
-#DIM REF �l��
+@SYUGOS_GETDATA(人数, 集合)
+#DIM REF 集合, , 
+#DIM REF 人数
 #DIM C_ID
-VARSET �W��
-VARSET �l��
+VARSET 集合
+VARSET 人数
 FOR LOCAL, 1, CHARANUM
 	SIF AT_HOME(LOCAL) == 0
 		CONTINUE
-	SIF TALENT:MASTER:���ꏊ�@�m == 0 && CFLAG:MASTER:���݈ʒu != CFLAG:LOCAL:���݈ʒu && CAN_MOVE(CFLAG:MASTER:���݈ʒu, CFLAG:LOCAL:���݈ʒu) == 0
+	SIF TALENT:MASTER:居場所察知 == 0 && CFLAG:MASTER:現在位置 != CFLAG:LOCAL:現在位置 && CAN_MOVE(CFLAG:MASTER:現在位置, CFLAG:LOCAL:現在位置) == 0
 		CONTINUE
-	SIF CFLAG:LOCAL:���݈ʒu == MAXROOM && CFLAG:LOCAL:����
+	SIF CFLAG:LOCAL:現在位置 == MAXROOM && CFLAG:LOCAL:睡眠
 		CONTINUE
-	�W��:�l��:0 = LOCAL
-	C_ID = �W��:�l��:0
-	;�I���
-	IF CFLAG:C_ID:���݈ʒu == CFLAG:MASTER:���݈ʒu
-		SETBIT �W��:�l��:1, 0
-	ELSEIF CFLAG:C_ID:����
-		SETBIT �W��:�l��:1, 0
-	ELSEIF !MAP_CAN_MOVE(CFLAG:C_ID:���݈ʒu)
-		SETBIT �W��:�l��:1, 0
-	ELSEIF BATHCHECK(CFLAG:C_ID:���݈ʒu) || IN_TOILET(CFLAG:C_ID:���݈ʒu)
-		SETBIT �W��:�l��:1, 0
-	ELSEIF CFLAG:C_ID:���݈ʒu == MAXROOM || CFLAG:C_ID:���݈ʒu == OMANEKIBEYA()
-		SETBIT �W��:�l��:1, 0
-	ELSEIF CFLAG:C_ID:�s�� == 5
-		SETBIT �W��:�l��:1, 0
+	集合:人数:0 = LOCAL
+	C_ID = 集合:人数:0
+	;選択否
+	IF CFLAG:C_ID:現在位置 == CFLAG:MASTER:現在位置
+		SETBIT 集合:人数:1, 0
+	ELSEIF CFLAG:C_ID:睡眠
+		SETBIT 集合:人数:1, 0
+	ELSEIF !MAP_CAN_MOVE(CFLAG:C_ID:現在位置)
+		SETBIT 集合:人数:1, 0
+	ELSEIF BATHCHECK(CFLAG:C_ID:現在位置) || IN_TOILET(CFLAG:C_ID:現在位置)
+		SETBIT 集合:人数:1, 0
+	ELSEIF CFLAG:C_ID:現在位置 == MAXROOM || CFLAG:C_ID:現在位置 == OMANEKIBEYA()
+		SETBIT 集合:人数:1, 0
+	ELSEIF CFLAG:C_ID:行動 == 5
+		SETBIT 集合:人数:1, 0
 	ENDIF
-	�l�� ++
+	人数 ++
 NEXT
 
 
 
-@SYUGOS_DISPDATA(�l��,�W��)
-#DIM REF �W��,,
-#DIM �l��
+@SYUGOS_DISPDATA(人数,集合)
+#DIM REF 集合,,
+#DIM 人数
 #DIM C_ID
-FOR LOCAL, 0, �l��
-	C_ID = �W��:LOCAL:0
+FOR LOCAL, 0, 人数
+	C_ID = 集合:LOCAL:0
 	LOCALS = {LOCAL}
 	LOCALS = [%LOCALS,3,RIGHT%] - %CALLNAME:C_ID,15,LEFT%
-	IF CFLAG:C_ID:���݈ʒu == CFLAG:MASTER:�����ʒu
-		LOCALS = %LOCALS%%CALLNAME:MASTER%����
+	IF CFLAG:C_ID:現在位置 == CFLAG:MASTER:初期位置
+		LOCALS = %LOCALS%%CALLNAME:MASTER%私室
 	ELSE
-		LOCALS = %LOCALS%%NAME_FROM_PLACE(CFLAG:C_ID:���݈ʒu)%
+		LOCALS = %LOCALS%%NAME_FROM_PLACE(CFLAG:C_ID:現在位置)%
 	ENDIF
-	IF !MAP_CAN_MOVE(CFLAG:C_ID:���݈ʒu)
-		LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%�N���s��
-	ELSEIF CFLAG:C_ID:����
-		LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%�A�Q��
-	ELSEIF CFLAG:C_ID:�s�� == 5
-		IF CFLAG:C_ID:���݈ʒu == TFLAG:����� && TIME_PROGRESS(TIME:1) && (CFLAG:C_ID:�E�� == 49 || CFLAG:C_ID:�E�� == 51)
-			LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%���
+	IF !MAP_CAN_MOVE(CFLAG:C_ID:現在位置)
+		LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%侵入不可
+	ELSEIF CFLAG:C_ID:睡眠
+		LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%就寝中
+	ELSEIF CFLAG:C_ID:行動 == 5
+		IF CFLAG:C_ID:現在位置 == TFLAG:宴会場 && TIME_PROGRESS(TIME:1) && (CFLAG:C_ID:職種 == 49 || CFLAG:C_ID:職種 == 51)
+			LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%宴会中
 		ELSE
-			LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%�d����
+			LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%仕事中
 		ENDIF
-	ELSEIF �W��:LOCAL:2 > 0
-		LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%�ړ�����{�W��:LOCAL:2}
+	ELSEIF 集合:LOCAL:2 > 0
+		LOCALS = %LOCALS%%" "*(48-STRLENS(LOCALS))%移動距離{集合:LOCAL:2}
 	ENDIF
-	IF GETBIT(�W��:LOCAL:1, 0)
+	IF GETBIT(集合:LOCAL:1, 0)
 		SETCOLOR C_GRAY
 		PRINTPLAINFORM %LOCALS%
-	ELSEIF GETBIT(�W��:LOCAL:1, 3)
+	ELSEIF GETBIT(集合:LOCAL:1, 3)
 		SETCOLOR C_AQUA
 		PRINTFORM %LOCALS%
 	ELSE
@@ -157,115 +157,124 @@ FOR LOCAL, 0, �l��
 NEXT
 
 
-;�S�L������ΏۂɈړ��R�X�g�̎Z�o���s��
-;�Ăяo�����őS�L�������[�v����Ă��Ȃ�R�X�g�Z�o���ōX�ɑS�L�������[�v������
-;�Z�o�ς݂̒n�_���L�����Ă��������������̂ł́H
-@SYUGOS_COST(�l��, �W��)
-#DIM �l��
-#DIM REF �W��,,
-#DIM LIST_ID                 ;�Q�Ƃ��Ă���LIST��ID
-#DIM DYNAMIC DONE_CNT        ;�Z�o�ςݒn�_�̐�
-#DIM DYNAMIC DONE_PLACE, 100 ;�Z�o�ςݒn�_��PLACE_ID
-#DIM DYNAMIC DONE_COST,  100 ;�Z�o�ςݒn�_�̃R�X�g
-#DIM TEMP_PLACE              ;�Q�Ɨp�̈ꎞ�ϐ�
-FOR LIST_ID, 0, �l��
-	;NG�����͐�ɂ���Ă����܂��傤
-	IF GETBIT(�W��:LIST_ID:1, 0)
-		�W��:LIST_ID:2 = -1
+;全キャラを対象に移動コストの算出を行う
+;呼び出し元で全キャラループやってるんならコスト算出側で更に全キャラループやるよりも
+;算出済みの地点を記憶しておいた方が早いのでは？
+@SYUGOS_COST(人数, 集合)
+#DIM 人数
+#DIM REF 集合,,
+#DIM LIST_ID                 ;参照しているLISTのID
+#DIM DYNAMIC DONE_CNT        ;算出済み地点の数
+#DIM DYNAMIC DONE_PLACE, 100 ;算出済み地点のPLACE_ID
+#DIM DYNAMIC DONE_COST,  100 ;算出済み地点のコスト
+#DIM TEMP_PLACE              ;参照用の一時変数
+FOR LIST_ID, 0, 人数
+	;NG処理は先にやっておきましょう
+	IF GETBIT(集合:LIST_ID:1, 0)
+		集合:LIST_ID:2 = -1
 		CONTINUE
 	ENDIF
 	
-	TEMP_PLACE = FINDELEMENT(DONE_PLACE, CFLAG:(�W��:LIST_ID:0):���݈ʒu, 0, DONE_CNT)
-	;�Z�o�ς�
+	TEMP_PLACE = FINDELEMENT(DONE_PLACE, CFLAG:(集合:LIST_ID:0):現在位置, 0, DONE_CNT)
+	;算出済み
 	IF TEMP_PLACE >= 0
-		�W��:LIST_ID:2 = DONE_COST:TEMP_PLACE
-	;�Z�o�܂�
+		集合:LIST_ID:2 = DONE_COST:TEMP_PLACE
+	;算出まだ
 	ELSE
-		CALL CALC_SYUGOS_COST(�W��, LIST_ID)
-		DONE_PLACE:DONE_CNT   = CFLAG:(�W��:LIST_ID:0):���݈ʒu
-		DONE_COST:DONE_CNT    = �W��:LIST_ID:2
+		CALL CALC_SYUGOS_COST(集合, LIST_ID)
+		DONE_PLACE:DONE_CNT   = CFLAG:(集合:LIST_ID:0):現在位置
+		DONE_COST:DONE_CNT    = 集合:LIST_ID:2
 		DONE_CNT ++
 	ENDIF
 NEXT
 
 
 
-;�W���R�X�g�̎Z�o
-;F�֐���������������SKIPMOVE�g���Ă邩��f�O�A�c�O
-@CALC_SYUGOS_COST(�W��, �Ώ�)
+;集合コストの算出
+;F関数化したかったがSKIPMOVE使ってるから断念、残念
+@CALC_SYUGOS_COST(集合, 対象)
 #LOCALSIZE 1
 #LOCALSSIZE 1
-#DIM REF �W��,,
-#DIM �Ώ�
-#DIM �ړ��R�X�g
-#DIM �b��ړI�n
-#DIM �ŏI�ړI�n
-#DIM TEMP_���݈ʒu
+#DIM REF 集合,,
+#DIM 対象
+#DIM 移動コスト
+#DIM 暫定目的地
+#DIM 最終目的地
+#DIM TEMP_現在位置
 #DIM C_ID
-C_ID = �W��:�Ώ�:0
-TEMP_���݈ʒu = CFLAG:MASTER:���݈ʒu
-�ŏI�ړI�n = CFLAG:C_ID:���݈ʒu
-�b��ړI�n = �ŏI�ړI�n
+C_ID = 集合:対象:0
+TEMP_現在位置 = CFLAG:MASTER:現在位置
+最終目的地 = CFLAG:C_ID:現在位置
+暫定目的地 = 最終目的地
 [IF_DEBUG]
-PRINTFORML %CALLNAME:C_ID%�̈ړ��R�X�g���v�Z
+PRINTFORML %CALLNAME:C_ID%の移動コストを計算
 [ENDIF]
-IF CAN_MOVE(TEMP_���݈ʒu, �b��ړI�n) & 1
-	�ړ��R�X�g = 1
+IF CAN_MOVE(TEMP_現在位置, 暫定目的地) & 1
+	移動コスト = 1
 ELSE
-	FOR �ړ��R�X�g, 1, 20
-		WHILE !(CAN_MOVE(TEMP_���݈ʒu, �b��ړI�n) & 1)
-			TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(�b��ړI�n, TEMP_���݈ʒu)
-			SIF !�b��ړI�n
-				THROW �b��ړI�n���ُ�ł�
+	FOR 移動コスト, 1, 20
+		WHILE !(CAN_MOVE(TEMP_現在位置, 暫定目的地) & 1)
+			TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(暫定目的地, TEMP_現在位置)
+			SIF !暫定目的地
+				THROW 暫定目的地が異常です
 			[IF_DEBUG]
-			PRINTFORML {TEMP_���݈ʒu}����{�b��ړI�n}�ɒ��ڍs���Ȃ�����{RESULT}��ڎw����	
+			PRINTFORML {TEMP_現在位置}から{暫定目的地}に直接行けないから{RESULT}を目指すよ	
 			[ENDIF]
-			�b��ړI�n = RESULT
+			暫定目的地 = RESULT
 		WEND
-		SIF CAN_MOVE(�b��ړI�n, �ŏI�ړI�n) & 1
+		SIF CAN_MOVE(暫定目的地, 最終目的地) & 1
 			BREAK
-		TEMP_���݈ʒu = �b��ړI�n
-		�b��ړI�n = �ŏI�ړI�n
+		TEMP_現在位置 = 暫定目的地
+		暫定目的地 = 最終目的地
 	NEXT
 ENDIF
-�W��:�Ώ�:2 = �ړ��R�X�g
+集合:対象:2 = 移動コスト
 [IF_DEBUG]
-PRINTFORML %CALLNAME:C_ID%�̈ړ��R�X�g��{�ړ��R�X�g}
+PRINTFORML %CALLNAME:C_ID%の移動コストは{移動コスト}
 [ENDIF]
 
 @AssembleForMeal
-#DIM �W��, �L�����N�^�����, 3 ;�W��:X:Y
-#DIM �l��                      ;����}�b�v�ɂ���l���A�ړ��ł��Ȃ��L�������\������A�l���ɉ��Z����Ă���
-#DIM ���͒l                    ;RESULT�擾�p
+#DIM 集合, キャラクタ数上限, 3 ;集合:X:Y
+#DIM 人数                      ;同一マップにいる人数、移動できないキャラも表示され、人数に加算されている
+#DIM 入力値                    ;RESULT取得用
 #DIM C_ID
-SIF CFLAG:MASTER:���݈ʒu == OMANEKIBEYA()
+#DIM NOW_TARGET
+SIF CFLAG:MASTER:現在位置 == OMANEKIBEYA()
 	RETURN
 SIF !AT_HOME(MASTER)
 	RETURN
-SIF CFLAG:MASTER:���݈ʒu == CFLAG:MASTER:�����ʒu
+SIF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置
 	RETURN
-SIF PRIVATEROOM:(CFLAG:MASTER:���݈ʒu % 100)
+SIF PRIVATEROOM:(CFLAG:MASTER:現在位置 % 100)
 	RETURN
-CALL SYUGOS_GETDATA(�l��, �W��)
-CALL SYUGOS_COST(�l��, �W��)
-FOR LOCAL, 0, �l��
-	C_ID = �W��:LOCAL:0
-	SIF GETBIT(�W��:LOCAL:1, 0)
+CALL SYUGOS_GETDATA(人数, 集合)
+CALL SYUGOS_COST(人数, 集合)
+SIF TARGET
+	NOW_TARGET = TARGET
+FOR LOCAL, 0, 人数
+	C_ID = 集合:LOCAL:0
+	SIF GETBIT(集合:LOCAL:1, 0)
 		CONTINUE
-	;�ړ��񐔂������Ə��O
-	SIF �W��:LOCAL:2 > 3
+	;移動回数が多いと除外
+	SIF 集合:LOCAL:2 > 3
 		CONTINUE
-	SIF CFLAG:C_ID:�u�`�M��
+	SIF CFLAG:C_ID:ブチギレ
 		CONTINUE
-	IF DISHTYPE == 3
-		SIF !TIME_PROGRESS(TCVAR:C_ID:�f�U�[�g�󕠎���)
+	IF DISH_TYPE == "デザート"
+		SIF !TIME_PROGRESS(TCVAR:C_ID:デザート空腹時刻)
 			CONTINUE
 	ELSE
-		SIF !TIME_PROGRESS(TCVAR:C_ID:�󕠎���)
+		SIF !TIME_PROGRESS(TCVAR:C_ID:空腹時刻)
 			CONTINUE
 	ENDIF
-	CFLAG:C_ID:���݈ʒu = CFLAG:MASTER:���݈ʒu
-	PRINTFORML �H���̋C�z��k������%CALLNAME:C_ID%������Ă���
+	CFLAG:C_ID:現在位置 = CFLAG:MASTER:現在位置
+	CFLAG:C_ID:同室 = 1
+	;自由行動の中断
+	Activity_Duration:C_ID = 0
+	Activity_Type:C_ID = 0
+	PRINTFORML 食事の気配を嗅ぎつけて%CALLNAME:C_ID%がやってきた
 NEXT
 CALL TARGETSET_CHACK
+SIF NOW_TARGET
+	TARGET = NOW_TARGET
 PRINTFORMW 

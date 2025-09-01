@@ -1,352 +1,349 @@
-;���L����
-;�g���Ȃ�@M_KOJO_K111(ARG)��CALL DAIRY_BEFORE_CHECK_K111�̃R�����g�A�E�g���O�����ƁB
-;��ɂ����K111��K�L�����ԍ��AXX���L�����ԍ��ɒu�����ĂˁB
-;���e���v���ɂ͂Ȃ��̂ł��̏ꍇ�͊Y���ӏ��ɒǋL���܂��傤�B
+﻿;日記口上
 
-;����̏I�����̗���
-;@DAIRY_TEXT_K111�i���L�{���j��@DAIRY_AFTER_CHECK_K111�i�t���O�̏����j
+;一日の終了時の流れ
+;@DIARY_TEXT_K111（日記本文）→@DIARY_AFTER_CHECK_K111（フラグの処理）
 
 
-;�����L�̎d�l��
-;���P@DAIRY_BEFORE_CHECK_K111�œ��L�̃t���O�����B
-;�����ǃt���O(2)�������Ă���ƈ���̏I���Ƀf�C���[�C�x���g�Ƃ��ē��L���ǂ܂��i���ǂɂȂ�j�B
-;�����Q���ǃt���O(3)�������Ă����[���L��ǂ�]�œǂގ����ł���B�ǂނƊ���(1)�ɂȂ�B
-;���P�e���C�x���g�����R�}���h����Ńt���O�𗧂����Ă��ǂ��ł��B
-;���Q��{�I�ɂ͖���(2)�����ł��B����(1)�A����(3)�̓����X�e�b�v�K�v�B
+;◆日記の仕様◆
+;※１@DIARY_BEFORE_CHECK_K111で日記のフラグが立つ。
+;→未読フラグ(2)が立っていると一日の終わりにデイリーイベントとして日記が読まれる（既読になる）。
+;→※２未読フラグ(3)が立っていると[日記を読む]で読む事ができる。読むと既読(1)になる。
+;※１各所イベント口上やコマンド口上でフラグを立たせても良いです。
+;※２基本的には未読(2)推奨です。既読(1)、未読(3)はワンステップ必要。
 
-;[���L��ǂ�]�ɂ́A�����傪[����]�Ȃ玩�R�ɓǂނ��Ƃ��ł��A
-;�����łȂ��ꍇ�͗���łȂ��l�������̏�ɋ��Ȃ����A�������͎��Ԓ�~���邱�Ƃœ��ݓǂ݂ł���B
-;���_�Z���łȂ��L�����͗���ł���Ύ���i�����������j�œǂނ��Ƃ��ł���B
+;[日記を読む]には、持ち主が[恋慕]なら自由に読むことができ、
+;そうでない場合は恋慕でない人物がその場に居ない時、もしくは時間停止することで盗み読みできる。
+;拠点住民でないキャラは恋慕であれば自宅（お招き部屋）で読むことができる。
 
-;MAX_DAIRY_PAGE:XX�@�L�����ԍ�XX�̓��L�̍ő�y�[�W���@���x��101�i1�`100�j
-;DAIRY:XX:YY�@�@�@�@�L�����ԍ�XX�̓��L�ԍ�YY�̏��
-;�@�@ 3=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂނƊ��ǂɂȂ�B
-;�@�@ 2=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂��B�ǂ܂��܂ł�[���L��ǂ�]�ł͓ǂ߂Ȃ��B�ǂ܂��Ɗ��ǂɂȂ�B
-;�@�@ 1=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂ߂�B
-;�@�@ 0=�ǂ߂Ȃ��@�@�����ցB
-;PAGESET:XX:YY�@�@�@�L�����ԍ�XX�̎��ۂɏ����ꂽYY�y�[�W�ڂ̓��L�ԍ��B
+;MAX_DIARY_PAGE:XX:0　キャラ番号XXの日記の最大ページ数　限度は101（1～100）
+;DIARY:XX:YY　　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　　未解禁。
+;PAGESET:XX:YY　　　　キャラ番号XXの実際に書かれたYYページ目の日記番号。
 ;=============================
-@DAIRY_K111_EXIST
-;���ݔ���
-;0���Ɠ��L�͏�����܂���B
+@DIARY_K111_EXIST
+;存在判定
+;0だと日記は書かれません。
 ;=============================
 RETURN 1
 
 ;=============================
-@DAIRY_AFTER_CHECK_K111
-;�f�C���[�C�x���g�œ��L���ǂ܂ꂽ�ۂ̌㏈���B
-;�t���O�̊Ǘ������R�Ɉ����ėǂ��B
+@DIARY_AFTER_CHECK_K111
+;デイリーイベントで日記が読まれた際の後処理。
+;フラグの管理等自由に扱って良い。
 
-;�����t���O�̃��Z�b�g�┻��ǉ��������� 
-;���Ƃ��΁F�����\�����t���O
-;�����\�������L���\��������A�\�����t���O�����Z�b�g�B
-; CFLAG:XX:�����\�����t���O = 0
-;���邢�͉����̏�Ԃ��������Ƃ��t���O�̏ꍇ
-;��F�D���x���قڕς��Ȃ�����������
-;�u���Ȃ��v�̑ԓx���₽���ȁ`�݂����ȓ��L������
-; SIF CFLAG:XX:�D���x <= LAST_LP+3
+;条件フラグのリセットや判定追加もここに 
+;たとえば：今日構ったフラグ
+;今日構った日記が表示した後、構ったフラグをリセット。
+; CFLAG:XX:今日構ったフラグ = 0
+;あるいは何かの状態が続くことがフラグの場合
+;例：好感度がほぼ変わらない日が続くと
+;「あなた」の態度が冷たいな～みたいな日記を書く
+; SIF CFLAG:XX:好感度 <= LAST_LP+3
 ;   NOTOUCH_DAY ++
 ;=============================
 
 
 ;=============================
-@DAIRY_BEFORE_CHECK_K111
-;�펞�`�F�b�N�������L�̏�ԏ��B
-;������DAIRY:XX:YY�̍X�V���s���B
-;��DAIRY:XX:0�Ԃ͎g���܂���B
+@DIARY_BEFORE_CHECK_K111
+;常時チェックされる日記の状態情報。
+;ここでDIARY:XX:YYの更新を行う。
+;※DIARY:XX:0番は使えません。
 
-;�����Ŕėp�����������L������
-;�R�}���h�ʂ̔���������M_KOJO�̊e�t�@�C�����Œǉ����Ă��������B
+;ここで汎用発生条件を記入する
+;コマンド別の発生条件はM_KOJOの各ファイル中で追加してください。
 
-;��{�I�ɔ��������ɂ�"DAIRY:XX:YY == 0"�����邱�ƁB
-;�������Ȃ��Ɠ������L�������ꂽ�肵�Ă��܂��B
+;基本的に発生条件には"DIARY:XX:YY == 0"を入れること。
+;そうしないと同じ日記が書かれたりしてしまう。
 
-;DAIRY:XX:YY�@�@�@�@�L�����ԍ�XX�̓��L�ԍ�YY�̏��
-;�@�@ 3=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂނƊ��ǂɂȂ�B
-;�@�@ 2=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂��B�ǂ܂��܂ł�[���L��ǂ�]�ł͓ǂ߂Ȃ��B�ǂ܂��Ɗ��ǂɂȂ�B
-;�@�@ 1=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂ߂�B
-;�@�@ 0=�ǂ߂Ȃ��@�@�����ցB
+;DIARY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　未解禁。
 
-;������(2)�ɂ���ꍇ�i��{�j
-;����(2)�ɂ���ƃf�C���[�C�x���g�Ƃ��Ĕ������A����̏I���ɂP�����ǂ܂��B
-;�����̃y�[�W������(2)�ɂȂ��Ă���ꍇ�͔ԍ������������̂��ǂ܂�A����ȊO�̓��Z�b�g(0)�����B
-;���ׁ̈A���������ɔ�������ƁA���������̂ɓǂ܂ꂸ���Z�b�g�����ꍇ������B
-;����(2)�ɂ���ɂ͒P���Ƀt���O��2�����邾���ŗǂ��B
+;○未読(2)にする場合（基本）
+;未読(2)にするとデイリーイベントとして発生し、一日の終わりに１つだけ読まれる。
+;複数のページが未読(2)になっている場合は番号が小さいものが読まれ、それ以外はリセット(0)される。
+;その為、複数同時に発生すると、発生したのに読まれずリセットされる場合もある。
+;未読(2)にするには単純にフラグに2を入れるだけで良い。
 
-;��P)���Ζ�
-;SIF DAIRY:XX:YY == 0 && CFLAG:XX:�ʎ�
-;	DAIRY:XX:YY = 2
+;例１)初対面
+;SIF DIARY:XX:YY == 0 && CFLAG:XX:面識
+;	DIARY:XX:YY = 2
 
-;������(3)�ɂ���ꍇ�i���p�j
-;����(3)�ɂ���ƃf�C���[�C�x���g�Ƃ��ēǂ܂ꂸ�A�����ꂽ���_��[���L��ǂ�]�ɂ���ēǂ߂�悤�ɂȂ�B
-;�v���C���[������I�ɓǂ܂Ȃ�����ǂ܂ꂸ�A����ɕ����y�[�W���M�����ꍇ������B
-;����(3)�ɂ���ɂ̓t���O��3����ꂽ��ŁACALL CHARA_DAIRY_PAGESETTING(XX, YY)������K�v������B
+;○未読(3)にする場合（応用）
+;未読(3)にするとデイリーイベントとして読まれず、書かれた時点で[日記を読む]によって読めるようになる。
+;プレイヤーが自主的に読まない限り読まれず、一日に複数ページ加筆される場合もある。
+;未読(3)にするにはフラグに3を入れた上で、CALL CHARA_DIARY_PAGESETTING(XX, YY)をする必要がある。
 
-;��Q�j�D���x100�ȏ�
-;IF DAIRY:XX:YY == 0 && CFLAG:XX:�D���x >= 100
-;	DAIRY:XX:YY = 3
-;	CALL CHARA_DAIRY_PAGESETTING(XX, YY)
+;例２）好感度100以上
+;IF DIARY:XX:YY == 0 && CFLAG:XX:好感度 >= 100
+;	DIARY:XX:YY = 3
+;	CALL CHARA_DIARY_PAGESETTING(XX, YY)
 ;ENDIF
 
-;��R�j��Q�̓��L���ǂ܂ꂽ��ōD���x1000�ȏ�
-;����������YY��ǂ񂾒����ZZ���������܂�邱�Ƃ��N����B
-;IF DAIRY:XX:ZZ == 0 && DAIRY:XX:YY == 1 && CFLAG:XX:�D���x >= 1000
-;	DAIRY:XX:ZZ = 3
-;	CALL CHARA_DAIRY_PAGESETTING(XX, ZZ)
+;例３）例２の日記が読まれた上で好感度1000以上
+;これをするとYYを読んだ直後にZZが書き込まれることも起こる。
+;IF DIARY:XX:ZZ == 0 && DIARY:XX:YY == 1 && CFLAG:XX:好感度 >= 1000
+;	DIARY:XX:ZZ = 3
+;	CALL CHARA_DIARY_PAGESETTING(XX, ZZ)
 ;ENDIF
 
-;�������������Ȓ���
-;�t�@�[�X�g�L�X�͊�{�I�ɑS��[�L�X���o��]���������Ă���̂ŁA"!TALENT:XX:�L�X���o��"�Ŕ���ł��܂��B
-;�f�[�g�A��̃L�X�ŕ��򂵂����Ȃ�f�[�g�A��̃L�X����Ńt���O�𗧂Ă܂��B
-;���̏ꍇ�A�ʏ�̃t�@�[�X�g�L�X�r���Əd�����Ȃ��悤�ɋC�����܂��傤�B
-;�����r���͏����ݒ�ŏ����r�����Ă���ꍇ������̂ŁA�����r������̕��Ńt���O�𗧂Ă������ǂ��ł��B
-;���̑������E�ח����̃C�x���g�͊e��C�x���g����Ńt���O�𗧂Ă܂��B���Ζʂ͂������ł����v�ł��B
-;���t�𐳊m�ɑ���ɂ͕ʓr�t���O���K�v�ł��B�Ⴆ�Ώ��߂ĉ�������Ƃ��B
+;▽おせっかいな注釈
+;ファーストキスは基本的に全員[キス未経験]を所持しているので、"!TALENT:XX:キス未経験"で判定できます。
+;デート帰りのキスで分岐したいならデート帰りのキス口上でフラグを立てます。
+;その場合、通常のファーストキス喪失と重複しないように気をつけましょう。
+;処女喪失は初期設定で処女喪失している場合もあるので、処女喪失口上の方でフラグを立てた方が良いです。
+;その他告白・陥落等のイベントは各種イベント口上でフラグを立てます。初対面はそっちでも大丈夫です。
+;日付を正確に測るには別途フラグが必要です。例えば初めて会った日とか。
 ;=============================
-SIF CHARANUM <= [[�N���E���s�[�X]] + 1
+SIF CHARANUM <= [[クラウンピース]] + 1
 	RETURN
-;MAXPAGE�͂����ŋL������
-MAX_DAIRY_PAGE:[[�N���E���s�[�X]] = 100
+;MAXPAGEはここで記入する
+MAX_DIARY_PAGE:[[クラウンピース]]:0 = 100
 
-;�ȉ��A����Ȑݒ�
-;����⏑�Ђ̘b���������������ǁATW�̐ݒ���ꗂ�����̂ł�߂܂����B
-;�Ƃ������N���E���s�[�X�͓��L�����Ȃ����B
-;�����Ă���ΓK���B�Ƃ����킯�œK���ȓ��L�ɂȂ�܂����B
-;�當���Ƃ��g�����Ǝv�������ǁA�t�ɂ������񂷂���̂ł������߁B
-;��Ǔ_�������͎̂d�l�ł��B
+;以下、勝手な設定
+;原作や書籍の話混ぜたかったけど、TWの設定と齟齬があるのでやめました。
+;というかクラウンピースは日記書かなそう。
+;書いても絶対適当。というわけで適当な日記になりました。
+;顔文字とか使おうと思ったけど、逆におっさんすぎるのでこれもやめ。
+;句読点が無いのは仕様です。
 
-;�����ݒ�
-CALL M_KOJO_DAIRYSETTING_K111(1)
-CALL M_KOJO_DAIRYSETTING_K111(2)
-CALL M_KOJO_DAIRYSETTING_K111(3)
-CALL M_KOJO_DAIRYSETTING_K111(4)
+;初期設定
+CALL M_KOJO_DIARYSETTING_K111(1)
+CALL M_KOJO_DIARYSETTING_K111(2)
+CALL M_KOJO_DIARYSETTING_K111(3)
+CALL M_KOJO_DIARYSETTING_K111(4)
 
-;�ėp
-SIF TALENT:[[�T�j�[]]:���m && !TALENT:[[�N���E���s�[�X]]:���m && ABL:[[�N���E���s�[�X]]:�e�� >= 4 && ABL:[[�T�j�[]]:�e�� >= 4
-	CALL M_KOJO_DAIRYSETTING_K111(5)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 3 && ABL:[[�X�^�[]]:�e�� >= 3
-	CALL M_KOJO_DAIRYSETTING_K111(6)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 5 && ABL:[[���i]]:�e�� >= 5
-	CALL M_KOJO_DAIRYSETTING_K111(7)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 6 && ABL:[[�����o]]:�e�� >= 6
-	CALL M_KOJO_DAIRYSETTING_K111(8)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 2 && ABL:[[�����o]]:�e�� >= 2
-	CALL M_KOJO_DAIRYSETTING_K111(9)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 4 && ABL:[[��d��]]:�e�� >= 4
-	CALL M_KOJO_DAIRYSETTING_K111(10)
-SIF TALENT:[[�N���E���s�[�X]]:�@�� < 0 && ABL:[[�N���E���s�[�X]]:�e�� >= 3
-	CALL M_KOJO_DAIRYSETTING_K111(11)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 3 && ABL:[[�w�J�[�e�B�A]]:�e�� >= 3
-	CALL M_KOJO_DAIRYSETTING_K111(12)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 6 && ABL:[[�w�J�[�e�B�A]]:�e�� >= 6 && DAY >= 90
-	CALL M_KOJO_DAIRYSETTING_K111(13)
-SIF ABL:[[�N���E���s�[�X]]:�e�� >= 5 && ABL:[[����]]:�e�� >= 5
-	CALL M_KOJO_DAIRYSETTING_K111(14)
+;汎用
+SIF TALENT:[[サニー]]:無知 && !TALENT:[[クラウンピース]]:無知 && ABL:[[クラウンピース]]:親密 >= 4 && ABL:[[サニー]]:親密 >= 4
+	CALL M_KOJO_DIARYSETTING_K111(5)
+SIF ABL:[[クラウンピース]]:親密 >= 3 && ABL:[[スター]]:親密 >= 3
+	CALL M_KOJO_DIARYSETTING_K111(6)
+SIF ABL:[[クラウンピース]]:親密 >= 5 && ABL:[[ルナ]]:親密 >= 5
+	CALL M_KOJO_DIARYSETTING_K111(7)
+SIF ABL:[[クラウンピース]]:親密 >= 6 && ABL:[[ラルバ]]:親密 >= 6
+	CALL M_KOJO_DIARYSETTING_K111(8)
+SIF ABL:[[クラウンピース]]:親密 >= 2 && ABL:[[ラルバ]]:親密 >= 2
+	CALL M_KOJO_DIARYSETTING_K111(9)
+SIF ABL:[[クラウンピース]]:親密 >= 4 && ABL:[[大妖精]]:親密 >= 4
+	CALL M_KOJO_DIARYSETTING_K111(10)
+SIF TALENT:[[クラウンピース]]:機嫌 < 0 && ABL:[[クラウンピース]]:親密 >= 3
+	CALL M_KOJO_DIARYSETTING_K111(11)
+SIF ABL:[[クラウンピース]]:親密 >= 3 && ABL:[[ヘカーティア]]:親密 >= 3
+	CALL M_KOJO_DIARYSETTING_K111(12)
+SIF ABL:[[クラウンピース]]:親密 >= 6 && ABL:[[ヘカーティア]]:親密 >= 6 && DAY >= 90
+	CALL M_KOJO_DIARYSETTING_K111(13)
+SIF ABL:[[クラウンピース]]:親密 >= 5 && ABL:[[純狐]]:親密 >= 5
+	CALL M_KOJO_DIARYSETTING_K111(14)
 SIF DAY >= 123
-	CALL M_KOJO_DAIRYSETTING_K111(15)
+	CALL M_KOJO_DIARYSETTING_K111(15)
 
-;�C�x���g�n
-SIF TALENT:[[�N���E���s�[�X]]:�v��
-	CALL M_KOJO_DAIRYSETTING_K111(16)
-SIF TALENT:[[�N���E���s�[�X]]:����
-	CALL M_KOJO_DAIRYSETTING_K111(17)
-SIF !FIRSTTIME("�t�@�[�X�g�L�X", 1, [[�N���E���s�[�X]])
-	CALL M_KOJO_DAIRYSETTING_K111(18)
-SIF GETBIT(CFLAG:[[�N���E���s�[�X]]:��������, 1)
-	CALL M_KOJO_DAIRYSETTING_K111(19)
-SIF CFLAG:[[�N���E���s�[�X]]:������ > 0 && TALENT:[[�N���E���s�[�X]]:����
-	CALL M_KOJO_DAIRYSETTING_K111(20)
-;21:���n���o�[�K�[
-IF GET_GIFTDATA(TCVAR:[[�N���E���s�[�X]]:�����̑��蕨, "�{��") == 154 && GET_GIFTDATA(TCVAR:[[�N���E���s�[�X]]:�����̑��蕨, "���_") > 400
-	IF TALENT:[[�N���E���s�[�X]]:����
-		CALL M_KOJO_DAIRYSETTING_K111(23)
+;イベント系
+SIF TALENT:[[クラウンピース]]:思慕
+	CALL M_KOJO_DIARYSETTING_K111(16)
+SIF TALENT:[[クラウンピース]]:恋慕
+	CALL M_KOJO_DIARYSETTING_K111(17)
+SIF !FIRSTTIME("ファーストキス", 1, [[クラウンピース]])
+	CALL M_KOJO_DIARYSETTING_K111(18)
+SIF GETBIT(CFLAG:[[クラウンピース]]:既成事実, 1)
+	CALL M_KOJO_DIARYSETTING_K111(19)
+SIF CFLAG:[[クラウンピース]]:生解禁 > 0 && TALENT:[[クラウンピース]]:恋慕
+	CALL M_KOJO_DIARYSETTING_K111(20)
+;21:＠ハンバーガー
+IF GET_GIFTDATA(TCVAR:[[クラウンピース]]:今日の贈り物, "本体") == 154 && GET_GIFTDATA(TCVAR:[[クラウンピース]]:今日の贈り物, "得点") > 400
+	IF TALENT:[[クラウンピース]]:恋慕
+		CALL M_KOJO_DIARYSETTING_K111(23)
 	ELSE
-		CALL M_KOJO_DAIRYSETTING_K111(22)
+		CALL M_KOJO_DIARYSETTING_K111(22)
 	ENDIF
 ENDIF
 ;=============================
-@DAIRY_TEXT_K111, PAGENUM, MODE, PAGECOUNT
-;���L�̓��e
-;PAGENUM   = ���L�ԍ��i���L�̃p�^�[���j
-;MODE      = "�f�C���[":����I�����̃f�C���[�C�x���g�ł̓ǂݏグ
-;          = "�R�}���h":[���L��ǂ�]�R�}���h�ł̓ǂݏグ
-;PAGECOUNT = ���y�[�W�ڂɏ�����Ă��邩
+@DIARY_TEXT_K111, PAGENUM, MODE, PAGECOUNT
+;日記の内容
+;PAGENUM   = 日記番号（日記のパターン）
+;MODE      = "デイリー":一日終了時のデイリーイベントでの読み上げ
+;          = "コマンド":[日記を読む]コマンドでの読み上げ
+;PAGECOUNT = 何ページ目に書かれているか
 ;=============================
 #DIM PAGENUM
 #DIMS MODE
 #DIM PAGECOUNT
 
-;����F�w�肠��Ȃ�R�����g�A�E�g���O��
+;口上色指定あるならコメントアウトを外す
 CALL M_KOJO_COLOR_K111
 
-;�O���[�v�}�b�`�ɓ��L��ID�����āA�\������������G��\������
-;�\��E�����E����摜���I�v�V�����w��ŕ\���i�ȗ��j
-;������\resources\��.CSV�Ɖ��̗���Q��
+;グループマッチに日記のIDを入れて、表示させたい顔絵を表示する
+;表情・服装・特殊画像をオプション指定で表示（省略可）
+;書式は\resources\顔.CSVと下の例を参照
 
-;�ȉ��̓T���v��
-IF MODE == "�f�C���["
+;以下はサンプル
+IF MODE == "デイリー"
 ;	IF GROUPMATCH(PAGENUM, 1) 
-;		CALL PRINT_FACE, XX, "����", "��", "_1"
+;		CALL PRINT_FACE, XX, "発情", "裸", "_1"
 ;	ELSEIF GROUPMATCH(PAGENUM, 2)
-;		CALL PRINT_FACE, XX, "�Ί�", "��1"
+;		CALL PRINT_FACE, XX, "笑顔", "服1"
 ;	ELSEIF GROUPMATCH(PAGENUM, 3)
-;		CALL PRINT_FACE, XX, "�{��"
+;		CALL PRINT_FACE, XX, "怒り"
 ;	ELSE
 ;		CALL PRINT_FACE, XX
 ;	ENDIF
 ENDIF
 
-PRINTFORMDL - �N���E���s�[�X�̓��L�@PAGE.{PAGECOUNT} --------------------------------------------------------------------------------------
+PRINTFORMDL - クラウンピースの日記　PAGE.{PAGECOUNT} --------------------------------------------------------------------------------------
 SELECTCASE PAGECOUNT
 CASE 3
-	PRINT �@�^�@�^�@�@
+	PRINT 　／　／　　
 CASEELSE
-	CALL M_KOJO_K111_�K�����t�ݒ�(PAGECOUNT)
-	PRINT �^20XX
+	CALL M_KOJO_K111_適当日付設定(PAGECOUNT)
+	PRINT ／20XX
 ENDSELECT
 PRINTL 
 
-;��PAGENUM:0�͎g���܂���
+;※PAGENUM:0は使えません
 SELECTCASE PAGENUM
 	CASE 1
-		PRINTFORML ����l�l�Ƀm�[�g����������I�I
-		PRINTFORML ���L�������΁H���Č���ꂽ����A���L���������Ƃɂ���I
+		PRINTFORML ご主人様にノートをもらった！！
+		PRINTFORML 日記を書けば？って言われたから、日記を書くことにする！
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 2
-		PRINTFORMDL �����������Ă���
+		PRINTFORMDL 落書きがしてある
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 3
-		PRINTFORMDL ����������Ă��Ȃ�
+		PRINTFORMDL 何も書かれていない
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 4
-		PRINTFORML �������Ɛ̂̃m�[�g���o�Ă����I
-		PRINTFORML ���L���ɂ��悤�Ƃ��Ă��݂���
-		PRINTFORML ���������������z���̂ł����Ƃł������Ă݂悤���Ȃ�
+		PRINTFORML ずうっと昔のノートが出てきた！
+		PRINTFORML 日記帳にしようとしてたみたい
+		PRINTFORML せっかくだし幻想郷のできごとでも書いてみようかなあ
 		PRINTFORML 
 		PRINTFORML 
 	CASE 5
-		PRINTFORML �T�j�[�̓G�b�`�Ȃ��Ƃɋ����Ȃ��݂����I
-		PRINTFORML ���z���̗d���͒m�\�����Ԕ����I
+		PRINTFORML サニーはエッチなことに興味ないみたい！
+		PRINTFORML 幻想郷の妖精は知能もお花畑だ！
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 6
-		PRINTFORML �X�^�[�͎͗͂ア�����Ɏ�悪��p�ł������炪���܂��I
-		PRINTFORML �n���ɂ͂��Ȃ��^�C�v�`��
+		PRINTFORML スターは力は弱いくせに手先が器用でいたずらがうまい！
+		PRINTFORML 地獄にはいないタイプ～☆
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 7
-		PRINTFORML ����l�l�̓��i���C�ɓ����Ă�
-		PRINTFORML ����Ȏ�������̂ɂȂ�ŁH
+		PRINTFORML ご主人様はルナを気に入ってる
+		PRINTFORML あんな弱っちいのになんで？
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 8
-		PRINTFORML �����o���Ă��傤����̂�Ȃ��Ȃ����I
-		PRINTFORML ���z���ɂ�����Ȃ������񂾁�
+		PRINTFORML ラルバってちょうちょのやつなかなかやる！
+		PRINTFORML 幻想郷にもあんなやつがいるんだ☆
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 9
-		PRINTFORML �����`���m�̓o�J����
+		PRINTFORML ☆★チルノはバカ★☆
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 10
-		PRINTFORML ���z���̗d���͎㒎�΂����I
-		PRINTFORML ���������b���Ă�낤�Ǝv�����狃���ē����Ă����I
+		PRINTFORML 幻想郷の妖精は弱虫ばっか！
+		PRINTFORML あたいが鍛えてやろうと思ったら泣いて逃げてった！
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 11
-		PRINTFORML ����l�l�ɂ�����ꂽ
-		PRINTFORML ���߂�Ȃ���
+		PRINTFORML ご主人様におこられた
+		PRINTFORML ごめんなさい
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 12
-		PRINTFORML ����l�l�Ƃ��c�q��H�ׂ��I�I
-		PRINTFORML �������������I�I
+		PRINTFORML ご主人様とお団子を食べた！！
+		PRINTFORML おいしかった！！
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 13
-		PRINTFORML �V�������m���������I�I
-		PRINTFORML �����������I�I
+		PRINTFORML 新しいお洋服を貰った！！
+		PRINTFORML あったかい！！
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 14
-		PRINTFORML �F�l�l�ƗV�񂾁I�I
-		PRINTFORML �����ς��ȂłȂł��Ă������%UNICODE(0x2764)%
+		PRINTFORML 友人様と遊んだ！！
+		PRINTFORML いっぱいなでなでしてもらった%UNICODE(0x2764)%
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 15
-		PRINTFORML �͂�ł���`�I�I
-		PRINTFORML �t�ɂȂ����炱��������̂��K�킵�炵���I
-		PRINTFORML �w���ȗd���ɋ����Ă�������I
+		PRINTFORML はるですよ～！！
+		PRINTFORML 春になったらこれを言うのが習わしらしい！
+		PRINTFORML ヘンな妖精に教えてもらった！
 		PRINTFORML 
 		PRINTFORML 
 	CASE 16
-		PRINTFORML %CALLNAME:MASTER%�ƗV�񂾁I
-		PRINTFORML �l�Ԃ̂����ɗd���ɂ܂����ėV�ԃw���^�C�����[���I
-		PRINTFORML �������낢�I
+		PRINTFORML %CALLNAME:MASTER%と遊んだ！
+		PRINTFORML 人間のくせに妖精にまじって遊ぶヘンタイヤローだ！
+		PRINTFORML おもしろい！
 		PRINTFORML 
 		PRINTFORML 
 	CASE 17
-		PRINTFORMDL ���΂��̂悤�Ȏ���G���`���Ă���
+		PRINTFORMDL 福笑いのような似顔絵が描いてある
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML %CALLNAME:MASTER%%UNICODE(0x2764)%
 	CASE 18
-		PRINTFORML %CALLNAME:MASTER%�ƃL�X�����I�I�I�I
-		PRINTFORML ��l�̖����ăJ���W�I�I�I�I
+		PRINTFORML %CALLNAME:MASTER%とキスした！！！！
+		PRINTFORML 大人の味ってカンジ！！！！
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 19
-		PRINTFORML %CALLNAME:MASTER%�Ə��g%UNICODE(0x2764)%
-		PRINTFORML ���������L���`�悩�����I
-		PRINTFORML �܂��������ȁ`��
+		PRINTFORML %CALLNAME:MASTER%と初Ｈ%UNICODE(0x2764)%
+		PRINTFORML すっごくキモチよかった！
+		PRINTFORML またしたいな～☆
 		PRINTFORML 
 		PRINTFORML 
 	CASE 20
-		PRINTFORML %CALLNAME:MASTER%�ƃ��u���u���g���������%UNICODE(0x2764)%
-		PRINTFORML �������L�����L�����Ƃ��߂��Ă��������������I
-		PRINTFORML �Ԃ����ł����Ⴄ�����`%UNICODE(0x2764)%
+		PRINTFORML %CALLNAME:MASTER%とラブラブ生Ｈしちゃった%UNICODE(0x2764)%
+		PRINTFORML お腹がキュンキュンときめいてあったかかった！
+		PRINTFORML 赤ちゃんできちゃうかも～%UNICODE(0x2764)%
 		PRINTFORML 
 		PRINTFORML 
 	CASE 21
-		PRINTFORML %CALLNAME:MASTER%���n���o�[�K�[������Ă��ꂽ�I
-		PRINTFORML �n���o�[�K�[���đ䏊�ō���񂾂ȁ`
+		PRINTFORML %CALLNAME:MASTER%がハンバーガーを作ってくれた！
+		PRINTFORML ハンバーガーって台所で作れるんだな～
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 22
-		PRINTFORMDL �N���E���s�[�X�ɂ������V�[�����\���Ă���B
+		PRINTFORMDL クラウンピースにあげたシールが貼ってある。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 23
-		PRINTFORMDL �N���E���s�[�X�ɂ������V�[�����\���Ă���B
+		PRINTFORMDL クラウンピースにあげたシールが貼ってある。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
-		PRINTFORML %CALLNAME:MASTER%��������%UNICODE(0x2764)%
+		PRINTFORML %CALLNAME:MASTER%だいすき%UNICODE(0x2764)%
 ENDSELECT
 
 RESETCOLOR
@@ -360,68 +357,68 @@ RETURN RESULT
 
 ;=============================
 @M_KOJO_MESSAGE_COM_K111_406_1
-;�R�}���h����
-;TFLAG:194�i�N�̓��L��ǂ�ł��邩�j
-;TFLAG:194��XX�łȂ��ꍇ�͑��l�̓��L�Ȃ̂Œ��ӁB
-;PAGE�͏�����Ă���y�[�W���B
-;SHIRAHU(XX)�̓L����XX�̏�Ԃ����킩�ǂ����B
+;コマンド口上
+;TFLAG:194（誰の日記を読んでいるか）
+;TFLAG:194がXXでない場合は他人の日記なので注意。
+;PAGEは書かれてあるページ数。
+;SHIRAHU(XX)はキャラXXの状態が正常かどうか。
 ;=============================
 
 CALL M_KOJO_COLOR_K111
-IF SHIRAHU([[�N���E���s�[�X]]) && TFLAG:194 == [[�N���E���s�[�X]]
-	PRINTFORMW �u�ǂ��������H �������낢�H�H�v
+IF SHIRAHU([[クラウンピース]]) && TFLAG:194 == [[クラウンピース]]
+	PRINTFORMW 「どうだった？ おもしろい？？」
 ENDIF
 
 ;=============================
-@M_KOJO_DAIRYSETTING_K111(ARG)
-;���L���������̈ꊇ�Ǘ��֐�
+@M_KOJO_DIARYSETTING_K111(ARG)
+;日記発生処理の一括管理関数
 ;=============================
 SELECTCASE ARG
-	;�s��v�Ȃ牽�x�ł������i��肷����ƃo�O�邩���j
+	;不一致なら何度でも発生（やりすぎるとバグるかも）
 	CASE 22, 23
-		SIF TCVAR:[[�N���E���s�[�X]]:�����̑��蕨 == CFLAG:[[�N���E���s�[�X]]:1004
+		SIF TCVAR:[[クラウンピース]]:今日の贈り物 == CFLAG:[[クラウンピース]]:1004
 			RETURN
-		CFLAG:[[�N���E���s�[�X]]:1004 = TCVAR:[[�N���E���s�[�X]]:�����̑��蕨
+		CFLAG:[[クラウンピース]]:1004 = TCVAR:[[クラウンピース]]:今日の贈り物
 	CASEELSE
-		SIF DAIRY:[[�N���E���s�[�X]]:ARG != 0
+		SIF DIARY:[[クラウンピース]]:ARG != 0
 			RETURN
 ENDSELECT
-DAIRY:[[�N���E���s�[�X]]:ARG = 3
-CALL CHARA_DAIRY_PAGESETTING([[�N���E���s�[�X]], ARG)
+DIARY:[[クラウンピース]]:ARG = 3
+CALL CHARA_DIARY_PAGESETTING([[クラウンピース]], ARG)
 
 ;=============================
-@M_KOJO_K111_�K�����t�ݒ�(ARG)
-;���L�p�ɍ�����K���ɓ��t��t����֐�
+@M_KOJO_K111_適当日付設定(ARG)
+;日記用に作った適当に日付を付ける関数
 ;=============================
 SELECTCASE ARG % 12
 CASE 1, 2, 3
-	PRINT ���^
+	PRINT ○／
 CASE 4, 5, 6
-	PRINT ���^
+	PRINT ☆／
 CASE 7, 8, 9
-	PRINT ���^
+	PRINT ★／
 CASEELSE
-	PRINT ���^
+	PRINT ●／
 ENDSELECT
 SELECTCASE ARG % 10
 CASE 1
-	PRINT �~
+	PRINT ×
 CASE 2
-	PRINT ��
+	PRINT ☆
 CASE 3
-	PRINT ��
+	PRINT ●
 CASE 4
-	PRINT ��
+	PRINT ◇
 CASE 5
-	PRINT ��
+	PRINT ★
 CASE 6
-	PRINT ��
+	PRINT ◎
 CASE 7
-	PRINT �{
+	PRINT ＋
 CASE 8
-	PRINT ��
+	PRINT ◆
 CASE 9
-	PRINT ��
+	PRINT ○
 CASE 0
-	PRINT ��
+	PRINT ★
 ENDSELECT

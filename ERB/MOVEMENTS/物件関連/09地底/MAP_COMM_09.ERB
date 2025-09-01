@@ -1,6 +1,6 @@
-;--------------------------------------------------
-;	�}�b�v���ړ������g���p�b�`�t��
-;		�n��MAP�p�֐�
+﻿;--------------------------------------------------
+;	マップ内移動処理拡張パッチ付属
+;		地底MAP用関数
 ;--------------------------------------------------
 @MAP_PLACENAME_9(ARG)
 #FUNCTIONS
@@ -12,50 +12,50 @@ IF GET_MAPID(ARG) == MAIN_MAP
 		CASE 998
 			RETURNF OMANEKI_PLACE()
 		CASE 999
-			RETURNF "�X�L�}���"
+			RETURNF "スキマ空間"
 		CASE MAXROOM
-			RETURNF "�n��"
+			RETURNF "地上"
 		CASEELSE
-			RETURNF "�s��"
+			RETURNF "不明"
 	ENDSELECT
 ELSE
-	RETURNF "�s��"
+	RETURNF "不明"
 ENDIF
 
 ;@MAP_VIEWING_9
 ;
-;SIF CHK_FOCUS(927,CFLAG:MASTER:���݈ʒu,930)
+;SIF CHK_FOCUS(927,CFLAG:MASTER:現在位置,930)
 ;	CALL MAP_OLD_HELL
-;SIF CHK_FOCUS(902,CFLAG:MASTER:���݈ʒu,926)
+;SIF CHK_FOCUS(902,CFLAG:MASTER:現在位置,926)
 ;	CALL MAP_TIREIDEN
-;SIF (CFLAG:MASTER:���݈ʒu == 901) || CHK_FOCUS(931,CFLAG:MASTER:���݈ʒu,948)
+;SIF (CFLAG:MASTER:現在位置 == 901) || CHK_FOCUS(931,CFLAG:MASTER:現在位置,948)
 ;	CALL MAP_OLD_CITY
 ;RETURN 1
 
 @MAP_VIEWING_9(AA)
 #DIMS REF AA, 0
-IF !TFLAG:�}�b�v�؂�ւ�
-	IF CHK_FOCUS(927,CFLAG:MASTER:���݈ʒu,930)
-		TFLAG:�}�b�v�؂�ւ� = 3
-	ELSEIF (CFLAG:MASTER:���݈ʒu == 901) || CHK_FOCUS(931,CFLAG:MASTER:���݈ʒu,948)
-		TFLAG:�}�b�v�؂�ւ� = 2
+IF !TFLAG:マップ切り替え
+	IF CHK_FOCUS(927,CFLAG:MASTER:現在位置,930)
+		TFLAG:マップ切り替え = 3
+	ELSEIF (CFLAG:MASTER:現在位置 == 901) || CHK_FOCUS(931,CFLAG:MASTER:現在位置,948)
+		TFLAG:マップ切り替え = 2
 	ELSE
-		TFLAG:�}�b�v�؂�ւ� = 1
+		TFLAG:マップ切り替え = 1
 	ENDIF
 ENDIF
-CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:�}�b�v�؂�ւ�)%")
+CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:マップ切り替え)%")
 PRINTFORML 
-TRYCALLFORM MAP_CHIREIDEN_{TFLAG:�}�b�v�؂�ւ�}(AA)
+TRYCALLFORM MAP_CHIREIDEN_{TFLAG:マップ切り替え}(AA)
 
 
 @MAP_CAN_MOVE_9(ARG, ARG:1)
 #FUNCTION
-#DIM �ݑ�
+#DIM 在宅
 SELECTCASE ARG
-	;�����K�i�A���K�i�A�����A�n��
+	;旧西階段、東階段、噴水、地蔵
 	CASE 907, 908, 924, 947
 		RETURNF 0
-	;���u�z,���Ȃ��ȊO�͓���Ȃ�
+	;ラブホ,あなた以外は入らない
 	CASE 935
 		SIF ARG:1 != MASTER
 			RETURNF 0
@@ -65,17 +65,17 @@ ENDSELECT
 RETURNF 1
 
 @MAP_CANNOT_WORD_9(ARG)
-SELECTCASE TFLAG:�ړ��s�\���b�Z�[�W
+SELECTCASE TFLAG:移動不能メッセージ
 ENDSELECT
-;PRINTW �H����
+;PRINTW 工事中
 ;CLEARLINE 2
 ;REUSELASTLINE 
 ;RETURN
 
-@�}�b�v�Љ�_9
-;�Ƃ肠����5�s
-PRINTFORML ������ꂽ�d���̐��܂��n��}�b�v�B
-PRINTFORML �n��Ȃ��������ĂȂ�ƑS�悪��������Ő�����J�������B
-PRINTFORML �Ö��n��Ƃ̕�炷�n��a�͍L��ȏ�A���鏊�Ƀy�b�g������̂ŏ�ɉ���Ă��đ|��������B
-PRINTFORML ������s�̓V���v���ȍ\���Ŏ{�݂������A���q�⃂�u�d���œ�����Ă���B
-PRINTFORML �O�o���Ȃ��A�E�g���[�v���C���ꋻ�B
+@マップ紹介_9
+;とりあえず5行
+PRINTFORML 封じられた妖怪の棲まう地底マップ。
+PRINTFORML 地底なだけあってなんと全域が屋内判定で晴れも雨も無い。
+PRINTFORML 古明地一家の暮らす地霊殿は広大な上、至る所にペットがいるので常に汚れていて掃除し放題。
+PRINTFORML 一方旧都はシンプルな構造で施設も多く、来客やモブ妖怪で賑わっている。
+PRINTFORML 外出しないアウトロープレイも一興。

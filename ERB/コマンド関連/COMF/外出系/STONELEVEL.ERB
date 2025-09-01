@@ -1,18 +1,18 @@
-;**************************************************************
-;�L�����ǉ��̂���
+﻿;**************************************************************
+;キャラ追加のやり方
 
-;�@@STONELEVEL�̑�����:X�̂Ƃ����/�ŋ�؂��Ė��O��ǉ��B
-;	X�͏o�����x���B
+;①@STONELEVELの相手候補:Xのところに/で区切って名前を追加。
+;	Xは出現レベル。
 ;
-;�A@StoneMessage_XX(ARGS)�𑝐݁BXX�͒ǉ�����L�����̔ԍ��B
+;②@StoneMessage_XX(ARGS)を増設。XXは追加するキャラの番号。
 ;
 ;@StoneMessage_XX(ARGS)
 ;IF ARGS == "beginning"
-;	�ΐ�O�̃��b�Z�[�W
+;	対戦前のメッセージ
 ;ELSEIF ARGS == "win"
-;	�v���C���[������
+;	プレイヤー勝利時
 ;ELSEIF ARGS == "lose"
-;	�v���C���[�s�k��
+;	プレイヤー敗北時
 ;ENDIF
 ;**************************************************************
 
@@ -20,26 +20,26 @@
 #DIM C_ID
 #DIM difficulty
 #DIMS ENEMY
-#DIMS ������, 9
+#DIMS 相手候補, 9
 
-������:0 = �v�̉�/�d��/����
-������:1 = �X�^�[/������/����
-������:2 = �얲/���@/������
-������:3 = �ɂƂ�/�T�j�[/������
-������:4 = 俎q/�d��/���@
-������:5 = �z�s/�M/�_�q
-������:6 = �G����/�ݕP/�B���/�z�s/�M/�_�q/�w�J�[�e�B�A
-������:7 = ����
-������:8 = ����
+相手候補:0 = 久侘歌/妖夢/成美
+相手候補:1 = スター/こころ/小町
+相手候補:2 = 霊夢/白蓮/小悪魔
+相手候補:3 = にとり/サニー/こころ
+相手候補:4 = 菫子/妖夢/白蓮
+相手候補:5 = 布都/青娥/神子
+相手候補:6 = エレン/袿姫/隠岐奈/布都/青娥/神子/ヘカーティア
+相手候補:7 = 瓔花
+相手候補:8 = 瓔花
 
-LOCALS = %TEXTR(@"%������:difficulty%")%
+LOCALS = %TEXTR(@"%相手候補:difficulty%")%
 C_ID = NameToID(LOCALS)
 IF C_ID == -1
-	THROW %LOCALS%�͑��݂��܂���
+	THROW %LOCALS%は存在しません
 ENDIF
-CALL PRINT_STATE_IMAGE(C_ID)
+CALL PRINT_FACE(C_ID)
 IF difficulty == 8
-	;���X�{�X���ꕪ��
+	;ラスボス特殊分岐
 	TRYCALLFORM StoneMessage_{C_ID}("lastbattle_b")
 ELSE
 	TRYCALLFORM StoneMessage_{C_ID}("beginning")
@@ -52,532 +52,532 @@ RETURN RESULT
 CALL STONEBATTLE
 IF RESULT == 0
 	PRINTFORMW YOU WIN!
-	PRINTFORMW �l���̏����ҁI
+	PRINTFORMW 人生の勝利者！
 	PRINTFORMW
 
 	RETURN 0
 ELSEIF RESULT == 1
 	PRINTFORMW YOU LOSE
-	PRINTFORMW �������I
+	PRINTFORMW 負け犬！
 	PRINTFORMW
 
 	RETURN 1
 ENDIF
 
 @TAGMATCH
-PRINTFORMW �u�������i�閳���񓹂ȓ�l�I跐M�������z�s���[�I�I�I�v
+PRINTFORMW 「龍脈を司る無理非道な二人！霍青娥＆物部布都だー！！！」
 PRINTFORMW
-PRINTFORMW �u�����l�I���̕�����ʔ������ł���[����Ă݂܂��傤��v
-PRINTFORMW �u���q�l�Ɏא�̊Ď��𗊂܂ꂽ���c�c���R�z���ő�ς��c�c�v
+PRINTFORMW 「物部様！この部門も面白そうですよーやってみましょうよ」
+PRINTFORMW 「太子様に邪仙の監視を頼まれたが……自由奔放で大変だ……」
 CALL STONEBATTLE
 IF RESULT == 0
 	PRINTFORMW YOU WIN!
-	PRINTFORMW �l���̏����ҁI
+	PRINTFORMW 人生の勝利者！
 	PRINTFORMW
-		PRINTFORMW �u�������c�������c������񂶂�I�������I�v
-		PRINTFORMW �u�����c�����l�c�����낻��A�肽���̂ł����ǁc�S�������l�͎��R�z���ő�ςł���[�v
+		PRINTFORMW 「ううっ…悔しい…もう一回じゃ！もう一回！」
+		PRINTFORMW 「えっ…物部様…私そろそろ帰りたいのですけど…全く物部様は自由奔放で大変ですわー」
 	RETURN 0
 ELSEIF RESULT == 1
 	PRINTFORMW YOU LOSE
-	PRINTFORMW �������I
+	PRINTFORMW 負け犬！
 	PRINTFORMW
-		PRINTFORMW �u���ƋC�����������ł���ˁB���Ă��낻�댩�U�����v
-		PRINTFORMW �u����I�܂Ă܂ĐM�a�I�������ɂ܂��ʔ������Ȃ��̂����邼�I�ȁI�v
+		PRINTFORMW 「勝つと気持ちがいいですわね。さてそろそろ見繕いを」
+		PRINTFORMW 「ちょ！まてまて青娥殿！あっちにまた面白そうなものがあるぞ！な！」
 	RETURN 1
 ENDIF
 
 @StoneMessage_1(ARGS)
 IF ARGS == "beginning"
-	IF TALENT:1:����
-		PRINTFORMW �u����H%CALLNAME:MASTER%������ɎQ�����Ă��́H�ӂӂ񕉂��Ȃ����v
-		PRINTFORMW �얲�͂��Ȃ����ΐ푊�肾�ƋC�Â��Ə_�炩���Ί�ɂȂ���
+	IF TALENT:1:恋慕
+		PRINTFORMW 「あれ？%CALLNAME:MASTER%もこれに参加してたの？ふふん負けないわよ」
+		PRINTFORMW 霊夢はあなたが対戦相手だと気づくと柔らかい笑顔になった
 	ELSE
-		PRINTFORMW �u�ɂԂ��ɗ��Ă݂����ǖʔ���������Ȃ��v
+		PRINTFORMW 「暇つぶしに来てみたけど面白そうじゃない」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:1:����
-		PRINTFORMW �u�͂��[�c�������ȏ�͖����̒��H�S���͎��ˁB�������������炠���ƌ��킹�Ă���v
+	IF TALENT:1:恋慕
+		PRINTFORMW 「はぁー…負けた以上は明日の朝食担当は私ね。せっかくだからあっと言わせてやるわ」
 	ELSE
-		PRINTFORMW �u�͂��c�܋��~���������񂾂���ǁv
+		PRINTFORMW 「はぁ…賞金欲しかったんだけれど」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:1:����
-		PRINTFORMW �u�Đ�͐_�Ђł����ł�����ł�Ƃ��ɂ��܂��� %CALLNAME:MASTER%�v
+	IF TALENT:1:恋慕
+		PRINTFORMW 「再戦は神社でお茶でも飲んでるときにしましょ %CALLNAME:MASTER%」
 	ELSE
-		PRINTFORMW �u�܋��͂����ڑO�ˁv
+		PRINTFORMW 「賞金はもう目前ね」
 	ENDIF
 ENDIF
 
 @StoneMessage_5(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�P������̌��I�T�j�[�~���N���[�I�v
+	PRINTFORMW 「輝ける日の光！サニーミルクだー！」
 	PRINTFORMW
-	IF TALENT:5:����
-		PRINTFORMW �u%CALLNAME:MASTER%���ΐ푊��H������������Ȃɂ��C�^�Y�������Ⴈ�I�v
+	IF TALENT:5:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%が対戦相手？私が勝ったらなにかイタズラしちゃお！」
 	ELSE
-		PRINTFORMW �u����ςޗV�т��悭����Ă邩��c������C�͂��Ȃ���I�v
+		PRINTFORMW 「物を積む遊びをよくやってるから…負ける気はしないわ！」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:5:����
-		PRINTFORMW �u���������Ǌy���������[�I%CALLNAME:MASTER%�[�܂���肽����I�v
+	IF TALENT:5:恋慕
+		PRINTFORMW 「負けたけど楽しかったー！%CALLNAME:MASTER%ーまたやりたいわ！」
 	ELSE
-		PRINTFORMW �u���������Ǌy���������[�I�v
+		PRINTFORMW 「負けたけど楽しかったー！」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:5:����
-		PRINTFORMW �u�������`�I%CALLNAME:MASTER%�ɂǂ�ȃC�^�Y�����悤���ȁ[��v
+	IF TALENT:5:恋慕
+		PRINTFORMW 「勝った～！%CALLNAME:MASTER%にどんなイタズラしようかなー♪」
 	ELSE
-		PRINTFORMW �u�O�l�ꏏ����Ȃ������ĕ������肵�Ȃ����I�v
+		PRINTFORMW 「三人一緒じゃなくたって負けたりしないわよ！」
 	ENDIF
 ENDIF
 
 @StoneMessage_7(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�~�蒍�����̌��I�X�^�[�T�t�@�C�A���[�I�v
+	PRINTFORMW 「降り注ぐ星の光！スターサファイアだー！」
 	PRINTFORMW
-	IF TALENT:7:����
-		PRINTFORMW �u%CALLNAME:MASTER%���ΐ푊��H�Ȃ珟�����畉�������ɃC�^�Y������Ȃ�Ăǂ��H�v
+	IF TALENT:7:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%が対戦相手？なら勝ったら負けた方にイタズラするなんてどう？」
 	ELSE
-		PRINTFORMW �u��l�Ƃ��̓��̂��߂ɗ��K�����́B�����Ȃ����v
+		PRINTFORMW 「二人とこの日のために練習したの。負けないわよ」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:7:����
-		PRINTFORMW �u������������`%CALLNAME:MASTER%���ǂ�ȃC�^�Y�����Ă����̂��y���݂ˁ�v
+	IF TALENT:7:恋慕
+		PRINTFORMW 「負けちゃった～%CALLNAME:MASTER%がどんなイタズラしてくれるのか楽しみね♪」
 	ELSE
-		PRINTFORMW �u�� ���͕����Ȃ����c�I�v
+		PRINTFORMW 「つ 次は負けないわよ…！」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:7:����
-		PRINTFORMW �u�������`�I%CALLNAME:MASTER%�ɂǂ�ȃC�^�Y�����悤�������v
+	IF TALENT:7:恋慕
+		PRINTFORMW 「勝った～！%CALLNAME:MASTER%にどんなイタズラしようかしら♪」
 	ELSE
-		PRINTFORMW �u�O�l����Ȃ������ċ����̂��v
+		PRINTFORMW 「三人じゃなくたって強いのよ♪」
 	ENDIF
 ENDIF
 
 @StoneMessage_23(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u���l����̒�t�I��鮗d�����[�I�v
+	PRINTFORMW 「半人半霊の庭師！魂魄妖夢だー！」
 	PRINTFORMW
-	IF TALENT:23:����
-		PRINTFORMW �u�\�\�����A%CALLNAME:MASTER%����I�H�v
-		PRINTFORMW �u%CALLNAME:MASTER%����Ƃ����ǌ����ĕ����܂���I�v
+	IF TALENT:23:恋慕
+		PRINTFORMW 「――あっ、%CALLNAME:MASTER%さん！？」
+		PRINTFORMW 「%CALLNAME:MASTER%さんといえど決して負けません！」
 	ELSE
-		PRINTFORMW �u�O�����Ƃ��͐΂�������������܂������A������Ƃ����Đςނ̂����Ƃ����킯�ł͂Ȃ��ł��c���Ԃ�v
+		PRINTFORMW 「前来たときは石をたくさん崩しましたが、だからといって積むのが苦手というわけではないです…たぶん」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:23:����
-		PRINTFORMW �u�����c�S�R�ς߂܂���ł����c���x���K����̂Ŏ�`���Ă��������c�v
+	IF TALENT:23:恋慕
+		PRINTFORMW 「あれれ…全然積めませんでした…今度練習するので手伝ってください…」
 	ELSE
-		PRINTFORMW �u�����c�S�R�ς߂܂���ł����c�v
+		PRINTFORMW 「あれれ…全然積めませんでした…」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:23:����
-		PRINTFORMW �u%CALLNAME:MASTER%���� ����������Ȃ�؂�̂ĂĂ����܂��傤���H�v
+	IF TALENT:23:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さん 迷いがあるなら切り捨ててあげましょうか？」
 	ELSE
-		PRINTFORMW �u���̗d���ɐς߂ʐ΂ȂǁA����܂薳���I�v
+		PRINTFORMW 「この妖夢に積めぬ石など、あんまり無い！」
 	ENDIF
 ENDIF
 
 @StoneMessage_44(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�͂��炫���̂ŗ��𖲌��閂���I�G�������[�I�v
+	PRINTFORMW 「はたらきもので恋を夢見る魔女！エレンだー！」
 	PRINTFORMW
-	IF TALENT:44:����
-		PRINTFORMW �u�����I�H%CALLNAME:MASTER%�I�H��[���I�����Ȃ����I�v
+	IF TALENT:44:恋慕
+		PRINTFORMW 「えっ！？%CALLNAME:MASTER%！？よーし！負けないわよ！」
 	ELSE
-		PRINTFORMW �u���ٖD�ƒ����Ŏ��͊�p�Ȃ́B�ȒP�ɂ͕����Ȃ����v
+		PRINTFORMW 「お裁縫と調合で手先は器用なの。簡単には負けないわよ」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:44:����
-		PRINTFORMW �u������������c%CALLNAME:MASTER%�͋������%UNICODE(0x2665)%�v
+	IF TALENT:44:恋慕
+		PRINTFORMW 「負けちゃった…%CALLNAME:MASTER%は強いわね%UNICODE(0x2665)%」
 	ELSE
-		PRINTFORMW �u������������c%CALLNAME:MASTER%�͋�����ˁv
+		PRINTFORMW 「負けちゃった…%CALLNAME:MASTER%は強いわね」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:44:����
-		PRINTFORMW �u%CALLNAME:MASTER%�ɏ����������%UNICODE(0x2665)%�v
+	IF TALENT:44:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%に勝っちゃった%UNICODE(0x2665)%」
 	ELSE
-		PRINTFORMW �u������������������`�ł����悤������B�ӂ�ӂ�G�����̖��@�X�����Ђ����Ɂ[�I�v
+		PRINTFORMW 「せっかく買ったし宣伝でもしようかしら。ふわふわエレンの魔法店をごひいきにー！」
 	ENDIF
 ENDIF
 
 @StoneMessage_51(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�͂֗̕�������I�͏�ɂƂ肾�[�I�v
+	PRINTFORMW 「河の便利屋さん！河城にとりだー！」
 	PRINTFORMW
-	IF TALENT:51:����
-		PRINTFORMW �u%CALLNAME:MASTER%���ΐ푊�肩�[�c�c�������������x�A�O�r�̐�ɂ���炵���t�^�o�X�Y�L�����E�����ɍs���Ȃ������H�v
-		PRINTFORMW �ɂƂ�͑ΐ�O�Ȃ̂ɂǂ������킻�킵�Ă���c
+	IF TALENT:51:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%が対戦相手かー……あっそうだ今度、三途の川にいるらしいフタバスズキリュウを見に行かないかい？」
+		PRINTFORMW にとりは対戦前なのにどこかそわそわしている…
 	ELSE
-		PRINTFORMW �u�͓��ɂƂ��ĉ͌��̐΂͊���e���񂾂��́B������C�͂��Ȃ��ˁv
+		PRINTFORMW 「河童にとって河原の石は慣れ親しんだもの。負ける気はしないね」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:51:����
-		PRINTFORMW �u�������[�B%CALLNAME:MASTER%�����肾�Ƃ�����Ƃ��Â炢�ˁv
+	IF TALENT:51:恋慕
+		PRINTFORMW 「負けたー。%CALLNAME:MASTER%が相手だとちょっとやりづらいね」
 	ELSE
-		PRINTFORMW �u�������[�B���ɂ͎��M���������񂾂��ǂȁv
+		PRINTFORMW 「負けたー。手先には自信があったんだけどな」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:51:����
-		PRINTFORMW �u��[���������������B���炦��܋��ŉ���낤���ȁ[%CALLNAME:MASTER%�A�C�f�A����H�v
+	IF TALENT:51:恋慕
+		PRINTFORMW 「よーし勝った勝った。もらえる賞金で何作ろうかなー%CALLNAME:MASTER%アイデアある？」
 	ELSE
-		PRINTFORMW �u��[���������������B�܋��Ŗ��Ίy�̉a�𔃂��ɋ��S�̂Ƃ���ɍs�������ȁv
+		PRINTFORMW 「よーし勝った勝った。賞金で万歳楽の餌を買いに牛鬼のところに行こうかな」
 	ENDIF
 ENDIF
 
 @StoneMessage_55(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�d�����̖��Z�E�I�����@���[�I�v
+	PRINTFORMW 「妖怪寺の魔住職！聖白蓮だー！」
 	PRINTFORMW
-	IF TALENT:55:����
-		PRINTFORMW �u���q�̋~���ɂȂ�΂ƎQ�������̂ł����c%CALLNAME:MASTER%������Ȃ�~���ɂȂ�悤�Ȃ����������ł��邱�Ƃł��傤�v
+	IF TALENT:55:恋慕
+		PRINTFORMW 「水子の救いになればと参加したのですが…%CALLNAME:MASTER%が相手なら救いになるようないい試合ができることでしょう」
 	ELSE
-		PRINTFORMW �u���q�̋~���ɂȂ�΂ƎQ�������̂ł����c���Ȃ�ΗD����_��Ȃ��Ƃł��ˁv
+		PRINTFORMW 「水子の救いになればと参加したのですが…やるならば優勝を狙わないとですね」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:55:����
-		PRINTFORMW �u%CALLNAME:MASTER%����Ƃ����ǊȒP�ɕ��������͖��������̂ł����c�v
+	IF TALENT:55:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さんといえど簡単に負けるつもりは無かったのですが…」
 	ELSE
-		PRINTFORMW �u�{�����q�̋~�ς͒n����F���s�����́c��̎��ɂׂ͉��d�������̂ł��傤���v
+		PRINTFORMW 「本来水子の救済は地蔵菩薩が行うもの…尼の私には荷が重かったのでしょうか」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:55:����
-		PRINTFORMW �u���̏����B�C�s�Ƃ��Ė����̒��H�͂��肢���܂��ˁv
+	IF TALENT:55:恋慕
+		PRINTFORMW 「私の勝ち。修行として明日の朝食はお願いしますね」
 	ELSE
-		PRINTFORMW �u�ςݐ΂͖{�����ʂ���邽�߂̏C�s�̂悤�Ȃ��́c������y���߂Ă��鍡�̐��q�B�͍K���Ȃ̂�������܂���ˁv
+		PRINTFORMW 「積み石は本来無駄を悟るための修行のようなもの…これを楽しめている今の水子達は幸せなのかもしれませんね」
 	ENDIF
 ENDIF
 
 @StoneMessage_56(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�S�\�Ől�ׂ̈ɓ������m�I�L�����_�q���[�I�v
+	PRINTFORMW 「全能で人の為に動く道士！豊聡耳神子だー！」
 	PRINTFORMW
-	IF TALENT:56:����
-		PRINTFORMW �u%CALLNAME:MASTER%���Q�����Ă����̂��B�����炠�Ȃ��ł��D���͏���Ȃ��v
+	IF TALENT:56:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%も参加していたのか。いくらあなたでも優勝は譲れない」
 	ELSE
-		PRINTFORMW �u���������萫�̂���ΐς݂��������Ă������̎��ɏ��Ă���̂Ȃǂ��Ȃ����낤�B�D���͖���Ă������v
+		PRINTFORMW 「速くも安定性のある石積みを研究してきたこの私に勝てるものなどいないだろう。優勝は貰っていくぞ」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:56:����
-		PRINTFORMW �u�Ō�̋l�߂���������c���肪%CALLNAME:MASTER%�ŏ��X������Ă�����������Ȃ��ȁv
+	IF TALENT:56:恋慕
+		PRINTFORMW 「最後の詰めを誤ったか…相手が%CALLNAME:MASTER%で少々浮かれていたかもしれないな」
 	ELSE
-		PRINTFORMW �u�Ō�̋l�߂���������c�ق�́A�ق�̏��X����遂��Ă����悤���ȁv
+		PRINTFORMW 「最後の詰めを誤ったか…ほんの、ほんの少々私が驕っていたようだな」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:56:����
-		PRINTFORMW �u���̐ς񂾐΂̍������䂱�����V���ł��邱�Ƃ̏؂��I�v
+	IF TALENT:56:恋慕
+		PRINTFORMW 「この積んだ石の高さが我こそが天道であることの証だ！」
 	ELSE
-		PRINTFORMW �u���̐ς񂾐΂̍������䂱�����V���ł��邱�Ƃ̏؂��I�v
+		PRINTFORMW 「この積んだ石の高さが我こそが天道であることの証だ！」
 	ENDIF
 ENDIF
 
 @StoneMessage_57(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�\�ʂŊ���I�Ȗʗ�C�I�`�����낾�[�I�v
+	PRINTFORMW 「能面で感情的な面霊気！秦こころだー！」
 	PRINTFORMW
-	IF TALENT:57:����
-		PRINTFORMW �u�����I�H%CALLNAME:MASTER%�I�H�v
-		PRINTFORMW �u���������ċ����̂��ʂƊԈႦ�ė��S�̂��ʂ��o���Ă��܂����v
+	IF TALENT:57:恋慕
+		PRINTFORMW 「えっ！？%CALLNAME:MASTER%！？」
+		PRINTFORMW 「驚きすぎて驚きのお面と間違えて恋心のお面を出してしまった」
 	ELSE
-		PRINTFORMW �u���ƍŋ��̏̍���q���ē����I�v
+		PRINTFORMW 「私と最強の称号を賭けて闘え！」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:57:����
-		PRINTFORMW �u���ꂪ�����ĉ��������ǍD���Ȑl���肾���狖�����Ⴄ���G�ȕ\��v
+	IF TALENT:57:恋慕
+		PRINTFORMW 「これが負けて悔しいけど好きな人相手だから許せちゃう複雑な表情」
 	ELSE
-		PRINTFORMW �u�܂���������Ȃ�āI���ꂪ�����̕\��v
+		PRINTFORMW 「まさか負けるなんて！これが驚きの表情」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:57:����
-		PRINTFORMW �u�˂��˂��A���ꂪ�D���Ȑl�ɏ����Ċ����������G�ȕ\��v
+	IF TALENT:57:恋慕
+		PRINTFORMW 「ねえねえ、これが好きな人に勝って嬉しくも複雑な表情」
 	ELSE
-		PRINTFORMW �u��[��������������B���ꂪ��т̕\��v
+		PRINTFORMW 「わーい勝っちゃった。これが喜びの表情」
 	ENDIF
 ENDIF
 
 @StoneMessage_59(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�g���ِ}���ق̎i������I���������[�I�v
+	PRINTFORMW 「紅魔館図書館の司書さん！小悪魔だー！」
 	PRINTFORMW
-	IF TALENT:59:����
-		PRINTFORMW �u�����I�H%CALLNAME:MASTER%����I�H�܂������܂����I�v
+	IF TALENT:59:恋慕
+		PRINTFORMW 「えっ！？%CALLNAME:MASTER%さん！？まっ負けませんよ！」
 	ELSE
-		PRINTFORMW �u�p�`�����[�l�̂���`�������邱�Ƃ������Ď��͊�p�ȕ��Ȃ�ł���v
+		PRINTFORMW 「パチュリー様のお手伝いをすることもあって手先は器用な方なんですよ」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:59:����
-		PRINTFORMW �u%CALLNAME:MASTER%����ɂ͂��Ȃ��܂���ˁc�v
+	IF TALENT:59:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さんにはかないませんね…」
 	ELSE
-		PRINTFORMW �u�{��ςނ͓̂��ӂȂ�ł����ǂˁv
+		PRINTFORMW 「本を積むのは得意なんですけどね」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:59:����
-		PRINTFORMW �u%CALLNAME:MASTER%����B���x���b�N�o�����V���O�̖{�����݂����܂��傤���H�v
+	IF TALENT:59:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さん。今度ロックバランシングの本をお貸ししましょうか？」
 	ELSE
-		PRINTFORMW �u��肭�Ȃ�ɂ̓��b�N�o�����V���O�̖{��ǂ�ł݂�Ɨǂ��Ǝv���܂���v
+		PRINTFORMW 「上手くなるにはロックバランシングの本を読んでみると良いと思いますよ」
 	ENDIF
 ENDIF
 
 @StoneMessage_76(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�O�r�̐���ē��l�I����ˏ������[�I�v
+	PRINTFORMW 「三途の水先案内人！小野塚小町だー！」
 	PRINTFORMW
-	IF TALENT:76:����
-		PRINTFORMW �u����%CALLNAME:MASTER%����Ȃ����c���������������炨�O����ɉ��������Ă��炨�����ȁ�v
+	IF TALENT:76:恋慕
+		PRINTFORMW 「おっ%CALLNAME:MASTER%じゃないか…あたいが勝ったらお前さんに何か奢ってもらおうかな♪」
 	ELSE
-		PRINTFORMW �u�ʔ������Ƃ���Ă邶��Ȃ����c�������������Ă����v
+		PRINTFORMW 「面白いことやってるじゃないか…あたいも混ぜてくれよ」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:76:����
-		PRINTFORMW �u���ꂽ�B%CALLNAME:MASTER%�ɂ͂������̂���ׂ����������Ă�낤�v
+	IF TALENT:76:恋慕
+		PRINTFORMW 「やられた。%CALLNAME:MASTER%にはあたいのけるべこすを一つくれてやろう」
 	ELSE
-		PRINTFORMW �u���������ׁX�Ƃ�����Ƃ͂�����Ƌ�肾�ȁv
+		PRINTFORMW 「こういう細々とした作業はちょっと苦手だな」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:76:����
-		PRINTFORMW �u�������̏����B����̓��e�����ǁc�����������Ö����ɍs�������ȁB���x�l���f�[�g���v
+	IF TALENT:76:恋慕
+		PRINTFORMW 「あたいの勝ち。奢りの内容だけど…ああそうだ甘味屋に行きたいな。今度人里デートだ」
 	ELSE
-		PRINTFORMW �u���̂܂܍s���ΗD���B�T�{����ɏ܋�����ɓ���Ȃ�čō�����Ȃ����v
+		PRINTFORMW 「このまま行けば優勝。サボれる上に賞金が手に入るなんて最高じゃないか」
 	ENDIF
 ENDIF
 
 @StoneMessage_90(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�����񓹂Ȑ�l�I跐M���[�I�v
+	PRINTFORMW 「無理非道な仙人！霍青娥だー！」
 	PRINTFORMW
-	IF TALENT:90:����
-		PRINTFORMW �u%CALLNAME:MASTER%����̍l���Ă��邱�Ƃ͂킩��܂��v
-		PRINTFORMW �u�ł������q�̗�ɉ������悤�Ǝv���Ă����ɂ���킯�ł͌����Ă���܂����񑩂��܂��v
-		PRINTFORMW �u�����āc�c�c�c�b�̑����͎����̂��Ƃɂ��܂��傤���v
+	IF TALENT:90:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さんの考えていることはわかります」
+		PRINTFORMW 「ですが水子の霊に何かしようと思ってここにいるわけでは決してありませんわ約束します」
+		PRINTFORMW 「だって…………話の続きは試合のあとにしましょうか」
 	ELSE
-		PRINTFORMW �u�ӂӂ��I���茩���ł���ˁv
+		PRINTFORMW 「ふふっ選り取り見取りですわね」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:90:����
-		PRINTFORMW �u�����Ă���Ȃ��Ƃ���%CALLNAME:MASTER%����Ɍ���ꂽ������܂�����́v
+	IF TALENT:90:恋慕
+		PRINTFORMW 「だってそんなことして%CALLNAME:MASTER%さんに嫌われたくありませんもの」
 	ELSE
-		PRINTFORMW �u�������̂ō����̂Ƃ���͈���������Ƃ��܂��傤�v
+		PRINTFORMW 「負けたので今日のところは引き下がるとしましょう」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:90:����
-		PRINTFORMW �u%CALLNAME:MASTER%����Ɍ���ꂽ���Ȃ��ł���c�c�܂�����͂���Ƃ��Ď������������ł��̂ŏ����͂��������Ă����܂���v
+	IF TALENT:90:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さんに嫌われたくないですよ……まあそれはそれとして私負けず嫌いですので勝ちはいただいていきますわ」
 	ELSE
-		PRINTFORMW �u�ǁ[��[�Ɂ[���[�܁[����[���[���[�ˁ[��v
+		PRINTFORMW 「どーれーにーしーまーしょーうーかーねー♪」
 	ENDIF
 ENDIF
 @StoneMessage_92(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�������i�镗���t�I�����z�s���[�I�v
+	PRINTFORMW 「龍脈を司る風水師！物部布都だー！」
 	PRINTFORMW
-	IF TALENT:92:����
-		PRINTFORMW �u%CALLNAME:MASTER%�Ƒ��q�l���Q�����Ă���̂��Ⴉ�����Q������͕̂K�R�I�v
+	IF TALENT:92:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%と太子様が参加しているのじゃから我も参加するのは必然！」
 	ELSE
-		PRINTFORMW �u���q�l���Q�����Ă���̂��Ⴉ�����Q������͕̂K�R�I�v
+		PRINTFORMW 「太子様が参加しているのじゃから我も参加するのは必然！」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:92:����
-		PRINTFORMW �u��̎u�������p���ő���ɗD�����Ă�����`�I�v
+	IF TALENT:92:恋慕
+		PRINTFORMW 「我の志を引き継いで代わりに優勝しておくれ～！」
 	ELSE
-		PRINTFORMW �u���イ�܁[���c�c�ς񂾐΂̐����M�̐�������ʁc�c�v
+		PRINTFORMW 「きゅうまーい……積んだ石の数も皿の数も足りぬ……」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:92:����
-		PRINTFORMW �u%CALLNAME:MASTER%�̎u�������p���ŉ䂪�D�����Ă�낤�I�v
+	IF TALENT:92:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%の志を引き継いで我が優勝してやろう！」
 	ELSE
-		PRINTFORMW �u�΂̉͌��ŕ����̌��ʂ��o��̂������S�z���Ă��������v�Ȃ悤����ȁI�v
+		PRINTFORMW 「賽の河原で風水の効果が出るのか少し心配していたが大丈夫なようじゃな！」
 	ENDIF
 ENDIF
 
 @StoneMessage_106(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�_���`�ň����ɍ��鏗�w���I�F����俎q���[�I�v
+	PRINTFORMW 「神秘主義で扱いに困る女学生！宇佐見菫子だー！」
 	PRINTFORMW
-	IF TALENT:106:����
-		PRINTFORMW �u%CALLNAME:MASTER%����Ȃ��I�������������̒��H�̃W���[�X�����łǂ��H�v
+	IF TALENT:106:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%じゃない！勝った方が次の昼食のジュース代奢りでどう？」
 	ELSE
-		PRINTFORMW �u���q�̗�̐ΐςݑ��in�O�r�̐�c���������̂��̌��ł��邩�炱���͗ǂ��̂�ˁ`�v
+		PRINTFORMW 「水子の霊の石積み大会in三途の川…こういうのが体験できるからここは良いのよね～」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:106:����
-		PRINTFORMW �u�������`����̂��łɎ��̒��H�͉���ňꏏ�ɐH�ׂ܂���v
+	IF TALENT:106:恋慕
+		PRINTFORMW 「負けた～奢りのついでに次の昼食は屋上で一緒に食べましょ」
 	ELSE
-		PRINTFORMW �u���\�͂𕕂�����Ǝ��͂����̂��アJK�Ȃ̂�v
+		PRINTFORMW 「超能力を封じられると私はただのか弱いJKなのよ」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:106:����
-		PRINTFORMW �u�������|����̂��łɎ��̒��H�͍Z�ɗ��ňꏏ�ɐH�ׂ܂���v
+	IF TALENT:106:恋慕
+		PRINTFORMW 「勝った－奢りのついでに次の昼食は校舎裏で一緒に食べましょ」
 	ELSE
-		PRINTFORMW �u���q�����Ɛΐς݂͖����H�����������A���̓��b�N�o�����V���O���Ă����̂����s���Ă�̂�v
+		PRINTFORMW 「女子高生と石積みは無縁？ちっちっち、今はロックバランシングっていうのが流行ってるのよ」
 	ENDIF
 ENDIF
 
 @StoneMessage_113(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�n���̏��_�l�I�w�J�[�e�B�A�E���s�X���Y�����[�I�v
+	PRINTFORMW 「地獄の女神様！ヘカーティア・ラピスラズリだー！」
 	PRINTFORMW
-	IF TALENT:113:����
-		PRINTFORMW �u����%CALLNAME:MASTER%���Q�����Ă��́B���Ⴀ������ƒ���؂��Ă��܂���������v
+	IF TALENT:113:恋慕
+		PRINTFORMW 「あら%CALLNAME:MASTER%も参加してたの。じゃあちょっと張り切ってしまおうかしら」
 	ELSE
-		PRINTFORMW �u�n���̏��_�̂��E�ю��@����v
-		PRINTFORMW �F��ȈӖ��ŔE�ׂĂ͋��Ȃ��C������c
+		PRINTFORMW 「地獄の女神のお忍び視察わよん」
+		PRINTFORMW 色んな意味で忍べては居ない気がする…
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:113:����
-		PRINTFORMW �u���Ύ��̂��C�ɓ���̐l�Ԃˁv
+	IF TALENT:113:恋慕
+		PRINTFORMW 「流石私のお気に入りの人間ね」
 	ELSE
-		PRINTFORMW �u�����͎��̕����ˁB���Ȃ����X��邶��Ȃ��v
+		PRINTFORMW 「勝負は私の負けね。あなた中々やるじゃない」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:113:����
-		PRINTFORMW �u����A%CALLNAME:MASTER%�̑O��������Ă�����Ɩ{�C���o����������݂����v
+	IF TALENT:113:恋慕
+		PRINTFORMW 「あら、%CALLNAME:MASTER%の前だからってちょっと本気を出しちゃったみたい」
 	ELSE
-		PRINTFORMW �u�n���͎��̃z�[���O���E���h�����́B�����ȒP�ɂ͕����Ȃ�����v
+		PRINTFORMW 「地獄は私のホームグラウンドだもの。そう簡単には負けないわよん」
 	ENDIF
 ENDIF
 
 @StoneMessage_121(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�X�Ő�瑂������@�n���I��c���������[�I�v
+	PRINTFORMW 「森で垂迹した魔法地蔵！矢田寺成美だー！」
 	PRINTFORMW
-	IF TALENT:121:����
-		PRINTFORMW �u����%CALLNAME:MASTER%�H�܁A�����Ȃ����[�I�v
+	IF TALENT:121:恋慕
+		PRINTFORMW 「えっ%CALLNAME:MASTER%？ま、負けないわよー！」
 	ELSE
-		PRINTFORMW �u�n���̂��������Ƃ��Đ΂��ς܂�邱�Ƃ�����̂�[������ςݕ��͂悭�m���Ă��[�I�v
+		PRINTFORMW 「地蔵のお供え物として石が積まれることがあるのよーだから積み方はよく知ってるわー！」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:121:����
-		PRINTFORMW �u�����A������������v
-		PRINTFORMW �u�܂�%CALLNAME:MASTER%�ɕ�����Ȃ炢�����ȁv
+	IF TALENT:121:恋慕
+		PRINTFORMW 「あらら、負けちゃった」
+		PRINTFORMW 「まあ%CALLNAME:MASTER%に負けるならいいかな」
 	ELSE
-		PRINTFORMW �u�����ė�ÂɂȂ��ċC�Â������ǁc�n�����΂̉͌��ł���Ȃ��Ƃ��Ă�̕s�����C�������[�v
-		PRINTFORMW �u���␅�q�̋~���ɂȂ��Ă��邩�炢���̂�����[�H�v
+		PRINTFORMW 「負けて冷静になって気づいたけど…地蔵が賽の河原でこんなことしてるの不味い気がするわー」
+		PRINTFORMW 「いや水子の救いになっているからいいのかしらー？」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:121:����
-		PRINTFORMW �u�܂��܂��͂��L��]���Ă��[�I%CALLNAME:MASTER%���̌タ����ƕt�������āI�v
+	IF TALENT:121:恋慕
+		PRINTFORMW 「まだまだ力が有り余ってるわー！%CALLNAME:MASTER%この後ちょっと付き合って！」
 	ELSE
-		PRINTFORMW �u�c�O�A���O�A�܂����c�c�����Ō����̂͂�����ƕs������ˁv
+		PRINTFORMW 「残念、無念、また来……ここで言うのはちょっと不味いわね」
 	ENDIF
 ENDIF
 
 @StoneMessage_124(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u���ɂ̐�Δ�_�I�������B��ނ��[�I�v
+	PRINTFORMW 「究極の絶対秘神！摩多羅隠岐奈だー！」
 	PRINTFORMW
-	IF TALENT:124:����
-		PRINTFORMW �u����%CALLNAME:MASTER%����Ȃ����c���̉ؗ�Ȑΐς݂������Ă�낤�I����邭�炢�̂��ȁI�v
+	IF TALENT:124:恋慕
+		PRINTFORMW 「おっ%CALLNAME:MASTER%じゃないか…私の華麗な石積みを見せてやろう！惚れるくらいのをな！」
 	ELSE
-		PRINTFORMW �u�c�c��Ɍ����Ă����������~�߂�̂͋֎~������ȁv
+		PRINTFORMW 「……先に言っておくが時を止めるのは禁止だからな」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:124:����
-		PRINTFORMW �u���ꂽ�[�I������%CALLNAME:MASTER%�ˁB���̎��̐ΐς݃X�s�[�h������Ȃ�āv
+	IF TALENT:124:恋慕
+		PRINTFORMW 「やられたー！さすが%CALLNAME:MASTER%ね。この私の石積みスピードを上回るなんて」
 	ELSE
-		PRINTFORMW �u���ɂ̐�Δ�_�̈Í��ΐς݂𒴂���ΐς݂Ƃ́c�c�Ȃ��Ȃ����ǂ��낪���邶��Ȃ����v
+		PRINTFORMW 「究極の絶対秘神の暗黒石積みを超える石積みとは……なかなか見どころがあるじゃないか」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:124:����
-		PRINTFORMW �u�������L�O�ɉB��ނ̔\�y�u���`�I�\�̋��˂Ƃ����b�͓�l�̒j���爤���ꂽ���Ƃ������Œn���ŋꂵ�ޏ��̘b�Ȃ񂾁v
-		PRINTFORMW �u�����ɂ����Ă͗D�_�s�f�ȃ��e�鏗�͂��ꂾ���ō߂Ȃ̂��c�܂����̓��e����e�����c���l�ɍ�����悤�Ƃ���������鑊��͈�l����������ȁv
+	IF TALENT:124:恋慕
+		PRINTFORMW 「勝った記念に隠岐奈の能楽講座～！能の求塚という話は二人の男から愛されたことが原因で地獄で苦しむ女の話なんだ」
+		PRINTFORMW 「仏教においては優柔不断なモテる女はそれだけで罪なのさ…まあ私はモテる美貌だが…何人に惚れられようとも私が惚れる相手は一人だけだからな」
 	ELSE
-		PRINTFORMW �u�������L�O�ɉB��ނ̔\�y�u���`�I�O�r�̐�͔\�y�Ƃ̊֌W���[���񂾂�ˁv
-		PRINTFORMW �u�\�y�̋��|��͂��̐��Ƃ��̐����Ȃ��ꏊ��\���Ă��邼�v
+		PRINTFORMW 「勝った記念に隠岐奈の能楽講座～！三途の川は能楽との関係が深いんだよね」
+		PRINTFORMW 「能楽の橋掛りはあの世とこの世をつなぐ場所を表しているぞ」
 	ENDIF
 ENDIF
 
 @StoneMessage_127(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u��炪���q�̃A�C�h���I�^���Ԃ��[�I�I�I�v
+	PRINTFORMW 「我らが水子のアイドル！戎瓔花だー！！！」
 	PRINTFORMW
-	IF TALENT:127:����
-		PRINTFORMW �u%CALLNAME:MASTER%�c�����܂ŗ���Ƃ͎v��Ȃ������v
-		PRINTFORMW �u�����炠�Ȃ��ł��c���Ȃ������炱��������͂��Ȃ���B�ςݐ΂͐_���ő����̂����炻��Ȃ͖̂���������ˁv
-		PRINTFORMW �u����������I�S�ǂ��������ɗ���Ȃ����炢�̔M�������ɂ��܂���I�v
+	IF TALENT:127:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%…ここまで来るとは思わなかった」
+		PRINTFORMW 「いくらあなたでも…あなただからこそ手加減はしないよ。積み石は神聖で尊いのだからそんなのは無粋だからね」
+		PRINTFORMW 「さあ勝負よ！鬼どもが崩しに来れないくらいの熱い勝負にしましょ！」
 	ELSE
-		PRINTFORMW �u%CALLNAME:MASTER%�c�����܂ŗ���Ƃ͎v��Ȃ������v
-		PRINTFORMW �u�ǂ�ȑ���ł�������͂��Ȃ���B�ςݐ΂͐_���ő����̂����炻��Ȃ͖̂���������ˁv
-		PRINTFORMW �u����������I�S�ǂ��������ɗ���Ȃ����炢�̔M�������ɂ��܂���I�v
+		PRINTFORMW 「%CALLNAME:MASTER%…ここまで来るとは思わなかった」
+		PRINTFORMW 「どんな相手でも手加減はしないよ。積み石は神聖で尊いのだからそんなのは無粋だからね」
+		PRINTFORMW 「さあ勝負よ！鬼どもが崩しに来れないくらいの熱い勝負にしましょ！」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:127:����
-		PRINTFORMW �u�������c�����I�܂�������������Ȃ�āI���΂ˁI%CALLNAME:MASTER%�I�v
+	IF TALENT:127:恋慕
+		PRINTFORMW 「ぐぐぐ…強い！まさか私が負けるなんて！流石ね！%CALLNAME:MASTER%！」
 	ELSE
-		PRINTFORMW �u�������c�����I�܂�������������Ȃ�āI�v
+		PRINTFORMW 「ぐぐぐ…強い！まさか私が負けるなんて！」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:127:����
-		PRINTFORMW �u���M�����킢�������c%CALLNAME:MASTER%�̐������l����Ǝ��͊�Ȃ������v
+	IF TALENT:127:恋慕
+		PRINTFORMW 「白熱した戦いだった…%CALLNAME:MASTER%の成長を考えると次は危ないかも」
 	ELSE
-		PRINTFORMW �u���M�����킢�������c���͊�Ȃ������v
+		PRINTFORMW 「白熱した戦いだった…次は危ないかも」
 	ENDIF
 ELSEIF ARGS == "lastbattle_b"
-	PRINTFORMW �u��炪���q�̃A�C�h���I�^���Ԃ��[�I�I�I�v
+	PRINTFORMW 「我らが水子のアイドル！戎瓔花だー！！！」
 	PRINTFORMW
-	IF TALENT:127:����
-		PRINTFORMW �u���̊K���ɗ������Ă��Ƃ͖{�C�̖{�C�̐킢�����������Ă��Ƃ���ˁv
-		PRINTFORMW �u�O����f�����������������͂Ȃ���������Ǎ��Ȃ�ߋ��ō��ɐςݏグ���邩���v
-		PRINTFORMW �u����������I���̎��B�̉����ŁI%CALLNAME:MASTER%�ɂ����ĕ��������Ȃǂ��炳�疳����I�v
+	IF TALENT:127:恋慕
+		PRINTFORMW 「この階級に来たってことは本気の本気の戦いをしたいってことだよね」
+		PRINTFORMW 「前回油断も手加減もしたつもりはなかったけれど今なら過去最高に積み上げられるかも」
+		PRINTFORMW 「さあ勝負よ！この私達の王国で！%CALLNAME:MASTER%にだって負けるつもりなどさらさら無いわ！」
 	ELSE
-		PRINTFORMW �u���̊K���ɗ������Ă��Ƃ͖{�C�̖{�C�̐킢�����������Ă��Ƃ���ˁv
-		PRINTFORMW �u�O����f�����������������͂Ȃ���������Ǎ��Ȃ�ߋ��ō��ɐςݏグ���邩���v
-		PRINTFORMW �u����������I���̎��B�̐��q�̉����ŁI���������Ȃǂ��炳�疳����I�v
+		PRINTFORMW 「この階級に来たってことは本気の本気の戦いをしたいってことだよね」
+		PRINTFORMW 「前回油断も手加減もしたつもりはなかったけれど今なら過去最高に積み上げられるかも」
+		PRINTFORMW 「さあ勝負よ！この私達の水子の王国で！負けるつもりなどさらさら無いわ！」
 	ENDIF
 ELSEIF ARGS == "lastbattle_w"
-	IF TALENT:127:����
-		PRINTFORMW �u���߂łƂ��I���Ύ��̍D���Ȑl�I���Ȃ��͂����ΐς݃}�X�^�[��I�v
+	IF TALENT:127:恋慕
+		PRINTFORMW 「おめでとう！流石私の好きな人！あなたはもう石積みマスターよ！」
 	ELSE
-		PRINTFORMW �u���߂łƂ��I�����܂ł����Ȃ�Đ����I���Ȃ��͂����ΐς݃}�X�^�[��I�v
+		PRINTFORMW 「おめでとう！ここまでこれるなんて凄い！あなたはもう石積みマスターよ！」
 	ENDIF
 ELSEIF ARGS == "lastbattle_l"
-	IF TALENT:127:����
-		PRINTFORMW �u������[�I%CALLNAME:MASTER%�ɏ������[�I���x���W�B���I�v
+	IF TALENT:127:恋慕
+		PRINTFORMW 「やったー！%CALLNAME:MASTER%に勝ったー！リベンジ達成！」
 	ELSE
-		PRINTFORMW �u������[�I���x���W�B���I�v
+		PRINTFORMW 「やったー！リベンジ達成！」
 	ENDIF
 ENDIF
 
 @StoneMessage_129(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�n���֏��̔ԓ��_�I��n�v�̉̂��[�I�v
+	PRINTFORMW 「地獄関所の番頭神！庭渡久侘歌だー！」
 	PRINTFORMW
-	IF TALENT:129:����
-		PRINTFORMW �u�����I�H%CALLNAME:MASTER%����I�H�c���Ȃ�����ł��c�āA��͔����܂����I�I�v
+	IF TALENT:129:恋慕
+		PRINTFORMW 「えっ！？%CALLNAME:MASTER%さん！？…あなた相手でも…て、手は抜きませんよ！！」
 	ELSE
-		PRINTFORMW �u���Q����腖��l���痊�܂ꂽ���d���ł����c������Ƃ����Ď�͔����܂����I�v
+		PRINTFORMW 「大会参加は閻魔様から頼まれたお仕事ですが…だからといって手は抜きませんよ！」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:129:����
-		PRINTFORMW �u����ς�%CALLNAME:MASTER%����ɂ͂��Ȃ��܂���ˁc�v
+	IF TALENT:129:恋慕
+		PRINTFORMW 「やっぱり%CALLNAME:MASTER%さんにはかないませんね…」
 	ELSE
-		PRINTFORMW �u���\�Ȃ��_�O�Ō�����܂����I�v
+		PRINTFORMW 「結構なお点前で御座いました！」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:129:����
-		PRINTFORMW �u%CALLNAME:MASTER%���� �����⒲�q������������ł����H�v
+	IF TALENT:129:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さん もしや調子が悪かったんですか？」
 	ELSE
-		PRINTFORMW �u���̎����͊ȒP�ɏ��Ă�قǊÂ��͂Ȃ��̂ł������܂��v
+		PRINTFORMW 「私の試練は簡単に勝てるほど甘くはないのでございます」
 	ENDIF
 ENDIF
 
 @StoneMessage_132(ARGS)
 IF ARGS == "beginning"
-	PRINTFORMW �u�Ǘ��������o�������`�_�I�����_�ݕP���[�I�v
+	PRINTFORMW 「孤立無援が誂えた造形神！埴安神袿姫だー！」
 	PRINTFORMW
-	IF TALENT:132:����
-		PRINTFORMW �u����%CALLNAME:MASTER%�c�c�ԈႦ�đ��ςݕ���ɓo�^��������ċC��肵�ĂȂ������̂�����ǂ�����Ƃ��C���킢�Ă�����v
+	IF TALENT:132:恋慕
+		PRINTFORMW 「あら%CALLNAME:MASTER%……間違えて早積み部門に登録しちゃって気乗りしてなかったのだけれどちょっとやる気がわいてきたわ」
 	ELSE
-		PRINTFORMW �u�ԈႦ�đ��ςݕ���ɓo�^�������������ǂ���͂���Ƃ��ď����ɍs�����Ă��炤���v
+		PRINTFORMW 「間違えて早積み部門に登録しちゃったけれどそれはそれとして勝ちに行かせてもらうわよ」
 	ENDIF
 ELSEIF ARGS == "win"
-	IF TALENT:132:����
-		PRINTFORMW �u%CALLNAME:MASTER%�̐ς񂾐΁c�|�p����ł��s�����������ǎ����ۛ��ڂ�����ˁv
+	IF TALENT:132:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%の積んだ石…芸術部門でも行けそうだけど私の贔屓目かしらね」
 	ELSE
-		PRINTFORMW �u����ς�|�p����ɍs������������c�c�v
+		PRINTFORMW 「やっぱり芸術部門に行きたかったわ……」
 	ENDIF
 ELSEIF ARGS == "lose"
-	IF TALENT:132:����
-		PRINTFORMW �u����%CALLNAME:MASTER%�I���ς݂ŏo�������̃I�u�W�F�c�C���X�s���[�V�����������Ă��Ȃ��H�v
+	IF TALENT:132:恋慕
+		PRINTFORMW 「見て%CALLNAME:MASTER%！早積みで出来たこのオブジェ…インスピレーションが沸いてこない？」
 	ELSE
-		PRINTFORMW �u�����������Ă����������̂͐Α��ɂ��悤������v
+		PRINTFORMW 「せっかく勝てたし今日作るのは石像にしようかしら」
 	ENDIF
 ENDIF

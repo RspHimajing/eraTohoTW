@@ -1,36 +1,36 @@
-;-------------------------------------------------
-;�����ɓ���
+﻿;-------------------------------------------------
+;部屋に入る
 ;-------------------------------------------------
 @COM698
-#DIM �����̉���
-#DIM ���C
-#DIM ���i
+#DIM 部屋の汚れ
+#DIM 浮気
+#DIM 嫉妬
 
-;�ʂ̎q�ƃf�[�g��
-IF FLAG:�f�[�g���� != TARGET && FLAG:�f�[�g���� != 0
-	PRINTFORM %OMANEKI_PLACE()%�ɓ��낤�Ƃ������A%CALLNAME:(FLAG:�f�[�g����)%�Ɏv���������ɂ܂ꂽ
+;別の子とデート中
+IF FLAG:デート相手 != TARGET && FLAG:デート相手 != 0
+	PRINTFORM %OMANEKI_PLACE()%に入ろうとしたが、%CALLNAME:(FLAG:デート相手)%に思いっきり睨まれた
 	RETURN -1
 ENDIF
 
-;�����ĂȂ����`�F�b�N
-���C = 0
-���i = 0
+;見られてないかチェック
+浮気 = 0
+嫉妬 = 0
 FOR LOCAL,1,CHARANUM
-	IF LOCAL != TARGET && CFLAG:LOCAL:���݈ʒu == CFLAG:MASTER:���݈ʒu
+	IF LOCAL != TARGET && CFLAG:LOCAL:現在位置 == CFLAG:MASTER:現在位置
 		SIF LOCAL == 60
-			���i = 60
-		SIF TALENT:LOCAL:���� && CFLAG:LOCAL:�M���x < 1000
-			���C = LOCAL
+			嫉妬 = 60
+		SIF TALENT:LOCAL:恋慕 && CFLAG:LOCAL:信頼度 < 1000
+			浮気 = LOCAL
 	ENDIF
 NEXT
-;�p���X�B���o����4�l���Z��ł���n��a�͂��Ȃ��Փx������
-;�A���L�������삯���Ă���̂œ�҂��Ă�Ƒ��
-IF ���i || ���C
-	PRINTFORM %OMANEKI_PLACE()%�ɓ��낤�Ƃ������A
-	IF ���i
-		PRINTFORMW �S�̂悤�Ȍ`����%CALLNAME:���i%�Ɏז����ꂽ
+;パルスィが出現し4人も住んでいる地霊殿はかなり難易度が高い
+;連動キャラも駆けつけてくるので二股してると大変
+IF 嫉妬 || 浮気
+	PRINTFORM %OMANEKI_PLACE()%に入ろうとしたが、
+	IF 嫉妬
+		PRINTFORMW 鬼のような形相の%CALLNAME:嫉妬%に邪魔された
 	ELSE
-		PRINTFORMW ���b�Ȋ������%CALLNAME:���C%�ɌĂю~�߂�ꂽ
+		PRINTFORMW 怪訝な顔をした%CALLNAME:浮気%に呼び止められた
 	ENDIF
 	RETURN -1
 ENDIF
@@ -40,63 +40,66 @@ CALL OMANEKI_ENTER(TARGET)
 RETURN 1
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;�����ɓ���
+;部屋に入る
 @COM_ABLE698
 
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(698)
 	RETURN RESULT
-;�d����
-SIF CFLAG:�s�� == 5
+;仕事中
+SIF CFLAG:行動 == 5
 	RETURN 0
-;����ɂ��Ȃ�
-SIF CFLAG:MASTER:���݈ʒu != CFLAG:����ʒu
+;自宅にいない
+SIF CFLAG:MASTER:現在位置 != CFLAG:自宅位置
 	RETURN 0
-;�Ƃ肠�������炾�������@������ǉ�
-SIF !TALENT:���� && !TCVAR:TARGET:���� && TALENT:�Z�t�� != 2
+;とりあえず恋慕だけ条件　発情も追加
+SIF !TALENT:恋慕 && !TCVAR:TARGET:発情 && TALENT:セフレ != 2
 	RETURN 0
-;�O�o���ĂȂ�
-SIF !CHK_DATENOW(CFLAG:MASTER:�f�[�g��)
+;外出してない
+SIF !CHK_DATENOW(CFLAG:MASTER:デート中)
 	RETURN 0
-;�ʂ̎q�ƃf�[�g��,�ʔ����̂ŃR�}���h�͎��s�ł���悤��
-;SIF FLAG:�f�[�g���� != TARGET && FLAG:�f�[�g���� != 0
+;別の子とデート中,面白いのでコマンドは実行できるように
+;SIF FLAG:デート相手 != TARGET && FLAG:デート相手 != 0
 ;	RETURN 0
-;�{���Ă��炾�߁i�o�O���p�ł�����j
-SIF BASE:�{�� > 50
+;怒ってたらだめ（バグ回避用でもある）
+SIF BASE:怒り > 50
 	RETURN 0
-;������
-SIF CFLAG:����
+;睡眠中
+SIF CFLAG:睡眠
 	RETURN 0
-;���Ԓ�~��
+;時間停止中
 SIF FLAG:70
+	RETURN 0
+;潜伏モード中は不可
+SIF GETBIT(FLAG:潜伏,0)
 	RETURN 0
 RETURN 1
 
 ;-------------------------------------------------
-;�O������
+;外泊処理
 ;-------------------------------------------------
 @OMANEKI_ENTER(ARG)
-#DIM �����̉���
+#DIM 部屋の汚れ
 
-;�������t���O��ARG����
-CFLAG:ARG:������ = ARG
-CFLAG:MASTER:������ = ARG
+;お招きフラグにARGを代入
+CFLAG:ARG:お招き = ARG
+CFLAG:MASTER:お招き = ARG
 
-;�����ʒu��OMANEKIBEYA()=98�ɂ���
-CFLAG:ARG:�����ʒu = OMANEKIBEYA()
-;�ړ�������
-CFLAG:ARG:���݈ʒu = OMANEKIBEYA()
-CFLAG:MASTER:���݈ʒu = OMANEKIBEYA()
+;初期位置をOMANEKIBEYA()=98にする
+CFLAG:ARG:初期位置 = OMANEKIBEYA()
+;移動させる
+CFLAG:ARG:現在位置 = OMANEKIBEYA()
+CFLAG:MASTER:現在位置 = OMANEKIBEYA()
 
-;�����̉���
-;��x�����Ă�����Q�Ƃ���
-IF TCVAR:ARG:�����������̉��� > 0
-	YOGORE:(OMANEKIBEYA()) = TCVAR:ARG:�����������̉���
+;部屋の汚れ具合
+;一度入っていたら参照する
+IF TCVAR:ARG:お招き部屋の汚れ > 0
+	YOGORE:(OMANEKIBEYA()) = TCVAR:ARG:お招き部屋の汚れ
 ELSE
-	;�ŏ��ɓ��鎞�͉��L�ϐ��ˑ��i�q���ȉ�=�ō�,����=��,�݊�=��,����=�S�~�̎R�j
-	�����̉��� = MAX(1999 + (TALENT:ARG:61 * 2000), 0) 
-	YOGORE:(OMANEKIBEYA()) = �����̉���
-	TCVAR:ARG:�����������̉��� = �����̉���
+	;最初に入る時は汚臭耐性依存（敏感以下=最高,普通=中,鈍感=低,無視=ゴミの山）
+	部屋の汚れ = MAX(1999 + (TALENT:ARG:61 * 2000), 0) 
+	YOGORE:(OMANEKIBEYA()) = 部屋の汚れ
+	TCVAR:ARG:お招き部屋の汚れ = 部屋の汚れ
 ENDIF

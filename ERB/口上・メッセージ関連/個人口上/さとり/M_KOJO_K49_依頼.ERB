@@ -1,48 +1,48 @@
-@M_KOJO_IRAIEXIST_K49(IRAI_NO)
-#DIM  IRAI_NO   ;�}���������ʈ˗��i���o�[
-;������}�����������ꍇ�́A�hRETURN 0�h�ɕύX���邱��
-;���Ƃ��͒N�����P����������Ȃ񂩂��܂���
+﻿@M_KOJO_IRAIEXIST_K49(IRAI_NO)
+#DIM  IRAI_NO   ;抑制させる一般依頼ナンバー
+;動きを抑制させたい場合は、”RETURN 0”に変更すること
+;さとりんは誰かを襲撃させたりなんかしません
 SELECTCASE IRAI_NO
-	;�|������`���āi���������FTARGET�����C���}�b�v�ݏZ�j
+	;掃除を手伝って（発生条件：TARGETがメインマップ在住）
 	CASE 1
 		RETURN 1
-	;���Ԃɐ��������āi���������FTARGET��MASTER�N���\�̎���Z�܂����A���C���}�b�v�ݏZ���A�e���Q�ȏ�j
+	;お花に水をあげて（発生条件：TARGETがMASTER侵入可能の自宅住まいかつ、メインマップ在住かつ、親密２以上）
 	CASE 2
 		RETURN 1
-	;��������ɂ����ځi���������FTARGET��TALENT:�c�t�����j
+	;いっしょにあそぼ（発生条件：TARGETがTALENT:幼稚持ち）
 	CASE 3
 		RETURN 1
-	;�������ɂȂ肽���i���������FTARGET�̗����Z�\��MASTER�������AMASTER�̗����Z�\���Q�ȏォ�A�e�����R�ȏ�j
+	;料理上手になりたい（発生条件：TARGETの料理技能がMASTER未満かつ、MASTERの料理技能が２以上かつ、親密が３以上）
 	CASE 4
 		RETURN 1
-	;���P�ɂ������āi���������FTARGET�̐퓬�\�͂�MASTER�ȉ����A�e�����Q�ȏォ�A�l���ȊO�j
+	;特訓につきあって（発生条件：TARGETの戦闘能力がMASTER以下かつ、親密が２以上かつ、人里以外）
 	CASE 5
 		RETURN 1
-	;�N�������āI�i���������FTARGET�̋��{��MASTER�ȉ��j
+	;誰か教えて！（発生条件：TARGETの教養がMASTER以下）
 	CASE 6
 		RETURN 1
-	;��|�����I���Ȃ��i���������FTARGET�����C���}�b�v�ݏZ���A�~��15������31���܂ł��A�e�����R�ȏ�j
+	;大掃除が終わらない（発生条件：TARGETがメインマップ在住かつ、冬の15日から31日までかつ、親密が３以上）
 	CASE 7
 		RETURN 1
-	;�莆��͂��āi���������FTARGET�̐M���x��30�ȏォ�ATARGET�ɕ��ʑ��肪�ݒ肳��Ă���iFUNC_IRAI.ERB��965�ڈȍ~�ɑ��݁j
+	;手紙を届けて（発生条件：TARGETの信頼度が30以上かつ、TARGETに文通相手が設定されている（FUNC_IRAI.ERBの965目以降に存在）
 	CASE 8
 		RETURN 1
-	;�N���̗��Ƃ����i���������FTARGET�̐M���x��30�ȏ�j
+	;誰かの落とし物（発生条件：TARGETの信頼度が30以上）
 	CASE 9
 		RETURN 1
-	;�ǂ����Ă��݂���Ȃ�(���̂܂ܗ����Ă�)�i���������FTARGET�̐M���x��30�ȏ�j
+	;どうしてもみつからない(そのまま落ちてる)（発生条件：TARGETの信頼度が30以上）
 	CASE 10
 		RETURN 1
-	;�ǂ����Ă��݂���Ȃ�(�N�����E���Ă�)�i���������FTARGET�̐M���x��30�ȏ�j
+	;どうしてもみつからない(誰かが拾ってる)（発生条件：TARGETの信頼度が30以上）
 	CASE 11
 		RETURN 1
-	;���炵�߂āI�i���������FTARGET��CSV�ɐ퓬�\�͂��P�ȏ゠��ꍇ�j
+	;懲らしめて！（発生条件：TARGETのCSVに戦闘能力が１以上ある場合）
 	CASE 12
 		RETURN 0
-	;���܂������H�ׂ����Ȃ��i���������F�킩�����P�ȊO�j
+	;うまい魚が食べたいなぁ（発生条件：わかさぎ姫以外）
 	CASE 13
 		RETURN 1
-	;���󖳂�
+	;現状無し
 	CASEELSE
 		RETURN 1
 ENDSELECT
@@ -51,344 +51,344 @@ ENDSELECT
 
 
 @M_KOJO_IRAI_K49(ROLE, SCENE, IRAI_ID)
-#DIMS ROLE     ;�L�����̗���A�˗��҂������łȂ���
-#DIMS SCENE    ;�Z���t�̕\�������^�C�~���O
-#DIM  IRAI_ID  ;�˗����̂�ID
-#DIM  CLIENT_ID;�˗���ID���������o��������
-#DIM  CHK_ID   ;�˗�ID���������o��������
-#DIMS BOOK_NAME;�{�̖���
+#DIMS ROLE     ;キャラの立場、依頼者かそうでないか
+#DIMS SCENE    ;セリフの表示されるタイミング
+#DIM  IRAI_ID  ;依頼自体のID
+#DIM  CLIENT_ID;依頼者IDだけ抜き出したもの
+#DIM  CHK_ID   ;依頼IDだけ抜き出したもの
+#DIMS BOOK_NAME;本の名称
 CHK_ID    = IRAI_ID % 1000
 CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
 SELECTCASE ROLE
 	CASE "CLIENT"
-		;��ʈ˗�
+		;一般依頼
 		IF IS_COMMON_IRAI(IRAI_ID)
-			SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-				CASE "��ʈ˗���"
+			SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+				CASE "一般依頼名"
 					SELECTCASE SCENE
-						CASE "�˗��񎦎�"
-						;�˗��������������鎞
-						CASE "�˗�������"
-						;���e�������Ď�����Ȃ�������
-						CASE "�˗������"
-						;�˗������������
-						CASE "�˗��m�F��"
-						;[366]�ň˗����e���˗��l�Ɋm�F������
-						CASE "�˗��j����"
-						;��������˗���j�����鎞
-						CASE "�˗����s���O"
-						;[367]�ň˗������s���鎞�A���s�����̑O�ɌĂяo�����
-						CASE "�˗����s����"
-						;[367]�ň˗������s���鎞�A���s�����̌�ɌĂяo�����
-						CASE "�����񍐎�"
-						;�񍐎��i�����j
-						CASE "���s�񍐎�"
-						;�񍐎��i���s�j
-						;���̑��A�񍐖Y�������؂�Ŏ��s�����ɂȂ����˗��l�ɑ��������ۂɂ��\��
+						CASE "依頼提示時"
+						;依頼を持ちかけられる時
+						CASE "依頼非受託時"
+						;内容だけ見て受託しなかった時
+						CASE "依頼受託時"
+						;依頼を受託した時
+						CASE "依頼確認時"
+						;[366]で依頼内容を依頼人に確認した時
+						CASE "依頼破棄時"
+						;受託した依頼を破棄する時
+						CASE "依頼実行直前"
+						;[367]で依頼を実行する時、実行処理の前に呼び出される
+						CASE "依頼実行直後"
+						;[367]で依頼を実行する時、実行処理の後に呼び出される
+						CASE "成功報告時"
+						;報告時（成功）
+						CASE "失敗報告時"
+						;報告時（失敗）
+						;この他、報告忘れや期限切れで失敗扱いになり後日依頼人に遭遇した際にも表示
 					ENDSELECT
 			ENDSELECT
 			RETURN
 		ENDIF
 		
-		;�ŗL�˗�
-		;�X�̈˗����ŕ���
-		;SCENE��WAIT�Ɋւ���d�l
-		;WAIT�����ł悢�@�@�@�@�F"�˗��񎦎�", "�˗�������", "�˗��m�F��", "�˗��j����", "�����񍐎�", "���s�񍐎�"
+		;固有依頼
+		;個々の依頼名で分岐
+		;SCENEのWAITに関する仕様
+		;WAIT無しでよい　　　　："依頼提示時", "依頼非受託時", "依頼確認時", "依頼破棄時", "成功報告時", "失敗報告時"
 		;
-		;�ȉ���2�͎��ۂɂ�CARRYOUT�ł̒n�̕������Ƃ̔�r�������K�v
-		;WAIT����ꂽ�ق����K�؁F"�˗����s���O", "�˗����s����"
-		SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-			CASE "�Q�l����"
+		;以下の2つは実際にはCARRYOUTでの地の文処理との比較検討が必要
+		;WAITを入れたほうが適切："依頼実行直前", "依頼実行直後"
+		SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+			CASE "参考文献"
 				SELECTCASE SCENE
-					;�˗��������������鎞
-					CASE "�˗��񎦎�"
+					;依頼を持ちかけられる時
+					CASE "依頼提示時"
 						SIF BOOK_NAME == ""
 							BOOK_NAME = %BOOKSNAME_49()%
-						IF �ח����() >= 4
-							PRINTFORML �u��l�A���̏������肢���Ă��ǂ��ł����H�v
-							PRINTFORML �u%BOOK_NAME%��T���Ď؂�Ă��Ă��炦�܂��񂩁H�v
-							PRINTFORML �u�ȑO�A���z���ɂ������Ă����Ǝ��ɂ������Ƃ�����܂�����v
-						ELSEIF �ח����() == 3
-							PRINTFORML �u�c�c�����A���傤�Ǘǂ������B%CALLNAME:MASTER%�Ȃ�%BOOK_NAME%��T���o���܂���ˁv
-							PRINTFORML �u�w����Ȃ��x�H�@�����Ȃ�āA%CALLNAME:MASTER%�ɂ͎������܂����v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u���̂����A�w�ɕ��͑ւ����Ȃ���ˁv
-							PRINTFORML �u�c�c%BOOK_NAME%��T���Ă��ė~�����̂ł����v
+						IF 陥落状態() >= 4
+							PRINTFORML 「主様、あの少しお願いしても良いですか？」
+							PRINTFORML 「%BOOK_NAME%を探して借りてきてもらえませんか？」
+							PRINTFORML 「以前、幻想郷にも入ってきたと耳にしたことがありますから」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「……ああ、ちょうど良かった。%CALLNAME:MASTER%なら%BOOK_NAME%を探し出せますよね」
+							PRINTFORML 「『解らない』？　謙遜なんて、%CALLNAME:MASTER%には似合いませんよ」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「このさい、背に腹は替えられないわね」
+							PRINTFORML 「……%BOOK_NAME%を探してきて欲しいのですが」
 						ELSE
-							PRINTFORML �u���݂܂���A%BOOK_NAME%��T���Ă��Ă͂��炦�܂��񂩁H�v
+							PRINTFORML 「すみません、%BOOK_NAME%を探してきてはもらえませんか？」
 						ENDIF
-					;���e�������Ď�����Ȃ�������
-					CASE "�˗�������"
-						IF �ח����() >= 4
-							PRINTFORML �u��l���Z�����ł����A���傤�������ł���ˁv
-							PRINTFORML �u�c�c��l���Z�����ł����v
-							PRINTFORML �u�w�������������x�H�@�����A�ʂɌ����������Ƃ͖����ł���v
-						ELSEIF �ח����() == 3
-							PRINTFORML �u�w�T���鎩�M�͖����x�H�@����Ȃ�d���Ȃ��ł��ˁv
-							PRINTFORML �u%CALLNAME:MASTER%�Ȃ�A�Ǝv�����̂ł����v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u���̒��x�̎��������H�@�ӂ��A���F�͔ڋ��҂ł����v
-							PRINTFORML �u�w���̔ڋ��҂ɗ��낤�Ƃ��������Ɂx�H�@�킴�킴�d����p�ӂ��Ă����������ł���v
+					;内容だけ見て受託しなかった時
+					CASE "依頼非受託時"
+						IF 陥落状態() >= 4
+							PRINTFORML 「主様も忙しいですし、しょうが無いですよね」
+							PRINTFORML 「……主様も忙しいですし」
+							PRINTFORML 「『何が言いたい』？　いえ、別に言いたいことは無いですよ」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「『探せる自信は無い』？　それなら仕方ないですね」
+							PRINTFORML 「%CALLNAME:MASTER%なら、と思ったのですが」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「この程度の事が無理？　ふっ、所詮は卑怯者ですか」
+							PRINTFORML 「『その卑怯者に頼ろうとしたくせに』？　わざわざ仕事を用意してあげただけですよ」
 						ELSE
-							PRINTFORML �u�����ł����A����Ȃ�d���Ȃ��ł��ˁv
+							PRINTFORML 「そうですか、それなら仕方ないですね」
 						ENDIF
-					;�˗������������
-					CASE "�˗������"
-						IF �ח����() >= 4
-							PRINTFORML �u�悩�����A���肪�Ƃ��������܂���l�v
-						ELSEIF �ח����() == 3
-							PRINTFORML �u���肪�Ƃ��������܂��A���݂܂�������ˁv
-						ELSEIF �ח����() == 2
-							PRINTFORML �u�ӂ�A���̒��x�A�����ɍς܂�����ł��傤�v
+					;依頼を受託した時
+					CASE "依頼受託時"
+						IF 陥落状態() >= 4
+							PRINTFORML 「よかった、ありがとうございます主様」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「ありがとうございます、頼みましたからね」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「ふん、この程度、即座に済ませられるでしょう」
 						ELSE
-							PRINTFORML �u��낵�����肢���܂��v
+							PRINTFORML 「よろしくお願いします」
 						ENDIF
-					;[366]�ň˗����e���˗��l�Ɋm�F������
-					CASE "�˗��m�F��"
-						IF �ח����() >= 4
-							PRINTFORML �u�T���ė~�����̂́A%BOOK_NAME%�ł��A��l�Y��Ȃ��ł��������ˁv
-						ELSEIF �ח����() == 3
-							PRINTFORML �u%BOOK_NAME%�����肢���܂��B�ʂ̖{�������Ă����Ă�����܂�����v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u%BOOK_NAME%���ƁA�������ł��傤�B���̎��͏���ł����H�v
+					;[366]で依頼内容を依頼人に確認した時
+					CASE "依頼確認時"
+						IF 陥落状態() >= 4
+							PRINTFORML 「探して欲しいのは、%BOOK_NAME%です、主様忘れないでくださいね」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「%BOOK_NAME%をお願いします。別の本を持ってこられても困りますから」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「%BOOK_NAME%だと、言ったでしょう。その耳は飾りですか？」
 						ELSE
-							PRINTFORML �u%BOOK_NAME%��T���o���Ă��������B���肢���܂��v
+							PRINTFORML 「%BOOK_NAME%を探し出してください。お願いします」
 						ENDIF
-					;��������˗���j�����鎞
-					CASE "�˗��j����"
-						IF �ח����() >= 4
-							PRINTFORML �u�c�c��l�ł��A�o���Ȃ����Ƃ��Ă�������ł��ˁv
-							PRINTFORML �u�w�����̋C�܂���x�H�@���҂��Ă���ł����ǂˁv
-							PRINTFORML �u���ҁA���Ă��̂Ɂv
-						ELSEIF �ח����() == 3
-							PRINTFORML �u�w�������Ȃ������x�H�@�T���Ȃ������̊ԈႢ�ł́H�v
-							PRINTFORML �u�ł��܂��A����������܂���ˁB�c�c���ӂ𑖂点�悤������v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u�w���C���N���Ȃ��x�H�@����Ɍ������Ȃ����\�̌�����ł��傤�v
-							PRINTFORML �u�܂��A%CALLNAME:MASTER%�̂悤�Ȗ��\�ɗ��񂾎����o�J�ł����v
+					;受託した依頼を破棄する時
+					CASE "依頼破棄時"
+						IF 陥落状態() >= 4
+							PRINTFORML 「……主様でも、出来ないことってあったんですね」
+							PRINTFORML 「『ただの気まぐれ』？　期待してたんですけどね」
+							PRINTFORML 「期待、してたのに」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「『見つけられなかった』？　探さなかったの間違いでは？」
+							PRINTFORML 「でもまあ、しかたありませんね。……お燐を走らせようかしら」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「『やる気が起きない』？　たんに見つけられない無能の言い訳でしょう」
+							PRINTFORML 「まあ、%CALLNAME:MASTER%のような無能に頼んだ私がバカでした」
 						ELSE
-							PRINTFORML �u�w����͒��߂�x�H�@�c�c�܂��A�d������܂���ˁv
+							PRINTFORML 「『今回は諦めろ』？　……まぁ、仕方ありませんね」
 						ENDIF
-					;[367]�ň˗������s���鎞�A���s�����̑O�ɌĂяo�����
-					CASE "�˗����s���O"
-						IF �ח����() >= 4
-							PRINTFORML �u�w�����܂ŗ����Ȃ玩���Ŏ؂肽�ق��������x�H�@���̂Ƃ���ł����ǂˁv
-							PRINTFORML �u����ł��A��l�ɂ��Ă��炤�̂��y�����ł�����v
-							PRINTFORML �u����ɁA��l�ɂƂ��Ă����ł��傤�H�v
-						ELSEIF �ח����() == 3
-							PRINTFORML �u�w���̎����Ŏ؂�Ȃ��x�H�@���ꂱ���A�C�܂���A�ł���v
-							PRINTFORML �u%CALLNAME:MASTER%�̍s���͌��ĂĖʔ����ł�����v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u�w�����܂ŗ����玩���ł��x���āA���񂽂��l����������o���������ɁI�v
-							PRINTFORML �u���I�@�܂������A�o���Ȃ��̂Ȃ�ŏ�����󂯂Ȃ��ł��������v
-							PRINTFORML �u�w���񂽌Ă΂��x�H�@�c�c�����́A���炵�܂����v
+					;[367]で依頼を実行する時、実行処理の前に呼び出される
+					CASE "依頼実行直前"
+						IF 陥落状態() >= 4
+							PRINTFORML 「『ここまで来たなら自分で借りたほうが早い』？　そのとおりですけどね」
+							PRINTFORML 「それでも、主様にしてもらうのが楽しいですから」
+							PRINTFORML 「それに、主様にとっても得でしょう？」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「『何故自分で借りない』？　それこそ、気まぐれ、ですよ」
+							PRINTFORML 「%CALLNAME:MASTER%の行動は見てて面白いですから」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「『ここまで来たら自分でやれ』って、あんたが人を引っ張り出したくせに！」
+							PRINTFORML 「っ！　まったく、出来ないのなら最初から受けないでください」
+							PRINTFORML 「『あんた呼ばわり』？　……そこは、失礼しました」
 						ELSE
-							PRINTFORML �u�킴�킴�����܂ň�������Ƃ��A%CALLNAME:MASTER%�͂Ђ˂���Ă܂��ˁB�ł��A�؂��̂�%CALLNAME:MASTER%�̎d���ł���v
+							PRINTFORML 「わざわざここまで引っ張るとか、%CALLNAME:MASTER%はひねくれてますね。でも、借りるのは%CALLNAME:MASTER%の仕事ですよ」
 						ENDIF
-					;[367]�ň˗������s���鎞�A���s�����̌�ɌĂяo�����
-					CASE "�˗����s����"
-						IF �ח����() >= 4
-							PRINTFORML �u���肪�Ƃ��������܂��A��l�B��������%BOOK_NAME%���ǂ߂܂��v
-							PRINTFORML �u�c�c�ł��A�킴�킴���������܂łЂ��ςĂ��Ȃ��Ă��悩�����񂶂�v
-							PRINTFORML �u�w�����̋C�܂���x�H�@�����A�{���Ɏ�l�Ƃ����l�́v
-						ELSEIF �ח����() == 3
-							PRINTFORML �u���肪�Ƃ��������܂��B�Ƃ������A�o�����̂��C���Ȃ̂ŁA%CALLNAME:MASTER%�ɗ��񂾂̂ł����v
-							PRINTFORML �u�w���܂ɂ͗ǂ����낤�x�H�@���܂ɂ́A�ł��ˁB�Ƃ͂����A%BOOK_NAME%���ǂ߂�̂͊������ł��v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u�܂������c�c�A���񂾂͎̂؂�Ă���悤�ɂł����āA�ڂ̑O�Ŏ؂��A�ł͂Ȃ��̂ł����v
-							PRINTFORML �u�w���܂ɂ͉^������x�H�@�l�Ԃł͂Ȃ��̂ŕʂɑ�������������܂��񂩂�v
+					;[367]で依頼を実行する時、実行処理の後に呼び出される
+					CASE "依頼実行直後"
+						IF 陥落状態() >= 4
+							PRINTFORML 「ありがとうございます、主様。おかげで%BOOK_NAME%が読めます」
+							PRINTFORML 「……でも、わざわざ私をここまでひっぱてこなくてもよかったんじゃ」
+							PRINTFORML 「『ただの気まぐれ』？　もう、本当に主様という人は」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「ありがとうございます。というか、出歩くのがイヤなので、%CALLNAME:MASTER%に頼んだのですが」
+							PRINTFORML 「『たまには良いだろう』？　たまには、ですね。とはいえ、%BOOK_NAME%が読めるのは嬉しいです」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「まったく……、頼んだのは借りてくるようにであって、目の前で借りろ、ではないのですが」
+							PRINTFORML 「『たまには運動しろ』？　人間ではないので別に痩せも太りもしませんから」
 						ELSE
-							PRINTFORML �u%BOOK_NAME%����ɓ��������Ƃɂ͊��ӂ��܂����A���x�����l�œ����Ă��������ˁv
+							PRINTFORML 「%BOOK_NAME%が手に入ったことには感謝しますが、今度から一人で動いてくださいね」
 						ENDIF
 						BOOK_NAME = 
-					;�񍐎��i�����j
-					CASE "�����񍐎�"
+					;報告時（成功）
+					CASE "成功報告時"
 						IF BOOK_NAME == ""
-							IF �ח����() == 2
-								PRINTFORML �u%CALLNAME:MASTER%�ɗ��ނ͎̂��ԂƂ����̖��ʂł����ˁv
+							IF 陥落状態() == 2
+								PRINTFORML 「%CALLNAME:MASTER%に頼むのは時間とお金の無駄でしたね」
 							ELSE
-								PRINTFORML �u���肪�Ƃ��������܂����v
+								PRINTFORML 「ありがとうございました」
 							ENDIF
-						ELSEIF �ח����() >= 4
-							PRINTFORML �u��l�A�����Ǝ����Ă��Ă���Ă��肪�Ƃ��������܂��v
-							PRINTFORML �u%BOOK_NAME%�A�u���Ă�Ƃ��낿���Ƃ����ł��ˁv
-							PRINTFORML �u����ŁA���ꂪ�����ˁc�c�w����Ƃ́x�H�@�ȂȂȁA�Ȃ�ł��Ȃ��ł���v
-						ELSEIF �ח����() == 3
-							PRINTFORML �u���肪�Ƃ��������܂��B�c�c%BOOK_NAME%���{���Ɏ�ɓ���Ȃ�āv
-							PRINTFORML �u�w���邩�Ȃ����킩��Ȃ�����T�������̂��x�H�@���A�������邱�Ǝ��͉̂����Ă����̂ł����v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u�x���B%CALLNAME:MASTER%�̔\�͂͏��蕨�ł����H�v
-							PRINTFORML �u�w�؂�Ă��Ă�������낤�x�H�@�����󂯂����Ƃ�����͓̂��R�̂��Ƃł��傤���v
+						ELSEIF 陥落状態() >= 4
+							PRINTFORML 「主様、ちゃんと持ってきてくれてありがとうございます」
+							PRINTFORML 「%BOOK_NAME%、置いてるところちゃんとあるんですね」
+							PRINTFORML 「これで、あれが捗るわね……『あれとは』？　ななな、なんでもないですよ」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「ありがとうございます。……%BOOK_NAME%が本当に手に入るなんて」
+							PRINTFORML 「『あるかないかわからない物を探させたのか』？　い、いえあること自体は解っていたのですが」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「遅い。%CALLNAME:MASTER%の能力は飾り物ですか？」
+							PRINTFORML 「『借りてきてやっただろう』？　引き受けたことをするのは当然のことでしょうが」
 						ELSE
-							PRINTFORML �u���肪�Ƃ��������܂��A�������ŏ�����܂����v
+							PRINTFORML 「ありがとうございます、おかげで助かりました」
 						ENDIF
 						BOOK_NAME = 
-					;�񍐎��i���s�j
-					;���̑��A�񍐖Y�������؂�Ŏ��s�����ɂȂ����˗��l�ɑ��������ۂɂ��\��
-					CASE "���s�񍐎�"
-						IF �ח����() >= 4
-							PRINTFORML �u�c�c��l�H�@���̂��肢�͖Y��Ă��\��Ȃ����ׂȂ��ƂȂ�ł����H�v
-							PRINTFORML �u�w����Ȃ��Ƃ͂Ȃ��x�H�@���ہA�����Ă��Ă���Ȃ���������Ȃ��ł����v
-							PRINTFORML �u�͂��c�c�A��l�̃o�J�v
-						ELSEIF �ח����() == 3
-							PRINTFORML �u�c�c�񑩂��炢�́A����Ē����܂��񂩁H�v
-							PRINTFORML �u�w���܂ɂ͖Y��邱�Ƃ��炢����x�H�@�c�c�͂��A�����ǂ��ł��v
-						ELSEIF �ח����() == 2
-							PRINTFORML �u����ς�𗧂����ł����ˁB�낭�Ɏd�������Ȃ��Ȃ��Ƃ��A�悭����Ő����Ă����܂��ˁv
-							PRINTFORML �u�w�������Ă�낤���x�H�@�ǂ����䏟��ɁA�����̔�������Ő����Ƃ��o�J�ɂ���������܂����v
+					;報告時（失敗）
+					;この他、報告忘れや期限切れで失敗扱いになり後日依頼人に遭遇した際にも表示
+					CASE "失敗報告時"
+						IF 陥落状態() >= 4
+							PRINTFORML 「……主様？　私のお願いは忘れても構わない些細なことなんですか？」
+							PRINTFORML 「『そんなことはない』？　実際、持ってきてくれなかったじゃないですか」
+							PRINTFORML 「はぁ……、主様のバカ」
+						ELSEIF 陥落状態() == 3
+							PRINTFORML 「……約束くらいは、守って頂けませんか？」
+							PRINTFORML 「『たまには忘れることくらいある』？　……はぁ、もう良いです」
+						ELSEIF 陥落状態() == 2
+							PRINTFORML 「やっぱり役立たずでしたね。ろくに仕事もこなせないとか、よくそれで生きていられますね」
+							PRINTFORML 「『時姦してやろうか』？　どうぞ御勝手に、ただの八つ当たりで性交とかバカにも程がありますが」
 						ELSE
-							PRINTFORML �u�o���Ȃ��Ȃ�o���Ȃ��ōŏ���������󂯂Ȃ��ł��������v
+							PRINTFORML 「出来ないなら出来ないで最初から引き受けないでください」
 						ENDIF
 						BOOK_NAME = 
 				ENDSELECT
-			CASE "�}���̕ԋp�i�l���j","�}���̕ԋp�i�g���فj"
+			CASE "図書の返却（人里）","図書の返却（紅魔館）"
 				SELECTCASE SCENE
-					;�˗��������������鎞
-					CASE "�˗��񎦎�"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;依頼を持ちかけられる時
+					CASE "依頼提示時"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;���e�������Ď�����Ȃ�������
-					CASE "�˗�������"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;内容だけ見て受託しなかった時
+					CASE "依頼非受託時"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;�˗������������
-					CASE "�˗������"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;依頼を受託した時
+					CASE "依頼受託時"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;[366]�ň˗����e���˗��l�Ɋm�F������
-					CASE "�˗��m�F��"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;[366]で依頼内容を依頼人に確認した時
+					CASE "依頼確認時"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;��������˗���j�����鎞
-					CASE "�˗��j����"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;受託した依頼を破棄する時
+					CASE "依頼破棄時"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;[367]�ň˗������s���鎞�A���s�����̑O�ɌĂяo�����
-					CASE "�˗����s���O"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;[367]で依頼を実行する時、実行処理の前に呼び出される
+					CASE "依頼実行直前"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;[367]�ň˗������s���鎞�A���s�����̌�ɌĂяo�����
-					CASE "�˗����s����"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;[367]で依頼を実行する時、実行処理の後に呼び出される
+					CASE "依頼実行直後"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;�񍐎��i�����j
-					CASE "�����񍐎�"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;報告時（成功）
+					CASE "成功報告時"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
-					;�񍐎��i���s�j
-					;���̑��A�񍐖Y�������؂�Ŏ��s�����ɂȂ����˗��l�ɑ��������ۂɂ��\��
-					CASE "���s�񍐎�"
-						IF �ח����() >= 4
-							IF �ח����() == 5
+					;報告時（失敗）
+					;この他、報告忘れや期限切れで失敗扱いになり後日依頼人に遭遇した際にも表示
+					CASE "失敗報告時"
+						IF 陥落状態() >= 4
+							IF 陥落状態() == 5
 							ELSE
 							ENDIF
-						ELSEIF �ח����() == 3
-						ELSEIF �ח����() == 2
-						ELSEIF �ח����() == 1
+						ELSEIF 陥落状態() == 3
+						ELSEIF 陥落状態() == 2
+						ELSEIF 陥落状態() == 1
 						ELSE
 						ENDIF
 				ENDSELECT
 		ENDSELECT
 	CASE "TARGET"
-		;�����ŕ\�������SCENE��"�˗����s���O", "�˗����s����"�����ł�
-		;��ʈ˗�
+		;ここで表示されるSCENEは"依頼実行直前", "依頼実行直後"だけです
+		;一般依頼
 		IF IS_COMMON_IRAI(IRAI_ID)
-			SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-				;�X�̈˗����ŕ��򂵂Ă�������
-				CASE "��ʈ˗���"
-				;�l�������ɂȂ��Ă����E�������͏ꏊ�ɂ��܂��܋����킹��
+			SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+				;個々の依頼名で分岐してください
+				CASE "一般依頼名"
+				;人物が鍵になっていた・もしくは場所にたまたま居合わせた
 					SELECTCASE SCENE
-						;TARGET���Ă΂��̂͂��̃^�C�~���O����
-						CASE "�˗����s���O"
-						CASE "�˗����s����"
+						;TARGETが呼ばれるのはこのタイミングだけ
+						CASE "依頼実行直前"
+						CASE "依頼実行直後"
 					ENDSELECT
 			ENDSELECT
 			RETURN
 		ENDIF
 		SELECTCASE CSVCALLNAME(CLIENT_ID)
-			;�˗��҂�CALLNAME�ɂ�镪��iCSV�����j
-			CASE "�˗���"
-				SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-					CASE "�ŗL�˗���"
+			;依頼者のCALLNAMEによる分岐（CSV準拠）
+			CASE "依頼者"
+				SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+					CASE "固有依頼名"
 						SELECTCASE SCENE
-						CASE "�˗����s���O"
-						CASE "�˗����s����"
+						CASE "依頼実行直前"
+						CASE "依頼実行直後"
 						ENDSELECT
 				ENDSELECT
 		ENDSELECT
 	CASE "NO_REPORT"
-		;�����o�ߎ��A�񍐕s�v�˗���B�����Ă����ꍇ�ɌĂ΂�����
-		;�����ŕ\�������SCENE��"�˗��񍐕s�v"�����ł�
-		;SCENE������������̂ŕ���͕s�v
-		;�܂��A�K���˗���̌��オ�Ă΂�܂�
-		;��ʈ˗�
+		;日数経過時、報告不要依頼を達成していた場合に呼ばれる口上
+		;ここで表示されるSCENEは"依頼報告不要"だけです
+		;SCENEが一つしか無いので分岐は不要
+		;また、必ず依頼主の口上が呼ばれます
+		;一般依頼
 		IF IS_COMMON_IRAI(IRAI_ID)
-			SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-				;�X�̈˗����ŕ��򂵂Ă�������
-				CASE "��ʈ˗���"
-				CASE "���Ԃɐ���������"
-				CASE "�N���̗��Ƃ���"
+			SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+				;個々の依頼名で分岐してください
+				CASE "一般依頼名"
+				CASE "お花に水をあげて"
+				CASE "誰かの落とし物"
 			ENDSELECT
 			RETURN
 		ENDIF
-		SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-			CASE "�ŗL�˗���"
+		SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+			CASE "固有依頼名"
 		ENDSELECT
 ENDSELECT
 
@@ -399,110 +399,110 @@ ENDSELECT
 #DIM BOOK_NAME_NO
 #DIM BOOK_GENRE
 SELECTCASE RAND:3
-	;���n
+	;文系
 	CASE 0
 		SELECTCASE RAND:21
 			CASE 0
-				RETURNF "���������l�\�N�j"
+				RETURNF "推理小説四十年史"
 			CASE 1
-				RETURNF "�ŉ�G��E����"
+				RETURNF "版画絵贋殺事件"
 			CASE 2
-				RETURNF "�H�쓃"
+				RETURNF "幽霊塔"
 			CASE 3
-				RETURNF "�Ԃ��d�w��"
+				RETURNF "赤き拇指紋"
 			CASE 4
-				RETURNF "���؎���������"
+				RETURNF "莫切自根金生木"
 			CASE 5
-				RETURNF "�����Ă�������Ȃ��Ȃ�̂��[�H"
+				RETURNF "そしてだれもいなくなるのかー？"
 			CASE 6
-				RETURNF "��{����"
+				RETURNF "画本虫撰"
 			CASE 7
-				RETURNF "��喟�e"
+				RETURNF "守貞漫稿"
 			CASE 8
-				RETURNF "䤎q"
+				RETURNF "荀子"
 			CASE 9
-				RETURNF "�Ўq"
+				RETURNF "孟子"
 			CASE 10
-				RETURNF "�����ʊ�"
+				RETURNF "資治通鑑"
 			CASE 11
-				RETURNF "���S�_"
+				RETURNF "塩鉄論"
 			CASE 12
-				RETURNF "��ȋ�"
+				RETURNF "吾妻鏡"
 			CASE 13
-				RETURNF "���ڍ��j"
+				RETURNF "類聚国史"
 			CASE 14
-				RETURNF "��S��"
+				RETURNF "医心方"
 			CASE 15
-				RETURNF "�S���M�A�X"
+				RETURNF "ゴルギアス"
 			CASE 16
-				RETURNF "����ꂽ�v�����e�E�X"
+				RETURNF "縛られたプロメテウス"
 			CASE 17
-				RETURNF "�A���e�B�S�l�i�\�|�N���X�j"
+				RETURNF "アンティゴネ（ソポクレス）"
 			CASE 18
-				RETURNF "�ɑ]�ە���"
+				RETURNF "伊曽保物語"
 			CASE 19
-				RETURNF "���[�g�s�A"
+				RETURNF "ユートピア"
 			CASE 20
-				RETURNF "�K���o�[���s�L"
+				RETURNF "ガリバー旅行記"
 		ENDSELECT
-	;���n
+	;理系
 	CASE 1
 		SELECTCASE RAND:13
 			CASE 0
-				RETURNF "�����Z�@"
+				RETURNF "発微算法"
 			CASE 1
-				RETURNF "���_"
+				RETURNF "原論"
 			CASE 2
-				RETURNF "�A���X�E�}�O�i"
+				RETURNF "アルス・マグナ"
 			CASE 3
-				RETURNF "��̋N��"
+				RETURNF "種の起源"
 			CASE 4
-				RETURNF "��̒a��"
+				RETURNF "眼の誕生"
 			CASE 5
-				RETURNF "�����_�t���E���C�t"
+				RETURNF "ワンダフル・ライフ"
 			CASE 6
-				RETURNF "��a�{��"
+				RETURNF "大和本草"
 			CASE 7
-				RETURNF "�{���j��"
+				RETURNF "本草綱目"
 			CASE 8
-				RETURNF "�S�ƕa����"
+				RETURNF "鉄と病原体"
 			CASE 9
-				RETURNF "�n�j"
+				RETURNF "馬史"
 			CASE 10
-				RETURNF "�v�����L�s�A"
+				RETURNF "プリンキピア"
 			CASE 11
-				RETURNF "�V�̂̉�]�ɂ���"
+				RETURNF "天体の回転について"
 			CASE 12
-				RETURNF "���@����"
+				RETURNF "方法序説"
 		ENDSELECT
-	;������Ɓ`���
+	;おかると～んん
 	CASE 2
 		SELECTCASE RAND:13
 			CASE 0
-				RETURNF "���O�E���F�[�_"
+				RETURNF "リグ・ヴェーダ"
 			CASE 1
-				RETURNF "�M���K���b�V��������"
+				RETURNF "ギルガメッシュ叙事詩"
 			CASE 2
-				RETURNF "�|�|���E���t"
+				RETURNF "ポポル・ヴフ"
 			CASE 3
-				RETURNF "�X�m�b���̃G�b�_"
+				RETURNF "スノッリのエッダ"
 			CASE 4
-				RETURNF "�̓�q"
+				RETURNF "淮南子"
 			CASE 5
-				RETURNF "�΋ʔ�"
+				RETURNF "緑玉板"
 			CASE 6
-				RETURNF "777�̏�"
+				RETURNF "777の書"
 			CASE 7
-				RETURNF "�B��N�w�ɂ���"
+				RETURNF "隠秘哲学について"
 			CASE 8
-				RETURNF "�l�Ԃ̑����ɂ���"
+				RETURNF "人間の尊厳について"
 			CASE 9
-				RETURNF "�V�g���W�G���̏�"
+				RETURNF "天使ラジエルの書"
 			CASE 10
-				RETURNF "�\�������̌�"
+				RETURNF "ソロモンの鍵"
 			CASE 11
-				RETURNF "�A�u���������̏�"
+				RETURNF "アブラメリンの書"
 			CASE 12
-				RETURNF "�A���}���f��"
+				RETURNF "アルマンデル"
 		ENDSELECT
 ENDSELECT

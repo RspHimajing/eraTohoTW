@@ -1,197 +1,200 @@
-;=========================================================
-;	ƒ‚ƒuŽq—p‚Ì‰æ‘œ•¶Žš—ñ‚ðÝ’è
+ï»¿;=========================================================
+;	ãƒ¢ãƒ–å­ç”¨ã®ç”»åƒæ–‡å­—åˆ—ã‚’è¨­å®š
 ;
-;	iIDFƒLƒƒƒ‰”Ô†
+;	iIDï¼šã‚­ãƒ£ãƒ©ç•ªå·
 ;=========================================================
 @SET_MOB_IMAGE_STR(iID, ARGS, NUMBER=0)
 #DIM iID
-#DIM NUMBER				;ƒ‚ƒu“Xˆõ—p‚Ì”Ô†
+#DIM NUMBER				;ãƒ¢ãƒ–åº—å“¡ç”¨ã®ç•ªå·
 
-#DIMS CN_PARTS_STRUCT      ;‰Â•Ï‰æ‘œ—p‚Ì•¶Žš—ñ(•ž)
-#DIMS CN_PARTS_STRUCT_NUDE ;‰Â•Ï‰æ‘œ—p‚Ì•¶Žš—ñ(—‡)
+#DIMS CN_PARTS_STRUCT      ;å¯å¤‰ç”»åƒç”¨ã®æ–‡å­—åˆ—(æœ)
+#DIMS CN_PARTS_STRUCT_NUDE ;å¯å¤‰ç”»åƒç”¨ã®æ–‡å­—åˆ—(è£¸)
 
-#DIMS HAIR_TYPE        ;”¯Ží•Ê(STR:2000ˆÈ~)
-#DIMS HAED_TYPE        ;“ª•”Ží•Ê(STR:2110ˆÈ~)
-#DIMS FACE_TYPE        ;•\îŽí•Ê(STR:2120ˆÈ~)
-#DIMS CLOTH_TYPE       ;•ž‘•Ží•Ê(STR:2210ˆÈ~)
-#DIMS EYE_COLOR_TYPE   ;“µF *”Ä—pF(STR:2050ˆÈ~)
-#DIMS HAIR_COLOR_TYPE  ;”¯F *”Ä—pF(STR:2050ˆÈ~)
-#DIMS CLOTH_COLOR_TYPE ;•žF *”Ä—pF(STR:2050ˆÈ~)
-#DIMS SKIN_COLOR_TYPE  ;”§F(STR:2100ˆÈ~)
-#DIMS EAR_COLOR_TYPE   ;Ž¨F *”Ä—pF(STR:2050ˆÈ~)
-#DIMS TAIL_COLOR_TYPE  ;”öF *”Ä—pF(STR:2050ˆÈ~)
-#DIMS ACCESSORY_TYPE_1 ;‘•ü•iŽí•Ê(STR:2300ˆÈ~)
-#DIMS ACCESSORY_TYPE_2 ;‘•ü•iŽí•Ê(STR:2300ˆÈ~)
-#DIMS ACCESSORY_TYPE_3 ;‘•ü•iŽí•Ê(STR:2300ˆÈ~)
+#DIMS HAIR_TYPE        ;é«ªç¨®åˆ¥(STR:2000ä»¥é™)
+#DIMS HAED_TYPE        ;é ­éƒ¨ç¨®åˆ¥(STR:2110ä»¥é™)
+#DIMS FACE_TYPE        ;è¡¨æƒ…ç¨®åˆ¥(STR:2120ä»¥é™)
+#DIMS CLOTH_TYPE       ;æœè£…ç¨®åˆ¥(STR:2210ä»¥é™)
+#DIMS EYE_COLOR_TYPE   ;çž³è‰² *æ±Žç”¨è‰²(STR:2050ä»¥é™)
+#DIMS HAIR_COLOR_TYPE  ;é«ªè‰² *æ±Žç”¨è‰²(STR:2050ä»¥é™)
+#DIMS CLOTH_COLOR_TYPE ;æœè‰² *æ±Žç”¨è‰²(STR:2050ä»¥é™)
+#DIMS SKIN_COLOR_TYPE  ;è‚Œè‰²(STR:2100ä»¥é™)
+#DIMS EAR_COLOR_TYPE   ;è€³è‰² *æ±Žç”¨è‰²(STR:2050ä»¥é™)
+#DIMS TAIL_COLOR_TYPE  ;å°¾è‰² *æ±Žç”¨è‰²(STR:2050ä»¥é™)
+#DIMS ACCESSORY_TYPE_1 ;è£…é£¾å“ç¨®åˆ¥(STR:2300ä»¥é™)
+#DIMS ACCESSORY_TYPE_2 ;è£…é£¾å“ç¨®åˆ¥(STR:2300ä»¥é™)
+#DIMS ACCESSORY_TYPE_3 ;è£…é£¾å“ç¨®åˆ¥(STR:2300ä»¥é™)
 
 #DIM pauseNo
 #DIM nudeFlag
 
-;ƒp[ƒc‚ðƒ‰ƒ“ƒ_ƒ€‚ÉÝ’è
+;ãƒ‘ãƒ¼ãƒ„ã‚’ãƒ©ãƒ³ãƒ€ãƒ ã«è¨­å®š
 HAIR_TYPE        = %STR:(RAND:22 + 2000)%
 ;HAED_TYPE        = %STR:(RAND:3 + 2110)%
-;Šç‚Í•’Êˆê‘ð‚Å‚¢‚¢‚¶‚á‚ë
-HAED_TYPE        = •’Ê‚ÈŠç
-FACE_TYPE        = %TEXTR("•’Ê‚È–Ú/‚¾‚é–Ú/ƒƒ‹–Ú/ŠÛ’Þ‚è–Ú/‚‚ê–Ú/’Þ‚è–Ú/”L–Ú")%
-ACCESSORY_TYPE_1 = ‚È‚µ
-ACCESSORY_TYPE_2 = ‚È‚µ
-ACCESSORY_TYPE_3 = ‚È‚µ
+;é¡”ã¯æ™®é€šä¸€æŠžã§ã„ã„ã˜ã‚ƒã‚
+HAED_TYPE        = æ™®é€šãªé¡”
+FACE_TYPE        = %TEXTR("æ™®é€šãªç›®/ã ã‚‹ç›®/ãƒ¯ãƒ«ç›®/ä¸¸é‡£ã‚Šç›®/åž‚ã‚Œç›®/é‡£ã‚Šç›®/çŒ«ç›®")%
+ACCESSORY_TYPE_1 = ãªã—
+ACCESSORY_TYPE_2 = ãªã—
+ACCESSORY_TYPE_3 = ãªã—
 
 pauseNo          = RAND(1,4)
-;ŒIF‚Í“µF‚Æ‚Ì‘Š«‚ª—Ç‚­‚È‚¢—lŽq
-EYE_COLOR_TYPE   = %TEXTR("•/‹à/Ô/‹â/Â/—Î/“/Ž‡/”’/žò/…/ŠD")%
+;æ —è‰²ã¯çž³è‰²ã¨ã®ç›¸æ€§ãŒè‰¯ããªã„æ§˜å­
+EYE_COLOR_TYPE   = %TEXTR("é»’/é‡‘/èµ¤/éŠ€/é’/ç·‘/æ¡ƒ/ç´«/ç™½/æ©™/æ°´/ç°")%
 HAIR_COLOR_TYPE  = %STR:(RAND:13 + 2050)%
 CLOTH_COLOR_TYPE = %STR:(RAND:13 + 2050)%
 
-SKIN_COLOR_TYPE  = •’Ê
+SKIN_COLOR_TYPE  = æ™®é€š
 
 IF !RAND:5
-	SKIN_COLOR_TYPE  = %TEXTR("ŠŒF/“úÄ/•sŒ’N")%
+	SKIN_COLOR_TYPE  = %TEXTR("è¤è‰²/æ—¥ç„¼/ä¸å¥åº·")%
 ENDIF
 
 SELECTCASE ARGS
-	CASE "”’˜T“V‹ç"
-		CLOTH_TYPE = ”’˜T“V‹ç•ž(FŒÅ’è)
+	CASE "ç™½ç‹¼å¤©ç‹—"
+		CLOTH_TYPE = ç™½ç‹¼å¤©ç‹—æœ(è‰²å›ºå®š)
 		SIF !RAND:5
-			CLOTH_TYPE = “V‹ç•ž(FŒÅ’è)
-		HAIR_COLOR_TYPE  = ”’
-		ACCESSORY_TYPE_1 = bŽ¨(Ž¨)
-		ACCESSORY_TYPE_2 = b‚µ‚Á‚Û(”ö)
-		ACCESSORY_TYPE_3 = ”’˜Q“V‹ç–XŽq
-	CASE "‰Í“¶", "ƒXƒN…‰Í“¶"
-		CLOTH_TYPE = %TEXTR("‰Í“¶•ž(FŒÅ’è)/‰Í“¶•ž(FŒÅ’è)/‰Í“¶•ž(FŒÅ’è)/‰Í“¶•ž")%
-		IF ARGS == "ƒXƒN…‰Í“¶"
-			CLOTH_TYPE = ƒXƒN…
-			CLOTH_COLOR_TYPE = Â
-			ACCESSORY_TYPE_3 = Æ‚ê
+			CLOTH_TYPE = å¤©ç‹—æœ(è‰²å›ºå®š)
+		HAIR_COLOR_TYPE  = ç™½
+		ACCESSORY_TYPE_1 = ç£è€³(è€³)
+		ACCESSORY_TYPE_2 = ç£ã—ã£ã½(å°¾)
+		ACCESSORY_TYPE_3 = ç™½æµªå¤©ç‹—å¸½å­
+	CASE "æ²³ç«¥", "ã‚¹ã‚¯æ°´æ²³ç«¥"
+		CLOTH_TYPE = %TEXTR("æ²³ç«¥æœ(è‰²å›ºå®š)/æ²³ç«¥æœ(è‰²å›ºå®š)/æ²³ç«¥æœ(è‰²å›ºå®š)/æ²³ç«¥æœ")%
+		IF ARGS == "ã‚¹ã‚¯æ°´æ²³ç«¥"
+			CLOTH_TYPE = ã‚¹ã‚¯æ°´
+			CLOTH_COLOR_TYPE = é’
+			ACCESSORY_TYPE_3 = ç…§ã‚Œ
 		ENDIF
-		ACCESSORY_TYPE_1 = ‰Í“¶–XŽq
+		ACCESSORY_TYPE_1 = æ²³ç«¥å¸½å­
 		SIF !RAND:4
-			ACCESSORY_TYPE_2 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
-	CASE "—d¸", "ƒƒCƒh—d¸", "ƒ]ƒ“ƒrƒtƒFƒAƒŠ[", "ƒoƒj[—d¸"
-		CLOTH_TYPE = —d¸•ž
-		ACCESSORY_TYPE_1 = —d¸‚Ì‰H
+			ACCESSORY_TYPE_2 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
+	CASE "å¦–ç²¾", "ãƒ¡ã‚¤ãƒ‰å¦–ç²¾", "ã‚¾ãƒ³ãƒ“ãƒ•ã‚§ã‚¢ãƒªãƒ¼", "ãƒãƒ‹ãƒ¼å¦–ç²¾"
+		CLOTH_TYPE = å¦–ç²¾æœ
+		ACCESSORY_TYPE_1 = å¦–ç²¾ã®ç¾½
 		SIF !RAND:6
-			ACCESSORY_TYPE_3 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
+			ACCESSORY_TYPE_3 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
 		SIF !RAND:3
-			ACCESSORY_TYPE_2 = %TEXTR("ƒwƒAƒoƒ“ƒh(”’)/ƒwƒAƒoƒ“ƒh(Ô)/ƒwƒAƒoƒ“ƒh(•ž)/ZUN–X(•ž)")%
-		IF ARGS == "ƒƒCƒh—d¸"
-			CLOTH_TYPE = ƒƒCƒh•ž
-			ACCESSORY_TYPE_2 = ƒƒCƒhƒJƒ`ƒ…[ƒVƒƒ
-		ELSEIF ARGS == "ƒ]ƒ“ƒrƒtƒFƒAƒŠ["
-			SKIN_COLOR_TYPE  = ˆ«–‚
-			HAIR_COLOR_TYPE = %TEXTR("”’/ŠD/Ž‡")%
-			CLOTH_COLOR_TYPE = %TEXTR("ŠD/•/ŒI")%
+			ACCESSORY_TYPE_2 = %TEXTR("ãƒ˜ã‚¢ãƒãƒ³ãƒ‰(ç™½)/ãƒ˜ã‚¢ãƒãƒ³ãƒ‰(èµ¤)/ãƒ˜ã‚¢ãƒãƒ³ãƒ‰(æœ)/ZUNå¸½(æœ)")%
+		IF ARGS == "ãƒ¡ã‚¤ãƒ‰å¦–ç²¾"
+			CLOTH_TYPE = ãƒ¡ã‚¤ãƒ‰æœ
+			ACCESSORY_TYPE_2 = ãƒ¡ã‚¤ãƒ‰ã‚«ãƒãƒ¥ãƒ¼ã‚·ãƒ£
+		ELSEIF ARGS == "ã‚¾ãƒ³ãƒ“ãƒ•ã‚§ã‚¢ãƒªãƒ¼"
+			SKIN_COLOR_TYPE  = æ‚ªé­”
+			HAIR_COLOR_TYPE = %TEXTR("ç™½/ç°/ç´«")%
+			CLOTH_COLOR_TYPE = %TEXTR("ç°/é»’/æ —")%
 			SIF !RAND:3
-				CLOTH_TYPE = ƒSƒXƒƒŠ
-		ELSEIF ARGS == "ƒoƒj[—d¸"
-			;CSV“o˜^Žž‚É•ÊƒŠƒ\[ƒX‚Åã‘‚«‚µ‚Ä‚ ‚é
-			CLOTH_TYPE = ‰º’…
-			CLOTH_COLOR_TYPE =%TEXTR("•/•/•/Ô/Â/")%
-			;“ª‚ÉFX•t‚«‚·‚¬‚©‚à
-			ACCESSORY_TYPE_3 = ƒEƒTŽ¨
-			HAIR_TYPE = %TEXTR("’·”¯/ƒZƒ~ƒƒ“ƒO/ƒVƒ‡[ƒgƒJƒbƒg/ŽO‚Â•Ò‚Ý/’Z”¯/‚¨‚³‚°”¯/ƒ|ƒ“ƒpƒh[ƒ‹/ƒTƒCƒhƒ_ƒEƒ“/‚¨’cŽq”¯/‚Ü‚Æ‚ß”¯/ƒ{ƒuƒJƒbƒg/ƒVƒjƒˆƒ“/ƒƒ“ƒOƒwƒA")%
-			ACCESSORY_TYPE_2 = ƒoƒj[ƒvƒŠƒ€
+				CLOTH_TYPE = ã‚´ã‚¹ãƒ­ãƒª
+		ELSEIF ARGS == "ãƒãƒ‹ãƒ¼å¦–ç²¾"
+			;CSVç™»éŒ²æ™‚ã«åˆ¥ãƒªã‚½ãƒ¼ã‚¹ã§ä¸Šæ›¸ãã—ã¦ã‚ã‚‹
+			CLOTH_TYPE = ä¸‹ç€
+			CLOTH_COLOR_TYPE =%TEXTR("é»’/é»’/é»’/èµ¤/é’/")%
+			;é ­ã«è‰²ã€…ä»˜ãã™ãŽã‹ã‚‚
+			ACCESSORY_TYPE_3 = ã‚¦ã‚µè€³
+			HAIR_TYPE = %TEXTR("é•·é«ª/ã‚»ãƒŸãƒ­ãƒ³ã‚°/ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆ/ä¸‰ã¤ç·¨ã¿/çŸ­é«ª/ãŠã•ã’é«ª/ãƒãƒ³ãƒ‘ãƒ‰ãƒ¼ãƒ«/ã‚µã‚¤ãƒ‰ãƒ€ã‚¦ãƒ³/ãŠå›£å­é«ª/ã¾ã¨ã‚é«ª/ãƒœãƒ–ã‚«ãƒƒãƒˆ/ã‚·ãƒ‹ãƒ¨ãƒ³/ãƒ­ãƒ³ã‚°ãƒ˜ã‚¢")%
+			ACCESSORY_TYPE_2 = ãƒãƒ‹ãƒ¼ãƒ—ãƒªãƒ 
 			SIF pauseNo == 2
-				ACCESSORY_TYPE_2 = ƒoƒj[ƒvƒŠƒ€(ƒ|[ƒY2—p)
+				ACCESSORY_TYPE_2 = ãƒãƒ‹ãƒ¼ãƒ—ãƒªãƒ (ãƒãƒ¼ã‚º2ç”¨)
 		ENDIF
-	CASE "‹Ê“e"
-		CLOTH_TYPE = ‹Ê“e•ž(FŒÅ’è)
-		ACCESSORY_TYPE_1 = ‹Ê“eƒwƒ‹ƒƒbƒg
+	CASE "çŽ‰å…Ž"
+		CLOTH_TYPE = çŽ‰å…Žæœ(è‰²å›ºå®š)
+		ACCESSORY_TYPE_1 = çŽ‰å…Žãƒ˜ãƒ«ãƒ¡ãƒƒãƒˆ
 		SIF !RAND:6
-			ACCESSORY_TYPE_2 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
-		;ƒwƒ‹ƒƒbƒg‚©‚ç‚Í‚Ýo‚é‚Ì‚Å”¯Œ^§ŒÀ
-		HAIR_TYPE = %TEXTR("’·”¯/ƒZƒ~ƒƒ“ƒO/ƒVƒ‡[ƒgƒJƒbƒg/ŽO‚Â•Ò‚Ý/’Z”¯/‚¨‚³‚°”¯")%
-	CASE "‰»‚¯’K"
-		CLOTH_TYPE = ˜a•ž
-		ACCESSORY_TYPE_1 = ‚½‚Ê‚«Ž¨
-		ACCESSORY_TYPE_2 = ‚½‚Ê‚«‚µ‚Á‚Û
+			ACCESSORY_TYPE_2 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
+		;ãƒ˜ãƒ«ãƒ¡ãƒƒãƒˆã‹ã‚‰ã¯ã¿å‡ºã‚‹ã®ã§é«ªåž‹åˆ¶é™
+		HAIR_TYPE = %TEXTR("é•·é«ª/ã‚»ãƒŸãƒ­ãƒ³ã‚°/ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆ/ä¸‰ã¤ç·¨ã¿/çŸ­é«ª/ãŠã•ã’é«ª")%
+	CASE "åŒ–ã‘ç‹¸"
+		CLOTH_TYPE = å’Œæœ
+		SIF RAND:5
+			FACE_TYPE = %TEXTR("ã ã‚‹ç›®(å¤ªçœ‰)/ãƒ¯ãƒ«ç›®(å¤ªçœ‰)")%
+		ACCESSORY_TYPE_1 = ãŸã¬ãè€³
+		ACCESSORY_TYPE_2 = ãŸã¬ãã—ã£ã½
+		;SIF !RAND:6
+		;	ACCESSORY_TYPE_3 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
+		ACCESSORY_TYPE_3 = ãŸã¬ãè‘‰ã£ã±
+	CASE "åŒ–ã‘ç‹"
+		CLOTH_TYPE = %TEXTR("å’Œæœ/ã‚´ã‚¹ãƒ­ãƒª")%
+		ACCESSORY_TYPE_1 = ç‹è€³
+		ACCESSORY_TYPE_2 = ç‹ã—ã£ã½
 		SIF !RAND:6
-			ACCESSORY_TYPE_3 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
-	CASE "‰»‚¯ŒÏ"
-		CLOTH_TYPE = %TEXTR("˜a•ž/ƒSƒXƒƒŠ")%
-		ACCESSORY_TYPE_1 = ŒÏŽ¨
-		ACCESSORY_TYPE_2 = ŒÏ‚µ‚Á‚Û
-		SIF !RAND:6
-			ACCESSORY_TYPE_3 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
-	CASE "‰»‚¯”L"
-		CLOTH_TYPE = %TEXTR("˜a•ž/Ž„•žD")%
-		ACCESSORY_TYPE_1 = ƒlƒRŽ¨(Ž¨)
-		ACCESSORY_TYPE_2 = ƒlƒR‚µ‚Á‚Û
+			ACCESSORY_TYPE_3 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
+	CASE "åŒ–ã‘çŒ«"
+		CLOTH_TYPE = %TEXTR("å’Œæœ/ç§æœD")%
+		ACCESSORY_TYPE_1 = ãƒã‚³è€³(è€³)
+		ACCESSORY_TYPE_2 = ãƒã‚³ã—ã£ã½
 		SIF !RAND:2
-			FACE_TYPE = ”L–Ú
+			FACE_TYPE = çŒ«ç›®
 		SIF !RAND:6
-			ACCESSORY_TYPE_3 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
-	CASE "ƒCƒiƒo"
-		CLOTH_TYPE = %TEXTR("ƒhƒƒ[ƒY/Ž„•žD")%
+			ACCESSORY_TYPE_3 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
+	CASE "ã‚¤ãƒŠãƒ"
+		CLOTH_TYPE = %TEXTR("ãƒ‰ãƒ­ãƒ¯ãƒ¼ã‚º/ç§æœD")%
 		SELECTCASE RAND:5
 			CASE 0
-				HAIR_COLOR_TYPE = ”’
+				HAIR_COLOR_TYPE = ç™½
 			CASE 1
-				HAIR_COLOR_TYPE = ŒI
+				HAIR_COLOR_TYPE = æ —
 			CASEELSE
-			;ƒEƒTŽ¨‚ª‰f‚¦‚é‚Ì‚Í•‚¾‚ÆŽv‚¤
-				HAIR_COLOR_TYPE = •
+			;ã‚¦ã‚µè€³ãŒæ˜ ãˆã‚‹ã®ã¯é»’ã ã¨æ€ã†
+				HAIR_COLOR_TYPE = é»’
 		ENDSELECT
 		SIF !RAND:3
-			EYE_COLOR_TYPE = Ô
-		CLOTH_COLOR_TYPE = ”’
-		ACCESSORY_TYPE_1 = ƒEƒTŽ¨
-		;ƒEƒTŽ¨‚Æƒe[ƒ‹Œn‚ÍŒ©‚Ä‚­‚ê‚Ì‘Š«‚ªˆ«‚¢H‚Ì‚Å§ŒÀ
-		HAIR_TYPE = %TEXTR("’·”¯/ƒZƒ~ƒƒ“ƒO/ƒVƒ‡[ƒgƒJƒbƒg/ŽO‚Â•Ò‚Ý/’Z”¯/‚¨‚³‚°”¯/ƒ|ƒ“ƒpƒh[ƒ‹/ƒTƒCƒhƒ_ƒEƒ“/‚¨’cŽq”¯/‚Ü‚Æ‚ß”¯/ƒ{ƒuƒJƒbƒg/ƒVƒjƒˆƒ“/ƒƒ“ƒOƒwƒA")%
-	CASE "’¬–º","lÈ","“X”Ô","Ô›Þ—","—Î›Þ—"
+			EYE_COLOR_TYPE = èµ¤
+		CLOTH_COLOR_TYPE = ç™½
+		ACCESSORY_TYPE_1 = ã‚¦ã‚µè€³
+		;ã‚¦ã‚µè€³ã¨ãƒ†ãƒ¼ãƒ«ç³»ã¯è¦‹ã¦ãã‚Œã®ç›¸æ€§ãŒæ‚ªã„ï¼Ÿã®ã§åˆ¶é™
+		HAIR_TYPE = %TEXTR("é•·é«ª/ã‚»ãƒŸãƒ­ãƒ³ã‚°/ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆ/ä¸‰ã¤ç·¨ã¿/çŸ­é«ª/ãŠã•ã’é«ª/ãƒãƒ³ãƒ‘ãƒ‰ãƒ¼ãƒ«/ã‚µã‚¤ãƒ‰ãƒ€ã‚¦ãƒ³/ãŠå›£å­é«ª/ã¾ã¨ã‚é«ª/ãƒœãƒ–ã‚«ãƒƒãƒˆ/ã‚·ãƒ‹ãƒ¨ãƒ³/ãƒ­ãƒ³ã‚°ãƒ˜ã‚¢")%
+	CASE "ç”ºå¨˜","äººå¦»","åº—ç•ª","èµ¤å·«å¥³","ç·‘å·«å¥³"
 		IF RAND:5 > 0
-			CLOTH_TYPE = ˜a•ž
+			CLOTH_TYPE = å’Œæœ
 		ELSE
-			CLOTH_TYPE = %TEXTR("Ž„•žA/Ž„•žB/Ž„•žCA/Ž„•žCB/Ž„•žD")%
+			CLOTH_TYPE = %TEXTR("ç§æœA/ç§æœB/ç§æœCA/ç§æœCB/ç§æœD")%
 		ENDIF
-		SIF !RAND:4 || ARGS == "“X”Ô"
-			ACCESSORY_TYPE_3 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
+		SIF !RAND:4 || ARGS == "åº—ç•ª"
+			ACCESSORY_TYPE_3 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
 		;SIF !RAND:3
-		;	ACCESSORY_TYPE_1 = %TEXTR("ƒwƒAƒoƒ“ƒh(”’)/ƒwƒAƒoƒ“ƒh(Ô)/ƒwƒAƒoƒ“ƒh(•ž)")%
-		SIF ARGS == "’¬–º" && !RAND:8
-			CLOTH_TYPE = ƒSƒXƒƒŠ
-		;ŠçŠG‚Ì‚Ý‚Å—§‚¿ŠG‚Í–¢ŽÀ‘•
-		IF ARGS == "Ô›Þ—"
-			CLOTH_TYPE = ›Þ—•ž(Ô)
-			HAIR_COLOR_TYPE = •
-		ELSEIF ARGS == "—Î›Þ—"
-			CLOTH_TYPE = ›Þ—•ž(—Î)
-			HAIR_COLOR_TYPE = —Î
+		;	ACCESSORY_TYPE_1 = %TEXTR("ãƒ˜ã‚¢ãƒãƒ³ãƒ‰(ç™½)/ãƒ˜ã‚¢ãƒãƒ³ãƒ‰(èµ¤)/ãƒ˜ã‚¢ãƒãƒ³ãƒ‰(æœ)")%
+		SIF ARGS == "ç”ºå¨˜" && !RAND:8
+			CLOTH_TYPE = ã‚´ã‚¹ãƒ­ãƒª
+		;é¡”çµµã®ã¿ã§ç«‹ã¡çµµã¯æœªå®Ÿè£…
+		IF ARGS == "èµ¤å·«å¥³"
+			CLOTH_TYPE = å·«å¥³æœ(èµ¤)
+			HAIR_COLOR_TYPE = é»’
+		ELSEIF ARGS == "ç·‘å·«å¥³"
+			CLOTH_TYPE = å·«å¥³æœ(ç·‘)
+			HAIR_COLOR_TYPE = ç·‘
 		ENDIF
-	CASE "‹S"
-		CLOTH_TYPE = ˜a•ž
+	CASE "é¬¼"
+		CLOTH_TYPE = å’Œæœ
 		SELECTCASE RAND:2
 			CASE 0
-				ACCESSORY_TYPE_1 = ‹S‚ÌŠp
-				;“ñŠp‚Ìê‡‚ÍƒcƒCƒ“ƒe[ƒ‹Œn‚Æ‚Ì‘Š«‚ªˆ«‚¢‚Ì‚Å§ŒÀ
-				HAIR_TYPE = %TEXTR("’·”¯/ƒZƒ~ƒƒ“ƒO/ƒVƒ‡[ƒgƒJƒbƒg/ƒ|ƒj[ƒe[ƒ‹/’Z”¯/ƒ|ƒ“ƒpƒh[ƒ‹/ƒ_ƒuƒ‹ƒ|ƒj[/‚Ü‚Æ‚ß”¯/ƒ{ƒuƒJƒbƒg/ƒVƒjƒˆƒ“/ƒƒ“ƒOƒwƒA")%
+				ACCESSORY_TYPE_1 = é¬¼ã®è§’
+				;äºŒè§’ã®å ´åˆã¯ãƒ„ã‚¤ãƒ³ãƒ†ãƒ¼ãƒ«ç³»ã¨ã®ç›¸æ€§ãŒæ‚ªã„ã®ã§åˆ¶é™
+				HAIR_TYPE = %TEXTR("é•·é«ª/ã‚»ãƒŸãƒ­ãƒ³ã‚°/ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆ/ãƒãƒ‹ãƒ¼ãƒ†ãƒ¼ãƒ«/çŸ­é«ª/ãƒãƒ³ãƒ‘ãƒ‰ãƒ¼ãƒ«/ãƒ€ãƒ–ãƒ«ãƒãƒ‹ãƒ¼/ã¾ã¨ã‚é«ª/ãƒœãƒ–ã‚«ãƒƒãƒˆ/ã‚·ãƒ‹ãƒ¨ãƒ³/ãƒ­ãƒ³ã‚°ãƒ˜ã‚¢")%
 			CASEELSE
-				ACCESSORY_TYPE_1 = ‹S‚ÌŠp(ˆêŠp)
+				ACCESSORY_TYPE_1 = é¬¼ã®è§’(ä¸€è§’)
 		ENDSELECT
-	;‚¢‚¿‚¨‚¤ƒ‚ƒuŽq‚É‚à—¬—p‚Å‚«‚é‚æ‚¤‚É‚È‚Á‚Ä‚éB‚Å‚àiŽù—v‚ÆŽÀ‘•—\’è‚ªj‚È‚¢‚Å‚·
-	CASE "“ò"
-		HAIR_TYPE = “ã”¯
-		CLOTH_TYPE = ˜a•ž
-		CLOTH_COLOR_TYPE = •
-		HAIR_COLOR_TYPE = •
-		ACCESSORY_TYPE_1 = “ò“ª‹Ð
+	;ã„ã¡ãŠã†ãƒ¢ãƒ–å­ã«ã‚‚æµç”¨ã§ãã‚‹ã‚ˆã†ã«ãªã£ã¦ã‚‹ã€‚ã§ã‚‚ï¼ˆéœ€è¦ã¨å®Ÿè£…äºˆå®šãŒï¼‰ãªã„ã§ã™
+	CASE "å°¼"
+		HAIR_TYPE = è–™é«ª
+		CLOTH_TYPE = å’Œæœ
+		CLOTH_COLOR_TYPE = é»’
+		HAIR_COLOR_TYPE = é»’
+		ACCESSORY_TYPE_1 = å°¼é ­å·¾
 		SIF !RAND:4
-			ACCESSORY_TYPE_3 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
-	CASE "”Ô‘ä‚¿‚á‚ñ"
+			ACCESSORY_TYPE_3 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
+	CASE "ç•ªå°ã¡ã‚ƒã‚“"
 		IF !RAND:3
-			CLOTH_TYPE = ƒoƒXƒ^ƒIƒ‹
+			CLOTH_TYPE = ãƒã‚¹ã‚¿ã‚ªãƒ«
 			SIF !RAND:3
-				HAIR_TYPE = Šª‚«ƒ^ƒIƒ‹
+				HAIR_TYPE = å·»ãã‚¿ã‚ªãƒ«
 		ELSE
-			CLOTH_TYPE = %TEXTR("Ž„•žA/Ž„•žB/Ž„•žCA/Ž„•žCB/Ž„•žD/ƒSƒXƒƒŠ")%
+			CLOTH_TYPE = %TEXTR("ç§æœA/ç§æœB/ç§æœCA/ç§æœCB/ç§æœD/ã‚´ã‚¹ãƒ­ãƒª")%
 			SIF RAND:3
-				CLOTH_TYPE = ˜a•ž
+				CLOTH_TYPE = å’Œæœ
 		ENDIF
 		SIF !RAND:4
-			ACCESSORY_TYPE_3 = %TEXTR("ƒƒKƒl(•’Ê)/ƒƒKƒl(Ô‰)/ƒƒKƒl(•‰)")%
-		;‚±‚ÌŽq‚Í–Ú‚Â‚«ˆ«‚»‚¤‚ÈƒCƒ[ƒW‚È‚Ì‚Å
-		FACE_TYPE  = %TEXTR("‚¾‚é–Ú/ƒƒ‹–Ú")%
+			ACCESSORY_TYPE_3 = %TEXTR("ãƒ¡ã‚¬ãƒ(æ™®é€š)/ãƒ¡ã‚¬ãƒ(èµ¤ç¸)/ãƒ¡ã‚¬ãƒ(é»’ç¸)")%
+		;ã“ã®å­ã¯ç›®ã¤ãæ‚ªãã†ãªã‚¤ãƒ¡ãƒ¼ã‚¸ãªã®ã§
+		FACE_TYPE = %TEXTR("ã ã‚‹ç›®/ãƒ¯ãƒ«ç›®")%
 	CASEELSE
 		CLOTH_TYPE       = %STR:(RAND:17 + 2210)%
 		ACCESSORY_TYPE_1 = %STR:(RAND:32 + 2300)%
@@ -199,16 +202,27 @@ SELECTCASE ARGS
 		ACCESSORY_TYPE_3 = %STR:(RAND:32 + 2300)%
 ENDSELECT
 
-;ƒŠƒ\[ƒX‚Í“o˜^‚³‚ê‚Ä‚é‚Ì‚Å•–Ú‚ ‚è‚ð¬‚º‚Ä‚Ý‚é
-SIF !GROUPMATCH(EYE_COLOR_TYPE, "“", "Ž‡", "‹à", "”’") && !RAND:3
-	FACE_TYPE    = %FACE_TYPE%(•‚ß)
+;åŒ–ã‘ç‹¸ä»¥å¤–ã‚‚ç¢ºçŽ‡ã§å¤ªçœ‰
+IF GROUPMATCH(FACE_TYPE, "ã ã‚‹ç›®", "ãƒ¯ãƒ«ç›®") && !RAND:4
+	FACE_TYPE    = %FACE_TYPE%(å¤ªçœ‰)
+;ãƒªã‚½ãƒ¼ã‚¹ã¯ç™»éŒ²ã•ã‚Œã¦ã‚‹ã®ã§é»’ç›®ã‚ã‚Šã‚’æ··ãœã¦ã¿ã‚‹
+ELSEIF !GROUPMATCH(EYE_COLOR_TYPE, "æ¡ƒ", "ç´«", "é‡‘", "ç™½") && !RAND:3 && STRFIND(FACE_TYPE, "å¤ªçœ‰") == -1
+	FACE_TYPE    = %FACE_TYPE%(é»’ã‚)
+ENDIF
 EAR_COLOR_TYPE   = %HAIR_COLOR_TYPE%
 TAIL_COLOR_TYPE  = %HAIR_COLOR_TYPE%
-;”¯F‚É‡‚í‚¹‚½•û‚ª“ˆêŠ´o‚é‚æ‚ËB‚Å‚àƒXƒN…‚Í‚â‚Á‚Ï‚èÂ‚¾‚æ‚Ë
-SIF RAND:2 && !(ARGS == "ƒXƒN…‰Í“¶" || ARGS == "ƒoƒj[—d¸")
-	CLOTH_COLOR_TYPE = %HAIR_COLOR_TYPE%
 
-;‰Â•Ï‰æ‘œ‚ÌÝ’è
+;ä»•æ§˜ä¸Šã€å¤ªçœ‰ã¯çž³è‰²ï¼çœ‰è‰²ãªã®ã§é«ªè‰²ã‚‚åˆã‚ã›ã¦ãŠã
+IF STRFIND(FACE_TYPE, "å¤ªçœ‰") >= 0 && ARGS != "ã‚¤ãƒŠãƒ"
+	EYE_COLOR_TYPE = %HAIR_COLOR_TYPE%
+	SIF EYE_COLOR_TYPE == "æ —"
+		EYE_COLOR_TYPE = æ©™
+;é«ªè‰²ã«åˆã‚ã›ãŸæ–¹ãŒçµ±ä¸€æ„Ÿå‡ºã‚‹ã‚ˆã­ã€‚ã§ã‚‚ã‚¹ã‚¯æ°´ã¯ã‚„ã£ã±ã‚Šé’ã ã‚ˆã­
+ELSEIF RAND:2 && !GROUPMATCH(ARGS, "ã‚¹ã‚¯æ°´æ²³ç«¥", "ãƒãƒ‹ãƒ¼å¦–ç²¾") && STRFIND(FACE_TYPE, "å¤ªçœ‰") == -1
+	CLOTH_COLOR_TYPE = %HAIR_COLOR_TYPE%
+ENDIF
+
+;å¯å¤‰ç”»åƒã®è¨­å®š
 CN_PARTS_STRUCT = ""
 CN_PARTS_STRUCT += GET_CN_STR_HAIR(HAIR_TYPE)
 CN_PARTS_STRUCT += GET_CN_STR_HAED(HAED_TYPE)
@@ -220,122 +234,122 @@ CN_PARTS_STRUCT += GET_CN_STR_EAR_COLOR(HAIR_COLOR_TYPE)
 CN_PARTS_STRUCT += GET_CN_STR_TAIL_COLOR(HAIR_COLOR_TYPE)
 
 
-; •žE—‡‚Å•¶Žš—ñ‚ð•ª‚¯‚é
+; æœãƒ»è£¸ã§æ–‡å­—åˆ—ã‚’åˆ†ã‘ã‚‹
 CN_PARTS_STRUCT_NUDE = %CN_PARTS_STRUCT%
 
-; •ž
+; æœ
 nudeFlag = 0
 CN_PARTS_STRUCT += GET_CN_STR_CLOTH(CLOTH_TYPE, nudeFlag, pauseNo)
 CN_PARTS_STRUCT += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_1, 1, nudeFlag)
 CN_PARTS_STRUCT += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_2, 2, nudeFlag)
 CN_PARTS_STRUCT += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_3, 3, nudeFlag)
-; —‡
+; è£¸
 nudeFlag = 1
 CN_PARTS_STRUCT_NUDE += GET_CN_STR_CLOTH(CLOTH_TYPE, nudeFlag, pauseNo)
 CN_PARTS_STRUCT_NUDE += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_1, 1, nudeFlag)
 CN_PARTS_STRUCT_NUDE += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_2, 2, nudeFlag)
 CN_PARTS_STRUCT_NUDE += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_3, 3, nudeFlag)
-;•Û‘¶
+;ä¿å­˜
 IF iID
-	CSTR:iID:ƒ‚ƒuŽq‰æ‘œ•¶Žš—ñ_•ž_’Êí = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "’Êí", HAIR_COLOR_TYPE)%
-	CSTR:iID:ƒ‚ƒuŽq‰æ‘œ•¶Žš—ñ_•ž_ÎŠç = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "ÎŠç", HAIR_COLOR_TYPE)%
-	CSTR:iID:ƒ‚ƒuŽq‰æ‘œ•¶Žš—ñ_•ž_“{‚è = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "“{‚è", HAIR_COLOR_TYPE)%
-	CSTR:iID:ƒ‚ƒuŽq‰æ‘œ•¶Žš—ñ_—‡_’Êí = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "’Êí", HAIR_COLOR_TYPE)%
-	CSTR:iID:ƒ‚ƒuŽq‰æ‘œ•¶Žš—ñ_—‡_ÎŠç = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "ÎŠç‚Q", HAIR_COLOR_TYPE)%
-	CSTR:iID:ƒ‚ƒuŽq‰æ‘œ•¶Žš—ñ_—‡_“{‚è = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "“{‚è", HAIR_COLOR_TYPE)%
-;ŠJŽnŽž‚Éƒ‚ƒu“XˆõŠçì¬BƒZ[ƒu‚Í‚µ‚È‚¢‚Ì‚ÅLˆæ•Ï”‚ÉŠi”[
+	CSTR:iID:ãƒ¢ãƒ–å­ç”»åƒæ–‡å­—åˆ—_æœ_é€šå¸¸ = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "é€šå¸¸", HAIR_COLOR_TYPE)%
+	CSTR:iID:ãƒ¢ãƒ–å­ç”»åƒæ–‡å­—åˆ—_æœ_ç¬‘é¡” = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "ç¬‘é¡”", HAIR_COLOR_TYPE)%
+	CSTR:iID:ãƒ¢ãƒ–å­ç”»åƒæ–‡å­—åˆ—_æœ_æ€’ã‚Š = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "æ€’ã‚Š", HAIR_COLOR_TYPE)%
+	CSTR:iID:ãƒ¢ãƒ–å­ç”»åƒæ–‡å­—åˆ—_è£¸_é€šå¸¸ = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "é€šå¸¸", HAIR_COLOR_TYPE)%
+	CSTR:iID:ãƒ¢ãƒ–å­ç”»åƒæ–‡å­—åˆ—_è£¸_ç¬‘é¡” = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "ç¬‘é¡”ï¼’", HAIR_COLOR_TYPE)%
+	CSTR:iID:ãƒ¢ãƒ–å­ç”»åƒæ–‡å­—åˆ—_è£¸_æ€’ã‚Š = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "æ€’ã‚Š", HAIR_COLOR_TYPE)%
+;é–‹å§‹æ™‚ã«ãƒ¢ãƒ–åº—å“¡é¡”ä½œæˆã€‚ã‚»ãƒ¼ãƒ–ã¯ã—ãªã„ã®ã§åºƒåŸŸå¤‰æ•°ã«æ ¼ç´
 ELSE
-	ƒ‚ƒuŽq“Xˆõ‰æ‘œ•¶Žš—ñ_•ž_’Êí:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "’Êí", HAIR_COLOR_TYPE)%
-	ƒ‚ƒuŽq“Xˆõ‰æ‘œ•¶Žš—ñ_•ž_ÎŠç:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "ÎŠç", HAIR_COLOR_TYPE)%
-	ƒ‚ƒuŽq“Xˆõ‰æ‘œ•¶Žš—ñ_•ž_“{‚è:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "“{‚è", HAIR_COLOR_TYPE)%
+	ãƒ¢ãƒ–å­åº—å“¡ç”»åƒæ–‡å­—åˆ—_æœ_é€šå¸¸:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "é€šå¸¸", HAIR_COLOR_TYPE)%
+	ãƒ¢ãƒ–å­åº—å“¡ç”»åƒæ–‡å­—åˆ—_æœ_ç¬‘é¡”:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "ç¬‘é¡”", HAIR_COLOR_TYPE)%
+	ãƒ¢ãƒ–å­åº—å“¡ç”»åƒæ–‡å­—åˆ—_æœ_æ€’ã‚Š:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "æ€’ã‚Š", HAIR_COLOR_TYPE)%
 ENDIF
 RETURN RESULT
 
 ;=========================================================
-;	”¯Œ^•¶Žš—ñ‚ÌŽæ“¾
+;	é«ªåž‹æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	HAIR_TYPEF”¯Ží•Ê(STR:2000ˆÈ~)
+;	HAIR_TYPEï¼šé«ªç¨®åˆ¥(STR:2000ä»¥é™)
 ;=========================================================
 @GET_CN_STR_HAIR(HAIR_TYPE)
 #FUNCTIONS
 #DIMS HAIR_TYPE
 
 SELECTCASE HAIR_TYPE
-	CASE "’·”¯"
-		RETURNF "[‘O”¯:‘O”¯_‚¨ì—l][Œã”¯:Œã”¯_ƒƒ“ƒO]"
-	CASE "ƒZƒ~ƒƒ“ƒO"
-		RETURNF "[‘O”¯:‘O”¯_ƒƒCƒ‹ƒh][Œã”¯:Œã”¯_ƒZƒ~ƒƒ“ƒO]"
-	CASE "ƒVƒ‡[ƒgƒJƒbƒg"
-		RETURNF "[‘O”¯:‘O”¯_‚Ï‚Á‚Â‚ñ][Œã”¯:Œã”¯_ƒVƒ‡[ƒg]"
-	CASE "ƒ|ƒj[ƒe[ƒ‹"
-		RETURNF "[‘O”¯:‘O”¯_‚¨ì—l][Œã”¯:Œã”¯_ƒ|ƒj[ƒe[ƒ‹]"
-	CASE "ƒcƒCƒ“ƒe[ƒ‹"
-		RETURNF "[‘O”¯:‘O”¯_–³‘¢ì][Œã”¯:Œã”¯_ƒcƒCƒ“ƒe[ƒ‹(’·)]"
-	CASE "ƒTƒCƒhƒe[ƒ‹"
-		RETURNF "[‘O”¯:‘O”¯_’†•ª‚¯1][Œã”¯:Œã”¯_ƒTƒCƒhƒe[ƒ‹]" + "[‘•ü10:‘•ü_ƒwƒAƒoƒ“ƒh(Ô)]"
-	CASE "cƒ[ƒ‹"
-		RETURNF "[‘O”¯:‘O”¯_‚Ï‚Á‚Â‚ñ][Œã”¯:Œã”¯_ƒcƒCƒ“ƒhƒŠƒ‹]"
-	CASE "ƒcƒCƒ“ƒŠƒ“ƒO"
-		;”¯Œ^‚ª–³‚¢
-		RETURNF "[‘O”¯:‘O”¯_ƒiƒ`ƒ…ƒ‰ƒ‹][Œã”¯:Œã”¯_ƒcƒCƒ“ƒe[ƒ‹(’Z)]"
-	CASE "ŽO‚Â•Ò‚Ý"
-		RETURNF "[‘O”¯:‘O”¯_‰¡•ª‚¯][Œã”¯:Œã”¯_ŽO‚Â•Ò‚Ý]"
-	CASE "’Z”¯"
-		RETURNF "[‘O”¯:‘O”¯_–³‘¢ì][Œã”¯:Œã”¯_ƒVƒ‡[ƒg]"
-	CASE "‚¨‚³‚°”¯"
-		RETURNF "[‘O”¯:‘O”¯_ƒƒCƒ‹ƒh][Œã”¯:Œã”¯_ƒVƒ‡[ƒg]" + "[‘•ü10:‘•ü_‚à‚Ý‚ ‚°•Ò‚Ý(”¯)]"
-	CASE "ƒ|ƒ“ƒpƒh[ƒ‹"
-		RETURNF "[‘O”¯:‘O”¯_’†•ª‚¯1][Œã”¯:Œã”¯_ƒEƒF[ƒuƒZƒ~ƒƒ“ƒO]"
-	CASE "ƒ|ƒj[ƒAƒbƒv"
-		RETURNF "[‘O”¯:‘O”¯_–³‘¢ì][Œã”¯:Œã”¯_ƒ|ƒj[ƒe[ƒ‹]"
-	CASE "ƒTƒCƒhƒ_ƒEƒ“"
-		RETURNF "[‘O”¯:‘O”¯_‰¡•ª‚¯][Œã”¯:Œã”¯_ƒVƒ‡[ƒg]" + "[‘•ü10:‘•ü_‚à‚Ý‚ ‚°•Ð•Ò‚Ý(”¯)]"
-	CASE "‚¨’cŽq”¯"
-		;”¯Œ^‚ª–³‚¢
-		RETURNF "[‘O”¯:‘O”¯_‚Ï‚Á‚Â‚ñ][Œã”¯:Œã”¯_ƒZƒ~ƒƒ“ƒO]"
-	CASE "ƒc[ƒTƒCƒhƒAƒbƒv"
-		RETURNF "[‘O”¯:‘O”¯_‚Ï‚Á‚Â‚ñ][Œã”¯:Œã”¯_ƒcƒCƒ“ƒe[ƒ‹(’Z)]"
-	CASE "ƒ_ƒuƒ‹ƒ|ƒj["
-		RETURNF "[‘O”¯:‘O”¯_’†•ª‚¯1][Œã”¯:Œã”¯_ƒ|ƒj[ƒe[ƒ‹]"
-	CASE "‰¡ƒ[ƒ‹"
-		RETURNF "[‘O”¯:‘O”¯_ƒiƒ`ƒ…ƒ‰ƒ‹][Œã”¯:Œã”¯_ƒcƒCƒ“ƒhƒŠƒ‹]"
-	CASE "‚Ü‚Æ‚ß”¯"
-		RETURNF "[‘O”¯:‘O”¯_ƒƒCƒ‹ƒh][Œã”¯:Œã”¯_ƒTƒCƒhƒe[ƒ‹]"
-	CASE "ƒ{ƒuƒJƒbƒg"
-		RETURNF "[‘O”¯:‘O”¯_‚Ï‚Á‚Â‚ñ][Œã”¯:Œã”¯_ƒ{ƒuƒJƒbƒg]"
-	CASE "ƒVƒjƒˆƒ“"
-		;”¯Œ^‚ª–³‚¢
-		RETURNF "[‘O”¯:‘O”¯_ƒEƒF[ƒu][Œã”¯:Œã”¯_ƒEƒF[ƒuƒVƒ‡[ƒg]"
-	CASE "ƒƒ“ƒOƒwƒA"
-		RETURNF "[‘O”¯:‘O”¯_ƒiƒ`ƒ…ƒ‰ƒ‹][Œã”¯:Œã”¯_ƒEƒF[ƒuƒƒ“ƒO]"
-	CASE "“ã”¯"
+	CASE "é•·é«ª"
+		RETURNF "[å‰é«ª:å‰é«ª_ãŠå¬¢æ§˜][å¾Œé«ª:å¾Œé«ª_ãƒ­ãƒ³ã‚°]"
+	CASE "ã‚»ãƒŸãƒ­ãƒ³ã‚°"
+		RETURNF "[å‰é«ª:å‰é«ª_ãƒ¯ã‚¤ãƒ«ãƒ‰][å¾Œé«ª:å¾Œé«ª_ã‚»ãƒŸãƒ­ãƒ³ã‚°]"
+	CASE "ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆ"
+		RETURNF "[å‰é«ª:å‰é«ª_ã±ã£ã¤ã‚“][å¾Œé«ª:å¾Œé«ª_ã‚·ãƒ§ãƒ¼ãƒˆ]"
+	CASE "ãƒãƒ‹ãƒ¼ãƒ†ãƒ¼ãƒ«"
+		RETURNF "[å‰é«ª:å‰é«ª_ãŠå¬¢æ§˜][å¾Œé«ª:å¾Œé«ª_ãƒãƒ‹ãƒ¼ãƒ†ãƒ¼ãƒ«]"
+	CASE "ãƒ„ã‚¤ãƒ³ãƒ†ãƒ¼ãƒ«"
+		RETURNF "[å‰é«ª:å‰é«ª_ç„¡é€ ä½œ][å¾Œé«ª:å¾Œé«ª_ãƒ„ã‚¤ãƒ³ãƒ†ãƒ¼ãƒ«(é•·)]"
+	CASE "ã‚µã‚¤ãƒ‰ãƒ†ãƒ¼ãƒ«"
+		RETURNF "[å‰é«ª:å‰é«ª_ä¸­åˆ†ã‘1][å¾Œé«ª:å¾Œé«ª_ã‚µã‚¤ãƒ‰ãƒ†ãƒ¼ãƒ«]" + "[è£…é£¾10:è£…é£¾_ãƒ˜ã‚¢ãƒãƒ³ãƒ‰(èµ¤)]"
+	CASE "ç¸¦ãƒ­ãƒ¼ãƒ«"
+		RETURNF "[å‰é«ª:å‰é«ª_ã±ã£ã¤ã‚“][å¾Œé«ª:å¾Œé«ª_ãƒ„ã‚¤ãƒ³ãƒ‰ãƒªãƒ«]"
+	CASE "ãƒ„ã‚¤ãƒ³ãƒªãƒ³ã‚°"
+		;é«ªåž‹ãŒç„¡ã„
+		RETURNF "[å‰é«ª:å‰é«ª_ãƒŠãƒãƒ¥ãƒ©ãƒ«][å¾Œé«ª:å¾Œé«ª_ãƒ„ã‚¤ãƒ³ãƒ†ãƒ¼ãƒ«(çŸ­)]"
+	CASE "ä¸‰ã¤ç·¨ã¿"
+		RETURNF "[å‰é«ª:å‰é«ª_æ¨ªåˆ†ã‘][å¾Œé«ª:å¾Œé«ª_ä¸‰ã¤ç·¨ã¿]"
+	CASE "çŸ­é«ª"
+		RETURNF "[å‰é«ª:å‰é«ª_ç„¡é€ ä½œ][å¾Œé«ª:å¾Œé«ª_ã‚·ãƒ§ãƒ¼ãƒˆ]"
+	CASE "ãŠã•ã’é«ª"
+		RETURNF "[å‰é«ª:å‰é«ª_ãƒ¯ã‚¤ãƒ«ãƒ‰][å¾Œé«ª:å¾Œé«ª_ã‚·ãƒ§ãƒ¼ãƒˆ]" + "[è£…é£¾10:è£…é£¾_ã‚‚ã¿ã‚ã’ç·¨ã¿(é«ª)]"
+	CASE "ãƒãƒ³ãƒ‘ãƒ‰ãƒ¼ãƒ«"
+		RETURNF "[å‰é«ª:å‰é«ª_ä¸­åˆ†ã‘1][å¾Œé«ª:å¾Œé«ª_ã‚¦ã‚§ãƒ¼ãƒ–ã‚»ãƒŸãƒ­ãƒ³ã‚°]"
+	CASE "ãƒãƒ‹ãƒ¼ã‚¢ãƒƒãƒ—"
+		RETURNF "[å‰é«ª:å‰é«ª_ç„¡é€ ä½œ][å¾Œé«ª:å¾Œé«ª_ãƒãƒ‹ãƒ¼ãƒ†ãƒ¼ãƒ«]"
+	CASE "ã‚µã‚¤ãƒ‰ãƒ€ã‚¦ãƒ³"
+		RETURNF "[å‰é«ª:å‰é«ª_æ¨ªåˆ†ã‘][å¾Œé«ª:å¾Œé«ª_ã‚·ãƒ§ãƒ¼ãƒˆ]" + "[è£…é£¾10:è£…é£¾_ã‚‚ã¿ã‚ã’ç‰‡ç·¨ã¿(é«ª)]"
+	CASE "ãŠå›£å­é«ª"
+		;é«ªåž‹ãŒç„¡ã„
+		RETURNF "[å‰é«ª:å‰é«ª_ã±ã£ã¤ã‚“][å¾Œé«ª:å¾Œé«ª_ã‚»ãƒŸãƒ­ãƒ³ã‚°]"
+	CASE "ãƒ„ãƒ¼ã‚µã‚¤ãƒ‰ã‚¢ãƒƒãƒ—"
+		RETURNF "[å‰é«ª:å‰é«ª_ã±ã£ã¤ã‚“][å¾Œé«ª:å¾Œé«ª_ãƒ„ã‚¤ãƒ³ãƒ†ãƒ¼ãƒ«(çŸ­)]"
+	CASE "ãƒ€ãƒ–ãƒ«ãƒãƒ‹ãƒ¼"
+		RETURNF "[å‰é«ª:å‰é«ª_ä¸­åˆ†ã‘1][å¾Œé«ª:å¾Œé«ª_ãƒãƒ‹ãƒ¼ãƒ†ãƒ¼ãƒ«]"
+	CASE "æ¨ªãƒ­ãƒ¼ãƒ«"
+		RETURNF "[å‰é«ª:å‰é«ª_ãƒŠãƒãƒ¥ãƒ©ãƒ«][å¾Œé«ª:å¾Œé«ª_ãƒ„ã‚¤ãƒ³ãƒ‰ãƒªãƒ«]"
+	CASE "ã¾ã¨ã‚é«ª"
+		RETURNF "[å‰é«ª:å‰é«ª_ãƒ¯ã‚¤ãƒ«ãƒ‰][å¾Œé«ª:å¾Œé«ª_ã‚µã‚¤ãƒ‰ãƒ†ãƒ¼ãƒ«]"
+	CASE "ãƒœãƒ–ã‚«ãƒƒãƒˆ"
+		RETURNF "[å‰é«ª:å‰é«ª_ã±ã£ã¤ã‚“][å¾Œé«ª:å¾Œé«ª_ãƒœãƒ–ã‚«ãƒƒãƒˆ]"
+	CASE "ã‚·ãƒ‹ãƒ¨ãƒ³"
+		;é«ªåž‹ãŒç„¡ã„
+		RETURNF "[å‰é«ª:å‰é«ª_ã‚¦ã‚§ãƒ¼ãƒ–][å¾Œé«ª:å¾Œé«ª_ã‚¦ã‚§ãƒ¼ãƒ–ã‚·ãƒ§ãƒ¼ãƒˆ]"
+	CASE "ãƒ­ãƒ³ã‚°ãƒ˜ã‚¢"
+		RETURNF "[å‰é«ª:å‰é«ª_ãƒŠãƒãƒ¥ãƒ©ãƒ«][å¾Œé«ª:å¾Œé«ª_ã‚¦ã‚§ãƒ¼ãƒ–ãƒ­ãƒ³ã‚°]"
+	CASE "è–™é«ª"
 		RETURNF ""
-	CASE "Šª‚«ƒ^ƒIƒ‹"
-		RETURNF "[‘O”¯:‘O”¯_Šª‚«ƒ^ƒIƒ‹]"
+	CASE "å·»ãã‚¿ã‚ªãƒ«"
+		RETURNF "[å‰é«ª:å‰é«ª_å·»ãã‚¿ã‚ªãƒ«]"
 	CASEELSE
-		RETURNF "[‘O”¯:‘O”¯_‚¨ì—l][Œã”¯:Œã”¯_ƒƒ“ƒO]"
+		RETURNF "[å‰é«ª:å‰é«ª_ãŠå¬¢æ§˜][å¾Œé«ª:å¾Œé«ª_ãƒ­ãƒ³ã‚°]"
 ENDSELECT
 
 ;=========================================================
-;	“ª•”•¶Žš—ñ‚ÌŽæ“¾
+;	é ­éƒ¨æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	HAED_TYPEF“ª•”Ží•Ê(STR:2110ˆÈ~)
+;	HAED_TYPEï¼šé ­éƒ¨ç¨®åˆ¥(STR:2110ä»¥é™)
 ;=========================================================
 @GET_CN_STR_HAED(HAED_TYPE)
 #FUNCTIONS
 #DIMS HAED_TYPE
 
-RETURNF @"[“ª•”:“ª•”_%HAED_TYPE%]"
+RETURNF @"[é ­éƒ¨:é ­éƒ¨_%HAED_TYPE%]"
 
 ;=========================================================
-;	•\î•¶Žš—ñ‚ÌŽæ“¾
+;	è¡¨æƒ…æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	FACE_TYPEF•\îŽí•Ê(STR:2120ˆÈ~)
-;	moodStrF•\îŽí•Ê("’Êí"E"ÎŠç"E"“{‚è"E"ÎŠç‚Q")
-;	HAIR_COLOR_TYPEF”¯F(STR:2050ˆÈ~)
-;	* ”¯F‚ªÔŒn“‚Ìê‡AŒ©‚¦‚Ã‚ç‚¢‚Ì‚Å[ƒ}[ƒN(“{‚èÔ)]‚ð[ƒ}[ƒN(“{‚è‰©)]‚É•ÏX
-;	* “{‚èƒ}[ƒN‚Ì‘•ü”Ô†‚ð9‚É•ÏX ”¯Œ^‚Æ‚ÌŠ±Â”ð‚¯
-;	* (•‚ß)‚Ì•\î‚ðŒ@‚è‹N‚±‚·‚æ‚¤‚É‰ü•Ï
+;	FACE_TYPEï¼šè¡¨æƒ…ç¨®åˆ¥(STR:2120ä»¥é™)
+;	moodStrï¼šè¡¨æƒ…ç¨®åˆ¥("é€šå¸¸"ãƒ»"ç¬‘é¡”"ãƒ»"æ€’ã‚Š"ãƒ»"ç¬‘é¡”ï¼’")
+;	HAIR_COLOR_TYPEï¼šé«ªè‰²(STR:2050ä»¥é™)
+;	* é«ªè‰²ãŒèµ¤ç³»çµ±ã®å ´åˆã€è¦‹ãˆã¥ã‚‰ã„ã®ã§[ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]ã‚’[ãƒžãƒ¼ã‚¯(æ€’ã‚Šé»„)]ã«å¤‰æ›´
+;	* æ€’ã‚Šãƒžãƒ¼ã‚¯ã®è£…é£¾ç•ªå·ã‚’9ã«å¤‰æ›´ é«ªåž‹ã¨ã®å¹²æ¸‰é¿ã‘
+;	* (é»’ã‚)ã®è¡¨æƒ…ã‚’æŽ˜ã‚Šèµ·ã“ã™ã‚ˆã†ã«æ”¹å¤‰
 ;=========================================================
 @GET_CN_STR_FACE(FACE_TYPE, moodStr, HAIR_COLOR_TYPE)
 #FUNCTIONS
@@ -343,103 +357,109 @@ RETURNF @"[“ª•”:“ª•”_%HAED_TYPE%]"
 #DIMS moodStr
 #DIMS HAIR_COLOR_TYPE
 #DIMS moodStr2
-#DIMS Žw’è
-Žw’è = 
+#DIMS æŒ‡å®š
+#DIMS æŒ‡å®š2
+æŒ‡å®š = 
+æŒ‡å®š2 = 
+IF STRFIND(FACE_TYPE, "é»’ã‚") >= 0
+	æŒ‡å®š = (é»’ã‚)
+ELSEIF STRFIND(FACE_TYPE, "å¤ªçœ‰") >= 0
+	æŒ‡å®š = (å¤ªçœ‰)
+	æŒ‡å®š2 = (å¤ªçœ‰)
+ENDIF
 
-SIF STRFIND(FACE_TYPE, "•‚ß") >= 0
-	Žw’è = (•‚ß)
-IF moodStr == "ÎŠç‚Q"
-	moodStr2 = ÎŠç
+IF moodStr == "ç¬‘é¡”ï¼’"
+	moodStr2 = ç¬‘é¡”
 ELSE
 	moodStr2 = %moodStr%
 ENDIF
 
 SELECTCASE FACE_TYPE
-	CASE "•’Ê‚È–Ú"
+	CASE "æ™®é€šãªç›®", "æ™®é€šãªç›®(é»’ã‚)"
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_•’Ê‚È–Ú%Žw’è%1][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•Â‚¶–Ú2][•\î:•\î_Î‚¢(ŒûŠJ‚«)]"
-			CASE "“{‚è"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•’Ê‚È–Ú%Žw’è%2][•\î:•\î_“{‚è(ŒûŠJ‚«)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_æ™®é€šãªç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)]"
+			CASE "ç¬‘é¡”"
+				LOCALS = @"[ç›®çž³:ç›®çž³_é–‰ã˜ç›®2][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‹ã)]"
+			CASE "æ€’ã‚Š"
+				LOCALS = @"[ç›®çž³:ç›®çž³_æ™®é€šãªç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‹ã)][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
-	CASE "‚¾‚é–Ú", "‚¾‚é–Ú(•‚ß)"
+	CASE "ã ã‚‹ç›®", "ã ã‚‹ç›®(é»’ã‚)", "ã ã‚‹ç›®(å¤ªçœ‰)"
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_‚¾‚é–Ú%Žw’è%1][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = @"[–Ú“µ:–Ú“µ_‚¾‚é–Ú%Žw’è%2][•\î:•\î_Î‚¢(ƒjƒb)]"
-			CASE "“{‚è"
-				LOCALS = @"[–Ú“µ:–Ú“µ_‚¾‚é–Ú%Žw’è%3][•\î:•\î_“{‚è(ŒûŠJ‚«)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_ã ã‚‹ç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)%æŒ‡å®š2%]"
+			CASE "ç¬‘é¡”"
+				LOCALS = @"[ç›®çž³:ç›®çž³_ã ã‚‹ç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(ãƒ‹ãƒƒ)%æŒ‡å®š2%]"
+			CASE "æ€’ã‚Š"
+				LOCALS = @"[ç›®çž³:ç›®çž³_ã ã‚‹ç›®%æŒ‡å®š%3][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‹ã)%æŒ‡å®š2%][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
-	CASE "ƒƒ‹–Ú", "ƒƒ‹–Ú(•‚ß)"
+	CASE "ãƒ¯ãƒ«ç›®", "ãƒ¯ãƒ«ç›®(é»’ã‚)", "ãƒ¯ãƒ«ç›®(å¤ªçœ‰)"
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_ƒƒ‹–Ú%Žw’è%1][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = @"[–Ú“µ:–Ú“µ_ƒƒ‹–Ú%Žw’è%2][•\î:•\î_Î‚¢(ƒjƒb)]"
-			CASE "“{‚è"
-				LOCALS = @"[–Ú“µ:–Ú“µ_ƒƒ‹–Ú%Žw’è%3][•\î:•\î_“{‚è(Œû•Â‚¶)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_ãƒ¯ãƒ«ç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)%æŒ‡å®š2%]"
+			CASE "ç¬‘é¡”"
+				LOCALS = @"[ç›®çž³:ç›®çž³_ãƒ¯ãƒ«ç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(ãƒ‹ãƒƒ)%æŒ‡å®š2%]"
+			CASE "æ€’ã‚Š"
+				LOCALS = @"[ç›®çž³:ç›®çž³_ãƒ¯ãƒ«ç›®%æŒ‡å®š%3][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‰ã˜)%æŒ‡å®š2%][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
-	CASE "ŠÛ’Þ‚è–Ú"
+	CASE "ä¸¸é‡£ã‚Šç›®", "ä¸¸é‡£ã‚Šç›®(é»’ã‚)"
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_ŠÛ’Þ‚è–Ú%Žw’è%1][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•Â‚¶–Ú2][•\î:•\î_Î‚¢(ŒûŠJ‚«)]"
-			CASE "“{‚è"
-				LOCALS = @"[–Ú“µ:–Ú“µ_ŠÛ’Þ‚è–Ú%Žw’è%2][•\î:•\î_“{‚è(ŒûŠJ‚«)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_ä¸¸é‡£ã‚Šç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)]"
+			CASE "ç¬‘é¡”"
+				LOCALS = @"[ç›®çž³:ç›®çž³_é–‰ã˜ç›®2][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‹ã)]"
+			CASE "æ€’ã‚Š"
+				LOCALS = @"[ç›®çž³:ç›®çž³_ä¸¸é‡£ã‚Šç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‹ã)][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
-	CASE "‚‚ê–Ú"
+	CASE "åž‚ã‚Œç›®", "åž‚ã‚Œç›®(é»’ã‚)"
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_‚‚ê–Ú%Žw’è%1][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•Â‚¶–Ú2][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "“{‚è"
-				LOCALS = @"[–Ú“µ:–Ú“µ_‚‚ê–Ú%Žw’è%2][•\î:•\î_“{‚è(Œû•Â‚¶)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_åž‚ã‚Œç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)]"
+			CASE "ç¬‘é¡”"
+				LOCALS = @"[ç›®çž³:ç›®çž³_é–‰ã˜ç›®2][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)]"
+			CASE "æ€’ã‚Š"
+				LOCALS = @"[ç›®çž³:ç›®çž³_åž‚ã‚Œç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‰ã˜)][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
-	CASE "’Þ‚è–Ú"
+	CASE "é‡£ã‚Šç›®", "é‡£ã‚Šç›®(é»’ã‚)"
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_’Þ‚è–Ú%Žw’è%1][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = [–Ú“µ:–Ú“µ_•Â‚¶–Ú2][•\î:•\î_Î‚¢(ŒûŠJ‚«)]"
-			CASE "“{‚è"
-				LOCALS = [–Ú“µ:–Ú“µ_’Þ‚è–Ú%Žw’è%2][•\î:•\î_“{‚è(ŒûŠJ‚«)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_é‡£ã‚Šç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)]"
+			CASE "ç¬‘é¡”"
+				LOCALS = [ç›®çž³:ç›®çž³_é–‰ã˜ç›®2][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‹ã)]"
+			CASE "æ€’ã‚Š"
+				LOCALS = [ç›®çž³:ç›®çž³_é‡£ã‚Šç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‹ã)][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
-	CASE "”L–Ú"
+	CASE "çŒ«ç›®", "çŒ«ç›®(é»’ã‚)"
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_ŠÛ’Þ‚è–Ú%Žw’è%1][•\î:•\î_”LŒû(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•Â‚¶–Ú2][•\î:•\î_”LŒû(ŒûŠJ‚«)]"
-			CASE "“{‚è"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•’Ê‚È–Ú%Žw’è%2][•\î:•\î_“{‚è(ŒûŠJ‚«)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_ä¸¸é‡£ã‚Šç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_çŒ«å£(å£é–‰ã˜)]"
+			CASE "ç¬‘é¡”"
+				LOCALS = @"[ç›®çž³:ç›®çž³_é–‰ã˜ç›®2][è¡¨æƒ…:è¡¨æƒ…_çŒ«å£(å£é–‹ã)]"
+			CASE "æ€’ã‚Š"
+				LOCALS = @"[ç›®çž³:ç›®çž³_æ™®é€šãªç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‹ã)][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
 	CASEELSE
 		SELECTCASE moodStr2
-			CASE "’Êí"
-				RETURNF @"[–Ú“µ:–Ú“µ_•’Ê‚È–Ú%Žw’è%1][•\î:•\î_Î‚¢(Œû•Â‚¶)]"
-			CASE "ÎŠç"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•Â‚¶–Ú2][•\î:•\î_Î‚¢(ŒûŠJ‚«)]"
-			CASE "“{‚è"
-				LOCALS = @"[–Ú“µ:–Ú“µ_•’Ê‚È–Ú%Žw’è%2][•\î:•\î_“{‚è(ŒûŠJ‚«)][‘•ü9:‘•ü_ƒ}[ƒN(“{‚èÔ)]"
+			CASE "é€šå¸¸"
+				RETURNF @"[ç›®çž³:ç›®çž³_æ™®é€šãªç›®%æŒ‡å®š%1][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‰ã˜)]"
+			CASE "ç¬‘é¡”"
+				LOCALS = @"[ç›®çž³:ç›®çž³_é–‰ã˜ç›®2][è¡¨æƒ…:è¡¨æƒ…_ç¬‘ã„(å£é–‹ã)]"
+			CASE "æ€’ã‚Š"
+				LOCALS = @"[ç›®çž³:ç›®çž³_æ™®é€šãªç›®%æŒ‡å®š%2][è¡¨æƒ…:è¡¨æƒ…_æ€’ã‚Š(å£é–‹ã)][è£…é£¾9:è£…é£¾_ãƒžãƒ¼ã‚¯(æ€’ã‚Šèµ¤)]"
 		ENDSELECT
 ENDSELECT
-SIF moodStr == "ÎŠç‚Q"
-	LOCALS += "[‘•ü9:‘•ü_Æ‚ê][æF:ŽéF]"
+SIF moodStr == "ç¬‘é¡”ï¼’"
+	LOCALS += "[è£…é£¾9:è£…é£¾_ç…§ã‚Œ][ä¹—è‰²:æœ±è‰²]"
 SIF GET_CN_STR_HAIR_COLOR_IS_RED(HAIR_COLOR_TYPE)
-	LOCALS = %REPLACE(@"%LOCALS%","“{‚èÔ","“{‚è‰©")%
+	LOCALS = %REPLACE(@"%LOCALS%","æ€’ã‚Šèµ¤","æ€’ã‚Šé»„")%
 RETURNF LOCALS
 
 ;=========================================================
-;	•ž‘••¶Žš—ñ‚ÌŽæ“¾
+;	æœè£…æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	CLOTH_TYPEF•ž‘•Ží•Ê(STR:2210ˆÈ~)
-;	nudeFlagF—‡‚Ìê‡A1
-;	pauseNoFƒ|[ƒY”Ô†(1,2,3 ‚Ì‚¢‚¸‚ê‚©)
+;	CLOTH_TYPEï¼šæœè£…ç¨®åˆ¥(STR:2210ä»¥é™)
+;	nudeFlagï¼šè£¸ã®å ´åˆã€1
+;	pauseNoï¼šãƒãƒ¼ã‚ºç•ªå·(1,2,3 ã®ã„ãšã‚Œã‹)
 ;=========================================================
 @GET_CN_STR_CLOTH(CLOTH_TYPE, nudeFlag, pauseNo)
 #FUNCTIONS
@@ -448,25 +468,25 @@ RETURNF LOCALS
 #DIM pauseNo = 1
 
 IF nudeFlag
-	SELECTCASE TALENT:RANDOM_CHARANUM:ƒoƒXƒgƒTƒCƒY
+	SELECTCASE TALENT:RANDOM_CHARANUM:ãƒã‚¹ãƒˆã‚µã‚¤ã‚º
 		CASE 0
-			RETURNF @"[g‘Ì:g‘Ì_‘f‘Ì(•À“û){pauseNo}]"
+			RETURNF @"[èº«ä½“:èº«ä½“_ç´ ä½“(ä¸¦ä¹³){pauseNo}]"
 		CASE IS > 0
-			RETURNF @"[g‘Ì:g‘Ì_‘f‘Ì(‹“û){pauseNo}]"
+			RETURNF @"[èº«ä½“:èº«ä½“_ç´ ä½“(å·¨ä¹³){pauseNo}]"
 		CASE IS < 0
-			RETURNF @"[g‘Ì:g‘Ì_‘f‘Ì(â•Ç){pauseNo}]"
+			RETURNF @"[èº«ä½“:èº«ä½“_ç´ ä½“(çµ¶å£){pauseNo}]"
 	ENDSELECT
-	;RETURNF @"[g‘Ì:g‘Ì_‘f‘Ì{pauseNo}]"
+	;RETURNF @"[èº«ä½“:èº«ä½“_ç´ ä½“{pauseNo}]"
 ELSE
-	RETURNF @"[g‘Ì:g‘Ì_%CLOTH_TYPE%{pauseNo}]"
+	RETURNF @"[èº«ä½“:èº«ä½“_%CLOTH_TYPE%{pauseNo}]"
 ENDIF
 
 ;=========================================================
-;	‘•ü•i•¶Žš—ñ‚ÌŽæ“¾
+;	è£…é£¾å“æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	ACCESSORY_TYPEF‘•ü•i(STR:2300ˆÈ~)
-;	accessoryNumberF‘•ü•i‚Ì•`‰æ‡˜
-;	nudeFlagF—‡‚Ìê‡A1
+;	ACCESSORY_TYPEï¼šè£…é£¾å“(STR:2300ä»¥é™)
+;	accessoryNumberï¼šè£…é£¾å“ã®æç”»é †åº
+;	nudeFlagï¼šè£¸ã®å ´åˆã€1
 ;=========================================================
 @GET_CN_STR_ACCESSORY(ACCESSORY_TYPE, accessoryNumber, nudeFlag)
 #FUNCTIONS
@@ -475,91 +495,91 @@ ENDIF
 #DIM nudeFlag = 0
 
 SELECTCASE ACCESSORY_TYPE
-	CASE "ZUN–X","ZUN–X(•ž)","‰Í“¶–XŽq","“V‹ç–XŽq","”’˜Q“V‹ç–XŽq"
+	CASE "ZUNå¸½","ZUNå¸½(æœ)","æ²³ç«¥å¸½å­","å¤©ç‹—å¸½å­","ç™½æµªå¤©ç‹—å¸½å­"
 		SIF !nudeFlag
-			RETURNF  @"[‘•ü{accessoryNumber}:‘•ü_%ACCESSORY_TYPE%]"
+			RETURNF  @"[è£…é£¾{accessoryNumber}:è£…é£¾_%ACCESSORY_TYPE%]"
 	CASEELSE
-		RETURNF  @"[‘•ü{accessoryNumber}:‘•ü_%ACCESSORY_TYPE%]"
+		RETURNF  @"[è£…é£¾{accessoryNumber}:è£…é£¾_%ACCESSORY_TYPE%]"
 ENDSELECT
 
 ;=========================================================
-;	”¯F•¶Žš—ñ‚ÌŽæ“¾
+;	é«ªè‰²æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	COLOR_TYPEF”Ä—pF(STR:2050ˆÈ~)
+;	COLOR_TYPEï¼šæ±Žç”¨è‰²(STR:2050ä»¥é™)
 ;=========================================================
 @GET_CN_STR_HAIR_COLOR(COLOR_TYPE)
 #FUNCTIONS
 #DIMS COLOR_TYPE
 
-RETURNF @"[”¯F:%COLOR_TYPE%]"
+RETURNF @"[é«ªè‰²:%COLOR_TYPE%]"
 
 ;=========================================================
-;	”¯‚ÌF‚ªÔŒn“‚©‚ð”»’è
+;	é«ªã®è‰²ãŒèµ¤ç³»çµ±ã‹ã‚’åˆ¤å®š
 ;
-;	COLOR_TYPEF”Ä—pF(STR:2050ˆÈ~)
+;	COLOR_TYPEï¼šæ±Žç”¨è‰²(STR:2050ä»¥é™)
 ;=========================================================
 @GET_CN_STR_HAIR_COLOR_IS_RED(COLOR_TYPE)
 #FUNCTION
 #DIMS COLOR_TYPE
 
 SELECTCASE COLOR_TYPE
-	CASE "Ô","“","Ž‡","žò"
+	CASE "èµ¤","æ¡ƒ","ç´«","æ©™"
 		RETURNF 1
 	CASEELSE
 		RETURNF 0
 ENDSELECT
 
 ;=========================================================
-;	“µF•¶Žš—ñ‚ÌŽæ“¾
+;	çž³è‰²æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	COLOR_TYPEF”Ä—pF(STR:2050ˆÈ~)
+;	COLOR_TYPEï¼šæ±Žç”¨è‰²(STR:2050ä»¥é™)
 ;=========================================================
 @GET_CN_STR_EYE_COLOR(COLOR_TYPE)
 #FUNCTIONS
 #DIMS COLOR_TYPE
 
-RETURNF @"[“µF:%COLOR_TYPE%]"
+RETURNF @"[çž³è‰²:%COLOR_TYPE%]"
 
 ;=========================================================
-;	•žF•¶Žš—ñ‚ÌŽæ“¾
+;	æœè‰²æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	COLOR_TYPEF”Ä—pF(STR:2050ˆÈ~)
+;	COLOR_TYPEï¼šæ±Žç”¨è‰²(STR:2050ä»¥é™)
 ;=========================================================
 @GET_CN_STR_CLOTH_COLOR(COLOR_TYPE)
 #FUNCTIONS
 #DIMS COLOR_TYPE
 
-RETURNF @"[•žF:%COLOR_TYPE%]"
+RETURNF @"[æœè‰²:%COLOR_TYPE%]"
 
 ;=========================================================
-;	”§F•¶Žš—ñ‚ÌŽæ“¾
+;	è‚Œè‰²æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	COLOR_TYPEF”Ä—pF(STR:2050ˆÈ~)
+;	COLOR_TYPEï¼šæ±Žç”¨è‰²(STR:2050ä»¥é™)
 ;=========================================================
 @GET_CN_STR_SKIN_COLOR(SKIN_COLOR_TYPE)
 #FUNCTIONS
 #DIMS SKIN_COLOR_TYPE
 
-RETURNF @"[”§F:%SKIN_COLOR_TYPE%]"
+RETURNF @"[è‚Œè‰²:%SKIN_COLOR_TYPE%]"
 
 ;=========================================================
-;	Ž¨F•¶Žš—ñ‚ÌŽæ“¾
+;	è€³è‰²æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	COLOR_TYPEF”Ä—pF(STR:2050ˆÈ~)
+;	COLOR_TYPEï¼šæ±Žç”¨è‰²(STR:2050ä»¥é™)
 ;=========================================================
 @GET_CN_STR_EAR_COLOR(COLOR_TYPE)
 #FUNCTIONS
 #DIMS COLOR_TYPE
 
-RETURNF @"[Ž¨F:%COLOR_TYPE%]"
+RETURNF @"[è€³è‰²:%COLOR_TYPE%]"
 
 ;=========================================================
-;	”öF•¶Žš—ñ‚ÌŽæ“¾
+;	å°¾è‰²æ–‡å­—åˆ—ã®å–å¾—
 ;
-;	COLOR_TYPEF”Ä—pF(STR:2050ˆÈ~)
+;	COLOR_TYPEï¼šæ±Žç”¨è‰²(STR:2050ä»¥é™)
 ;=========================================================
 @GET_CN_STR_TAIL_COLOR(COLOR_TYPE)
 #FUNCTIONS
 #DIMS COLOR_TYPE
 
-RETURNF @"[”öF:%COLOR_TYPE%]"
+RETURNF @"[å°¾è‰²:%COLOR_TYPE%]"

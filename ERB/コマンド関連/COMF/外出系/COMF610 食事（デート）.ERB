@@ -1,202 +1,202 @@
-;�H���i�f�[�g�j
+﻿;食事（デート）
 @COM610
-#DIM �񕜑O�̗͂P
-#DIM �񕜑O�C�͂P
-#DIM �񕜌�̗͂P
-#DIM �񕜌�C�͂P
-#DIM �񕜑O�̗͂Q
-#DIM �񕜑O�C�͂Q
-#DIM �񕜌�̗͂Q
-#DIM �񕜌�C�͂Q
+#DIM 回復前体力１
+#DIM 回復前気力１
+#DIM 回復後体力１
+#DIM 回復後気力１
+#DIM 回復前体力２
+#DIM 回復前気力２
+#DIM 回復後体力２
+#DIM 回復後気力２
 
-�񕜑O�̗͂P = BASE:MASTER:�̗�
-�񕜑O�C�͂P = BASE:MASTER:�C��
-�񕜑O�̗͂Q = BASE:TARGET:�̗�
-�񕜑O�C�͂Q = BASE:TARGET:�C��
+回復前体力１ = BASE:MASTER:体力
+回復前気力１ = BASE:MASTER:気力
+回復前体力２ = BASE:TARGET:体力
+回復前気力２ = BASE:TARGET:気力
 LOCAL = RAND:100
 LOCAL:1 = 90 + GET_SUCCESS_RATE() / 5
 SIF LOCAL:1 > 99
 	LOCAL:1 = 99
 IF LOCAL <= 9
-	;10���ő听��
-	EXP:MASTER:��b�o�� ++
-	EXP:MASTER:�f�[�g�o�� ++
-	EXP:TARGET:�f�[�g�o�� ++
+	;10％で大成功
+	EXP:MASTER:会話経験 ++
+	EXP:MASTER:デート経験 ++
+	EXP:TARGET:デート経験 ++
 	TFLAG:193 = 1
 ELSEIF LOCAL >= LOCAL:1
-	;10�`1���Ŏ��s
+	;10～1％で失敗
 	TFLAG:193 = -1
 ELSE
-	;�c��͐���
+	;残りは成功
 	TFLAG:193 = 0
 ENDIF
 	TFLAG:98 += 2
 
-DOWNBASE:�C�� += 10
+DOWNBASE:気力 += 10
 
-;�Œ�Ŋl������\�[�X
-SOURCE:���y = 800
-SOURCE:� = 300
+;固定で獲得するソース
+SOURCE:歓楽 = 800
+SOURCE:情愛 = 300
 
-;ABL:�~�]���݂�
-IF ABL:�~�] <= 1
-	SOURCE:���y += (ABL:�~�] * 60)
-ELSEIF ABL:�~�] <= 3
-	SOURCE:���y += 300 + (ABL:�~�] * 60)
-ELSEIF ABL:�~�] <= 5
-	SOURCE:���y += 600 + (ABL:�~�] * 60)
-ELSEIF ABL:�~�] <= 8
-	SOURCE:���y += 900 + (ABL:�~�] * 75)
-ELSEIF ABL:�~�] <= 11
-	SOURCE:���y += 1500 + (ABL:�~�] * 75)
+;ABL:欲望をみる
+IF ABL:欲望 <= 1
+	SOURCE:歓楽 += (ABL:欲望 * 60)
+ELSEIF ABL:欲望 <= 3
+	SOURCE:歓楽 += 300 + (ABL:欲望 * 60)
+ELSEIF ABL:欲望 <= 5
+	SOURCE:歓楽 += 600 + (ABL:欲望 * 60)
+ELSEIF ABL:欲望 <= 8
+	SOURCE:歓楽 += 900 + (ABL:欲望 * 75)
+ELSEIF ABL:欲望 <= 11
+	SOURCE:歓楽 += 1500 + (ABL:欲望 * 75)
 ELSE
-	SOURCE:���y += 2500 + (ABL:�~�] * 30)
+	SOURCE:歓楽 += 2500 + (ABL:欲望 * 30)
 ENDIF
 
-;ABL:��d���_���݂�
-IF ABL:��d���_ <= 1
-	SOURCE:� += (ABL:��d���_ * 30)
-ELSEIF ABL:��d���_ <= 3
-	SOURCE:� += 200 + (ABL:��d���_ * 30)
-ELSEIF ABL:��d���_ <= 5
-	SOURCE:� += 500 + (ABL:��d���_ * 30)
-ELSEIF ABL:��d���_ <= 8
-	SOURCE:� += 700 + (ABL:��d���_ * 45)
-ELSEIF ABL:��d���_ <= 11
-	SOURCE:� += 1200 + (ABL:��d���_ * 45)
+;ABL:奉仕精神をみる
+IF ABL:奉仕精神 <= 1
+	SOURCE:情愛 += (ABL:奉仕精神 * 30)
+ELSEIF ABL:奉仕精神 <= 3
+	SOURCE:情愛 += 200 + (ABL:奉仕精神 * 30)
+ELSEIF ABL:奉仕精神 <= 5
+	SOURCE:情愛 += 500 + (ABL:奉仕精神 * 30)
+ELSEIF ABL:奉仕精神 <= 8
+	SOURCE:情愛 += 700 + (ABL:奉仕精神 * 45)
+ELSEIF ABL:奉仕精神 <= 11
+	SOURCE:情愛 += 1200 + (ABL:奉仕精神 * 45)
 ELSE
-	SOURCE:� += 1800 + (ABL:��d���_ * 20)
+	SOURCE:情愛 += 1800 + (ABL:奉仕精神 * 20)
 ENDIF
 
-;�D���x���݂�
+;好感度をみる
 IF CFLAG:2 <= 500
-	SOURCE:���y += CFLAG:2
+	SOURCE:歓楽 += CFLAG:2
 ELSEIF CFLAG:2 <= 5000
-	SOURCE:���y += 750 + (CFLAG:2 - 500) / 3
+	SOURCE:歓楽 += 750 + (CFLAG:2 - 500) / 3
 ELSE
-	SOURCE:���y += 2000 + (CFLAG:2 - 5000) / 4
+	SOURCE:歓楽 += 2000 + (CFLAG:2 - 5000) / 4
 ENDIF
-SIF SOURCE:���y < 0
-	SOURCE:���y = 0
+SIF SOURCE:歓楽 < 0
+	SOURCE:歓楽 = 0
 
 
-SOURCE:�� = 200 + 100 * ABL:�]��
-SOURCE:���� = 200 + 100 * ABL:�T�h���C
+SOURCE:受動 = 200 + 100 * ABL:従順
+SOURCE:征服 = 200 + 100 * ABL:サドっ気
 
 IF TFLAG:193 == -1
-	TIMES SOURCE:���y , 0.10
-	TIMES SOURCE:� , 0.10
-	TIMES SOURCE:���� , 0.50
-	TIMES SOURCE:�� , 0.50
+	TIMES SOURCE:歓楽 , 0.10
+	TIMES SOURCE:情愛 , 0.10
+	TIMES SOURCE:征服 , 0.50
+	TIMES SOURCE:受動 , 0.50
 ELSEIF TFLAG:193 == 0
-	TIMES SOURCE:���y , 1.00
-	TIMES SOURCE:� , 1.00
-	TIMES SOURCE:���� , 1.00
-	TIMES SOURCE:�� , 1.00
+	TIMES SOURCE:歓楽 , 1.00
+	TIMES SOURCE:情愛 , 1.00
+	TIMES SOURCE:征服 , 1.00
+	TIMES SOURCE:受動 , 1.00
 ELSE
-	TIMES SOURCE:���y , 2.00
-	TIMES SOURCE:� , 1.50
-	TIMES SOURCE:���� , 2.00
-	TIMES SOURCE:�� , 2.00
+	TIMES SOURCE:歓楽 , 2.00
+	TIMES SOURCE:情愛 , 1.50
+	TIMES SOURCE:征服 , 2.00
+	TIMES SOURCE:受動 , 2.00
 ENDIF
-SIF TALENT:���V
-	TIMES SOURCE:���y , 1.50
+SIF TALENT:健啖
+	TIMES SOURCE:歓楽 , 1.50
 
 
 
-CALL RECOVER_PERMIL(MASTER,75,"�̗�")
-CALL RECOVER_PERMIL(MASTER,150,"�C��")
-CALL RECOVER_PERMIL(TARGET,75,"�̗�")
-CALL RECOVER_PERMIL(TARGET,150,"�C��")
+CALL RECOVER_PERMIL(MASTER,75,"体力")
+CALL RECOVER_PERMIL(MASTER,150,"気力")
+CALL RECOVER_PERMIL(TARGET,75,"体力")
+CALL RECOVER_PERMIL(TARGET,150,"気力")
 
 TIME += 60
-EXP:MASTER:�f�[�g�o�� ++
-EXP:TARGET:�f�[�g�o�� ++
-CALL �����x�㏸(TARGET,"��H")
-CALL �����x�㏸(MASTER,"��H")
+EXP:MASTER:デート経験 ++
+EXP:TARGET:デート経験 ++
+CALL 満腹度上昇(TARGET,"主食")
+CALL 満腹度上昇(MASTER,"主食")
 MONEY -= 3000
-�񕜌�̗͂P = BASE:MASTER:�̗�
-�񕜌�C�͂P = BASE:MASTER:�C��
-�񕜌�̗͂Q = BASE:TARGET:�̗�
-�񕜌�C�͂Q = BASE:TARGET:�C��
+回復後体力１ = BASE:MASTER:体力
+回復後気力１ = BASE:MASTER:気力
+回復後体力２ = BASE:TARGET:体力
+回復後気力２ = BASE:TARGET:気力
 DRAWLINE
-PRINTFORML �̗�+{ABS(�񕜌�̗͂P - �񕜑O�̗͂P)}�i%CALLNAME:MASTER%�j
-PRINTFORML �C��+{ABS(�񕜌�C�͂P - �񕜑O�C�͂P)}�i%CALLNAME:MASTER%�j
-PRINTFORML �̗�+{ABS(�񕜌�̗͂Q - �񕜑O�̗͂Q)}�i%CALLNAME:TARGET%�j
-PRINTFORML �C��+{ABS(�񕜌�C�͂Q - �񕜑O�C�͂Q)}�i%CALLNAME:TARGET%�j
+PRINTFORML 体力+{ABS(回復後体力１ - 回復前体力１)}（%CALLNAME:MASTER%）
+PRINTFORML 気力+{ABS(回復後気力１ - 回復前気力１)}（%CALLNAME:MASTER%）
+PRINTFORML 体力+{ABS(回復後体力２ - 回復前体力２)}（%CALLNAME:TARGET%）
+PRINTFORML 気力+{ABS(回復後気力２ - 回復前気力２)}（%CALLNAME:TARGET%）
 RETURN 1
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;�H���ɗU��
+;食事に誘う
 @COM_ABLE610
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(610)
 	RETURN RESULT
-;���肪���Ȃ�
+;相手が居ない
 SIF !TARGET
 	RETURN 0
-;�f�[�g���ȊO
+;デート中以外
 SIF !CHK_DATENOW(CFLAG:12)
 	RETURN 0
-SIF !DATE_PARTY(CFLAG:MASTER:���݈ʒu)
+SIF !DATE_PARTY(CFLAG:MASTER:現在位置)
 	RETURN 0
-SIF CFLAG:�s�� == 5
+SIF CFLAG:行動 == 5
 	RETURN 0
-;�H�ׂ��΂���
+;食べたばかり
 SIF !TIME_PROGRESS(TCVAR:312)
 	RETURN 0
 SIF MONEY < 3000
 	RETURN 0
-;������
-SIF CFLAG:����
+;睡眠中
+SIF CFLAG:睡眠
 	RETURN 0
-;���Ԓ�~��
+;時間停止中
 SIF FLAG:70
 	RETURN 0
 RETURN 1
 
 ;FileName_DATE_CMN.ERB ----------------------------- Rev1.00
-;�f�[�g��H����
+;デート先食事可否
 ;CALL		USER
-;ARG		���݈ʒu
-;RETURN		�H���ꏊ���
+;ARG		現在位置
+;RETURN		食事場所種類
 ;COMMENT	
 ;-----------------------------------------------------------
 @DATE_PARTY(ARG)
 #FUNCTION
 IF !IN_HOME(ARG)
 	SELECTCASE ARG
-		;����H����
+		;特殊食事先
 	;	CASE 230,340,350
 	;		RETURNF ARG
-		;%�f�[�g�n�_%�̉���Ɂ`�c
+		;%デート地点%の宴会に～…
 	;	CASE 450,650,740,830
 	;		RETURNF 2
-		;%�f�[�g�n�_%�ŐH�����`�c
-		;CASE ���ƒ�,�|�ѓ����,�i����,���ʘO,���n���X��
-		;���ʘOor�i�����ŁA�f�[�g���ɐH�����ĕς���Ȃ��H�@���Ă��ƂŁA�X������Ƃ���ɏ���ɕύX
-		CASE ���ƒ�,�|�ѓ����,���L�̓�,���n���X��
-			IF (ARG == �|�ѓ���� && BASE:28:�d���� > 3000 && CFLAG:28:�s�� == 5)
+		;%デート地点%で食事を～…
+		;CASE 商家町,竹林入り口,永遠亭,白玉楼,旧地獄街道
+		;白玉楼or永遠亭で、デート中に食事って変じゃない？　ってことで、店があるところに勝手に変更
+		CASE 商家町,竹林入り口,中有の道,旧地獄街道
+			IF (ARG == 竹林入り口 && BASE:28:仕事量 > 3000 && CFLAG:28:行動 == 5)
 				RETURNF 0
 			ELSE
 				RETURNF 1
 			ENDIF
 	ENDSELECT
 ELSE
-	;���݂̂Ƃ���͎��ɕ���
+	;現在のところは死に分岐
 	SELECTCASE ARG
-		;�n����ꁁ���n���X��
+		;地底酒場＝旧地獄街道
 		CASE 933
 			RETURNF 1
-		;�݂����[���䁁�|�ѓ����
+		;みすちー屋台＝竹林入り口
 		;CASE 444
-		;	SIF BASE:28:�d���� <= 3000 && CFLAG:28:�s�� == 5
+		;	SIF BASE:28:仕事量 <= 3000 && CFLAG:28:行動 == 5
 		;		RETURNF 1
-		;�܂����������L�̓�
+		;まだ無し＝中有の道
 
-		;�l���������������ƒ�
+		;人里小料理屋＝商家町
 		CASE 218
 			RETURNF 1
 	ENDSELECT

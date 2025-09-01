@@ -1,201 +1,201 @@
-;==================================================
-;�e������
+﻿;==================================================
+;弾幕勝負
 ;==================================================
 ;
-@M_KOJO_MESSAGE_COM_K129_DANMAKU(ARGS, ����c�@)
-#DIM ����c�@
-;�S�̗̂���
-;�@�y�퓬�O�z���A�_�C�X���[���ƃv���C���[�I�����A�n���f�������ꍇ�́y�n���f����z���B�Ή��X�L�������������ꍇ�y�X�L������z���C��e����A�L��������e�����Ȃ�y��e����z��
-;�ǂ��炩�̎c�@��0�ɂȂ��Ă��Ȃ���·A�ɖ߂遨�D�y�퓬�����z
+@M_KOJO_MESSAGE_COM_K129_DANMAKU(ARGS, 相手残機)
+#DIM 相手残機
+;全体の流れ
+;①【戦闘前】→②ダイスロールとプレイヤー選択肢、ハンデをつけた場合は【ハンデ口上】→③対応スキルが発動した場合【スキル口上】→④被弾判定、キャラが被弾したなら【被弾口上】→
+;どちらかの残機が0になっていなければ②に戻る→⑤【戦闘後口上】
 
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
-SIF FLAG:����F
+SIF FLAG:口上色
 	TRYCALLFORM M_KOJO_COLOR_K{NO:TARGET}
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�퓬�O
+	;戦闘前
 	HANDICAP_FIXED = 0
 	HANDICAP_RAND = 0
-	;�n���f�����邱�Ƃ��ł��A���l���傫���قǂ��Ȃ����s���ɂȂ�@���l�����Ȃ炠�Ȃ����L����
-	;�L�����̔\�͂Ɋւ�炸�N�b�\����������キ������ł���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデをつけることができ、数値が大きいほどあなたが不利になる　数値が負ならあなたが有利に
+	;キャラの能力に関わらずクッソ強くしたり弱くしたりできる
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬�O"
-		;�{��
+	IF LOCAL:1 && ARGS == "戦闘前"
+		;怒り
 		IF CFLAG:318 == 1
-			PRINTFORMW �u�M�l�ɂ��n���������Ă��Ō�����܂���I�I�I�v
+			PRINTFORMW 「貴様にも地獄を見せてやるで御座いますよ！！！」
 		ELSEIF RAND:4 == 0
-			PRINTFORMW �u���̎������󂯂����̂ł����H�����ł���I�v
+			PRINTFORMW 「私の試練を受けたいのですか？いいですよ！」
 		ELSEIF RAND:3 == 0
-			PRINTFORMW �u�n���ɍs���O�ɒn���������܂��傤�I�v
+			PRINTFORMW 「地獄に行く前に地獄を見せましょう！」
 		ELSEIF RAND:2 == 0
-			PRINTFORMW �u�����I�n�������y���݂��������܂��I�v
+			PRINTFORMW 「さあ！地獄をお楽しみくださいませ！」
 		ELSE
-			PRINTFORMW �u%CALLNAME:MASTER%����I�����ł��I�v
+			PRINTFORMW 「%CALLNAME:MASTER%さん！勝負です！」
 		ENDIF
 	ENDIF
 	;-------------------------------------------------
-	;�n���f
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデ
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�n���f"
-		;�n���f���Ȃ�������\������Ȃ��̂Ŗ��L���ł悢
+	IF LOCAL:1 && ARGS == "ハンデ"
+		;ハンデつけなかったら表示されないので無記入でよい
 		PRINTFORML 
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��TARGET��e������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中TARGET被弾時口上
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "��e" 
-		;�ʂɈꗥ�Łu���ꂽ�[�v�����ł�������
-		SELECTCASE ����c�@
-			;�c��c�@3���\�������̂́y�����[���z�����̂�
+	IF LOCAL:1 && ARGS == "被弾" 
+		;別に一律で「やられたー」だけでもいいよ
+		SELECTCASE 相手残機
+			;残り残機3が表示されるのは【洽覧深識】持ちのみ
 			CASE 3
 				PRINTFORML 
 			CASE 2
-				;�{��
+				;怒り
 				IF CFLAG:318 == 1
-					PRINTFORMW �u�ނ����c�c����Ă���܂��ˁI�v
+					PRINTFORMW 「むぐぐ……やってくれますね！」
 				ELSEIF RAND:4 == 0
-					PRINTFORMW �u�ɂ��ł��I�v
+					PRINTFORMW 「痛いです！」
 				ELSEIF RAND:3 == 0
-					PRINTFORMW �u�c�c���܂��ˁI�v
+					PRINTFORMW 「……やりますね！」
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �u���΂ł��I�v
+					PRINTFORMW 「流石です！」
 				ELSE
-					PRINTFORMW �u���͂͏\���Ƃ����Ƃ���ł��ˁc�c�v
+					PRINTFORMW 「実力は十分というところですね……」
 				ENDIF
 			CASE 1
-				;�{��
+				;怒り
 				IF CFLAG:318 == 1
-					PRINTFORMW �u�c�c�����ł��I�v
+					PRINTFORMW 「……酷いです！」
 				ELSEIF RAND:4 == 0
-					PRINTFORMW �u���΂ɋ����ł��ˁv
+					PRINTFORMW 「流石に強いですね」
 				ELSEIF RAND:3 == 0
-					PRINTFORMW �u�܂��܂����ꂩ��ł��I�v
+					PRINTFORMW 「まだまだこれからです！」
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �u�ǂ��l�߂�ꂽ����ǂ܂������Ă܂���I�v
+					PRINTFORMW 「追い詰められたけれどまだ負けてません！」
 				ELSE
-					PRINTFORMW �u������Ƃ��炢��������Ă���Ă��c�c�v
+					PRINTFORMW 「ちょっとぐらい手加減してくれても……」
 				ENDIF
 			CASE 0
-				;�{��
+				;怒り
 				IF CFLAG:318 == 1
-					PRINTFORMW �u�c�c�n�����I�v
+					PRINTFORMW 「……馬鹿ぁ！」
 				ELSEIF RAND:4 == 0
-					PRINTFORMW �u�_�l�Ȃ̂ɂ��c�c�v
+					PRINTFORMW 「神様なのにぃ……」
 				ELSEIF RAND:3 == 0
-					PRINTFORMW �u���A�������ł��c�c�v
+					PRINTFORMW 「お、お見事です……」
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �u�����A�����c�c�v
+					PRINTFORMW 「うう、酷い……」
 				ELSE
-					PRINTFORMW �u����܂����[�I�v
+					PRINTFORMW 「やられましたー！」
 				ENDIF
 		ENDSELECT
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�c�E�����z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【残忍酷薄】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�c�E����"
+	IF LOCAL:1 && ARGS == "残忍酷薄"
 		
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�����ꝱ�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【乾坤一擲】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�����ꝱ"
+	IF LOCAL:1 && ARGS == "乾坤一擲"
 		
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y���͗��_�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【怪力乱神】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "���͗��_"
+	IF LOCAL:1 && ARGS == "怪力乱神"
 		
 	ENDIF
 	
 	;-------------------------------------------------
-	;�퓬��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘後
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬��" 
+	IF LOCAL:1 && ARGS == "戦闘後" 
 		PRINTFORML 
-		;�c��c�@4���\�����ꂤ��̂́y�����[���z�����̂�
-		;�c�@��1�ȏ�Ȃ炠�Ȃ��̕����A0�̏ꍇ�͂��Ȃ��̏���
-		SELECTCASE ����c�@
+		;残り残機4が表示されうるのは【洽覧深識】持ちのみ
+		;残機が1以上ならあなたの負け、0の場合はあなたの勝利
+		SELECTCASE 相手残機
 			CASE 4
 				PRINTFORML 
 			CASE 3
-				;�{��
+				;怒り
 				IF CFLAG:318 == 1
-					PRINTFORMW �u�c�c��}�ł��ˁv
+					PRINTFORMW 「……愚図ですね」
 				ELSEIF RAND:4 == 0
-					PRINTFORMW �u���q�����������̂ł��傤���H�v
+					PRINTFORMW 「調子が悪かったのでしょうか？」
 				ELSEIF RAND:3 == 0
-					PRINTFORMW �u���܂薳���͂��Ȃ��ł��������ˁH�v
+					PRINTFORMW 「あまり無茶はしないでくださいね？」
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �u�̂͑��v�ł����H�v
+					PRINTFORMW 「体は大丈夫ですか？」
 				ELSE
-					PRINTFORMW �u����Ƃ����Ă��܂��񂩁H�v
+					PRINTFORMW 「怪我とかしていませんか？」
 				ENDIF
 			CASE 2
-				;�{��
+				;怒り
 				IF CFLAG:318 == 1
-					PRINTFORMW �u�債�����Ƃ͂���܂���ł����ˁv
+					PRINTFORMW 「大したことはありませんでしたね」
 				ELSEIF RAND:4 == 0
-					PRINTFORMW �u�M���Ȃ�n���ɍs���Ă��u�E����邱�Ƃ͂Ȃ��ł��傤�v
+					PRINTFORMW 「貴方なら地獄に行っても瞬殺されることはないでしょう」
 				ELSEIF RAND:3 == 0
-					PRINTFORMW �u���\�Ȃ���O�Ō�����܂��ˁv
+					PRINTFORMW 「結構なお手前で御座いますね」
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �u���܂��ˁI%CALLNAME:MASTER%����I�v
+					PRINTFORMW 「やりますね！%CALLNAME:MASTER%さん！」
 				ELSE
-					PRINTFORMW �u�b�B������ĂȂ��ł���`�v
+					PRINTFORMW 「鍛錬が足りてないですよ～」
 				ENDIF
 			CASE 1
-				;�{��
+				;怒り
 				IF CFLAG:318 == 1
-					PRINTFORMW �u�c�c��Ԏ�点�Ă���₪��܂����ˁI�v
+					PRINTFORMW 「……手間取らせてくれやがりましたね！」
 				ELSEIF RAND:4 == 0
-					PRINTFORMW �u�S���A�{���ɐl�ԂȂ̂ł����H�v
+					PRINTFORMW 「全く、本当に人間なのですか？」
 				ELSEIF RAND:3 == 0
-					PRINTFORMW �u���΂ɋ����ł��ˁc�c�v
+					PRINTFORMW 「流石に強いですね……」
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �u%CALLNAME:MASTER%����Ȃ�n���ɍs���Ă��킦�邩������܂���ˁv
+					PRINTFORMW 「%CALLNAME:MASTER%さんなら地獄に行っても戦えるかもしれませんね」
 				ELSE
-					PRINTFORMW �u���̎����ɑς����Ȃ��悤�ł͑ʖڂł���H�v
+					PRINTFORMW 「私の試練に耐えられないようでは駄目ですよ？」
 				ENDIF
 			CASE 0
-				;�{��
+				;怒り
 				IF CFLAG:318 == 1
-					PRINTFORMW �u�c�c�������ł��v
+					PRINTFORMW 「……悔しいです」
 				ELSEIF RAND:4 == 0
-					PRINTFORMW �u�܁A�Q��܂����c�c�v
+					PRINTFORMW 「ま、参りました……」
 				ELSEIF RAND:3 == 0
-					PRINTFORMW �u���ꂾ���̘r�O������΁A�n���̋S�ɂ��n�荇���邩���m��܂���ˁv
+					PRINTFORMW 「それだけの腕前があれば、地獄の鬼にも渡り合えるかも知れませんね」
 				ELSEIF RAND:2 == 0
-					PRINTFORMW �u�������c�c�����ł��ˁc�c�v
+					PRINTFORMW 「いたた……強いですね……」
 				ELSE
-					PRINTFORMW �u�c�c�����Ă��܂��܂����v
+					PRINTFORMW 「……負けてしまいました」
 				ENDIF
 		ENDSELECT
 	ENDIF

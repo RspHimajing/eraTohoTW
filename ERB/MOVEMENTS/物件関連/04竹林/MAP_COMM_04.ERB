@@ -1,32 +1,44 @@
-;--------------------------------------------------
-;	�}�b�v���ړ������g���p�b�`�t��
-;	�|��MAP�p�֐�
+﻿;--------------------------------------------------
+;	マップ内移動処理拡張パッチ付属
+;	竹林MAP用関数
 ;--------------------------------------------------
 
 @MAP_PLACENAME_4(ARG)
 #FUNCTIONS
 IF GET_MAPID(ARG) == MAIN_MAP
 	SELECTCASE ARG
+		CASE 412, 428, 460
+			IF CFLAG:MASTER:初期位置 == ARG
+				RETURNF "あなた私室"
+			ELSE
+				RETURNF "空き部屋"
+			ENDIF
+		CASE 442
+			IF CFLAG:MASTER:初期位置 == ARG
+				RETURNF "あなたの小屋"
+			ELSE
+				RETURNF "空き小屋"
+			ENDIF
 		CASE 401 TO (MAXROOM - 1)
 			RETURNF STR:(ARG + 8000)
 		CASE 498
 			RETURNF OMANEKI_PLACE()
 		CASE 499
-			RETURNF "�X�L�}���"
+			RETURNF "スキマ空間"
 		CASE MAXROOM
-			RETURNF "�|�т̊O"
+			RETURNF "竹林の外"
 		CASEELSE
-			RETURNF "�s��"
+			RETURNF "不明"
 	ENDSELECT
 ELSE
-	RETURNF "�s��"
+	RETURNF "不明"
 ENDIF
 
 ;@MAP_VIEWING_4
 ;
-;IF CHK_FOCUS(402,CFLAG:MASTER:���݈ʒu,430)
+;IF CHK_FOCUS(402,CFLAG:MASTER:現在位置,430)
 ;	CALL MAP_EIENTEI
-;ELSEIF INRANGE(CFLAG:MASTER:���݈ʒu,450,466)
+;ELSEIF INRANGE(CFLAG:MASTER:現在位置,450,466)
 ;	CALL MAP_MUGENKAN
 ;ELSE
 ;	CALL MAP_EIEN_FRONT
@@ -36,43 +48,43 @@ ENDIF
 
 @MAP_VIEWING_4(AA)
 #DIMS REF AA, 0
-IF !TFLAG:�}�b�v�؂�ւ�
-	IF CHK_FOCUS(402,CFLAG:MASTER:���݈ʒu,430)
-		TFLAG:�}�b�v�؂�ւ� = 1
-	ELSEIF CHK_FOCUS(450,CFLAG:MASTER:���݈ʒu,466)
-		TFLAG:�}�b�v�؂�ւ� = 2
+IF !TFLAG:マップ切り替え
+	IF CHK_FOCUS(403,CFLAG:MASTER:現在位置,430)
+		TFLAG:マップ切り替え = 1
+	ELSEIF CHK_FOCUS(450,CFLAG:MASTER:現在位置,466)
+		TFLAG:マップ切り替え = 2
 	ELSE
-		TFLAG:�}�b�v�؂�ւ� = 3
+		TFLAG:マップ切り替え = 3
 	ENDIF
 ENDIF
-CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:�}�b�v�؂�ւ�)%")
+CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:マップ切り替え)%")
 PRINTFORML 
-TRYCALLFORM MAP_NEW_TIKURIN_{TFLAG:�}�b�v�؂�ւ�}(AA)
+TRYCALLFORM MAP_NEW_TIKURIN_{TFLAG:マップ切り替え}(AA)
 
 
 @MAP_CAN_MOVE_4(ARG, ARG:1)
 #FUNCTION
 SELECTCASE ARG
-	;���m�@����
+	;奥ノ院判定
 	CASE 407 TO 430
-		;���O
-		SIF GROUPMATCH(ARG:1, [[���]], [[�Ă�]], [[�P��]], [[�i��]])
+		;除外
+		SIF GROUPMATCH(ARG:1, [[鈴仙]], [[てゐ]], [[輝夜]], [[永琳]])
 			RETURNF 1
-		;���̖����ǂ����
-		SIF GROUPMATCH(ARG:1, [[�˕P]], [[�L�P]], [[���C�Z��]], [[�T�O��]])
+		;月の民も良いよね
+		SIF GROUPMATCH(ARG:1, [[依姫]], [[豊姫]], [[レイセン]], [[サグメ]])
 			RETURNF 1
-		;������͓�����
-		SIF INRANGE(CFLAG:(ARG:1):���݈ʒu,407,430)
+		;中からは動ける
+		SIF INRANGE(CFLAG:(ARG:1):現在位置,407,430)
 			RETURNF 1
-		;���Ȃ�
+		;あなた
 		IF ARG:1 == MASTER
-			IF �i�����N������() || INRANGE(CFLAG:MASTER:�����ʒu,401,430) || FLAG:���Ԓ�~
+			IF 永遠亭侵入許可() || INRANGE(CFLAG:MASTER:初期位置,401,430) || FLAG:時間停止
 				RETURNF 1
 			ELSE
-				TFLAG:�ړ��s�\���b�Z�[�W = 401
+				TFLAG:移動不能メッセージ = 401
 				RETURNF 0
 			ENDIF
-		;����ȊO
+		;それ以外
 		ELSE
 			RETURNF 0
 		ENDIF
@@ -81,33 +93,33 @@ SELECTCASE ARG
 ENDSELECT
 
 @MAP_CANNOT_WORD_4(ARG)
-IF TFLAG:�ړ��s�\���b�Z�[�W == 401
-	PRINTW �e�����l�����Ȃ������͉i�����̉��ɂ͓��ꂳ���Ă��炦�Ȃ�
+IF TFLAG:移動不能メッセージ == 401
+	PRINTW 親しい人がいないうちは永遠亭の奥には入れさせてもらえない
 	CLEARLINE 2
 	REUSELASTLINE 
 	RETURN
 ENDIF
 
-@�i�����N������()
+@永遠亭侵入許可()
 #FUNCTION
-SIF CFLAG:[[�P��]]:�ʎ�
+SIF CFLAG:[[輝夜]]:面識
 	RETURNF 1
-SIF TALENT:52:���� || TALENT:53:���� || TALENT:62:���� || TALENT:72:����
+SIF TALENT:52:恋慕 || TALENT:53:恋慕 || TALENT:62:恋慕 || TALENT:72:恋慕
 	RETURNF 1
-SIF GROUPMATCH(FLAG:�f�[�g����,52,53,62,72)
+SIF GROUPMATCH(FLAG:デート相手,52,53,62,72)
 	RETURNF 1
-SIF GROUPMATCH(FLAG:�Ȃ肫��,52,53,62,72)
+SIF GROUPMATCH(FLAG:なりきり,52,53,62,72)
 	RETURNF 1
-SIF CFLAG:52:���s || CFLAG:53:���s || CFLAG:62:���s || CFLAG:72:���s
+SIF CFLAG:52:同行 || CFLAG:53:同行 || CFLAG:62:同行 || CFLAG:72:同行
 	RETURNF 1
-SIF FLAG:����J�Ãt���O == 3 && TIME >= FLAG:33
+SIF FLAG:宴会開催フラグ == 3 && TIME >= FLAG:33
 	RETURNF 1
 RETURNF 0
 
-@�}�b�v�Љ�_4
-;�Ƃ肠����5�s
-PRINTFORML ���Љ��W����
-PRINTFORML �|�т݂̂Ȃ炸�H���Ƌ���L������������炷�����ق��܂܂��B
-PRINTFORML �i�����̉��ւ͊֌W�҂Ɠ��s���邩�����[�܂�Ȃ��ƒʂ��Ă��炦�Ȃ��B
-PRINTFORML ���Ԓ�~�Ŗ��f�N���ł��邪��������Ƃ܂ݏo�����B
+@マップ紹介_4
+;とりあえず5行
+PRINTFORML ※紹介文募集中※
+PRINTFORML 竹林のみならず幽香と旧作キャラたちが暮らす夢幻館が含まれる。
+PRINTFORML 永遠亭の奥へは関係者と同行するか仲が深まらないと通してもらえない。
+PRINTFORML 時間停止で無断侵入できるが解除するとつまみ出される。
 PRINTFORML 

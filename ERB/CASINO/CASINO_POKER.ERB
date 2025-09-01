@@ -1,48 +1,48 @@
-;�g���J�W�m��ҁimorph�j�ɂ�����
-;��{�I�ɂ͎������͕ύX�����ɋL�q�@��ς�������
+﻿;紅魔カジノ作者（morph）による改造
+;基本的には実処理は変更せずに記述法を変えただけ
 ;
-;���l�F�V���b�t���̃^�C�~���O�ɂ���
-;BJ�ō̗p���Ă���悤�ȕ����ɂ���΃v���C���[�ɏ������邱�Ƃ��ł���񂾂���
-;�E�ō��{����x300
-;�E�㔼�ɂȂ�قǃv���C���[�L���ɂȂ�i���܂ł̎̂ĎD����\�z�ł���j
-;�E�v���C���[�͎��R��BET��ω���������
-;���̏����ŃV���b�t���𖈉񂵂Ȃ��`���ɂ���ƃv���C���[������������\��������
-;�ŏ���5���1BET�A�c��͍ō�BET�ŏ����Ƃ��҈Ђ��ӂ邤�̂ł́H
-;�Ƃ͂��������POKER��BET�ɂ��삯�������Ȃ�
-;�Q�[�����i�v���C���[����̉���v�f�j�ɖR�����悤�ȋC������ȁ[
+;備考：シャッフルのタイミングについて
+;BJで採用しているような方式にすればプレイヤーに勝たせることもできるんだけど
+;・最高倍率がx300
+;・後半になるほどプレイヤー有利になる（今までの捨て札から予想できる）
+;・プレイヤーは自由にBETを変化させられる
+;この条件でシャッフルを毎回しない形式にするとプレイヤーが勝ちすぎる予感がする
+;最初の5回は1BET、残りは最高BETで勝負とか猛威をふるうのでは？
+;とはいえ現状のPOKERはBETによる駆け引きもなく
+;ゲーム性（プレイヤーからの介入要素）に乏しいような気もするなー
 @CASINO_POKER
-#DIM PL = 0   ;�v���C���[�Ɋ���U��ԍ��A�Ƃ肠����1�l�v���C�Ȃ̂�0�ł悵
-#DIM P_BET    ;BET���z
-#DIM ORI_BET  ;���Ɏg���ĂȂ����ۂ�
-#DIM HOLD     ;BIT���p�A��D0�`4��HOLD��
-#DIM PK_RATE  ;���ɂ��{��
-#DIM TOTAL, 3 ;���ʁATOTAL:1�������ATOTAL:2�����v
+#DIM PL = 0   ;プレイヤーに割り振る番号、とりあえず1人プレイなので0でよし
+#DIM P_BET    ;BET金額
+#DIM ORI_BET  ;特に使ってないっぽい
+#DIM HOLD     ;BIT利用、手札0～4のHOLD状況
+#DIM PK_RATE  ;役による倍率
+#DIM TOTAL, 3 ;結果、TOTAL:1＝損失、TOTAL:2＝利益
 VARSET TOTAL
-;�Q���v���C���[�͂ЂƂ�
+;参加プレイヤーはひとり
 NUM_CARD_PL = 1
 
 IF !MONEY:2
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@���q�l�A���J�W�m�X���ł͐�p�ʉ݁g�J���X�}�h�݂̂��g�p���Ă��V�т��������Ă���܂�
-	PRINTFORMW �@���萔�ł����J���X�}�̍w�������肢�������܂�
+	PRINTFORML メイド妖精
+	PRINTFORML 　お客様、当カジノ店内では専用通貨“カリスマ”のみを使用してお遊びいただいております
+	PRINTFORMW 　お手数ですがカリスマの購入をお願いいたします
 	RETURN
 ENDIF
-CALL CASINO_INPUTLOOP("�J�[�h�q����")
+CALL CASINO_INPUTLOOP("カード賭け金")
 IF !RESULT
 	P_BET = 0
 ELSE
 	P_BET = RESULT
 	ORI_BET = RESULT
 	TOTAL:1 += P_BET
-	CALL CASINO_MONEY("�J���X�}", -P_BET)
+	CALL CASINO_MONEY("カリスマ", -P_BET)
 ENDIF
 
 WHILE P_BET
 	VARSET HOLD
 	CALL PLAY_CARDS("SHUFFLE")
 	PRINTFORML 
-	PRINTFORMW ���C�h�d���̓f�b�L���V���b�t������
-	;��D�����Z�b�g����5������
+	PRINTFORMW メイド妖精はデッキをシャッフルした
+	;手札をリセットして5枚引く
 	CALL PLAY_CARDS("RESET_HAND")
 	CALL PLAY_CARDS("POKER_FIRST_HAND", PL)
 	
@@ -52,14 +52,14 @@ WHILE P_BET
 		PRINTFORML 
 		FOR LOCAL, 0, 5
 			IF GETBIT(HOLD, LOCAL)
-				PRINTBUTTON "[�@�g�n�k�c�@]", LOCAL
+				PRINTBUTTON "[　ＨＯＬＤ　]", LOCAL
 			ELSE
-				PRINTBUTTON "[�b�g�`�m�f�d]", LOCAL
+				PRINTBUTTON "[ＣＨＡＮＧＥ]", LOCAL
 			ENDIF
 		NEXT
 		PRINTFORML 
 		DRAWLINE
-		PRINTFORML [9] - �@�c�q�`�v�@
+		PRINTFORML [9] - 　ＤＲＡＷ　
 		INPUT
 		SELECTCASE RESULT
 		CASE 9
@@ -70,7 +70,7 @@ WHILE P_BET
 	LOOP 1
 	IF HOLD == 0b11111
 	ELSE
-		PRINTFORMW �J�[�h�̌������s���܂�
+		PRINTFORMW カードの交換を行います
 		FOR LOCAL, 0, 5
 			SIF GETBIT(HOLD, LOCAL)
 				CONTINUE
@@ -81,65 +81,65 @@ WHILE P_BET
 	CALL CARD_DISP("HAND", PL)
 	WAIT
 	
-	;���ʂ̔���
+	;結果の判定
 	PK_RATE = CARD_PLAYER("GET_POKER_RATE", PL)
 	P_BET = P_BET * PK_RATE / 100
 	FONTSTYLE 3
 	SETCOLOR C_YELLOW
 	SELECTCASE PK_RATE
-	;RATE�́��l
+	;RATEは％値
 	CASE 30000
-		LOCALS = �q�n�x�`�k �e�k�t�r�g�I
+		LOCALS = ＲＯＹＡＬ ＦＬＵＳＨ！
 	CASE 5000
-		LOCALS = �r�s�q�`�h�f�g�s �e�k�t�r�g�I
+		LOCALS = ＳＴＲＡＩＧＨＴ ＦＬＵＳＨ！
 	CASE 3000
-	;���ꂾ���X�J�[���b�g�J���[�ɂ��Ă݂�
+	;これだけスカーレットカラーにしてみる
 		SETCOLOR C_RED
-		LOCALS = �S �n�e �` �j�h�m�c�I
+		LOCALS = ４ ＯＦ Ａ ＫＩＮＤ！
 	CASE 2000
-		LOCALS = �e�t�k�k �g�n�t�r�d�I
+		LOCALS = ＦＵＬＬ ＨＯＵＳＥ！
 	CASE 1000
-		LOCALS = �e�k�t�r�g�I
+		LOCALS = ＦＬＵＳＨ！
 	CASE 500
-		LOCALS = �r�s�q�`�h�f�g�s�I
+		LOCALS = ＳＴＲＡＩＧＨＴ！
 	CASE 300
-		LOCALS = �R �n�e �` �j�h�m�c�I
+		LOCALS = ３ ＯＦ Ａ ＫＩＮＤ！
 	CASE 100
-		LOCALS = �s�v�n�@�o�`�h�q
+		LOCALS = ＴＷＯ　ＰＡＩＲ
 	CASE 50
-		LOCALS = �n�m�d�@�o�`�h�q
+		LOCALS = ＯＮＥ　ＰＡＩＲ
 	CASE 0
-		LOCALS = �m�n�@�o�`�h�q
+		LOCALS = ＮＯ　ＰＡＩＲ
 	ENDSELECT
 	PRINTFORML 
 	PRINTFORML %LOCALS%
 	PRINTFORML 
 	RESETCOLOR
 	FONTREGULAR
-	PRINTFORMW �q�d�v�`�q�c�F{P_BET}
-	CALL CASINO_MONEY("�J���X�}", P_BET)
+	PRINTFORMW ＲＥＷＡＲＤ：{P_BET}
+	CALL CASINO_MONEY("カリスマ", P_BET)
 	TOTAL:2 += P_BET
 	TIME += 5
 	
-	;�Q�[���̑��s����
+	;ゲームの続行判定
 	SIF NEMUKE() >= 700
 		BREAK
 	SIF MONEY:2 <= 0
 		BREAK
 	
-	PRINTFORML �@���āA�����𑱂��܂����H
+	PRINTFORML 　さて、勝負を続けますか？
 	PRINTFORML 
-	CALL CASINO_INPUTLOOP("�J�[�h���s")
+	CALL CASINO_INPUTLOOP("カード続行")
 	SELECTCASE RESULT
 	CASE 0
 		P_BET = 0
 	CASE 1
 		IF MONEY:2 < P_BET
-			PRINTFORML ���C�h�d��
-			PRINTFORML �@���莝���̃J���X�}������Ȃ��悤�ł���
-			PRINTFORML �@�q�������Đݒ�Ȃ����ĉ�����
+			PRINTFORML メイド妖精
+			PRINTFORML 　お手持ちのカリスマが足りないようですわ
+			PRINTFORML 　賭け金を再設定なさって下さい
 			PRINTFORML 
-			CALL CASINO_INPUTLOOP("�J�[�h�q����")
+			CALL CASINO_INPUTLOOP("カード賭け金")
 			P_BET = RESULT
 			ORI_BET = RESULT
 			SIF RESULT
@@ -148,10 +148,10 @@ WHILE P_BET
 			P_BET = ORI_BET
 		ENDIF
 	CASE 2
-		PRINTFORML ���C�h�d��
-		PRINTFORML �@����ł͓q�����������͉�����
+		PRINTFORML メイド妖精
+		PRINTFORML 　それでは賭け金をご入力下さい
 		PRINTFORML 
-		CALL CASINO_INPUTLOOP("�J�[�h�q����")
+		CALL CASINO_INPUTLOOP("カード賭け金")
 		P_BET = RESULT
 		ORI_BET = RESULT
 		SIF RESULT
@@ -160,35 +160,35 @@ WHILE P_BET
 	
 	IF P_BET
 		TOTAL:1 += P_BET
-		CALL CASINO_MONEY("�J���X�}", -P_BET)
-		PRINTFORML ���C�h�d��
-		PRINTFORML �@�͂��A�q����{P_BET}�J���X�}�m���ɒ��Ղ������܂���
-		PRINTFORMW �@����ł͈���������낵�����肢�������܂�
+		CALL CASINO_MONEY("カリスマ", -P_BET)
+		PRINTFORML メイド妖精
+		PRINTFORML 　はい、賭け金{P_BET}カリスマ確かに頂戴いたしました
+		PRINTFORMW 　それでは引き続きよろしくお願いいたします
 	ENDIF
 WEND
 
 IF NEMUKE() >= 700
 	PRINTFORML 
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@���́A���q�l�H
-	PRINTFORML �@�����Ƃ����̂��l�q�ł���
-	PRINTFORML �@�����͂����Q�[�����I�����ق����ǂ��̂ł͂Ȃ�������
-	PRINTFORMW �@�܂��̂��z�������҂����Ă���܂���
+	PRINTFORML メイド妖精
+	PRINTFORML 　あの、お客様？
+	PRINTFORML 　随分とお疲れのご様子ですよ
+	PRINTFORML 　今日はもうゲームを終えたほうが良いのではないかしら
+	PRINTFORMW 　またのお越しをお待ちしておりますわ
 ELSEIF MONEY:2 <= 0
 	PRINTFORML 
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@���莝���̃J���X�}���s���Ă��܂����悤�ł����
-	PRINTFORMW �@�܂��̂��z�������҂����Ă���܂���
+	PRINTFORML メイド妖精
+	PRINTFORML 　お手持ちのカリスマが尽きてしまったようですわね
+	PRINTFORMW 　またのお越しをお待ちしておりますわ
 ELSE
-	PRINTFORML ���C�h�d��
-	PRINTFORML �@�������܂�܂���
-	PRINTFORMW �@�܂��̂��z�������҂����Ă���܂���
+	PRINTFORML メイド妖精
+	PRINTFORML 　かしこまりました
+	PRINTFORMW 　またのお越しをお待ちしておりますわ
 ENDIF
 
-;�J���͂܂Ƃ߂Đ��Z, �J���V�X�e�����悭�������Ă��Ȃ��̂ł܂��������炷�݂܂���c�c
-;�q�������g���Ă����烊�U���g�\��
+;カモはまとめて精算, カモシステムをよく理解していないのでまずかったらすみません……
+;賭け金を使っていたらリザルト表示
 IF TOTAL:1
-	CALL CASINO_MONEY("�J��", TOTAL:1)
+	CALL CASINO_MONEY("カモ", TOTAL:1)
 	CALL CASINO_DISP("RESULT", TOTAL:1, TOTAL:2)
 ENDIF
 VARSET TOTAL

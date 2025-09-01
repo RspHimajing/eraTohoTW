@@ -1,48 +1,62 @@
-@COM622
-PRINTL �����A�C�e��
-CALL LIST_ITEM, "���"
-PRINTL �@
-PRINTL �@
-PRINTFORML �w������A�C�e����I��ł������� ������:\\{MONEY}
-
-CALL SHOW_ITEM, "���"
-PRINT [100] - �߂�
-$INPUT_LOOP
+﻿@COM622
+#DIM 買うもの
+;購入条件設定
+FOR LOCAL, 0, 1000
+	CALL ITEMDATA(LOCAL, "SHOP:八百屋")
+	IF RESULT
+		CALL ITEMDATA(LOCAL, "SALES")
+		ITEMSALES:LOCAL = RESULT
+	ENDIF
+NEXT
+DRAWLINE
+CALL LIST_ITEM("野菜")
+DRAWLINE
+PRINTFORML 購入するアイテムを選んでください（所持金:%金額表示(MONEY)%）
+DRAWLINE
+CALL SHOW_SHOPPING("八百屋")
+DRAWLINE
+PRINTL [999] - 戻る
 INPUT
-IF RESULT == 100
+IF RESULT == 999
 	TIME += 10
 	RETURN -1
-ELSEIF ITEM_TYPES( RESULT, "���" )
-	CALL BUY_ABLE, RESULT
-	PRINTL 
-	RESTART
 ELSE
-	GOTO INPUT_LOOP
+	買うもの = RESULT
+	CALL ITEMDATA(買うもの, "SHOP:八百屋")
+	IF RESULT && ITEMSALES:買うもの >= 1 && ITEM:買うもの < 所持数制限
+		CALL ITEMDATA(買うもの, "購入")
+		SIF !RESULT
+			RESTART
+	ELSE
+		RESTART
+	ENDIF
 ENDIF
 TIME += 10
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;���S��
+;八百屋
 @COM_ABLE622
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(622)
 	RETURN RESULT
-;���S���ł͂Ȃ��ꏊ
-SIF !YASAI_SHOP(CFLAG:MASTER:���݈ʒu)
+;八百屋ではない場所
+SIF !YASAI_SHOP(CFLAG:MASTER:現在位置)
 	RETURN 0
-;������
-SIF CFLAG:����
+;睡眠中
+SIF CFLAG:睡眠
 	RETURN 0
-;���Ԓ�~��
+;時間停止中
 SIF FLAG:70
 	RETURN 0
 RETURN 1
 
 @YASAI_SHOP(ARG)
 #FUNCTION
-;���S��
+;八百屋
 SIF ARG == GET_MAP_REPLACEMENT(227)
+	RETURNF 1
+SIF ARG == GET_MAP_REPLACEMENT(1013)
 	RETURNF 1
 RETURNF 0

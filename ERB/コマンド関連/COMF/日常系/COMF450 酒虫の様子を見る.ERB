@@ -1,54 +1,54 @@
-;-------------------------------------------------
-;�𒎂̗l�q������
-;����n�R�}���h�A���x��1
+﻿;-------------------------------------------------
+;酒虫の様子を見る
+;日常系コマンド、レベル1
 ;-------------------------------------------------
 @COM450
-#DIM ������
-;FLAG:�� ���̎�ށA50������Ǝ��̃A�C�e���ԍ�
+#DIM 醸造量
+;FLAG:酒虫 水の種類、50超えると酒のアイテム番号
 
 VARSET LOCAL
 
-PRINTFORML %CALLNAME:MASTER%�͎𒎂̓����Ă���r��`������
-PRINTFORML �r��%STR:(7000 + FLAG:��)%�Ŗ�������Ă���c
+PRINTFORML %CALLNAME:MASTER%は酒虫の入っている瓶を覗き込んだ
+PRINTFORML 瓶は%STR:(7000 + FLAG:酒虫)%で満たされている…
 DRAWLINE
-PRINTFORML [0] �������Ȃ�
-IF TFLAG:������ && ITEM:(FLAG:��) < 99
-	PRINTFORML [1] %STR:(TFLAG:������ + 7000)%�Ɠ���ւ���
+PRINTFORML [0] 何もしない
+IF TFLAG:水汲み && ITEM:(FLAG:酒虫) < 99
+	PRINTFORML [1] %STR:(TFLAG:水汲み + 7000)%と入れ替える
 ELSE
-	IF ITEM:(FLAG:��) == 99
-		PRINTFORM [1] ����ȏ�%STR:(7000 + FLAG:��)%�����ĂȂ�
+	IF ITEM:(FLAG:酒虫) == 99
+		PRINTFORM [1] これ以上%STR:(7000 + FLAG:酒虫)%を持てない
 	ELSE
-		PRINTPLAIN [1] �ւ��̐��������ɂ��ݏo���킯�ɂ͂����Ȃ�
+		PRINTPLAIN [1] 替えの水も無しにくみ出すわけにはいかない
 	ENDIF
 	PRINTL 
 ENDIF
-SIF ITEM:�ǂԂ낭 >= 5 && FLAG:�� == 1 && DAY:10 < 3
-	PRINTFORML [2] �ǂԂ낭�𑫂��i�ǂԂ낭��5����j
-;����ȏ��������Ă����g���ω����Ȃ��ꍇ�͕\�������Ȃ��悤��
-SIF BASE:MASTER:8 >= 2400 && (FLAG:�� < 51 || FLAG:�� == 51)
-	PRINTFORML [3] ���ԑ���𑢁iTSP2400����j
+SIF ITEM:どぶろく >= 5 && FLAG:酒虫 == 1 && DAY:10 < 3
+	PRINTFORML [2] どぶろくを足す（どぶろくを5消費）
+;それ以上手を加えても中身が変化しない場合は表示させないように
+SIF BASE:MASTER:8 >= 2400 && (FLAG:酒虫 < 51 || FLAG:酒虫 == 51)
+	PRINTFORML [3] 時間操作酒造（TSP2400消費）
 INPUT
-IF RESULT == 1 && TFLAG:������ && ITEM:(FLAG:��) < 99
-	PRINTFORML %CALLNAME:MASTER%��%STR:(7000 + FLAG:��)%�����ݏo����%STR:(TFLAG:������ + 7000)%�Ɠ���ւ���
-	;�����ł��Ă��ꍇ
-	IF FLAG:�� > 50
-		������ = �����ł�����(FLAG:��)
-		PRINTFORML %STR:(7000 + FLAG:��)%��{������}��ɓ��ꂽ
-		ITEM:(FLAG:��) += ������
-		SIF ITEM:(FLAG:��) > 99
-			ITEM:(FLAG:��) = 99
+IF RESULT == 1 && TFLAG:水汲み && ITEM:(FLAG:酒虫) < 99
+	PRINTFORML %CALLNAME:MASTER%は%STR:(7000 + FLAG:酒虫)%を汲み出して%STR:(TFLAG:水汲み + 7000)%と入れ替えた
+	;酒ができてた場合
+	IF FLAG:酒虫 > 50
+		醸造量 = 醸造できた量(FLAG:酒虫)
+		PRINTFORML %STR:(7000 + FLAG:酒虫)%を{醸造量}個手に入れた
+		ITEM:(FLAG:酒虫) += 醸造量
+		SIF ITEM:(FLAG:酒虫) > 99
+			ITEM:(FLAG:酒虫) = 99
 	ENDIF
 	DAY:10 = 0
-	FLAG:�� = TFLAG:������
-	TFLAG:������ = 0
-ELSEIF RESULT == 2 && ITEM:�ǂԂ낭 >= 5 && FLAG:�� == 1 && DAY:10 < 3
-	PRINTFORML %CALLNAME:MASTER%�͕r�ɂǂԂ낭�𒍂�����
-	PRINTFORML ����ŏ��������ł���͂����c
+	FLAG:酒虫 = TFLAG:水汲み
+	TFLAG:水汲み = 0
+ELSEIF RESULT == 2 && ITEM:どぶろく >= 5 && FLAG:酒虫 == 1 && DAY:10 < 3
+	PRINTFORML %CALLNAME:MASTER%は瓶にどぶろくを注ぎ込んだ
+	PRINTFORML これで少し早くできるはずだ…
 	DAY:10 += 3
-	ITEM:�ǂԂ낭-= 5
-;����ȏ��������Ă����g���ω����Ȃ��ꍇ�͕\�������Ȃ��悤��
-ELSEIF RESULT == 3 && BASE:MASTER:8 >= 2400 && (FLAG:�� < 51 || FLAG:�� == 51)
-	PRINTFORML %CALLNAME:MASTER%�͎��Ԓ�~�\�͂����p���ċ����ɕr�̒��̎���i�߂�
+	ITEM:どぶろく-= 5
+;それ以上手を加えても中身が変化しない場合は表示させないように
+ELSEIF RESULT == 3 && BASE:MASTER:8 >= 2400 && (FLAG:酒虫 < 51 || FLAG:酒虫 == 51)
+	PRINTFORML %CALLNAME:MASTER%は時間停止能力を応用して強引に瓶の中の時を進めた
 	DAY:10 += 1
 	BASE:MASTER:8 -= 2400
 ELSE
@@ -58,20 +58,20 @@ TIME += 5
 RETURN 1
 
 
-;�𒎂̗l�q������
+;酒虫の様子を見る
 @COM_ABLE450
-;��~���͕s��
+;停止中は不可
 SIF FLAG:70 == 1
 	RETURN 0
-;�ړ����s����
+;移動実行判定
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(450)
 	RETURN RESULT
-;�䏊
-SIF CFLAG:MASTER:���݈ʒu != ���__��
+;台所
+SIF CFLAG:MASTER:現在位置 != 拠点_酒虫
 	RETURN 0
-SIF CFLAG:���ӂ�
+SIF CFLAG:うふふ
 	RETURN 0
 RETURN 1

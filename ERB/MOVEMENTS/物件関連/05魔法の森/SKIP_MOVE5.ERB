@@ -1,22 +1,22 @@
-@SKIP_MOVE_5(ARG:0,ARG:1)
+﻿@SKIP_MOVE_5(ARG:0,ARG:1)
 
-;���݈ʒu�擾
-LOCAL:0 = CFLAG:MASTER:���݈ʒu
+;現在位置取得
+LOCAL:0 = CFLAG:MASTER:現在位置
 SIF ARG:1
 	LOCAL = ARG:1
 
-;�b��ړI�n�ɒ��ڈړ��ł���ꍇ
+;暫定目的地に直接移動できる場合
 IF CAN_MOVE(LOCAL, ARG) & 1
-	;�����Ɉړ�
+	;そこに移動
 	RETURN ARG
 ENDIF
 
-;�܏��H����s����ꏊ�͌Œ�Ȃ̂ŁA������ڎw��
+;袋小路から行ける場所は固定なので、そこを目指す
 SELECTCASE LOCAL
-;����������͖��@�̐X������̂�
+;香霖堂からは魔法の森入り口のみ
 CASE 502
 	RETURN 501
-;�����˂���͍Ďv�̓��̂�
+;無縁塚からは再思の道のみ
 CASE 506
 	RETURN 509
 CASE 512 TO 514
@@ -38,14 +38,14 @@ ENDSELECT
 SIF INRANGE(LOCAL,521, 533) && !INRANGE(ARG,520, 533)
 	RETURN 520
 
-;���ڈړ��ł��Ȃ��ꍇ�A1�߂��ʒu���b��ړI�n�ɐݒ肵�����ă��[�v
-;�n�_�ǉ����v�t�H���[�i�S�P�[�X�C�����邱�Ɓj
+;直接移動できない場合、1つ近い位置を暫定目的地に設定し直してループ
+;地点追加時要フォロー（全ケース修正すること）
 SELECTCASE ARG
 	CASE 501
-		;���@�̐X������ɒ��ڂ����Ȃ��Ȃ番���ꓹ��ڎw��
+		;魔法の森入り口に直接いけないなら分かれ道を目指す
 		RETURN 503
 	CASE 502
-		;�������ɒ��ڂ����Ȃ��Ȃ疂�@�̐X�������ڎw��
+		;香霖堂に直接いけないなら魔法の森入り口を目指す
 		RETURN 501
 	CASE 503
 		IF INRANGE(LOCAL,521,533)
@@ -53,7 +53,7 @@ SELECTCASE ARG
 		ELSEIF INRANGE(LOCAL,534,537)
 			RETURN 501
 		ELSE
-		;���@�̐X�L���ڎw��
+		;魔法の森広場を目指す
 			RETURN 508
 		ENDIF
 	CASE 506
@@ -158,7 +158,7 @@ SELECTCASE ARG
 		ENDSELECT
 	CASE 541 TO 543
 		RETURN 540
-	;�����̉�
+	;成美の家
 	CASE 544
 		RETURN 508
 ENDSELECT

@@ -1,56 +1,56 @@
-;���ۊ֐�
-;F�֐���TRYCALL�n���g���Ȃ��̂Œʏ�֐��ő��۔z���������Ⴄ
-@EXIST_��ʈ˗�12
+﻿;存否関数
+;F関数はTRYCALL系が使えないので通常関数で存否配列を作っちゃう
+@EXIST_一般依頼12
 #LOCALSIZE 1
 #LOCALSSIZE 1
 
-;�I�u�W�F�N�g�{��
-;������ARG�œn�����̂�CLIENT_ID�ł�
-@��ʈ˗�12(ARG, O_DATA, V_NAME)
+;オブジェクト本体
+;ここでARGで渡されるのはCLIENT_IDです
+@一般依頼12(ARG, O_DATA, V_NAME)
 #FUNCTION
 #LOCALSIZE 1
 #LOCALSSIZE 1
 #DIMS O_DATA
 #DIMS V_NAME
 SELECTCASE O_DATA
-CASE "�˗���"
-	CALLF MAKE_STR(V_NAME, "���炵�߂āI")
-CASE "�˗����e�\��"
-	CALLF MAKE_STR(V_NAME, @"�����Ώۂ�e�������ŕ�����")
-CASE "�˗���V�\��"
-	CALLF MAKE_STR(V_NAME, @"�܋��i�����j")
-CASE "�˗����s�R�}���h��"
-	CALLF MAKE_STR(V_NAME, "���炵�߂�")
-CASE "�˗����e"
-	CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(RAND_HANTING(ARG), "����"))
-CASE "�˗��T�u"
-CASE "�˗�����"
-;�������ł͂Ȃ�������Ɋm�肵�܂�
+CASE "依頼名"
+	CALLF MAKE_STR(V_NAME, "懲らしめて！")
+CASE "依頼内容表示"
+	CALLF MAKE_STR(V_NAME, @"討伐対象を弾幕勝負で負かす")
+CASE "依頼報酬表示"
+	CALLF MAKE_STR(V_NAME, @"賞金（時価）")
+CASE "依頼実行コマンド名"
+	CALLF MAKE_STR(V_NAME, "懲らしめる")
+CASE "依頼内容"
+	CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(RAND_HANTING(ARG), "討伐"))
+CASE "依頼サブ"
+CASE "依頼期限"
+;発生時ではなく受託時に確定します
 	CALLF MAKE_INT(V_NAME, 10)
-CASE "�˗�������"
-;����͑��̈�ʈ˗��Ƃ̑��Ίm���Ȃ��10���ł͂���܂���
+CASE "依頼発生率"
+;これは他の一般依頼との相対確率なんで10％ではありません
 	CALLF MAKE_INT(V_NAME, 2)
-CASE "�˗���������"
-;CSV�̐퓬�\�͂�1�ȏ�
-	SIF CSVABL(ARG, GETNUM(ABL, "�퓬�\��")) >= 1
+CASE "依頼発生条件"
+;CSVの戦闘能力が1以上
+	SIF CSVABL(ARG, GETNUM(ABL, "戦闘能力")) >= 1
 		CALLF MAKE_INT(V_NAME, 1)
-CASE "�˗�����\����"
-;���Ȃ��̐퓬�\�͂�1�ȏ�
-	SIF ABL:MASTER:�퓬�\�� >= 1
+CASE "依頼受託可能条件"
+;あなたの戦闘能力が1以上
+	SIF ABL:MASTER:戦闘能力 >= 1
 		CALLF MAKE_INT(V_NAME, 1)
-CASE "�˗����s�\����"
+CASE "依頼実行可能条件"
 	CALLF MAKE_INT(V_NAME, 1)
-;����/���s������CARRYOUT�Œ��ڏ���
-;SOURCE��ITEM����A����ώG�ɂȂ�̂�
-CASE "�˗����ŏ���"
+;成功/失敗処理はCARRYOUTで直接書く
+;SOURCEやITEM入手、消費が煩雑になるので
+CASE "依頼消滅条件"
 	SIF RAND:100 < 30
 		CALLF MAKE_INT(V_NAME, 1)
-CASE "�˗��l�A��o���\"
+CASE "依頼人連れ出し可能"
 ENDSELECT
 
 
 
-@IRAI_���12(CHARA, IRAI_ID, SCENE)
+@IRAI_一般12(CHARA, IRAI_ID, SCENE)
 #DIM  CHARA
 #DIM  IRAI_ID
 #DIMS SCENE
@@ -60,143 +60,143 @@ ENDSELECT
 CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
 CHK_SLOT  = SEARCH_IRAI_SLOT(IRAI_ID)
 SELECTCASE SCENE
-CASE "�˗������\��"
-;������p�̕\������݂��������p
-;����ς݂̈˗��\���Ŏg�p����܂�
+CASE "依頼条件表示"
+;何か専用の表示情報を設けたい時用
+;受託済みの依頼表示で使用されます
 ;
-;PRINT�n������SOURCE�Ƃ��͓��ꂿ��_���AWAIT��������
-;�����ȊO�̕\�����ڂ�
-;PRINTFORML �@�@�@�@�@�F
-;�ƂȂ��Ă���̂ŃX�y�[�X�𑵂����ق������h�����ǂ��ł�
+;PRINT系だけでSOURCEとかは入れちゃダメ、WAITも無しで
+;ここ以外の表示項目は
+;PRINTFORML 　　　　　：
+;となっているのでスペースを揃えたほうが見栄えが良いです
 
-CASE "�˗����s��"
-;����CASE�Ɍ���ARESULT���Ӗ��������܂�
-;�˗����s����RESULT�ɂ�IRAI_CONST_RESULT()���g�p���Ă�������
-;�\�Ȉ�����"�L�����Z��", "���s���Đ���", "���s���Ď��s", "���s���Ė�����"�ł�
-;�Ǝ��������d���݂�������"���s���Ė�����"�Ő扄�΂�����Ȃ肵�Ă�������
+CASE "依頼実行時"
+;このCASEに限り、RESULTが意味を持ちます
+;依頼実行時のRESULTにはIRAI_CONST_RESULT()を使用してください
+;可能な引数は"キャンセル", "実行して成功", "実行して失敗", "実行して未解決"です
+;独自処理を仕込みたい時は"実行して未解決"で先延ばしするなりしてください
 ;
 ;
-	;���s�ł��Ȃ��p�^�[��
-	;���_�ł͉������ƃ_���i���삾�Ƃ߂��������Ă邯�ǁj
+	;実行できないパターン
+	;拠点では屋内だとダメ（原作だとめっちゃやってるけど）
 	IF CANNOT_DANMAKU() == 1
-		PRINTFORMW ���O�Œ������c
-		RETURN IRAI_CONST_RESULT("���s���Ė�����")
-	;�d�����̓_��
+		PRINTFORMW 屋外で挑もう…
+		RETURN IRAI_CONST_RESULT("実行して未解決")
+	;仕事中はダメ
 	ELSEIF CANNOT_DANMAKU() == 2
-		PRINTFORMW ����荞�ݒ����c
-		RETURN IRAI_CONST_RESULT("���s���Ė�����")
-	;���Ȃ�����J
+		PRINTFORMW お取り込み中だ…
+		RETURN IRAI_CONST_RESULT("実行して未解決")
+	;あなたが疲労
 	ELSEIF CANNOT_DANMAKU() == 3
-		PRINTFORMW ���͔��Ă���c
-		RETURN IRAI_CONST_RESULT("���s���Ė�����")
-	;�Ώۂ���J
+		PRINTFORMW 今は疲れている…
+		RETURN IRAI_CONST_RESULT("実行して未解決")
+	;対象が疲労
 	ELSEIF CANNOT_DANMAKU() == 4
-		PRINTFORMW �����ނ̂̓t�F�A����Ȃ��c
-		RETURN IRAI_CONST_RESULT("���s���Ė�����")
-	;���ɒ���ł�
+		PRINTFORMW 今挑むのはフェアじゃない…
+		RETURN IRAI_CONST_RESULT("実行して未解決")
+	;既に挑んでる
 	ELSEIF CANNOT_DANMAKU() == 5
-		PRINTFORMW �����͂������߂Ȃ��c
-		RETURN IRAI_CONST_RESULT("���s���Ė�����")
+		PRINTFORMW 今日はもう挑めない…
+		RETURN IRAI_CONST_RESULT("実行して未解決")
 	ELSE
-		;�قڒe�������̃R�s�y
+		;ほぼ弾幕勝負のコピペ
 		SETCOLOR C_GREEN
-		PRINTFORML �������큄
+		PRINTFORML ＜討伐戦＞
 		RESETCOLOR
-		PRINTFORMW �����J�n�I�I
+		PRINTFORMW 勝負開始！！
 		CALL DANMAKU_BATTLE(TARGET)
 		OPPONENT_REMAIN = RESULT
-		CALL KOJO_MESSAGE_SEND("DANMAKU", OPPONENT_REMAIN, TARGET, -1, -1, "�퓬��")
+		CALL KOJO_MESSAGE_SEND("DANMAKU", OPPONENT_REMAIN, TARGET, -1, -1, "戦闘後")
 		PRINTL 
-		TCVAR:TARGET:�e�������s�\ = 1
+		TCVAR:TARGET:弾幕勝負不能 = 1
 		SIF OPPONENT_REMAIN == 0
-			CFLAG:TARGET:�e���������� = 1
-		DOWNBASE:�C�� += 500
-		DOWNBASE:MASTER:�C�� += 500
-		DOWNBASE:�̗� += 500
-		DOWNBASE:MASTER:�̗� += 500
-		SOURCE:���y += (3000 + ABL:�e�� * 100) / (OPPONENT_REMAIN + 1)
-		TFLAG:�D���x�{�[�i�X = 1600 / (OPPONENT_REMAIN + 1)
-		TFLAG:�M���x�Ǘ� = 3 - LOCAL
+			CFLAG:TARGET:弾幕勝負勝利 = 1
+		DOWNBASE:気力 += 500
+		DOWNBASE:MASTER:気力 += 500
+		DOWNBASE:体力 += 500
+		DOWNBASE:MASTER:体力 += 500
+		SOURCE:歓楽 += (3000 + ABL:親密 * 100) / (OPPONENT_REMAIN + 1)
+		TFLAG:好感度ボーナス = 1600 / (OPPONENT_REMAIN + 1)
+		TFLAG:信頼度管理 = 3 - LOCAL
 
-		EXP:MASTER:�퓬�o�� += 3
+		EXP:MASTER:戦闘経験 += 3
 
 		TIME += 60
 
 		SIF AT_HOME(MASTER)
-			YOGORE:(CFLAG:MASTER:���݈ʒu) = LIMIT(YOGORE:(CFLAG:MASTER:���݈ʒu) + 3000, 0, 6000)
+			YOGORE:(CFLAG:MASTER:現在位置) = LIMIT(YOGORE:(CFLAG:MASTER:現在位置) + 3000, 0, 6000)
 		IF OPPONENT_REMAIN == 0
 			PRINTL 
 			SETCOLOR C_YELLOW
-			PRINTFORMW %CALLNAME:TARGET%�𒦂炵�߂��I
+			PRINTFORMW %CALLNAME:TARGET%を懲らしめた！
 			RESETCOLOR
-			RETURN IRAI_CONST_RESULT("���s���Đ���")
+			RETURN IRAI_CONST_RESULT("実行して成功")
 		ELSE
 			SETCOLOR C_GREEN
-			PRINTFORML %CALLNAME:TARGET%�̓����Ɏ��s�����c�c
-			PRINTFORMW �c�c�����Ȃ��������o���������Ȃ�
+			PRINTFORML %CALLNAME:TARGET%の討伐に失敗した……
+			PRINTFORMW ……こうなったら後日出直すしかない
 			RESETCOLOR
-			RETURN IRAI_CONST_RESULT("���s���Ė�����")
+			RETURN IRAI_CONST_RESULT("実行して未解決")
 		ENDIF
 	ENDIF
-CASE "�˗�������"
-;�����񍐎��̕�V�Ȃ�
-	SELECTCASE ABL:(IRAI_SLOT_TO_PERSON(CHK_SLOT)):�퓬�\��
+CASE "依頼成功時"
+;成功報告時の報酬など
+	SELECTCASE ABL:(IRAI_SLOT_TO_PERSON(CHK_SLOT)):戦闘能力
 	CASE IS <= 1
-		SOURCE:���y = 1000
+		SOURCE:歓楽 = 1000
 		CALL CHANGE_CFLAG(2, TARGET, 10 + RAND:5)
 		CALL CHANGE_CFLAG(4, TARGET, 15 + RAND:5)
 		CALL GET_SPELL_CARD_BONUS_YEN(1000, 2)
 	CASE 2
-		SOURCE:���y = 1500
+		SOURCE:歓楽 = 1500
 		CALL CHANGE_CFLAG(2, TARGET, 15 + RAND:5)
 		CALL CHANGE_CFLAG(4, TARGET, 20 + RAND:10)
 		CALL GET_SPELL_CARD_BONUS_YEN(2000, 2)
 	CASE 3
-		SOURCE:���y = 2000
+		SOURCE:歓楽 = 2000
 		CALL CHANGE_CFLAG(2, TARGET, 20 + RAND:10)
 		CALL CHANGE_CFLAG(4, TARGET, 25 + RAND:10)
 		CALL GET_SPELL_CARD_BONUS_YEN(5000, 2)
 	CASE 4
-		SOURCE:���y = 2500
+		SOURCE:歓楽 = 2500
 		CALL CHANGE_CFLAG(2, TARGET, 25 + RAND:10)
 		CALL CHANGE_CFLAG(4, TARGET, 30 + RAND:10)
 		CALL GET_SPELL_CARD_BONUS_YEN(10000, 2)
 	CASE 5
-		SOURCE:���y = 3000
+		SOURCE:歓楽 = 3000
 		CALL CHANGE_CFLAG(2, TARGET, 30 + RAND:20)
 		CALL CHANGE_CFLAG(4, TARGET, 35 + RAND:20)
 		CALL GET_SPELL_CARD_BONUS_YEN(15000, 2)
 	CASEELSE
-		SOURCE:���y = 4000
+		SOURCE:歓楽 = 4000
 		CALL CHANGE_CFLAG(2, TARGET, 40 + RAND:20)
 		CALL CHANGE_CFLAG(4, TARGET, 40 + RAND:20)
 		CALL GET_SPELL_CARD_BONUS_YEN(30000, 2)
 	ENDSELECT
-CASE "�˗����s��"
-;���s�񍐎��̏���
-;�ߍ��Ȉ˗��Ȃ̂ŏ�������
+CASE "依頼失敗時"
+;失敗報告時の処理
+;過酷な依頼なので少しだけ
 	PRINTFORML BoNus FAilEd...
 	CALL CHANGE_CFLAG(2, TARGET, -3)
 	CALL CHANGE_CFLAG(4, TARGET, -2)
 ENDSELECT
 
-;�˗��ł̒e���������ł��Ȃ��ꍇ�͐^
+;依頼での弾幕勝負ができない場合は真
 @CANNOT_DANMAKU
 #FUNCTION
-;���_�ł͉������ƃ_���i���삾�Ƃ߂��������Ă邯�ǁj
-IF AT_HOME(MASTER) && !OUTROOF(CFLAG:MASTER:���݈ʒu) && !�퓬�P����(CFLAG:MASTER:���݈ʒu)
+;拠点では屋内だとダメ（原作だとめっちゃやってるけど）
+IF AT_HOME(MASTER) && !OUTROOF(CFLAG:MASTER:現在位置) && !戦闘訓練可(CFLAG:MASTER:現在位置)
 	RETURNF 1
-;�d�����̓_��
-ELSEIF CFLAG:TARGET:�s�� == 5
+;仕事中はダメ
+ELSEIF CFLAG:TARGET:行動 == 5
 	RETURNF 2
-;���Ȃ�����J
-ELSEIF BASE:MASTER:�C�� < 500 || BASE:MASTER:�̗� < 500
+;あなたが疲労
+ELSEIF BASE:MASTER:気力 < 500 || BASE:MASTER:体力 < 500
 	RETURNF 3
-;�Ώۂ���J
-ELSEIF BASE:TARGET:�C�� < 500 || BASE:TARGET:�̗� < 500
+;対象が疲労
+ELSEIF BASE:TARGET:気力 < 500 || BASE:TARGET:体力 < 500
 	RETURNF 4
-;���ɒ���ł�
-ELSEIF TCVAR:TARGET:�e�������s�\
+;既に挑んでる
+ELSEIF TCVAR:TARGET:弾幕勝負不能
 	RETURNF 5
 ENDIF
 RETURNF 0

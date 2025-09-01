@@ -1,35 +1,35 @@
-;FileName_MOVEMENT.ERB ----------------------------- Rev1.00
-;�L������_�e��f�[�^
-;51�`60�Ԃ܂ł̃L����
+﻿;FileName_MOVEMENT.ERB ----------------------------- Rev1.00
+;キャラ別_各種データ
+;51～60番までのキャラ
 ;CALL		USER
-;ARG		0:�ďo�f�[�^NO, 1:�ړ��X���擾���̕���NO
-;RETURN		�L�����ʌďo�f�[�^�l
+;ARG		0:呼出データNO, 1:移動傾向取得時の部屋NO
+;RETURN		キャラ別呼出データ値
 ;COMMENT	
 ;-----------------------------------------------------------
-;�ɂƂ�
+;にとり
 @CHARAMOVE_DATA_51(ARG,ARG:2)
 LOCAL = 51
 SELECTCASE ARG
-	;�ړ��Ώۃ����o�[�`�F�b�N
+	;移動対象メンバーチェック
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;��ɂ悭����
+			;沢によく居る
 			CASE 703
 				RETURN 5
-			;���,�S����,�H��,�ؐ��,�B���,����
+			;厄家,百合家,秋家,華扇家,隠れ家,小屋
 			CASE 706, 709, 715 TO 719, 720 TO 730, 733, 734
 				RETURN -100
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 2, 7, 8
@@ -37,7 +37,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 21,22,23, 71,72,73,76, 81,82,83,84
@@ -47,42 +47,62 @@ SELECTCASE ARG
 		ENDSELECT
 ENDSELECT
 
-;���ǂ�
+;うどんげ
 @CHARAMOVE_DATA_52(ARG,ARG:2)
 LOCAL = 52
 SELECTCASE ARG
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�ЂƂ񂿂̕��C�Ƃ��g�C���ɂ͂����Ȃ�
+			;ひとんちの風呂とかトイレにはいかない
 			CASE 12, 13, 14, 18, 30, 35, 39, 40, 43, 44, 51, 52
 				RETURN -100
-			;�����ɂ͓���Ȃ�
+			;私室には入らない
 			CASE 15, 17, 19, 53, 55
 				SIF FLAG:15 != LOCAL
 					RETURN -100
-			;�s���Ȃ�
-			CASE 423, 424, 429, 430, 432, 437, 439, 440, 442, 443, 445, 448
+			;夢幻館には行かない
+			CASE 450
+				RETURN -10
+			CASE 450 TO 466
 				RETURN -100
-			;����Ȃɍs���Ȃ�
-			CASE 413, 414, 422, 425, 427, 428
+			;他人の家には入らない
+			CASE 432, 437, 439, 440, 442, 443, 445
+				RETURN -100
+			;来客用トイレ,永琳私室,輝夜私室,裏庭,物置,倉庫,地下室はあんまり行かない
+			CASE 406, 413, 414, 422, 424, 427, 430
 				RETURN -5
-			;�i������
-			CASE 401, 402, 403, 404, 405, 410, 411, 421
-				RETURN 2
-			;���ԁA����
+			;永遠亭入口,待合室,診察室,調剤室,てゐ私室,鈴仙私室,庭がちょっと好き
+			CASE 401, 403, 404, 405, 410, 411, 421
+				RETURN 3
+			;縁側,居間によく居る
 			CASE 409, 416
 				RETURN 5
+			;ドレミー宅には行かない
+			CASE 1050 TO 1059
+				RETURN -100
+			;空き家には行かない
+			CASE 1007
+				RETURN -100
+			;門番詰め所は行かない
+			CASE 1023
+				RETURN -100
+			;二階はあまり行かない
+			CASE 1040
+				RETURN -5
+			;玉兎街方面,玉兎食堂,玉兎詰め所によく居る
+			CASE 1003, 1004, 1010 TO 1013, 1024, 1025
+				RETURN 5
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 0, 2, 4
@@ -90,7 +110,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 1,2,4, 21,22,23,27, 41 TO 45
@@ -100,35 +120,40 @@ SELECTCASE ARG
 		ENDSELECT
 ENDSELECT
 
-;�Ă�
+;てゐ
 @CHARAMOVE_DATA_53(ARG,ARG:2)
 LOCAL = 53
 SELECTCASE ARG
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�s���Ȃ�
-			CASE 423, 424, 429, 430, 432, 437, 439, 440, 442, 443, 445, 448
+			;夢幻館には行かない
+			CASE 450
+				RETURN -10
+			CASE 450 TO 466
 				RETURN -100
-			;����Ȃɍs���Ȃ�
-			CASE 413, 414, 422, 425, 427, 428
+			;他人の家には入らない
+			CASE 432, 437, 439, 440, 442, 443, 445
+				RETURN -100
+			;来客用トイレ,永琳私室,輝夜私室,裏庭,物置,倉庫,地下室はあんまり行かない
+			CASE 406, 413, 414, 422, 424, 427, 430
 				RETURN -5
-			;�i������
-			CASE 401, 402, 403, 404, 405, 410, 411, 421
-				RETURN 2
-			;���ԁA����
-			CASE 409, 416
+			;てゐ私室,鈴仙私室,庭がちょっと好き
+			CASE 410, 411, 421
+				RETURN 3
+			;縁側,居間,兎の洞穴,斜角の竹林,迷いの小道によく居る
+			CASE 409, 416, 431, 433, 434
 				RETURN 5
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 4, 5
@@ -136,7 +161,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 41 TO 47, 51,52,53,56,57
@@ -146,39 +171,39 @@ SELECTCASE ARG
 		ENDSELECT
 ENDSELECT
 
-;�p�`�����[
+;パチュリー
 @CHARAMOVE_DATA_54(ARG,ARG:2)
 LOCAL = 54
 SELECTCASE ARG
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�ЂƂ񂿂̕��C�Ƃ��g�C���ɂ͂����Ȃ�
+			;ひとんちの風呂とかトイレにはいかない
 			CASE 12, 13, 14, 18, 30, 35, 39, 40, 43, 44, 51, 52
 				RETURN -100
-			;�����ɂ͓���Ȃ�
+			;私室には入らない
 			CASE 15, 17, 19, 53, 55
 				SIF FLAG:15 != LOCAL
 					RETURN -100
-			;�[���Ɖ��~�O�ɂ͏o�Ȃ�
+			;納屋と屋敷外には出ない
 			CASE 305, 334 TO 348
 				RETURN -100
-			;�O�ɂ���K�ɂ����܂�s���Ȃ�
+			;外にも二階にもあまり行かない
 			CASE 302, 313, 314, 315, 317, 318
 				RETURN -5
-			;�����}����
+			;いつも図書館
 			CASE 310
 				RETURN 10
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 3
@@ -186,7 +211,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 34 TO 38
@@ -196,40 +221,40 @@ SELECTCASE ARG
 		ENDSELECT
 ENDSELECT
 
-;���@
+;白蓮
 @CHARAMOVE_DATA_55(ARG,ARG:2)
 LOCAL = 55
 SELECTCASE ARG
-	;�ړ��Ώۃ����o�[�`�F�b�N
+	;移動対象メンバーチェック
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�ЂƂ񂿂̕��C�Ƃ��g�C���ɂ͂����Ȃ�
+			;ひとんちの風呂とかトイレにはいかない
 			CASE 12, 13, 14, 18, 30, 35, 39, 40, 43, 44, 51, 52
 				RETURN -100
-			;�����ɂ͓���Ȃ�
+			;私室には入らない
 			CASE 15, 17, 19, 53, 55
 				SIF FLAG:15 != LOCAL
 					RETURN -100
-			;���@�������o�[�̎����i�o���ƕ��u�����j
+			;命蓮寺メンバーの私室（経堂と物置除く）
 			CASE 113, 114, 115, 116, 117
 				RETURN -5
-			;����ƕ�n�Ɛ_��_����
+			;離れと墓地と神霊廟内部
 			CASE 119, 121, 125 TO 133
 				RETURN -100
-			;���ԂƖ{���ɍs���₷��
+			;居間と本堂に行きやすい
 			CASE 108
 				RETURN 5
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 1, 2
@@ -237,7 +262,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 11 TO 15, 21,22,27
@@ -247,37 +272,37 @@ SELECTCASE ARG
 		ENDSELECT
 ENDSELECT
 
-;�_�q
+;神子
 @CHARAMOVE_DATA_56(ARG,ARG:2)
 LOCAL = 56
 SELECTCASE ARG
-	;�ړ��Ώۃ����o�[�`�F�b�N
+	;移動対象メンバーチェック
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�ЂƂ񂿂̕��C�Ƃ��g�C���ɂ͂����Ȃ�
+			;ひとんちの風呂とかトイレにはいかない
 			CASE 12, 13, 14, 18, 30, 35, 39, 40, 43, 44, 51, 52
 				RETURN -100
-			;�����ɂ͓���Ȃ�
+			;私室には入らない
 			CASE 15, 17, 19, 53, 55
 				SIF FLAG:15 != LOCAL
 					RETURN -100
-			;�_��_�����o�[�̎���
+			;神霊廟メンバーの私室
 			CASE 125, 127
 				RETURN -5
-			;����ƕ�n�Ɩ��@������
+			;離れと墓地と命蓮寺内部
 			CASE 103 TO 122
 				RETURN -100
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 0, 1, 2
@@ -285,7 +310,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 1,2,4, 11,12,13,16, 21,22,23,27
@@ -295,28 +320,28 @@ SELECTCASE ARG
 		ENDSELECT
 ENDSELECT
 
-;������@�Ƃ肠�������ł���܂ł͗얲�ƈꏏ�̕���
-;�������ł�����I�ł����J�̉\�����c
+;こころ　とりあえず個室できるまでは霊夢と一緒の部屋
+;お部屋できたよ！でも左遷の可能性も…
 @CHARAMOVE_DATA_57(ARG,ARG:2)
 LOCAL = 57
 SELECTCASE ARG
-	;�ړ��Ώۃ����o�[�`�F�b�N
+	;移動対象メンバーチェック
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;��ɋ���,�����ɋ���
+			;主に境内,縁側に居る
 			CASE 2, 10
 				RETURN 5
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 0, 1, 2
@@ -324,7 +349,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 1,2,4, 11,12,13,16, 21,22,23
@@ -333,34 +358,34 @@ SELECTCASE ARG
 				RETURN 0
 		ENDSELECT
 ENDSELECT
-;�߁[���
+;めーりん
 @CHARAMOVE_DATA_58(ARG,ARG:2)
 LOCAL = 58
 SELECTCASE ARG
-	;�ړ��Ώۃ����o�[�`�F�b�N
+	;移動対象メンバーチェック
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�ЂƂ񂿂̕��C�Ƃ��g�C���ɂ͂����Ȃ�
+			;ひとんちの風呂とかトイレにはいかない
 			CASE 12, 13, 14, 18, 30, 35, 39, 40, 43, 44, 51, 52
 				RETURN -100
-			;�����ɂ͓���Ȃ�
+			;私室には入らない
 			CASE 15, 17, 19, 53, 55
 				SIF FLAG:15 != LOCAL
 					RETURN -100
-			;�[���Ɖ��~�O�ɂ͏o�Ȃ����A�󂫕����ɂ��s���Ȃ�
+			;納屋と屋敷外には出ないし、空き部屋にも行かない
 			CASE 304, 305, 321, 329, 330, 334 TO 348
  				RETURN -100
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 3
@@ -368,7 +393,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 31, 34 TO 38
@@ -377,30 +402,30 @@ SELECTCASE ARG
 				RETURN 0
 		ENDSELECT
 ENDSELECT
-;����
+;こあ
 @CHARAMOVE_DATA_59(ARG,ARG:2)
 LOCAL = 59
 SELECTCASE ARG
-	;�ړ��Ώۃ����o�[�`�F�b�N
+	;移動対象メンバーチェック
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�[���Ɖ��~�O�ɂ͏o�Ȃ����A�󂫕����ɂ��s���Ȃ�
+			;納屋と屋敷外には出ないし、空き部屋にも行かない
 			CASE 304, 305, 321, 329, 330, 334 TO 348
  				RETURN -100
-			;��̐}����
+			;大体図書館
 			CASE 310
 				RETURN 5
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 3
@@ -408,7 +433,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 34 TO 38
@@ -417,33 +442,33 @@ SELECTCASE ARG
 				RETURN 0
 		ENDSELECT
 ENDSELECT
-;�p���p��
+;パルパル
 @CHARAMOVE_DATA_60(ARG,ARG:2)
 LOCAL = 60
 SELECTCASE ARG
-	;�ړ��Ώۃ����o�[�`�F�b�N
+	;移動対象メンバーチェック
 	CASE 1
-	;�ړ��m��
+	;移動確率
 	CASE 2
-	;�N�����ԑ�
+	;起床時間帯
 	CASE 3
-		RETURN ��������(LOCAL)
-	;�ړ��X��
+		RETURN 睡眠時間(LOCAL)
+	;移動傾向
 	CASE 4
 		SELECTCASE ARG:2
-			;�ЂƂ񂿂̕��C�Ƃ��g�C���ɂ͂����Ȃ�
+			;ひとんちの風呂とかトイレにはいかない
 			CASE 12, 13, 14, 18, 30, 35, 39, 40, 51
 				RETURN -100
-			;�s���Ȃ�
+			;行かない
 			CASE 901 TO 930, 935, 936, 937, 939, 941, 942, 943
 				RETURN -100
-			;����Ƌ��ɍs���₷��
+			;酒場と橋に行きやすい
 			CASE 933, 946
 				RETURN 5
 		ENDSELECT
-	;�d�����ԑ�
+	;仕事時間帯
 	CASE 5
-	;�s���n��(0=��1=��2=��3=��4=�|5=�X6=��7=�R8=��9=�n10=���j
+	;行く地域(0=博1=寺2=里3=湖4=竹5=森6=冥7=山8=守9=地10=月）
 	CASE 6
 		SELECTCASE ARG:2
 			CASE 9
@@ -451,7 +476,7 @@ SELECTCASE ARG
 			CASEELSE
 				RETURN 0
 		ENDSELECT
-	;�o���ꏊ
+	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
 			CASE 91,92,93

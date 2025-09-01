@@ -1,56 +1,56 @@
-@DAILY_CONDITION_EV13
-#DIM �Ώ�
+﻿@DAILY_CONDITION_EV13
+#DIM 対象
 
-SIF RAND:(10 - TALENT:MASTER:���@�m)> 0
+SIF RAND:(10 - TALENT:MASTER:劣情察知)> 0
 	RETURN -1
-�Ώ� = 0
+対象 = 0
 CALL FISHER_YATES_SHAFFLE(CHARANUM - 1)
 FOR LOCAL:10, 0, CHARANUM - 1
 	LOCAL = SHAFFLE_ARRAY:(LOCAL:10) + 1
-	SIF !CFLAG:LOCAL:�_�ЍݏZ
+	SIF !CFLAG:LOCAL:神社在住
 		CONTINUE
-	IF CFLAG:LOCAL:���܂��Ă�x >  700
-		�Ώ� = LOCAL
+	IF CFLAG:LOCAL:溜まってる度 >  700
+		対象 = LOCAL
 		BREAK
 	ENDIF
 NEXT
-SIF !�Ώ�
+SIF !対象
 	RETURN -1
 
-CALL DAILY_EV13(�Ώ�)
+CALL DAILY_EV13(対象)
 RETURN 1
 
 
 @DAILY_EV13(ARG)
-PRINTFORMW �钆�ɖڂ��o�߂Ă��܂���
-PRINTFORMW �Q�Ȃ������Ǝv�������ǂ��ɂ��Q�t�������ɂȂ��c�c
-CALL ASK_YN("�o����","�����ɂ���")
+PRINTFORMW 夜中に目が覚めてしまった
+PRINTFORMW 寝なおそうと思ったがどうにも寝付けそうにない……
+CALL ASK_YN("出歩く","部屋にいる")
 IF RESULT
-	PRINTFORM %CALLNAME:MASTER%�͖����Ȃ�܂�
+	PRINTFORM %CALLNAME:MASTER%は眠くなるまで
 	PRINTDATA
-		DATAFORM �R���N�V�����𐮗��E�ӏ܂��ĉ߂�����
-		DATAFORM ����P��p���c�ɂ��Ďv����[�߂�
-		DATAFORM �ǂ̃V�~�ƒk�΂���
+		DATAFORM コレクションを整理・鑑賞して過ごした
+		DATAFORM 美や善やパンツについて思索を深めた
+		DATAFORM 壁のシミと談笑した
 	ENDDATA
-	PRINTFORML �c�c
-	CALL COLORMESSAGE("�S���L���ɂȂ�A�ꎞ�I�ɋC�͂�TSP��������Ƒ�����",C_YELLOW,2,1)
-	CALL BUFF_BASE(MASTER,BASE_�C��,100)
+	PRINTFORML ……
+	CALL COLORMESSAGE("心が豊かになり、一時的に気力とTSPがちょっと増えた",C_YELLOW,2,1)
+	CALL BUFF_BASE(MASTER,BASE_気力,100)
 	CALL BUFF_BASE(MASTER,BASE_TSP,100)
-ELSEIF !RAND:4 || (!RAND:4 && ABL:ARG:�e�� >= 7)
-	PRINTFORMW �K���ɕ����܂��A\@ CFLAG:MASTER:311 == CFLAG:ARG:311 ? �����܂Ŗ߂��Ă����Ƃ���A����畨������������# ���Ă��낻��߂낤���Ǝv�����Ƃ���A%CALLNAME:ARG%�̕������牽�����������̂Ŋ���Ă݂�\@
+ELSEIF !RAND:4 || (!RAND:4 && ABL:ARG:親密 >= 7)
+	PRINTFORMW 適当に歩きまわり、\@ CFLAG:MASTER:311 == CFLAG:ARG:311 ? 自室まで戻ってきたところ、何やら物音が聞こえた# さてそろそろ戻ろうかと思ったところ、%CALLNAME:ARG%の部屋から何か聞こえたので寄ってみた\@
 	CALL ONABARE(ARG)
-	CFLAG:MASTER:�O�� = 1
-ELSEIF ITEM:�e���u�J�^���v
-		PRINTL ����A�J�^���̗l�q���c�H
-		CALL ASK_YN("���o��","�����Ă���")
+	CFLAG:MASTER:徹夜 = 1
+ELSEIF ITEM:兎符「開運大紋」
+		PRINTL おや、開運大紋の様子が…？
+		CALL ASK_YN("取り出す","放っておく")
 		IF !RESULT
-			ITEM:�e���u�J�^���v --
+			ITEM:兎符「開運大紋」 --
 			SETCOLOR COLOR ("YELLOW")
-			PRINTFORMW �e���u�J�^���v�������I
+			PRINTFORMW 兎符「開運大紋」が発動！
 			RESETCOLOR
-			PRINTFORMW �K���ɕ����܂��A\@ CFLAG:MASTER:311 == CFLAG:ARG:311 ? �����܂Ŗ߂��Ă����Ƃ���A����畨������������# ���Ă��낻��߂낤���Ǝv�����Ƃ���A%CALLNAME:ARG%�̕������牽�����������̂Ŋ���Ă݂�\@
+			PRINTFORMW 適当に歩きまわり、\@ CFLAG:MASTER:311 == CFLAG:ARG:311 ? 自室まで戻ってきたところ、何やら物音が聞こえた# さてそろそろ戻ろうかと思ったところ、%CALLNAME:ARG%の部屋から何か聞こえたので寄ってみた\@
 			CALL ONABARE(ARG)
-			CFLAG:MASTER:�O�� = 1
+			CFLAG:MASTER:徹夜 = 1
 		ELSEIF !RAND:2
 			GOTO OYATU
 		ELSE
@@ -58,21 +58,21 @@ ELSEIF ITEM:�e���u�J�^���v
 		ENDIF
 ELSEIF !RAND:2
 	$OYATU
-	PRINTFORML �������󂢂��B����ɉ����H�ׂ��疰���Ȃ邩������Ȃ��B
-	PRINTFORMW %CALLNAME:MASTER%�͑䏊�֍s���Č˒I������ƁA�|�����Ȃ�����������B
-	PRINTFORMW %CALLNAME:MASTER%�̍w���������̂ł͂Ȃ��B�������N����%CALLNAME:MASTER%�̂��߂ɗp�ӂ��Ă��Ă��ꂽ�\�����̂Ă���Ȃ��B
+	PRINTFORML 小腹が空いた。それに何か食べたら眠くなるかもしれない。
+	PRINTFORMW %CALLNAME:MASTER%は台所へ行って戸棚を漁ると、旨そうなおやつを見つけた。
+	PRINTFORMW %CALLNAME:MASTER%の購入したものではない。しかし誰かが%CALLNAME:MASTER%のために用意していてくれた可能性も捨てきれない。
 	PRINTFORML 
-	CALL COLORMESSAGE("�޳�ֳ�ӳ��޼��з��ݶ޷����!��ڶ�Ը���ø�Ų���!",C_YELLOW,2,2)
+	CALL COLORMESSAGE("ﾄﾞｳｼﾖｳ､ﾓｳｽｸﾞｼｮｳﾐｷｹﾞﾝｶﾞｷﾁｬｳﾜ!ﾀﾞﾚｶﾊﾔｸﾀﾍﾞﾃｸﾚﾅｲｶｼﾗ!",C_YELLOW,2,2)
 	PRINTFORML 
-	PRINTFORML ��������������Ă���B���肪�����������Ƃɂ��悤�B
-	CALL BUFF_BASE(MASTER,BASE_�C��,300)
-	CALL COLORMESSAGE("�������������H�ׂĈꎞ�I�ɋC�͂�������",C_YELLOW,2,1)
-	PRINTFORMW %CALLNAME:MASTER%�͎��𖁂������ċ@���悭����ɏA�����B
-	CALL COLORMESSAGE(@"�Ȃ���%CALLNAME:ARG%�̋@���������Ȃ����c�c",C_RED,2,1)
-	TALENT:ARG:�@�� = -1
+	PRINTFORML おやつもこう言っている。ありがたく頂くことにしよう。
+	CALL BUFF_BASE(MASTER,BASE_気力,300)
+	CALL COLORMESSAGE("おいしいおやつを食べて一時的に気力が増えた",C_YELLOW,2,1)
+	PRINTFORMW %CALLNAME:MASTER%は歯を磨き直して機嫌よく眠りに就いた。
+	CALL COLORMESSAGE(@"なぜか%CALLNAME:ARG%の機嫌が悪くなった……",C_RED,2,1)
+	TALENT:ARG:機嫌 = -1
 ELSE
 	$NANIMONAI
-	PRINTFORMW �o�����Ă݂͂������ɖʔ������Ƃ��Ȃ��A��l�����Q�������Ƃɂ���
-	CFLAG:MASTER:�A�Q���� += 60
-	CALL COLORMESSAGE("�������Ԃ�1���Ԍ�����",C_YELLOW,2,1)
+	PRINTFORMW 出歩いてはみたが特に面白いこともなく、大人しく寝直すことにした
+	CFLAG:MASTER:就寝時間 += 60
+	CALL COLORMESSAGE("睡眠時間が1時間減った",C_YELLOW,2,1)
 ENDIF

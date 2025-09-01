@@ -1,337 +1,337 @@
-@BASE���R�ϓ�(ARG)
-#DIM �̗͉񕜗�
-#DIM �C�͉񕜗�
-#DIM �~���s��
-#DIM �P�_���[�W
+﻿@BASE自然変動(ARG)
+#DIM 体力回復量
+#DIM 気力回復量
+#DIM 欲求不満
+#DIM 傘ダメージ
 #DIM Lapse
 Lapse = TIME_PROGRESS(TIME:1)
 
-;MASTER�Ɠ����ꏊ�ɂ��Ȃ��Ƃ�
-IF CFLAG:ARG:���݈ʒu != CFLAG:MASTER:���݈ʒu
-	BASE:ARG:���[�h = BASE:ARG:���[�h - Lapse * 4 * (BASE:ARG:���[�h + 500) / 500
-	BASE:ARG:���[�h = MAX(0,BASE:ARG:���[�h)
-	BASE:ARG:���� = BASE:ARG:���� + Lapse * (MAXBASE:ARG:���� + 500) / (BASE:ARG:���� + 500)
+;MASTERと同じ場所にいないとき
+IF CFLAG:ARG:現在位置 != CFLAG:MASTER:現在位置
+	BASE:ARG:ムード = BASE:ARG:ムード - Lapse * 4 * (BASE:ARG:ムード + 500) / 500
+	BASE:ARG:ムード = MAX(0,BASE:ARG:ムード)
+	BASE:ARG:理性 = BASE:ARG:理性 + Lapse * (MAXBASE:ARG:理性 + 500) / (BASE:ARG:理性 + 500)
 ELSE
-	;�十�ʓe�ɂ��␳�@���[�h���������{�聫
+	;仙香玉兎による補正　ムード↑理性↓怒り↓
 	IF IsInsenceValid(ARG)
-		BASE:ARG:���[�h += Lapse * (SQRT(TFLAG:�十�ʓe) / 2)
-		BASE:ARG:���[�h = MIN(BASE:ARG:���[�h , MAXBASE:ARG:���[�h)
-		BASE:ARG:���� -= Lapse * (SQRT(TFLAG:�十�ʓe) / 2)
-		BASE:ARG:�{�� -= Lapse * SQRT(TFLAG:�十�ʓe) / (CFLAG:ARG:�u�`�M�� + 1)
+		BASE:ARG:ムード += Lapse * (SQRT(TFLAG:仙香玉兎) / 2)
+		BASE:ARG:ムード = MIN(BASE:ARG:ムード , MAXBASE:ARG:ムード)
+		BASE:ARG:理性 -= Lapse * (SQRT(TFLAG:仙香玉兎) / 2)
+		BASE:ARG:怒り -= Lapse * SQRT(TFLAG:仙香玉兎) / (CFLAG:ARG:ブチギレ + 1)
 	ENDIF
-	;�|�C�Y���{�f�B�̛Z�ŕt�^�ɂ��␳�@������ ����t�^�E�����ʂ�������Ȃ蒍���K�v����
-	;�v�Z�������G������
-	IF TCVAR:ARG:�|�C�Y���Q�[�W
-		BASE:ARG:���� -= Lapse * (MAX(SQRT(TCVAR:ARG:�|�C�Y���Q�[�W) / 2, 1))
-		IF BASE:ARG:���� <= 0 && PALAM:ARG:�~�� >= PALAMLV:7 && TCVAR:ARG:���� == 0 && !TALENT:ARG:�D�P
-			;1000�قǃQ�[�W���҂���3�����x�Ŕ���t�^�@�~���s���x���オ��قǊm������
-			IF RAND:(TCVAR:ARG:�|�C�Y���Q�[�W + SQRT(TCVAR:ARG:�|�C�Y���Q�[�W * CFLAG:ARG:���܂��Ă�x / 2)) > SQRT(TCVAR:ARG:�|�C�Y���Q�[�W) * 20
-				TCVAR:ARG:���� = 1
-				IF Lapse && !CFLAG:ARG:����
+	;ポイズンボディの媚毒付与による補正　理性↓ 発情付与・無差別だがそれなり注ぐ必要あり
+	;計算式が複雑すぎる
+	IF TCVAR:ARG:ポイズンゲージ
+		BASE:ARG:理性 -= Lapse * (MAX(SQRT(TCVAR:ARG:ポイズンゲージ) / 2, 1))
+		IF BASE:ARG:理性 <= 0 && PALAM:ARG:欲情 >= PALAMLV:7 && TCVAR:ARG:発情 == 0 && !TALENT:ARG:妊娠
+			;1000ほどゲージを稼ぐと3割程度で発情付与　欲求不満度が上がるほど確率向上
+			IF RAND:(TCVAR:ARG:ポイズンゲージ + SQRT(TCVAR:ARG:ポイズンゲージ * CFLAG:ARG:溜まってる度 / 2)) > SQRT(TCVAR:ARG:ポイズンゲージ) * 20
+				TCVAR:ARG:発情 = 1
+				IF Lapse && !CFLAG:ARG:睡眠
 					SETCOLOR C_PINK
-					PRINTFORML �g�̂�\@ TCVAR:ARG:�|�C�Y���Q�[�W > 1000 ? �\���� #  \@�Z�ݍ��񂾛Z�ł�%CALLNAME:ARG%�̗�����Z�����Ă����c
-					PRINTFORMW %CALLNAME:ARG%�͔���Ă��܂���
+					PRINTFORML 身体に\@ TCVAR:ARG:ポイズンゲージ > 1000 ? 十分に #  \@浸み込んだ媚毒が%CALLNAME:ARG%の理性を融かしていく…
+					PRINTFORMW %CALLNAME:ARG%は発情してしまった
 					RESETCOLOR
 				ENDIF
 			ENDIF
 		ENDIF
 	ENDIF
 ENDIF
-;�K�V���O�K�[�f���@���������܂��Ă�x�� ����t�^ ��őϐ��E�񐶕��ɂ͌����Ȃ�
+;ガシングガーデン　理性↓溜まってる度↑ 発情付与 薬毒耐性・非生物には効かない
 IF IsGardenValid(ARG)
-	BASE:ARG:���� -= Lapse * MAX(RAND:(ABL:ARG:�~�] + 1), 4)
-	�~���s�� = �~���s���f���␳(ARG, (2 * Lapse))
-	;����}�b�v�łȂ��Ə㏸�ʂ�����
-	SIF !IN_HOME(TFLAG:GG�ݒu�ʒu)
-		�~���s�� /= 2
-	CFLAG:ARG:���܂��Ă�x = LIMIT(CFLAG:ARG:���܂��Ă�x + �~���s��, 0, 1000)
-	SIF BASE:ARG:���� <= 0 && CFLAG:ARG:���܂��Ă�x >= 1000 && PALAM:ARG:�~�� >= PALAMLV:5 && !TALENT:ARG:�D�P
-		TCVAR:ARG:���� = 1
+	BASE:ARG:理性 -= Lapse * MAX(RAND:(ABL:ARG:欲望 + 1), 4)
+	欲求不満 = 欲求不満素質補正(ARG, (2 * Lapse))
+	;自宅マップでないと上昇量が半減
+	SIF !IN_HOME(TFLAG:GG設置位置)
+		欲求不満 /= 2
+	CFLAG:ARG:溜まってる度 = LIMIT(CFLAG:ARG:溜まってる度 + 欲求不満, 0, 1000)
+	SIF BASE:ARG:理性 <= 0 && CFLAG:ARG:溜まってる度 >= 1000 && PALAM:ARG:欲情 >= PALAMLV:5 && !TALENT:ARG:妊娠
+		TCVAR:ARG:発情 = 1
 ENDIF
-BASE:ARG:���� = LIMIT(BASE:ARG:����, 0, MAXBASE:ARG:����)
+BASE:ARG:理性 = LIMIT(BASE:ARG:理性, 0, MAXBASE:ARG:理性)
 
-;�d�����̏ꍇ�A�d���ʂ���������
-IF CFLAG:ARG:�s�� == 5
-	BASE:ARG:�d���� = MAX(BASE:ARG:�d���� - Lapse * 10, 0)
-	;����œۂ�ł�ꍇ���C���㏸
-	SIF CFLAG:ARG:�E�� == 49 && !(TALENT:ARG:��ϐ� == -2 || CFLAG:ARG:�D�P���o��� == 1)
-		BASE:ARG:���C += Lapse * (RAND:3 * (4 - TALENT:ARG:��ϐ�))
+;仕事中の場合、仕事量が減少する
+IF CFLAG:ARG:行動 == 5
+	BASE:ARG:仕事量 = MAX(BASE:ARG:仕事量 - Lapse * 10, 0)
+	;宴会で呑んでる場合酒気が上昇
+	SIF CFLAG:ARG:職種 == 49 && !(TALENT:ARG:酒耐性 == -2 || CFLAG:ARG:妊娠自覚状態 == 1)
+		BASE:ARG:酒気 += Lapse * (RAND:3 * (4 - TALENT:ARG:酒耐性))
 ENDIF
-;�{��͏�Ɍ�������
-BASE:ARG:�{�� = BASE:ARG:�{�� - Lapse * 5 / (CFLAG:ARG:�u�`�M�� + 1)
-;����̐ȂȂ炳��Ɍ�������
-SIF CFLAG:ARG:�E�� == 49 && CFLAG:ARG:�u�`�M�� > 0
-	BASE:ARG:�{�� -= Lapse * 5 / (CFLAG:ARG:�u�`�M�� + 1)
-SIF BASE:ARG:�{�� <= 0
-	CFLAG:ARG:�u�`�M�� = 0
-BASE:ARG:�{�� = MAX(0,BASE:ARG:�{��)
-;���C�͏�Ɍ�������
-BASE:ARG:���C = BASE:ARG:���C - Lapse
-;�D�����͌����ʂ�������
-SIF TCVAR:ARG:�D��
-	BASE:ARG:���C -= Lapse * (RAND:4) 
-BASE:ARG:���C = MAX(0,BASE:ARG:���C)
-;�����[�x�̕ϓ�
-IF CFLAG:ARG:����
-	;�Q�Ă�ꍇ
-	TCVAR:ARG:�����[�x += Lapse * 10 * MAX(TCVAR:ARG:�����򋭓x, 1)
-	TCVAR:ARG:�����[�x += (BASE:ARG:���C / 5 + TCVAR:ARG:��J�x / 3)
-	TCVAR:ARG:��J�x    = TCVAR:ARG:��J�x * 2 / 3
-	SIF TCVAR:ARG:��J�x < 100
-		TCVAR:ARG:��J�x = 0
+;怒りは常に減少する
+BASE:ARG:怒り = BASE:ARG:怒り - Lapse * 5 / (CFLAG:ARG:ブチギレ + 1)
+;宴会の席ならさらに減少する
+SIF CFLAG:ARG:職種 == 49 && CFLAG:ARG:ブチギレ > 0
+	BASE:ARG:怒り -= Lapse * 5 / (CFLAG:ARG:ブチギレ + 1)
+SIF BASE:ARG:怒り <= 0
+	CFLAG:ARG:ブチギレ = 0
+BASE:ARG:怒り = MAX(0,BASE:ARG:怒り)
+;酒気は常に減少する
+BASE:ARG:酒気 = BASE:ARG:酒気 - Lapse
+;泥酔時は減少量が増える
+SIF TCVAR:ARG:泥酔
+	BASE:ARG:酒気 -= Lapse * (RAND:4) 
+BASE:ARG:酒気 = MAX(0,BASE:ARG:酒気)
+;睡眠深度の変動
+IF CFLAG:ARG:睡眠
+	;寝てる場合
+	TCVAR:ARG:睡眠深度 += Lapse * 10 * MAX(TCVAR:ARG:睡眠薬強度, 1)
+	TCVAR:ARG:睡眠深度 += (BASE:ARG:酒気 / 5 + TCVAR:ARG:疲労度 / 3)
+	TCVAR:ARG:疲労度    = TCVAR:ARG:疲労度 * 2 / 3
+	SIF TCVAR:ARG:疲労度 < 100
+		TCVAR:ARG:疲労度 = 0
 ELSE
-	;�Q�ĂȂ�
-	IF TCVAR:ARG:�����[�x > 0
-		TCVAR:ARG:�����[�x -= Lapse * 10
+	;寝てない
+	IF TCVAR:ARG:睡眠深度 > 0
+		TCVAR:ARG:睡眠深度 -= Lapse * 10
 	ELSE
-		TCVAR:ARG:�����[�x = 0
+		TCVAR:ARG:睡眠深度 = 0
 	ENDIF
 ENDIF
 
 
-;�s�@��
-SIF CFLAG:ARG:�s�@��
-	BASE:ARG:�{�� = MAXBASE:ARG:�{��
+;不機嫌
+SIF CFLAG:ARG:不機嫌
+	BASE:ARG:怒り = MAXBASE:ARG:怒り
 
-;�u�N�x�̎��R����
-IF CFLAG:ARG:���ӂ�
-	IF BASE:ARG:�u�N <= 900 && (BASE:ARG:���� >= 500 || TCVAR:ARG:���m���o�̖�)
-		BASE:ARG:�u�N += Lapse * 2
-		SIF BASE:ARG:���� >= 1000 || TCVAR:ARG:���m���o�̖�
-			BASE:ARG:�u�N += Lapse * 5
+;勃起度の自然増減
+IF CFLAG:ARG:うふふ
+	IF BASE:ARG:勃起 <= 900 && (BASE:ARG:精力 >= 500 || TCVAR:ARG:国士無双の薬)
+		BASE:ARG:勃起 += Lapse * 2
+		SIF BASE:ARG:精力 >= 1000 || TCVAR:ARG:国士無双の薬
+			BASE:ARG:勃起 += Lapse * 5
 	ENDIF
 ELSE
-	SIF CFLAG:ARG:�u�N�x�Q <= CFLAG:ARG:�u�N�x && !TCVAR:ARG:�C������
-		BASE:ARG:�u�N = MAX(0,BASE:ARG:�u�N - Lapse * 20)
+	SIF CFLAG:ARG:勃起度２ <= CFLAG:ARG:勃起度 && !TCVAR:ARG:イきそう
+		BASE:ARG:勃起 = MAX(0,BASE:ARG:勃起 - Lapse * 20)
 ENDIF
 IF ARG == MASTER
-	IF BASE:ARG:�u�N <= 900 && (BASE:ARG:���� >= 500 || TCVAR:ARG:���m���o�̖�)
+	IF BASE:ARG:勃起 <= 900 && (BASE:ARG:精力 >= 500 || TCVAR:ARG:国士無双の薬)
 		FOR LOCAL, 1, GET_TARGETNUM() + 1
-			SIF !CFLAG:(TARGET:LOCAL):���ӂ�
+			SIF !CFLAG:(TARGET:LOCAL):うふふ
 				CONTINUE
-			;���A���e�B�͂Ƃ������Ƃ��ĂƂ肠����
-			BASE:MASTER:�u�N += GET_TARGETNUM() * 5
+			;リアリティはともかくとしてとりあえず
+			BASE:MASTER:勃起 += GET_TARGETNUM() * 5
 			BREAK
 		NEXT
 		SIF TARGET
-			BASE:MASTER:�u�N += MIN(10, 1 + ABL:TARGET:�~�] / 5) * Lapse
+			BASE:MASTER:勃起 += MIN(10, 1 + ABL:TARGET:欲望 / 5) * Lapse
 	ENDIF
-	;�d�l���������̂��킩��Ȃ����������{�[�i�X
-	SIF CFLAG:MASTER:�C�^�Y�� == 2 || FLAG:70
-		BASE:MASTER:�u�N += 5
+	;仕様が正しいのかわからないが睡眠姦ボーナス
+	SIF CFLAG:MASTER:イタズラ == 2 || FLAG:70
+		BASE:MASTER:勃起 += 5
 ENDIF
-BASE:ARG:�u�N = MIN(BASE:ARG:�u�N, MAXBASE:ARG:�u�N)
+BASE:ARG:勃起 = MIN(BASE:ARG:勃起, MAXBASE:ARG:勃起)
 
-;�Z��t���O
-TCVAR:ARG:�Z�� = MAX(TCVAR:ARG:�Z�� - Lapse,0)
-;���A��
-TCVAR:ARG:���A�� = MAX(TCVAR:ARG:���A�� - Lapse,0)
-;�����t���O
-TCVAR:ARG:����� = MAX(TCVAR:ARG:����� - Lapse,0)
-;�十�ʓe,�|�C�Y���{�f�B
+;媚薬フラグ
+TCVAR:ARG:媚薬 = MAX(TCVAR:ARG:媚薬 - Lapse,0)
+;利尿剤
+TCVAR:ARG:利尿剤 = MAX(TCVAR:ARG:利尿剤 - Lapse,0)
+;惚れ薬フラグ
+TCVAR:ARG:惚れ薬 = MAX(TCVAR:ARG:惚れ薬 - Lapse,0)
+;仙香玉兎,ポイズンボディ
 IF ARG == MASTER
-	TFLAG:�十�ʓe = MAX(TFLAG:�十�ʓe - Lapse,0)
-	TFLAG:�|�C�Y���{�f�B = MAX(TFLAG:�|�C�Y���{�f�B - Lapse, 0)
+	TFLAG:仙香玉兎 = MAX(TFLAG:仙香玉兎 - Lapse,0)
+	TFLAG:ポイズンボディ = MAX(TFLAG:ポイズンボディ - Lapse, 0)
 ENDIF
-;�|�C�Y���Q�[�W
-TCVAR:ARG:�|�C�Y���Q�[�W = MAX(TCVAR:ARG:�|�C�Y���Q�[�W - (Lapse * MAX(TCVAR:ARG:�|�C�Y���Q�[�W / 100, 1)), 0)
+;ポイズンゲージ
+TCVAR:ARG:ポイズンゲージ = MAX(TCVAR:ARG:ポイズンゲージ - (Lapse * MAX(TCVAR:ARG:ポイズンゲージ / 100, 1)), 0)
 
-�~���s�� = 0
-IF (TCVAR:ARG:�Z�� || TCVAR:ARG:���� || IsInsenceValid(ARG)) && ARG != MASTER
-	�~���s�� = �~���s���f���␳(ARG,Lapse)
-	CFLAG:ARG:���܂��Ă�x = LIMIT(CFLAG:ARG:���܂��Ă�x + �~���s��, 0, 1000)
+欲求不満 = 0
+IF (TCVAR:ARG:媚薬 || TCVAR:ARG:発情 || IsInsenceValid(ARG)) && ARG != MASTER
+	欲求不満 = 欲求不満素質補正(ARG,Lapse)
+	CFLAG:ARG:溜まってる度 = LIMIT(CFLAG:ARG:溜まってる度 + 欲求不満, 0, 1000)
 ENDIF
-;�f�B���C���Z����
-CFLAG:ARG:�f�B���C = MAX(CFLAG:ARG:�f�B���C - Lapse,0)
-;�����t����
-TCVAR:ARG:������ = 0
-IF AT_HOME(ARG) || CFLAG:ARG:���݈ʒu == OMANEKIBEYA()
-	TCVAR:ARG:������ = CFLAG:ARG:���� ? 0 # 3 - ABL:ARG:���|�Z�\ / (1 + TALENT:ARG:�Y�{��)
-	SIF TALENT:ARG:�c�t
-		TCVAR:ARG:������ += 2
-	SIF CFLAG:ARG:�����ʒu == CFLAG:ARG:���݈ʒu && TALENT:ARG:�Y�{��
-		TCVAR:ARG:������ += 3
-	SIF CFLAG:ARG:��|�� > 0
-		TCVAR:ARG:������ = CFLAG:ARG:���� ? 0 # 1 + TALENT:ARG:�c�t - 3 * (ABL:ARG:���|�Z�\ + 1)
-	;�|�������Ă�ꍇ�A���ꂪ����
-	IF CFLAG:ARG:�E�� == 40 && CFLAG:ARG:�s�� == 5
-		TCVAR:ARG:������ = -2 * (ABL:ARG:���|�Z�\ * 20 + 100)
-	;�|���W��12�`18���̊ԑ|������,���Ȃ��̋Z�\�������Ƒ|�������Ă��炦�Ȃ�
-	ELSEIF TALENT:ARG:�|���W && CFLAG:ARG:�_�ЍݏZ && BETWEENTIME(720,1080)
-		TCVAR:ARG:������ = -1 * MAX(ABL:ARG:���|�Z�\ + 2 - ABL:MASTER:���|�Z�\, 1)
+;ディレイ減算処理
+CFLAG:ARG:ディレイ = MAX(CFLAG:ARG:ディレイ - Lapse,0)
+;汚れを付ける
+TCVAR:ARG:汚す量 = 0
+IF AT_HOME(ARG) || CFLAG:ARG:現在位置 == OMANEKIBEYA()
+	TCVAR:ARG:汚す量 = CFLAG:ARG:睡眠 ? 0 # 3 - ABL:ARG:清掃技能 / (1 + TALENT:ARG:ズボラ)
+	SIF TALENT:ARG:幼稚
+		TCVAR:ARG:汚す量 += 2
+	SIF CFLAG:ARG:初期位置 == CFLAG:ARG:現在位置 && TALENT:ARG:ズボラ
+		TCVAR:ARG:汚す量 += 3
+	SIF CFLAG:ARG:大掃除 > 0
+		TCVAR:ARG:汚す量 = CFLAG:ARG:睡眠 ? 0 # 1 + TALENT:ARG:幼稚 - 3 * (ABL:ARG:清掃技能 + 1)
+	;掃除をしてる場合、汚れが減少
+	IF CFLAG:ARG:職種 == 40 && CFLAG:ARG:行動 == 5
+		TCVAR:ARG:汚す量 = -2 * (ABL:ARG:清掃技能 * 20 + 100)
+	;掃除係は12～18時の間掃除する,あなたの技能が高いと掃除させてもらえない
+	ELSEIF TALENT:ARG:掃除係 && CFLAG:ARG:神社在住 && BETWEENTIME(720,1080)
+		TCVAR:ARG:汚す量 = -1 * MAX(ABL:ARG:清掃技能 + 2 - ABL:MASTER:清掃技能, 1)
 	ENDIF
-	YOGORE:(CFLAG:ARG:���݈ʒu) += TCVAR:ARG:������ * Lapse / 5
-	YOGORE:(CFLAG:ARG:���݈ʒu) = LIMIT(YOGORE:(CFLAG:ARG:���݈ʒu), 0, 6000)
+	YOGORE:(CFLAG:ARG:現在位置) += TCVAR:ARG:汚す量 * Lapse / 5
+	YOGORE:(CFLAG:ARG:現在位置) = LIMIT(YOGORE:(CFLAG:ARG:現在位置), 0, 6000)
 ENDIF
-IF !CFLAG:ARG:���ӂ� && CFLAG:ARG:�s�� != 5 && Lapse >= 10 && ARG
-	�̗͉񕜗� = (10 + TALENT:ARG:�񕜑��x) * Lapse / 20
-	�C�͉񕜗� = (10 + TALENT:ARG:�񕜑��x) * Lapse / 20
-	CALL RECOVER(ARG,�̗͉񕜗�,"�̗�", "���Ԍo�߂ɂ�鎩�R��")
-	CALL RECOVER(ARG,�C�͉񕜗�,"�C��", "���Ԍo�߂ɂ�鎩�R��")
+IF !CFLAG:ARG:うふふ && CFLAG:ARG:行動 != 5 && Lapse >= 10 && ARG
+	体力回復量 = (10 + TALENT:ARG:回復速度) * Lapse / 20
+	気力回復量 = (10 + TALENT:ARG:回復速度) * Lapse / 20
+	CALL RECOVER(ARG,体力回復量,"体力", "時間経過による自然回復")
+	CALL RECOVER(ARG,気力回復量,"気力", "時間経過による自然回復")
 ENDIF
-;����̏���
-IF CFLAG:ARG:����
-	�̗͉񕜗� = (3 + TALENT:ARG:�񕜑��x) * MAXBASE:ARG:�̗�/2000
-	�C�͉񕜗� = (3 + TALENT:ARG:�񕜑��x) * MAXBASE:ARG:�C��/2000
-	;�Y���Q��Ԃ��Ƒ���̉񕜗ʂ��㏸
-	IF CFLAG:ARG:�Y���Q��
-		�̗͉񕜗� *= 2
-		�C�͉񕜗� *= 2
+;衰弱の処理
+IF CFLAG:ARG:衰弱
+	体力回復量 = (3 + TALENT:ARG:回復速度) * MAXBASE:ARG:体力/2000
+	気力回復量 = (3 + TALENT:ARG:回復速度) * MAXBASE:ARG:気力/2000
+	;添い寝状態だと相手の回復量が上昇
+	IF CFLAG:ARG:添い寝中
+		体力回復量 *= 2
+		気力回復量 *= 2
 	ENDIF
-	CALL RECOVER(ARG,Lapse * �̗͉񕜗�,"�̗�")
-	CALL RECOVER(ARG,Lapse * �C�͉񕜗�,"�C��")
-	CFLAG:ARG:���� = MAX(CFLAG:ARG:���� - Lapse,0)
-	IF BASE:ARG:�̗� > MAXBASE:ARG:�̗� / 2
-		CFLAG:ARG:���� = 0
-		TCVAR:ARG:�x�e�� = 0
+	CALL RECOVER(ARG,Lapse * 体力回復量,"体力")
+	CALL RECOVER(ARG,Lapse * 気力回復量,"気力")
+	CFLAG:ARG:衰弱 = MAX(CFLAG:ARG:衰弱 - Lapse,0)
+	IF BASE:ARG:体力 > MAXBASE:ARG:体力 / 2
+		CFLAG:ARG:衰弱 = 0
+		TCVAR:ARG:休憩中 = 0
 	ENDIF
 ENDIF
-;�J�A�Ⴊ�~���Ă���ꍇ�A�������Ȃ��Ȃ�̗͂�������Ƃ�����
-;�_�ЊO�ɂ���L�����͌���Ȃ������Ȃ��ƃf�[�g���̑���͌���
-;�J�Ő����Ԃɂ͂Ȃ�Ȃ�
-IF OUTROOF(CFLAG:ARG:���݈ʒu) && (AT_HOME(ARG) || ARG == MASTER || FLAG:�f�[�g���� == ARG)
-	;���Ȃ����܂肽���ݎP�������Ă��Ȃ��ꍇ
-	IF ARG == MASTER && !ITEM:�܂��ݎP
+;雨、雪が降っている場合、屋根がないなら体力がちょっとずつ減る
+;神社外にいるキャラは減らないがあなたとデート中の相手は減る
+;雨で衰弱状態にはならない
+IF OUTROOF(CFLAG:ARG:現在位置) && (AT_HOME(ARG) || ARG == MASTER || FLAG:デート相手 == ARG)
+	;あなたが折りたたみ傘を持っていない場合
+	IF ARG == MASTER && !ITEM:折り畳み傘
 		SELECTCASE TIME:5
-			;�J�E���J
+			;雨・霧雨
 			CASE 4, 6
-				;�]�v�ȃ^�C�~���O�Ń��b�Z�[�W���o�Ȃ��悤��
-				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:���ӂ� && !CFLAG:ARG:����
-					PRINTW �J�ɂ�����Ĕ�����
-			;��J
+				;余計なタイミングでメッセージが出ないように
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+					PRINTW 雨にうたれて肌寒い
+			;大雨
 			CASE 5
-				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:���ӂ� && !CFLAG:ARG:����
-					PRINTW �₽���J�������h��
-			;��E�א�E����E�݂���
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+					PRINTW 冷たい雨が肌を刺す
+			;雪・細雪・霧雪・みぞれ
 			CASE 8, 10, 12, 13
-				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:���ӂ� && !CFLAG:ARG:����
-					PRINTW ��ɕ�܂�Ĕ�����
-			;����
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+					PRINTW 雪に包まれて肌寒い
+			;吹雪
 			CASE 9
-				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:���ӂ� && !CFLAG:ARG:����
-					PRINTW ����Őg�̂����Ă��悤��
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+					PRINTW 吹雪で身体が凍てつくようだ
 		ENDSELECT
-	;���Ȃ����܂肽���ݎP�������Ă���Ƒ̗͂̑���ɎP�ϋv�x������
+	;あなたが折りたたみ傘を持っていると体力の代わりに傘耐久度が減る
 	ELSEIF ARG == MASTER
 		SELECTCASE TIME:5
-			;���J�A����
+			;霧雨、霧雪
 			CASE 6, 12
-				�P�_���[�W = 1
-			;�݂���
+				傘ダメージ = 1
+			;みぞれ
 			CASE 13
-				�P�_���[�W = 5
-			;�J�E��E�א�
+				傘ダメージ = 5
+			;雨・雪・細雪
 			CASE 4, 6, 8, 10, 12
-				�P�_���[�W = 2
-			;��J�E����
+				傘ダメージ = 2
+			;大雨・吹雪
 			CASE 5, 9
-				�P�_���[�W = 50
+				傘ダメージ = 50
 			CASEELSE
-				�P�_���[�W = 0
+				傘ダメージ = 0
 		ENDSELECT
-			FLAG:�P�ϋv�x += �P�_���[�W * Lapse
-			IF FLAG:�P�ϋv�x > 10000
-				ITEM:�܂��ݎP = 0
+			FLAG:傘耐久度 += 傘ダメージ * Lapse
+			IF FLAG:傘耐久度 > 10000
+				ITEM:折り畳み傘 = 0
 				ITEMSALES:36 ++
-				FLAG:�P�ϋv�x = 0
-				ITEM:��ꂽ�P = 1
-				SIF EQUIP:TARGET:�A�N�Z�T�� != 6
-					TEQUIP:TARGET:�������P = 0
-				PRINTW �P����ꂽ�I
-			ELSEIF FLAG:�P�ϋv�x > 8000 && �P�_���[�W
-				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:���ӂ� && !CFLAG:ARG:����
-					PRINTW �P����ꂻ�����c
+				FLAG:傘耐久度 = 0
+				ITEM:壊れた傘 = 1
+				SIF EQUIP:TARGET:アクセサリ != 6
+					TEQUIP:TARGET:相合い傘 = 0
+				CALL COLORMESSAGE(@"傘が壊れた！",C_YELLOW,2)
+			ELSEIF FLAG:傘耐久度 > 8000 && 傘ダメージ
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+					CALL COLORMESSAGE(@"傘が壊れそうだ…",C_YELLOW,1)
 			ENDIF
 	ENDIF
-	SIF (CFLAG:ARG:���ӂ� == 2 && BASE:ARG:�̗� > 500) || CFLAG:ARG:���ӂ� != 2
-		BASE:ARG:�̗� = MAX(BASE:ARG:�̗� + �V��ɂ��e��(ARG, CFLAG:ARG:���݈ʒu) * Lapse, 500)
+	SIF (CFLAG:ARG:うふふ == 2 && BASE:ARG:体力 > 500) || CFLAG:ARG:うふふ != 2
+		BASE:ARG:体力 = MAX(BASE:ARG:体力 + 天候による影響(ARG, CFLAG:ARG:現在位置) * Lapse, 500)
 ENDIF
 
 ;------------------------------------------
-;�L����(ARG)���n�_(ARG:1)�ɋ��鎞�Ɏ󂯂�̗͂ւ̑����l
-;�ړ��X���ł��g���̂Ŋ֐��ɕ���
+;キャラ(ARG)が地点(ARG:1)に居る時に受ける体力への増減値
+;移動傾向でも使うので関数に分離
 ;------------------------------------------
-@�V��ɂ��e��(ARG, ARG:1)
+@天候による影響(ARG, ARG:1)
 #FUNCTION
 VARSET LOCAL
-;���O�A�P�����Ȃ��A�������P���ĂȂ�
-IF OUTROOF(ARG:1) && EQUIP:ARG:�A�N�Z�T�� != 6 && !TEQUIP:ARG:�������P
-	;���Ȃ��͎P�������Ă���Ώ��O
-	SIF ARG == MASTER && ITEM:�܂��ݎP
+;屋外、傘装備なし、相合い傘してない
+IF OUTROOF(ARG:1) && EQUIP:ARG:アクセサリ != 6 && !TEQUIP:ARG:相合い傘
+	;あなたは傘を持っていれば除外
+	SIF ARG == MASTER && ITEM:折り畳み傘
 		RETURNF 0
 	SELECTCASE TIME:5
-		;�Ă̐���
+		;夏の晴れ
 		CASE 0
-			SIF DAY:2 == 2 && (TALENT:ARG:���� || TALENT:ARG:�X�� == 2)
+			SIF DAY:2 == 2 && (TALENT:ARG:水棲 || TALENT:ARG:氷精 == 2)
 				LOCAL = -2
-		;�Ă̐��V
+		;夏の晴天
 		CASE 1
-			SIF DAY:2 == 2 && (TALENT:ARG:���� || TALENT:ARG:�X�� == 2)
+			SIF DAY:2 == 2 && (TALENT:ARG:水棲 || TALENT:ARG:氷精 == 2)
 				LOCAL = -3
-		;�J�E���J
+		;雨・霧雨
 		CASE 4, 6
-			IF TALENT:ARG:����
+			IF TALENT:ARG:水棲
 				LOCAL = 3
 			ELSE
 				LOCAL = -2
 			ENDIF
-		;��E�א�E����E�݂���
+		;雪・細雪・霧雪・みぞれ
 		CASE 8, 10, 12, 13
-			IF TALENT:ARG:�X��
+			IF TALENT:ARG:氷精
 				LOCAL = 3
 			ELSE
 				LOCAL = -2
 			ENDIF
-		;��J
+		;大雨
 		CASE 5
-			IF TALENT:ARG:����
+			IF TALENT:ARG:水棲
 				LOCAL = 3
 			ELSE
 				LOCAL = -3
 			ENDIF
-		;����
+		;吹雪
 		CASE 9
-			IF TALENT:ARG:�X��
+			IF TALENT:ARG:氷精
 				LOCAL = 3
 			ELSE
 				LOCAL = -3
 			ENDIF
 	ENDSELECT
 ENDIF
-;�z���S�ƕX���̓_���[�W2�{,���Ȃ����h�q�ł���̂ŉe����傫��
-SIF LOCAL < 0 && (TALENT:ARG:�z���S || TALENT:ARG:�X�� || ARG == MASTER)
+;吸血鬼と氷精はダメージ2倍,あなたも防衛できるので影響を大きく
+SIF LOCAL < 0 && (TALENT:ARG:吸血鬼 || TALENT:ARG:氷精 || ARG == MASTER)
 	TIMES LOCAL, 2.0
 RETURNF LOCAL
 
 @IsGardenValid(ARG)
 #FUNCTION
-SIF CFLAG:ARG:���݈ʒu != TFLAG:GG�ݒu�ʒu
+SIF CFLAG:ARG:現在位置 != TFLAG:GG設置位置
 	RETURNF 0
 SIF ARG == MASTER
 	RETURNF 0
-SIF TALENT:ARG:�l�`
+SIF TALENT:ARG:人形
 	RETURNF 0
-SIF TALENT:ARG:��őϐ�
+SIF TALENT:ARG:薬毒耐性
 	RETURNF 0
 
 RETURNF 1
 
 @IsInsenceValid(ARG)
 #FUNCTION
-SIF !TFLAG:�十�ʓe
+SIF !TFLAG:仙香玉兎
 	RETURNF 0
 SIF ARG == MASTER
 	RETURNF 0
-SIF CFLAG:ARG:���݈ʒu != CFLAG:MASTER:���݈ʒu
+SIF CFLAG:ARG:現在位置 != CFLAG:MASTER:現在位置
 	RETURNF 0
-SIF TALENT:ARG:�l�`
+SIF TALENT:ARG:人形
 	RETURNF 0
-SIF TALENT:ARG:��őϐ�
+SIF TALENT:ARG:薬毒耐性
 	RETURNF 0
-RETURNF TFLAG:�十�ʓe
+RETURNF TFLAG:仙香玉兎
 
 @IsHeat(ARG)
 #FUNCTION
-SIF TCVAR:ARG:�Z�� || TCVAR:ARG:���� || IsGardenValid(ARG)
+SIF TCVAR:ARG:媚薬 || TCVAR:ARG:発情 || IsGardenValid(ARG)
 	RETURNF 1
 RETURNF 0

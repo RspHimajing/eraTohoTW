@@ -1,145 +1,145 @@
-;-------------------------------------------------
-;�K��
-;����n�R�}���h�A���x��1
+﻿;-------------------------------------------------
+;銭湯
+;日常系コマンド、レベル1
 ;-------------------------------------------------
 @COM432
-#DIM �񕜑O�̗͂P
-#DIM �񕜑O�C�͂P
-#DIM �񕜌�̗͂P
-#DIM �񕜌�C�͂P
-#DIM �񕜑O�̗͂Q
-#DIM �񕜑O�C�͂Q
-#DIM �񕜌�̗͂Q
-#DIM �񕜌�C�͂Q
-#DIMS �䎌
-�񕜑O�̗͂P = BASE:MASTER:�̗�
-�񕜑O�C�͂P = BASE:MASTER:�C��
-IF DAY * 1440 + TIME - EX:MASTER:�O��̓������� < 360
+#DIM 回復前体力１
+#DIM 回復前気力１
+#DIM 回復後体力１
+#DIM 回復後気力１
+#DIM 回復前体力２
+#DIM 回復前気力２
+#DIM 回復後体力２
+#DIM 回復後気力２
+#DIMS 台詞
+回復前体力１ = BASE:MASTER:体力
+回復前気力１ = BASE:MASTER:気力
+IF DAY * 1440 + TIME - EX:MASTER:前回の入浴時刻 < 360
 	TFLAG:194 = 1
-	PRINTFORML �������������΂��肾
+	PRINTFORML さっき入ったばかりだ
 	RETURN -1
-ELSEIF PLACE_SENTO(CFLAG:MASTER:���݈ʒu) == 2
-	;�ԑ䂿����{�点�Ă��܂����ꍇ
+ELSEIF PLACE_SENTO(CFLAG:MASTER:現在位置) == 2
+	;番台ちゃんを怒らせてしまった場合
 	IF TFLAG:209 == 4
-		CALL SPTALK, 0, "�{��", 14, "�u�c�c�c�c�c�c�v",1
-		PRINTFORML �ԑ�̕�����s�����������ł��Ă���c�c
-		PRINTFORML �܂��������߂ė����ق����ǂ��������c�c
+		CALL SPTALK, 0, "怒り", 14, "「………………」",1
+		PRINTFORML 番台の方から鋭い視線が飛んできている……
+		PRINTFORML また日を改めて来たほうが良さそうだ……
 		RETURN -1
-	;�ԑ䂿���ʏ�^�s
+	;番台ちゃん通常運行
 	ELSE
-		;��������Ȃ������C�x���g�����Ă���
+		;お金足りなかったイベントを見ている
 		IF TFLAG:209 == 3
-			�䎌 = �u�c�c����A�ǂ����́H ���������� ���㎝���Ă����Ƃ��H�v
-		;��߂��I�񂾂��ǂ���ς���肽���Ȃ���
+			台詞 = 「……あれ、どったの？ もしかして お代持ってきたとか？」
+		;やめるを選んだけどやっぱり入りたくなった
 		ELSEIF TFLAG:209 == 2
-			�䎌 = �u�c�c�ȂɁA���������ċC���ς�����H�v
-		;����ȊO
+			台詞 = 「……なに、もしかして気が変わった？」
+		;それ以外
 		ELSE
-			;��������ł��܂���C���Ȃ��ԑ䂿���
-			�䎌 = �u�c�c��������႟���[�v
+			;ぐうたらであまりやる気がない番台ちゃん
+			台詞 = 「……いらっしゃぁせー」
 		ENDIF
-		�䎌 = %�䎌%/�u�����\\400�ł��[��v
-		CALL SPTALK, 0, "�ʏ�", 14, @"%�䎌%",1
+		台詞 = %台詞%/「お代は\\400でいーよ」
+		CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 		DRAWLINE
 		SIF MAIN_MAP == 2
-			PRINTL [2] \5000�����đ݂��؂�
-		PRINTL [1] \400�����ē�������
-		PRINTL [0] ��߂�
+			PRINTL [2] \5000払って貸し切る
+		PRINTL [1] \400払って入浴する
+		PRINTL [0] やめる
 		$LOOP_hitozato
 		INPUT
 		IF RESULT == 2 && MAIN_MAP == 2
 			IF MONEY < 5000
 				{
-				�䎌 = �u�c�c���A�݂��؂肽�����āH�v
-						/�u����Ȃ�˂��A�����̑�����Ă̂��v��킯�v
-						/�u�r���{�[�l�͑�l���������ŉ䖝����񂾂ˁI�v
+				台詞 = 「……え、貸し切りたいって？」
+						/「それならねぇ、相応の代金ってのが要るわけ」
+						/「ビンボー人は大人しく入浴で我慢するんだね！」
 				}
-				CALL SPTALK, 0, "�ʏ�", 14, @"%�䎌%",1
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 				RETURN -1
 			ELSE
 				MONEY -= 5000
 				{
-				�䎌 = �u�c�c���A�݂��؂肽�����āH�v
-						/�u�t�[���c�c�܂����Ɏg�����͑�̑z�������ǁc�c�v
-						/�u�x�����̂������q�ɂ͊��傾����ˁA���ꂶ��24���܂Ŏ��R�Ɏg���Ă�����v
-						/�u���Ƃ͂ǁ[���A���������c�c�v
+				台詞 = 「……え、貸し切りたいって？」
+						/「フーン……まぁ何に使うかは大体想像つくけど……」
+						/「支払いのいいお客には寛大だからね、それじゃ24時まで自由に使っていいよ」
+						/「あとはどーぞ、ごゆっくり……」
 				}
-				CALL SPTALK, 0, "�ʏ�", 14, @"%�䎌%",1
-				CALLF �K���ݐ�(DAY, 1)
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
+				CALLF 銭湯貸切(DAY, 1)
 				RETURN 1
 			ENDIF
 		ELSEIF RESULT == 1
 			IF MONEY < 400
 				{
-				�䎌 = �u�c�c��A�ǁ[���A���������v
-						/�u���āA�_������񑫂�ĂȂ������I�v
-						/�u�c�c�c�c�v
+				台詞 = 「……ん、どーぞ、ごゆっくり」
+						/「って、ダメじゃん足りてないじゃん！」
+						/「…………」
 				}
-				CALL SPTALK, 0, "�ʏ�", 14, @"%�䎌%",1
-				;����ϐ������ԑ䂿���u�`�M��
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
+				;煽り耐性無い番台ちゃんブチギレ
 				IF TFLAG:209 >= 2
-					�䎌 = �u�c�c�c�c���̂��A�A�^�V�����������ĉɂ���Ȃ�����v/�u�c�c���܂��ɂ�A�{���H�v
-					CALL SPTALK, 0, "�{��", 14, @"%�䎌%",1
+					台詞 = 「…………あのさ、アタシもこう見えて暇じゃないから」/「……しまいにゃ、怒るよ？」
+					CALL SPTALK, 0, "怒り", 14, @"%台詞%",1
 					TFLAG:209 = 4
 				ELSE
 					{
-					�䎌 = �u�c�c�c�c���̂��A�]�v�Ȃ����b��������Ȃ����ǁv
-							/�u�c�c�����A�����������č����Ă�Ƃ���������v
-							/�u�������猋�\�������ǉ��򂪂��邩�� �����s���Ă݂�΁H�v
+					台詞 = 「…………あのさ、余計なお世話かもしんないけど」
+							/「……もし、お金が無くて困ってるとかだったら」
+							/「ここから結構歩くけど温泉があるから そこ行ってみれば？」
 					}
-					CALL SPTALK, 0, "�ʏ�", 14, @"%�䎌%",1
+					CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 					TFLAG:209 = 3
 				ENDIF
 				RETURN -1
 			ELSE
 				MONEY -= 400
-				�䎌= �u�c�c��A�ǁ[���A���������v
-				SIF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:���� 
-					�䎌 = %�䎌%/�u�c�c���A�����Ƃ����ǃA�^�V�������Ă邩��ςȂ��Ƃ��Ȃ��ł�v
-				CALL SPTALK, 0, "�ʏ�", 14, @"%�䎌%",1
-				IF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:���� 
-					�񕜑O�̗͂Q = BASE:TARGET:�̗�
-					�񕜑O�C�͂Q = BASE:TARGET:�C��
+				台詞= 「……ん、どーぞ、ごゆっくり」
+				SIF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:睡眠 
+					台詞 = %台詞%/「……あ、言っとくけどアタシ見張ってるから変なことしないでよ」
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
+				IF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:睡眠 
+					回復前体力２ = BASE:TARGET:体力
+					回復前気力２ = BASE:TARGET:気力
 					CALL ODEKAKE_OFURO(TARGET,1)
-					�񕜌�̗͂Q = BASE:TARGET:�̗�
-					�񕜌�C�͂Q = BASE:TARGET:�C��
-					PRINTFORMW %CALLNAME:PLAYER%��%CALLNAME:TARGET%�ƒE�ߏ��̑O�ň�悸�ʂ�A����Ɍ�����
+					回復後体力２ = BASE:TARGET:体力
+					回復後気力２ = BASE:TARGET:気力
+					PRINTFORMW %CALLNAME:PLAYER%は%CALLNAME:TARGET%と脱衣所の前で一先ず別れ、浴場に向かう
 				ENDIF
 
 				CALL ODEKAKE_OFURO(MASTER,1)
 
 				DRAWLINE
-				PRINTW �c
-				PRINTW �c�c
-				PRINTW �c�c�c�c
-				PRINTFORMW %CALLNAME:PLAYER%�͗���ɐZ������
-				PRINTW �c�c�c�c
-				PRINTW �c�c
-				PRINTW �c
-				;��O�����30���Œ�
+				PRINTW …
+				PRINTW ……
+				PRINTW …………
+				PRINTFORMW %CALLNAME:PLAYER%は浴場に浸かった
+				PRINTW …………
+				PRINTW ……
+				PRINTW …
+				;大衆浴場は30分固定
 				TIME += 30
-				;��O���ꑍ������+1
+				;大衆浴場総入湯回数+1
 				CFLAG:400 += 1
-				;��O���ꎞ��������+1
+				;大衆浴場時限入湯回数+1
 				TFLAG:210 += 1
-				;��O����t���O��1�ɐݒ�
+				;大衆浴場フラグを1に設定
 				TFLAG:209 = 1
 				RETURN 1
 			ENDIF
 		ELSEIF RESULT == 0
-			;����ϐ������ԑ䂿���u�`�M��
+			;煽り耐性無い番台ちゃんブチギレ
 			IF TFLAG:209 >= 2
-				�䎌 = �u�c�c�c�c���̂��A�A�^�V�����������ĉɂ���Ȃ�����v/�u�c�c���܂��ɂ�A�{���H�v
-				CALL SPTALK, 0, "�{��", 14, @"%�䎌%",1
+				台詞 = 「…………あのさ、アタシもこう見えて暇じゃないから」/「……しまいにゃ、怒るよ？」
+				CALL SPTALK, 0, "怒り", 14, @"%台詞%",1
 				TFLAG:209 = 4
 			ELSE
 				{
-				�䎌 = �u��߂�́H�c�c�܂��A�������ǂ��v
-						/�u�c�c�c�c���̂��A�]�v�Ȃ����b��������Ȃ����ǁv
-						/�u�c�c�����A�����������č����Ă�Ƃ���������v
-						/�u�������猋�\�������ǉ��򂪂��邩�� �����s���Ă݂�΁H�v
+				台詞 = 「やめんの？……まぁ、いいけどさ」
+						/「…………あのさ、余計なお世話かもしんないけど」
+						/「……もし、お金が無くて困ってるとかだったら」
+						/「ここから結構歩くけど温泉があるから そこ行ってみれば？」
 				}
-				CALL SPTALK, 0, "�ʏ�", 14, @"%�䎌%",1
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 				TFLAG:209 = 2
 			ENDIF
 			RETURN -1
@@ -147,138 +147,138 @@ ELSEIF PLACE_SENTO(CFLAG:MASTER:���݈ʒu) == 2
 			GOTO LOOP_hitozato
 		ENDIF
 	ENDIF
-ELSEIF PLACE_SENTO(CFLAG:MASTER:���݈ʒu) == 9
-	;�ԑ��{�点�Ă��܂����ꍇ
+ELSEIF PLACE_SENTO(CFLAG:MASTER:現在位置) == 9
+	;番台を怒らせてしまった場合
 	IF TFLAG:211 == 4
-		PRINTFORML �ԑ�̕�����s�����������ł��Ă���c�c
-		PRINTFORML �܂��������߂ė����ق����ǂ��������c�c
+		PRINTFORML 番台の方から鋭い視線が飛んできている……
+		PRINTFORML また日を改めて来たほうが良さそうだ……
 		RETURN -1
-	;�ԑ�d���ʏ�^�s
+	;番台妖怪通常運行
 	ELSE
-		;��������Ȃ������C�x���g�����Ă���
+		;お金足りなかったイベントを見ている
 		IF TFLAG:211 == 3
-			PRINTL �u���̂ɂ�[�z�͑���ɂ������ɂ�[�ŁB��������[�ɗ��Ƃ��΂��q����܂Ƃ��Ĉ�������I�v
-		;��߂��I�񂾂��ǂ���ς���肽���Ȃ���
+			PRINTL 「金のにゃー奴は相手にしたくにゃーで。金をぎゃーに落とせばお客しゃまとして扱うぎゃ！」
+		;やめるを選んだけどやっぱり入りたくなった
 		ELSEIF TFLAG:211 == 2
-			PRINTL �u���[�������A������ȏ��܂ŗ��ĉ�������ˁ[�ɂ��āA�ꐶ�̘Z���͑����Ă邬��I�v
-		;����ȊO
+			PRINTL 「せーっかく、こぎゃな所まで来て温泉入りゃねーにゃんて、一生の六割は損してるぎゃ！」
+		;それ以外
 		ELSE
-			;���u�d��
-			PRINTL �u��������Ⴂ�܂���������[�I�v
-			;���߂ċ��n������œ����R�}���h��I�������ꍇ
+			;モブ妖怪
+			PRINTL 「いらっしゃいましぇだぎゃー！」
+			;初めて旧地獄温泉で入浴コマンドを選択した場合
 			IF TFLAG:211 == 0 && TFLAG:212 == 0 && CFLAG:401 == 0
-				PRINTL �u����₟�[�I����������A�l�Ԃ�������ɂᏊ�ɂɂ�[�̗p������H�v
-				PRINTFORMW  %CALLNAME:PLAYER%�͔ԑ�̗d���ɓ������������Ƃ�������
-				PRINTL �u�ɂ�[����āH�c�c�ӂ�c�c�ӂ�v
-				PRINTL �u�c�c�ɂ�[�̂ɂ�[�́A���q����܂���������I�v
-				PRINTL �u�₯��ǁA�您�[������ȏ��܂ŗ���������I���񂵂��A�ς�胂��������ˁ[�v
+				PRINTL 「おんやぁー！珍しいぎゃ、人間がこげんにゃ所ににゃーの用だぎゃ？」
+				PRINTFORMW  %CALLNAME:PLAYER%は番台の妖怪に入浴したいことを告げた
+				PRINTL 「にゃーぎゃて？……ふん……ふん」
+				PRINTL 「……にゃーのにゃーの、お客しゃまだったぎゃ！」
+				PRINTL 「やけんど、よおーこぎゃな所まで来ただぎゃ！あんしゃん、変わりモンだぎゃねー」
 			ENDIF
 		ENDIF
-		PRINTL �u��[����A��Ⴄ�����������Ƃ�������[�v
-		;���n�����򑍓����񐔂��ʎZ15��ȏ�ł܂� �ɂ�[�Ղ�����x���I�����Ă��Ȃ�
+		PRINTL 「んーぎゃ、貰ゃうモンもりゃっとくだぎゃー」
+		;旧地獄温泉総入湯回数が通算15回以上でまだ にゅーぷらんを一度も選択していない
 		IF CFLAG:401 >= 15 && CFLAG:402 == 0
-			PRINTL �u���񂵂��ɂ́A���[��܂�ׂ����Ⴙ�Ă�����������I�v
-			PRINTL �u���[���Ɖ҂��܂��邬��I���I���I�I���I�I�I�����~��������[�I�v
-			PRINTL �u�₯��A���ق��[����A����[���l�M���[�� �ɂ�[�Ղ�񂪂��邬��I�v
-			PRINTFORMW  �ԑ�̗d����%CALLNAME:PLAYER%�ɂ��������ƁA�����ւ��ւƉ}�炵���΂݂𕂂��ׁA�͂�I�͂�I��%CALLNAME:PLAYER%���}�����ĂĂ���c�c
+			PRINTL 「あんしゃんには、たーんまり儲けしゃせてもりゃったぎゃ！」
+			PRINTL 「もーっと稼ぎまくるぎゃ！金！金！！金！！！金が欲しいぎゃー！」
+			PRINTL 「やけん、金ほしーから、ぎゃーが考ギャーた にゅーぷらんがあるぎゃ！」
+			PRINTFORMW  番台の妖怪は%CALLNAME:PLAYER%にそう言うと、げっへっへと厭らしい笑みを浮かべ、はよ！はよ！と%CALLNAME:PLAYER%を急き立ててくる……
 		ELSE
-			PRINTL �u���񂾂��`���[�����I�v
-			PRINTFORML  �ԑ�̗d���́A�������ɒu����Ă��������̂悤�Ȃ��̂��w�����A�͂�I�͂�I��%CALLNAME:PLAYER%���}�����ĂĂ���c�c
+			PRINTL 「こんだけチョーだい！」
+			PRINTFORML  番台の妖怪は、すぐ側に置かれていたメモのようなものを指差し、はよ！はよ！と%CALLNAME:PLAYER%を急き立ててくる……
 		ENDIF
 		DRAWLINE
-		PRINTL [1] \1000�����ē�������
-		;���n�����򑍓����񐔂��ʎZ15��ɂȂ������o��
+		PRINTL [1] \1000払って入浴する
+		;旧地獄温泉総入湯回数が通算15回になった時出現
 		SIF CFLAG:401 >= 15
-			PRINTL [2] \5000�����ē�������
-		PRINTL [0] ��߂�
+			PRINTL [2] \5000払って入浴する
+		PRINTL [0] やめる
 		$LOOP_titei
 		INPUT
 		SELECTCASE RESULT
 			CASE 1
 				IF MONEY < 1000
-					PRINTW  �ԑ�̗d���͈ꐶ�����A���z�������Ă��邩�ǂ��������Ȃ���m���߂Ă���c�c
-					PRINTW �u�c�c�c�c�v
-					PRINTW �u���݂�[�����A�q�h���M���[�I������ˁ[�̂ɂ悭���݂�[�}�X���������ɂ��Č��������񂾂���I�v
-					;�ԑ�u�`�M��
+					PRINTW  番台の妖怪は一生懸命、金額が合っているかどうか数えながら確かめている……
+					PRINTW 「…………」
+					PRINTW 「おみゃーしゃん、ヒドいギャー！金足りねーのによくもみゃー図々しく払うにゃんて言えたもんだぎゃ！」
+					;番台ブチギレ
 					IF TFLAG:211 >= 2
-						PRINTL �u�񂪁[�I�I�񂪁[�I�I�񂪁[�I�I�v
-						PRINTL �u���𗎂Ƃ����z�ɍ\���Ă�q�}�͂ɂ�[������[�I�I�v
+						PRINTL 「んがー！！んがー！！んがー！！」
+						PRINTL 「金を落としゃん奴に構ってるヒマはにゃーだぎゃー！！」
 						TFLAG:211 = 4
 					ELSE
-						PRINTL �u���݂�[�����A������ȏ��܂ŗ��āA�����ā[�ɂ�ɂ��ɗ���������[�I�v
-						PRINTL �u����[�����炩���ɗ���������[�H�I�v
+						PRINTL 「おみゃーしゃん、こぎゃな所まで来て、いってーにゃにしに来ただぎゃー！」
+						PRINTL 「ぎゃーをからかいに来ただきゃー？！」
 						TFLAG:211 = 3
 					ENDIF
 					RETURN -1
 				ELSE
 					MONEY -= 1000
-					PRINTW  �ԑ�̗d���͈ꐶ�����A���z�������Ă��邩�ǂ��������Ȃ���m���߂Ă���c�c
-					PRINTL �u���񂬂�A��[�����肵�Ă��Ƃ�������[�I�v
-					IF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:���� && TALENT:TARGET:���� != 2
-						PRINTL �i�����ւ��ցA���X�������ꏏ�ɘA��ė���ɂ��āA�����z������[�j
-						PRINTL �i������ ����[�̂��[�ρ[�Ă��ɂ������g���āA�v���������̃��X���������������Ă��炤����[�I�j
-						PRINTFORMW %CALLNAME:PLAYER%��%CALLNAME:TARGET%�ƈꏏ�ɒE�ߏ��Ɍ�������
-						PRINTFORMW %CALLNAME:TARGET%��%CALLNAME:PLAYER%���瑗���鎋���ɒp�����������ɂ��Ă���c�c
-						�񕜑O�̗͂Q = BASE:TARGET:�̗�
-						�񕜑O�C�͂Q = BASE:TARGET:�C��
+					PRINTW  番台の妖怪は一生懸命、金額が合っているかどうか数えながら確かめている……
+					PRINTL 「うんぎゃ、ゆーっくりしてくといいぎゃー！」
+					IF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:睡眠 && TALENT:TARGET:性別 != 2
+						PRINTL （げっへっへ、メスっこも一緒に連れて来るにゃんて、いい奴だぎゃー）
+						PRINTL （ここは ぎゃーのすーぱーてくにっくを使って、思う存分あのメスっこを視姦させてもらうぎゃー！）
+						PRINTFORMW %CALLNAME:PLAYER%は%CALLNAME:TARGET%と一緒に脱衣所に向かった
+						PRINTFORMW %CALLNAME:TARGET%は%CALLNAME:PLAYER%から送られる視線に恥ずかしそうにしている……
+						回復前体力２ = BASE:TARGET:体力
+						回復前気力２ = BASE:TARGET:気力
 						CALL ODEKAKE_OFURO(TARGET,2)
-						IF CHK_DATENOW(CFLAG:TARGET:�f�[�g��)
-							EXP:MASTER:�f�[�g�o�� ++
-							EXP:TARGET:�f�[�g�o�� ++
+						IF CHK_DATENOW(CFLAG:TARGET:デート中)
+							EXP:MASTER:デート経験 ++
+							EXP:TARGET:デート経験 ++
 						ENDIF
 							CALL DATE_GOES_ON(1)
-						SOURCE:TARGET:�I�o += 300 + (ABL:TARGET:�e�� * 15)
-						�񕜌�̗͂Q = BASE:TARGET:�̗�
-						�񕜌�C�͂Q = BASE:TARGET:�C��
+						SOURCE:TARGET:露出 += 300 + (ABL:TARGET:親密 * 15)
+						回復後体力２ = BASE:TARGET:体力
+						回復後気力２ = BASE:TARGET:気力
 					ENDIF
 					CALL ODEKAKE_OFURO(MASTER,2)
 					DRAWLINE
-					PRINTW �c
-					PRINTW �c�c
-					PRINTW �c�c�c�c
-					IF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:����
-						PRINTFORMW %CALLNAME:PLAYER%��%CALLNAME:TARGET%�͓�l���ǂ�����ł��낢��
+					PRINTW …
+					PRINTW ……
+					PRINTW …………
+					IF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:睡眠
+						PRINTFORMW %CALLNAME:PLAYER%と%CALLNAME:TARGET%は二人仲良く温泉でくつろいだ
 					ELSE
-						PRINTFORMW %CALLNAME:PLAYER%�͉���ł��낢��
+						PRINTFORMW %CALLNAME:PLAYER%は温泉でくつろいだ
 					ENDIF
-					PRINTW �c�c�c�c
-					PRINTW �c�c
-					PRINTW �c
-					;���n�������30���Œ�
+					PRINTW …………
+					PRINTW ……
+					PRINTW …
+					;旧地獄温泉は30分固定
 					TIME += 30
-					;���n�����򑍓�����+1
+					;旧地獄温泉総入湯回数+1
 					CFLAG:401 += 1
-					;���n�����򎞌�������+1
+					;旧地獄温泉時限入湯回数+1
 					TFLAG:212 += 1
-					;���n������t���O��1�ɐݒ�
+					;旧地獄温泉フラグを1に設定
 					TFLAG:211 = 1
-					PRINTL �����̂������������������邩������Ȃ��c�c
-					PRINTL ����ŋA��܂����H
-					PRINTL [0] �������@[1] �͂�
+					PRINTL ここのお湯からもお酒がつくれるかもしれない……
+					PRINTL 汲んで帰りますか？
+					PRINTL [0] いいえ　[1] はい
 					INPUT
 					IF RESULT
-						TFLAG:������ = 3
-						PRINTFORML %STR:(7000 + TFLAG:������)%������
+						TFLAG:水汲み = 3
+						PRINTFORML %STR:(7000 + TFLAG:水汲み)%を汲んだ
 						IF MAIN_MAP != 9
-							PRINTL �������܂ܕ����̂͂���ǂ��̂ŋA��܂�
-							CALL �O�o�悩��A��
+							PRINTL 持ったまま歩くのはしんどいので帰宅します
+							CALL 外出先から帰宅
 						ENDIF
 					ENDIF
 						RETURN 1
 				ENDIF
 			CASE 2
-				PRINTL �u���݂�񂬂�[�I�����X�����B������[����������[�I�v
-				PRINTL  ���݃C�x���g�쐬���Ȃ̂ł��҂�������
+				PRINTL 「すみゃんぎゃー！今メスっこ達をちょーたつ中だぎゃー！」
+				PRINTL  現在イベント作成中なのでお待ち下さい
 				GOTO LOOP_titei
 			CASE 0
-				;�ԑ�u�`�M��
+				;番台ブチギレ
 				IF TFLAG:211 >= 2
-					PRINTL �u�񂪁[�I�I�񂪁[�I�I�񂪁[�I�I�v
-					PRINTL �u���𗎂Ƃ����z�ɍ\���Ă�q�}�͂ɂ�[������[�I�I�v
+					PRINTL 「んがー！！んがー！！んがー！！」
+					PRINTL 「金を落としゃん奴に構ってるヒマはにゃーだぎゃー！！」
 					TFLAG:211 = 4
 				ELSE
-					PRINTL �u�񂠁[�A����Ȃ��񂾂����炳�����Ƃǂ����s������[�I�v
-					PRINTL �u���ɂȂ��z�͂��q����܂ł��Ȃ�ł��ɂႢ����[�I�v
+					PRINTL 「んあー、入らないんだったらさっさとどっか行くぎゃー！」
+					PRINTL 「金にならん奴はお客しゃまでもなんでもにゃいぎゃー！」
 					TFLAG:211 = 2
 				ENDIF
 				RETURN -1
@@ -287,49 +287,49 @@ ELSEIF PLACE_SENTO(CFLAG:MASTER:���݈ʒu) == 9
 		ENDSELECT
 	ENDIF
 ENDIF
-�񕜌�̗͂P = BASE:MASTER:�̗�
-�񕜌�C�͂P = BASE:MASTER:�C��
+回復後体力１ = BASE:MASTER:体力
+回復後気力１ = BASE:MASTER:気力
 DRAWLINE
-PRINTFORML �̗�+{ABS(�񕜌�̗͂P - �񕜑O�̗͂P)}�i%CALLNAME:MASTER%�j
-PRINTFORML �C��+{ABS(�񕜌�C�͂P - �񕜑O�C�͂P)}�i%CALLNAME:MASTER%�j
+PRINTFORML 体力+{ABS(回復後体力１ - 回復前体力１)}（%CALLNAME:MASTER%）
+PRINTFORML 気力+{ABS(回復後気力１ - 回復前気力１)}（%CALLNAME:MASTER%）
 IF TARGET
-	PRINTFORML �̗�+{ABS(�񕜌�̗͂Q - �񕜑O�̗͂Q)}�i%CALLNAME:TARGET%�j
-	PRINTFORML �C��+{ABS(�񕜌�C�͂Q - �񕜑O�C�͂Q)}�i%CALLNAME:TARGET%�j
+	PRINTFORML 体力+{ABS(回復後体力２ - 回復前体力２)}（%CALLNAME:TARGET%）
+	PRINTFORML 気力+{ABS(回復後気力２ - 回復前気力２)}（%CALLNAME:TARGET%）
 ENDIF
 
-;�K��
+;銭湯
 @COM_ABLE432
-;�ړ����s����
+;移動実行判定
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(432)
 	RETURN RESULT
-;��~���͕s��
+;停止中は不可
 SIF FLAG:70 == 1
 	RETURN 0
-;������
-SIF CFLAG:����
+;睡眠中
+SIF CFLAG:睡眠
 	RETURN 0
-;�Y���Q��
-SIF CFLAG:�Y���Q��
+;添い寝中
+SIF CFLAG:添い寝中
 	RETURN 0
-;�����C�̂���ꏊ�ȊO�͕s��
-SIF !PLACE_SENTO(CFLAG:MASTER:���݈ʒu)
+;お風呂のある場所以外は不可
+SIF !PLACE_SENTO(CFLAG:MASTER:現在位置)
 	RETURN 0
-SIF CFLAG:���ӂ� == 2
+SIF CFLAG:うふふ == 2
 	RETURN 0
-;�݂��؂��Ă���Ȃ�K�v�͂Ȃ�
-SIF �K���ݐ�(DAY)
+;貸し切っているなら必要はない
+SIF 銭湯貸切(DAY)
 	RETURN 0
 RETURN 1
 
 @PLACE_SENTO(ARG)
 #FUNCTION
-;�l��
+;人里
 IF ARG == GET_MAP_REPLACEMENT(223)
 	RETURNF 2
-;�n��
+;地底
 ELSEIF ARG == GET_MAP_REPLACEMENT(934)
 	RETURNF 9
 ELSE
@@ -337,25 +337,25 @@ ELSE
 ENDIF
 
 @ODEKAKE_OFURO(ARG,ARG:1)
-;ARG=1�l���@ARG=2�n�� =3�v�[��
+;ARG=1人里　ARG=2地底 =3プール
 RESET_STAIN ARG
 STAIN:ARG:4 = 0
-CFLAG:ARG:�S���ː� = 0
-CFLAG:ARG:�A�i���ː� = 0
-CFLAG:ARG:���ɐ��t = 0
-CFLAG:ARG:��ɐ��t = 0
-CFLAG:ARG:��ɐ��t = 0
-CFLAG:ARG:���C = MIN(CFLAG:ARG:���C - 1000,0)
+CFLAG:ARG:膣内射精 = 0
+CFLAG:ARG:アナル射精 = 0
+CFLAG:ARG:口に精液 = 0
+CFLAG:ARG:顔に精液 = 0
+CFLAG:ARG:手に精液 = 0
+CFLAG:ARG:風呂 = MIN(CFLAG:ARG:風呂 - 1000,0)
 SELECTCASE ARG:1
 	CASE 1
-		CALL RECOVER_PERMIL(ARG,100,"�̗�",1)
-		CALL RECOVER_PERMIL(ARG,250,"�C��",1)
+		CALL RECOVER_PERMIL(ARG,100,"体力",1)
+		CALL RECOVER_PERMIL(ARG,250,"気力",1)
 	CASE 2
-		CALL RECOVER_PERMIL(ARG,150,"�̗�",1)
-		CALL RECOVER_PERMIL(ARG,400,"�C��",1)
+		CALL RECOVER_PERMIL(ARG,150,"体力",1)
+		CALL RECOVER_PERMIL(ARG,400,"気力",1)
 	CASE 3
-		CALL RECOVER_PERMIL(ARG,60,"�̗�",1)
-		CALL RECOVER_PERMIL(ARG,150,"�C��",1)
+		CALL RECOVER_PERMIL(ARG,60,"体力",1)
+		CALL RECOVER_PERMIL(ARG,150,"気力",1)
 ENDSELECT
 SIF ARG == MASTER
-	EX:MASTER:�O��̓������� = DAY * 1440 + TIME
+	EX:MASTER:前回の入浴時刻 = DAY * 1440 + TIME

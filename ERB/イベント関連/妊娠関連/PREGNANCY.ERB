@@ -1,312 +1,315 @@
-;����̏I���ɌĂяo�����֐�
+﻿;一日の終わりに呼び出される関数
 @GET_CHILD(ARG)
-#DIM �D�P�K�v�l
-#DIM ���ŕ␳
-#DIM �D�P���t����
+#DIM 妊娠必要値
+#DIM 中毒補正
+#DIM 妊娠精液判定
 
-SELECTCASE ABL:ARG:�S�˒���
+SELECTCASE ABL:ARG:膣射中毒
 	CASE 0 TO 2
-		���ŕ␳ = 5
+		中毒補正 = 5
 	CASE 3 TO 5
-		���ŕ␳ = 4
+		中毒補正 = 4
 	CASEELSE
-		���ŕ␳ = 2
+		中毒補正 = 2
 ENDSELECT
 
-EX:ARG:�q�{�����t += EX:ARG:�S�����t / ���ŕ␳
+EX:ARG:子宮内精液 += EX:ARG:膣内精液 / 中毒補正
 
-SIF TALENT:ARG:�c�t && !TALENT:ARG:����
-	EX:ARG:�q�{�����t = 0
+SIF TALENT:ARG:幼稚 && !TALENT:ARG:初潮
+	EX:ARG:子宮内精液 = 0
 
-IF !TALENT:MASTER:���\�s�܂�
-	IF CHECK_CHARA(ARG, "�S")
-		�D�P�K�v�l = 10000 - 3000 * TALENT:MASTER:�S�s�܂� - 1000 * TALENT:MASTER:�d���s�܂�
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(120 - 4 * CFLAG:ARG:�q��␳, 5) / 100
-	ELSEIF CHECK_CHARA(ARG, "�V��")
-		�D�P�K�v�l = 5000 - 2000 * TALENT:MASTER:�V��s�܂� - 1000 * TALENT:MASTER:�d���s�܂�
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(60 - 4 * CFLAG:ARG:�q��␳, 5) / 40
-	ELSEIF CHECK_CHARA(ARG, "�d��")
-		�D�P�K�v�l = 4000 - 1500 * TALENT:MASTER:�d���s�܂�
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(60 - 4 * CFLAG:ARG:�q��␳, 5) / 40
-	ELSEIF CHECK_CHARA(ARG, "�_��")
-		�D�P�K�v�l = 20000 - 15000 * TALENT:MASTER:�_��s�܂�
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(100 - 4 * CFLAG:ARG:�q��␳, 5) / 100
-	ELSEIF CHECK_CHARA(ARG, "�t�r�_")
-	;��{�K�v�l�͗d����荂��������g�p�o���ɂ���ĉ�����
-		�D�P�K�v�l = MAX(5000 - EXP:MASTER:����g�p�o�� * (1 + TALENT:MASTER:�t�r�_�s�܂�), 2000)
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(60 - 4 * CFLAG:ARG:�q��␳, 5) / 40
-	ELSEIF CHECK_CHARA(ARG, "�H���l")
-	;��|���ɂ��e�������ΓI�ɂł���
-		�D�P�K�v�l = 200000
-		SIF TALENT:MASTER:�H���s�܂�
-			�D�P�K�v�l /= 10
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(50 - 2 * CFLAG:ARG:�q��␳, 1) / 100
-	ELSEIF CHECK_CHARA(ARG, "�H��")
-		�D�P�K�v�l = 150000
-		SIF TALENT:MASTER:�H��s�܂�
-			�D�P�K�v�l /= 10
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(60 - 2 * CFLAG:ARG:�q��␳, 1) / 100
-	ELSEIF CHECK_CHARA(ARG, "�l�`")
-		�D�P�K�v�l = 150000
-		SIF TALENT:MASTER:�l�`�s�܂�
-			�D�P�K�v�l /= 10
-		SIF CFLAG:ARG:�q��␳ >= 5
-			�D�P�K�v�l = �D�P�K�v�l * MAX(60 - 2 * CFLAG:ARG:�q��␳, 1) / 100
-	ELSEIF CHECK_CHARA(ARG, "�d��")
-		�D�P�K�v�l = MAX(3000 - CFLAG:ARG:�q��␳ * 10 - 1000 * TALENT:MASTER:�d���s�܂�, 500)
-	ELSEIF CHECK_CHARA(ARG, "��l") || CHECK_CHARA(ARG, "�V�l") || CHECK_CHARA(ARG, "���l") || CHECK_CHARA(ARG, "���E�l")
-		�D�P�K�v�l = MAX(2400 - CFLAG:ARG:�q��␳ * 10, 500)
-	;���̑��l��
+IF !TALENT:MASTER:万能孕ませ
+	IF CHECK_CHARA(ARG, "鬼")
+		妊娠必要値 = 10000 - 3000 * TALENT:MASTER:鬼孕ませ - 1000 * TALENT:MASTER:妖怪孕ませ
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(120 - 4 * CFLAG:ARG:子宝補正, 5) / 100
+	ELSEIF CHECK_CHARA(ARG, "天狗")
+		妊娠必要値 = 5000 - 2000 * TALENT:MASTER:天狗孕ませ - 1000 * TALENT:MASTER:妖怪孕ませ
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
+	ELSEIF CHECK_CHARA(ARG, "妖精")
+		妊娠必要値 = 4000 - 1500 * TALENT:MASTER:妖精孕ませ
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
+	ELSEIF CHECK_CHARA(ARG, "神霊")
+		妊娠必要値 = 20000 - 15000 * TALENT:MASTER:神霊孕ませ
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(100 - 4 * CFLAG:ARG:子宝補正, 5) / 100
+	ELSEIF CHECK_CHARA(ARG, "付喪神")
+	;基本必要値は妖精より高いが道具使用経験によって下がる
+		妊娠必要値 = MAX(5000 - EXP:MASTER:道具使用経験 * (1 + TALENT:MASTER:付喪神孕ませ), 2000)
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
+	ELSEIF CHECK_CHARA(ARG, "蓬莱人")
+	;願掛けによる影響が相対的にでかい
+		妊娠必要値 = 200000
+		SIF TALENT:MASTER:蓬莱孕ませ
+			妊娠必要値 /= 10
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(50 - 2 * CFLAG:ARG:子宝補正, 1) / 100
+	ELSEIF CHECK_CHARA(ARG, "幽霊")
+		妊娠必要値 = 150000
+		SIF TALENT:MASTER:幽霊孕ませ
+			妊娠必要値 /= 10
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 2 * CFLAG:ARG:子宝補正, 1) / 100
+	ELSEIF CHECK_CHARA(ARG, "人形")
+		妊娠必要値 = 150000
+		SIF TALENT:MASTER:人形孕ませ
+			妊娠必要値 /= 10
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 2 * CFLAG:ARG:子宝補正, 1) / 100
+	ELSEIF CHECK_CHARA(ARG, "妖怪")
+		妊娠必要値 = MAX(3000 - CFLAG:ARG:子宝補正 * 10 - 1000 * TALENT:MASTER:妖怪孕ませ, 500)
+	ELSEIF CHECK_CHARA(ARG, "仙人") || CHECK_CHARA(ARG, "天人") || CHECK_CHARA(ARG, "月人") || CHECK_CHARA(ARG, "魔界人")
+		妊娠必要値 = MAX(2400 - CFLAG:ARG:子宝補正 * 10, 500)
+	;その他人間
 	ELSE
-		�D�P�K�v�l = MAX(2000 - CFLAG:ARG:�q��␳ * 10, 500)
+		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500)
 	ENDIF
-	SIF CHECK_CHARA(ARG, "���l��")
-		�D�P�K�v�l = (�D�P�K�v�l + MAX(2000 - CFLAG:ARG:�q��␳ * 10, 500)) / 2
+	SIF CHECK_CHARA(ARG, "半人間")
+		妊娠必要値 = (妊娠必要値 + MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500)) / 2
 ELSE
-	�D�P�K�v�l = MAX(2000 - CFLAG:ARG:�q��␳ * 12, 100)
+	妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 12, 100)
 ENDIF
-SIF FLAG:���� == 6
-	�D�P�K�v�l = �D�P�K�v�l / 2
-SIF FLAG:���� == 9
-	�D�P�K�v�l = �D�P�K�v�l * 9 / 10
-SIF TALENT:ARG:�l��
-	�D�P�K�v�l /= 2
-SIF TALENT:ARG:�s������
-	�D�P�K�v�l /= 4
-SIF TALENT:MASTER:�Z�����t
-	�D�P�K�v�l /= 4
-SIF TALENT:ARG:�D�P��]
-	�D�P�K�v�l = �D�P�K�v�l * 8 / 10
+SIF FLAG:抱負 == 6
+	妊娠必要値 = 妊娠必要値 / 2
+SIF FLAG:抱負 == 9
+	妊娠必要値 = 妊娠必要値 * 9 / 10
+SIF TALENT:ARG:人間
+	妊娠必要値 /= 2
+SIF TALENT:ARG:行きずり
+	妊娠必要値 /= 4
+SIF TALENT:MASTER:濃厚精液
+	妊娠必要値 /= 4
+SIF TALENT:ARG:妊娠願望
+	妊娠必要値 = 妊娠必要値 * 8 / 10
 
-IF �[�U��(ARG,4) > 20
+IF 充填率(ARG,4) > 20
 	SETCOLOR C_CREAM
-	PRINTFORML %CALLNAME:ARG%�̎q�{�̒��͒������܂ꂽ%CALLNAME:MASTER%�̐��Ŗ�������Ă���c
-	IF !FLAG:�摜�\��
-		SETFONT "�l�r �o�S�V�b�N"
-		PRINTL �@�@�@�@�@�@�@�@�@�@�@}�@}�@�@�@�@�@�@�@�@�@�@�@�@ �@ �@ �i
-		PRINTL �R.__�@�@�@�@�@�@�@�@�@',�@',�@_�@�@�@�@�@�@�@�@�@�@�@�@�@�@�j�@�@�@�@�@�@�@�@�@�@�@�@�@�@ �@ �@ �@ �@ �@ , --�
-		PRINTL �@(�@�M�R�@�@�@�@�@�@�@ �R Ɂ@ �R�@�@�@�@�@�@�@�@�@�@�@�@0�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�Q__ �m�m�܁_
-		PRINTL �@�@�[ '�@�@�@�@�@�@�@�@�@�� �Q}�@�@�@�@�@�@�@�@�@�@ �@ ...........�@�@�@�@�@�@ /�܁L�@�@/ �P �M�S�� �L
-		PRINTL �@�@�@�@�@�@�@�M�܁R.. �Q�@�@�@�@�@ �@ ��).�@�@�@�@�@,..::::::::::::::::.:..�@�@ (__���@�@�@�@�@���Q__�m
-		PRINTL �@�@�@�@�@�@�@�@�@�@ ���Q�j �@ �@�@�@�@�@�[(__)�@�@.j::::'�L�@ �M ::::�k
-		PRINTL �@�@�@�@�@�܁[�i�܁j�@�@�@�@�@�@�@�@�@�@�@�@- � �@ �l::::.�@�@ ..:::::{�@�@�@�@�@�@�@�@�@ -�\ - �
-		PRINTL �@�@�@�@�@�@�@�@�@�@�@---�@� �@ �@�@�@�@�@��_�m�@�@�::::.::::::.::::::ҁ@�@�@�@�@�@�@ �i�@�@�@�@�@�@�M�P �M�R
-		PRINTL �@�@�@�@�@�@�@�@�@ /�@�@�@ �@ �_ �@�@�[ �L�@-�_���@�@�M~~~~~�L�@, -- ��@�@�@�@�@�@�[�@�܁L�P�P�j�@}
-		PRINTL �@�@�Q�@�@�@�@�@ �l�@�@�@�@�@�@ ',�@�@�@�@/�@�@�@�@�@�@�@�@�@�@�@��__�m�܁R�@�@�@�@�@�@�@�@�@�@ �i�@�i
-		PRINTL �L�@�@�@�@ �_�@�@{�@ }�@�@�@�@�@�@ }�@�@�@�@�@�@�@�@�@�@ 0�@�@�@�@�@�@�@�@�@�@ �[�@�@ �Q�@�@�@�@�@�@ �[�\
-		PRINTL �@�@ -- ��@�@�M�P �L �R�@�@�Q ..�m�@�@�@�@�@�@�@�@�@�@ (�@�@�@�@�@�@�@�@�@�@�@�@�@ �i�@�@�@�M�R
-		PRINTL �^�@�@�@ �_ _�Q�@�C�M�N�N�L�@--��@�@�@--��@�@�@�@�@�@���@�@�@�@�@�@�@�@�@�@�@�@�@�_�@�Q ��
-		PRINTL �@ �@�@�i�܁j�@�@�@�@�@�@__/ �@�@�@�[��__�m�@ _�@�@�@�@�@�@(�� �j�@�@---�@��@�@�@�@�@�@�@�@�@ �_
-		PRINTL �['�܁L�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�i__�j�@�@�@�@�@ �܁R /�@�@�@�@�@�_�@�@�@�@�@�@�@�@�@ �[ ��
-		PRINTL �@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�Q�@�@�@�@�@ �m�@�@�@-��@�@�@�@�@.���@�@�@�@�@�@�_
-		PRINTL �@�@�@�@�@�@�@�@�@�@�@�@�@ �^�@�@�@ �R�@�@.�V�@�@ �i__�m�@�@�@�@�@�@�@�@�@�@�@�@�@�@ �
-		PRINTL �@�@�@�@�@�@�@�@�@�@�@�@ /�@�@�@�@�@�@}�@�@{{�@�@�@�i�@�@�@�@�@�@�@i
-		PRINTL �@�@�@�@�@�@�@�@�@�@�@�@.{�@�@�@�@�@�@Ɂ@�@ j�@�@�@�@�j�@�@�@--��@{�@�@�@�@�@�@�@�@�@�@ ',
-		PRINTL �@�@�@-�\�\�@��@�@�@�m �� �@�@ �^�@�@ /�@�@�@�@�@�@�@ {�@�@ }�@',�@�@�@�@�@�@�@ �@ �@ }
-		PRINTL �^�@�@�\�\�@� �M�P�@ �j-- �܁L�@�@�@�@�@�@�@�@�@�@�@�@ ��__ !.�@�R�@�@�@�@�@�@�@�@�@ ,
-		PRINTL �@ �^�@�@�@�@�@ �M�P�P�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@}}�@�@ �_�@�@�@�@�@�@�@/
-		PRINTW �^�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@ �@ �@ �@ �@ {{�@�@�@�@�@�[�\�@��@ {
+	PRINTFORML %CALLNAME:ARG%の子宮の中は注ぎこまれた%CALLNAME:MASTER%の精で満たされている…
+	IF !FLAG:画像表示
+		SETFONT "ＭＳ Ｐゴシック"
+		PRINTL 　　　　　　　　　　　}　}　　　　　　　　　　　　 　 　 （
+		PRINTL ヽ.__　　　　　　　　　',　',　_　　　　　　　　　　　　　　）　　　　　　　　　　　　　　 　 　 　 　 　 , --､
+		PRINTL 　(　｀ヽ　　　　　　　 ヽ ﾉ　 ヽ　　　　　　　　　　　　0　　　　　　　　　　　　　　　　　　＿__ ノノ⌒＼
+		PRINTL 　　ー '　　　　　　　　　乂 ＿}　　　　　　　　　　 　 ...........　　　　　　 /⌒´　　/ ￣ ｀ヾ⌒ ´
+		PRINTL 　　　　　　　｀⌒ヽ.. ＿　　　　　 　 ⌒).　　　　　,..::::::::::::::::.:..　　 (__メ　　　　　乂＿__ノ
+		PRINTL 　　　　　　　　　　 乂＿） 　 　　　　　ー(__)　　.j::::'´　 ｀ ::::〔
+		PRINTL 　　　　　⌒ー（⌒）　　　　　　　　　　　　- ､ 　 〕::::.　　 ..:::::{　　　　　　　　　 -― - ､
+		PRINTL 　　　　　　　　　　　---　､ 　 　　　　　乂_ノ　　ﾍ::::.::::::.::::::ﾒ　　　　　　　 （　　　　　　｀￣ ｀ヽ
+		PRINTL 　　　　　　　　　 /　　　 　 ＼ 　　ー ´　-､_○　　｀~~~~~´　, -- ､　　　　　　ー　⌒´￣￣）　}
+		PRINTL 　　＿　　　　　 人　　　　　　 ',　　　　/　　　　　　　　　　　乂__ノ⌒ヽ　　　　　　　　　　 （　（
+		PRINTL ´　　　　 ＼　　{　 }　　　　　　 }　　　　　　　　　　 0　　　　　　　　　　 ー　　 ＿　　　　　　 ー―
+		PRINTL 　　 -- ､　　｀￣ ´ ヽ　　＿ ..ノ　　　　　　　　　　 (　　　　　　　　　　　　　 （　　　｀ヽ
+		PRINTL ／　　　 ＼ _＿　イ｀¨¨´　--､　　　--､　　　　　　′　　　　　　　　　　　　　＼　＿ メ
+		PRINTL 　 　　（⌒）　　　　　　__/ 　　　ー乂__ノ　 _　　　　　　(⌒ ）　　---　､　　　　　　　　　 ＼
+		PRINTL ー'⌒´　　　　　　　　　　　　　　　　　　　（__）　　　　　 ⌒ヽ /　　　　　＼　　　　　　　　　 ー ⌒
+		PRINTL 　　　　　　　　　　　　　　　　＿　　　　　 ノ　　　-､　　　　　.′　　　　　　＼
+		PRINTL 　　　　　　　　　　　　　 ／　　　 ヽ　　.〃　　 （__ノ　　　　　　　　　　　　　　 ､
+		PRINTL 　　　　　　　　　　　　 /　　　　　　}　　{{　　　（　　　　　　　i
+		PRINTL 　　　　　　　　　　　　.{　　　　　　ﾉ　　 j　　　　）　　　--､　{　　　　　　　　　　 ',
+		PRINTL 　　　-――　､　　　ノ 乂 　　 ／　　 /　　　　　　　 {　　 }　',　　　　　　　 　 　 }
+		PRINTL ／　　――　､ ｀￣　 ）-- ⌒´　　　　　　　　　　　　 乂__ !.　ヽ　　　　　　　　　 ,
+		PRINTL 　 ／　　　　　 ｀￣￣　　　　　　　　　　　　　　　　　　　　}}　　 ＼　　　　　　　/
+		PRINTW ／　　　　　　　　　　　　　　　　　　　　　　　　 　 　 　 　 {{　　　　　ー―　､　 {
 	ELSE
-		CALL PRINT_IMAGE_ANIMATION("��",0,7,FLAG:�A�j���[�V����,1)
-		CALL PRINT_IMAGE_ANIMATION("��",0,3,1,0)
-		CALL PRINT_IMAGE("��2")
+		CALL PRINT_IMAGE_ANIMATION("受精",0,7,FLAG:アニメーション,1)
+		CALL PRINT_IMAGE_ANIMATION("受精",0,3,1,0)
+		CALL PRINT_IMAGE("受精2")
 		WAIT
 	ENDIF
 ENDIF
 SETFONT
-IF MIN(�[�U��(ARG,4),100) * REAL_ESTRUS_CYCLE(ARG) / 100 > RAND:�D�P�K�v�l
-	CFLAG:ARG:�D�P�o�ߓ��� = 1
-	SIF FLAG:���� == 6
-		FLAG:���� = 9
+IF MIN(充填率(ARG,4),100) * REAL_ESTRUS_CYCLE(ARG) / 100 > RAND:妊娠必要値
+	CFLAG:ARG:妊娠経過日数 = 1
+	SIF FLAG:抱負 == 6
+		FLAG:抱負 = 9
 	IF FLAG:1007
 		SETCOLOR C_CREAM
-		PRINTFORML ���Ȃ��̎q��͉䂪�����%CALLNAME:ARG%�̎q�{���j�����A���h���ȗ��q�ւƎE�����Ă������c
-		IF !FLAG:�摜�\��
-			SETFONT "�l�r �o�S�V�b�N"
-			PRINTL �@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@..__�Q....-------....�Q..
-			PRINTL �@�@�@�@�@�@�@�@�@�@�@�@ .._..-�]'"�܁@�@�@�@�@�@�@�@ �M"'''�T�_..
-			PRINTL �@�@�@�@�@�@�@�@�@�@_..�]''�L�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@"� �A..
-			PRINTL �@�@�@�@�@�@�@�@ .:�m'�L�@�@. .�@. �@ .�@ . . .. .: . .�@.�@ ..�@�@�@ �@ �@ `�_:.
-			PRINTL �@�@�@�@�@�@�@.:�m�� �@ .�@ . .: .:.: .:. .: . .: .: .:. . : .: .:.. : . .�@. �@ �@ �@ ށT:.�@�@�����==-�]'�L�P�M�R�A_,
-			PRINTL �@�@�@�@�@ .:_�^ �@ . ..:..:.:.::;:;;';:;';';.:�@'"�L�@�@�@�@'�@�@;.:.. : .�@.�@�@�@�@ �@ �_:.
-			PRINTL �@�@�@�@�@.:/�� �@ .. ..:.:.:;:;';;';'.''�L�@�@�@�@�@ �@ �@ �@ �@ �@ ;.:. . .�@�@ �@ �@ �R�A:.
-			PRINTL �@�@�@�@.:���@.�@.�@. ..:.::;';':''�@�@�@�@�@�@�@�@�@ �@ �@ �@ �@ �@ :.:. : .�@�@�@ �@ �R::
-			PRINTL �@�@�@ .:���@�@�@..�@. ..::;'���@�@�@�@�@�@�@ �@ �@ �@ �@ �@ �@ �@ ,:.:.. . .�@ �@ �@ '�A::
-			PRINTL �@�@�@ ::�u�@�@�@�@.. . .:.;'�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@ �@ �@ :.:.�@ . �@ �@ .�@i�A::�@�@�@�����==-�]'�ܘ��A�Q�m
-			PRINTL �@�@�@::||�@�@�@�@. . ..:.;�@�@�@�@�@�@�@�@ �@ �@ �@ �@ �@ �@ �@ �@ �@ ;.: . . .�@�@ ,::�@!::
-			PRINTL �@�@�@::�l �@ �@ �@ . ..:;�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@ �@ :.:. . .�@:';';���==-�]'�L�P�M�R�A_,
-			PRINTL �@�@�@::|!�@�@�@�@�@..:.:;�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@ �@ ;.: :.�@�@ �@�M: .!'::�@�@�@�@�@�@�@�@"
-			PRINTL �@�@�@::�m�@�@�@�@.. .:.:,�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@.:.:. . .. . �@ �@ |::���@[][]/7
-			PRINTL �@�@�@ ::'�A�@�@�@ �@ . .::,�@�@�@�@�@�@�@�@�@�@�@�@ �@ �@ �@ �@ �@ ,:.: . .�@�@�@�@ ��:: �@ �@ //l�j��
-			PRINTL �@�@�@ ::�T �@ �@ �@ .. . :.,�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@ �@ ,.:.: : .�@�@�@ �@ ��::�@�@�@�@�@�@// �߁V
-			PRINTL �@�@�@�@ ::�R�@�@ �@ �@ . . .:...�@�@�@ �@ �@ �@ �@ �@ �@ �@ �@ ,..: .: . ..�@ �@ �@ _j���@�@�@�@�@�@�@�@�@�L�@߁@�
-			PRINTL �@�@�@�@�@':�R�A�@�@�@�@�@.�@.: :': . ..�@�@ �@ �@ �@ �@ �@ ,. .:.: . :�@.. �@ �@ �@ /���@�@�@�@�@�@�@�@�@ �@ �@ �@ ��
-			PRINTL �@�@�@�@�@�@':�R�A�@�@ �@ �@ ..�@. : .: ' : . ...,. .,... . : ' :. : .�@.�@�@�@ �@ �@ _�^:'
-			PRINTL �@�@�@�@�@�@�@ ':�S �A�@�@�@�@�@�@ ..�@:�@. .: . . : .�@:�@.�@�@�@�@�@�@�@ _�^:'�@�@�@�@�����==-�]'�ܘ��A�Q�m
-			PRINTL �@�@�@�@�@�@�@�@�@':ށT��@�@�@�@�@�@�@�@�@ .�@ .�@�@�@�@�@�@�@�@�@_�m'�L:'
-			PRINTL �@�@�@�@�@�@�@�@�@�@�@':��'�T�_ �@�@�@�@�@�@�@�@�@�@�@�@�@�@_..-�]'�L:'
-			PRINTL �@�@�@�@�@�@�@�@�@�@�@�@�@�@':��'''�-....�Q�Q____�Q....-��"�L:'
-			PRINTW �@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@ ''�P�M''
+		PRINTFORML あなたの子種は我が物顔で%CALLNAME:ARG%の子宮を泳ぎ回り、無防備な卵子へと殺到していった…
+		IF !FLAG:画像表示
+			SETFONT "ＭＳ Ｐゴシック"
+			PRINTL 　　　　　　　　　　　　　　　　..__＿....-------....＿..
+			PRINTL 　　　　　　　　　　　　 .._..-‐'"⌒　　　　　　　　 ｀"'''ゝ､_..
+			PRINTL 　　　　　　　　　　_..‐''´　　　　　　　　　　　　　　　　　"ｰ 、..
+			PRINTL 　　　　　　　　 .:ノ'´　　. .　. 　 .　 . . .. .: . .　.　 ..　　　 　 　 `＼:.
+			PRINTL 　　　　　　　.:ノ′ 　 .　 . .: .:.: .:. .: . .: .: .:. . : .: .:.. : . .　. 　 　 　 ﾞゝ:.　　こ二ﾆ==-‐'´￣｀ヽ、_,
+			PRINTL 　　　　　 .:_／ 　 . ..:..:.:.::;:;;';:;';';.:　'"´　　　　'　　;.:.. : .　.　　　　 　 ＼:.
+			PRINTL 　　　　　.:/′ 　 .. ..:.:.:;:;';;';'.''´　　　　　 　 　 　 　 　 ;.:. . .　　 　 　 ヽ、:.
+			PRINTL 　　　　.:丿　.　.　. ..:.::;';':''　　　　　　　　　 　 　 　 　 　 :.:. : .　　　 　 ヽ::
+			PRINTL 　　　 .:丿　　　..　. ..::;'′　　　　　　　 　 　 　 　 　 　 　 ,:.:.. . .　 　 　 '、::
+			PRINTL 　　　 ::「　　　　.. . .:.;'　　　　　　　　　　　　　　　　　 　 　 :.:.　 . 　 　 .　i、::　　　こ二ﾆ==-‐'⌒丶、＿ノ
+			PRINTL 　　　::||　　　　. . ..:.;　　　　　　　　 　 　 　 　 　 　 　 　 　 ;.: . . .　　 ,::　!::
+			PRINTL 　　　::〕 　 　 　 . ..:;　　　　　　　　　　　　　　　　　　　　 　 :.:. . .　:';';にﾆ==-‐'´￣｀ヽ、_,
+			PRINTL 　　　::|!　　　　　..:.:;　　　　　　　　　　　　　　　　　　　　 　 ;.: :.　　 　｀: .!'::　　　　　　　　"
+			PRINTL 　　　::卜　　　　.. .:.:,　　　　　　　　　　　　　　　　　　　　　.:.:. . .. . 　 　 |::′　[][]/7
+			PRINTL 　　　 ::'、　　　 　 . .::,　　　　　　　　　　　　 　 　 　 　 　 ,:.: . .　　　　 │:: 　 　 //lニ◎
+			PRINTL 　　　 ::弋 　 　 　 .. . :.,　　　　　　　　　　　　　　　　 　 ,.:.: : .　　　 　 丿::　　　　　　// ﾟﾟ〃
+			PRINTL 　　　　 ::ヽ　　 　 　 . . .:...　　　 　 　 　 　 　 　 　 　 ,..: .: . ..　 　 　 _j′　　　　　　　　　´　ﾟ　｡
+			PRINTL 　　　　　':ヽ、　　　　　.　.: :': . ..　　 　 　 　 　 　 ,. .:.: . :　.. 　 　 　 /′　　　　　　　　　 　 　 　 °
+			PRINTL 　　　　　　':ヽ、　　 　 　 ..　. : .: ' : . ...,. .,... . : ' :. : .　.　　　 　 　 _／:'
+			PRINTL 　　　　　　　 ':ヾ 、　　　　　　 ..　:　. .: . . : .　:　.　　　　　　　 _／:'　　　　こ二ﾆ==-‐'⌒丶、＿ノ
+			PRINTL 　　　　　　　　　':ﾞゝ､　　　　　　　　　 .　 .　　　　　　　　　_ノ'´:'
+			PRINTL 　　　　　　　　　　　':ﾞﾞ'ゝ､_ 　　　　　　　　　　　　　　_..-‐'´:'
+			PRINTL 　　　　　　　　　　　　　　':ﾞﾞ'''ｰ-....＿＿____＿....-一"´:'
+			PRINTW 　　　　　　　　　　　　　　　　　　　　 ''￣｀''
 			SETFONT
 		ELSE
-			CALL PRINT_IMAGE_ANIMATION("��",0,12,FLAG:�A�j���[�V����,0)
-			CALL PRINT_IMAGE("��11")
+			CALL PRINT_IMAGE_ANIMATION("受精",0,12,FLAG:アニメーション,0)
+			CALL PRINT_IMAGE("受精11")
 			WAIT
 		ENDIF
-		IF TALENT:ARG:����
-			PRINTFORMW %CALLNAME:ARG%�̐g�͈̂�����%CALLNAME:MASTER%�̈�`�q�����X�Ƃ��Ď󂯓���Ă������c
+		IF TALENT:ARG:恋慕
+			PRINTFORMW %CALLNAME:ARG%の身体は愛する%CALLNAME:MASTER%の遺伝子を嬉々として受け入れていった…
 		ELSE
-			PRINTFORMW %CALLNAME:ARG%�̐g�͖̂{�l�̈ӎv�Ƃ͖��֌W��%CALLNAME:MASTER%�̈�`�q���󂯓��ꂽ�c
+			PRINTFORMW %CALLNAME:ARG%の身体は本人の意思とは無関係に%CALLNAME:MASTER%の遺伝子を受け入れた…
 		ENDIF
-		IF TALENT:ARG:�s������ == 1
+		IF TALENT:ARG:行きずり == 1
 			FONTBOLD
-			PRINTFORMW %CALLNAME:ARG%�͍s�������%CALLNAME:MASTER%�ɛs�܂���Ă��܂����c�c
+			PRINTFORMW %CALLNAME:ARG%は行きずりの%CALLNAME:MASTER%に孕まされてしまった……
 			FONTREGULAR
-			FLAG:�s������s�܂��� ++
+			FLAG:行きずり孕ませ数 ++
 		ENDIF
 	ENDIF
-	IF TCVAR:(ARG):��t����ꎩ�o
-		CFLAG:ARG:�g�Ɋo��_�� = 1
+	IF TCVAR:(ARG):種付けられ自覚
+		CFLAG:ARG:身に覚え_母 = 1
 		;PRINTFORML Succeed2
 	ELSE
-		CFLAG:ARG:�����o�D�P = 1
+		CFLAG:ARG:無自覚妊娠 = 1
 	ENDIF
 ENDIF
 RESETCOLOR
-;�D�P�ɔ������ꂱ��
+;妊娠に伴うあれこれ
 @CHANGE_N_STATUS(ARG)
 
-CFLAG:ARG:�񕜑��x�_�E�� = TALENT:ARG:�񕜑��x + 2
-IF TALENT:ARG:�񕜑��x > -1
-	PRINTFORMW %CALLNAME:ARG%�͔��₷���Ȃ���
-	TALENT:ARG:�񕜑��x = -1
+CFLAG:ARG:回復速度ダウン = TALENT:ARG:回復速度 + 2
+IF TALENT:ARG:回復速度 > -1
+	PRINTFORMW %CALLNAME:ARG%は疲れやすくなった
+	TALENT:ARG:回復速度 = -1
 ENDIF
 
-;�����o�ւ̏���
+;無自覚への処理
 @PERCIEVE(ARG)
-IF CFLAG:ARG:�D�P�o�ߓ��� == 71
-	PRINTFORMW %CALLNAME:ARG%�̏o�Y���߂��Ȃ����B
-	PRINTFORMW �������s�ׂ͔����������ǂ��������c
-	IF GROUPMATCH(ARG,2,5,6,7,8,9,12,13,14,15,16,17,29,32,33,41,50,54,59,62,80,81,82)
-		PRINTFORMW ��̂Ɋ댯���o��\�������邩��ƁA%CALLNAME:ARG%���o�Y�܂ŋx�{�����鎖�ɂ����c
-		CFLAG:ARG:�Y�x = 1
+IF CFLAG:ARG:妊娠経過日数 == 71
+	PRINTFORMW %CALLNAME:ARG%の出産が近くなった。
+	PRINTFORMW 激しい行為は避けた方が良さそうだ…
+	;CFLAG:産休タイプ=-1以外の仕事情報がCSV定義済キャラは産休に入る
+	IF CFLAG:ARG:産休タイプ > -1 && CFLAG:ARG:産休中 == 0 && CSTR:ARG:3 != ""
+		PRINTFORMW 母体に危険が出る可能性があるからと、%CALLNAME:ARG%を出産まで休養させる事にした…
+		CFLAG:ARG:産休中 = 1
 	ENDIF
-ELSEIF CFLAG:ARG:�D�P�o�ߓ��� == 60
-	IF TALENT:ARG:�o�X�g�T�C�Y < 2
-		TALENT:ARG:�o�X�g�T�C�Y += 1
-		PRINTFORMW %CALLNAME:ARG%�̋����傫���Ȃ���
-		CFLAG:ARG:�������N�A�b�v = 1
+ELSEIF CFLAG:ARG:妊娠経過日数 == 60
+	IF TALENT:ARG:バストサイズ < 2
+		TALENT:ARG:バストサイズ += 1
+		PRINTFORMW %CALLNAME:ARG%の胸が大きくなった
+		CFLAG:ARG:乳ランクアップ = 1
 	ENDIF
-	IF !TALENT:ARG:����̎�
-		PRINTFORMW %CALLNAME:ARG%�͕�����o��悤�ɂȂ���
-		TALENT:ARG:����̎� = 1
+	IF !TALENT:ARG:母乳体質
+		PRINTFORMW %CALLNAME:ARG%は母乳が出るようになった
+		TALENT:ARG:母乳体質 = 1
 	ENDIF
 
-	PRINTFORML ���͂�%CALLNAME:ARG%���D�P���Ă��邱�Ƃ͉��ڂɂ����炩���c
-	IF !CFLAG:ARG:�����o�D�P && GROUPMATCH(ARG,1,11,23,25,26,34,37,43,44,52,55,60,67,68,79,85,87,97)
-		PRINTFORML %CALLNAME:ARG%�͖����������A���΂炭�x�{���邱�ƂɌ��߂��c
-		CFLAG:ARG:�Y�x = 1
-	ELSEIF CFLAG:ARG:�����o�D�P
-		PRINTFORML %CALLNAME:ARG%�͐g�Ɋo���̂Ȃ��D�P�Ɍ������ܜ����Ă���c
-		IF GROUPMATCH(ARG,4,10,11,14,17,20,21,22,28,31,35,36,40,43,44,52,56,57,58,65,70,72,75,76,87,91,96)
-			PRINTFORMW %CALLNAME:ARG%�͎������D�P�������Ƃ��󂯓���A�{�����邱�ƂɌ��߂��c
-			CFLAG:ARG:�Y�x = 1
+	PRINTFORML もはや%CALLNAME:ARG%が妊娠していることは遠目にも明らかだ…
+	IF !CFLAG:ARG:無自覚妊娠 && CFLAG:ARG:産休タイプ == 2
+		PRINTFORML %CALLNAME:ARG%は無茶をせず、しばらく休養することに決めた…
+		CFLAG:ARG:産休中 = 1
+	ELSEIF CFLAG:ARG:無自覚妊娠
+		PRINTFORML %CALLNAME:ARG%は身に覚えのない妊娠に激しく憔悴している…
+		IF CFLAG:ARG:産休タイプ == 1 || CFLAG:ARG:産休タイプ == 0
+			PRINTFORMW %CALLNAME:ARG%は自分が妊娠したことを受け入れ、養生することに決めた…
+			CFLAG:ARG:産休中 = 1
 		ENDIF
-		;�������x�����ɔD�P���Ă��邱�Ƃ����o���鎞���Ƃ���
-		CFLAG:ARG:�D�P���o��� = 1
+		;自分を騙せずに妊娠していることを自覚する時期とする
+		CFLAG:ARG:妊娠自覚状態 = 1
 	ENDIF
-		
-	BASE:ARG:�̗� -= 200
-	MAXBASE:ARG:�̗� -= 200
-	BASE:ARG:�C�� -= 200
-	MAXBASE:ARG:�C�� -= 200	
-
-
-ELSEIF CFLAG:ARG:�D�P�o�ߓ��� == 40
-	PRINTFORML %CALLNAME:ARG%�̂����̖c��݂��͂����肵�Ă����c
-	IF !CFLAG:ARG:�����o�D�P && GROUPMATCH(ARG,14,17,20,21,22,28,31,35,40,44,52,57,70,72,76,91,96)
-		PRINTFORM %CALLNAME:ARG%�͐g�̂̕��S������邽�߁A���΂炭
+	BASE:ARG:体力 -= 200
+	MAXBASE:ARG:体力 -= 200
+	BASE:ARG:気力 -= 200
+	MAXBASE:ARG:気力 -= 200
+ELSEIF CFLAG:ARG:妊娠経過日数 == 40
+	PRINTFORML %CALLNAME:ARG%のお腹の膨らみがはっきりしてきた…
+	IF !CFLAG:ARG:無自覚妊娠 && CFLAG:ARG:産休タイプ == 1
+		PRINTFORM %CALLNAME:ARG%は身体の負担を避けるため、しばらく
 		IF GROUPMATCH(ARG,96,91,35)
-			PRINTFORM �V�E�ł̑҂����킹
-		ELSEIF GROUPMATCH(ARG,76,57,31,22,21,20)
-			PRINTFORM %GET_JOBNAME(ARG)%\@ ARG == 76 || ARG == 31 ? �̎d�� # \@
+			PRINTFORM 天界での待ち合わせ
+		ELSEIF GROUPMATCH(ARG,134,95,94,76,57,31,22,21,20)
+			PRINTFORM %GET_JOBNAME(ARG)%\@ GROUPMATCH(ARG,31,76,134) ? の仕事 # \@
  		ELSEIF ARG == 17
-			PRINTFORM �l�`��
+			PRINTFORM 人形劇
 		ELSE
-			PRINTFORM ����
+			PRINTFORM 商売
 		ENDIF
-		PRINTFORML ���x�ގ��ɂ����c
-		CFLAG:ARG:�Y�x = 1
-	ELSEIF CFLAG:ARG:�����o�D�P
-		PRINTFORML %CALLNAME:ARG%�͂܂�����̑̂̕ω����󂯓�����Ȃ��悤��
+		PRINTFORML を休む事にした…
+		CFLAG:ARG:産休中 = 1
+	ELSEIF CFLAG:ARG:無自覚妊娠
+		PRINTFORML %CALLNAME:ARG%はまだ自らの体の変化を受け入れられないようだ
 	ENDIF
-	BASE:ARG:�̗� -= 200
-	MAXBASE:ARG:�̗� -= 200
-	BASE:ARG:�C�� -= 200
-	MAXBASE:ARG:�C�� -= 200
+	BASE:ARG:体力 -= 200
+	MAXBASE:ARG:体力 -= 200
+	BASE:ARG:気力 -= 200
+	MAXBASE:ARG:気力 -= 200
 
 
-ELSEIF CFLAG:ARG:�D�P�o�ߓ��� == 30
-	PRINTFORML %CALLNAME:ARG%�̂����̖c��݂͂܂��ڗ����Ȃ��c
-	PRINTFORMW %CALLNAME:ARG%�̑̂͑啪��������������ɓ������悤���c
-	IF !CFLAG:ARG:�����o�D�P && GROUPMATCH(ARG,4,10,11,36,43,56,58,65,75,87)
-		PRINTFORM %CALLNAME:ARG%�͐g�̂̕��S������邽�߁A���΂炭
+ELSEIF CFLAG:ARG:妊娠経過日数 == 30
+	PRINTFORML %CALLNAME:ARG%のお腹の膨らみはまだ目立たない…
+	;PRINTFORMW %CALLNAME:ARG%の体は大分落ち着き安定期に入ったようだ…
+	IF !CFLAG:ARG:無自覚妊娠 && GROUPMATCH(ARG,4,10,11,36,43,56,58,65,75,87,129)
+		PRINTFORM %CALLNAME:ARG%は身体の負担を避けるため、しばらく
 		IF ARG == 10 || ARG == 11
-			PRINTFORM �g���[�j���O
+			PRINTFORM トレーニング
 		ELSEIF ARG == 87
-			PRINTFORM �΍s
+			PRINTFORM 勤行
 		ELSE
 			PRINTFORM  %GET_JOBNAME(ARG)%
 		ENDIF
-		PRINTFORML ���x�ގ��ɂ����c
-		CFLAG:ARG:�Y�x = 1
-	ELSEIF CFLAG:ARG:�����o�D�P
-		PRINTFORML %CALLNAME:ARG%�͑����̈�a���������Ă͂�����̂́A�����D�P�����Ƃ͋C�Â��Ă��Ȃ��悤��
+		PRINTFORML を休む事にした…
+		CFLAG:ARG:産休中 = 1
+	ELSEIF CFLAG:ARG:無自覚妊娠
+		PRINTFORML %CALLNAME:ARG%は多少の違和感を感じてはいるものの、未だ妊娠したとは気づいていないようだ
 	ENDIF
-	BASE:ARG:�̗� -= 100
-	MAXBASE:ARG:�̗� -= 100
-	BASE:ARG:�C�� -= 100
-	MAXBASE:ARG:�C�� -= 100
-ELSEIF CFLAG:ARG:�D�P�o�ߓ��� == 20
-	PRINTFORMW %CALLNAME:ARG%�̗l�q�����������c
-	PRINTFORML %CALLNAME:ARG%�͎q����g�U�����l��
-	PRINTFORMW %CALLNAME:ARG%��[�D�P]�����l���B
-	TALENT:ARG:�D�P = 1
-	IF TALENT:ARG:�D�P��]
-		TALENT:ARG:�D�P��] = 0
-		PRINTFORMW %CALLNAME:ARG%��[�D�P��]]��������
+	BASE:ARG:体力 -= 100
+	MAXBASE:ARG:体力 -= 100
+	BASE:ARG:気力 -= 100
+	MAXBASE:ARG:気力 -= 100
+ELSEIF CFLAG:ARG:妊娠経過日数 == 20
+	PRINTFORMW %CALLNAME:ARG%の様子がおかしい…
+	PRINTFORML %CALLNAME:ARG%は子供を身篭った様だ
+	PRINTFORMW %CALLNAME:ARG%は[妊娠]した様だ。
+	TALENT:ARG:妊娠 = 1
+	IF TALENT:ARG:妊娠願望
+		TALENT:ARG:妊娠願望 = 0
+		PRINTFORMW %CALLNAME:ARG%は[妊娠願望]を失った
 	ENDIF
 	CALL CHANGE_N_STATUS(ARG)
 
-	;���o�ŕ���
-	IF CFLAG:ARG:�g�Ɋo��_�� == 1 && !CFLAG:ARG:�����o�D�P
-		PRINTFORML %CALLNAME:ARG%�̑̂��s���ɂȂ��ė����B
-		PRINTFORML ������܂Ŗ����ȍs�ׂ͔����������ǂ��������c
-		IF TALENT:ARG:����
-			PRINTFORMW %CALLNAME:ARG%�͂͂ɂ��݂Ȃ���%CALLNAME:MASTER%�̎q�������������Ƃ�񍐂��Ă���
+	;自覚で分岐
+	IF CFLAG:ARG:身に覚え_母 == 1 && !CFLAG:ARG:無自覚妊娠
+		PRINTFORML %CALLNAME:ARG%の体が不安になって来た。
+		PRINTFORML 安定期まで無理な行為は避けた方が良さそうだ…
+		IF TALENT:ARG:恋慕
+			PRINTFORMW %CALLNAME:ARG%ははにかみながら%CALLNAME:MASTER%の子を授かったことを報告してきた
 			CALL KOJO_MESSAGE_SEND("EVENT",24,ARG,1,0)
-		ELSEIF TALENT:ARG:�v��
-			PRINTFORMW %CALLNAME:ARG%�͂���������%CALLNAME:MASTER%�̎q�������������Ƃ�񍐂��Ă���
+		ELSEIF TALENT:ARG:思慕
+			PRINTFORMW %CALLNAME:ARG%はおずおずと%CALLNAME:MASTER%の子を授かったことを報告してきた
 			CALL KOJO_MESSAGE_SEND("EVENT",24,ARG,2,0)
-			;CFLAG:ARG:�D�P�o�ߓ��� = 2
+			;CFLAG:ARG:妊娠経過日数 = 2
 		ELSE
-			PRINTFORMW %CALLNAME:ARG%�͍��f���%CALLNAME:MASTER%�̎q�������������Ƃ�񍐂��Ă���
+			PRINTFORMW %CALLNAME:ARG%は困惑顔で%CALLNAME:MASTER%の子を授かったことを報告してきた
 			CALL KOJO_MESSAGE_SEND("EVENT",24,ARG,3,0)
-			;CFLAG:ARG:�D�P�o�ߓ��� = 1
+			;CFLAG:ARG:妊娠経過日数 = 1
 		ENDIF
-		SIF ARG == 10 || ARG == 36
-			PRINTFORMW �D�P����%CALLNAME:ARG%�́A�o�Y����܂ň������������鎖�ɂ����c
-			;���o�ː�������̂ŔD�P���Ă��邱�Ƃ͂����Ɏ��o����
-		CFLAG:ARG:�D�P���o��� = 1
+		;36=お燐 を64=勇儀 に変更。勇儀には産休も設定
+		;SIF ARG == 10 || ARG == 36
+		IF ARG == 10 || ARG == 64
+			PRINTFORMW 妊娠した%CALLNAME:ARG%は、出産するまで飲酒を自制する事にした…
+			SIF ARG == 64
+				CFLAG:ARG:産休中 = 1
+		ENDIF
+		;自覚射精があるので妊娠していることはすぐに自覚する
+		CFLAG:ARG:妊娠自覚状態 = 1
 	ELSE
-		PRINTFORMW ������%CALLNAME:ARG%�͎����̐g�ɉ����N�������C�Â��Ă͂��Ȃ��悤���c
+		PRINTFORMW しかし%CALLNAME:ARG%は自分の身に何が起きたか気づいてはいないようだ…
 		CALL KOJO_MESSAGE_SEND("EVENT",24,ARG,4,0)
 	ENDIF
 ENDIF
@@ -314,28 +317,28 @@ ENDIF
 @MasterPregnancy
 #DIM C_ID
 VARSET LOCAL
-;�D�P�I�t�Ȃ��΂�
-SIF FLAG:�D�P�X�C�b�`
+;妊娠オフなら飛ばす
+SIF FLAG:妊娠スイッチ
 	RETURN
-;�j�Ȃ��΂�
-SIF TALENT:MASTER:���� == 2
+;男なら飛ばす
+SIF TALENT:MASTER:性別 == 2
 	RETURN
-;�����D�P���Ă����΂�
-SIF CFLAG:MASTER:�D�P�o�ߓ���
+;もう妊娠してたら飛ばす
+SIF CFLAG:MASTER:妊娠経過日数
 	RETURN
-;�L�����������_�}�C�Y
+;キャラ順ランダマイズ
 CALL FISHER_YATES_SHAFFLE(CHARANUM - 1)
 
 FOR LOCAL , 0 , CHARANUM - 1
 	C_ID = SHAFFLE_ARRAY:LOCAL + 1
-	SIF !TCVAR:C_ID:��t����
+	SIF !TCVAR:C_ID:種付け量
 		CONTINUE
-	SIF TALENT:C_ID:�s������
+	SIF TALENT:C_ID:行きずり
 		CONTINUE
-	;�����ŔD�P����A�����ĂȂ�����R�����g�A�E�g���Ƃ��B
-	;TCVAR:��t�����o����������CFLAG:�g�Ɋo��_�� = 1���Ă����ĂˁB
-	;CALL ���Ȃ��D�P����(C_ID)
-	;���̂ŔD�P�����烋�[�v���f
-	SIF CFLAG:MASTER:�D�P�o�ߓ���
+	;ここで妊娠判定、つくってないからコメントアウトしとく。
+	;TCVAR:種付け自覚があったらCFLAG:身に覚え_父 = 1しておいてね。
+	;CALL あなた妊娠判定(C_ID)
+	;↑ので妊娠したらループ中断
+	SIF CFLAG:MASTER:妊娠経過日数
 		BREAK
 NEXT

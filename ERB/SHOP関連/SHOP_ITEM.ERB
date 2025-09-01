@@ -1,964 +1,382 @@
+ï»¿;----------------------------------------------------------------------
+;SHOPã®é€šä¿¡è²©å£²
+;----------------------------------------------------------------------
 @ITEM_BUY(ARG)
-#DIM LC
-;–`“ª‚Ì«‚Í‹““®Šm”F—p‚Á‚Û‚©‚Á‚½‚Ì‚Å–³‚­‚Ä‚¢‚¢
+#DIM LCOUNT
+#DIMS TYPE
+#DIM SELECT_ITEM
+#DIM ãƒ«ãƒ¼ãƒ—
+;å†’é ­ã®â†“ã¯æŒ™å‹•ç¢ºèªç”¨ã£ã½ã‹ã£ãŸã®ã§ç„¡ãã¦ã„ã„
 ;PRINTFORML {ITEMSALES:62}
-CALL ITEM_SALES
-
-DRAWLINE
-LC = LINECOUNT
-CALL LIST_ITEM("‘S‚Ä")
-SIF LC != LINECOUNT
+;è³¼å…¥æ¡ä»¶è¨­å®š
+FOR LOCAL, 0, 1000
+	CALL ITEMDATA(LOCAL, "SALES")
+	ITEMSALES:LOCAL = RESULT
+NEXT
+IF !ãƒ«ãƒ¼ãƒ—
 	DRAWLINE
-;‚Æ‚è‚ ‚¦‚¸–³ðŒ‚É‘S•”•\Ž¦‚É‚µ‚½‚ªTYPEŽw’è‚à‰Â”\
-PRINTFORML w“ü‚·‚éƒAƒCƒeƒ€‚ð‘I‚ñ‚Å‚­‚¾‚³‚¢ ŠŽ‹à:\\%TOSTR(MONEY,"#,###")%
-	CALL SHOW_ITEM
+	CALL LIST_ITEM("å…¨ã¦")
+ENDIF
 DRAWLINE
-;ARG‚Í‚½‚Ô‚ñ‰Í“¶‚©‚ç‚Ì“¹‹ïw“ü‚Ì–¼ŽcHiŠ„ˆøw“ü‚Ì­Õ‚ªj‚ÅŽg‚Á‚Ä‚È‚¢‚ª‚»‚Ì‚Ü‚Ü
-SIF !ARG
-	PRINTL [200] - ’²‹³ƒAƒCƒeƒ€@[300] - Á–Õ•i@[400] - “ú—p•i@[500] - ˆùH•¨@[600] - ‘fŽ¿@[700] - ‘ÌŽ¿•Ï‰»
-PRINT [999] - ‘S‚Ä•\Ž¦@@@[100] - –ß‚é
+;ã¨ã‚Šã‚ãˆãšç„¡æ¡ä»¶ã«å…¨éƒ¨è¡¨ç¤ºã«ã—ãŸãŒTYPEæŒ‡å®šã‚‚å¯èƒ½
+PRINTFORML è³¼å…¥ã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã‚’é¸ã‚“ã§ãã ã•ã„ æ‰€æŒé‡‘:%é‡‘é¡è¡¨ç¤º(MONEY)%
+DRAWLINE
+CALL SHOW_SHOPPING("é€šä¿¡è²©å£²", TYPE)
+LCOUNT = RESULT
+DRAWLINE
+PRINTL [990] - å…¨ã¦è¡¨ç¤ºã€€[991] - èª¿æ•™ã‚¢ã‚¤ãƒ†ãƒ ã€€[992] - æ¶ˆè€—å“ã€€[993] - æ—¥ç”¨å“ã€€[994] - é£Ÿæã€€[995] - ãŠé…’ã€€[996] - ç´ è³ª
+PRINT [999] - æˆ»ã‚‹
+INPUT
 
-;æ‚É‹¤’Êˆ—
-;SHOPw“ü‰Â”\‚ÈITEM‚ð’Ç‰Á‚µ‚½‚ç–³Œø”ÍˆÍ‚ð‡‚í‚¹‚é‚±‚Æ
-DO
-	INPUT
-	LOCAL = RESULT
-	SELECTCASE LOCAL
-	CASE 100
-		RETURN 0
-	CASE 999
-		TFLAG:•\Ž¦ƒAƒCƒeƒ€Ží—Þ = 0
-		RESTART
-	CASE 200, 300, 400, 500, 600, 700
-		TFLAG:•\Ž¦ƒAƒCƒeƒ€Ží—Þ = LOCAL / 100
-		RESTART
-	CASE IS < 0, IS > 100,
-	CASE 26, 58, 59, 61, 71, 72, 74, 77, 78
-		; –³Œø”ÍˆÍ
-	CASEELSE
-		SIF !ITEM_TYPE(LOCAL, TFLAG:•\Ž¦ƒAƒCƒeƒ€Ží—Þ)
-			CONTINUE
-		SELECTCASE ITEMSTOCK(LOCAL)
-		CASE 1, 4
-			;
-		CASE 2
-			REUSELASTLINE ”„Ø‚Å‚·
-			;
-		CASE 3
-			REUSELASTLINE ŠŽ‹à‚ª‘«‚è‚Ü‚¹‚ñ
-			;
-		CASE 5
-			REUSELASTLINE Šù‚É\•ªŽ‚Á‚Ä‚¢‚Ü‚·
-			;
-		CASEELSE
-			; ŽŸ‚ÌƒXƒeƒbƒv‚Ö
-			BREAK
-		ENDSELECT
+;æˆ»ã‚‹
+IF RESULT == 999
+	ãƒ«ãƒ¼ãƒ— = 0
+	RETURN
+ELSEIF INRANGE(RESULT, 990, 996)
+	SELECTCASE RESULT
+	CASE 990
+		TYPE = 
+	CASE 991
+		TYPE = èª¿æ•™
+	CASE 992
+		TYPE = æ¶ˆè€—å“
+	CASE 993
+		TYPE = æ—¥ç”¨å“
+	CASE 994
+		TYPE = é£Ÿæ
+	CASE 995
+		TYPE = ãŠé…’
+	CASE 996
+		TYPE = ç´ è³ª
 	ENDSELECT
-LOOP 1
-
-;w“üˆ—–{‘Ì
-SELECTCASE LOCAL
-CASE 60, 62
-	PRINTFORML %ITEMNAME:LOCAL%‚ðK“¾‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		SELECTCASE LOCAL
-		;CASE 61
-		;	TALENT:MASTER:’²‡’mŽ¯ = 1
-		CASE 62
-			TALENT:MASTER:‹Ö’f‚Ì’mŽ¯ = 1
-		ENDSELECT
-		ITEMSALES:LOCAL = -1
-	ENDIF
-CASE 63
-	PRINTFORML y‹ZIUPz‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		ABL:MASTER:‹ZI += 1
-	ENDIF
-CASE 64
-	PRINTFORML y‹ZIDOWNz‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		ABL:MASTER:‹ZI -= 1
-	ENDIF
-CASE 65
-	PRINTFORML y‰˜–¼•Ôãz‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		CFLAG:MASTER:329 -= 1
-	ENDIF
-CASE 66
-	PRINTFORML y‰˜L‘Ï«UPz‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		TALENT:MASTER:61 += 1
-	ENDIF
-CASE 67
-	PRINTFORML y‰˜L‘Ï«DOWNz‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		TALENT:MASTER:61 -= 1
-	ENDIF
-;CASE 71
-;	PRINTFORML y–ò‚ÌÞ—¿(‘o)z‚ðw“ü‚µ‚Ü‚·‚©H
-;	CALL ASK_YN
-;	SIF RESULT
-;		RESTART
-;	PRINTL ’N‚ÉŽg‚¢‚Ü‚·‚©H
-;	CALL SHOW_CHARA_LIST("ƒIƒ“ƒi")
-;	LOCAL:1 = RESULT
-;	SELECTCASE LOCAL:1
-;	CASE 999
-;	CASEELSE
-;		PRINTFORMW %CALLNAME:(LOCAL:1)%‚Í‚Ó‚½‚È‚è‚É‚È‚è‚Ü‚µ‚½
-;		MONEY -= ITEMPRICE:LOCAL
-;		TALENT:(LOCAL:1):«•Ê |= 2
-;		MAXBASE:(LOCAL:1):2 = 10000
-;		MAXBASE:(LOCAL:1):¸—Í = 1000
-;		MAXBASE:(LOCAL:1):–u‹N = 1500
-;		SIF BASE:(LOCAL:1):¸—Í > 1000
-;			BASE:(LOCAL:1):¸—Í = 1000
-;	ENDSELECT
-;CASE 72
-;	PRINTFORML y–ò‚ÌÞ—¿(Á)z‚ðw“ü‚µ‚Ü‚·‚©H
-;	CALL ASK_YN
-;	SIF RESULT
-;		RESTART
-;	PRINTL ’N‚ÉŽg‚¢‚Ü‚·‚©H
-;	CALL SHOW_CHARA_LIST("‚Ó‚½‚È‚è")
-;	LOCAL:1 = RESULT
-;	SELECTCASE LOCAL:1
-;	CASE 999
-;	CASEELSE
-;		PRINTFORMW %CALLNAME:(LOCAL:1)%‚Í—‚ÌŽq‚É‚È‚è‚Ü‚µ‚½
-;		MONEY -= ITEMPRICE:LOCAL
-;		TALENT:(LOCAL:1):«•Ê = 1
-;		MAXBASE:(LOCAL:1):2 = 0
-;		MAXBASE:(LOCAL:1):¸—Í = 0
-;	ENDSELECT
-;CASE 73
-;	PRINTFORML yÂ‚¢ƒLƒƒƒ“ƒfƒBz‚ðw“ü‚µ‚Ü‚·‚©H
-;	CALL ASK_YN
-;	SIF RESULT
-;		RESTART
-;	PRINTL ’N‚ÉŽg‚¢‚Ü‚·‚©H
-;	FOR LOCAL:1, 0, CHARANUM
-;		SIF TALENT:(LOCAL:1):«•Ê == 2
-;			CONTINUE
-;		SIF TALENT:(LOCAL:1):•ê“û‘ÌŽ¿
-;			CONTINUE
-;		SIF CFLAG:(LOCAL:1):o‹Ö
-;			CONTINUE
-;		PRINTFORML [{LOCAL:1, 3}] - %CALLNAME:(LOCAL:1)% 
-;	NEXT
-;	PRINTFORML 
-;	PRINTL [999] - –ß‚é
-;	DO
-;		INPUT
-;		LOCAL:1 = RESULT
-;		SELECTCASE LOCAL:1
-;		CASE 999
-;			BREAK
-;		CASE 0 TO CHARANUM - 1
-;			SIF TALENT:(LOCAL:1):«•Ê == 2
-;				BREAK
-;			SIF TALENT:(LOCAL:1):•ê“û‘ÌŽ¿
-;				BREAK
-;			SIF CFLAG:(LOCAL:1):o‹Ö
-;				BREAK
-;			PRINTFORMW %CALLNAME:(LOCAL:1)%‚Í[•ê“û‘ÌŽ¿]‚ð“¾‚Ü‚µ‚½
-;			MONEY -= ITEMPRICE:LOCAL
-;			TALENT:(LOCAL:1):•ê“û‘ÌŽ¿ = 1
-;			BREAK
-;		ENDSELECT
-;	LOOP 1
-;CASE 74
-;	PRINTFORML yÔ‚¢ƒLƒƒƒ“ƒfƒBz‚ðw“ü‚µ‚Ü‚·‚©H
-;	CALL ASK_YN
-;	SIF RESULT
-;		RESTART
-;	PRINTL ’N‚ÉŽg‚¢‚Ü‚·‚©H
-;	CALL SHOW_CHARA_LIST("”ñˆ—")
-;	LOCAL:1 = RESULT
-;	SELECTCASE LOCAL:1
-;	CASE 999
-;	CASEELSE
-;		PRINTFORMW %CALLNAME:(LOCAL:1)%‚Ìˆ—–Œ‚ªÄ¶‚µ‚Ü‚µ‚½
-;		MONEY -= ITEMPRICE:LOCAL
-;		TALENT:(LOCAL:1):ˆ— = 2
-;	ENDSELECT
-;CASE 77
-;	PRINTFORML y’ƒF‚ÌƒLƒƒƒ“ƒfƒBz‚ðw“ü‚µ‚Ü‚·‚©H
-;	CALL ASK_YN
-;	SIF RESULT
-;		RESTART
-;	PRINTL ’N‚ÉŽg‚¢‚Ü‚·‚©H
-;	CALL SHOW_CHARA_LIST("lŠÔŽ¨")
-;	LOCAL:1 = RESULT
-;	SELECTCASE LOCAL:1
-;	CASE 999
-;	CASEELSE
-;		PRINTFORML [4]ƒlƒRƒ~ƒ~
-;		PRINTFORML [3]ƒCƒkƒ~ƒ~
-;		PRINTFORML [2]ƒEƒTƒ~ƒ~
-;		PRINTFORML [1]“®•¨Ž¨
-;		PRINTFORML 
-;		PRINTFORML [0]‚â‚Á‚Ï‚â‚ß
-;		DO
-;			INPUT
-;			SELECTCASE RESULT
-;			CASE 0
-;				RESTART
-;			CASE 1, 2, 3, 4
-;				MONEY -= ITEMPRICE:LOCAL
-;				TALENT:(LOCAL:1):“®•¨Ž¨ = RESULT
-;				PRINTFORMW %CALLNAME:(LOCAL:1)%‚É%GET_TALENTNAME(GETNUM(TALENT, "“®•¨Ž¨"), TALENT:(LOCAL:1):“®•¨Ž¨)%‚ª¶‚¦‚Ü‚µ‚½
-;				BREAK
-;			CASEELSE
-;			ENDSELECT
-;		LOOP 1
-;	ENDSELECT
-;CASE 78
-;	PRINTFORML y…F‚ÌƒLƒƒƒ“ƒfƒBz‚ðw“ü‚µ‚Ü‚·‚©H
-;	CALL ASK_YN
-;	SIF RESULT
-;		RESTART
-;	PRINTL ’N‚ÉŽg‚¢‚Ü‚·‚©H
-;	CALL SHOW_CHARA_LIST("ƒPƒ‚ƒ~ƒ~")
-;	LOCAL:1 = RESULT
-;	SELECTCASE LOCAL:1
-;	CASE 999
-;	CASEELSE
-;		PRINTFORMW %CALLNAME:(LOCAL:1)%‚Ì%GET_TALENTNAME(GETNUM(TALENT, "“®•¨Ž¨"), TALENT:(LOCAL:1):“®•¨Ž¨)%‚ªÁ‚¦‚Ü‚µ‚½
-;		MONEY -= ITEMPRICE:LOCAL
-;		TALENT:(LOCAL:1):“®•¨Ž¨ = 0
-;	ENDSELECT
-CASE 95
-	PRINTFORML ‰ÙŽqÜ‚è‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		ITEM:LOCAL ++
-	ENDIF
-CASE 94
-	PRINTFORML yƒNƒŠƒXƒ}ƒXƒvƒŒƒ[ƒ“ƒgz‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		MONEY -= ITEMPRICE:LOCAL
-		ITEM:LOCAL ++
-		PRINTFORML ƒvƒŒƒ[ƒ“ƒg‚ð”ƒ‚¢‚Ü‚µ‚½
-		PRINTFORMW “~‚Ì24“úŒÀ’è‚ÅAƒf[ƒg’†‚É“n‚¹‚Ü‚·
-	ENDIF
-
-;‚Ü‚Æ‚ß”ƒ‚¢‚Ío—ˆ‚é•û‚ª‚¢‚¢‚Ì‚©¸»‚·‚é‚È‚ç‚Å‚«‚é‚Ì‚ÍƒIƒJƒVƒC‚Ì‚©
-;‘å—Ê‚ÉŽg‚¤‚à‚Ì‚Å‚à–³‚³‚»‚¤‚¾‚µH‚Æ‚¢‚¤‚±‚Æ‚ÅŒ»ó‚Ìˆ—‚ðˆø‚«Œp‚®
-;‚±‚±‚Ì•ªŠò‚ðƒRƒƒ“ƒgƒAƒEƒg‚·‚ê‚Î‚Ü‚Æ‚ß”ƒ‚¢‰Â”\
-CASE 41
-	MONEY -= ITEMPRICE:LOCAL
-	ITEM:LOCAL ++
-	PRINTW ›Z–ò‚ð¸»‚µ‚Ü‚µ‚½
-	RESTART
-
-;•¡”ŠŽƒAƒCƒeƒ€
-CASE 40 TO 60, 91, 92,
-	CALL ITEM_MATOMEGAI(LOCAL)
-;’P•iƒAƒCƒeƒ€
-CASE 0 TO 39
-	PRINTFORML %ITEMNAME:LOCAL%‚ðw“ü‚µ‚Ü‚·‚©H
-	CALL ASK_YN
-	IF !RESULT
-		ITEM:LOCAL ++
-		IF ARG == 1
-			MONEY -= ITEMPRICE:LOCAL / 3
-		ELSE
-			MONEY -= ITEMPRICE:LOCAL
-		ENDIF
-		IF LOCAL == 36 && ITEM:‰ó‚ê‚½ŽP
-			PRINTFORMW V‚µ‚¢‚Ì‚ð”ƒ‚Á‚½‚Ì‚Å‰ó‚ê‚½ŽP‚Íˆ•ª‚µ‚Ü‚µ‚½
-			ITEM:‰ó‚ê‚½ŽP = 0
-		ENDIF
-		SETBIT FLAG:ƒAƒCƒeƒ€w“üÏ‚Ý, LOCAL
+ELSEIF INRANGE(RESULT, 0, 1000)
+	SELECT_ITEM = RESULT
+	SELECTCASE ITEMSTOCK(SELECT_ITEM)
+	CASE 1, 4
+		PRINTW ç„¡åŠ¹ãªå…¥åŠ›ã§ã™
+	CASE 2
+		PRINTW å£²åˆ‡ã§ã™
+	CASE 3
+		PRINTW æ‰€æŒé‡‘ãŒè¶³ã‚Šã¾ã›ã‚“
+	CASE 5
+		PRINTW æ‰€æŒé‡ãŒé™ç•Œã§ã™
+	CASEELSE
+		CALL ITEMDATA(SELECT_ITEM, "è³¼å…¥")
+		ãƒ«ãƒ¼ãƒ— = 0
 		RESTART
-	ENDIF
-ENDSELECT
+	ENDSELECT
+	LCOUNT ++
+ENDIF
+ãƒ«ãƒ¼ãƒ— = 1
+CLEARLINE 7 + LCOUNT
 RESTART
 
+;----------------------------------------------------------------------
+;åŸºæœ¬ã®ãŠåº—ãƒ¡ãƒ‹ãƒ¥ãƒ¼
+;----------------------------------------------------------------------
+@SHOW_SHOPPING(è²©å£²åº—, TYPE, å‰²å¼•)
+#DIMS è²©å£²åº—
+#DIMS TYPE
+#DIM å‰²å¼•
+#DIM è¡¨ç¤ºæ•°
+#DIM è¡¨ç¤ºè¡Œ
+#DIM å€¤æ®µ
+è¡¨ç¤ºæ•° = 0
+è¡¨ç¤ºè¡Œ = 0
+FOR LOCAL, 0 , 1000
+	CALL ITEMDATA(LOCAL, "SHOP:" + è²©å£²åº—)
+	IF RESULT
+		IF TYPE != ""
+			CALL ITEMDATA(LOCAL, "TYPE:" + TYPE)
+		ELSE
+			RESULT = 1
+		ENDIF
+		IF RESULT
+			å€¤æ®µ = ITEMPRICE:LOCAL * (100 - å‰²å¼•) / 100
+			SELECTCASE ITEMSTOCK(LOCAL, å€¤æ®µ)
+			CASE 1
+				LOCALS:1 = å­˜åœ¨ã—ãªã„
+				CONTINUE
+			CASE 2
+				LOCALS:1 = å£²åˆ‡
+				SETCOLOR C_GRAY
+			CASE 3
+				LOCALS:1 = %é‡‘é¡è¡¨ç¤º(å€¤æ®µ)%
+				SETCOLOR C_GRAY
+			CASE 4
+				LOCALS:1 = å°å°
+				CONTINUE
+			CASE 5
+				LOCALS:1 = æŒã¡ãã‚Œãªã„
+				SETCOLOR C_GRAY
+			CASEELSE
+				LOCALS:1 = %é‡‘é¡è¡¨ç¤º(å€¤æ®µ)%
+			ENDSELECT
+			LOCALS = [{LOCAL,2}]%ITEMNAME:LOCAL%
+			PRINTFORM %LOCALS, 24, LEFT% %LOCALS:1, 8% 
+			RESETCOLOR
+			è¡¨ç¤ºæ•° ++
+			IF è¡¨ç¤ºæ•° % 4 == 0
+				PRINTL 
+				è¡¨ç¤ºè¡Œ ++
+			ENDIF
+		ENDIF
+	ENDIF
+NEXT
+IF è¡¨ç¤ºæ•° % 4 != 0
+	PRINTL 
+	è¡¨ç¤ºè¡Œ ++
+ENDIF
+RETURN è¡¨ç¤ºè¡Œ
+
+;---------------------------------------------------------------------
+;ITEMæ‰€æŒæ•°ãƒªã‚¹ãƒˆè¡¨ç¤ºé–¢æ•°
+;---------------------------------------------------------------------
+@LIST_ITEM(TYPE = "å…¨ã¦")
+#DIMS TYPE
+#DIM è¡¨ç¤ºæ•°
+
+SELECTCASE TYPE
+CASE "å…¨ã¦"
+	CALL LIST_ITEM("èª¿æ•™")
+	CALL LIST_ITEM("æ—¥ç”¨å“")
+	CALL LIST_ITEM("ç´ è³ª")
+	CALL LIST_ITEM("ä½“è³ªå¤‰åŒ–")
+	CALL LIST_ITEM("èª¿åˆç‰©")
+	CALL LIST_ITEM("å¼¾å¹•")
+	CALL LIST_ITEM("æ¶ˆè€—å“")
+	CALL LIST_ITEM("ãŠé…’")
+	CALL LIST_ITEM("é£Ÿæ")
+	CALL LIST_ITEM("é‡Žèœ")
+	CALL LIST_ITEM("ãŠè‚‰")
+	CALL LIST_ITEM("ãƒãƒ§ã‚³")
+	CALL LIST_ITEM("å›žå¾©")
+	CALL LIST_ITEM("åœ’èŠ¸ç”¨å“")
+	CALL LIST_ITEM("ç´ æ")
+	CALL LIST_ITEM("è¡£è£…")
+	CALL LIST_ITEM("æ›¸ç‰©")
+	CALL LIST_ITEM("ç‰¹æ®Š")
+	CALL LIST_ITEM("ãã®ä»–")
+CASEELSE
+	;å…¨éƒ¨å›žã™
+	è¡¨ç¤ºæ•° = 0
+	FOR LOCAL, 0, 1000
+		CALL ITEMDATA(LOCAL, "TYPE:" + TYPE)
+		IF RESULT && ITEM:LOCAL
+			PRINTFORMLC %ITEMNAME:LOCAL%({ITEM:LOCAL})
+			è¡¨ç¤ºæ•° ++
+			SIF è¡¨ç¤ºæ•° % 5 == 0
+				PRINTL 
+		ENDIF
+	NEXT
+	SIF è¡¨ç¤ºæ•° % 5 != 0
+		PRINTL 
+ENDSELECT
 
 ;----------------------------------------------------------------------
-;  ƒƒjƒ…[‚Ì’ÊM”Ì”„‚ÅŽg—p‚³‚ê‚é€–Ú‚Ì•\Ž¦ƒƒjƒ…[
-;	ARGS:0 ‚Í •\Ž¦ƒAƒCƒeƒ€‚Ìƒ^ƒCƒv
-;	ARG:0 (DISCOUNT) ‚Í‰Í“¶—p
-@SHOW_ITEM, ARGS:0 = "SHOP", ARG:0 = 1
-#DIM DISCOUNT
-#DIM WIDTH
-#DIM €–Ú”
-#DIM LOOP_LO
-#DIM LOOP_HI
-DISCOUNT = MAX( 1, ARG:0 )
-
-DRAWLINE
-WIDTH = GETCONFIG("PRINTC‚Ì•¶Žš”")
-€–Ú” = 0
-CALL ITEM_RANGE, ARGS
-LOOP_LO = RESULT:0
-LOOP_HI = RESULT:1
-
-FOR LOCAL,LOOP_LO,LOOP_HI
-	;•\Ž¦‚µ‚È‚¢
-
-	;ŽG’(48)‚ð•\Ž¦‚³‚¹‚Ä‚¢‚È‚©‚Á‚½‚Ì‚Í‚È‚ºH
-	;SIF LOCAL == 48
-	;	CONTINUE
-	;ö—¯Žð‚Æ–òŽðA‰Í“¶‚Ì“XˆÈŠO‚Å‚Íƒ`ƒF[ƒ“ƒ\[‚ðŠO‚µ‚Ä‚¨‚­
-	SIF GROUPMATCH(LOCAL, 55, 58, 59, 71, 72, 73, 74, 75, 76, 77, 78)
-		CONTINUE
-	SIF ARG:0 == 1 && GROUPMATCH(LOCAL, 26)
-		CONTINUE
-	SIF GROUPMATCH( ITEMSTOCK(LOCAL), 1, 4 )
-		CONTINUE
-	SIF ARGS:0 == "SHOP" && !ITEM_TYPE(LOCAL, TFLAG:•\Ž¦ƒAƒCƒeƒ€Ží—Þ)
-		CONTINUE
-
-	LOCALS = [{LOCAL,2}]%ITEMNAME:LOCAL%
-	SELECTCASE ITEMSTOCK(LOCAL)
-	;”„‚èØ‚ê
-	CASE 2
-		LOCALS:1 = ”„Ø
-		SETCOLOR 150,150,150
-	CASE 5
-		LOCALS:1 = 
-		SETCOLOR 150,150,150
-	CASEELSE
-		LOCALS:1 = {ITEMPRICE:LOCAL / DISCOUNT}
-	ENDSELECT
-	PRINTFORM %LOCALS,WIDTH,LEFT%%LOCALS:1,7% 
-	RESETCOLOR
-	€–Ú” ++
-	SIF €–Ú” % PRINTCPERLINE() == 0
-		PRINTL
-NEXT
-PRINTL
+;è²·ã†å‰ã«æœ€çµ‚ãƒã‚§ãƒƒã‚¯ã‚’ã™ã‚‹ã‚‚ã®
+;ITEMDATAã‹ã‚‰å‘¼ã°ã‚Œã‚‹
+;è³¼å…¥å¾Œã©ã†ãªã‚‹ã‹ã¯ã‚¢ã‚¤ãƒ†ãƒ æ¬¡ç¬¬ï¼ˆä¸»ã«ç´ è³ªï¼‰
+;----------------------------------------------------------------------
+@SHOP_ASK(ARG, å‰²å¼•)
+#DIM å‰²å¼•
+#DIM price
+PRINTFORML %ITEMNAME:ARG%ã‚’è³¼å…¥ã—ã¾ã™ã‹ï¼Ÿ
+CALL ASK_YN
+IF !RESULT
+	IF ITEMPRICE:ARG * (100 - å‰²å¼•) / 100 <= MONEY
+		price = ITEMPRICE:ARG * (100 - å‰²å¼•) / 100
+		MONEY -= price
+		PRINTFORMW %ITEMNAME:ARG%ã‚’%é‡‘é¡è¡¨ç¤º(price)%ã§è³¼å…¥ã—ã¾ã—ãŸ
+	ELSE
+		PRINTFORMW ãŠé‡‘ãŒè¶³ã‚Šãªã„â€¦
+		RETURN 2
+	ENDIF
+ENDIF
+RETURN RESULT
 
 ;--------------------------------------------------------------
-; ITEM_RANGE
-;	ŠeŽí—Þ‚ÌITEM‚Ì’l‚Ì”ÍˆÍ‚ÌÅ¬’l‚ÆÅ‘å’l+1‚ð RESULT:0 ‚Æ RESULT:1 ‚Å•Ô‚·
-;	ƒ‹[ƒv‚ð‰ñ‚·‚½‚ß‚Ì‚à‚Ì‚È‚Ì‚ÅA”ÍˆÍ“à‚Å‚à•K‚¸‚µ‚àŽw’è‚ÌŽí•Ê‚ÌITEM‚Æ‚ÍŒÀ‚ç‚È‚¢B
-;	ITEM_TYPE(S)‚ÅŠm”F‚·‚é‚±‚Æ
+;ã‚¢ã‚¤ãƒ†ãƒ ã¾ã¨ã‚è²·ã„é–¢æ•°
+;ä»»æ„ã®å€‹æ•°ã§è³¼å…¥ã§ãã‚‹ã‚‚ã®ã¯ã“ã‚Œ
+;ã†ã©ã‚“ã¡ã‚ƒã‚“ã‹ã‚‰ã¾ã¨ã‚è²·ã„ã—ãŸã‹ã£ãŸã®ã§ç‹¬ç«‹é–¢æ•°åŒ–
+;å¿…ãšå…ˆã«@ITEMSTOCKã§åˆ¤å®šã—ã¦è³¼å…¥å¯èƒ½ãªã‚¢ã‚¤ãƒ†ãƒ ã®ã¿ã§å‘¼ã³å‡ºã™ã“ã¨
+;å˜ä½“è³¼å…¥å°‚ç”¨ã ã‚ã†ãŒã¾ã¨ã‚è²·ã„å¯èƒ½ã ã‚ã†ãŒè³¼å…¥å¯ä¸å¯ã®åˆ¤å®šã¯å¿…è¦ãªã®ã§å…ˆã«å…±é€šã§è¡Œã£ã¦ä¸‹ã•ã„
+;ARGï¼šè³¼å…¥å¯¾è±¡ã‚¢ã‚¤ãƒ†ãƒ 
+;è²·ã£ãŸã‚‰å€¤æ®µã‚’è¿”ã™
 ;--------------------------------------------------------------
-@ITEM_RANGE, ARGS = "", ARG = 0
-#LOCALSIZE 1
-#DIM LO
-#DIM HI
-LO = 0
-HI = 1000
-SIF ARGS == ""
-	ARGS '= TOSTR( ARG )
-SELECTCASE ARGS
-CASE "‘S‚Ä", "0"
-	;0`1000
-CASE "SHOP", "1"
-	LO = 0
-	HI = 100
-CASE "’²‹³", "SHOP_’²‹³", "2"
-	LO = 0
-	HI = 30
-CASE "Á–Õ•i", "SHOP_Á–Õ•i", "3"
-	LO = 40
-	HI = 92
-CASE "“ú—p•i", "SHOP_“ú—p•i", "4"
-	LO = 20
-	HI = 100
-CASE "ˆùH•¨", "SHOP_ˆùH•¨", "5"
-	LO = 47
-	HI = 60
-CASE "‘fŽ¿", "SHOP_‘fŽ¿", "6"
-	LO = 60
-	HI = 70
-CASE "‘ÌŽ¿•Ï‰»", "SHOP_‘ÌŽ¿•Ï‰»", "7"
-	LO = 70
-	HI = 80
-
-;ƒRƒ}ƒ“ƒh—p
-; ˆÈ‰º‚Íd•¡‚·‚é
-CASE "‰Í“¶“¹‹ï", "10"
-	;ƒv[ƒ‹‚Æ’²‹³“¹‹ï
-	LO = 0
-	HI = 40
-CASE "‚¤‚³‚¬–ò•i", "20"
-;‚¤‚³‚¬—p
-	LO = 40
-	HI = 600
-CASE "HÞ‚Ì”ƒ‚¢o‚µ", "30"
-	LO = 47
-	HI = 51
-CASE "Žð‰®", "40"
-	LO = 51
-	HI = 60
-
-;ˆÈ~ACSV‚ðŒ©‚È‚ª‚ç“K“–‚É
-
-CASE "‰Ô‰®", "‰€Œ|—p•i", "50"
-;150`‚Í‰€Œ|ŠÖ˜A
-	LO = 150
-	HI = 200
-CASE "ƒ`ƒ‡ƒR", "60"
-	LO = 120
-	HI = 130
-CASE "–ìØ", "70"
-	LO = 350
-	HI = 390
-CASE "‚»‚Ì‘¼", "80"
-;‚¢‚¢–¼‘O‚ðŽv‚¢‚Â‚©‚È‚©‚Á‚½‚Ì‚Å‚±‚ê‚Å
-;ˆË—Š—p•i‚âŒi•i—Þ‚È‚ÇH
-	LO = 100
-	HI = 260
-CASE "ê—p", "90"
-;Œ»ó‚Å‚ÍˆêŽí—Þ‚Ì‚ÝHi–‚…»‚Ìƒyƒ“ƒ_ƒ“ƒg(399)j
-	LO = 399
-	HI = 500
-CASE "‰ñ•œ", "100"
-	LO = 500
-	HI = 600
-CASE "‘fÞ", "110"
-;600`‚Í‘fÞ
-	LO = 600
-	HI = 700
-CASE "‚¨“÷", "120"
-;700`‚Í‚¨“÷
-	LO = 700
-	HI = 800
-CASE "ˆß‘•", "130"
-;800`‚Íˆß‘•HHH
-	LO = 800
-	HI = 900
-CASE "“ÁŽê", "140"
-;900`‚ÍÕ’d‚¾‚¯
-;–¢ŽÀ‘•‚¾‚©‚ç‚Ç‚¤Œ`—e‚µ‚½‚à‚Ì‚©Š´Šo‚ª‚í‚©‚ñ‚È‚¢‚â
-	LO = 900
-	HI = 1000
-ENDSELECT
-RETURN LO, HI
-
-@ITEM_TYPE(ARG,ARG:1)
-#FUNCTION
-SIF ARG < 0 || ARG >= 1000 || ITEMNAME:ARG == ""
-	RETURNF 0
-SELECTCASE ARG:1
-	CASE 0
-		RETURNF 1
-	CASE 2	;’²‹³
-		SIF INRANGE(ARG, 0, 23 )
-			RETURNF 1
-	CASE 3	;Á–Õ•i
-		SIF INRANGE(ARG, 40, 45 ) || GROUPMATCH(ARG, 49, 91)
-			RETURNF 1
-	CASE 4	;“ú—p•i
-		SIF INRANGE(ARG, 30, 39) || GROUPMATCH(ARG, 26, 29)
-			RETURNF 1
-		SIF GROUPMATCH(ARG, 94, 95)
-			RETURNF 1
-	CASE 5	;"ˆùH•¨"
-		SIF INRANGE(ARG, 50, 59)
-			RETURNF 1
-		; ”’•ÄAŽG’
-		SIF GROUPMATCH(ARG, 47, 48)
-			RETURNF 1
-	CASE 6	;"‘fŽ¿"
-		SIF ARG >= 60 && ARG < 70
-			RETURNF 1
-	CASE 7	;"‘ÌŽ¿•Ï‰»"
-		SIF ARG >= 70 && ARG < 80
-			RETURNF 1
-
-	; ˆÈ‰º‚Íd•¡‚·‚é
-	CASE 10	;‰Í“¶“¹‹ï
-		;ƒv[ƒ‹‚Æƒ`ƒF[ƒ“ƒ\[‚Æ’²‹³“¹‹ï
-		SIF ARG == 26 || ARG == 38 || INRANGE(ARG, 0, 23)
-			RETURNF 1
-	CASE 20	;‚¤‚³‚¬–ò•i
-		SIF GROUPMATCH( ARG, 40, 45, 49, 250, 252, 501, 502, 510, 520)
-			RETURNF 1
-	CASE 30	;HÞ‚Ì”ƒ‚¢o‚µ
-		SIF GROUPMATCH( ARG, 47, 48, 50 )
-			RETURNF 1
-	CASE 40	;Žð“X
-		SIF INRANGE(ARG, 51, 59)
-			RETURNF 1
-	CASE 50	;‰Ô‰®
-		SIF INRANGE(ARG, 150, 199)
-			RETURNF 1
-	CASE 60 ;ƒ`ƒ‡ƒR
-		SIF INRANGE(ARG, 120, 129)
-			RETURNF 1
-	CASE 70 ;–ìØ
-		SIF INRANGE(ARG, 350, 389)
-			RETURNF 1
-	CASE 80	;"‚»‚Ì‘¼"
-		SIF INRANGE(ARG, 200, 259)
-			RETURNF 1
-		SIF GROUPMATCH(ARG, 130, 131, 140)
-			RETURNF 1
-		SIF INRANGE(ARG, 101, 110)	;‘Ý–{‚ð’Ç‰Á
-			RETURNF 1
-	CASE 90	;"ê—p"
-		SIF INRANGE(ARG, 399, 499)
-			RETURNF 1
-	CASE 100	;"‰ñ•œ"
-		SIF INRANGE(ARG, 500, 599)
-			RETURNF 1
-	CASE 110	;"‘fÞ"
-		SIF INRANGE(ARG, 600, 699)
-			RETURNF 1
-	CASE 120	;"‚¨“÷"
-		SIF INRANGE(ARG, 700, 799)
-			RETURNF 1
-	CASE 130	;"ˆß‘•"
-		SIF INRANGE(ARG, 800, 899)
-			RETURNF 1
-	CASE 140	;"“ÁŽê"
-		SIF INRANGE(ARG, 900, 999)
-			RETURNF 1
-ENDSELECT
-RETURNF 0
-
-;ITEM_TYPE()‚Ì•¶Žš—ñ‚Å‚Ìƒ^ƒCƒvŽw’è
-@ITEM_TYPES, ARG:0, ARGS:0
-#FUNCTION
-#LOCALSIZE 1
-#DIM TYPE
-
-TYPE = 0
-SELECTCASE ARGS:0
-CASE "‘S‚Ä"
-	RETURNF 1
-CASE "’²‹³", "SHOP_’²‹³"
-	TYPE = 2
-CASE "Á–Õ•i", "SHOP_Á–Õ•i"
-	TYPE = 3
-CASE "“ú—p•i", "SHOP_“ú—p•i"
-	TYPE = 4
-CASE "ˆùH•¨", "SHOP_ˆùH•¨"
-	TYPE = 5
-CASE "‘fŽ¿", "SHOP_‘fŽ¿"
-	TYPE = 6
-CASE "‘ÌŽ¿•Ï‰»", "SHOP_‘ÌŽ¿•Ï‰»"
-	TYPE = 7
-
-; ˆÈ‰º‚Íd•¡‚·‚é
-CASE "‰Í“¶“¹‹ï"
-	;ƒv[ƒ‹‚Æ’²‹³“¹‹ï
-	TYPE = 10
-CASE "‚¤‚³‚¬–ò•i"
-	TYPE = 20
-CASE "HÞ‚Ì”ƒ‚¢o‚µ"
-	TYPE = 30
-CASE "ƒ`ƒ‡ƒR"
-	TYPE = 35
-CASE "Žð‰®"
-	TYPE = 40
-CASE "‰Ô‰®", "‰€Œ|—p•i"
-	TYPE = 50
-CASE "ƒ`ƒ‡ƒR"
-	TYPE = 60
-CASE "–ìØ"
-	TYPE = 70
-CASE "‚»‚Ì‘¼"
-	TYPE = 80
-CASE "ê—p"
-	TYPE = 90
-CASE "‰ñ•œ"
-	TYPE = 100
-CASE "‘fÞ"
-	TYPE = 110
-CASE "‚¨“÷"
-	TYPE = 120
-CASE "ˆß‘•"
-	TYPE = 130
-CASE "“ÁŽê"
-	TYPE = 140
-ENDSELECT
-SIF TYPE
-	RETURNF ITEM_TYPE( ARG, TYPE )
-RETURNF 0
-
-
-;ðŒ•t‚«ƒAƒCƒeƒ€‚Ìˆ—
-@ITEM_SALES
-;ITEMSALES = 0 w“ü‰Â
-;ITEMSALES = -1 ”„Ø
-;ITEMSALES = -2 ••ˆó
-;‹ZI
-IF ABL:MASTER:‹ZI < 5
-	ITEMSALES:y‹ZIUPz = 0
-ELSE
-	ITEMSALES:y‹ZIUPz = -2
-ENDIF
-IF ABL:MASTER:‹ZI
-	ITEMSALES:y‹ZIDOWNz = 0
-ELSE
-	ITEMSALES:y‹ZIDOWNz = -2
-ENDIF
-
-;‰˜L‘Ï«
-IF TALENT:MASTER:‰˜L‘Ï« < 2
-	ITEMSALES:y‰˜L‘Ï«UPz = 0
-ELSE
-	ITEMSALES:y‰˜L‘Ï«UPz = -2
-ENDIF
-	
-IF TALENT:MASTER:‰˜L‘Ï« > -2
-	ITEMSALES:y‰˜L‘Ï«DOWNz = 0
-ELSE
-	ITEMSALES:y‰˜L‘Ï«DOWNz = -2
-ENDIF
-
-;TSLv
-;	–¢ŽÀ‘•(ITEM.csv‚Å‚ÍƒRƒƒ“ƒgƒAƒEƒg)
-IF ABL:MASTER:TSLv > 4
-	ITEMSALES:70 = -2
-ENDIF
-
-SIF TALENT:MASTER:‹Ö’f‚Ì’mŽ¯
-	ITEMSALES:y‹Ö’f‚Ì’mŽ¯z = -1
-;SIF TALENT:MASTER:’²‡’mŽ¯
-;	ITEMSALES:y’²‡’mŽ¯z = -1
-;–¢ŽÀ‘•
-SIF TALENT:MASTER:‰˜L‘Ï« == 2
-	ITEMSALES:60 = -1
-
-FOR LOCAL, 0, 100
-	;ITEMSTOCK‚Å’e‚­‚Ì‚Ål—¶‚µ‚È‚¢
-	SIF !STRLENS(ITEMNAME:LOCAL)
-		CONTINUE
-	SELECTCASE LOCAL
-		;ˆêŒÂ‚Ü‚Å
-		CASE 0 TO 39, 94, 95
-			ITEMSALES:LOCAL = 0
-			SIF ITEM:LOCAL
-				ITEMSALES:LOCAL = -1
-			;Á”ïƒAƒCƒeƒ€‚ÍÄ“xw“ü‚Å‚«‚é‚æ‚¤‚É—áŠOˆ—
-			SIF GROUPMATCH(ITEMNAME:LOCAL, "ƒ[ƒ^[", "Ü‚èô‚ÝŽP", "ƒNƒŠƒXƒ}ƒXƒvƒŒƒ[ƒ“ƒg", "‰ÙŽqÜ‚è")
-				CONTINUE
-			;”O‚Ì‚½‚ßƒGƒ‰[”ð‚¯
-			IF !INRANGE(LOCAL, 0, 39)
-			ELSEIF GETBIT(FLAG:ƒAƒCƒeƒ€w“üÏ‚Ý, LOCAL)
-				ITEMSALES:LOCAL = -1
-			ENDIF
-		;›Z–ò
-		CASE 41
-			ITEMSALES:LOCAL = -2
-			SIF ABL:MASTER:‹³—{ >= 2
-				ITEMSALES:LOCAL = 0
-		;‹Ö’f
-		CASE 70 TO 100
-			;”„Ø‚Ìê‡‚Í‚»‚Ì‚Ü‚Ü
-			SIF ITEMSALES:LOCAL == -1
-				CONTINUE
-			ITEMSALES:LOCAL = -2
-			;eraTW‚Å‚ÍASSI‚ª”­¶‚µ‚È‚¢‚Ì‚Å‘‚«Š·‚¦‚½
-			SELECTCASE LOCAL
-			CASE 90, 71 TO 78
-			;‹Ö’f‚Ì’mŽ¯
-				SIF TALENT:MASTER:‹Ö’f‚Ì’mŽ¯
-					ITEMSALES:LOCAL = 0
-				;LOCAL:1 = 
-				SELECTCASE ITEMNAME:LOCAL
-				CASE "–ò‚ÌÞ—¿(‘o)"
-					SIF FINDCHARA(TALENT:«•Ê, 1) == -1
-						ITEMSALES:LOCAL = -2
-				CASE "–ò‚ÌÞ—¿(Á)"
-					SIF FINDCHARA(TALENT:«•Ê, 3) == -1
-						ITEMSALES:LOCAL = -2
-				CASE "Â‚¢ƒLƒƒƒ“ƒfƒB"
-				;‘Ì‚ª¬’·‚·‚éƒLƒƒƒ“ƒfƒBB•ê“û‘ÌŽ¿‚É‚È‚éAƒRƒƒ“ƒgƒAƒEƒgó‘Ô
-				
-				CASE "Ô‚¢ƒLƒƒƒ“ƒfƒB"
-				;‘Ì‚ªŽá•Ô‚éƒLƒƒƒ“ƒfƒBBˆ—–Œ‚ªÄ¶‚·‚é
-				;‘Sˆõ‚ªˆ—‚Å‰‚ ‚È‚½‚Ìê‡‚Í”²‚¯‚¿‚á‚¤iƒIƒgƒR‚ÍTALENT:ˆ— == 0j‚¯‚Ç
-				;‚»‚±‚Ü‚Å‚â‚é‚Ìƒƒ“ƒhƒC
-					SIF ALLSAMES(-1, FINDCHARA(TALENT:ˆ—, 0), FINDCHARA(TALENT:ˆ—, -1))
-						ITEMSALES:LOCAL = -2
-				CASE "’ƒF‚ÌƒLƒƒƒ“ƒfƒB"
-				;b‚Ì“Á«‚ð“¾‚éƒLƒƒƒ“ƒfƒBB“®•¨Ž¨‚ª¶‚¦‚é
-					SIF FINDCHARA(TALENT:“®•¨Ž¨, 0) == -1
-						ITEMSALES:LOCAL = -2
-				CASE "…F‚ÌƒLƒƒƒ“ƒfƒB"
-				;b‚Ì“Á«‚ð–³‚­‚·ƒLƒƒƒ“ƒfƒBB“®•¨Ž¨‚ªÁ‚¦‚é
-					SIF !SUMCARRAY(TALENT:“®•¨Ž¨)
-						ITEMSALES:LOCAL = -2
-				ENDSELECT
-			CASE 70, 91, 92
-			;’²‡’mŽ¯
-			;3‚Â‚Æ‚à–¢ŽÀ‘•
-				SIF TALENT:MASTER:’²‡’mŽ¯
-					ITEMSALES:LOCAL = 0
-			CASE 95
-			;‰ÙŽqÜ‚è
-				ITEMSALES:LOCAL = 0
-			ENDSELECT
-	ENDSELECT
-NEXT
-
-;‰˜–¼•Ôã
-IF CFLAG:MASTER:329
-	ITEMSALES:65 = 0
-ELSE
-	ITEMSALES:65 = -2
-ENDIF
-
-@EX_SHOPPING(ARGS,ARGS:1,ARG,ARG:1)
-;ARGS ¤•i–¼@ARGS:1 à–¾@ARG “ü—Í‚·‚é”Ô†@ARG:1 ‰¿Ši
-VARSET LOCALS
-SIF !ARG:1
-	ARG:1 = ITEMPRICE:ARG
-LOCALS = [{ARG}] %ARGS% {ARG:1}
-SIF GROUPMATCH( ITEMSTOCK(ARG), 2, 5 )
-	SETCOLOR 150,150,150
-PRINTFORML %LOCALS,48,LEFT%%ARGS:1%
-RESETCOLOR
-
-@BUY_ABLE(ARG,w“üŠz,ŒÂ”=1,ARG:3)
-;ARG=¤•i
-;ARG:1=‰¿ŠiA0‚¾‚ÆITEMPRICE:ARG
-;ARG:2=ŒÂ”
-;ARG:3=ƒZ[ƒ‹i’lˆø‚«—¦j
-;•i•¨‚ðw“ü‚·‚é‚ÆRETURN 1A‚È‚ñ‚â‚©‚ñ‚â‚Å‚µ‚Ä‚¢‚È‚¢‚ÆRETURN 0
-#DIM ŒÂ”
-#DIM w“üŠz
-SIF !w“üŠz
-	w“üŠz = ITEMPRICE:ARG * ŒÂ”
-
-	w“üŠz = w“üŠz * (100 - ARG:3) / 100
-IF MONEY < w“üŠz
-	PRINTW ‚¨‹à‚ª‘«‚è‚È‚¢
-ELSEIF ARG < 0 || ARG >= 1000 || !STRLENS(ITEMNAME:ARG) || ITEMSALES:ARG == -2
-	PRINTW –³Œø‚È”’l‚Å‚·
-ELSEIF ITEMSALES:ARG == -1
-	PRINTW ”„‚èØ‚ê‚Å‚·
-ELSEIF ITEMSALES:ARG > 0 && ITEMSALES:ARG < ŒÂ”
-	PRINTW ‚»‚ñ‚È‚É‚ ‚è‚Ü‚¹‚ñ
-ELSEIF (ŒÂ” && ITEM:ARG >= (100 - ŒÂ”)) || ITEM:ARG > 99
-	PRINTW \•ªŽ‚Á‚Ä‚¢‚é
-ELSE
-	ITEM:ARG += ŒÂ”
-	MONEY -= w“üŠz
-	SELECTCASE ITEMSALES:ARG
-	CASE IS > 1
-		ITEMSALES:ARG --
-	CASE 1
-		ITEMSALES:ARG = -1
-	ENDSELECT
-	PRINTFORMW %ITEMNAME:ARG%‚ð{w“üŠz}‚Å\@ ŒÂ” > 1 ? {ŒÂ”}ŒÂ #  \@w“ü‚µ‚Ü‚µ‚½
-	RETURN 1
+@ITEM_MATOMEGAI(ARG, å‰²å¼•)
+#DIM å‰²å¼•
+#DIM å€¤æ®µ
+PRINTFORM %ITEMNAME:ARG%ã‚’ã„ãã¤è³¼å…¥ã—ã¾ã™ã‹ï¼Ÿ(åœ¨åº«ï¼š{ITEMSALES:ARG}ã€€æ‰€æŒæ•°ï¼š{ITEM:ARG})
+PRINTL 
+å€¤æ®µ = ITEMPRICE:ARG * (100 - å‰²å¼•) / 100
+;é‡‘æ¬ ã€ã‚¢ã‚¤ãƒ†ãƒ æ•°ã®è¶…éŽã¯ã‚ã¨ã§åˆã‚ã›ã‚‹
+SIF ITEMSALES:ARG
+	PRINTL [ 1] ï¼‘ã€€ã€€
+SIF MIN(ITEMSALES:ARG, æ‰€æŒæ•°åˆ¶é™ - ITEM:ARG) >= 5
+	PRINTL [ 5] ï¼•ã€€ã€€
+SIF MIN(ITEMSALES:ARG, æ‰€æŒæ•°åˆ¶é™ - ITEM:ARG) >= 10
+	PRINTL [10] ï¼‘ï¼ã€€
+SIF MIN(ITEMSALES:ARG, æ‰€æŒæ•°åˆ¶é™ - ITEM:ARG) >= 20
+	PRINTL [20] ï¼’ï¼ã€€
+SIF MIN(ITEMSALES:ARG, æ‰€æŒæ•°åˆ¶é™ - ITEM:ARG) >= 50
+	PRINTL [50] ï¼•ï¼ã€€
+PRINTFORML [{MIN(ITEMSALES:ARG, æ‰€æŒæ•°åˆ¶é™ - ITEM:ARG), 2}] å…¨éƒ¨
+PRINTL [ 0] ã‚„ã‚ã‚‹
+INPUT
+IF INRANGE(RESULT, 1, ITEMSALES:ARG)
+	IF å€¤æ®µ * RESULT > MONEY
+		PRINTFORMW ãŠé‡‘ãŒè¶³ã‚Šãªã„â€¦
+		RETURN 0
+	ELSEIF ITEM:ARG + RESULT > æ‰€æŒæ•°åˆ¶é™
+		PRINTFORMW ãã‚“ãªã«è²·ã£ã¦ã‚‚æŒã¡ãã‚Œãªã„ï¼
+		RETURN 0
+	ENDIF
+	MONEY -= å€¤æ®µ * RESULT
+	ITEMSALES:ARG -= RESULT
+	ITEM:ARG += RESULT
+	PRINTFORMW %ITEMNAME:ARG%ã‚’{RESULT}å€‹ã€%é‡‘é¡è¡¨ç¤º(å€¤æ®µ * RESULT)%ã§è³¼å…¥ã—ã¾ã—ãŸ
+	RETURN å€¤æ®µ
 ENDIF
 RETURN 0
 
-
-
-;ƒAƒCƒeƒ€‚Ü‚Æ‚ß”ƒ‚¢ŠÖ”
-;‚¤‚Ç‚ñ‚¿‚á‚ñ‚©‚ç‚Ü‚Æ‚ß”ƒ‚¢‚µ‚½‚©‚Á‚½‚Ì‚Å“Æ—§ŠÖ”‰»
-;•K‚¸æ‚É@ITEMSTOCK‚Å”»’è‚µ‚Äw“ü‰Â”\‚ÈƒAƒCƒeƒ€‚Ì‚Ý‚ÅŒÄ‚Ño‚·‚±‚Æ
-;’P‘Ìw“üê—p‚¾‚ë‚¤‚ª‚Ü‚Æ‚ß”ƒ‚¢‰Â”\‚¾‚ë‚¤‚ªw“ü‰Â•s‰Â‚Ì”»’è‚Í•K—v‚È‚Ì‚Åæ‚É‹¤’Ê‚Ås‚Á‚Ä‰º‚³‚¢
-;ARGFw“ü‘ÎÛƒAƒCƒeƒ€
-@ITEM_MATOMEGAI(ARG)
-#DIM w“ü‰Â”\”
-#DIM CONST Å‘åŒÂ” = 99
-
-PRINTFORM %ITEMNAME:ARG%‚ð‚¢‚­‚Âw“ü‚µ‚Ü‚·‚©H
-;ITEM:50ˆÈŠO‚ÌŒÂ”ŒÀ’èƒAƒCƒeƒ€‚Å‚à“®‚­‚æ‚¤‚É‚µ‚½i‚±‚±‚ÌSIFˆÈ~‚Ìˆ—‚Å‚ÍŒ³X‚»‚¤‚È‚Á‚Ä‚½j
-;•s‹ï‡o‚é‚©‚à
-;SIF ARG == 50
-SIF ITEMSALES:ARG > 0
-	PRINTFORM (‚ ‚Æ{ITEMSALES:ARG}ŒÂ)
-PRINTL 
-
-w“ü‰Â”\” = MIN( Å‘åŒÂ”  - ITEM:ARG, ( ITEMPRICE:ARG > 0 ? MONEY / ITEMPRICE:ARG # Å‘åŒÂ”  ), ( ITEMSALES:ARG > 0 ? ITEMSALES:ARG # Å‘åŒÂ”  ) )
-w“ü‰Â”\” = LIMIT( w“ü‰Â”\”, 0, Å‘åŒÂ” )
-
-;‹àŒ‡AƒAƒCƒeƒ€”‚Ì’´‰ß‚Í‚ ‚Æ‚Å‡‚í‚¹‚é
-PRINTL [0]  - ‚â‚ß‚é
-SIF w“ü‰Â”\”
- PRINT [1]  - 1@
-SIF w“ü‰Â”\” >= 5
- PRINT [5]  - 5@
-SIF w“ü‰Â”\” >= 10
- PRINT [10] - 10@
-SIF w“ü‰Â”\” >= 20
- PRINT [20] - 20@
-SIF w“ü‰Â”\” >= 50
- PRINT [50] - 50@
-SIF NOSAMES(w“ü‰Â”\”, 0, 1, 5, 10, 20, 50)
- PRINT [99] - ”ƒ‚¦‚é‚¾‚¯
-INPUT
-
-IF RESULT >= 1
-	RESULT = LIMIT( MIN( w“ü‰Â”\”, RESULT ), 0, 99 )
-	;ŒÂ”ŒÀ’è
-	IF ITEMSALES:ARG > 0
-		RESULT = MIN( ITEMSALES:ARG, RESULT )
-		ITEMSALES:ARG -= RESULT
-		SIF ITEMSALES:ARG <= 0
-			ITEMSALES:ARG = -1
-	ENDIF
-	;w“üˆ—
-	ITEM:ARG += RESULT
-	PRINTFORMW %ITEMNAME:ARG%‚ð{RESULT}ŒÂA\\{RESULT * ITEMPRICE:ARG}‚Åw“ü‚µ‚Ü‚µ‚½
-	MONEY -= RESULT * ITEMPRICE:ARG
+;----------------------------------------------------------------------
+;ã‚¢ã‚¤ãƒ†ãƒ ã‚’ã‚«ãƒ¼ãƒˆãƒ³ã§è²·ã†é–¢æ•°
+;è³¼å…¥æ•°ãŒå›ºå®šã®ã‚‚ã®ã¯ã“ã‚Œ,
+;1å€‹ã§ã‚‚æœ€çµ‚ãƒã‚§ãƒƒã‚¯ã‚’é£›ã°ã—ã¦è²·ã†ã®ã«ä½¿ã†
+;ARGï¼šè³¼å…¥å¯¾è±¡ã‚¢ã‚¤ãƒ†ãƒ 
+;ã‚«ãƒ¼ãƒˆãƒ³å•†å“ã¯æ‰€æŒæ•°åˆ¶é™ã‚’è¶…ãˆãŸå ´åˆã§ã‚‚ä½™å‰°åˆ†ã‚’çœã„ã¦è³¼å…¥ã§ãã‚‹
+;å“ç‰©ã‚’è³¼å…¥ã™ã‚‹ã¨å€¤æ®µã‚’è¿”ã™ã€ãªã‚“ã‚„ã‹ã‚“ã‚„ã§è²·ã£ã¦ãªã„ã¨0
+;----------------------------------------------------------------------
+@ITEM_CARTON(ARG, å€¤æ®µ, å€‹æ•°, å‰²å¼•)
+#DIM å€‹æ•°
+#DIM å€¤æ®µ
+#DIM å‰²å¼•
+IF !å€‹æ•°
+	å€‹æ•° = 1
+ELSEIF ITEM:ARG + å€‹æ•° > æ‰€æŒæ•°åˆ¶é™
+	å€‹æ•° = æ‰€æŒæ•°åˆ¶é™ - ITEM:ARG
 ENDIF
+SIF !å€¤æ®µ
+	å€¤æ®µ = ITEMPRICE:ARG * å€‹æ•°
+å€¤æ®µ = å€¤æ®µ * (100 - å‰²å¼•) / 100
 
+IF å€¤æ®µ > MONEY
+	PRINTW ãŠé‡‘ãŒè¶³ã‚Šãªã„â€¦
+ELSEIF ITEMSALES:ARG == -1
+	PRINTW å£²ã‚Šåˆ‡ã‚Œã§ã™
+ELSEIF ITEM:ARG >= æ‰€æŒæ•°åˆ¶é™
+	PRINTW ååˆ†æŒã£ã¦ã„ã‚‹
+ELSE
+	MONEY -= å€¤æ®µ
+	ITEMSALES:ARG -= å€‹æ•°
+	ITEM:ARG += å€‹æ•°
+	PRINTFORMW %ITEMNAME:ARG%ã‚’{å€‹æ•°}å€‹ã€%é‡‘é¡è¡¨ç¤º(å€¤æ®µ)%ã§è³¼å…¥ã—ã¾ã—ãŸ
+	RETURN å€¤æ®µ
+ENDIF
+RETURN 0
 
+;----------------------------------------------------------------------
+;èª¬æ˜Žæ–‡ä»˜ãã®ã‚¢ã‚¤ãƒ†ãƒ é™³åˆ—
+;----------------------------------------------------------------------
+@ITEM_SHOPPING(ARG, èª¬æ˜Žæ–‡, å‰²å¼•)
+#DIMS èª¬æ˜Žæ–‡
+#DIM å‰²å¼•
+#DIM å€¤æ®µ
+å€¤æ®µ = ITEMPRICE:ARG * (100 - å‰²å¼•) / 100
+;åœ¨åº«ç¢ºèª
+CALL ITEMDATA(ARG, "SALES")
+ITEMSALES:ARG = RESULT
+LOCALS = ï¿¥{å€¤æ®µ}
+IF RESULT <= 0
+	SETCOLOR C_GRAY
+	LOCALS = å£²ã‚Šåˆ‡ã‚Œ
+ENDIF
+SIF å€¤æ®µ > MONEY
+	SETCOLOR C_GRAY
+IF ITEM:ARG >= æ‰€æŒæ•°åˆ¶é™
+	SETCOLOR C_GRAY
+	LOCALS = æŒã¦ãªã„
+ENDIF
+LOCALS = [{ARG, 3}] %ITEMNAME:ARG, 22, LEFT% %é‡‘é¡è¡¨ç¤º(å€¤æ®µ)%
 
-;ITEMŠŽ”ƒŠƒXƒg•\Ž¦ŠÖ”
-;u‚Æ‚è‚ ‚¦‚¸Œ»ó‚ÅŒ©‚â‚·‚¢Œ`‚Å‚ÌŽÀ‘•v‚ð‚·‚é‚±‚Æ‚É‚µ‚½
-;–{—ˆ‚Í@ITEM_TYPE‚Å”»’è‚·‚é‚Ù‚¤‚ªƒXƒ}[ƒg‚È‚Ì‚¾‚ªˆø”‚ª®”Œ^‚È‚Ì‚ªƒlƒbƒN‚Å‚ ‚é
-;‚±‚ê‚©‚ç‚à‘’z‚É‘’z‚ðd‚Ë‚Ä‚¢‚­‚Æê’ê—‚ð‚«‚½‚·‚Ì‚ÍŠÔˆá‚¢‚È‚¢‚ª‚Ð‚Æ‚Ü‚¸“ÆŽ©‚É•ª—Þ‚·‚é
-;¡Œã‚Ì”­“W‚É‚Æ‚à‚È‚Á‚ÄŽÀî‚©‚ç˜¨—£‚µ‚Ä‚¢‚­‚¨‚»‚ê‚ª‚ ‚é‚Ì‚Å’ˆÓ
-;‰Ièˆ‚ÉDRAWLINE‚ð‚â‚é‚ÆTYPE == "‘S‚Ä"‚Å“‚¢‚±‚Æ‚É‚È‚é‚Ì‚ÅŒÄ‚Ño‚µŒ³‚Å‚â‚é
-;ITEM‚ª–³‚¢‚Æ‚«‚ÉDRAWLINE“ñd•\Ž¦“™‚Ì•¾ŠQ‚Í‚ ‚é‚©‚à‚¾‚ª‚µ‚á[‚È‚¢
-@LIST_ITEM(TYPE = "‘S‚Ä")
-#DIMS TYPE
-#DIM DYNAMIC •\Ž¦”
-#DIM DYNAMIC LO
-#DIM DYNAMIC HI
-LO = 0
-HI = 1000
-•\Ž¦” = 0
+;LOCALS = [{ARG, 3}] %ITEMNAME:ARG, 22, LEFT% %LOCALS%
 
-SELECTCASE TYPE
-CASE "‘S‚Ä"
-;Œ©‚â‚·‚¢ƒŠƒXƒg‚É‚µ‚½‚Â‚à‚è
-;ITEM”Ô†‡‚Å‚Í‚È‚­—p“r‚â«Ž¿‚Ì‹ß‚¢‚à‚Ì‚Å•À‚×‚Ä‚¢‚é“_‚É’ˆÓ
+PRINTFORML @%LOCALS, 48, LEFT%%èª¬æ˜Žæ–‡%
+RESETCOLOR
 
-;í”õ•i‚È‚Ç
-	CALL LIST_ITEM("SHOP_’²‹³")
-	CALL LIST_ITEM("SHOP_“ú—p•i")
-	CALL LIST_ITEM("SHOP_‘fŽ¿")
-	CALL LIST_ITEM("SHOP_‘ÌŽ¿•Ï‰»")
-
-;Á–Õ•i—Þ
-;‚»‚Ì‘¼‚à‚½‚Ô‚ñÁ–Õ•i
-	CALL LIST_ITEM("SHOP_Á–Õ•i")
-	CALL LIST_ITEM("SHOP_ˆùH•¨")
-	CALL LIST_ITEM("ƒ`ƒ‡ƒR")
-	CALL LIST_ITEM("–ìØ")
-	CALL LIST_ITEM("‰€Œ|—p•i")
-	CALL LIST_ITEM("‚»‚Ì‘¼")
-	CALL LIST_ITEM("‰ñ•œ")
-
-;‘fÞ‚È‚ÇAŒ»ó‚Ù‚Ú–¢ŽÀ‘•H
-	CALL LIST_ITEM("‘fÞ")
-	CALL LIST_ITEM("‚¨“÷")
-	CALL LIST_ITEM("ˆß‘•")
-
-;‹Md•iH
-	CALL LIST_ITEM("ê—p")
-	CALL LIST_ITEM("“ÁŽê")
-
-;ƒRƒ}ƒ“ƒh
-CASE "‚¤‚³‚¬–ò•i", "‰Í“¶“¹‹ï"
-	CALL ITEM_RANGE, TYPE
-	LO = RESULT:0
-	HI = RESULT:1
-	FOR LOCAL, LO, HI
-		IF ITEM:LOCAL && ITEM_TYPES(LOCAL, TYPE)
-			•\Ž¦” ++
-			PRINTFORMLC @%ITEMNAME:LOCAL%\@ ITEM:LOCAL > 1 ? ~{ITEM:LOCAL} #\@
-			SIF •\Ž¦” % 4 == 0
-				PRINTL 
-		ENDIF
-	NEXT
-	SIF !LINEISEMPTY()
-			PRINTL 
-	
-;ŠeŽíITEM : @ITEM_TYPES ‚Æ ITEM_RANGE‚É‚æ‚é•ª—Þ
-; ã‚ÌƒRƒ}ƒ“ƒh—p‚Æ“¯‚¶‚É‚µ‚Ä‚à‚¢‚¢‚¯‚ÇA•ª‚¯‚Ä‚¨‚­
-{
-CASE "SHOP_’²‹³", "SHOP_Á–Õ•i", "SHOP_“ú—p•i", "SHOP_ˆùH•¨", "SHOP_‘fŽ¿", "SHOP_‘ÌŽ¿•Ï‰»",
-		"ƒ`ƒ‡ƒR", "‰€Œ|—p•i", "–ìØ", "‚»‚Ì‘¼", "ê—p", "‰ñ•œ",
-		"‘fÞ", "‚¨“÷", "ˆß‘•", "“ÁŽê"
-}
-	; ƒ‹[ƒv”ÍˆÍ‚ÌŽæ“¾: •Ê‚É 0`1000ŒÅ’è‚Å‚à—Ç‚¢‚ñ‚¾‚¯‚Ç
-	CALL ITEM_RANGE, TYPE
-	LO = RESULT:0
-	HI = RESULT:1
-
-	FOR LOCAL, LO, HI
-		IF ITEM:LOCAL && ITEM_TYPES(LOCAL, TYPE)
-			•\Ž¦” ++
-			PRINTFORMLC @%ITEMNAME:LOCAL%\@ ITEM:LOCAL > 1 ? ~{ITEM:LOCAL} #\@
-			SIF •\Ž¦” % 4 == 0
-				PRINTL 
-		ENDIF
-	NEXT
-	SIF !LINEISEMPTY()
-			PRINTL 
-ENDSELECT
+;----------------------------------------------------------------------
+;ã‚«ãƒ¼ãƒˆãƒ³å•†å“ç­‰ã®ç‰¹æ®Šãªã‚¢ã‚¤ãƒ†ãƒ é™³åˆ—
+;----------------------------------------------------------------------
+@EX_SHOPPING(ARG, å•†å“å, èª¬æ˜Žæ–‡, å€¤æ®µ, å€‹æ•°, è¡¨ç¤ºç•ªå·)
+#DIMS å•†å“å
+#DIMS èª¬æ˜Žæ–‡
+#DIM å‰²å¼•
+#DIM å€¤æ®µ
+#DIM å€‹æ•°
+#DIM è¡¨ç¤ºç•ªå·
+SIF !å€¤æ®µ
+	å€¤æ®µ = ITEMPRICE:ARG * å€‹æ•°
+SIF !è¡¨ç¤ºç•ªå·
+	è¡¨ç¤ºç•ªå· = ARG
+LOCALS = [{è¡¨ç¤ºç•ªå·, 3}] %å•†å“å, 22, LEFT% %é‡‘é¡è¡¨ç¤º(å€¤æ®µ)%
+CALL ITEMDATA(ARG, "SALES")
+ITEMSALES:ARG = RESULT
+SIF RESULT <= 0
+	SETCOLOR C_GRAY
+SIF å€¤æ®µ > MONEY
+	SETCOLOR C_GRAY
+SIF ITEM:ARG >= æ‰€æŒæ•°åˆ¶é™
+	SETCOLOR C_GRAY
+PRINTFORML @%LOCALS,48,LEFT%%èª¬æ˜Žæ–‡%
+RESETCOLOR
 
 ;------------------------------------------------------------------------
-;  ‚¨•ÄE‚¨ŽðE•c‚ÌÝŒÉ•â[
-;	ŽG’‚Í1“ú‚ÌI‚í‚è‚É+10A‚¨“X‚É‚ÍÅ‘å‚Å20‚ª•ÛŠÇ‚³‚ê‚Ü‚·
-;	ŒÃ•Ä‚Í1“ú‚ÌI‚í‚è‚É+7A‚¨“X‚ÌÅ‘åÝŒÉ‚Í15‚Å‚·
-;	”’•Ä‚Í1“ú‚ÌI‚í‚è‚É+5A‚¨“X‚ÌÅ‘åÝŒÉ‚Í10‚Å‚·
-;
+;ä¸€æ—¥ã®çµ‚ã‚ã‚Šã®åœ¨åº«è£œå……
+;	å®‰ç‰©é£Ÿæã¯+10ã€ãŠåº—ã«ã¯æœ€å¤§ã§20ãŒä¿ç®¡ã•ã‚Œã¾ã™
+;	ä¸Šè³ªé£Ÿæã¯+7ã€ãŠåº—ã®æœ€å¤§åœ¨åº«ã¯15ã§ã™
+;	é«˜ç´šé£Ÿæã¯+5ã€ãŠåº—ã®æœ€å¤§åœ¨åº«ã¯10ã§ã™
+;----------------------------------------------------------------------
 @EVENTTURNEND
-#DIM zaiko_lcount
-#DIM loop_lo
-#DIM loop_hi
 #PRI
-CALL ‚¨“X‚É“ü‰×, "ŽG’",		10,	20
-CALL ‚¨“X‚É“ü‰×, "ŒÃ•Ä",		7,	15
-CALL ‚¨“X‚É“ü‰×, "”’•Ä",		5,	10
+CALL ãŠåº—ã«å…¥è·(GETNUM(ITEM, "å®‰ç‰©é£Ÿæ"), 10, 20)
+CALL ãŠåº—ã«å…¥è·(GETNUM(ITEM, "ä¸Šè³ªé£Ÿæ"), 7, 15)
+CALL ãŠåº—ã«å…¥è·(GETNUM(ITEM, "é«˜ç´šé£Ÿæ"), 5, 10)
+CALL ãŠåº—ã«å…¥è·(GETNUM(ITEM, "ç”˜å‘³æ"), 5, 10)
+CALL ãŠåº—ã«å…¥è·(GETNUM(ITEM, "ç£è‚‰"), 5, 10)
+CALL ãŠåº—ã«å…¥è·(GETNUM(ITEM, "é³¥è‚‰"), 5, 10)
+;é…’å±‹ã¯ç‹¬è‡ªã«å…¥è·
+CALL é…’å±‹ã®åœ¨åº«
 
-; ’Ê”Ì‚Ì‚¨Žð‚ÍÝŒÉ‚ª­‚È‚¢‚Å‚·
-;	‘òŽR”ƒ‚¢‚½‚¯‚ê‚ÎA—¢‚Ü‚Ås‚«‚Ü‚µ‚å‚¤
-CALL ‚¨“X‚É“ü‰×, "‚Ç‚Ô‚ë‚­",	5,	10
-CALL ‚¨“X‚É“ü‰×, "´Žð",		3,	10
-CALL ‚¨“X‚É“ü‰×, "‹SŽE‚µ",		1,	10
-CALL ‚¨“X‚É“ü‰×, "ŠÃŽð",		7,	20
-
-CALL ITEM_RANGE, "‰Ô‰®"
-loop_lo = RESULT:0 + 1
-loop_hi = RESULT:1
-FOR zaiko_lcount, loop_lo, loop_hi
-	; •c‚Í1Ží1“ú1‚Â“ü‰×AÅ‘åÝŒÉ‚à3‚Å‚·
-	;	•c‚ð‘e––‚É‚·‚é‚Æ‚ä‚¤‚©‚è‚ñ‚É“{‚ç‚ê‚Ü‚·‚æH
-	CALL ‚¨“X‚É“ü‰×, TOSTR(zaiko_lcount), 1,	3
+CALL ãŠåº—ã«å…¥è·(GETNUM(ITEM, "ã“ã‚„ã—"), 1, 3)
+; è‹—ã¯1ç¨®1æ—¥1ã¤å…¥è·ã€æœ€å¤§åœ¨åº«ã‚‚3ã§ã™
+;	è‹—ã‚’ç²—æœ«ã«ã™ã‚‹ã¨ã‚†ã†ã‹ã‚Šã‚“ã«æ€’ã‚‰ã‚Œã¾ã™ã‚ˆï¼Ÿ
+FOR LOCAL, 0, 1000
+	IF STRCOUNT(ITEMNAME:LOCAL, "ã®è‹—")
+		CALL ãŠåº—ã«å…¥è·(LOCAL, 1, 3)
+	ELSE
+		;ã¤ã„ã§ã«å…«ç™¾å±‹,å…¥è·ã—ãªã„ã“ã¨ã‚‚ã‚ã‚‹
+		CALL ITEMDATA(LOCAL, "SHOP:å…«ç™¾å±‹")
+		SIF RESULT
+			CALL ãŠåº—ã«å…¥è·(LOCAL, RAND:2, 5)
+	ENDIF
 NEXT
-; RETURN 1 ‚µ‚Ä‚Í‚¢‚¯‚Ü‚¹‚ñ
 
-;------------------------------------------------
-; ‚¨“X‚É“ü‰× ŠÖ”
-;	EVENTTURNEND‚Å‚Ì“ü‰×‚Æ Žð‰®‚Å‚Ì”„‹p‚ÌŽž‚ÉŽg‚¤
-;
-@‚¨“X‚É“ü‰×, –¼‘O, “ü‰×—Ê, Å‘åÝŒÉ
-#LOCALSIZE 1
-#DIMS –¼‘O
-#DIM “ü‰×—Ê
-#DIM Å‘åÝŒÉ
-#DIM ITEM_NO
-SIF –¼‘O == "" || !“ü‰×—Ê || !Å‘åÝŒÉ
-	RETURN
-IF ISNUMERIC( –¼‘O )
-	ITEM_NO = TOINT( –¼‘O )
-ELSE
-	ITEM_NO = GETNUM( ITEM, –¼‘O )
-ENDIF
-SIF ITEM_NO < 0
-	RETURN
 
-SELECTCASE ITEMSALES:ITEM_NO
-CASE -1
-	ITEMSALES:ITEM_NO = “ü‰×—Ê
-CASE IS >= Å‘åÝŒÉ
-	; ‰ßèÝŒÉ‚Ì‚Æ‚«‚ÍÝŒÉ“ü‰×‚µ‚È‚¢
-CASE IS > 0
-	ITEMSALES:ITEM_NO = MIN( ITEMSALES:ITEM_NO + “ü‰×—Ê, Å‘åÝŒÉ )
+; RETURN 1 ã—ã¦ã¯ã„ã‘ã¾ã›ã‚“
+
+;----------------------------------------------------------------------
+; ãŠåº—ã«å…¥è· é–¢æ•°
+;	EVENTTURNENDã§ã®å…¥è·ã¨ é…’å±‹ã§ã®å£²å´ã®æ™‚ã«ä½¿ã†
+;----------------------------------------------------------------------
+@ãŠåº—ã«å…¥è·(ARG, å…¥è·é‡, æœ€å¤§åœ¨åº«)
+#DIM å…¥è·é‡
+#DIM æœ€å¤§åœ¨åº«
+SELECTCASE ITEMSALES:ARG
+CASE IS >= æœ€å¤§åœ¨åº«
+	; éŽå‰°åœ¨åº«ã®ã¨ãã¯åœ¨åº«å…¥è·ã—ãªã„
+CASE -1, 0
+	ITEMSALES:ARG = å…¥è·é‡
+CASEELSE
+	ITEMSALES:ARG = MIN(ITEMSALES:ARG + å…¥è·é‡, æœ€å¤§åœ¨åº«)
 ENDSELECT

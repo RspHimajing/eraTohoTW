@@ -1,191 +1,191 @@
-;==================================================
-;�e������
+﻿;==================================================
+;弾幕勝負
 ;==================================================
 ;
-@M_KOJO_MESSAGE_COM_K105_DANMAKU(ARGS, ����c�@)
-#DIM ����c�@
-;�S�̗̂���
-;�@�y�퓬�O�z���A�_�C�X���[���ƃv���C���[�I�����A�n���f�������ꍇ�́y�n���f����z���B�Ή��X�L�������������ꍇ�y�X�L������z���C��e����A�L��������e�����Ȃ�y��e����z��
-;�ǂ��炩�̎c�@��0�ɂȂ��Ă��Ȃ���·A�ɖ߂遨�D�y�퓬�����z
+@M_KOJO_MESSAGE_COM_K105_DANMAKU(ARGS, 相手残機)
+#DIM 相手残機
+;全体の流れ
+;①【戦闘前】→②ダイスロールとプレイヤー選択肢、ハンデをつけた場合は【ハンデ口上】→③対応スキルが発動した場合【スキル口上】→④被弾判定、キャラが被弾したなら【被弾口上】→
+;どちらかの残機が0になっていなければ②に戻る→⑤【戦闘後口上】
 
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
-SIF FLAG:����F
+SIF FLAG:口上色
 	TRYCALLFORM M_KOJO_COLOR_K{NO:TARGET}
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�퓬�O
+	;戦闘前
 	HANDICAP_FIXED = 0
 	HANDICAP_RAND = 0
-	;�n���f�����邱�Ƃ��ł��A���l���傫���قǂ��Ȃ����s���ɂȂ�@���l�����Ȃ炠�Ȃ����L����
-	;�L�����̔\�͂Ɋւ�炸�N�b�\����������キ������ł���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデをつけることができ、数値が大きいほどあなたが不利になる　数値が負ならあなたが有利に
+	;キャラの能力に関わらずクッソ強くしたり弱くしたりできる
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬�O"
-		IF ABL:�퓬�\�� >= ABL:MASTER:�퓬�\��
-			IF TALENT:���l || TALENT:����
-				PRINTFORML �u�����c�c%CALLNAME:MASTER%�ƁH�v
-				PRINTFORMW �u����Ȃ�A�{�C�o�����ǁc�c�ǂ���ˁH�v
+	IF LOCAL:1 && ARGS == "戦闘前"
+		IF ABL:戦闘能力 >= ABL:MASTER:戦闘能力
+			IF TALENT:恋人 || TALENT:恋慕
+				PRINTFORML 「勝負……%CALLNAME:MASTER%と？」
+				PRINTFORMW 「やるんなら、本気出すけど……良いよね？」
 			ELSE
-				PRINTFORMW �u�����c�c�\��Ȃ���v
-				SIF TALENT:�v��
-					PRINTFORMW �i�ӂ�A�{�C�o���܂ł��Ȃ����ȁc�c�H�j
+				PRINTFORMW 「勝負……構わないわ」
+				SIF TALENT:思慕
+					PRINTFORMW （ふん、本気出すまでもないかな……？）
 			ENDIF
 		ELSE
-			IF TALENT:���l || TALENT:����
-				PRINTFORML �u���[��A�������Ă�C���Ȃ��񂾂��ǁc�c%CALLNAME:MASTER%�A�ςɋ������v
-				PRINTFORML �u�܂��A�ł��c�c��邩��ɂ́A�^�_�ŕ�����C���Ȃ���v
-				PRINTFORMW �u�{�C�ŗ��Ăˁv
+			IF TALENT:恋人 || TALENT:恋慕
+				PRINTFORML 「うーん、正直勝てる気しないんだけど……%CALLNAME:MASTER%、変に強いし」
+				PRINTFORML 「まぁ、でも……やるからには、タダで負ける気もないわ」
+				PRINTFORMW 「本気で来てね」
 			ELSE
-				PRINTFORMW �u�����c�c�\��Ȃ���v
-				SIF TALENT:�v��
-					PRINTFORMW �i���ʂɂ�����畉�������c�c���āA�ǂ����悤���ȁj
+				PRINTFORMW 「勝負……構わないわ」
+				SIF TALENT:思慕
+					PRINTFORMW （普通にやったら負けそう……さて、どうしようかな）
 			ENDIF
 		ENDIF
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;�n���f
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデ
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�n���f"
-		;�n���f���Ȃ�������\������Ȃ��̂Ŗ��L���ł悢
+	IF LOCAL:1 && ARGS == "ハンデ"
+		;ハンデつけなかったら表示されないので無記入でよい
 		PRINTFORML 
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��TARGET��e������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中TARGET被弾時口上
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "��e" 
-		;�ʂɈꗥ�Łu���ꂽ�[�v�����ł�������
-		SELECTCASE ����c�@
-			;�c��c�@3���\�������̂́y�����[���z�����̂�
+	IF LOCAL:1 && ARGS == "被弾" 
+		;別に一律で「やられたー」だけでもいいよ
+		SELECTCASE 相手残機
+			;残り残機3が表示されるのは【洽覧深識】持ちのみ
 			CASE 3
 				PRINTFORML
 			CASE 2
-				IF TALENT:���l || TALENT:����
-					PRINTFORML �u��邶���A%CALLNAME:MASTER%�v
-					PRINTFORMW �u�ł��A���̒��x�ŏ������Ƃ͎v��Ȃ��ł�v
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「やるじゃん、%CALLNAME:MASTER%」
+					PRINTFORMW 「でも、この程度で勝ったとは思わないでよ」
 				ELSE
-					PRINTFORMW �u�c�c�����c�c�v
-					SIF TALENT:�v��
-						PRINTFORMW �i�c�c��邶���A%CALLNAME:MASTER%�j
+					PRINTFORMW 「……くっ……」
+					SIF TALENT:思慕
+						PRINTFORMW （……やるじゃん、%CALLNAME:MASTER%）
 				ENDIF
 			CASE 1
-				IF TALENT:���l || TALENT:����
-					PRINTFORML �u�Ȃ�Ȃ̂�A���̋����́c�c�v
-					PRINTFORMW �u�c�c�܂��A�I��肶��Ȃ���I�v
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「なんなのよ、その強さは……」
+					PRINTFORMW 「……まだ、終わりじゃないわ！」
 				ELSE
-					PRINTFORMW �u���c�c���x�����c�c�v
-					SIF TALENT:�v��
-						PRINTFORMW �i�����A���҂Ȃ̂�c�c�j
+					PRINTFORMW 「っ……今度こそ……」
+					SIF TALENT:思慕
+						PRINTFORMW （こいつ、何者なのよ……）
 				ENDIF
 			CASE 0
-				IF TALENT:���l || TALENT:����
-					PRINTFORML �u�����A�{�C�ł�����̂Ɂc�c�v
-					PRINTFORMW �u�߂��Ⴍ�₵�`�I�v
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「うう、本気でやったのに……」
+					PRINTFORMW 「めちゃくやし～！」
 				ELSE
-					PRINTFORMW �u���������c�c�v
-					SIF TALENT:�v��
-						PRINTFORMW �i����ȓz�ɕ������c�c�j
+					PRINTFORMW 「強すぎるわ……」
+					SIF TALENT:思慕
+						PRINTFORMW （こんな奴に負けた……）
 				ENDIF
 		ENDSELECT
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�c�E�����z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【残忍酷薄】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�c�E����"
-		IF TALENT:���l || TALENT:����
-			PRINTFORML �u�{��������Ȃ��H�@�����A���̂��ƁH�v
-			PRINTFORMW �u�C���Ŕ�����΁A���Ƃ��Ȃ�ł���c�c�ق�A������I�v
+	IF LOCAL:1 && ARGS == "残忍酷薄"
+		IF TALENT:恋人 || TALENT:恋慕
+			PRINTFORML 「ボムが足りない？　さぁ、何のこと？」
+			PRINTFORMW 「気合で避ければ、何とかなるでしょ……ほら、いくよ！」
 		ELSE
-			PRINTFORML �u��c�c�ǂ��������́H�v
-			PRINTFORMW �u�c�c%UNICODE(0x2665) *1%�v
-			SIF TALENT:�v��
-				PRINTFORMW �i�ӂӁc�c����͖v���ˁj
+			PRINTFORML 「ん……どうかしたの？」
+			PRINTFORMW 「……%UNICODE(0x2665) *1%」
+			SIF TALENT:思慕
+				PRINTFORMW （ふふ……これは没収ね）
 		ENDIF
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�����ꝱ�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【乾坤一擲】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�����ꝱ"
+	IF LOCAL:1 && ARGS == "乾坤一擲"
 		
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y���͗��_�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【怪力乱神】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "���͗��_"
+	IF LOCAL:1 && ARGS == "怪力乱神"
 		
 	ENDIF
 	
 	;-------------------------------------------------
-	;�퓬��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘後
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬��" 
+	IF LOCAL:1 && ARGS == "戦闘後" 
 		PRINTFORML 
-		;�c��c�@4���\�����ꂤ��̂́y�����[���z�����̂�
-		;�c�@��1�ȏ�Ȃ炠�Ȃ��̕����A0�̏ꍇ�͂��Ȃ��̏���
-		SELECTCASE ����c�@
+		;残り残機4が表示されうるのは【洽覧深識】持ちのみ
+		;残機が1以上ならあなたの負け、0の場合はあなたの勝利
+		SELECTCASE 相手残機
 			CASE 4
 				PRINTFORML 
 			CASE 3
-				IF TALENT:���l || TALENT:����
-					PRINTFORML �u��́A�\�z�ʂ�̋����ˁc�c�܂��܂����ĂƂ��v
-					PRINTFORMW �u�P���Ƃ�����Ȃ�A�t�������Ă����邯�ǁv
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「大体、予想通りの強さね……まだまだってとこ」
+					PRINTFORMW 「訓練とかするなら、付き合ってあげるけど」
 				ELSE
-					PRINTFORMW �u����Ȃ��̂ˁc�c�v
-					SIF TALENT:�v��
-						PRINTFORMW �i�܂��A�\�z�ʂ���ĂƂ����ȁj
+					PRINTFORMW 「こんなものね……」
+					SIF TALENT:思慕
+						PRINTFORMW （まあ、予想通りってとこかな）
 				ENDIF
 			CASE 2
-				IF TALENT:���l || TALENT:����
-					PRINTFORML �u�܂��܂��ʔ���������%UNICODE(0x2665) *1%�v
-					PRINTFORMW �u�������ˁc�c�Ⴆ�΁A�������̍U���́\�\�v
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「まあまあ面白かったよ%UNICODE(0x2665) *1%」
+					PRINTFORMW 「そうだね……例えば、さっきの攻撃は――」
 				ELSE
-					PRINTFORMW �u�܂��܂��A���ȁc�c�v
-					SIF TALENT:�v��
-						PRINTFORMW �i�����A�Ƃ͂����Ȃ��������c�c�ނށj
+					PRINTFORMW 「まあまあ、かな……」
+					SIF TALENT:思慕
+						PRINTFORMW （完勝、とはいかなかったか……むむ）
 				ENDIF
 			CASE 1
-				IF TALENT:���l || TALENT:����
-					PRINTFORML �u���c�c�킽�����A�������K���Ȃ��Ƃ܂��������v
-					PRINTFORMW �u�ꏏ�ɂ��Ȃ��H�v
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「っ……わたしも、少し練習しないとまずいかも」
+					PRINTFORMW 「一緒にやらない？」
 				ELSE
-					PRINTFORMW �u�ӂ����c�c��Ȃ������c�c�v
-					SIF TALENT:�v��
-						PRINTFORMW �i����́A������Ƒ΍􂵂Ȃ��Ɓc�c�j
+					PRINTFORMW 「ふぅっ……危ないかも……」
+					SIF TALENT:思慕
+						PRINTFORMW （これは、ちょっと対策しないと……）
 				ENDIF
 			CASE 0
-				IF TALENT:���l || TALENT:����
-					PRINTFORML �u�͂��c�c%CALLNAME:MASTER%�A���҂Ȃ̂�v
-					PRINTFORMW �u�˂��A�킽���̃_���������Ƃ��A��ʂ苳���Ă�c�c���x�����|������v
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「はぁ……%CALLNAME:MASTER%、何者なのよ」
+					PRINTFORMW 「ねぇ、わたしのダメだったとこ、一通り教えてよ……今度こそ倒すから」
 				ELSE
-					PRINTFORML �u�c�c�͂��v
-					SIF TALENT:�v��
-						PRINTFORML �i���X�C�Â��Ă����ǁc�c%CALLNAME:MASTER%�̎��肾�ƁA�킽���c�c���\�ア�ق��݂����c�c�j
-					PRINTFORMDW �}�C�͗�������ł���悤���c�c
+					PRINTFORML 「……はぁ」
+					SIF TALENT:思慕
+						PRINTFORML （薄々気づいてたけど……%CALLNAME:MASTER%の周りだと、わたし……結構弱いほうみたい……）
+					PRINTFORMDW マイは落ち込んでいるようだ……
 				ENDIF
 		ENDSELECT
 	ENDIF

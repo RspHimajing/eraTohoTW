@@ -1,6 +1,6 @@
-;--------------------------------------------------
-;	�}�b�v���ړ������g���p�b�`�t��
-;	���@��MAP�p�֐�
+﻿;--------------------------------------------------
+;	マップ内移動処理拡張パッチ付属
+;	命蓮寺MAP用関数
 ;--------------------------------------------------
 @MAP_PLACENAME_7(ARG)
 #FUNCTIONS
@@ -12,62 +12,62 @@ IF GET_MAPID(ARG) == MAIN_MAP
 		CASE 798
 			RETURNF OMANEKI_PLACE()
 		CASE 799
-			RETURNF "�X�L�}���"
+			RETURNF "スキマ空間"
 		CASE MAXROOM
-			RETURNF "���̌�����"
+			RETURNF "道の向こう"
 		CASEELSE
-			RETURNF "�s��"
+			RETURNF "不明"
 	ENDSELECT
 ELSE
-	RETURNF "�s��"
+	RETURNF "不明"
 ENDIF
 
 @MAP_VIEWING_7(AA)
 #DIMS REF AA, 0
-IF !TFLAG:�}�b�v�؂�ւ�
-	SELECTCASE CFLAG:MASTER:���݈ʒu
+IF !TFLAG:マップ切り替え
+	SELECTCASE CFLAG:MASTER:現在位置
 		CASE 720 TO 725,729,730
-			TFLAG:�}�b�v�؂�ւ� = 3
+			TFLAG:マップ切り替え = 3
 		CASE 715 TO 719
-			TFLAG:�}�b�v�؂�ւ� = 2
+			TFLAG:マップ切り替え = 2
 		CASE 726,727,728
-			TFLAG:�}�b�v�؂�ւ� = 4
+			TFLAG:マップ切り替え = 4
 		CASEELSE
-			TFLAG:�}�b�v�؂�ւ� = 1
+			TFLAG:マップ切り替え = 1
 	ENDSELECT
 ENDIF
-CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:�}�b�v�؂�ւ�)%")
+CALL DRAW_INFORMATIONLINE(@"%MAPNAME:(TFLAG:マップ切り替え)%")
 PRINTFORML 
-TRYCALLFORM MAP_SANROKU_{TFLAG:�}�b�v�؂�ւ�}(AA)
+TRYCALLFORM MAP_SANROKU_{TFLAG:マップ切り替え}(AA)
 
 @MAP_CAN_MOVE_7(ARG, ARG:1)
 #FUNCTION
 SELECTCASE ARG
-	;�ؐ�n�E�X
+	;華扇ハウス
 	CASE 720 TO 730
-		;�{�l�͏��O
-		SIF ARG:1 == [[�ؐ�]]
+		;本人は除外
+		SIF ARG:1 == [[華扇]]
 			RETURNF 1
-		;������͓�����
-		SIF INRANGE(CFLAG:(ARG:1):���݈ʒu,720,730)
+		;中からは動ける
+		SIF INRANGE(CFLAG:(ARG:1):現在位置,720,730)
 			RETURNF 1
-		;���炩�Z�ݍ���
-		IF ARG:1 == MASTER && (INRANGE(CFLAG:MASTER:�����ʒu,720,730) || TALENT:[[�ؐ�]]:����)
+		;恋慕か住み込み
+		IF ARG:1 == MASTER && (INRANGE(CFLAG:MASTER:初期位置,720,730) || TALENT:[[華扇]]:恋慕)
 			RETURNF 1
-		;�f�[�g���肪�V�q���������V�q
-		ELSEIF FLAG:�f�[�g���� == [[�V�q]] || ARG:1 == [[�V�q]]
+		;デート相手が天子か自分が天子
+		ELSEIF FLAG:デート相手 == [[天子]] || ARG:1 == [[天子]]
 			RETURNF 1
-		;���{������Ȃ��Ƃ��ǂ蒅���Ȃ�
-		ELSEIF ABL:(ARG:1):���{ < 3
-			TFLAG:�ړ��s�\���b�Z�[�W = 1
+		;教養が足りないとたどり着けない
+		ELSEIF ABL:(ARG:1):教養 < 3
+			TFLAG:移動不能メッセージ = 1
 			SIF ARG:1 == MASTER
 				TIME += 30
 			RETURNF 0
 		ELSE
-			;�퓬��3�ȏ�K�v
-			IF ABL:(ARG:1):�퓬�\�� < 3 && !FLAG:���Ԓ�~
-				TFLAG:�ړ��s�\���b�Z�[�W = 2
-				;CFLAG:(ARG:1):���݈ʒu = 731
+			;戦闘力3以上必要
+			IF ABL:(ARG:1):戦闘能力 < 3 && !FLAG:時間停止
+				TFLAG:移動不能メッセージ = 2
+				;CFLAG:(ARG:1):現在位置 = 731
 				SIF ARG:1 == MASTER
 					TIME += 15
 				RETURNF 0
@@ -75,16 +75,16 @@ SELECTCASE ARG
 				RETURNF 1
 			ENDIF
 		ENDIF
-;���ב�
+;正邪宅
 	CASE 733
-		;���Ȃ��͗��炪����Γ���Ă��炦��
-		IF TALENT:[[����]]:���� && ARG:1 == MASTER
+		;あなたは恋慕があれば入れてもらえる
+		IF TALENT:[[正邪]]:恋慕 && ARG:1 == MASTER
 			RETURNF 1
-		;�{�l�͓����
-		ELSEIF ARG:1 == [[����]]
+		;本人は入れる
+		ELSEIF ARG:1 == [[正邪]]
 			RETURNF 1
 		ELSE
-			TFLAG:�ړ��s�\���b�Z�[�W = ARG
+			TFLAG:移動不能メッセージ = ARG
 			RETURNF 0
 		ENDIF
 	CASEELSE
@@ -92,27 +92,27 @@ SELECTCASE ARG
 ENDSELECT
 
 @MAP_CANNOT_WORD_7(ARG)
-SELECTCASE TFLAG:�ړ��s�\���b�Z�[�W
+SELECTCASE TFLAG:移動不能メッセージ
 	CASE 1
-		PRINTFORMW ���������牮�~�Ƃ̋���������ɏk�܂�Ȃ��c�c
-		PRINTFORMW �����Ƃ�������邮�����Ă��邩�̂悤��
+		PRINTFORMW さっきから屋敷との距離が一向に縮まらない……
+		PRINTFORMW 同じところをぐるぐる回っているかのようだ
 		;CALL TARGETSET_CHACK
 	CASE 2
-		PRINTFORMW ��ɂ������܂��Ă������ۂȌՂ��A%CALLNAME:MASTER%�̎p��F�߂ĚX�萺���グ��
-		PRINTFORMW �߂Â��Ȃ������悳������
+		PRINTFORMW 庭にうずくまっていた剣呑な虎が、%CALLNAME:MASTER%の姿を認めて唸り声を上げた
+		PRINTFORMW 近づかない方がよさそうだ
 		;CALL TARGETSET_CHACK
 	CASE 733
-		PRINTFORMW �ǂ��ɂ��邩�킩��Ȃ��c
+		PRINTFORMW どこにあるかわからない…
 ENDSELECT
 
-@�}�b�v�Љ�_7
-;�Ƃ肠����5�s
-PRINTFORML �������̍̏W�|�C���g�ƂQ�����̒ނ�|�C���g����������A�R�t�����̋��_�B
-PRINTFORML �Ԍ���n���Z���^�[����͎ܔM�n���Ղɒ��ʂł��鑼�A�R���ւ̒Z���H������B
-PRINTFORML ���ׂ̉Ƃ�ؐ�̉��~�͓���̏����𖞂����Ȃ��Ɠ���Ȃ��B
+@マップ紹介_7
+;とりあえず5行
+PRINTFORML 数多くの採集ポイントと２か所の釣りポイントをも備える、山師垂涎の拠点。
+PRINTFORML 間欠泉地下センターからは灼熱地獄跡に直通できる他、山頂への短絡路もある。
+PRINTFORML 正邪の家や華扇の屋敷は特定の条件を満たさないと入れない。
 PRINTFORML 
 PRINTFORML 
-;PRINTFORML ���ޏ��Ɣ��̃|�C���g�̗�����L���邽�߁A���ޏ��̉c�Ǝ��ԓ��ł���΁A���́����ށ����́c�c
-;PRINTFORML �ƌ����悭���ނ𒙂߂Ă������Ƃ��ł���B
+;PRINTFORML 製材所と伐採ポイントの両方を有するため、製材所の営業時間内であれば、伐採→製材→伐採……
+;PRINTFORML と効率よく製材を貯めていくことができる。
 
 

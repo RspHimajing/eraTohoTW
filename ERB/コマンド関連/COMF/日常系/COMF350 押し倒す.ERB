@@ -1,98 +1,98 @@
-;-------------------------------------------------
-;�����|��
-;����n�R�}���h�A���x��1
+﻿;-------------------------------------------------
+;押し倒す
+;日常系コマンド、レベル1
 ;-------------------------------------------------
 @COM350
 #DIM NUM_TARGET
 #DIM C_ID
-;�����|��
+;押し倒す
 NUM_TARGET = GET_TARGETNUM()
-IF FLAG:�b�㐫��
+IF FLAG:甲斐性無
 	DRAWLINE
-	PRINTFORMW %CALLNAME:MASTER%�ɂ͂���ȓx���͂Ȃ�
+	PRINTFORMW %CALLNAME:MASTER%にはそんな度胸はない
 	RETURN -1
 ENDIF
-IF TFLAG:�p�[������
-	IF TARGET == TFLAG:�p�[�����ꂽ�l
-		PRINTFORML %CALLNAME:TARGET%�͎��Ԃ�����܂ł��a���A�ƌ�����%CALLNAME:MASTER%������
+IF TFLAG:パール期限
+	IF TARGET == TFLAG:パール入れた人
+		PRINTFORML %CALLNAME:TARGET%は時間が来るまでお預け、と言って%CALLNAME:MASTER%を拒んだ
 	ELSE
-		PRINTFORML ����ȏ�Ԃł͏�ǂ���ł͂Ȃ�
+		PRINTFORML こんな状態では情事どころではない
 	ENDIF
 	RETURN -1
 ENDIF
 IF FLAG:70
-	;���Ԓ�~�͖������˔j
+	;時間停止は無条件突破
 	FOR LOCAL,1, NUM_TARGET + 1
-		CFLAG:(TARGET:LOCAL):���ӂ� = 1
+		CFLAG:(TARGET:LOCAL):うふふ = 1
 	NEXT
 ELSE
-	;�����ɂ�钆�f����
+	;視線による中断判定
 	IF EYEWITNESS() == 1
 		TFLAG:194 = 1
-		TFLAG:�����|���Ȃ� ++
+		TFLAG:押し倒せない ++
 	ENDIF
-	;MASTER�I�ɑ��l���͖���������
-	IF NUM_TARGET > 1 && TCVAR:MASTER:��ꍇ�� < 2
+	;MASTER的に多人数は無理だった
+	IF NUM_TARGET > 1 && TCVAR:MASTER:馴れ合い < 2
 		TFLAG:194 = 3
-		TFLAG:�����|���Ȃ� ++
+		TFLAG:押し倒せない ++
 	ENDIF
 	
 	FOR LOCAL,1, NUM_TARGET + 1
 		C_ID = TARGET:LOCAL
-		;�D��
-		IF TCVAR:C_ID:�D�� == 1
-			CFLAG:C_ID:���ӂ� = 1
-			SIF CFLAG:C_ID:�D���� < 2
-				CFLAG:C_ID:�D���� = 1
-			IF INROOM(CFLAG:MASTER:���݈ʒu) == 2
+		;泥酔
+		IF TCVAR:C_ID:泥酔 == 1
+			CFLAG:C_ID:うふふ = 1
+			SIF CFLAG:C_ID:泥酔姦 < 2
+				CFLAG:C_ID:泥酔姦 = 1
+			IF INROOM(CFLAG:MASTER:現在位置) == 2
 				CALL DATUI_SHOES(LOCAL,0)
 				CALL DATUI_SHOES(MASTER,0)
 			ENDIF
-		;���Ӗ��擾
-		ELSEIF !GETBIT(CFLAG:C_ID:�������� , 1)
-			;���擾���Ƒ��l���͑ʖ�
+		;合意未取得
+		ELSEIF !GETBIT(CFLAG:C_ID:既成事実 , 1)
+			;未取得だと多人数は駄目
 			IF NUM_TARGET > 1
 				TFLAG:194 = 3
-				TFLAG:�����|���Ȃ� ++
+				TFLAG:押し倒せない ++
 				BREAK
-			ELSEIF CFLAG:C_ID:����������񂹔���_����
+			ELSEIF CFLAG:C_ID:口上内抱き寄せ判定_初回
 				TRYCALLFORM M_KOJO_EVENT_K{C_ID}_PERMISSION_1
 				SELECTCASE RESULT
 					CASE -1
-						TCVAR:C_ID:�����񂹏��� = 98
-						TFLAG:�����|���Ȃ� ++
+						TCVAR:C_ID:抱き寄せ初回 = 98
+						TFLAG:押し倒せない ++
 						BREAK
 					CASE 0
-						CALL ������(C_ID)
+						CALL 抱き寄せ(C_ID)
 					CASE 1
-						TCVAR:C_ID:�����񂹏��� = 99
-						SETBIT CFLAG:C_ID:�������� , 1
-						CALL COLORMESSAGE(@"%CALLNAME:C_ID%�̍��ӂ𓾂�",C_YELLOW,2)
+						TCVAR:C_ID:抱き寄せ初回 = 99
+						SETBIT CFLAG:C_ID:既成事実 , 1
+						CALL COLORMESSAGE(@"%CALLNAME:C_ID%の合意を得た",C_YELLOW,2)
 				ENDSELECT
 			ELSE
-				CALL ������(C_ID)
+				CALL 抱き寄せ(C_ID)
 			ENDIF
-		;���ӎ擾�ς�
+		;合意取得済み
 		ELSE
-			IF FLAG:�����f�[�g���� == C_ID || TALENT:C_ID:�����}�� || CFLAG:C_ID:���ӂ�
+			IF FLAG:守矢くじデート相手 == C_ID || TALENT:C_ID:ヤリマン || CFLAG:C_ID:うふふ
 				GOTO OK
-			ELSEIF (BASE:C_ID:���[�h < 300 || TCVAR:MASTER:��ꍇ�� < 2)
+			ELSEIF (BASE:C_ID:ムード < 300 || TCVAR:MASTER:馴れ合い < 2)
 				TFLAG:194 = 4
-				TFLAG:�����|���Ȃ� ++
-			ELSEIF CFLAG:C_ID:����������񂹔���_�ʏ�
+				TFLAG:押し倒せない ++
+			ELSEIF CFLAG:C_ID:口上内抱き寄せ判定_通常
 				TRYCALLFORM M_KOJO_EVENT_K{C_ID}_PERMISSION_2
 				IF RESULT == -1
 					TFLAG:194 = 100
-					TFLAG:�����|���Ȃ� ++
+					TFLAG:押し倒せない ++
 				ELSE
 					GOTO OK
 				ENDIF
 			ELSE
 				$OK
-				SIF BASE:C_ID:���[�h < 300
-					BASE:C_ID:���[�h = 300
-				CFLAG:C_ID:���ӂ� = 1
-				IF INROOM(CFLAG:MASTER:���݈ʒu) == 2
+				SIF BASE:C_ID:ムード < 300
+					BASE:C_ID:ムード = 300
+				CFLAG:C_ID:うふふ = 1
+				IF INROOM(CFLAG:MASTER:現在位置) == 2
 					CALL DATUI_SHOES(LOCAL,0)
 					CALL DATUI_SHOES(MASTER,0)
 				ENDIF
@@ -101,17 +101,17 @@ ELSE
 	NEXT
 ENDIF
 
-IF TFLAG:�����|���Ȃ�
+IF TFLAG:押し倒せない
 	FOR LOCAL,1, NUM_TARGET + 1
 		CALL ENDUFUFU(TARGET:LOCAL)
 	NEXT
-	DOWNBASE:MASTER:�C�� = 50
-	BASE:TARGET:���[�h /= 2
+	DOWNBASE:MASTER:気力 = 50
+	BASE:TARGET:ムード /= 2
 ELSE
-;�U����
-;ELSEIF CFLAG:MASTER:���ӂ� == 1 && !FLAG:70
+;攻守交代
+;ELSEIF CFLAG:MASTER:うふふ == 1 && !FLAG:70
 ;	FOR LOCAL,0,CHARANUM
-;		CFLAG:(TARGET:LOCAL):���ӂ� == 2 
+;		CFLAG:(TARGET:LOCAL):うふふ == 2 
 ;	NEXT
 ;	TIME += 1
 ;	RETURN 1
@@ -120,11 +120,11 @@ ELSE
 			CALL UWAKI_RECORD(TARGET:LOCAL, 1)
 		NEXT
 	ENDIF
-	CFLAG:MASTER:���ӂ� = 1
+	CFLAG:MASTER:うふふ = 1
 	SIF !FLAG:70
 		TIME += 1
 ENDIF
-;�o�ߎ��ԕ\���p�ɊJ�n���Ԃ�����Ă���
+;経過時間表示用に開始時間を取っておく
 IF !UFUFU_START_TIME
 	UFUFU_START_TIME = TIME
 	UFUFU_START_DAY = DAY
@@ -132,32 +132,32 @@ ENDIF
 RETURN 1
 
 
-;�A�ꍞ�ݏh���u�z�ȊO�̏o������ł��ӂӂ��邽�߂̓������
-@���ꂤ�ӂӏ���(ARG)
+;連れ込み宿ラブホ以外の出かけ先でうふふするための特殊条件
+@特殊うふふ条件(ARG)
 #FUNCTION
 SELECTCASE ARG
 	CASE 67
-		SIF TCVAR:ARG:����C�x���g >= 4 && CFLAG:ARG:�s�� != 5 && GETBIT(CFLAG:ARG:�������� , 1) && TCVAR:ARG:��ꍇ�� >= 2 && CFLAG:ARG:���݈ʒu == ���q�� && GET_TARGETNUM() < 2
+		SIF TCVAR:ARG:特殊イベント >= 4 && CFLAG:ARG:行動 != 5 && GETBIT(CFLAG:ARG:既成事実 , 1) && TCVAR:ARG:馴れ合い >= 2 && CFLAG:ARG:現在位置 == 寺子屋 && GET_TARGETNUM() < 2
 			RETURNF 1
 ENDSELECT
 
 ;-------------------------------------------------
-;���s����
+;実行判定
 ;-------------------------------------------------
 @COM_ABLE350
 #DIM NUM_TARGET
-;�ϑz�Ȃ̂őS�ʂ�
-SIF TFLAG:�ϑz�� == 1 && CFLAG:���ӂ� != 1
+;妄想なので全通し
+SIF TFLAG:妄想中 == 1 && CFLAG:うふふ != 1
 	RETURN 1
-;�����|�����s����
+;押し倒す実行判定
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(350)
 	RETURN RESULT
-;���Ԓ�~���̓X�L�b�v
+;時間停止中はスキップ
 IF !FLAG:70
-	;���l��
+	;多人数
 	NUM_TARGET = GET_TARGETNUM()
 	SELECTCASE NUM_TARGET
 	CASE 0
@@ -165,49 +165,49 @@ IF !FLAG:70
 	CASE 1
 	CASEELSE
 		FOR LOCAL, 1, NUM_TARGET + 1
-			;�S�L�����ɍ��ӂ��Ȃ��ƃ_��
-			SIF !GETBIT(CFLAG:(TARGET:LOCAL):�������� , 1)
+			;全キャラに合意がないとダメ
+			SIF !GETBIT(CFLAG:(TARGET:LOCAL):既成事実 , 1)
 				RETURN 0
-			;�Q�Ă�L����������ƃ_��
-			SIF CFLAG:(TARGET:LOCAL):����
+			;寝てるキャラが居るとダメ
+			SIF CFLAG:(TARGET:LOCAL):睡眠
 				RETURN 0
-			;�����Ă�L����������Ƒʖ�
-			SIF TCVAR:(TARGET:LOCAL):�D��
+			;酔ってるキャラがいると駄目
+			SIF TCVAR:(TARGET:LOCAL):泥酔
 				RETURN 0
 		NEXT
 	ENDSELECT
-	SIF TFLAG:�L�X�}�[�N != TARGET && TFLAG:�L�X�}�[�N
+	SIF TFLAG:キスマーク != TARGET && TFLAG:キスマーク
 		RETURN 0
-	;������
-	SIF CFLAG:����
+	;睡眠中
+	SIF CFLAG:睡眠
 		RETURN 0
-	;�Y���Q��
-	SIF CFLAG:�Y���Q��
+	;添い寝中
+	SIF CFLAG:添い寝中
 		RETURN 0
-	;�d����
-	SIF CFLAG:�s�� == 5 && !TCVAR:TARGET:�D��
+	;仕事中
+	SIF CFLAG:行動 == 5 && !TCVAR:TARGET:泥酔
 		RETURN 0
-	SIF TCVAR:�D���ɂ���
+	SIF TCVAR:好きにして
 		RETURN 0
-	;�f�[�g��
-	SIF (CHK_DATENOW(CFLAG:MASTER:�f�[�g��) && CFLAG:���݈ʒu != �A�ꍞ�ݏh && CFLAG:���݈ʒu != ���u�z && CFLAG:���݈ʒu != OMANEKIBEYA()) && !���ꂤ�ӂӏ���(TARGET)
+	;デート中
+	SIF (CHK_DATENOW(CFLAG:MASTER:デート中) && CFLAG:現在位置 != 連れ込み宿 && CFLAG:現在位置 != ラブホ && CFLAG:現在位置 != OMANEKIBEYA()) && !特殊うふふ条件(TARGET)
 		RETURN 0
-	;SIF MONEY < 3000 && (CFLAG:���݈ʒu == �A�ꍞ�ݏh || CFLAG:���݈ʒu == ���u�z)
+	;SIF MONEY < 3000 && (CFLAG:現在位置 == 連れ込み宿 || CFLAG:現在位置 == ラブホ)
 		;RETURN 0
 ENDIF
-;�C��0
-SIF BASE:MASTER:�C�� <= 0
+;気力0
+SIF BASE:MASTER:気力 <= 0
 	RETURN 0
 RETURN 1
 
-;�l�ڂ����邩�ǂ����Ԃ������֐�
-;���Ă�L�����������1����u����2
+;人目があるかどうか返す式中関数
+;見てるキャラがいると1､モブだと2
 @EYEWITNESS()
 #FUNCTION
 FOR LOCAL, 1, CHARANUM
-	SIF CFLAG:LOCAL:���݈ʒu == CFLAG:MASTER:���݈ʒu
+	SIF CFLAG:LOCAL:現在位置 == CFLAG:MASTER:現在位置
 		CONTINUE
-	SIF CAN_MOVE(CFLAG:LOCAL:���݈ʒu, CFLAG:MASTER:���݈ʒu) & 2
+	SIF CAN_MOVE(CFLAG:LOCAL:現在位置, CFLAG:MASTER:現在位置) & 2
 		RETURNF 1
 NEXT
 SIF WITH_MOB()

@@ -1,49 +1,49 @@
-@�ŗL�˗�15(ARG, O_DATA, V_NAME)
+﻿@固有依頼15(ARG, O_DATA, V_NAME)
 #FUNCTION
 #LOCALSIZE 1
 #LOCALSSIZE 1
 #DIMS O_DATA
 #DIMS V_NAME
 SELECTCASE ARG % 1000
-;ID101�F����ɍ�������
+;ID101：美鈴に差し入れ
 CASE 101
 	SELECTCASE O_DATA
-	CASE "�˗���"
-		CALLF MAKE_STR(V_NAME, "����ɍ�������")
-	CASE "�˗����e�\��"
-		CALLF MAKE_STR(V_NAME, "����ɍ��������n��")
-	CASE "�˗���V�\��"
+	CASE "依頼名"
+		CALLF MAKE_STR(V_NAME, "美鈴に差し入れ")
+	CASE "依頼内容表示"
+		CALLF MAKE_STR(V_NAME, "美鈴に差し入れを渡す")
+	CASE "依頼報酬表示"
 		CALLF MAKE_STR(V_NAME, @"\\1000")
-	CASE "�˗��񍐕s�v"
-		CALLF MAKE_STR(V_NAME, "�񍐕s�v�i�񍐂Ȃ��ŕ�V�󗝉\�j")
-	CASE "�˗����s�R�}���h��"
-		CALLF MAKE_STR(V_NAME, "���������n��")
+	CASE "依頼報告不要"
+		CALLF MAKE_STR(V_NAME, "報告不要（報告なしで報酬受理可能）")
+	CASE "依頼実行コマンド名"
+		CALLF MAKE_STR(V_NAME, "差し入れを渡す")
 		
-	CASE "�˗����e"
-		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA([[����]], "�`�߁i�l���j"))
-	CASE "�˗��T�u"
-	CASE "�˗�����"
-	CASE "�˗�������"
-	;����͑��̌ŗL�˗��Ƃ̑��Ίm���Ȃ��10���ł͂���܂���
+	CASE "依頼内容"
+		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA([[美鈴]], "伝令（人物）"))
+	CASE "依頼サブ"
+	CASE "依頼期限"
+	CASE "依頼発生率"
+	;これは他の固有依頼との相対確率なんで10％ではありません
 		CALLF MAKE_INT(V_NAME, 10)
-	CASE "�˗���������"
-		SIF CAN_MEET([[����]])
+	CASE "依頼発生条件"
+		SIF CAN_MEET([[美鈴]])
 			CALLF MAKE_INT(V_NAME, 1)
-	CASE "�˗�����\����"
-	;����\��@COM_ABLE366���m�F�̂���
-	;�������Q�Ƃ���͈̂˗��l��TARGET�ɂ��Ă鎞�Ȃ̂őf�ʂ��ł悵
+	CASE "依頼受託可能条件"
+	;受託可能は@COM_ABLE366も確認のこと
+	;ここを参照するのは依頼人をTARGETにしてる時なので素通しでよし
 		IF !IS_WEEKDAY(DAY)
 		ELSEIF !INRANGE(TIME / 60, 7, 11)
 		ELSE
 			CALLF MAKE_INT(V_NAME, 1)
 		ENDIF
-	CASE "�˗����s�\����"
-	;���s�\��@COM_ABLE367���m�F�̂���
+	CASE "依頼実行可能条件"
+	;実行可能は@COM_ABLE367も確認のこと
 		CALLF MAKE_INT(V_NAME, 1)
-	;����/���s������CARRYOUT�Œ��ڏ���
-	;SOURCE��ITEM����ȂǁA���e�����G�Ȃ̂�
-	CASE "�˗����ŏ���"
-	;30���ŏ���
+	;成功/失敗処理はCARRYOUTで直接書く
+	;SOURCEやITEM入手など、内容が複雑なので
+	CASE "依頼消滅条件"
+	;30％で消失
 		SIF RAND:100 < 30
 			CALLF MAKE_INT(V_NAME, 1)
 	ENDSELECT
@@ -51,54 +51,54 @@ ENDSELECT
 
 
 
-;�ŗL�˗��̐ݒ�p
-;���̊֐��͎��s/����/���s����
-;��V�ƃy�i���e�B�ƒn�̕��݂̂������܂�
-;�e�L�����̃��b�Z�[�W�͕ʏ��ɂ�
-@IRAI_�ŗL15(CHARA, IRAI_ID, SCENE)
+;固有依頼の設定用
+;この関数は実行/成功/失敗時の
+;報酬とペナルティと地の文のみを扱います
+;各キャラのメッセージは別所にて
+@IRAI_固有15(CHARA, IRAI_ID, SCENE)
 #DIM  CHARA
 #DIM  IRAI_ID
 #DIMS SCENE
 #DIM  CLIENT_ID
 CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
-SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-;�X�̈˗����ŕ���
-CASE "����ɍ�������"
+SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+;個々の依頼名で分岐
+CASE "美鈴に差し入れ"
 	SELECTCASE SCENE
-	CASE "�˗������\��"
-	;������p�̕\������݂��������p
-	;����ς݂̈˗��\���Ŏg�p����܂�
+	CASE "依頼条件表示"
+	;何か専用の表示情報を設けたい時用
+	;受託済みの依頼表示で使用されます
 	;
-	;PRINT�n������SOURCE�Ƃ��͓��ꂿ��_���AWAIT��������
-	;�����ȊO�̕\�����ڂ�
-	;PRINTFORML �@�@�@�@�@�F
-	;�ƂȂ��Ă���̂ŃX�y�[�X�𑵂����ق������h�����ǂ��ł�
+	;PRINT系だけでSOURCEとかは入れちゃダメ、WAITも無しで
+	;ここ以外の表示項目は
+	;PRINTFORML 　　　　　：
+	;となっているのでスペースを揃えたほうが見栄えが良いです
 	
-	CASE "�˗����s��"
-	;����CASE�Ɍ���ARESULT���Ӗ��������܂�
-	;�˗����s����RESULT�ɂ�IRAI_CONST_RESULT()���g�p���Ă�������
-	;�\�Ȉ�����"�L�����Z��", "���s���Đ���", "���s���Ď��s", "���s���Ė�����"�ł�
-	;�Ǝ��������d���݂�������"���s���Ė�����"�Ő扄�΂�����Ȃ肵�Ă�������
-		SOURCE:���y = 500
-		PRINTFORMW %CALLNAME:MASTER%��%CALLNAME:TARGET%��%CALLNAME:15%�̍��������n����
-		PRINTFORMW %CALLNAME:TARGET%�͊��Ŏ󂯎����
+	CASE "依頼実行時"
+	;このCASEに限り、RESULTが意味を持ちます
+	;依頼実行時のRESULTにはIRAI_CONST_RESULT()を使用してください
+	;可能な引数は"キャンセル", "実行して成功", "実行して失敗", "実行して未解決"です
+	;独自処理を仕込みたい時は"実行して未解決"で先延ばしするなりしてください
+		SOURCE:歓楽 = 500
+		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%に%CALLNAME:15%の差し入れを渡した
+		PRINTFORMW %CALLNAME:TARGET%は喜んで受け取った
 		PRINTL
 		CALL CHANGE_CFLAG(2, TARGET, 30)
 		CALL CHANGE_CFLAG(4, TARGET, 15)
-		TALENT:�@�� = LIMIT(TALENT:�@�� + 1, -1, 1)
-		RETURN IRAI_CONST_RESULT("���s���Đ���")
-	CASE "�˗�������"
-	;�����񍐎��̕�V�Ȃ�
+		TALENT:機嫌 = LIMIT(TALENT:機嫌 + 1, -1, 1)
+		RETURN IRAI_CONST_RESULT("実行して成功")
+	CASE "依頼成功時"
+	;成功報告時の報酬など
 		CALL CHANGE_CFLAG(2, TARGET, 20)
 		CALL CHANGE_CFLAG(4, TARGET, 10)
 		CALL GET_MONEY_YEN(1000, 2)
-	CASE "�˗��񍐕s�v"
-	;�B����ɕ񍐂����Ȃ������ꍇ�A�������炷
-		PRINTFORML �˗���B������%CALLNAME:MASTER%�̕�����%CALLNAME:CHARA%����̂���\\1000���͂���
+	CASE "依頼報告不要"
+	;達成後に報告をしなかった場合、多少減らす
+		PRINTFORML 依頼を達成した%CALLNAME:MASTER%の部屋に%CALLNAME:CHARA%からのお礼\\1000が届いた
 		CALL GET_MONEY_YEN(1000, 1)
 		CALL CHANGE_CFLAG(2, CHARA, 15)
 		CALL CHANGE_CFLAG(4, CHARA, 7)
-	CASE "�˗����s��"
-	;���s�񍐎��̏���
+	CASE "依頼失敗時"
+	;失敗報告時の処理
 	ENDSELECT
 ENDSELECT

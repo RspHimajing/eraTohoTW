@@ -1,184 +1,184 @@
-
+﻿
 ;**** FlagManagement **********************************************************
-;�{����ɂĎg�p���Ă���CFLAG�ETCVAR��
-;TCVAR:350�@���A����
-;TCVAR:351�@�G�߁E�V��b����
-;TCVAR:352�@�f�[�g��b����
-;TCVAR:360�@���̓����M��J�E���^�[��
-;TCVAR:361�@���̓����M��J�E���^�[�ɂ��^�O����i�P��j
+;本口上にて使用しているCFLAG・TCVAR等
+;TCVAR:350　挨拶判定
+;TCVAR:351　季節・天候話判定
+;TCVAR:352　デート会話判定
+;TCVAR:360　その日の祟りカウンター回数
+;TCVAR:361　その日の祟りカウンターによる疑念判定（１回）
 
-;CFLAG:1001�@�p���c����ꂽ��
-;CFALG:1002�@�א_�i�H�j���q�o��
-;CFLAG:1003�@�����M��J�E���^�[30��i��b�ł�20��j�����ɂ��^�O��
-;CFALG:1004�@�����o��
-;CFLAG:1005�@�O���̓V�H��������
+;CFLAG:1001　パンツ盗られた回数
+;CFALG:1002　邪神（？）崇拝バレ
+;CFLAG:1003　日中祟りカウンター30回（会話では20回）超えによる疑念回数
+;CFALG:1004　時姦バレ
+;CFLAG:1005　三粒の天滴を授けた
 
-;CFLAG:1301�@�����M��J�E���^�[�����킹������
-;CFLAG:1302�@�����M��J�E���^�[�����킹������
-;CFLAG:1303�@����ȊO���M��J�E���^�[��(��
+;CFLAG:1301　時姦祟りカウンターを喰らわせた総回数
+;CFLAG:1302　睡姦祟りカウンターを喰らわせた総回数
+;CFLAG:1303　それ以外の祟りカウンターを(略
 ;******************************************************************************
 
 ;-----------------------------------------------------------
-;�M��J�E���^�[�̐���p�֐��i�z�K�q��p�j
-;ARG:0 ���[�v�񐔁i�ڐG���Z���Ȃقǉ񐔂𑝂��j
+;祟りカウンターの制御用関数（諏訪子専用）
+;ARG:0 ループ回数（接触が濃厚なほど回数を増す）
 ;-----------------------------------------------------------
 @K33_TATARI_COUNTER(ARG:0)
-#DIM �����l
+#DIM 減少値
 
-IF TALENT:33:���� || TALENT:33:���~
-	�����l = -35
-ELSEIF MARK:�s������ == 3 || TALENT:�Z�t��
-	�����l = -50
-ELSEIF TALENT:�v��
-	�����l = -60
+IF TALENT:33:恋慕 || TALENT:33:愛欲
+	減少値 = -35
+ELSEIF MARK:不埒刻印 == 3 || TALENT:セフレ
+	減少値 = -50
+ELSEIF TALENT:思慕
+	減少値 = -60
 ELSE
-	�����l = -100
+	減少値 = -100
 ENDIF
 
-SELECTCASE MARK:33:���y����
+SELECTCASE MARK:33:快楽刻印
 	CASE 1
-		�����l += 10
+		減少値 += 10
 	CASE 2
-		�����l += 15
+		減少値 += 15
 	CASE 3
-		�����l += 20
+		減少値 += 20
 ENDSELECT
 
-SELECTCASE MARK:33:��������
+SELECTCASE MARK:33:時姦刻印
 	CASE 1
-		�����l += 0
+		減少値 += 0
 	CASE 2
-		�����l += 5
+		減少値 += 5
 	CASE 3
-		�����l += 10
+		減少値 += 10
 ENDSELECT
 
-SELECTCASE MARK:33:��������
+SELECTCASE MARK:33:反発刻印
 	CASE 1
-		�����l -= 20
+		減少値 -= 20
 	CASE 2
-		�����l -= 40
+		減少値 -= 40
 	CASE 3
-		�����l -= 60
+		減少値 -= 60
 ENDSELECT
 
-SIF TALENT:33:�@�� == -1
-	�����l -= 50
-SIF CFLAG:33:�u�`�M��
-	�����l -= 50
-;��݌v�񐔂̕␳
+SIF TALENT:33:機嫌 == -1
+	減少値 -= 50
+SIF CFLAG:33:ブチギレ
+	減少値 -= 50
+;√累計回数の補正
 SIF CFLAG:33:1301 || CFLAG:33:1302 || CFLAG:33:1303
-	�����l -= SQRT(CFLAG:33:1301 + CFLAG:33:1302 + CFLAG:33:1303)
+	減少値 -= SQRT(CFLAG:33:1301 + CFLAG:33:1302 + CFLAG:33:1303)
 
-;���l�̏ꍇ�́A�ꗥ�[���ɕ␳�^�v���X�l�̂Ƃ����␳
-SIF TALENT:33:���l
-	�����l = 0
-SIF �����l > 0
-	�����l = 0
+;恋人の場合は、一律ゼロに補正／プラス値のときも補正
+SIF TALENT:33:恋人
+	減少値 = 0
+SIF 減少値 > 0
+	減少値 = 0
 
-IF �����l < 0
+IF 減少値 < 0
 	SELECTCASE TCVAR:33:360
 		CASE 0
-			;�ŏ���̐����p�e�L�X�g�i���M��J�E���^�[���[���̎��j
+			;最初回の説明用テキスト（総祟りカウンターがゼロの時）
 			IF !CFLAG:33:1301 && !CFLAG:33:1302
 				IF FLAG:70
-					PRINTFORMW �z�K�q��%CALLNAME:MASTER%�̔\�͂̑O�ɂ҂���Ƃ������Ȃ��B
-					PRINTFORMW ���̎��Ԓ�~�̔\�͂������Ă���΁A�����Ȃ邱�Ƃ��v���̂܂܁c�c
+					PRINTFORMW 諏訪子は%CALLNAME:MASTER%の能力の前にぴくりとも動かない。
+					PRINTFORMW この時間停止の能力をもってすれば、いかなることも思いのまま……
 				ELSE
-					PRINTFORMW �z�K�q�͊��S�ɐQ�����Ă���悤���c
+					PRINTFORMW 諏訪子は完全に寝入っているようだ…
 				ENDIF
-				PRINTFORMW �ق����΂݂Ȃ���A%CALLNAME:MASTER%�͑��̏��������ɂ�������悤�ɁA�z�K�q�Ɏ��G��悤�Ƃ��ā\�\
+				PRINTFORMW ほくそ笑みながら、%CALLNAME:MASTER%は他の少女たちにそうするように、諏訪子に手を触れようとして――
 				SETCOLOR 0x705B67
 				PRINTL 
-				PRINTFORML �\�\��  ��  ��
+				PRINTFORML ――ぞ  わ  り
 				PRINTW 
 				SETCOLOR 0xC0A2C7
-				PRINTFORML �S�g�����ї����o�ɁA���˓I�Ɂ\�\�����悭����������߂Ă����B
-				PRINTFORMW �c�c�v�킸���������ݍ��񂾂̂͋�������łȂ��A���炩��Ɋ����Ă����A���������߂��B
-				PRINTFORMW �z�K�q�ɋ͂��ɐG�ꂽ�w�悪�A���񂶂�Ƙ����Ȓɂ݂𔭂��Ă���B
-				PRINTFORMW �g�k������B�w��ɂ����炳�ꂽ�Ód�C�̂悤�ȍ����Ȓɂ݂ɂł͂Ȃ��A�̂̐c���狿���A�����Ɩ{�\�I�ȁw�؂�x�ɑ΂��āB
-				PRINTFORML ������%CALLNAME:MASTER%�̑̂ɁA�ʂ��A�Ɠ��荞��ł����悤�ȁc�c
-				PRINTFORMW ����ȁA���������ʊ��o�ƂƂ��ɁA%CALLNAME:MASTER%�̗͂�������߂��Ă���̂����o����B
-				PRINTFORMW �c�c�������Ɏ���A�͂��Ɣޏ��̖{���������������A�v���Ԃ��B
-				PRINTFORMW ���S���̐_�\�\���ɂ����̉����𓝂ׂ��M��_�̎�@�B���̗͂̈�Ђ��A���܂��܂��ƌ�������ꂽ�炵���B
-				PRINTFORMW �c�c�ڂ̑O�̏����̃J�^�`���������҂����A�C������Ȃ��悤�ɉ��߂Č��߂Ȃ����B
-				PRINTFORMW ����͍����܂ꂻ�����c�c�ƁA%CALLNAME:MASTER%�͊��̟��񂾎�����肵�߂��c�c
+				PRINTFORML 全身が総毛立つ感覚に、反射的に――勢いよく手を引っ込めていた。
+				PRINTFORMW ……思わず生唾を飲み込んだのは興奮からでなく、からからに乾いていた喉を潤すためか。
+				PRINTFORMW 諏訪子に僅かに触れた指先が、じんじんと仄かな痛みを発している。
+				PRINTFORMW 身震いする。指先にもたらされた静電気のような些末な痛みにではなく、体の芯から響く、もっと本能的な『畏れ』に対して。
+				PRINTFORML 何かが%CALLNAME:MASTER%の体に、ぬるり、と入り込んできたような……
+				PRINTFORMW そんな、えも言われぬ感覚とともに、%CALLNAME:MASTER%の力が少し弱められているのを自覚する。
+				PRINTFORMW ……事ここに至り、はたと彼女の本質が何だったか、思い返す。
+				PRINTFORMW 八百万の神――いにしえの王国を統べた祟り神の首魁。その力の一片を、今まざまざと見せつけられたらしい。
+				PRINTFORMW ……目の前の少女のカタチをした何者かを、気圧されないように改めて見つめなおす。
+				PRINTFORMW これは骨が折れそうだ……と、%CALLNAME:MASTER%は汗の滲んだ手を握りしめた……
 			ELSE
 				SETCOLOR 0x705B67
-				PRINTFORML �g�̂ɉ��������荞��ł���悤�Ȉ����������c
+				PRINTFORML 身体に何かが入り込んでくるような悪寒がした…
 			ENDIF
 		CASE 1 TO 10
 			SETCOLOR 0x70224E
-			PRINTFORML �g�̂̒��ŉ������̂������Ă���悤�ȕs����������c
+			PRINTFORML 身体の中で何かがのたくっているような不快感がある…
 		CASE 11 TO 30
 			SETCOLOR 0xCC3D8E
-			PRINTFORML �g�̒��̖ь��ɐj���������܂��悤�Ȃ����܂�������������c
-			�����l -= SQRT(TCVAR:33:360)
+			PRINTFORML 身体中の毛穴に針を撃ち込まれるようなおぞましい悪寒がする…
+			減少値 -= SQRT(TCVAR:33:360)
 		CASEELSE
 			SETCOLOR 0xCC0074
-			IF INROOM(CFLAG:MASTER:���݈ʒu)
-				PRINTFORML �����I���ɁI���ɁI
+			IF INROOM(CFLAG:MASTER:現在位置)
+				PRINTFORML ああ！窓に！窓に！
 			ELSE
-				PRINTFORML �₽���΂̐G�������������ւ̂悤�ȃ��m�ɗ��ݕt����A�l�������������悤�Ȍ��ɂ��̂��Ղށc
+				PRINTFORML 冷たい石の触感をした白い蛇のようなモノに絡み付かれ、四肢をもぎ取られるような激痛が体を苛む…
 			ENDIF
-			�����l -= 2 * SQRT(TCVAR:33:360)
+			減少値 -= 2 * SQRT(TCVAR:33:360)
 	ENDSELECT
 	RESETCOLOR
-	CALL K33_TATARI_MAIN(ARG:0, �����l)
+	CALL K33_TATARI_MAIN(ARG:0, 減少値)
 ENDIF
 
 ;-----------------------------------------------------------
-;�M��J�E���^�[�V�X�e���̌��Z���s�֐��i�z�K�q��p�j
-;ARG:0 ���[�v�񐔁i�ڐG���Z���Ȃقǉ񐔂𑝂��A�R�}���h���Ɏw��j
-;ARG:1 �����l�A���̒l������
+;祟りカウンターシステムの減算実行関数（諏訪子専用）
+;ARG:0 ループ回数（接触が濃厚なほど回数を増す、コマンド毎に指定）
+;ARG:1 減少値、負の値を入れる
 ;-----------------------------------------------------------
 @K33_TATARI_MAIN(ARG:0, ARG:1)
-#DIM ���[�v��
+#DIM ループ回数
 
-���[�v�� = 0
+ループ回数 = 0
 
 $TATARI_LOOP
-;TSP��K�����
+;TSPを必ず削る
 CALL BUFF_BASE(MASTER, BASE_TSP, ARG:1, 0)
 
 SELECTCASE RAND:3
 	CASE 0
-		CALL BUFF_BASE(MASTER, BASE_�̗�, ARG:1, 0)
+		CALL BUFF_BASE(MASTER, BASE_体力, ARG:1, 0)
 	CASE 1
-		CALL BUFF_BASE(MASTER, BASE_�C��, ARG:1, 0)
+		CALL BUFF_BASE(MASTER, BASE_気力, ARG:1, 0)
 	CASEELSE
-		IF GETBIT(TALENT:MASTER:����, 1)
-			CALL BUFF_BASE(MASTER, BASE_����, (ARG:1 / 2) , 0)
+		IF GETBIT(TALENT:MASTER:性別, 1)
+			CALL BUFF_BASE(MASTER, BASE_精力, (ARG:1 / 2) , 0)
 		ELSE
 			CALL BUFF_BASE(MASTER, BASE_TSP, ARG:1, 0)
 		ENDIF
 ENDSELECT
-���[�v�� ++
-;���񐔂��w�肳�ꂽ�񐔈ȉ��Ȃ烋�[�v
-SIF ���[�v�� < ARG:0
+ループ回数 ++
+;周回数が指定された回数以下ならループ
+SIF ループ回数 < ARG:0
 	GOTO TATARI_LOOP
 
-;�{�����M��񐔂ɉ��Z�i���[�v�񐔂Ɋւ�炸�P��̃J�E���g�j
+;本日の祟り回数に加算（ループ回数に関わらず１回のカウント）
 TCVAR:33:360 ++
-;�����A�������ꂼ����M�葍�J�E���g�ɉ��Z
+;時姦、睡姦それぞれの祟り総カウントに加算
 IF FLAG:70
 	CFLAG:33:1301 ++
-ELSEIF CFLAG:����
+ELSEIF CFLAG:睡眠
 	CFLAG:33:1302 ++
 ELSE
 	CFLAG:33:1303 ++
 ENDIF
 
 ;-----------------------------------------------------------
-;�M��J�E���^�[�ɂ�鎞���o������֐��i�z�K�q��p�j
-;�����̂��߂ɂ܂Ƃ߂Ă���
+;祟りカウンターによる時姦バレ判定関数（諏訪子専用）
+;調整のためにまとめておく
 ;-----------------------------------------------------------
 @K33_TATARI_BARE(ARG = 33)
 #FUNCTION
-;�����M��J�E���^�[�񐔂���萔�𒴂���
+;時姦祟りカウンター回数が一定数を超える
 SIF CFLAG:ARG:1301 >= 500
 	RETURNF 1
-;�M��J�E���^�[�ɂ��^�O�񐔂���萔�𒴂���
+;祟りカウンターによる疑念回数が一定数を超える
 SIF CFLAG:ARG:1003 >= 15
 	RETURNF 1
 
@@ -186,28 +186,28 @@ RETURNF 0
 
 ;-----------------------------------------------------------------------------------------------
 ;@CHARA_INFO_KOJO_K33()
-;�l���́u�L�����Љ�v�̕��͂�����������
-;���ꂪ����΁uCSTR�v��20�Ԉȍ~(20�`39)�ɕ�������������ނ����ŏ��������͂�
-;���c��������p�A����
+;個人情報の「キャラ紹介」の文章を書き換える
+;これがあれば「CSTR」の20番以降(20～39)に文字列を書き込むだけで書き換わるはず
+;早苗口上より引用、改変
 ;-----------------------------------------------------------------------------------------------
 @CHARA_INFO_KOJO_K33()
 ;===============================================================================================
-;�L�q��
-;���̃R�����g�A�E�g���O���ƁuCSTR�v��20�Ԉȍ~�ɕ�������������ނ����ŏ��������悤�ɂȂ�
+;記述例
+;このコメントアウトを外すと「CSTR」の20番以降に文字列を書き込むだけで書き換わるようになる
 ;FOR LOCAL,20,40
 ;	SIF CSTR:31:(LOCAL) != ""
 ;		PRINTFORML %CSTR:31:(LOCAL)%
 ;NEXT
 ;RETURN 1
-;�c�Ƃ܂��A����Ȋ�����CSTR20�Ԉȍ~���g���΂����͂�
+;…とまあ、こんな感じでCSTR20番以降を使えばいいはず
 ;===============================================================================================
-;�{����́A��������镶�͂������̂�CSTR�ւ̕ۑ��������ɒ��ڏ�������
-;�����_�ŉ���2�s���������܂�Ă���
-;PRINTL �� �L�����Љ� ��---------------------------------------------------------------------
+;本口上は、書き換わる文章が多いのでCSTRへの保存をせずに直接書き込む
+;現時点で下の2行が書き込まれている
+;PRINTL □ キャラ紹介 □---------------------------------------------------------------------
 ;PRINTL 
 
 ;##################################################################################
-;�@�u�`�y���_�̒��_�`�@���푰�F���S���̐_�@���\�́F����n��������x�̔\�́v���v�����g
+;①「～土着神の頂点～　●種族：八百万の神　●能力：坤を創造する程度の能力」をプリント
 ;##################################################################################
 CALL M_KOJO_COLOR_K33
 PRINTFORML %CSVCSTR(33, 10)%
@@ -215,325 +215,325 @@ RESETCOLOR
 PRINTL 
 
 ;##################################################################################
-;�A�L�����Љ����������
+;②キャラ紹介文を書き込み
 ;##################################################################################
-;���ʕ�
-PRINTFORML �d���̎R�̏�ɂ�����_�Ђ̐_�̈ꒌ
-PRINTFORML �\�����̍Ր_�ł��锪��_�ގq�ɗ͂�񋟂��A�M���W�߂�^�̍Ր_
-IF TALENT:33:�v�� || TALENT:33:�Z�t�� || TALENT:33:���� || TALENT:33:���~
-	PRINTFORML �Ẩ������ؕ|���M��������ē��ׂ��y���_�̒��_�ł���A
-	PRINTFORML �×���葸������Ă����M��_�����𑩂˂鑶��
-	PRINTFORML ���S���̐_�͐M�̗͂ɂ���Ă��̖�����ۂ��̂ł���A
-	PRINTFORML �O�E�ł͐M�l��������Ȃ������߁A�_�Ђ��ƌ��z���֘A��ė����邱�ƂɂȂ���
+;共通部
+PRINTFORML 妖怪の山の上にある守矢神社の神の一柱
+PRINTFORML 表向きの祭神である八坂神奈子に力を提供し、信仰を集める真の祭神
+IF TALENT:33:思慕 || TALENT:33:セフレ || TALENT:33:恋慕 || TALENT:33:愛欲
+	PRINTFORML 古の王国を畏怖と祟りをもって統べた土着神の頂点であり、
+	PRINTFORML 古来より尊崇されていた祟り神たちを束ねる存在
+	PRINTFORML 八百万の神は信仰の力によってその命脈を保つものであり、
+	PRINTFORML 外界では信仰獲得が難しくなったため、神社ごと幻想郷へ連れて来られることになった
 ENDIF
 
-;�����o�����Ă���
+;時姦バレしている
 IF CFLAG:33:1004
 	PRINTL 
-	PRINTFORML �M��_�Ƃ��Ă̗͂Ŏ��Ԓ�~�\�͂�����%CALLNAME:MASTER%��㩂ɛƂ߁A
-	PRINTFORML �u���͎ҁv�Ƃ��ď����Ɏ��߂邱�ƂƂȂ����c
+	PRINTFORML 祟り神としての力で時間停止能力を持つ%CALLNAME:MASTER%を罠に嵌め、
+	PRINTFORML 「協力者」として掌中に収めることとなった…
 ELSEIF CFLAG:33:1003 >= 14 || K33_TATARI_BARE()
 	PRINTL 
-	PRINTFORML �����ɍ��ݍ��܂ꂽ�����Ȃ��M��̍��ɁA
-	PRINTFORML %CALLNAME:MASTER%�ւ̋^�O�͂قڊm�M�ɕς���Ă���c
+	PRINTFORML 無数に刻み込まれた見えない祟りの痕に、
+	PRINTFORML %CALLNAME:MASTER%への疑念はほぼ確信に変わっている…
 ELSEIF CFLAG:33:1003 >= 10
 	PRINTL 
-	PRINTFORML ���܂ꂽ�����Ȃ��M��̍��ɁA
-	PRINTFORML %CALLNAME:MASTER%�ւ̋^�O��[�߂Ă���c
+	PRINTFORML 刻まれた見えない祟りの痕に、
+	PRINTFORML %CALLNAME:MASTER%への疑念を深めている…
 ELSEIF CFLAG:33:1003 >= 5
 	PRINTL 
-	PRINTFORML �o���̂Ȃ��M��̍��ɁA
-	PRINTFORML %CALLNAME:MASTER%�ւ̋^���������n�߂Ă���c
+	PRINTFORML 覚えのない祟りの痕に、
+	PRINTFORML %CALLNAME:MASTER%への疑いを持ち始めている…
 ENDIF
 
 SELECTCASE (CFLAG:33:1301 + CFLAG:33:1302 + CFLAG:33:1303)
 	CASE IS >= 500
 		PRINTL 
-		PRINTFORML �o�`�������%CALLNAME:MASTER%�ɓO��I���M���H��킵�Ă���
+		PRINTFORML バチ当たりな%CALLNAME:MASTER%に徹底的に祟りを食らわしている
 	CASE IS >= 250
 		PRINTL 
-		PRINTFORML �s�h��%CALLNAME:MASTER%���M���Ă���
+		PRINTFORML 不敬な%CALLNAME:MASTER%を祟っている
 	CASE IS >= 100
 		PRINTL 
-		PRINTFORML %CALLNAME:MASTER%�ɖ��ӎ��̂������M���^���Ă���
+		PRINTFORML %CALLNAME:MASTER%に無意識のうちに祟りを与えている
 ENDSELECT
 
-;�א_���q�o�����Ă���
+;邪神崇拝バレしている
 IF CFLAG:33:1002
 	PRINTL 
-	PRINTFORML �א_�𐒔q����%CALLNAME:MASTER%�����@�����悤�ƁA
-	PRINTFORML ���̎肱�̎�Ő_�����A�s�[�����Ă��邪�A�Ȃ��Ȃ���肭�����Ă��Ȃ��悤���c
+	PRINTFORML 邪神を崇拝する%CALLNAME:MASTER%を改宗させようと、
+	PRINTFORML あの手この手で神徳をアピールしているが、なかなか上手くいっていないようだ…
 ENDIF
-;�O���̓V�H�������Ă���
+;三粒の天滴を授けている
 IF CFLAG:33:1005
 	PRINTL 
-	PRINTFORML �Ȃ񂾂��񂾂ŐM�S�̓Ă�%CALLNAME:MASTER%���C�ɓ������悤�ŁA
-	PRINTFORML ���̗͂̒f�Ђ�݂��^����܂łɎ�����
+	PRINTFORML なんだかんだで信仰心の篤い%CALLNAME:MASTER%を気に入ったようで、
+	PRINTFORML その力の断片を貸し与えるまでに至った
 	CALL M_KOJO_COLOR_K33
-	PRINTFORML �@�����ēr�₦�邱�ƂȂ��y�������A���̑�n�ɖL����񑩂���u�O���̓V�H�v
-	PRINTFORML �@�e����^����^�𐶂ޗ։�̌�ƁA�^�̐_�l�̗́E�^���u��ǂ̉�寁v
+	PRINTFORML 　決して途絶えることなく土を潤し、その大地に豊穣を約束する「三粒の天滴」
+	PRINTFORML 　弾ける蛙から蛙を生む輪廻の御業、蛙の神様の力・蛙符「手管の蝦蟇」
 	RESETCOLOR
-	PRINTFORML �M��_��Ă��J��΁A�傫�Ȑ_���𓾂���\�\�Ƃ́A�܂��ɂ��̎��������̂��낤
+	PRINTFORML 祟り神を篤く祀れば、大きな神徳を得られる――とは、まさにこの事を言うのだろう
 ENDIF
 PRINTL 
 RETURN 1
 
 ;-----------------------------------------------------------
-;�}��������o�͗p�֐��i�z�K�q��p�j
-;�Ⓒ�A�ː��A�o���A�̈ʂȂǂ̃V�`���G�[�V�����Ŏ����I�ɏo��
-;ARG:0�c0 �S	1 �A�i��
-;ARG:1�c0 ��{	1 �}���p��
-;ARG:2�c0 ��{	1 �R��	2 ��w
-;�`�}�������N���U�߂Ƃ����Ή�
+;挿入時口上出力用関数（諏訪子専用）
+;絶頂、射精、経験、体位などのシチュエーションで自動的に出力
+;ARG:0…0 膣	1 アナル
+;ARG:1…0 基本	1 挿入継続
+;ARG:2…0 基本	1 騎乗	2 後背
+;Ａ挿入同時クリ攻めとか未対応
 ;-----------------------------------------------------------
 @INSERT_KOJO_K33(ARG:0, ARG:1, ARG:2)
-;�u
+;Ｖ
 IF ARG:0 == 0
 	IF ARG:1 == 0
 		$INSERT_V
-		IF TALENT:���� || TALENT:���~ || TALENT:�Z�t��
-			IF NOWEX:TARGET:�u�Ⓒ && NOWEX:MASTER:�ː�
+		IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+			IF NOWEX:TARGET:Ｖ絶頂 && NOWEX:MASTER:射精
 				SIF ARG:2 == 1 && RAND:2 == 1
 					GOTO V_OFFENCE
 				PRINTDATAW
-					DATAFORM �u����%UNICODE(0x2764)%�@�܂��A���������Ȃ���%UNICODE(0x2764)%�@�o���āA�o���Ă�%UNICODE(0x2764)%�v
-					DATAFORM �u�C�������H�@��������A�����c�c��������ɁA�˂�%UNICODE(0x2764)%�v
-					DATAFORM �u�`�`�`��%UNICODE(0x2764)%%UNICODE(0x2764)%�@���߂��߂��A���̂܂܁c�c�ЂႠ�����%UNICODE(0x2764)%�v
-					DATAFORM �u�����%UNICODE(0x2764)%�@��������A�����ς��C�����悭�Ȃ��Ă����邩�炟�c�c���[���ς��A�o���Ă�%UNICODE(0x2764)%�v
+					DATAFORM 「あっ%UNICODE(0x2764)%　また、おっきくなった%UNICODE(0x2764)%　出して、出してぇ%UNICODE(0x2764)%」
+					DATAFORM 「イきそう？　いいよっ、私も……いっしょに、ねっ%UNICODE(0x2764)%」
+					DATAFORM 「～～～っ%UNICODE(0x2764)%%UNICODE(0x2764)%　だめだめっ、このまま……ひゃああんっ%UNICODE(0x2764)%」
+					DATAFORM 「あんっ%UNICODE(0x2764)%　いいよっ、いっぱい気持ちよくなってあげるからぁ……いーっぱい、出してっ%UNICODE(0x2764)%」
 				ENDDATA
-			ELSEIF NOWEX:TARGET:�u�Ⓒ
+			ELSEIF NOWEX:TARGET:Ｖ絶頂
 				PRINTDATAW 
-					DATAFORM �u�Y���Y�����Ă�%UNICODE(0x2764)%�@������A�����ƁA�����Ƃ�%UNICODE(0x2764)%�v
-					DATAFORM �u%CALLNAME:MASTER%�̂�������%UNICODE(0x2764)%�@�����c�c�C�����Ⴄ�悧%UNICODE(0x2764)%�v
-					DATAFORM �u���c�c���[��%UNICODE(0x2764)%�@����_�����A�Ƃ񂶂Ⴄ�A�Ƃ񂶂Ⴄ���炟%UNICODE(0x2764)%�v
-					DATAFORM �u��������A�����ƁA�ӂ�����%UNICODE(0x2764)%�@����ꂿ�Ⴄ���炢�A���Ă�%UNICODE(0x2764)%�v
-					DATAFORM �u�����c�c\@ ARG:2 == 1 ? �_�����A������Y�R�o�R����ĕ������Ⴄ�悧 # �i�J�ł�����ċC���������悧 \@%UNICODE(0x2764)%�v
+					DATAFORM 「ズンズンしてぇ%UNICODE(0x2764)%　あんっ、もっと、もっとぉ%UNICODE(0x2764)%」
+					DATAFORM 「%CALLNAME:MASTER%のすごいぃ%UNICODE(0x2764)%　もぉ……イっちゃうよぉ%UNICODE(0x2764)%」
+					DATAFORM 「ぁ……あーっ%UNICODE(0x2764)%　これダメぇ、とんじゃう、とんじゃうからぁ%UNICODE(0x2764)%」
+					DATAFORM 「いいよっ、もっと、ふかくぅ%UNICODE(0x2764)%　こわれちゃうくらい、してぇ%UNICODE(0x2764)%」
+					DATAFORM 「ぁう……\@ ARG:2 == 1 ? ダメぇ、下からズコバコされて負けちゃうよぉ # ナカでこすれて気持ちいいよぉ \@%UNICODE(0x2764)%」
 				ENDDATA
-			ELSEIF NOWEX:MASTER:�ː�
+			ELSEIF NOWEX:MASTER:射精
 				$V_OFFENCE
 				IF ARG:2 == 1
 					PRINTDATAW
-						DATAFORM �u�C�������H�@�ӂӂ��A������c�c�o�����Ⴆ%UNICODE(0x2764)%�v
-						DATAFORM �u�����o���Ⴄ�H�@����A�撣��Ȃ��Ă������̂ɂ�%UNICODE(0x2764)%�v
-						DATAFORM �u���킢����ɂȂ�������Ă��H�@�ӂӁc�c���̂Ȃ��ł���[���A�Ă��Ă������v
-						DATAFORM �u�i�J�ł��������Ȃ��Ă��H�@�撣��\@ TALENT:MASTER:���� == 2 ? �j�� #  \@�q�͂��킢���˂��A����%UNICODE(0x2764)%�v
-						DATAFORM �u�ӂӁA�����~�܂�������āA�����񂿂񂾂��r�N�r�N��������Ă��H�@�ق�A����[���Ƃ��������Ă�����%UNICODE(0x2764)%�v
-						DATAFORM �u�����o���Ⴄ�H�@������A���̃i�J�ŁA�v�������蕉�����Ⴆ%UNICODE(0x2764)%�v
+						DATAFORM 「イきそう？　ふふっ、いいよ……出しちゃえ%UNICODE(0x2764)%」
+						DATAFORM 「もう出ちゃう？　あん、頑張らなくてもいいのにぃ%UNICODE(0x2764)%」
+						DATAFORM 「かわいい顔になっちゃってるよ？　ふふ……私のなかでぎゅーっ、てしてあげる♪」
+						DATAFORM 「ナカでおっきくなってるよ？　頑張る\@ TALENT:MASTER:性別 == 2 ? 男の #  \@子はかわいいねぇ、やんっ%UNICODE(0x2764)%」
+						DATAFORM 「ふふ、腰が止まっちゃって、おちんちんだけビクビクしちゃってるよ？　ほら、ちょーっとだけ動いてあげる%UNICODE(0x2764)%」
+						DATAFORM 「もう出ちゃう？　いいよ、私のナカで、思いっきり負けちゃえ%UNICODE(0x2764)%」
 					ENDDATA
 				ELSE
 					PRINTDATAW
-						DATAFORM �u�C�������H�@�ӂӂ��A������c�c�o�����Ⴆ%UNICODE(0x2764)%�v
-						DATAFORM �u�����o���Ⴄ�H�@����A�撣��Ȃ��Ă������̂ɂ�%UNICODE(0x2764)%�v
-						DATAFORM �u���킢����ɂȂ�������Ă��H�@�ӂӁc�c���̂Ȃ��ł���[���A�Ă��Ă������v
-						DATAFORM �u�i�J�ł��������Ȃ��Ă��H�@�撣��\@ TALENT:MASTER:���� == 2 ? �j�� #  \@�q�͂��킢���˂��A����%UNICODE(0x2764)%�v
+						DATAFORM 「イきそう？　ふふっ、いいよ……出しちゃえ%UNICODE(0x2764)%」
+						DATAFORM 「もう出ちゃう？　あん、頑張らなくてもいいのにぃ%UNICODE(0x2764)%」
+						DATAFORM 「かわいい顔になっちゃってるよ？　ふふ……私のなかでぎゅーっ、てしてあげる♪」
+						DATAFORM 「ナカでおっきくなってるよ？　頑張る\@ TALENT:MASTER:性別 == 2 ? 男の #  \@子はかわいいねぇ、やんっ%UNICODE(0x2764)%」
 					ENDDATA
 				ENDIF
-			;�ʏ�u
+			;通常Ｖ
 			ELSE
 				PRINTDATAW 
-					DATAFORM �u�����%UNICODE(0x2764)%�@�ǂ��H�@���̃i�J�A�C���������H�@�ӂӁ[%UNICODE(0x2764)%�v
-					DATAFORM �u�񂣁c�c%CALLNAME:MASTER%�́A�����������荞��ł���悧�c�c���ւցv
-					DATAFORM �u����A�����c�c����%UNICODE(0x2764)%�@\@ ARG:2 == 2 ? ���̃J�b�R�A�P���m�݂������悧 # �������A�������A����炵���񂾂��� \@�c�c%UNICODE(0x2764)%�v
-					DATAFORM �u�����c�c�o����������肵�Ă�g�R�A������H�@����b�A������������āA�����c�c%UNICODE(0x2764)%�v
-					DATAFORM �u\@ ARG:2 == 1 ? �₟��A������Y���Y�����āc�c�����A�q�B�q�B���킹���Ⴄ�񂾂��� # �����A�₠���A�C���������悧 \@%UNICODE(0x2764)%�v
+					DATAFORM 「あんっ%UNICODE(0x2764)%　どう？　私のナカ、気持ちいい？　ふふー%UNICODE(0x2764)%」
+					DATAFORM 「んぅ……%CALLNAME:MASTER%の、ぐいぐい割り込んでくるよぉ……えへへ」
+					DATAFORM 「んっ、うぁ……あっ%UNICODE(0x2764)%　\@ ARG:2 == 2 ? このカッコ、ケモノみたいだよぉ # 腰つかい、すごく、いやらしいんだから \@……%UNICODE(0x2764)%」
+					DATAFORM 「ぁっ……出たり入ったりしてるトコ、見える？　あんッ、興奮しちゃって、もぉ……%UNICODE(0x2764)%」
+					DATAFORM 「\@ ARG:2 == 1 ? やぁん、下からズンズンって……もぉ、ヒィヒィ言わせちゃうんだから # あっ、やあっ、気持ちいいよぉ \@%UNICODE(0x2764)%」
 				ENDDATA
 			ENDIF
-		;�ח��Ȃ�
+		;陥落なし
 		ELSE
-			IF NOWEX:TARGET:�u�Ⓒ && NOWEX:MASTER:�ː�
-				PRINTFORMW �u����%UNICODE(0x2764)%�@�܂��A���������Ȃ���%UNICODE(0x2764)%�@�o���āA�o���Ă�%UNICODE(0x2764)%�v
-			ELSEIF NOWEX:TARGET:�u�Ⓒ
+			IF NOWEX:TARGET:Ｖ絶頂 && NOWEX:MASTER:射精
+				PRINTFORMW 「あっ%UNICODE(0x2764)%　また、おっきくなった%UNICODE(0x2764)%　出して、出してぇ%UNICODE(0x2764)%」
+			ELSEIF NOWEX:TARGET:Ｖ絶頂
 				PRINTFORMW 
-			ELSEIF NOWEX:MASTER:�ː�
-				PRINTFORMW �u�i�J�ł��������Ȃ��Ă��H�@�撣��\@ TALENT:MASTER:���� == 2 ? �j�� #  \@�q�͂��킢���˂��A����%UNICODE(0x2764)%�v
+			ELSEIF NOWEX:MASTER:射精
+				PRINTFORMW 「ナカでおっきくなってるよ？　頑張る\@ TALENT:MASTER:性別 == 2 ? 男の #  \@子はかわいいねぇ、やんっ%UNICODE(0x2764)%」
 			ELSE
-				PRINTFORMW �u����A�����c�c����%UNICODE(0x2764)%�@�������A�������A����炵���񂾂���c�c%UNICODE(0x2764)%�v
+				PRINTFORMW 「んっ、うぁ……あっ%UNICODE(0x2764)%　腰つかい、すごく、いやらしいんだから……%UNICODE(0x2764)%」
 			ENDIF
 		ENDIF
-	;���o����
+	;中出し後
 	ELSE
-		IF TALENT:���� || TALENT:���~ || TALENT:�Z�t��
-			IF TCVAR:V�ɒ��o�����ꂽ�t���O && RAND:3 == 0
+		IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+			IF TCVAR:Vに中出しされたフラグ && RAND:3 == 0
 				PRINTDATAW
-					DATAFORM �u���͂��A�����[���c�c�܂��܂�������񂾁[%UNICODE(0x2764)%�v
-					DATAFORM �u�����%UNICODE(0x2764)%�@�o�����̂ɁA�܂�����ȂɁc�c�ӂӁ[�A���C�o�Ă���%UNICODE(0x2764)%�v
-					DATAFORM �u������%CALLNAME:MASTER%�c�c�����������˂���@����%UNICODE(0x2764)%�v
+					DATAFORM 「あはっ、すごーい……まだまだいけるんだー%UNICODE(0x2764)%」
+					DATAFORM 「あんっ%UNICODE(0x2764)%　出したのに、まだこんなに……ふふー、やる気出てきた%UNICODE(0x2764)%」
+					DATAFORM 「さすが%CALLNAME:MASTER%……女泣かせだねぇ♪　あっ%UNICODE(0x2764)%」
 				ENDDATA
 			ELSE
 				GOTO INSERT_V
 			ENDIF
 		ELSE
-			IF TCVAR:V�ɒ��o�����ꂽ�t���O && RAND:3 == 0
-				PRINTFORMW �u���͂��A�����[���c�c�܂��܂�������񂾁[%UNICODE(0x2764)%�v
+			IF TCVAR:Vに中出しされたフラグ && RAND:3 == 0
+				PRINTFORMW 「あはっ、すごーい……まだまだいけるんだー%UNICODE(0x2764)%」
 			ELSE
 				GOTO INSERT_V
 			ENDIF
 		ENDIF
 	ENDIF
 ELSE
-;�`
+;Ａ
 	IF ARG:1 == 0
 		$INSERT_A
-		IF TALENT:���� || TALENT:���~ || TALENT:�Z�t��
-			IF NOWEX:TARGET:�`�Ⓒ && NOWEX:MASTER:�ː�
+		IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+			IF NOWEX:TARGET:Ａ絶頂 && NOWEX:MASTER:射精
 				SIF ARG:2 == 1 && RAND:2 == 1
 					GOTO A_OFFENCE
-				IF ABL:TARGET:�A�i�� >= 2
+				IF ABL:TARGET:アナル >= 2
 					PRINTDATAW
-						DATAFORM �u����%UNICODE(0x2764)%�@������C���������悧�A�����ƁA�����Ƃ��c�c%UNICODE(0x2764)%�v
-						DATAFORM �u�C�������H�@��������A���̂�����ɁA�����ς��o���Ă�%UNICODE(0x2764)%�v
-						DATAFORM �u�����ƁA�����Ɖ��܂ł�%UNICODE(0x2764)%�@�����A�ЂႤ����%UNICODE(0x2764)%�v
-						DATAFORM �u������̌��̒��ł��������Ȃ��Ă�悧�c�c�����A���̃w���^�C%UNICODE(0x2764)%�@�c�c�₟������%UNICODE(0x2764)%�v
+						DATAFORM 「あん%UNICODE(0x2764)%　おしり気持ちいいよぉ、もっと、もっとぉ……%UNICODE(0x2764)%」
+						DATAFORM 「イきそう？　いいよっ、私のおしりに、いっぱい出してぇ%UNICODE(0x2764)%」
+						DATAFORM 「もっと、もっと奥までぇ%UNICODE(0x2764)%　あっ、ひゃううん%UNICODE(0x2764)%」
+						DATAFORM 「おしりの穴の中でおっきくなってるよぉ……もぉ、このヘンタイ%UNICODE(0x2764)%　……やぁぁぁん%UNICODE(0x2764)%」
 					ENDDATA
 				ELSE
 					PRINTDATAW
-						DATAFORM �u�����c�c%UNICODE(0x2764)%�@������ŁA����Ȃɂ��ꂿ�Ⴄ�Ȃ�Ă��c�c�₠����%UNICODE(0x2764)%�v
-						DATAFORM �u���߂��A����Ȃ̂ŁA�C������c�c��������%UNICODE(0x2764)%�v
-						DATAFORM �u������̌��̒��ł��������Ȃ��Ă�悧�c�c�����A���̃w���^�C%UNICODE(0x2764)%�@�c�c�₟������%UNICODE(0x2764)%%UNICODE(0x2764)%�v
+						DATAFORM 「うぁ……%UNICODE(0x2764)%　おしりで、こんなにされちゃうなんてぇ……やあぁん%UNICODE(0x2764)%」
+						DATAFORM 「だめぇ、こんなので、イっちゃ……ああぁぁ%UNICODE(0x2764)%」
+						DATAFORM 「おしりの穴の中でおっきくなってるよぉ……もぉ、このヘンタイ%UNICODE(0x2764)%　……やぁぁぁん%UNICODE(0x2764)%%UNICODE(0x2764)%」
 					ENDDATA
 				ENDIF
-			ELSEIF NOWEX:TARGET:�`�Ⓒ
-				IF ABL:TARGET:�A�i�� >= 2
-					;�o�C�u�������`�}�����E�E�E�����U�߂ł���
+			ELSEIF NOWEX:TARGET:Ａ絶頂
+				IF ABL:TARGET:アナル >= 2
+					;バイブ装備中Ａ挿入時・・・両穴攻めですな
 					IF TEQUIP:TARGET:13
 						PRINTDATAW 
-							DATAFORM �u����%UNICODE(0x2764)%�@����������܂񂱂��C���������悧�A�����ƁA�����Ƃ��c�c%UNICODE(0x2764)%�v
-							DATAFORM �u�₟�c�c�����̌��Y�R�o�R����āA�C�����Ⴄ�悧%UNICODE(0x2764)%�v
-							DATAFORM �u��%UNICODE(0x2764)%�@����%UNICODE(0x2764)%�@����A����������悧�c�c�Ⴀ������%UNICODE(0x2764)%�v
-							DATAFORM �u����%UNICODE(0x2764)%�@�C�����ǂ����Ă��c�c�ӎ��A�g�����Ⴄ�悧�c�c%UNICODE(0x2764)%�v
+							DATAFORM 「あん%UNICODE(0x2764)%　おしりもおまんこも気持ちいいよぉ、もっと、もっとぉ……%UNICODE(0x2764)%」
+							DATAFORM 「やぁ……両方の穴ズコバコされて、イっちゃうよぉ%UNICODE(0x2764)%」
+							DATAFORM 「あ%UNICODE(0x2764)%　あん%UNICODE(0x2764)%　これ、すごすぎるよぉ……ゃああぁっ%UNICODE(0x2764)%」
+							DATAFORM 「あう%UNICODE(0x2764)%　気持ち良すぎてぇ……意識、トンじゃうよぉ……%UNICODE(0x2764)%」
 						ENDDATA
 					ELSE
 						PRINTDATAW 
-							DATAFORM �u����%UNICODE(0x2764)%�@������C���������悧�A�����ƁA�����Ƃ��c�c%UNICODE(0x2764)%�v
-							DATAFORM �u�₟�c�c������̌��Y�R�o�R����āA�C�����Ⴄ�悧%UNICODE(0x2764)%�v
-							DATAFORM �u��A����%UNICODE(0x2764)%�@�������̂ق����c�c�C�C�A�������c�c%UNICODE(0x2764)%�v
-							DATAFORM �u����%UNICODE(0x2764)%�@������̌��A�C�����ǂ����Ă��c�c�����c�c�_�����c�c%UNICODE(0x2764)%�v
+							DATAFORM 「あん%UNICODE(0x2764)%　おしり気持ちいいよぉ、もっと、もっとぉ……%UNICODE(0x2764)%」
+							DATAFORM 「やぁ……おしりの穴ズコバコされて、イっちゃうよぉ%UNICODE(0x2764)%」
+							DATAFORM 「や、あん%UNICODE(0x2764)%　こっちのほうが……イイ、かもっ……%UNICODE(0x2764)%」
+							DATAFORM 「あう%UNICODE(0x2764)%　おしりの穴、気持ち良すぎてぇ……もぉ……ダメぇ……%UNICODE(0x2764)%」
 						ENDDATA
 					ENDIF
 				ELSE
 					IF TEQUIP:TARGET:13
 						PRINTDATAW 
-							DATAFORM �u�����c�c���܂񂱂ƁA��������ɁA�C�����悭�Ȃ�̂��c�c%UNICODE(0x2764)%�v
-							DATAFORM �u���%UNICODE(0x2764)%�@�����c�c�D�����肵�Ă��ꂿ����āc�c��������%UNICODE(0x2764)%�v
-							DATAFORM �u����%UNICODE(0x2764)%�@����_���A�߂�Ȃ��A�Ȃ那�c�c������%UNICODE(0x2764)%�v
+							DATAFORM 「あう……おまんこと、いっしょに、気持ちよくなるのぉ……%UNICODE(0x2764)%」
+							DATAFORM 「やん%UNICODE(0x2764)%　もぉ……好き放題してくれちゃって……あぁぁっ%UNICODE(0x2764)%」
+							DATAFORM 「あん%UNICODE(0x2764)%　これダメ、戻れなく、なるぅ……あぁっ%UNICODE(0x2764)%」
 						ENDDATA
 					ELSE
 						PRINTDATAW 
-							DATAFORM �u�����c�c������̌��A�r�N�r�N���āc�c���A���c�c%UNICODE(0x2764)%�v
-							DATAFORM �u����Ȃɂ���Ԃ���ԉ����ĂȂ��ł悧�c�c��A���c�c%UNICODE(0x2764)%�v
-							DATAFORM �u��c�c�₟�c�c������̌��A�M���悧�c�c%UNICODE(0x2764)%�v
+							DATAFORM 「うそ……おしりの穴、ビクビクして……あ、あ……%UNICODE(0x2764)%」
+							DATAFORM 「そんなにじゅぶじゅぶ音立てないでよぉ……や、ぁ……%UNICODE(0x2764)%」
+							DATAFORM 「ん……やぁ……おしりの穴、熱いよぉ……%UNICODE(0x2764)%」
 						ENDDATA
 					ENDIF
 				ENDIF
-			ELSEIF NOWEX:MASTER:�ː�
+			ELSEIF NOWEX:MASTER:射精
 				$A_OFFENCE
 				IF ARG:2 == 1
 					PRINTDATAW
-						DATAFORM �u�C�������H�@�ӂӁ[%UNICODE(0x2764)%�@������̌��ō�����Ă�����[%UNICODE(0x2764)%�v
-						DATAFORM �u��Ȃ���ɂȂ�������Ă��H�@�ւցA������̌��ł����ƋC�����悭���Ă�����%UNICODE(0x2764)%�v
-						DATAFORM �u���́c�c%CALLNAME:MASTER%�̂���������ˁH�@����Ȃɋ�̂������ɂȂ���������̂́c�c%UNICODE(0x2764)%�v
-						DATAFORM �u�ق�A�����ƃY�R�o�R���Ă悧%UNICODE(0x2764)%�@�ق�ق炟%UNICODE(0x2764)%�v
-						DATAFORM �u�ӂӁA�����~�܂�������āA�����񂿂񂾂��r�N�r�N��������Ă��H�@�ق�A����[���Ƃ��������Ă�����%UNICODE(0x2764)%�v
-						DATAFORM �u�����o���Ⴄ�H�@������A���̂�����ŁA�v�������蕉�����Ⴆ%UNICODE(0x2764)%�v
+						DATAFORM 「イきそう？　ふふー%UNICODE(0x2764)%　おしりの穴で搾り取ってあげるー%UNICODE(0x2764)%」
+						DATAFORM 「情けない顔になっちゃってるよ？　へへ、おしりの穴でもっと気持ちよくしてあげる%UNICODE(0x2764)%」
+						DATAFORM 「あは……%CALLNAME:MASTER%のせいだからね？　こんなに具合のいい穴になっちゃったのは……%UNICODE(0x2764)%」
+						DATAFORM 「ほら、もっとズコバコしてよぉ%UNICODE(0x2764)%　ほらほらぁ%UNICODE(0x2764)%」
+						DATAFORM 「ふふ、腰が止まっちゃって、おちんちんだけビクビクしちゃってるよ？　ほら、ちょーっとだけ動いてあげる%UNICODE(0x2764)%」
+						DATAFORM 「もう出ちゃう？　いいよ、私のおしりで、思いっきり負けちゃえ%UNICODE(0x2764)%」
 					ENDDATA
 				ELSE
-					IF ABL:TARGET:�A�i�� >= 2
+					IF ABL:TARGET:アナル >= 2
 						PRINTDATAW
-							DATAFORM �u�C�������H�@�ӂӁ[%UNICODE(0x2764)%�@������̌��ō�����Ă�����[%UNICODE(0x2764)%�v
-							DATAFORM �u��Ȃ���ɂȂ�������Ă��H�@�ւցA������̌��ł����ƋC�����悭���Ă�����%UNICODE(0x2764)%�v
-							DATAFORM �u���́c�c%CALLNAME:MASTER%�̂���������ˁH�@����Ȃɋ�̂������ɂȂ���������̂́c�c%UNICODE(0x2764)%�v
-							DATAFORM �u�ق�A�����ƃY�R�o�R���Ă悧%UNICODE(0x2764)%�@�ق�ق炟%UNICODE(0x2764)%�v
+							DATAFORM 「イきそう？　ふふー%UNICODE(0x2764)%　おしりの穴で搾り取ってあげるー%UNICODE(0x2764)%」
+							DATAFORM 「情けない顔になっちゃってるよ？　へへ、おしりの穴でもっと気持ちよくしてあげる%UNICODE(0x2764)%」
+							DATAFORM 「あは……%CALLNAME:MASTER%のせいだからね？　こんなに具合のいい穴になっちゃったのは……%UNICODE(0x2764)%」
+							DATAFORM 「ほら、もっとズコバコしてよぉ%UNICODE(0x2764)%　ほらほらぁ%UNICODE(0x2764)%」
 						ENDDATA
 					ELSE
 						PRINTDATAW
-							DATAFORM �u�����c�c������̌��̒��ŁA�т��т����Ă�悧�c�c%UNICODE(0x2764)%�v
-							DATAFORM �u�₟��%UNICODE(0x2764)%�@�܂��c�c���������Ȃ����c�c�ւ�%UNICODE(0x2764)%�v
-							DATAFORM �u������%UNICODE(0x2764)%�@������̌��Łc�c�o�����Ⴆ%UNICODE(0x2764)%�v
+							DATAFORM 「うぁ……おしりの穴の中で、びくびくしてるよぉ……%UNICODE(0x2764)%」
+							DATAFORM 「やぁん%UNICODE(0x2764)%　また……おっきくなった……へへ%UNICODE(0x2764)%」
+							DATAFORM 「いいよ%UNICODE(0x2764)%　おしりの穴で……出しちゃえ%UNICODE(0x2764)%」
 						ENDDATA
 					ENDIF
 				ENDIF
-			;�ʏ�`
+			;通常Ａ
 			ELSE
-				IF ABL:TARGET:�A�i�� >= 2
-					;�o�C�u�������`�}����
+				IF ABL:TARGET:アナル >= 2
+					;バイブ装備中Ａ挿入時
 					IF TEQUIP:TARGET:13
 						PRINTDATAW 
-							DATAFORM �u���܂񂱂��A������̌����A�r�N�r�N���āc�c���A���c�c%UNICODE(0x2764)%�v
-							DATAFORM �u���%UNICODE(0x2764)%�@�����c�c�D�����肵�Ă��ꂿ����āc�c��������%UNICODE(0x2764)%�v
-							DATAFORM �u����%UNICODE(0x2764)%�@����_���A�߂�Ȃ��A�Ȃ那�c�c������%UNICODE(0x2764)%�v
-							DATAFORM �u�_���Ȃ̂��c�c�����ق����āA�C�����悭���ꂿ�Ⴄ���c�c%UNICODE(0x2764)%�v
-							DATAFORM �u�ǂ������A�Y���Y������̂�%UNICODE(0x2764)%�@�����A�����_�����A������Ȃ��ł�%UNICODE(0x2764)%�v
+							DATAFORM 「おまんこも、おしりの穴も、ビクビクして……あ、あ……%UNICODE(0x2764)%」
+							DATAFORM 「やん%UNICODE(0x2764)%　もぉ……好き放題してくれちゃって……あぁぁっ%UNICODE(0x2764)%」
+							DATAFORM 「あん%UNICODE(0x2764)%　これダメ、戻れなく、なるぅ……あぁっ%UNICODE(0x2764)%」
+							DATAFORM 「ダメなのぉ……両穴ほじられて、気持ちよくされちゃうぅ……%UNICODE(0x2764)%」
+							DATAFORM 「どっちも、ズンズンくるのぉ%UNICODE(0x2764)%　あっ、そこダメぇ、こすらないでぇ%UNICODE(0x2764)%」
 						ENDDATA
 					ELSE
 						PRINTDATAW 
-							DATAFORM �u������̌��c�c�C���������H�@�ӂӁc�c�����A����Ȃ�%UNICODE(0x2764)%�v
-							DATAFORM �u�ق�ƂɁc�c����ނ��񂾂�˂��c�c%UNICODE(0x2764)%�@�����c�c����%UNICODE(0x2764)%�v
-							DATAFORM �u����Ȃɂ������Ȍ��ɂ��Ă��ꂿ����āc�c�ЂႠ���%UNICODE(0x2764)%�v
-							DATAFORM �u������A�M���̂�%UNICODE(0x2764)%�@�т�т肷�那�c�c%UNICODE(0x2764)%�v
-							DATAFORM �u���肸��A���āA���������Ă���̂��c�c�N�Z�ɂȂ肻��%UNICODE(0x2764)%�v
+							DATAFORM 「おしりの穴……気持ちいい？　ふふ……私も、おんなじ%UNICODE(0x2764)%」
+							DATAFORM 「ほんとに……馴染むもんだよねぇ……%UNICODE(0x2764)%　あう……やんっ%UNICODE(0x2764)%」
+							DATAFORM 「こんなにえっちな穴にしてくれちゃって……ひゃあんっ%UNICODE(0x2764)%」
+							DATAFORM 「おしり、熱いのぉ%UNICODE(0x2764)%　びりびりするぅ……%UNICODE(0x2764)%」
+							DATAFORM 「ずりずり、って、分け入ってくるのが……クセになりそぉ%UNICODE(0x2764)%」
 						ENDDATA
 					ENDIF
 				ELSE
 					IF TEQUIP:TARGET:13
 						PRINTDATAW 
-							DATAFORM �u�����c�c���܂񂱂̂ق����c�c�������Ȃ�%UNICODE(0x2764)%�v
-							DATAFORM �u���%UNICODE(0x2764)%�@����A����������%UNICODE(0x2764)%�v
-							DATAFORM �u����%UNICODE(0x2764)%�@�ǂ������ɁA���Ȃ����悧%UNICODE(0x2764)%�v
-							DATAFORM �u������c�c���߂�����Ȃ��̂��ȁc�c��������%UNICODE(0x2764)%�v
+							DATAFORM 「あぅ……おまんこのほうが……いいかなぁ%UNICODE(0x2764)%」
+							DATAFORM 「やん%UNICODE(0x2764)%　ちょ、激しすぎぃ%UNICODE(0x2764)%」
+							DATAFORM 「あん%UNICODE(0x2764)%　どっちかに、しなさいよぉ%UNICODE(0x2764)%」
+							DATAFORM 「ちょっ……やり過ぎじゃないのかな……あああっ%UNICODE(0x2764)%」
 						ENDDATA
 					ELSE
 						PRINTDATAW 
-							DATAFORM �u���c�c�Ȃ�Ƃ������c�c���́A�]�N�]�N����J���W�c�c%UNICODE(0x2764)%�v
-							DATAFORM �u���������āc�c������ƃL�c���c�c����%UNICODE(0x2764)%�v
-							DATAFORM �u���₟�c�c������ƁA�т�A���āc�c%UNICODE(0x2764)%�v
-							DATAFORM �u���肸��A���āA���������Ă���̂��c�c�N�Z�ɂȂ肻��%UNICODE(0x2764)%�v
+							DATAFORM 「う……なんというか……この、ゾクゾクするカンジ……%UNICODE(0x2764)%」
+							DATAFORM 「おっきくて……ちょっとキツい……かな%UNICODE(0x2764)%」
+							DATAFORM 「うやぁ……ちょっと、びり、って……%UNICODE(0x2764)%」
+							DATAFORM 「ずりずり、って、分け入ってくるのが……クセになりそぉ%UNICODE(0x2764)%」
 						ENDDATA
 					ENDIF
 				ENDIF
 			ENDIF
-		;�ח��Ȃ�
+		;陥落なし
 		ELSE
-			IF NOWEX:TARGET:�`�Ⓒ && NOWEX:MASTER:�ː�
-				IF ABL:TARGET:�A�i�� >= 2
-					PRINTFORMW �u����%UNICODE(0x2764)%�@������C���������悧�A�����ƁA�����Ƃ��c�c%UNICODE(0x2764)%�v
+			IF NOWEX:TARGET:Ａ絶頂 && NOWEX:MASTER:射精
+				IF ABL:TARGET:アナル >= 2
+					PRINTFORMW 「あん%UNICODE(0x2764)%　おしり気持ちいいよぉ、もっと、もっとぉ……%UNICODE(0x2764)%」
 				ELSE
-					PRINTFORMW �u�����c�c%UNICODE(0x2764)%�@������ŁA����Ȃɂ��ꂿ�Ⴄ�Ȃ�Ă��c�c�₠����%UNICODE(0x2764)%�v
+					PRINTFORMW 「うぁ……%UNICODE(0x2764)%　おしりで、こんなにされちゃうなんてぇ……やあぁん%UNICODE(0x2764)%」
 				ENDIF
-			ELSEIF NOWEX:TARGET:�`�Ⓒ
-				IF ABL:TARGET:�A�i�� >= 2
-					PRINTFORMW �u��A����%UNICODE(0x2764)%�@�������̂ق����c�c�C�C�A�������c�c%UNICODE(0x2764)%�v
+			ELSEIF NOWEX:TARGET:Ａ絶頂
+				IF ABL:TARGET:アナル >= 2
+					PRINTFORMW 「や、あん%UNICODE(0x2764)%　こっちのほうが……イイ、かもっ……%UNICODE(0x2764)%」
 				ELSE
-					PRINTFORMW �u����Ȃɂ���Ԃ���ԉ����ĂȂ��ł悧�c�c��A���c�c%UNICODE(0x2764)%�v
+					PRINTFORMW 「そんなにじゅぶじゅぶ音立てないでよぉ……や、ぁ……%UNICODE(0x2764)%」
 				ENDIF
-			ELSEIF NOWEX:MASTER:�ː�
-				IF ABL:TARGET:�A�i�� >= 2
-					PRINTFORMW �u�C�������H�@�ӂӁ[%UNICODE(0x2764)%�@������̌��ō�����Ă�����[%UNICODE(0x2764)%�v
+			ELSEIF NOWEX:MASTER:射精
+				IF ABL:TARGET:アナル >= 2
+					PRINTFORMW 「イきそう？　ふふー%UNICODE(0x2764)%　おしりの穴で搾り取ってあげるー%UNICODE(0x2764)%」
 				ELSE
-					PRINTFORMW �u�����c�c������̌��̒��ŁA�т��т����Ă�悧�c�c%UNICODE(0x2764)%�v
+					PRINTFORMW 「うぁ……おしりの穴の中で、びくびくしてるよぉ……%UNICODE(0x2764)%」
 				ENDIF
 			ELSE
-				IF ABL:TARGET:�A�i�� >= 2
-					PRINTFORMW �u������A�M���̂�%UNICODE(0x2764)%�@�т�т肷�那�c�c%UNICODE(0x2764)%�v
+				IF ABL:TARGET:アナル >= 2
+					PRINTFORMW 「おしり、熱いのぉ%UNICODE(0x2764)%　びりびりするぅ……%UNICODE(0x2764)%」
 				ELSE
-					PRINTFORMW �u���������āc�c������ƃL�c���c�c����%UNICODE(0x2764)%�v
+					PRINTFORMW 「おっきくて……ちょっとキツい……かな%UNICODE(0x2764)%」
 				ENDIF
 			ENDIF
 		ENDIF
-	;���o����
+	;中出し後
 	ELSE
-		IF TALENT:���� || TALENT:���~ || TALENT:�Z�t��
-			IF TCVAR:A�ɒ��o�����ꂽ�t���O && RAND:3 == 0
+		IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+			IF TCVAR:Aに中出しされたフラグ && RAND:3 == 0
 				PRINTDATAW
-					DATAFORM �u�ӂӁ[�A�܂��A������̌��ł����Ă���ꂽ���񂾁[%UNICODE(0x2764)%�v
-					DATAFORM �u�������ł����̂��ȁ[%UNICODE(0x2764)%�@���H�@�w�������������񂾁x���āH�@�܂������c�c%UNICODE(0x2764)%�v
-					DATAFORM �u�����c�c�����A�K�o�K�o�ɂȂ����Ⴄ�悧%UNICODE(0x2764)%�v
+					DATAFORM 「ふふー、また、おしりの穴でこってり搾られたいんだー%UNICODE(0x2764)%」
+					DATAFORM 「こっちでいいのかなー%UNICODE(0x2764)%　え？　『こっちがいいんだ』って？　まったく……%UNICODE(0x2764)%」
+					DATAFORM 「ぁぅ……もぉ、ガバガバになっちゃうよぉ%UNICODE(0x2764)%」
 				ENDDATA
 			ELSE
 				GOTO INSERT_A
 			ENDIF
 		ELSE
-			IF TCVAR:A�ɒ��o�����ꂽ�t���O && RAND:3 == 0
-				PRINTFORMW �u�����c�c�����A�K�o�K�o�ɂȂ����Ⴄ�悧%UNICODE(0x2764)%�v
+			IF TCVAR:Aに中出しされたフラグ && RAND:3 == 0
+				PRINTFORMW 「ぁぅ……もぉ、ガバガバになっちゃうよぉ%UNICODE(0x2764)%」
 			ELSE
 				GOTO INSERT_A
 			ENDIF

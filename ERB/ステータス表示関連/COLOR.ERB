@@ -1,71 +1,71 @@
-;----------------------------------------------------------
+﻿;----------------------------------------------------------
 ;@COLOR(ARGS)
 ;----------------------------------------------------------
 @COLOR, ARGS
 #FUNCTION
 SELECTCASE TOUPPER(ARGS)
-	CASE "RED", "��"
+	CASE "RED", "赤"
 		RETURNF 0xFF0000
 	CASE "DARKRED"
 		RETURNF 0x990000
 	CASE "BLUE"
 		RETURNF 0x0000FF
-	CASE "P-RED", "PASTEL-RED", "�p��"
+	CASE "P-RED", "PASTEL-RED", "パ赤"
 		RETURNF 0xC07070
-	CASE "P_BLUE", "PASTEL-BLUE", "�p��"
+	CASE "P_BLUE", "PASTEL-BLUE", "パ青"
 		RETURNF 0x7070C0
-	CASE "P_GREEN", "PASTEL-GREEN", "�p��"
+	CASE "P_GREEN", "PASTEL-GREEN", "パ緑"
 		RETURNF 0x70C070
 	CASE "MEDSPRINGGREEN"
 		RETURNF 0x00FA9A
-	CASE "GREEN","��"
+	CASE "GREEN","緑"
 		RETURNF 0x00FF00
-	CASE "P_PURPLE", "PASTEL-PURPLE", "�p��"
+	CASE "P_PURPLE", "PASTEL-PURPLE", "パ紫"
 		RETURNF 0xC070C0
-	CASE "P-YELLOW", "PASTEL-YELLOW", "�p��"
+	CASE "P-YELLOW", "PASTEL-YELLOW", "パ黄"
 		RETURNF 0x505020
-	CASE "P-BGREEN", "P_BLUEGREEN", "PASTEL-BLUEGREEN", "�p��"
+	CASE "P-BGREEN", "P_BLUEGREEN", "PASTEL-BLUEGREEN", "パ青緑"
 		RETURNF 0x205050
-	CASE "WHITE", "��"
+	CASE "WHITE", "白"
 		RETURNF 0xC0C0C0
-	CASE "BLACK", "��"
+	CASE "BLACK", "黒"
 		RETURNF 0x000000
-	CASE "AQUA", "���F"
+	CASE "AQUA", "水色"
 		RETURNF 0x66FFFF
-	CASE "GRAY", "�D�F"
+	CASE "GRAY", "灰色"
 		RETURNF 0x404040
-	CASE "LIGHT-GRAY", "���D�F"
+	CASE "LIGHT-GRAY", "明灰色"
 		RETURNF 0x777777
-	CASE "PINK", "��"
+	CASE "PINK", "桃"
 		RETURNF 0xFFCCFF
-	CASE "DARK-PINK", "����"
+	CASE "DARK-PINK", "黒桃"
 		RETURNF 0x990099
-	CASE "YELLOW", "��"
+	CASE "YELLOW", "黄"
 		RETURNF 0xFFFF00
-	CASE "ORANGE","��"
+	CASE "ORANGE","橙"
 		RETURNF 0xFFA500
 	CASE "CREAM"
 		RETURNF 0xFFFFCC
 ENDSELECT
 
-@COLORMESSAGE(ARGS,�F,�\���`��,�t�H���g�X�^�C��)
-;���O�܂Ŏg�p���Ă����F�ƃt�H���g��ۑ����A�g�p��͂�����ɕ��A����悤��
-;�\���`���@0=�ʏ�@1=L�@2=W
-;�t�H���g�X�^�C���@0=�ʏ�@1=�����@2=�Ά@4=�ł��������@8=����
-;(�r�b�g�ŊǗ�����Ă��邽�ߗႦ��3�Ȃ瑾���{�Α�)
-#DIM ���ݎw��̐F
-#DIM ���ݎw��̃t�H���g�X�^�C��
-#DIM �F
-#DIM �t�H���g�X�^�C��
-#DIM �\���`��
+@COLORMESSAGE(ARGS,色,表示形式,フォントスタイル)
+;直前まで使用していた色とフォントを保存し、使用後はそちらに復帰するように
+;表示形式　0=通常　1=L　2=W
+;フォントスタイル　0=通常　1=太字　2=斜体　4=打ち消し線　8=下線
+;(ビットで管理されているため例えば3なら太字＋斜体)
+#DIM 現在指定の色
+#DIM 現在指定のフォントスタイル
+#DIM 色
+#DIM フォントスタイル
+#DIM 表示形式
 
-���ݎw��̐F = GETCOLOR()
-���ݎw��̃t�H���g�X�^�C�� = GETSTYLE()
+現在指定の色 = GETCOLOR()
+現在指定のフォントスタイル = GETSTYLE()
 
-SIF �t�H���g�X�^�C��
-	FONTSTYLE �t�H���g�X�^�C��
-SETCOLOR �F
-SELECTCASE �\���`��
+SIF フォントスタイル
+	FONTSTYLE フォントスタイル
+SETCOLOR 色
+SELECTCASE 表示形式
 	CASE 0
 	PRINTFORM %ARGS%
 	CASE 1
@@ -73,10 +73,10 @@ SELECTCASE �\���`��
 	CASE 2
 	PRINTFORMW %ARGS%
 ENDSELECT
-SETCOLOR ���ݎw��̐F
-FONTSTYLE ���ݎw��̃t�H���g�X�^�C��
+SETCOLOR 現在指定の色
+FONTSTYLE 現在指定のフォントスタイル
 
-;�����𖞂����Ă����ꍇ�ɉ��F������
+;条件を満たしていた場合に黄色をつける
 @COND_COLORMESSAGE(COND,MESSAGE)
 #DIM COND
 #DIMS MESSAGE
@@ -86,15 +86,17 @@ PRINTFORML %MESSAGE%
 RESETCOLOR
 
 ;-------------------------------------------------------------------------------
-;    BAR�̐F�Ⴆ��
+;    BARの色違え版
 ;-------------------------------------------------------------------------------
-;    ��  PRINTFORM %PRINT_COLORBAR(40,100,8,%UNICODE(0x2584)%,%UNICODE(0x2584)%,,0x404040)% 
+;    例  PRINTFORM %PRINT_COLORBAR(40,100,8,%UNICODE(0x2584)%,%UNICODE(0x2584)%,,0x404040)% 
 ;        [===     ]
-;    ������BAR�Ƃقڈꏏ + ARGS�ŕ`�ʕ����̕ύX���\(�w�肵�Ȃ��ꍇ��BAR�Ɠ����d�l)
-;    ARG:3�̓o�[�̐F(0xFFFFFF�`���Ŏw��),ARG:4�̓o�[�̔w�i�F(0xFFFFFF�`���Ŏw��)
+;    引数はBARとほぼ一緒 + ARGSで描写文字の変更が可能(指定しない場合はBARと同じ仕様)
+;    ARG:3はバーの色(0xFFFFFF形式で指定),ARG:4はバーの背景色(0xFFFFFF形式で指定)
 ;===============================================================================
 @PRINT_COLORBAR(ARG, ARG:1, ARG:2, ARGS = "*", ARGS:1 = ".", ARG:3, ARG:4)
 #LOCALSIZE 5
+SIF ARG:1 <= 0
+	ARG:1 = 1
 LOCAL:1 = ARG * ARG:2 / ARG:1
 LOCAL:2 = GETCOLOR()
 FOR LOCAL, 1, ARG:2 + 1
@@ -116,41 +118,41 @@ SETCOLOR LOCAL:2
 VARSET LOCAL
 
 ;-------------------------------------------------
-;�J�X�^���o�[�p�F�Z�b�g�֐�@BARCOLORSET
-;PRINT_COLORBAR��ARG:3�ɗ��p���AARG;4��RESULT���g��
+;カスタムバー用色セット関数@BARCOLORSET
+;PRINT_COLORBARのARG:3に利用し、ARG;4にRESULTを使う
 ;-------------------------------------------------
 @BARCOLORSET, ARGS
 #FUNCTION
- ;LOCAL�ɐF����
+ ;LOCALに色を代入
 SELECTCASE ARGS
-	CASE "��"
+	CASE "赤"
 		RESULT:1 = 0x502020
 		RETURNF 0xC07070
-	CASE "����"
+	CASE "薄赤"
 		RESULT:1 = 0x803040
 		RETURNF 0xF07090
-	CASE "��"
+	CASE "青"
 		RESULT:1 = 0x202050
 		RETURNF 0x7070C0
-	CASE "��"
+	CASE "緑"
 		RESULT:1 = 0x205020
 		RETURNF 0x70C070
-	CASE "��"
+	CASE "紫"
 		RESULT:1 = 0x502050
 		RETURNF 0xC070C0
-	CASE "���F"
+	CASE "黄色"
 		RESULT:1 = 0x505020
 		RETURNF 0xC0C070
-	CASE "��"
+	CASE "青緑"
 		RESULT:1 = 0x205050
 		RETURNF 0x70C0C0
-	CASE "��"
+	CASE "白"
 		RESULT:1 = 0x202020
 		RETURNF 0xC0C0C0
-	CASE "�I�����W"
+	CASE "オレンジ"
 		RESULT:1 = 0x504010
 		RETURNF 0xFF8000
-	CASE "���F"
+	CASE "水色"
 		RESULT:1 = 0x203030
 		RETURNF 0x5090FF
 	CASE "EXTRA"
@@ -159,17 +161,17 @@ SELECTCASE ARGS
 	CASE "EXTRA2"
 		RESULT:1 = 0x505020
 		RETURNF 0xFFFFDD
-	 ;��
+	 ;白
 	 CASEELSE
 		RESULT:1 = 0x202020
 		RETURNF 0xCCFFCC
 ENDSELECT
 
 ;-------------------------------------------------
-;�n�[�g�}�[�N�֐�@HEART
-;	����0�F�n�[�g�̐��i�ȗ������1�j
-;	����1�F�g�p����t�H���g���i�ȗ������Verdana�j
-;�������̃n�[�g�}�[�N��\�����܂�
+;ハートマーク関数@HEART
+;	引数0：ハートの数（省略すると1つ）
+;	引数1：使用するフォント名（省略するとVerdana）
+;中抜きのハートマークを表示します
 ;-------------------------------------------------
 @HEART(ARG = 1, ARGS)
 LOCALS = %GETFONT()%
@@ -191,41 +193,41 @@ PRINTFORM %UNICODE(0x2764) * ARG%
 SETFONT RESULTS
 SETCOLOR LOCAL
 
-;�n�[�g������Ԃ�
-;�t�H���g�͍l�����Ă��Ȃ�
+;ハート文字を返す
+;フォントは考慮していない
 @GET_HEART()
 #FUNCTIONS
 RETURNF UNICODE(0x2665)
 
 
-;�n�[�g�����ŋ���
-@CLIP_HEART(������)
+;ハート文字で挟む
+@CLIP_HEART(文字列)
 #FUNCTIONS
-#DIMS ������
-������ = %GET_HEART() + ������ + GET_HEART()%
-RETURNF ������
+#DIMS 文字列
+文字列 = %GET_HEART() + 文字列 + GET_HEART()%
+RETURNF 文字列
 
 
-;���q���ォ��p�N��
-;### �n�[�g�̂ݕʂ̐F��PRINT���邽�߂̊֐� ##################
-;�����񒆂Ɋ܂܂��"HPH"���z�b�g�s���N�J���[�̃n�[�g�Ƃ���PRINT���A����ȊO�̕�����͒ʏ�̐F�ŕ��ʂ�PRINT����
-;ARGS "W"=PRINTSW�ŕ\���B"L"=PRINTSL�ŕ\���B"W"�ł�"L"�ł��Ȃ����PRINTS�ŕ\��
-@HPH_PRINT,�Ώە�����,ARGS
-#DIMS �Ώە�����
-#DIM �o�͕�����
-#DIM HPH�C���f�N�X�l
+;穣子口上からパクリ
+;### ハートのみ別の色でPRINTするための関数 ##################
+;文字列中に含まれる"HPH"をホットピンクカラーのハートとしてPRINTし、それ以外の文字列は通常の色で普通にPRINTする
+;ARGS "W"=PRINTSWで表示。"L"=PRINTSLで表示。"W"でも"L"でもなければPRINTSで表示
+@HPH_PRINT,対象文字列,ARGS
+#DIMS 対象文字列
+#DIM 出力文字数
+#DIM HPHインデクス値
 
 DO
-	HPH�C���f�N�X�l = STRFIND(�Ώە�����, "HPH")
+	HPHインデクス値 = STRFIND(対象文字列, "HPH")
 	
-	;�Ώە�����HPH�Ŏn�܂�Ȃ�������HPH������ꍇ
-	IF HPH�C���f�N�X�l >= 1
-		;HPH�̒��O�܂ŕ����\��
-		LOCALS = %SUBSTRING(�Ώە�����, 0, HPH�C���f�N�X�l)%
+	;対象文字列がHPHで始まらないが後ろにHPHがある場合
+	IF HPHインデクス値 >= 1
+		;HPHの直前まで文字表示
+		LOCALS = %SUBSTRING(対象文字列, 0, HPHインデクス値)%
 		PRINTS @"%LOCALS%"
-		�o�͕����� = STRLENS(LOCALS)
-	;�Ώە�����HPH�Ŏn�܂�ꍇ
-	ELSEIF HPH�C���f�N�X�l == 0
+		出力文字数 = STRLENS(LOCALS)
+	;対象文字列がHPHで始まる場合
+	ELSEIF HPHインデクス値 == 0
 		LOCALS:1 = %GETFONT()%
 		SETFONT "Times New Roman"
 		LOCAL = GETCOLOR()
@@ -233,22 +235,22 @@ DO
 		PRINTFORM %UNICODE(0x2764)%
 		SETCOLOR LOCAL
 		SETFONT LOCALS:1
-		�o�͕����� = 3
-	;HPH�������Ȃ��ꍇ
+		出力文字数 = 3
+	;HPHがもうない場合
 	ELSE
-		;������ARGS�ɂ�镪��
+		;ここでARGSによる分岐
 		SELECTCASE ARGS
 		CASE "W"
-			PRINTSW @"%�Ώە�����%"
+			PRINTSW @"%対象文字列%"
 		CASE "L"
-			PRINTSL @"%�Ώە�����%"
+			PRINTSL @"%対象文字列%"
 		CASEELSE
-			PRINTS @"%�Ώە�����%"
+			PRINTS @"%対象文字列%"
 		ENDSELECT
 		BREAK
 	ENDIF
 
-	;�\���ς݂̕��������폜���đΏە�������X�V����
-	�Ώە����� = %SUBSTRING(�Ώە�����, �o�͕�����, -1)%
+	;表示済みの文字分を削除して対象文字列を更新する
+	対象文字列 = %SUBSTRING(対象文字列, 出力文字数, -1)%
 	
 LOOP 1

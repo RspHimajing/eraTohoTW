@@ -1,13 +1,13 @@
-;FileName_SOURCE1.ERB ------------------------------ Rev1.00
-;�����[�x�̌�������
-;ARG		�L����NO
+﻿;FileName_SOURCE1.ERB ------------------------------ Rev1.00
+;睡眠深度の減少処理
+;ARG		キャラNO
 ;-----------------------------------------------------------
-@�����[�x����(ARG)
-SIF CFLAG:MASTER:�C�^�Y�� != 2
+@睡眠深度減少(ARG)
+SIF CFLAG:MASTER:イタズラ != 2
 	RETURN
 
-LOCAL:1 += CUP:ARG:�s�� * 10 + CUP:ARG:��� * 10 + CUP:ARG:���| + CUP:ARG:���� + CUP:ARG:�}�T / 2
-SELECTCASE CUP:ARG:�~��
+LOCAL:1 += CUP:ARG:不快 * 10 + CUP:ARG:苦痛 * 10 + CUP:ARG:恐怖 + CUP:ARG:反感 + CUP:ARG:抑鬱 / 2
+SELECTCASE CUP:ARG:欲情
 	CASE 50 TO 100
 		LOCAL:1 += 50
 	CASE 101 TO 500
@@ -18,8 +18,8 @@ SELECTCASE CUP:ARG:�~��
 		LOCAL:1 += 1000
 	CASEELSE
 ENDSELECT
-;		PRINTFORM �����[�x��b�l{LOCAL:1}
-SELECTCASE EXP:MASTER:�������o��
+;		PRINTFORM 睡眠深度基礎値{LOCAL:1}
+SELECTCASE EXP:MASTER:睡眠姦経験
 	CASE 100 TO 500
 		LOCAL:1 -= 100
 	CASE 501 TO 1000
@@ -28,7 +28,7 @@ SELECTCASE EXP:MASTER:�������o��
 		LOCAL:1 -= 500
 	CASEELSE
 ENDSELECT
-SELECTCASE EXP:TARGET:�������o��
+SELECTCASE EXP:TARGET:睡眠姦経験
 	CASE 100 TO 500
 		LOCAL:1 -= 100
 	CASE 501 TO 1000
@@ -38,57 +38,57 @@ SELECTCASE EXP:TARGET:�������o��
 	CASEELSE
 ENDSELECT
 LOCAL:1 = MAX(LOCAL:1, 0)
-SIF TCVAR:TARGET:�����򋭓x == 1
+SIF TCVAR:TARGET:睡眠薬強度 == 1
 		LOCAL:1 = LOCAL:1 / 2
-SIF TCVAR:TARGET:�����򋭓x == 2
+SIF TCVAR:TARGET:睡眠薬強度 == 2
 		LOCAL:1 = LOCAL:1 / 4
-SIF TCVAR:TARGET:�����򋭓x == 3
+SIF TCVAR:TARGET:睡眠薬強度 == 3
 		LOCAL:1 = 0
-;PRINTFORM �����[�x��{LOCAL:1}������
-TCVAR:ARG:�����[�x -= LOCAL:1
+;PRINTFORM 睡眠深度が{LOCAL:1}減った
+TCVAR:ARG:睡眠深度 -= LOCAL:1
 
 
 ;FileName_TRACHECK.ERB ----------------------------- Rev1.00
-;�D���x�㏸�v�Z����
+;好感度上昇計算処理
 ;CALL		USER
-;ARG		0:�L����NO
+;ARG		0:キャラNO
 ;RETURN		VOID
 ;COMMENT	
 ;-----------------------------------------------------------
-@���������o(ARG)
-SIF TCVAR:ARG:�����򋭓x == 3 && ��������(ARG) || FLAG:70
+@睡眠姦発覚(ARG)
+SIF TCVAR:ARG:睡眠薬強度 == 3 && 睡眠時間(ARG) || FLAG:70
 	RETURN
-;�������ƋN���Ȃ�
+;昏睡だと起きない
 
-PRINTFORML %CALLNAME:ARG%���ڂ��o�܂���
-IF !TEQUIP:TARGET:��
-;��Ŕ����Ă��Ȃ�
-	IF TALENT:ARG:����
-		PRINTFORML %CALLNAME:ARG%�͗��ꂽ�ߕ����m�F����ƕ��ꂽ�悤��%CALLNAME:MASTER%�����߂�
-		PRINTFORMW �����𐮂��Ȃ���%CALLNAME:ARG%�͂قǂقǂɂ���悤�ɂƏ������������c
-		CFLAG:ARG:�D���x += ABL:ARG:�~�]
-		PRINTFORML �D���x�{{ABL:ARG:�~�]}
+PRINTFORML %CALLNAME:ARG%が目を覚ました
+IF !TEQUIP:TARGET:縄
+;縄で縛っていない
+	IF TALENT:ARG:恋慕
+		PRINTFORML %CALLNAME:ARG%は乱れた衣服を確認すると呆れたように%CALLNAME:MASTER%を見つめた
+		PRINTFORMW 服装を整えながら%CALLNAME:ARG%はほどほどにするようにと小言を言った…
+		CFLAG:ARG:好感度 += ABL:ARG:欲望
+		PRINTFORML 好感度＋{ABL:ARG:欲望}
 		CALL CHARA_AWAKE(ARG,1,1)
 		CALL SET_PRANK(0,ARG,2)
 		CALL ENDUFUFU(ARG)
-	ELSEIF TALENT:TARGET:�Z�t�� || TALENT:TARGET:���~
-		PRINTFORML %CALLNAME:ARG%�͉����ɖڂ��o�܂��Ǝ����̑̂��b�̂悤���Â�%CALLNAME:MASTER%���݂Ƃ߂�
-		PRINTFORMW %CALLNAME:ARG%�͈��r�ȃ|�[�Y���Ƃ�Ȃ�������Ɖ������ė~������%CALLNAME:MASTER%��U���Ă���c
-		CFLAG:ARG:�D���x += ABL:ARG:�~�] * 2
-		PRINTFORML �D���x�{{ABL:ARG:�~�] * 2}
+	ELSEIF TALENT:TARGET:セフレ || TALENT:TARGET:愛欲
+		PRINTFORML %CALLNAME:ARG%は快感に目を覚ますと自分の体を獣のように貪る%CALLNAME:MASTER%をみとめた
+		PRINTFORMW %CALLNAME:ARG%は淫靡なポーズをとりながらもっと可愛がって欲しいと%CALLNAME:MASTER%を誘っている…
+		CFLAG:ARG:好感度 += ABL:ARG:欲望 * 2
+		PRINTFORML 好感度＋{ABL:ARG:欲望 * 2}
 		CALL CHARA_AWAKE(ARG,1,1)
 		CALL SET_PRANK(0,ARG,2)
 		FOR LOCAL, 1, GET_TARGETNUM() + 1
-			CFLAG:(TARGET:LOCAL):���ӂ� = 1
+			CFLAG:(TARGET:LOCAL):うふふ = 1
 		NEXT
 	ELSE
-		PRINTFORML %CALLNAME:ARG%�͗��ꂽ�ߕ����m�F����ƐM�����Ȃ��Ƃ������\���%CALLNAME:MASTER%���ɂ�
-		PRINTFORMW %CALLNAME:ARG%�͓{�����܂����\������Ă���c�c
-		IF MARK:ARG:�������� <= 2
-			MARK:ARG:�������� = 3
-			PRINTFORML %CALLNAME:ARG%�͕��{�Ɋ��c�܂��āA���݌���ꂢ�Ă���c�c
+		PRINTFORML %CALLNAME:ARG%は乱れた衣服を確認すると信じられないといった表情で%CALLNAME:MASTER%を睨んだ
+		PRINTFORMW %CALLNAME:ARG%は怒りを滲ませた表情をしている……
+		IF MARK:ARG:反発刻印 <= 2
+			MARK:ARG:反発刻印 = 3
+			PRINTFORML %CALLNAME:ARG%は憤怒に顔を歪ませて、恨み言を呟いている……
 			SETCOLOR C_RED
-			PRINTFORMW %CALLNAME:ARG%�͔�������LV3�𓾂�
+			PRINTFORMW %CALLNAME:ARG%は反発刻印LV3を得た
 			RESETCOLOR
 		ENDIF
 		CALL CHARA_AWAKE(ARG,1,1)
@@ -96,52 +96,52 @@ IF !TEQUIP:TARGET:��
 		CALL ENDUFUFU(ARG)
 	ENDIF
 ELSE
-;��ł��΂��Ă�Ȃ炻�̂܂܃��b���Ⴄ
-	IF TALENT:ARG:����
-		PRINTFORML %CALLNAME:ARG%�͖ڂ��o�܂��Ǝ����������Ă��邱�ƂɋC������
-		PRINTFORMW %CALLNAME:MASTER%�ɋC�Â��ƕ��ꂽ�\��ł������ƊJ�����Ȃ����ƌ������c
+;縄でしばってるならそのままヤッちゃう
+	IF TALENT:ARG:恋慕
+		PRINTFORML %CALLNAME:ARG%は目を覚ますと自分が縛られていることに気がついた
+		PRINTFORMW %CALLNAME:MASTER%に気づくと呆れた表情でさっさと開放しなさいと言った…
 		CALL CHARA_AWAKE(ARG,1,1)
 		CALL SET_PRANK(0,ARG,2)
 		FOR LOCAL,1, GET_TARGETNUM() + 1
-			CFLAG:(TARGET:LOCAL):���ӂ� = 1
+			CFLAG:(TARGET:LOCAL):うふふ = 1
 		NEXT
-	ELSEIF TALENT:TARGET:�Z�t�� || TALENT:TARGET:���~
-		PRINTFORML %CALLNAME:ARG%�͉����ɖڂ��o�܂���%CALLNAME:MASTER%�������𔛂��ĔƂ��Ă��邱�ƂɋC������
-		PRINTFORMW %CALLNAME:ARG%�͍���U��Ȃ�������ƔƂ��ė~������%CALLNAME:MASTER%��U���Ă���c
-		CFLAG:ARG:�D���x += ABL:ARG:�~�] * 3
-		PRINTFORML �D���x�{{ABL:ARG:�~�] * 3}
+	ELSEIF TALENT:TARGET:セフレ || TALENT:TARGET:愛欲
+		PRINTFORML %CALLNAME:ARG%は快感に目を覚ますと%CALLNAME:MASTER%が自分を縛って犯していることに気がついた
+		PRINTFORMW %CALLNAME:ARG%は腰を振りながらもっと犯して欲しいと%CALLNAME:MASTER%を誘っている…
+		CFLAG:ARG:好感度 += ABL:ARG:欲望 * 3
+		PRINTFORML 好感度＋{ABL:ARG:欲望 * 3}
 		CALL CHARA_AWAKE(ARG,1,1)
 		CALL SET_PRANK(0,ARG,2)
 		FOR LOCAL,1, GET_TARGETNUM() + 1
-			CFLAG:(TARGET:LOCAL):���ӂ� = 1
+			CFLAG:(TARGET:LOCAL):うふふ = 1
 		NEXT
 	ELSE
-		PRINTFORML %CALLNAME:ARG%���ڂ��o�܂���%CALLNAME:MASTER%�ɔ����ĔƂ���Ă��邱�ƂɋC������
-		IF TALENT:TARGET:�x�� < 0
-			PRINTFORMW %CALLNAME:ARG%�͋����Ȃ���~�߂�悤�ɍ��肵�Ă���c�c
+		PRINTFORML %CALLNAME:ARG%が目を覚ますと%CALLNAME:MASTER%に縛られて犯されていることに気がついた
+		IF TALENT:TARGET:度胸 < 0
+			PRINTFORMW %CALLNAME:ARG%は泣きながら止めるように懇願している……
 		ELSE
-			PRINTFORMW %CALLNAME:ARG%�͓{�����܂����\���%CALLNAME:MASTER%��l���Ă���c�c
+			PRINTFORMW %CALLNAME:ARG%は怒りを滲ませた表情で%CALLNAME:MASTER%を罵っている……
 		ENDIF
-		IF MARK:ARG:�������� <= 2
-			MARK:ARG:�������� = 3
-			PRINTFORM %CALLNAME:ARG%��
-			IF TALENT:TARGET:�x�� < 0
-				PRINTFORM �����Ȃ���
+		IF MARK:ARG:反発刻印 <= 2
+			MARK:ARG:反発刻印 = 3
+			PRINTFORM %CALLNAME:ARG%は
+			IF TALENT:TARGET:度胸 < 0
+				PRINTFORM 泣きながら
 			ELSE
-				PRINTFORM ���{�Ɋ��c�܂��āA
+				PRINTFORM 憤怒に顔を歪ませて、
 			ENDIF
-			PRINTFORML ���݌���ꂢ�Ă���c�c
+			PRINTFORML 恨み言を呟いている……
 			SETCOLOR C_RED
-			PRINTFORMW %CALLNAME:ARG%�͔�������LV3�𓾂�
+			PRINTFORMW %CALLNAME:ARG%は反発刻印LV3を得た
 			RESETCOLOR
 		ENDIF
 		CALL CHARA_AWAKE(ARG,1,1)
 		CALL SET_PRANK(0,ARG,2)
 		FOR LOCAL,1, GET_TARGETNUM() + 1
-			CFLAG:(TARGET:LOCAL):���ӂ� = 1
+			CFLAG:(TARGET:LOCAL):うふふ = 1
 		NEXT
-		TCVAR:ARG:����� = 1
+		TCVAR:ARG:無理矢理 = 1
 	ENDIF
 ENDIF
-CFLAG:ARG:�������o = 1
+CFLAG:ARG:眠姦発覚 = 1
 

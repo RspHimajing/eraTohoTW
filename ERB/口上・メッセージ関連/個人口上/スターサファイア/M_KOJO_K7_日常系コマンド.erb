@@ -1,84 +1,84 @@
-;��������������������������������������������������
-;����n�R�}���h
-;��������������������������������������������������
+﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;日常系コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
-;300,��b
-;TFLAG:193(1=�听�� 0=���� -1=���s -2=�厸�s�iTARGET��MASTER��苳�{��4�ȏ㍂��)
-;TCVAR:302(0=��b�\ 1>=����玞��b�s�\)
-;MARK:��������(3�ȏ�=��b�s�\)(4�ȏ�̓o�O
-;TCVAR:�D��(1=�ʏ퐬��or�厸�s)
+;300,会話
+;TFLAG:193(1=大成功 0=成功 -1=失敗 -2=大失敗（TARGETがMASTERより教養が4以上高い)
+;TCVAR:302(0=会話可能 1>=非恋慕時会話不能)
+;MARK:反発刻印(3以上=会話不能)(4以上はバグ
+;TCVAR:泥酔(1=通常成功or大失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_300
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_300
-;�R�}���h���ʃ��b�Z�[�W(TRAIN_MESSAGE) 
-;�폜����Ɓu�`�b�������B�v�Ƃ��������܂��B�܂��A�폜�����ꍇ�͎����Ō���F���t���܂���B
+;コマンド共通メッセージ(TRAIN_MESSAGE) 
+;削除すると「～話をした。」とかが消えます。また、削除した場合は自動で口上色が付きません。
 CALL TRAIN_MESSAGE
-;���チ�C���ďo
+;口上メイン呼出
 CALL M_KOJO_MESSAGE_COM_K7_300_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_300_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
-		PRINTFORMW �u�ӂ��c�ދ��v
-	ELSEIF TALENT:����
+		PRINTFORMW 「ふぅ…退屈」
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:4
 			CASE 2
-				PRINTFORML �u�ӂӁA����Ȃ��Ƃ�����Ȃ�Č��z���͕s�v�c�ł����ς��ˁv
-				PRINTFORMW �X�^�[�̓j�R�j�R%CALLNAME:MASTER%�̘b�𕷂��Ă���B
+				PRINTFORML 「ふふ、そんなことがあるなんて幻想郷は不思議でいっぱいね」
+				PRINTFORMW スターはニコニコ%CALLNAME:MASTER%の話を聞いている。
 			CASE 1
-				PRINTFORML �u�C�^�Y���̋Ɉӂ������Ă�����B����͑Ë����Ă̓_���v
-				PRINTFORMW �u���肪�C�^�Y�����I������Ǝv�킹���Ƃ���ŁA����ɑ��荞��ŋ�������̂�I�v
+				PRINTFORML 「イタズラの極意を教えてあげる。それは妥協してはダメ」
+				PRINTFORMW 「相手がイタズラが終わったと思わせたところで、さらに造り込んで驚かせるのよ！」
 			CASE 0
-				PRINTFORML �u%CALLNAME:MASTER%�����Ă����ƖO���Ȃ���v
-				PRINTFORMW �u�����y�����b�𕷂����Ă���邵����Ɂc�v
+				PRINTFORML 「%CALLNAME:MASTER%が来てくれると飽きないわ」
+				PRINTFORMW 「いつも楽しい話を聞かせてくれるしそれに…」
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%���L�m�R�̖~�͎n�߂Č���H�v
-				PRINTFORMW �u�؂̖~�͂Ƃ͈������т��т����킦�Ċy������v
+				PRINTFORML 「%CALLNAME:MASTER%もキノコの盆栽始めて見る？」
+				PRINTFORMW 「木の盆栽とは違ったわびさびが味わえて楽しいわ」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u���i���Ă�����ƓݏL���́v
-				PRINTFORMW �u�����������肷�邩��A����ٕ̈ςɋC�t���ɂ����̂�������Ȃ���v
+				PRINTFORML 「ルナってちょっと鈍臭いの」
+				PRINTFORMW 「音を消したりするから、周りの異変に気付きにくいのかもしれないわ」
 			CASE 0
-				PRINTFORML �u%CALLNAME:MASTER%�̋C�z���ď����Ɠ��Ȃ̂�����H�v
-				PRINTFORMW �u�����ċ߂Â��Ă���Ƃ����킩����́v
+				PRINTFORML 「%CALLNAME:MASTER%の気配って少し独特なのかしら？」
+				PRINTFORMW 「だって近づいてくるとすぐわかるもの」
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%���C�^�Y���D���Ȃ́H�v
-				PRINTFORMW �u�C��������ˁI���x����_�ЂɈ��Y���ɂ����܂��傤�v
+				PRINTFORML 「%CALLNAME:MASTER%もイタズラ好きなの？」
+				PRINTFORMW 「気が合うわね！今度博霊神社に悪戯しにいきましょう」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORMW �u����܂肤�낤�낵�Ă�Ƒ��̗d���ɏP���邩������Ȃ����H�v
-				PRINTFORMW �u����͂���Ŗʔ����������ǂˁv
+				PRINTFORMW 「あんまりうろうろしてると他の妖精に襲われるかもしれないわよ？」
+				PRINTFORMW 「それはそれで面白そうだけどね」
 			CASE 0
-				PRINTFORMW �u�C�^�Y���̎����̂ɂȂ��Ă����́H�v
-				PRINTFORML �u���ӂӁA��k��v
+				PRINTFORMW 「イタズラの実験体になってくれるの？」
+				PRINTFORML 「うふふ、冗談よ」
 			CASEELSE
-				PRINTFORML �u�d���ɘb��������Ȃ�ĕ��D���Ȑl�ˁv
-				PRINTFORML �u����ȂɃC�^�Y�����ꂽ���̂�����H�v
+				PRINTFORML 「妖精に話しかけるなんて物好きな人ね」
+				PRINTFORML 「そんなにイタズラされたいのかしら？」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;301,�����🹂��
-;TFLAG:193(1=�听�� 0=���� -1=���s)
+;301,お茶を淹れる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_301
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_301
@@ -87,61 +87,61 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_301_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:4
 			CASE 1
-				PRINTFORML �u���낻��%CALLNAME:MASTER%�������🹂�Ă����Ǝv���Ă��������������Ă����́v
-				PRINTFORMW �u�ꏏ�ɐH�ׂ܂��傤�H�v
-				PRINTFORML �X�^�[�ƈꏏ�ɂ��c�q�Ƃ������y���񂾁B
+				PRINTFORML 「そろそろ%CALLNAME:MASTER%がお茶を淹れてくれると思ってお茶請けを持ってきたの」
+				PRINTFORMW 「一緒に食べましょう？」
+				PRINTFORML スターと一緒にお団子とお茶を楽しんだ。
 			CASE 0
-				PRINTFORML �u�R�[�q�[���D��������%CALLNAME:MASTER%�ƈ��ނ����͂����ƍD����v
+				PRINTFORML 「コーヒーも好きだけど%CALLNAME:MASTER%と飲むお茶はもっと好きよ」
 				PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�ƈꏏ�ɂ�����ۂ݂Ȃ���܂����肵���B
-				PRINTFORML �u�˂��A%CALLNAME:MASTER%������ł��邨����������Ձv
-				PRINTFORMW �u�ӂӁA�����Â��������v
+				PRINTFORML スターと一緒にお茶を呑みながらまったりした。
+				PRINTFORML 「ねぇ、%CALLNAME:MASTER%が飲んでいるお茶も一口頂戴」
+				PRINTFORMW 「ふふ、少し甘く感じるわ」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u���������🹂�Ă����Ȃ�ėD�������%CALLNAME:MASTER%�́v
-				PRINTFORMW �u���x�͎����R�[�q�[�����y�����Ă����悤������H�v
+				PRINTFORML 「いつもお茶を淹れてくれるなんて優しいわね%CALLNAME:MASTER%は」
+				PRINTFORMW 「今度は私がコーヒーをご馳走してあげようかしら？」
 			CASE 0
-				PRINTFORML �u�Y�Y�c��A���݂₷���悤�ɉ��߂ɂ��Ă���Ă�́H�v
-				PRINTFORMW �u%CALLNAME:MASTER%���g���ق̖�ԂƓ����C���g���\�͂������̂ˁv
+				PRINTFORML 「ズズ…ん、飲みやすいように温めにしてくれてるの？」
+				PRINTFORMW 「%CALLNAME:MASTER%も紅魔館の門番と同じ気を使う能力だったのね」
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%���čA���������Ƃ��ɂ����������Ă��Ă����̂ˁv
-				PRINTFORMW �u�܂�Ŏ��̍A�������Ă�̂��킩��݂�������v
+				PRINTFORML 「%CALLNAME:MASTER%って喉が渇いたときにお茶を持ってきてくれるのね」
+				PRINTFORMW 「まるで私の喉が渇いてるのがわかるみたいだわ」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u����A�����🹂�Ă��ꂽ�́H�v
-				PRINTFORMW �u���������͂����̈�܂݂ł����肢���悤������H�v
+				PRINTFORML 「あら、お茶を淹れてくれたの？」
+				PRINTFORMW 「次頂く時はお塩の一つまみでもお願いしようかしら？」
 			CASE 0
-				PRINTFORML �u�����̎��Ԃ͑厖�ˁB�Y�Y�c�v
-				PRINTFORMW �u�ӂ��c��������ė����������������ʔ������Ƃ���������ł�����́v
+				PRINTFORML 「お茶の時間は大事ね。ズズ…」
+				PRINTFORMW 「ふぅ…こうやって落ち着いた時こそ面白いことが舞い込んでくるもの」
 			CASEELSE
-				PRINTFORML �u�����얲�ɂ�����n�����͎����Ă�ł���Ȃ�������H�v
-				PRINTFORMW �u�ӂӁA�����������łȂ����H�v 
+				PRINTFORML 「もし霊夢にお茶を渡す時は私も呼んでくれないかしら？」
+				PRINTFORMW 「ふふ、何もたくらんでないわよ？」 
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;302,�X�L���V�b�v
-;TFLAG:193(1=�听�� 0=���� -1=���s)
+;302,スキンシップ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_302
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_302
@@ -150,14 +150,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_302_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF CFLAG:TARGET:���܂��Ă�x > 500 && TALENT:5:���m == 1
+	ELSEIF CFLAG:TARGET:溜まってる度 > 500 && TALENT:5:無知 == 1
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -166,173 +166,173 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%���X�^�[�̓��𕏂ł�ƁA�ޏ��͂��̎�����
-				PRINTFORML ���ق������ɖj���C��t���Ă����B
-				PRINTFORMW �u���b�c�c�v
+				PRINTFORML %CALLNAME:MASTER%がスターの頭を撫でると、彼女はその手を取り
+				PRINTFORML 物ほしそうに頬を擦り付けてきた。
+				PRINTFORMW 「ンッ……」
 		ENDSELECT
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			CASE 2
-				PRINTFORML �u���[�ꂾ�H�v
-				PRINTFORML %CALLNAME:MASTER%�͌�납��ڂ��ǂ��ꂽ�B
-				PRINTFORML �Y��鎖�̂Ȃ�������Ɗ���e���񂾐��B
-				PRINTFORMW %CALLNAME:MASTER%�͍ň��̗d���̖��O��ꂢ���B
+				PRINTFORML 「だーれだ？」
+				PRINTFORML %CALLNAME:MASTER%は後ろから目を塞がれた。
+				PRINTFORML 忘れる事のない温もりと慣れ親しんだ声。
+				PRINTFORMW %CALLNAME:MASTER%は最愛の妖精の名前を呟いた。
 				;PRINTFORML 
 				;PRINTFORML 
 				;PRINTFORML 
 				;PRINTFORML 
-				;PRINTFORML [0] �T�t�@�C�A
-				;PRINTFORML [1] �v���`�i
-				;PRINTFORML [2] �[�N
-				;PRINTFORML [3] �E�H�[�Y
-				;PRINTFORML [4] �X�N���[��
-				;PRINTFORML [5] �~�[
-				;PRINTFORMW [6] ����
-				;PRINTFORML [7] �~���N
-				;PRINTFORMW [8] �`���C���h
+				;PRINTFORML [0] サファイア
+				;PRINTFORML [1] プラチナ
+				;PRINTFORML [2] ーク
+				;PRINTFORML [3] ウォーズ
+				;PRINTFORML [4] スクリーム
+				;PRINTFORML [5] ミー
+				;PRINTFORMW [6] リン
+				;PRINTFORML [7] ミルク
+				;PRINTFORMW [8] チャイルド
 					;SELECTCASE RESULT
 						;CASE 0
-							;PRINTFORML �ӂ��ƒ��������Ƌ���%CALLNAME:MASTER%�̊�̉�����X�^�[������o���B
-							;PRINTFORML �u������ӂӁA�J���^���߂���������H�v
-							;PRINTFORMW �X�^�[��%CALLNAME:MASTER%�̎�Ɏ���񂵁A�L�݂����ɖj���C��悹�Ă����B
+							;PRINTFORML ふわりと長い黒髪と共に%CALLNAME:MASTER%の顔の横からスターが顔を出す。
+							;PRINTFORML 「正解♪ふふ、カンタン過ぎたかしら？」
+							;PRINTFORMW スターは%CALLNAME:MASTER%の首に手を回し、猫みたいに頬を擦りよせてきた。
 						;CASE 1
-							;PRINTFORMW �X���[�v���`�i
+							;PRINTFORMW ス○ープラチナ
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORML �u�I���@�I�v
-							;PRINTFORMW �F�̔���������m�ɂ����Ȃ�Ԃ񉣂�ꂽ�c�B
+							;PRINTFORML 「オラァ！」
+							;PRINTFORMW 青色の肌をした戦士にいきなりぶん殴られた…。
 						;CASE 2
-							;PRINTFORMW �X���[�N
+							;PRINTFORMW ス○ーク
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORML �u�A�C�A���A�C�����}���I�v
-							;PRINTFORML �Ԃ��Z�𒅂��j���ǂ����ւƔ��ł������c�B
+							;PRINTFORML 「アイアムアイ○ンマン！」
+							;PRINTFORML 赤い鎧を着た男がどこかへと飛んでいった…。
 							;PRINTFORMW 
 						;CASE 3
-							;PRINTFORMW �X���[�E�H�[�Y
+							;PRINTFORMW ス○ーウォーズ
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORML �uIamyourfather�v
+							;PRINTFORML 「Iamyourfather」
 							;PRINTFORML Noooooooooo!!!
 							;PRINTFORMW 
 						;CASE 4
-							;PRINTFORMW �X���[�X�N���[��
+							;PRINTFORMW ス○ースクリーム
 							;PRINTFORML 
 							;;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORML �u���l�����f�X�g�����̃j���[���[�_�[���I�v
-							;PRINTFORML ���؂肻���ȃ��J���J�������{�b�g�Ɏ��ȏЉ�ꂽ�B
+							;PRINTFORML 「俺様こそデスト○ンのニューリーダーだ！」
+							;PRINTFORML 裏切りそうなメカメカしいロボットに自己紹介された。
 							;PRINTFORMW 
 						;CASE 5
-							;PRINTFORMW �X���]�~�|
+							;PRINTFORMW ス○‐ミ－
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORML �u�t�D�[�I�v
-							;PRINTFORML ���F�̃q�g�f�݂����Ȑ������ڂ̑O�ɂ����c�B
+							;PRINTFORML 「フゥー！」
+							;PRINTFORML 紫色のヒトデみたいな生物が目の前にいた…。
 							;PRINTFORMW 
 						;CASE 6
-							;PRINTFORMW �X���]����
+							;PRINTFORMW ス○‐リン
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORML �u�c�Ȃǂƌ����Ă���܂����u�X���[�����v
-							;PRINTFORML �u�Ȃ�قǃV�x���A���肾�v
+							;PRINTFORML 「…などと言っております同志ス○ーリン」
+							;PRINTFORML 「なるほどシベリア送りだ」
 							;PRINTFORMW 
 						;CASE 7
-							;PRINTFORMW �X�^�[�~���N�H
+							;PRINTFORMW スターミルク？
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORMW �u���͍ō����i���̋�������Ȃ���I�v
+							;PRINTFORMW 「私は最高級品質の牛乳じゃないわ！」
 						;CASE 8
-							;PRINTFORMW �X�^�[�`���C���h�H
+							;PRINTFORMW スターチャイルド？
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
 							;PRINTFORML 
-							;PRINTFORMW �u�N���F���l��I�v
+							;PRINTFORMW 「誰が宇宙人よ！」
 						;CASEELSE
-							PRINTFORML �ӂ��ƒ��������Ƌ���%CALLNAME:MASTER%�̊�̉�����X�^�[������o���B
-							PRINTFORML �u������ӂӁA�J���^���߂���������H�v
-							PRINTFORMW �X�^�[��%CALLNAME:MASTER%�̎�Ɏ���񂵁A�L�݂����ɖj���C��悹�Ă����B
+							PRINTFORML ふわりと長い黒髪と共に%CALLNAME:MASTER%の顔の横からスターが顔を出す。
+							PRINTFORML 「正解♪ふふ、カンタン過ぎたかしら？」
+							PRINTFORMW スターは%CALLNAME:MASTER%の首に手を回し、猫みたいに頬を擦りよせてきた。
 					;ENDSELECT	
 			CASE 1
-				PRINTFORML %CALLNAME:MASTER%�̓X�^�[�̔w�Ɏ���񂵂ĉ���������߂�悤�ɕ����񂹂��B
-				PRINTFORML �X�^�[�͏�����������%CALLNAME:MASTER%�̋��Ɏ������Đ[������҂�B
-				PRINTFORML ��������ƌ݂��̌ۓ��Ɖ����肪���݂��ɕ����Ă���̂��킩�����B
-				PRINTFORML �u����Ȃɋ����ȃX�L���V�b�v���L���C����Ȃ���B�ł��c�v
-				PRINTFORMW �u����%CALLNAME:MASTER%����p�������Ȃ��������������Ȃ��Ȃ����肵�Ȃ�����A���S���āv
+				PRINTFORML %CALLNAME:MASTER%はスターの背に手を回して温もりを求めるように抱き寄せた。
+				PRINTFORML スターは少し驚いたが%CALLNAME:MASTER%の胸に耳をあて深く眼を瞑る。
+				PRINTFORML そうすると互いの鼓動と温もりがお互いに聞えてくるのがわかった。
+				PRINTFORML 「こんなに強引なスキンシップもキライじゃないわ。でも…」
+				PRINTFORMW 「私は%CALLNAME:MASTER%から姿を消さないし音も無くいなくなったりしないから、安心して」
 			CASE 0
-				PRINTFORML %CALLNAME:MASTER%�͋������o���X�^�[�̔��𞀂��n�߂��B
-				PRINTFORML %CALLNAME:MASTER%�͍��F��䊂̂悤�ɔg�������Ɍ�����Ȃ���X�^�[�̔��𞀂��B�X�^�[���S�n�ǂ����ɋ����󂯓���Ă���B
-				PRINTFORML �u%CALLNAME:MASTER%���C�ɓ����Ă��ꂽ������H���̍����v
-				PRINTFORMW �u���₩�ł܂�łǂ����̂��P�l�݂����ł���H�v 
+				PRINTFORML %CALLNAME:MASTER%は櫛を取り出しスターの髪を梳き始めた。
+				PRINTFORML %CALLNAME:MASTER%は黒色の芒のように波うつ長髪に見惚れながらスターの髪を梳く。スターも心地良さげに櫛を受け入れている。
+				PRINTFORML 「%CALLNAME:MASTER%も気に入ってくれたかしら？私の黒髪」
+				PRINTFORMW 「艶やかでまるでどこかのお姫様みたいでしょ？」 
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%�̓X�^�[�̍��Ɏ���񂷂Ƙr�ɏ悹��悤�ɕ����グ���B
-				PRINTFORML �u�L���c�v
-				PRINTFORML �X�^�[�͉H���̗l�Ɍy���A�ԋ߂ł݂�Ɛ��I�Ȃ��l�`�̂悤�ȉ������������B
-				PRINTFORML �u�킟�A������莋�E��������B%CALLNAME:MASTER%�Ɠ����ڐ����ĂȂ񂾂��V�N�ˁv
+				PRINTFORML %CALLNAME:MASTER%はスターの腰に手を回すと腕に乗せるように抱き上げた。
+				PRINTFORML 「キャ…」
+				PRINTFORML スターは羽根の様に軽く、間近でみると精巧なお人形のような可愛さを感じた。
+				PRINTFORML 「わぁ、いつもより視界が高いわ。%CALLNAME:MASTER%と同じ目線ってなんだか新鮮ね」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML %CALLNAME:MASTER%����������o���ƃX�^�[�͂ɂ��₩�Ɏ������q���ł����B
-				PRINTFORML �X�^�[�̎�͂������肷��ƒׂ��Ă��܂������Ȓ������ȏ��̎q�̎肾�����B
-				PRINTFORML �u�m���Ă�H�肪�₽���l�͐S�g�������Č����́v
-				PRINTFORMW �u���ӂӁA%CALLNAME:MASTER%�͂ǂ���H�v
+				PRINTFORML %CALLNAME:MASTER%が手を差し出すとスターはにこやかに手を手を繋いできた。
+				PRINTFORML スターの手はうっかりすると潰してしまいそうな程小さな女の子の手だった。
+				PRINTFORML 「知ってる？手が冷たい人は心暖かいって言うの」
+				PRINTFORMW 「うふふ、%CALLNAME:MASTER%はどちら？」
 			CASE 0
-				PRINTFORML %CALLNAME:MASTER%���X�^�[�̓����ꕏ�ł���ƁA�ޏ��͋C�����悳�����ɖڂ��ׂ߂��B
-				PRINTFORMW �u�傫����c���ł�̂����Ȃ̂ˁv
+				PRINTFORML %CALLNAME:MASTER%がスターの頭を一撫ですると、彼女は気持ちよさそうに目を細めた。
+				PRINTFORMW 「大きい手…撫でるのが上手なのね」
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%���X�^�[���W�b�ƌ��߂Ă����
-				PRINTFORML �X�^�[�͏�����X���ĕs�v�c�����ɏ΂��Ԃ����B
-				PRINTFORMW �u�ʔ������̂Ȃ�ĂȂ��̂ɂ������Ȑl��v 
+				PRINTFORML %CALLNAME:MASTER%がスターをジッと見つめていると
+				PRINTFORML スターは小首を傾げて不思議そうに笑い返した。
+				PRINTFORMW 「面白いものなんてないのにおかしな人♪」 
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �X�^�[�ɐL�΂����肪����؂�B
-				PRINTFORML �u�ӂӂӁA�S�������������́H�v
-				PRINTFORML �u���̎O�d����߂܂����邩����H�����܂ł����Ł`��v
-				PRINTFORMW �X�^�[�̓L���b�L���Ə΂��Ȃ���%CALLNAME:MASTER%�̎������ł���B
+				PRINTFORML スターに伸ばした手が宙を切る。
+				PRINTFORML 「ふふふ、鬼ごっこしたいの？」
+				PRINTFORML 「光の三妖精を捕まえられるかしら？ここまでおいで～♪」
+				PRINTFORMW スターはキャッキャと笑いながら%CALLNAME:MASTER%の周りを飛んでいる。
 			CASE 0
-				PRINTFORML %CALLNAME:MASTER%���X�L���V�b�v��}�낤�Ƃ����B
-				PRINTFORML �������X�^�[�����̊Ԃɂ��߂��ɂ��Ȃ��c�B�ǂ����ɉB��Ă��܂����悤���B
-				PRINTFORMW �u�ނ�݂₽��ɏ��̎q�ɂ��������_����H�v
+				PRINTFORML %CALLNAME:MASTER%がスキンシップを図ろうとした。
+				PRINTFORML しかしスターがいつの間にか近くにいない…。どこかに隠れてしまったようだ。
+				PRINTFORMW 「むやみやたらに女の子にさわっちゃダメよ？」
 			CASEELSE
-				PRINTFORML �X�^�[�̓��𕏂ł悤�Ƃ���Ƃ��肰�Ȃ��������Ƃ��Ă��܂����B
-				PRINTFORML �u�������`��v
-				PRINTFORMW ���炩���悤�ɉ̂��Ă��邪�߂Â��Ă��Ȃ��B�c�܂��x������Ă�悤���B
+				PRINTFORML スターの頭を撫でようとするとさりげなく距離をとられてしまった。
+				PRINTFORML 「らんらんらら～♪」
+				PRINTFORMW からかうように歌っているが近づいてこない。…まだ警戒されてるようだ。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;303,�ӂ�
-;TFLAG:193(2=�َq�ܐ��� 1=�听�� 0=���� -1=���s -2=�َq�܎��s)
+;303,謝る
+;TFLAG:193(2=菓子折成功 1=大成功 0=成功 -1=失敗 -2=菓子折失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_303
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_303
@@ -341,58 +341,58 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_303_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	SELECTCASE TFLAG:193 
 	CASE 0,1,2
-		IF TALENT:����
-			PRINTFORML �X�^�[�͓y��������%CALLNAME:MASTER%�̐��ʂɗ����ăW�b��%CALLNAME:MASTER%�������낵�Ă���B
-			PRINTFORML �u�c%CALLNAME:MASTER%�v
-			PRINTFORML �u�ӂ��A�{���ɔ��Ȃ��Ă�݂����ˁv
-			PRINTFORML �u�����Ăق����Ȃ�ڂ��҂��Ċ�������āB�ɂ��ŋ����Ă�����v
-			PRINTFORML %CALLNAME:MASTER%�͌���ꂽ�Ƃ���Ɋ�������X�^�[����̐ܟB�������Ƒ҂��󂯂�B
-			PRINTFORML �����Ă���Ă����̂�%CALLNAME:MASTER%�̓����ނ悤�ɕ������߂��X�^�[�̉��a�ȏ_�炩���������B
-			PRINTFORML �u�c%CALLNAME:MASTER%���Ђǂ����Ƃ���Ǝ��̋����ƂĂ��ɂ��Ȃ��Ă��܂��́v
-			PRINTFORML �u%CALLNAME:MASTER%�͂���Ȃ��Ƃ���l�Ԃɂ͂Ȃ�Ȃ��Łc�v
-			PRINTFORML %CALLNAME:MASTER%���މ����肪�炩�痣���B
-			PRINTFORML �����Ɗ���J����Ƃ����ɂ͂����̏Ί�Ȃ̂ɁA��������Ԃ������X�^�[�������B
-		ELSEIF TALENT:�v��
-			PRINTFORML �u���[��ǂ����悤������H�v
-			PRINTFORML �u�c��������B���̌��̖��ߍ��킹�͑��̎��ł��Ă��炤�̂͂ǂ��H�����Ǝv��Ȃ��H�v
-			PRINTFORMW �u�����獡���͋����Ă�����B�v�������琺�������邩��A�ˁ�v
+		IF TALENT:恋慕
+			PRINTFORML スターは土下座する%CALLNAME:MASTER%の正面に立ってジッと%CALLNAME:MASTER%を見下ろしている。
+			PRINTFORML 「…%CALLNAME:MASTER%」
+			PRINTFORML 「ふぅ、本当に反省してるみたいね」
+			PRINTFORML 「許してほしいなら目を瞑って顔をあげて。痛さで教えてあげる」
+			PRINTFORML %CALLNAME:MASTER%は言われたとおりに顔をあげスターからの折檻を今かと待ち受ける。
+			PRINTFORML そしてやってきたのは%CALLNAME:MASTER%の頭を包むように抱きしめたスターの温和な柔らかさだった。
+			PRINTFORML 「…%CALLNAME:MASTER%がひどいことすると私の胸がとても痛くなってしまうの」
+			PRINTFORML 「%CALLNAME:MASTER%はそんなことする人間にはならないで…」
+			PRINTFORML %CALLNAME:MASTER%を包む温もりが顔から離れる。
+			PRINTFORML そっと眼を開けるとそこにはいつもの笑顔なのに、眼を少し赤くしたスターがいた。
+		ELSEIF TALENT:思慕
+			PRINTFORML 「うーんどうしようかしら？」
+			PRINTFORML 「…そうだわ。この件の埋め合わせは他の事でしてもらうのはどう？いいと思わない？」
+			PRINTFORMW 「だから今日は許してあげる。思いついたら声をかけるから、ね♪」
 		ELSE
-			PRINTFORML �u�����A�܂�%CALLNAME:MASTER%�͂��������z�Ȃ̂ˁv
-			PRINTFORML �u�C�ɂ��Ȃ��ŁA����%CALLNAME:MASTER%���ǂ�ȕ��Ɏ����v���Ă���̂����邱�Ƃ��o��������v
-			PRINTFORMW �c�X�^�[�͂����ƕς��Ȃ����͋C��%CALLNAME:MASTER%�ɔ��΂񂾁B
+			PRINTFORML 「そう、つまり%CALLNAME:MASTER%はそういう奴なのね」
+			PRINTFORML 「気にしないで、私は%CALLNAME:MASTER%がどんな風に私を思っているのか見ることが出来たから」
+			PRINTFORMW …スターはいつもと変わらない雰囲気で%CALLNAME:MASTER%に微笑んだ。
 		ENDIF
 	CASEELSE
-		IF TALENT:����
-			PRINTFORML �u���炠�炠��A�ǂ����Ďӂ��Ă���́H�v
-			PRINTFORML �u���͕ʂɂ��[���Ƃ��{���ĂȂ����́v
-			PRINTFORML �X�^�[�̓j�R�j�R�Ə΂��Ă���c�c��
-			PRINTFORMW ��΂ɋ����Ȃ��Ƃ����I�[�������̂悤�ɗh��߂��ċ��낵���B
-		ELSEIF TALENT:�v��
-			PRINTFORML �u���͍����̓����X�^�[�Ȃ��q������Ȃ́v
-			PRINTFORML �u������%CALLNAME:MASTER%�����������Ă��ǂ��ɂ��Ȃ�Ȃ��́v
-			PRINTFORMW �X�^�[�̖j�͂҂��҂������ē{��ɑς��Ă���̂��悭�킩��c�B
+		IF TALENT:恋慕
+			PRINTFORML 「あらあらあら、どうして謝っているの？」
+			PRINTFORML 「私は別にちーっとも怒ってないもの」
+			PRINTFORML スターはニコニコと笑っている……が
+			PRINTFORMW 絶対に許さないというオーラが炎のように揺らめいて恐ろしい。
+		ELSEIF TALENT:思慕
+			PRINTFORML 「私は今日はモンスターなお客さん役なの」
+			PRINTFORML 「だから%CALLNAME:MASTER%が何を言ってもどうにもならないの」
+			PRINTFORMW スターの頬はぴくぴく動いて怒りに耐えているのがよくわかる…。
 		ELSE
-			PRINTFORML %CALLNAME:MASTER%���ӂ낤�Ƃ�����X�^�[�̎p�͂ǂ��ɂ���������Ȃ��B
-			PRINTFORMW �c�c�܂��{��̔M�͗�ߐ؂��ĂȂ��悤���B
+			PRINTFORML %CALLNAME:MASTER%が謝ろうとするもスターの姿はどこにも見当たらない。
+			PRINTFORMW ……まだ怒りの熱は冷め切ってないようだ。
 		ENDIF
 	ENDSELECT
 ENDIF
 RETURN 1
 ;==================================================
-;304,�d������`��
-;TFLAG:193(1=�听�� 0=���� -1=���s)
-;CFLAG:350(�d�����e(JOB_�d�����e.ERB�Q�Ƃ̂���
-;TCVAR:��`���Ȃ�(=2 ��`���Ă������͏I���Ȃ��A���Ԓ�~���s�� �i�Ԃ̐f�@��)
+;304,仕事を手伝う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:350(仕事内容(JOB_仕事内容.ERB参照のこと
+;TCVAR:手伝えない(=2 手伝っても早くは終わらない、時間停止中不可 永琳の診察等)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_304
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_304
@@ -401,72 +401,72 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_304_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	;���Ԓ�~��
+	;時間停止中
 	IF FLAG:70
-	;�ʏ�
-	ELSEIF TALENT:����
+	;通常
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �X�^�[�B�ƃC�^�Y���̈ߑ���������˂������ւ��������ŗV��
-				PRINTFORML �u����͂ǂ�������H�c����Ȃɕ|���Ȃ��H�v
-				PRINTFORMW �u���Ⴀ���̂̂��؂�ڂ��͂ǂ��H�c�J���C���ėǂ��H���肪�Ƃ���v
+				PRINTFORML スター達とイタズラの衣装あわを兼ねた着せ替えごっこで遊んだ
+				PRINTFORML 「これはどうかしら？…そんなに怖くない？」
+				PRINTFORMW 「じゃあこののっぺらぼうはどう？…カワイくて良い？ありがとう♪」
 			CASE 0
-				PRINTFORML �X�^�[�B�Ǝ��ɒT������ꏊ��b���������B
+				PRINTFORML スター達と次に探検する場所を話し合った。
 				PRINTDATA
-					DATAFORM �u�������ł܂��V�����Ӗ��s���Ȃ��̂���ׂ����炵����B�����˂Ăǂ�Ȃ��̂��m���߂Ă݂�����v
-					DATAFORM �u���̌΂ɐ��̕s���̊C�b�������ł����āA�[�q�����Ď����Ȃ炵�܂��傤�v
-					DATAFORM �u�܂��n���ɍs���Ă݂Ȃ��H����ȃX�������O�ȏꏊ�͂��������Ȃ����́v
+					DATAFORM 「香霖堂でまた新しく意味不明なものを入荷したらしいわ。くすねてどんなものか確かめてみたいわ」
+					DATAFORM 「霧の湖に正体不明の海獣がいるんですって、ゼヒ見つけて飼いならしましょう」
+					DATAFORM 「また地獄に行ってみない？あんなスリリングな場所はそうそうないもの」
 				ENDDATA
 			CASEELSE
-				PRINTFORML �u���낻��x�e�ɂ��܂��傤�H�����͂͂��݂N�b�L�[��v
-				PRINTFORMW �u%CALLNAME:MASTER%�̕������邩�牓���Ȃ��H�ׂĂˁv
+				PRINTFORML 「そろそろ休憩にしましょう？今日ははちみつクッキーよ」
+				PRINTFORMW 「%CALLNAME:MASTER%の分もあるから遠慮なく食べてね」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �X�^�[�B�ƈꏏ�ɂ��V�Y���y���񂾁B
-				PRINTFORMW �u�|������Ƃ����ɂ͉��炵�����̎q���c�v
+				PRINTFORML スター達と一緒にお遊戯を楽しんだ。
+				PRINTFORMW 「竹を割るとそこには可愛らしい女の子が…」
 			CASE 0
-				PRINTFORML �X�^�[�ɃC�^�Y���p�Ζ�̒�����C���ꂽ�B
-				PRINTFORML �u�얲�͔��e���炢�g��Ȃ��Ƌ����Ȃ����́v
-				PRINTFORMW �u%CALLNAME:MASTER%���X���������킦�Ċy�����ł��傤�H�v 
+				PRINTFORML スターにイタズラ用火薬の調合を任された。
+				PRINTFORML 「霊夢は爆弾ぐらい使わないと驚かないもの」
+				PRINTFORMW 「%CALLNAME:MASTER%もスリルが味わえて楽しいでしょう？」 
 			CASEELSE
-				PRINTFORML �X�^�[�ƈꏏ�ɃC�^�Y���̏�������ɋ΂��񂾁B
-				PRINTFORMW �u�C�^�Y���͏������܂߂Ċy���܂Ȃ��Ƃˁv
+				PRINTFORML スターと一緒にイタズラの小道具作りに勤しんだ。
+				PRINTFORMW 「イタズラは準備も含めて楽しまないとね」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u%CALLNAME:MASTER%�A�͂��ǂ�����v
-				PRINTFORMW %CALLNAME:MASTER%�̓X�^�[�ɍ����o���ꂽ�L�m�R�𑣂����܂ܖj�������B
+				PRINTFORML 「%CALLNAME:MASTER%、はいどうぞ♪」
+				PRINTFORMW %CALLNAME:MASTER%はスターに差し出されたキノコを促されるまま頬張った。
 				PRINTFORML 
 				PRINTFORML 
 				PRINTFORML 
-				PRINTFORMW �u�c�Ȃ�Ƃ������H���Ⴀ���̃L�m�R�͐H�ׂĂ����v�ˁv
+				PRINTFORMW 「…なんとも無い？じゃあこのキノコは食べても大丈夫ね」
 			CASE 0
-				PRINTFORML �u%CALLNAME:MASTER%�A���ꎝ���Ă����H�v
-				PRINTFORML �X�^�[�ɍ����Y�V��Ƃ������e�̂悤�Ȃ��̂�n���ꂽ�B
-				PRINTFORML �u�悤�Ȃ��̂���Ȃ��Ĕ��e��B�����甚��������k�v
-				PRINTFORMW %CALLNAME:MASTER%�̓X�^�[�������I���O�ɔ��e�����Ƃɕ��蓊�����B
+				PRINTFORML 「%CALLNAME:MASTER%、これ持ってくれる？」
+				PRINTFORML スターに黒いズシりとした爆弾のようなものを渡された。
+				PRINTFORML 「ようなものじゃなくて爆弾よ。今から爆発させるk」
+				PRINTFORMW %CALLNAME:MASTER%はスターが言い終わる前に爆弾をそとに放り投げた。
 			CASEELSE
-				PRINTFORML �X�^�[�͓������̋C���������ꏊ�ŉ������Ƃ��Ă���B
-				PRINTFORMW �u�X�[�c�X�[�c�v
+				PRINTFORML スターは日差しの気持ちいい場所で仮眠をとっている。
+				PRINTFORMW 「スー…スー…」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;305,�G�����Ă��炤
-;TFLAG:193(-5=MASTER��TARGET�������̂̏ꍇ(TALENT:MASTER:�̌^ > TALENT:�̌^ + 2) 1=�听�� 0=���� -1=���s)(-5�ȊO�͒n�̕����򖳂�)
-;ABL:�e��(6�ȏ�=����̂������݂Ȃ��瓪�𕏂łĂ���� 3�ȏ�=�������𕏂łĂ���� 2�ȉ�=�k���܂��Ă���)
+;305,膝枕してもらう
+;TFLAG:193(-5=MASTERがTARGETよりも巨体の場合(TALENT:MASTER:体型 > TALENT:体型 + 2) 1=大成功 0=成功 -1=失敗)(-5以外は地の文分岐無し)
+;ABL:親密(6以上=顔をのぞき込みながら頭を撫でてくれる 3以上=ただ頭を撫でてくれる 2以下=縮こまっている)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_305
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_305
@@ -475,16 +475,16 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_305_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
-		PRINTFORML �u�{���Ă��鎄�̕G�ɏ����Ă��Ƃ́c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�̊炪�ǂ��Ȃ��Ă����������Ƃ�ˁH�v
-		PRINTFORMW �X�^�[�������Ă�`�e�����������āA%CALLNAME:MASTER%�͍Q�ĂăX�^�[�̕G�����т̂����B
-	ELSEIF TALENT:5:�D�P && TALENT:���� && !CFLAG:5:�����o�D�P && CFLAG:5:�D�P�o�ߓ��� > 40
+		PRINTFORML 「怒っている私の膝に乗るってことは…」
+		PRINTFORMW 「%CALLNAME:MASTER%の顔がどうなってもいいっことよね？」
+		PRINTFORMW スターが持ってる形容し難い道具を見て、%CALLNAME:MASTER%は慌ててスターの膝から飛びのいた。
+	ELSEIF TALENT:5:妊娠 && TALENT:恋慕 && !CFLAG:5:無自覚妊娠 && CFLAG:5:妊娠経過日数 > 40
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -493,60 +493,60 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�킩��H%CALLNAME:MASTER%�̎q�����̒��ɂ���́v
-				PRINTFORMW �u%CALLNAME:MASTER%�Ɠ����C�z��������c�B�ƂĂ����S�����v
+				PRINTFORML 「わかる？%CALLNAME:MASTER%の子が私の中にいるの」
+				PRINTFORMW 「%CALLNAME:MASTER%と同じ気配を感じる…。とても安心するわ」
 			ENDSELECT
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML %CALLNAME:MASTER%���E�g�E�g���Ă���ƃX�^�[�̃J���C�C���L���R�ꂽ�B
-				PRINTFORMW �u�ӂ킟�c%CALLNAME:MASTER%�̖��C���ڂ���������̂�����ˁv
+				PRINTFORML %CALLNAME:MASTER%がウトウトしているとスターのカワイイ欠伸が漏れた。
+				PRINTFORMW 「ふわぁ…%CALLNAME:MASTER%の眠気が移っちゃったのかしらね」
 			CASE 0
-				PRINTFORML �u�c���a��˂��v
-				PRINTFORMW �X�^�[��%CALLNAME:MASTER%��G�����Ȃ���A���炩���ڐF��%CALLNAME:MASTER%��������Ă��ꂽ�B
+				PRINTFORML 「…平和よねぇ」
+				PRINTFORMW スターは%CALLNAME:MASTER%を膝枕しながら、やわらかい目色で%CALLNAME:MASTER%を見守ってくれた。
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%���X�^�[�̒g�����������ƁA�X�^�[�͋C�p�����������Ȃ��������Ԃ��Ă��ꂽ�B
-				PRINTFORML �u�₵��ڂ�����ˁB���͂ǂ��ɂ��s���Ȃ���v
-				PRINTFORMW �X�^�[�̗D�����ƕG�̏_�炩���Ƃ������Ȃ���%CALLNAME:MASTER%�͖ڂ��\�b�ƕ����B
+				PRINTFORML %CALLNAME:MASTER%がスターの暖かい手を握ると、スターは気恥ずかしそうながらも握り返してくれた。
+				PRINTFORML 「寂しんぼうさんね。私はどこにも行かないわ」
+				PRINTFORMW スターの優しさと膝の柔らかさとを感じながら%CALLNAME:MASTER%は目をソッと閉じた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u���̕G���Ȃ񂩂��Ċy�����̂�����H�v
-				PRINTFORMW %CALLNAME:MASTER%�͏_�炩�������̍�������\���Ȃ���A�X�^�[�̕G���ł̂�т肵���B
+				PRINTFORML 「私の膝枕なんかして楽しいのかしら？」
+				PRINTFORMW %CALLNAME:MASTER%は柔らかい少女の香りを堪能しながら、スターの膝枕でのんびりした。
 			CASE 0
-				PRINTFORML �X�^�[�̍�����%CALLNAME:MASTER%�̖j����������B
-				PRINTFORMW �u�����Ƃ����䂤�Ƃ��s�ւ�ˁv
+				PRINTFORML スターの黒髪が%CALLNAME:MASTER%の頬をくすぐる。
+				PRINTFORMW 「長いとこうゆうとき不便よね」
 			CASEELSE
-				PRINTFORML �u���{���ŏ�������Ă������H���Ɠ��������{�����]���Ă�́v
-				PRINTFORML �X�^�[�����Ă�悤�ȑ傫�����{���������t�����A%CALLNAME:MASTER%�͒��J�ɂ��f�肵���B
-				PRINTFORML �u�܂��܂��v
-				PRINTFORMW �������t����ꂽ�B
+				PRINTFORML 「リボンで飾りつけしてもいい？私と同じ青いリボンが余ってるの」
+				PRINTFORML スターがつけてるような大きいリボンを見せ付けられ、%CALLNAME:MASTER%は丁寧にお断りした。
+				PRINTFORML 「まぁまぁ」
+				PRINTFORMW 無理やり付けられた。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u�G���͔��邩�炱�̖��ő�p���Ă��炦��H�v
-				PRINTFORML %CALLNAME:MASTER%�̓X�^�[�̂��ꂽ�^�_�̖��ɓ����悹���B
-				PRINTFORMW �u��������������v�ˁv
+				PRINTFORML 「膝枕は疲れるからこの枕で代用してもらえる？」
+				PRINTFORML %CALLNAME:MASTER%はスターのくれたタダの枕に頭を乗せた。
+				PRINTFORMW 「同じ枕だから大丈夫ね」
 			CASE 0
-				PRINTFORML �u���񂽂����ǂ�����Ђ�����Ђ��ǂ�����v
-				PRINTFORML �X�^�[��%CALLNAME:MASTER%��G�ɏ悹���܂܂���ʗV�т����͂��߂��B
-				PRINTFORML �u�Ă�ΎR�ɂ̓^�k�L�������Ă��􂠂炲�߂�Ȃ����v
-				PRINTFORMW ���܂���ʂ�%CALLNAME:MASTER%�̓��ɗ����Ă��邪�킴�Ƃł͂Ȃ������B
+				PRINTFORML 「あんたがたどこさ♪ひごさ♪ひごどこさ♪」
+				PRINTFORML スターは%CALLNAME:MASTER%を膝に乗せたままお手玉遊びをしはじめた。
+				PRINTFORML 「てんば山にはタヌキがおってさ♪あらごめんなさい」
+				PRINTFORMW 時折お手玉が%CALLNAME:MASTER%の頭に落ちてくるがわざとではない筈だ。
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%��G�������X�^�[�̎�ɂ͕M��1�{�����Ă���B
-				PRINTFORML �u�S�z���Ȃ��ŁB%CALLNAME:MASTER%�̊�ɗ������ɂ���C�͂�����ۂ����Ȃ���c�ӂӁv
-				PRINTFORML ���������X�^�[�͕M���������܂܂����Ƃ���������Ă���c�B
-				PRINTFORML �u�����A���͉�������C�͂Ȃ���B�����c�N�X�N�X�v
-				PRINTFORMW ���Ǘ��������x������%CALLNAME:MASTER%�͖؂��x�߂�ǂ���ł͂Ȃ������B
+				PRINTFORML %CALLNAME:MASTER%を膝枕したスターの手には筆が1本握られている。
+				PRINTFORML 「心配しないで。%CALLNAME:MASTER%の顔に落書きにする気はこれっぽちもないわ…ふふ」
+				PRINTFORML そう言うスターは筆をもったままずっとこちらを見ている…。
+				PRINTFORML 「ええ、私は何もする気はないわ。何も…クスクス」
+				PRINTFORMW 結局落書きを警戒して%CALLNAME:MASTER%は木が休めるどころではなかった。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;306,�����𕏂ł�
-;TFLAG:193(1=ABL:�e��6�ȏォ�D�P�� 0=���� -1=ABL:�e��5�ȉ�)
+;306,お腹を撫でる
+;TFLAG:193(1=ABL:親密6以上かつ妊娠時 0=成功 -1=ABL:親密5以下)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_306
 CALL TRAIN_MESSAGE
@@ -555,39 +555,39 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_306_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:5:�D�P && TALENT:���� && !CFLAG:5:�����o�D�P && CFLAG:5:�D�P�o�ߓ��� > 40
-				PRINTFORML %CALLNAME:MASTER%�͑傫���Ȃ����X�^�[�̂������������悤�ɕ��ł�B
-				PRINTFORMW �u���C�Ŋy�����q�����܂��Ƃ�����ˁc�v
-	ELSEIF TALENT:����
+	ELSEIF TALENT:5:妊娠 && TALENT:恋慕 && !CFLAG:5:無自覚妊娠 && CFLAG:5:妊娠経過日数 > 40
+				PRINTFORML %CALLNAME:MASTER%は大きくなったスターのお腹をいたわるように撫でる。
+				PRINTFORMW 「元気で楽しい子が生まれるといいわね…」
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASE 0
-				PRINTFORML �u�����������̂�����H���Ō����Ă����Ȃ��Ƃ킩��Ȃ��́v
-				PRINTFORMW �X�^�[�͂�������Ɩڂ��ׂ߈��΂ȕ��͋C���������o���Ă���B
+				PRINTFORML 「何をしたいのかしら？口で言ってもらわないとわからないの」
+				PRINTFORMW スターはうっすらと目を細め淫猥な雰囲気をかもし出している。
 			CASEELSE
-				PRINTFORML �u����ȂɗD�����G����Ɓc�c���b�v
-				PRINTFORMW �s�N���ƃX�^�[�̌����k����B�኱���Ԃ�߂Ă����������Ă���悤���B
+				PRINTFORML 「そんなに優しく触られると……ンッ」
+				PRINTFORMW ピクンとスターの肩が震える。若干顔を赤らめてもじもじしているようだ。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASE 0
-				PRINTFORML �u�L���b�c�v
-				PRINTFORMW �u�����Ȃ�G��Ȃ�āA�����c�v
+				PRINTFORML 「キャッ…」
+				PRINTFORMW 「いきなり触るなんて、もう…」
 			CASEELSE
-				PRINTFORML �u������`�������ɐG���Ă������H�v
-				PRINTFORMW �u�c���͑�������������ĂȂ�����v
+				PRINTFORML 「何かを伝える代わりに触っているつもり？」
+				PRINTFORMW 「…私は痩せも太りもしてないから」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -598,23 +598,23 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�̂����͂₯�ɂ������Đ΂̂悤�Ȋ��G������c�B
-				PRINTFORMW �u���R�w�����b�g�������ɓ��ꂽ�܂�܂ɂ����������B���R�ɂ��v
+				PRINTFORML スターのお腹はやけにごつごつして石のような感触がする…。
+				PRINTFORMW 「偶然ヘルメットをお腹に入れたまんまにしちゃったわ。偶然にも」
 		ENDSELECT
 		ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;307,�j���܂�
-;TFLAG:193(1=�听�� 0=���� -1=���s)(�n�̕����򖳂�
-	;�ȉ��͐�ɏ������������D�悳���
-	;TALENT:����(�󂯓���Ί�ł��Ԃ�
-	;ABL:�e��(6�ȏ�=���������Ƃ��Ԃ�
-	;ABL:�]��(5�ȏ�=����邪�܂�
+;307,頬をつまむ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+	;以下は先に書いた条件が優先される
+	;TALENT:恋慕(受け入れつつ笑顔でやり返す
+	;ABL:親密(6以上=おずおずとやり返す
+	;ABL:従順(5以上=されるがまま
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_307
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s(���A���������[�h���͎�������)�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_307
@@ -624,39 +624,39 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_307_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
-		PRINTFORML �u�W���}�c�v
-		PRINTFORMW �L�΂�����̓X�^�[�̉H���ł͂�����Ă��܂����B
-	ELSEIF CFLAG:����
-		PRINTFORMW �u���A������c�v
-	ELSEIF TALENT:����
+		PRINTFORML 「ジャマ…」
+		PRINTFORMW 伸ばした手はスターの羽根ではじかれてしまった。
+	ELSEIF CFLAG:睡眠
+		PRINTFORMW 「う、ううん…」
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASE 0
-				PRINTFORML �r���[�h�̂悤�ɂ��ׂ��ׂ����X�^�[�̖j�͂��܂ł��G���Ă������Ȃ�_�炩�����������B
-				PRINTFORMW �u����܂�G���Ă���ƃR�u�Ȃ��ċS�ɂƂ�ꂿ�Ⴄ��B���قǂɂˁv
+				PRINTFORML ビロードのようにすべすべしたスターの頬はいつまでも触っていたくなる柔らかさを感じた。
+				PRINTFORMW 「あんまり触っているとコブなって鬼にとられちゃうわ。程ほどにね」
 			CASEELSE
-				PRINTFORML �u�����ƐG���Ă������H���[�߁v
+				PRINTFORML 「もっと触っていたい？だーめ」
 				PRINTFORMW 
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASE 0
-				PRINTFORML �u�}�b�T�[�W�̂��肩����H�Ȃ玄�����Ԃ��Ɂc�������I�v
-				PRINTFORMW �X�^�[�ɖj��˂��h�������œ˂��ꂽ�c�B
+				PRINTFORML 「マッサージのつもりかしら？なら私もお返しに…えいっ！」
+				PRINTFORMW スターに頬を突き刺す勢いで突かれた…。
 			CASEELSE
-				PRINTFORML �u�ɂ�߂����ł��������H�v
-				PRINTFORMW �u%CALLNAME:MASTER%�̊炶�჋�i��T�j�[�̕ϊ�ɂ͒�������ˁv
+				PRINTFORML 「にらめっこでもするつもり？」
+				PRINTFORMW 「%CALLNAME:MASTER%の顔じゃルナやサニーの変顔には程遠いわね」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -667,20 +667,20 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �܂񂾃X�^�[�̖j����؂ꂽ�c�B�������S���Ă���I
-				PRINTFORMW �u�c�O�A%CALLNAME:MASTER%���E�񂾂̂͂����̃g�����`��v
+				PRINTFORML つまんだスターの頬が千切れた…。しかも粘ついている！
+				PRINTFORMW 「残念、%CALLNAME:MASTER%が摘んだのはただのトリモチよ」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;308,�j����
-;�Y���Q��or����������
-;TFLAG:193(1=�听�� 0=���� -1=���s)
+;308,頬をつつく
+;添い寝中or睡眠中限定
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_308
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s(���A���������[�h���͎�������)�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_308
@@ -690,37 +690,37 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_308_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	;������
-	IF CFLAG:����
+	;睡眠中
+	IF CFLAG:睡眠
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASE 0
-				PRINTFORML �u�T�j�[������R��Ȃ��Łc���[��c�v
+				PRINTFORML 「サニーったら蹴らないで…うーん…」
 				PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���[�c���[�c�Ӂc���v
+				PRINTFORML 「すー…すー…ふ…んん」
 				PRINTFORMW 
 		ENDSELECT
-	;�ʏ�
+	;通常
 	ELSE
 	ENDIF
 
 ENDIF
 RETURN 1
 ;==================================================
-;309,���𕏂ł�
-;TFLAG:193(1=�听�� 0=���� -1=���s)
-;ABL:�e��(6�ȏ�=�ʏ퐬��������
+;309,頭を撫でる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:親密(6以上=通常成功時分岐
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_309
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s(���A���������[�h���͎�������)�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_309
@@ -729,74 +729,74 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_309_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
-		PRINTFORMW �u�c����Ŏ��̋C�����܂�Ǝv���Ă�́H�v
-	ELSEIF CFLAG:����
-		PRINTFORMW �u�X�[�X�[�c�t�t�c�v
-	ELSEIF TALENT:����
+		PRINTFORMW 「…これで私の気が治まると思ってるの？」
+	ELSEIF CFLAG:睡眠
+		PRINTFORMW 「スースー…フフ…」
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u�������Ď�����%CALLNAME:MASTER%�ɔ��𕏂ł��Ċ��ł�Ȃ�Ďv��Ȃ�������v
-				PRINTFORML �u�����%CALLNAME:MASTER%���C�ɓ����Ă���Ă��Ƃ�����B���傤���Ȃ���ˁ�v 
-				PRINTFORMW �L�Q���ǂ������ɔ��΂ރX�^�[�̔��𕏂łȂ���%CALLNAME:MASTER%�͘b�𕷂��Ă���B
+				PRINTFORML 「こうして自分が%CALLNAME:MASTER%に髪を撫でられて喜んでるなんて思わなかったわ」
+				PRINTFORML 「それ程%CALLNAME:MASTER%が気に入ってるってことかしら。しょうがないわね♪」 
+				PRINTFORMW キゲン良さそうに微笑むスターの髪を撫でながら%CALLNAME:MASTER%は話を聞いている。
 			CASE 0
-				PRINTFORML �u�����A�_���c�����ł�ꂽ��c�v
-				PRINTFORML �u�₾�A�������ď���Ɍ����΂����Ⴄ�v
-				PRINTFORML �X�^�[�𕏂ł邽�сA�΂݂�}���悤���Ă����X�^�[�̖j�����錩�邤���ɒ]��ł������B  
+				PRINTFORML 「あっ、ダメ…今撫でられたら…」
+				PRINTFORML 「やだ、嬉しくて勝手に口が笑っちゃう」
+				PRINTFORML スターを撫でるたび、笑みを抑えようしていたスターの頬が見る見るうちに綻んでいった。  
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%�̓X�^�[��G�ɏ悹�Ȃ���A�ޏ��̍����𕏂ł��B
-				PRINTFORML �X�^�[�͖ڂ��҂���%CALLNAME:MASTER%�̎��S�n�ǂ����Ɏ󂯎~�߂Ă���B
-				PRINTFORMW �u%CALLNAME:MASTER%�͕��ł�̂����ˁB�����Ƃ�����̖�ǔL��%CALLNAME:MASTER%�ɂ�������x���̒��̔L�ɂȂ�ł��傤�ˁv
+				PRINTFORML %CALLNAME:MASTER%はスターを膝に乗せながら、彼女の黒髪を撫でた。
+				PRINTFORML スターは目を瞑って%CALLNAME:MASTER%の手を心地良さげに受け止めている。
+				PRINTFORMW 「%CALLNAME:MASTER%は撫でるのが上手ね。きっとそこらの野良猫も%CALLNAME:MASTER%にかかれば炬燵の中の猫になるでしょうね」
 				
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u���ꏏ�ɋN��������3�l�Ş�����������������́v
-				PRINTFORML �u2�l���Q�ڂ��Ă�Ɣ��̖тɃC�^�Y���ł����D�̃`�����X�Ȃ̂�ˁv
-				PRINTFORMW �u���q�J���⃊�[�[���g�ɂȂ���2�l�̊�͎ʐ^�ɂƂ��Ă����������炢��������v
+				PRINTFORML 「朝一緒に起きた時は3人で梳かし合いっこするの」
+				PRINTFORML 「2人が寝ぼけてると髪の毛にイタズラできる絶好のチャンスなのよね」
+				PRINTFORMW 「モヒカンやリーゼントになった2人の顔は写真にとっておきたいぐらいだったわ」
 			CASE 0
-				PRINTFORML �u�����Ė����̒|�т̂��P�l�Ɣ��^�悭���Ă�ł��傤�v
-				PRINTFORML �u���ǂ�����Ƃ����Ⴄ�́B�ǂ������킩��H�v
-				PRINTFORMW %CALLNAME:MASTER%�͈Ⴂ��T���悤�ɃX�^�[�̑O�����딯�𕏂ł��B
+				PRINTFORML 「私って迷いの竹林のお姫様と髪型よく似てるでしょう」
+				PRINTFORML 「けどちょっとだけ違うの。どこだかわかる？」
+				PRINTFORMW %CALLNAME:MASTER%は違いを探すようにスターの前髪や後ろ髪を撫でた。
 			CASEELSE
-				PRINTFORML �X�^�[�̒�����ɂ߂Ȃ��悤�D�������ł��B
-				PRINTFORML �T���T���Ƃ��������͗����̂悤�Ɋ��炩���B
-				PRINTFORMW �u�������i�݂����Ƀ��[���փA�ɂ��Ă݂悤������v
+				PRINTFORML スターの長髪を痛めないよう優しく撫でた。
+				PRINTFORML サラサラとした長髪は流水のように滑らかだ。
+				PRINTFORMW 「私もルナみたいにロールへアにしてみようかしら」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �X�^�[�̓j�R�j�R���Ȃ���%CALLNAME:MASTER%�Ɋ��Y���ĕ��ł���܂܂ɂ��Ă���B
-				PRINTFORML �u���肪�Ƃ�%CALLNAME:MASTER%�􂲂��������܁�v
-				PRINTFORML ���������Ƃ��̏ꂩ��Ί��Z�����ė���Ă����X�^�[��%CALLNAME:MASTER%���b�����Ɍ��������B
-				PRINTFORMW �c���������y���̂͋C�̂������낤���B 
+				PRINTFORML スターはニコニコしながら%CALLNAME:MASTER%に寄り添って撫でられるままにしている。
+				PRINTFORML 「ありがとう%CALLNAME:MASTER%♪ごちそうさま♪」
+				PRINTFORML そそくさとその場から笑顔を濃くして離れていくスターを%CALLNAME:MASTER%は訝しげに見送った。
+				PRINTFORMW …何か懐が軽いのは気のせいだろうか。 
 			CASE 0
-				PRINTFORML �u�����̔����݂���ɐG��̂͂悭�Ȃ��񂶂�Ȃ�������H�v
-				PRINTFORMW �u�d�������ď��̎q�ł����́v
+				PRINTFORML 「女性の髪をみだりに触るのはよくないんじゃないかしら？」
+				PRINTFORMW 「妖精だって女の子ですもの」
 				
 			CASEELSE
-				PRINTFORML �u���������������������ꂿ�Ⴄ��v
-				PRINTFORML �X�^�[�͂��܂����\���%CALLNAME:MASTER%���瓦���Ȃ��狗�����Ƃ��
-				PRINTFORML �����t����悤�Ɏ���ō����𐮂��n�߂�B
-				PRINTFORML �u%CALLNAME:MASTER%�ƈ���Ď��͐�����̂���ςȂ񂾂���v
-				PRINTFORMW �������������݂����Ȕ��͎��ɐG��S�n���ǂ��������B
+				PRINTFORML 「せっかく梳いた髪が崩れちゃうわ」
+				PRINTFORML スターはすました表情で%CALLNAME:MASTER%から逃げながら距離をとると
+				PRINTFORML 見せ付けるように手櫛で黒髪を整え始める。
+				PRINTFORML 「%CALLNAME:MASTER%と違って私は整えるのが大変なんだから」
+				PRINTFORMW 黒く長い水流みたいな髪は実に触り心地が良さそうだ。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;331,�����🹂��i�����j
-;TFLAG:193(1=�听�� 0=���� -1=���s)
+;331,お茶を淹れる（薬入り）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_331
-;���۔���
-;TFLAG:192(-2=�������s(���A��R�}���h�I���j�A-1���������s�A0=COM�ˑ��A1=��������or�听��(���A������A�C�X�e�B�[�͖��C�������Ă���ƈ��܂Ȃ�)
+;成否判定
+;TFLAG:192(-2=強制失敗(注、非コマンド終了）、-1＝強制失敗、0=COM依存、1=強制成功or大成功(注、睡眠薬アイスティーは眠気を感じていると飲まない)
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_331
@@ -805,31 +805,31 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_331_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF TFLAG:193 == 1
-		PRINTFORML �u���傤�ǒg�����������~���������Ƃ���Ȃ́v
-		PRINTFORMW �X�^�[��%CALLNAME:MASTER%�ɗ����ڂ𑗂�ƌ����t����悤�ɂ����Ɍ��������B
+		PRINTFORML 「ちょうど暖かいお茶が欲しかったところなの」
+		PRINTFORMW スターは%CALLNAME:MASTER%に流し目を送ると見せ付けるようにお茶に口をつけた。
 	ELSEIF TFLAG:193 == 0
-		PRINTFORML �u���͂����C�^�Y�������鑤�����ǁA%CALLNAME:MASTER%�ɂȂ�C�^�Y������Ă�������v
-		PRINTFORMW �Ƃ茾��ꂭ�悤�ɃX�^�[�������Ƃ��������݊������B
+		PRINTFORML 「私はいつもイタズラをする側だけど、%CALLNAME:MASTER%にならイタズラされてもいいわ」
+		PRINTFORMW 独り言を呟くようにスターが言うとお茶を飲み干した。
 	ELSEIF TFLAG:193 == -1
-		PRINTFORML �X�^�[�ɂ����������o�����Ƃ���ƁA�₯�Ɏŋ��������������œ��𐂂�Ă����B
-		PRINTFORML �u�������������ȍ��肪���邨���ł����Ɓc�v
-		PRINTFORMW �u����[�d��������ɂ����Ȃ�Ă������܂����ł���B����%CALLNAME:MASTER%�������݂ɂȂ��āv
+		PRINTFORML スターにお茶を差し出そうとすると、やけに芝居がかった口調で頭を垂れてきた。
+		PRINTFORML 「随分高級そうな香りがするお茶ですこと…」
+		PRINTFORMW 「いやー妖精風情が口にいれるなんておこがましいですわ。さぁ%CALLNAME:MASTER%がお飲みになって」
 	ELSE
-		PRINTFORML �u���߂�Ȃ����ˁA���R�[�q�[�}�Ȃ́v
-		PRINTFORMW �u%CALLNAME:MASTER%������ł݂�H�v
+		PRINTFORML 「ごめんなさいね、私コーヒー党なの」
+		PRINTFORMW 「%CALLNAME:MASTER%も飲んでみる？」
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;332,�������ӂ�܂�
-;TFLAG:193(0=���ˈ��ݐ��� -1=���ˈ��ݎ��s -2=���ˈ��ݑ厸�s -5=���ˈ��݂������)
-;TFLAG:194(51=�ǂԂ낭 52=���� 53=�S�E��)
-;ALCOHOL_TASTE(TFLAG:194)(15�ȏ�=�C�ɓ��� 9�ȉ�=���ɍ���Ȃ�)
+;332,お酒をふるまう
+;TFLAG:193(0=下戸飲み成功 -1=下戸飲み失敗 -2=下戸飲み大失敗 -5=下戸飲みあきらめ)
+;TFLAG:194(51=どぶろく 52=清酒 53=鬼殺し)
+;ALCOHOL_TASTE(TFLAG:194)(15以上=気に入る 9以下=口に合わない)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_332
 CALL TRAIN_MESSAGE
@@ -838,37 +838,37 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_332_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF ALCOHOL_TASTE(TFLAG:194) >= 15
 		SELECTCASE RAND:3
 			CASE 2
-				PRINTFORML �u���������͂����炠���Ă��܂�����Ȃ��B�܂������^���ˁv
+				PRINTFORML 「いいお酒はいくらあってもまだ足りない。まさしく真実ね」
 				PRINTFORMW 
 			CASE 1
-				PRINTFORML �u�T�j�[�⃋�i�B�ƈ��ނ̍D�������ǁA��l�ł������ƈ��ނ̂��D���ˁv
-				PRINTFORMW �u����Ȃ������������Ȃ�Ƃ��߂����Ⴂ�����Ȃ���́v
+				PRINTFORML 「サニーやルナ達と飲むの好きだけど、一人でゆっくりと飲むのも好きね」
+				PRINTFORMW 「こんなおいしいお酒なら独り占めしちゃいたくなるもの」
 			CASE 0
-				PRINTFORML �u�l�Ԃ͎��Ɠ������炢�̎p�ł�����Ȕ����������ݕ����֎~�����Ȃ�Ă��킢��������v
-				PRINTFORML �X�^�[�͓����ȖF���ȍ���̂���O���X���X���Ȃ���A�����Ƃ�ƌ����ꂽ�悤�Ɍ��߂Ă���B
-				PRINTFORMW �u������20�΂�����Ȃ�āc�����l���̔����𑹂��Ă�悤�Ȃ��̂�v
+				PRINTFORML 「人間は私と同じぐらいの姿でもこんな美味しい飲み物を禁止されるなんてかわいそうだわ」
+				PRINTFORML スターは透明な芳醇な香りのするグラスを傾けながら、うっとりと見惚れたように見つめている。
+				PRINTFORMW 「しかも20歳だからなんて…もう人生の半分を損してるようなものよ」
 			CASEELSE
-				PRINTFORML �u���̂����A�������������̂悤�Ɉ��݂₷���̂ˁB�ǂ����炭���˂Ă����́H�v
+				PRINTFORML 「このお酒、美味しいし水のように飲みやすいのね。どこからくすねてきたの？」
 				PRINTFORMW 
 			ENDSELECT
 	ELSEIF ALCOHOL_TASTE(TFLAG:194) <= 9
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u���[��C�}�C�`�ˁc�v
-				PRINTFORMW �u�����������烋�i�Ȃ�D�݂̖���������Ȃ���v
+				PRINTFORML 「うーんイマイチね…」
+				PRINTFORMW 「もしかしたらルナなら好みの味かもしれないわ」
 			CASE 0
-				PRINTFORML �u���܂肢����������Ȃ��݂����ˁv
-				PRINTFORMW �u�����������˂鎞�ł������ƕi��߂��Ȃ��Ⴞ�߂�B�Q�ĂĂ������ł��������ǐT�d�ɂˁv
+				PRINTFORML 「あまりいいお酒じゃないみたいね」
+				PRINTFORMW 「お酒をくすねる時でもちゃんと品定めしなきゃだめよ。慌てても騒いでもいいけど慎重にね」
 			CASEELSE
-				PRINTFORML �u�c�c�O�ɂ������蓐�񂾂��������̖�������v
-				PRINTFORMW �u�������󂵂Ă��΂炭���������߂Ȃ��Ȃ������Ȏv���o���h��c�v
+				PRINTFORML 「……前にこっそり盗んだお供え物の味したわ」
+				PRINTFORMW 「お腹を壊してしばらくお酒を飲めなくなった嫌な思い出が蘇る…」
 			ENDSELECT
 	ELSE
 		PRINTFORMW 
@@ -876,12 +876,12 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;333,��s�𕷂�
-;TFLAG:193(6=�听��(����) 5=����(����) 4=���s(����) 3=�听�� 2=���� 1=���s)
+;333,愚痴を聞く
+;TFLAG:193(6=大成功(酔い) 5=成功(酔い) 4=失敗(酔い) 3=大成功 2=成功 1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_333
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_333
@@ -891,47 +891,47 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_333_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	SELECTCASE TFLAG:193
 		CASE 6
-		;�听���i�����j
-			PRINTFORML �u���肷���Ă��������B�����̗͂��ĕ|���̂ˁv
-			PRINTFORMW �u�����%CALLNAME:MASTER%���������Ȃ���������ˁv
+		;大成功（酔い）
+			PRINTFORML 「喋りすぎてったかも。お酒の力って怖いのね」
+			PRINTFORMW 「これも%CALLNAME:MASTER%が聞き上手なせいかしらね」
 		CASE 5
-		;�����i�����j
-			PRINTFORML �u�ӂ��A�����y���Ȃ����������ŐS���y���Ȃ��Ă�����v
-			PRINTFORMW �u�ł���r���y���Ȃ��Ă��܂�����ˁc�ǂ����ɂ������b��ł�������D�����a���͂��Ȃ�������c�˂��v
+		;成功（酔い）
+			PRINTFORML 「ふぅ、口が軽くなったおかげで心も軽くなってきたわ」
+			PRINTFORMW 「でも酒瓶も軽くなってしまったわね…どこかにお酒を恵んでくださる優しい殿方はいないかしら…ねぇ」
 		CASE 4
-		;���s�i�����j
-			PRINTFORMW �u�������c�����Ԃ߂Ă����̂͂��������Ȃ̂ˁc�v
+		;失敗（酔い）
+			PRINTFORMW 「ヨヨヨ…私を慰めてくれるのはお酒だけなのね…」
 		CASE 3
-		;�听��
-			PRINTFORML �u���傤��%CALLNAME:MASTER%���߂��ɂ��Ă��ꂽ���牓���Ȃ��f���o������v
-			PRINTFORMW �u���ɂ����ă��i�ƃT�j�[�ɂ͌����Ȃ����Ƃ�����́B�c�����Ă���Ă��肪�Ƃ�%CALLNAME:MASTER%�v
+		;大成功
+			PRINTFORML 「ちょうど%CALLNAME:MASTER%が近くにいてくれたから遠慮なく吐き出せたわ」
+			PRINTFORMW 「私にだってルナとサニーには言えないことあるもの。…聞いてくれてありがとう%CALLNAME:MASTER%」
 		CASE 2
-		;����
-			PRINTFORML �u�ǂ����ăC�^�Y�������܂������Ȃ��̂�����H�v
-			PRINTFORML �u���E���a���F������d���炵���i�s�����ɐ����Ă�̂ɗ��_�l�͌��Ă�������Ȃ��̂ˁc�v
-			PRINTFORMW �u�c���āA���������%CALLNAME:MASTER%�Ɍ����Ă����傤���Ȃ��̂ˁB�ł��X�b�Ƃ�����v
+		;成功
+			PRINTFORML 「どうしてイタズラがうまくいかないのかしら？」
+			PRINTFORML 「世界平和を祈ったり妖精らしく品行方正に生きてるのに龍神様は見てらっしゃらないのね…」
+			PRINTFORMW 「…って、こうやって%CALLNAME:MASTER%に言ってもしょうがないのね。でもスッとしたわ」
 		CASE 1
-		;���s
-			PRINTFORML �u�����c%CALLNAME:MASTER%�����玄�̘b�����Ă�̂�����H�v
-			PRINTFORML �u�������������Ȃ炨�����������Ăł�����H�v
+		;失敗
+			PRINTFORML 「もう…%CALLNAME:MASTER%ったら私の話聞いてるのかしら？」
+			PRINTFORML 「ただ頷くだけならおじぎ草だってできるわよ？」
 	ENDSELECT
 ENDIF
 RETURN 1
 ;==================================================
-;334,�t�����킷
-;TFLAG:193(1=�听�� 0=���� -1=���s)
-;CFLAG:�D�P���o���(1=�H��)
-;TALENT:��ϐ�(-2=�H��)
+;334,杯を交わす
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:妊娠自覚状態(1=食事)
+;TALENT:酒耐性(-2=食事)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_334
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_334
@@ -941,33 +941,33 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_334_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	SELECTCASE TFLAG:193
 		CASE 1
-		;�听�� 
-			PRINTFORML �u�����͐����L���C�ˁc�v
-			PRINTFORMW �u���Y�̍D�@�Ɣɉh������āc���t�I�v
+		;大成功 
+			PRINTFORML 「今日は星がキレイね…」
+			PRINTFORMW 「悪戯の好機と繁栄を願って…乾杯！」
 		CASE 0
-		;����
-			PRINTFORML �u���炠��A����Ȃ炲�Ԕt���v
-			PRINTFORMW �X�^�[�͊���g�F�ɂ��Ȃ���%CALLNAME:MASTER%�̔t�ɒ����Ԃ����B
+		;成功
+			PRINTFORML 「あらあら、それならご返杯を」
+			PRINTFORMW スターは顔を紅色にしながら%CALLNAME:MASTER%の杯に注ぎ返した。
 		CASE -1
-		;���s
-			PRINTFORML �u������ł邨���������Ɩ�����Ă������́v
-			PRINTFORMW �u�~����������K���Ɏ��h���邩��C�ɂ��Ȃ��Łv
+		;失敗
+			PRINTFORML 「今飲んでるお酒をもっと味わっていたいの」
+			PRINTFORMW 「欲しかったら適当に失敬するから気にしないで」
 	ENDSELECT
 ENDIF
 RETURN 1
 ;==================================================
-;335,�������
-;TFLAG:193(1=�听�� 0=���� -1=���s)
+;335,介抱する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_335
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_335
@@ -977,37 +977,37 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_335_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	SELECTCASE TFLAG:193
 		CASE 1
-		;�听�� 
-			PRINTFORML �u�����c�`�͂�����ۂ݂��������ɂ��傤�Ǘǂ��̂�˂��v
-			PRINTFORML �X�^�[��%CALLNAME:MASTER%�������Ă����n�����`�ɁA���Ⴍ���ꖂ���B
-			PRINTFORMW �u�Â������d�������c�V���t�̎��ł������������炢����v 
+		;大成功 
+			PRINTFORML 「そう…柿はお酒を呑みすぎた時にちょうど良いのよねぇ」
+			PRINTFORML スターは%CALLNAME:MASTER%が持ってきた熟した柿に、しゃくりと齧りつく。
+			PRINTFORMW 「甘すぎず硬すぎず…シラフの時でも頂きたいぐらいだわ」 
 		CASE 0
-		;����
-			PRINTFORML ���炤��ƐԂ��̃X�^�[�ɗ₦�����������点���B
-			PRINTFORML �u�c���A���������Ă��Ă��ꂽ�́H�C�������̂ˁv
-			PRINTFORMW ��̐�������X�^�[�͂����Ɗ�Ȃ�����Ő������݂����B���΂炭�x�܂��悤�B
+		;成功
+			PRINTFORML うつらうつらと赤ら顔のスターに冷えたお水を握らせた。
+			PRINTFORML 「…あ、お水持ってきてくれたの？気がきくのね」
+			PRINTFORMW 眼の据わったスターはゆらゆらと危ない手つきで水を飲みだす。しばらく休ませよう。
 		CASE -1
-		;���s
-			PRINTFORML %CALLNAME:MASTER%�͉�����悤�Ƃ����X�^�[������������Ă����c
-			PRINTFORML �u���Ղ��c�c���߂�B������k�v
-			PRINTFORML �����ɓ������Ȃ������ǂ������悤���c�B
+		;失敗
+			PRINTFORML %CALLNAME:MASTER%は介抱しようとしたスターを抱きかかえてたが…
+			PRINTFORML 「うぷっ……ごめん。もう限k」
+			PRINTFORML ムリに動かさない方が良かったようだ…。
 	ENDSELECT
 ENDIF
 RETURN 1
 ;==================================================
-;336,�G������
-;ABL:�e��(4�ȉ�=���S�n���� 9�ȉ�=�p�������� ����ȏ�=�K������
-;TIME_PROGRESS(TFLAG:�G������)(44�ȉ�=���s
+;336,膝枕する
+;ABL:親密(4以下=居心地悪げ 9以下=恥ずかしげ それ以上=幸せそう
+;TIME_PROGRESS(TFLAG:膝枕した)(44以下=失敗
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_336
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_336
@@ -1016,69 +1016,69 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_336_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
-		PRINTFORML �u�{���Ă��鎄�̕G�ɏ����Ă��Ƃ́c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�̊炪�ǂ��Ȃ��Ă����������Ƃ�ˁH�v
-		PRINTFORMW �X�^�[�������Ă�`�e�����������āA%CALLNAME:MASTER%�͍Q�ĂăX�^�[�̕G�����т̂����B
-	ELSEIF TALENT:����
+		PRINTFORML 「怒っている私の膝に乗るってことは…」
+		PRINTFORMW 「%CALLNAME:MASTER%の顔がどうなってもいいっことよね？」
+		PRINTFORMW スターが持ってる形容し難い道具を見て、%CALLNAME:MASTER%は慌ててスターの膝から飛びのいた。
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML %CALLNAME:MASTER%���E�g�E�g���Ă���ƃX�^�[�J���C�C���L���R�ꂽ�B
-				PRINTFORMW �u�ӂ킟�c%CALLNAME:MASTER%�̖��C���ڂ���������̂�����ˁv
+				PRINTFORML %CALLNAME:MASTER%がウトウトしているとスターカワイイ欠伸が漏れた。
+				PRINTFORMW 「ふわぁ…%CALLNAME:MASTER%の眠気が移っちゃったのかしらね」
 			CASE 0
-				PRINTFORML �u�c���a��˂��v
-				PRINTFORMW �X�^�[��%CALLNAME:MASTER%��G�����Ȃ���A�n�I����炩���ڐF��%CALLNAME:MASTER%��������Ă��ꂽ�B
+				PRINTFORML 「…平和よねぇ」
+				PRINTFORMW スターは%CALLNAME:MASTER%を膝枕しながら、始終軟やわらかい目色で%CALLNAME:MASTER%を見守ってくれた。
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%���X�^�[�̒g�����������ƁA�X�^�[�͋C�p�����������Ȃ��������Ԃ��Ă��ꂽ�B
-				PRINTFORML �u�₵��ڂ�����ˁB���͂ǂ��ɂ��s���Ȃ���v
-				PRINTFORMW �X�^�[�̗D�����ƕG�̏_�炩���Ƃ������Ȃ���%CALLNAME:MASTER%�͖ڂ��\�b�ƕ����B
+				PRINTFORML %CALLNAME:MASTER%がスターの暖かい手を握ると、スターは気恥ずかしそうながらも握り返してくれた。
+				PRINTFORML 「寂しんぼうさんね。私はどこにも行かないわ」
+				PRINTFORMW スターの優しさと膝の柔らかさとを感じながら%CALLNAME:MASTER%は目をソッと閉じた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u���̕G���Ȃ񂩂��Ċy�����̂�����H�v
-				PRINTFORMW %CALLNAME:MASTER%�͏_�炩�������̍�������\���Ȃ���A�X�^�[�̕G���ł̂�т肵���B
+				PRINTFORML 「私の膝枕なんかして楽しいのかしら？」
+				PRINTFORMW %CALLNAME:MASTER%は柔らかい少女の香りを堪能しながら、スターの膝枕でのんびりした。
 			CASE 0
-				PRINTFORML �X�^�[�̍�����%CALLNAME:MASTER%�̖j����������B
-				PRINTFORMW �u�����Ƃ����䂤�Ƃ��s�ւ�ˁv
+				PRINTFORML スターの黒髪が%CALLNAME:MASTER%の頬をくすぐる。
+				PRINTFORMW 「長いとこうゆうとき不便よね」
 			CASEELSE
-				PRINTFORML �u���{���ŏ�������Ă������H���Ɠ��������{�����]���Ă�́v
-				PRINTFORML �X�^�[�����Ă�悤�ȑ傫�����{���������t�����A%CALLNAME:MASTER%�͒��J�ɂ��f�肵���B
-				PRINTFORML �u�܂��܂��v
-				PRINTFORMW �������t����ꂽ�B
+				PRINTFORML 「リボンで飾りつけしてもいい？私と同じ青いリボンが余ってるの」
+				PRINTFORML スターがつけてるような大きいリボンを見せ付けられ、%CALLNAME:MASTER%は丁寧にお断りした。
+				PRINTFORML 「まぁまぁ」
+				PRINTFORMW 無理やり付けられた。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u�G���͔��邩�炱�̖��ő�p���Ă��炦��H�v
-				PRINTFORML %CALLNAME:MASTER%�̓X�^�[�̂��ꂽ�^�_�̖��ɓ����悹���B
-				PRINTFORMW �u��������������v�ˁv
+				PRINTFORML 「膝枕は疲れるからこの枕で代用してもらえる？」
+				PRINTFORML %CALLNAME:MASTER%はスターのくれたタダの枕に頭を乗せた。
+				PRINTFORMW 「同じ枕だから大丈夫ね」
 			CASE 0
-				PRINTFORML �u���񂽂����ǂ�����Ђ�����Ђ��ǂ�����v
-				PRINTFORML �X�^�[��%CALLNAME:MASTER%��G�ɏ悹���܂܂���ʗV�т����͂��߂��B
-				PRINTFORML �u�Ă�ΎR�ɂ̓^�k�L�������Ă��􂠂炲�߂�Ȃ����v
-				PRINTFORMW ���܂���ʂ�%CALLNAME:MASTER%�̓��ɗ����Ă��邪�킴�Ƃł͂Ȃ������B
+				PRINTFORML 「あんたがたどこさ♪ひごさ♪ひごどこさ♪」
+				PRINTFORML スターは%CALLNAME:MASTER%を膝に乗せたままお手玉遊びをしはじめた。
+				PRINTFORML 「てんば山にはタヌキがおってさ♪あらごめんなさい」
+				PRINTFORMW 時折お手玉が%CALLNAME:MASTER%の頭に落ちてくるがわざとではない筈だ。
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%��G�������X�^�[�̎�ɂ͕M��1�{�����Ă���B
-				PRINTFORML �u�S�z���Ȃ��ŁB%CALLNAME:MASTER%�̊�ɗ������ɂ���C�͂�����ۂ����Ȃ���c�ӂӁv
-				PRINTFORML ���������X�^�[�͕M���������܂܂����Ƃ���������Ă���c�B
-				PRINTFORML �u�����A���͉�������C�͂Ȃ���B�����c�N�X�N�X�v
-				PRINTFORMW ���Ǘ��������x������%CALLNAME:MASTER%�͖؂��x�߂�ǂ���ł͂Ȃ������B
+				PRINTFORML %CALLNAME:MASTER%を膝枕したスターの手には筆が1本握られている。
+				PRINTFORML 「心配しないで。%CALLNAME:MASTER%の顔に落書きにする気はこれっぽちもないわ…ふふ」
+				PRINTFORML そう言うスターは筆をもったままずっとこちらを見ている…。
+				PRINTFORML 「ええ、私は何もする気はないわ。何も…クスクス」
+				PRINTFORMW 結局落書きを警戒して%CALLNAME:MASTER%は木が休めるどころではなかった。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;350,�����|���i�������C�^�Y������
-;TFLAG:194 (0=���� 1=�l�ڂ�����@2=��O�͌��ł�����܂���@3=���l���v���C�͊��ف@4=���ӂ������Ă����[�h������ʁ@100=���ӂ͂��邪��������ꔻ��ɂ���Ď��s�j
-;TCVAR:�����񂹏���@1=���ʂɍ��ӃQ�b�g�@2=��ɃL�X���炢�����@3=�Z��or����ɂ͏��ĂȂ������您�c�@4=�������c���󂳂��Ȃ�����޸�޸�
-;5=�����ɔ�����ƒf���(�f�����a������p) 6=�܂񂴂�ł��Ȃ��@7=�ʖځ@8=�_�O 98=��������ꔻ��ɂ�鎸�s 99=��������ꔻ��ɂ�鐬��
-;��������ꔻ��͊Y������CFLAG��0���Ɩ���
+;350,押し倒す（時姦時イタズラする
+;TFLAG:194 (0=成功 1=人目がある　2=野外は嫌でござりまする　3=多人数プレイは勘弁　4=合意があってもムードが足りぬ　100=合意はあるが口上内特殊判定によって失敗）
+;TCVAR:抱き寄せ初回　1=普通に合意ゲット　2=先にキスぐらいしろよ　3=媚薬or発情には勝てなかったよお…　4=悔しい…刻印さえなければﾋﾞｸﾋﾞｸﾝ
+;5=強引に迫られると断れぬ(素質臆病持ち専用) 6=まんざらでもない　7=駄目　8=論外 98=口上内特殊判定による失敗 99=口上内特殊判定による成功
+;口上内特殊判定は該当するCFLAGが0だと無効
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_350
 CALL TRAIN_MESSAGE
@@ -1087,194 +1087,194 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_350_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
 	ELSEIF TFLAG:194
 		SELECTCASE TFLAG:194
-			;0=����
+			;0=成功
 			CASE 0
-				IF TALENT:����
-					PRINTFORML �u%CALLNAME:MASTER%�̂������Ȃ���Ŏ󂯓���Ă�����c�v
-					PRINTFORML �X�^�[�̎w�悪%CALLNAME:MASTER%�̗~�]�𗭂߂��񂾓��̉���Ȃ���B
-					PRINTFORML �����ɐk����%CALLNAME:MASTER%�͗��\�ɃX�^�[������񂹁A���̔M���X�^�[�ɉ����t�����B
-					PRINTFORML �u�L���b�c�I�������������Ȃ��񂾂���B�ł�����͎��������v
-					PRINTFORML �u%CALLNAME:MASTER%�̈��A�������񒍂��Łc�v
-				ELSEIF TALENT:�v��
-					PRINTFORML �u�˂�%CALLNAME:MASTER%�B�d���ɘf�킳�ꂽ���x�Ɩ߂��Ă���Ȃ���������Ȃ��̂�H�v
-					PRINTFORMW �u����ł������Ȃ�c�S�s���܂ŗV�т܂��傤��v
+				IF TALENT:恋慕
+					PRINTFORML 「%CALLNAME:MASTER%のしたいなら喜んで受け入れてあげる…」
+					PRINTFORML スターの指先が%CALLNAME:MASTER%の欲望を溜めこんだ肉の塊をなぞる。
+					PRINTFORML 快感に震える%CALLNAME:MASTER%は乱暴にスターを抱き寄せ、その熱をスターに押し付けた。
+					PRINTFORML 「キャッ…！もう堪え性がないんだから。でもそれは私も同じ」
+					PRINTFORML 「%CALLNAME:MASTER%の愛、たくさん注いで…」
+				ELSEIF TALENT:思慕
+					PRINTFORML 「ねぇ%CALLNAME:MASTER%。妖精に惑わされたら二度と戻ってこれないかもしれないのよ？」
+					PRINTFORMW 「それでもいいなら…心行くまで遊びましょう♪」
 				ELSE
-					PRINTFORML �u�������́H���������̂�������ˁv
-					PRINTFORMW �u����ɕt�������Ă����鎄���ǂ������Ă�̂�����H�����ς܂��Ăˁv
+					PRINTFORML 「したいの？もうただのお猿さんね」
+					PRINTFORMW 「それに付き合ってあげる私もどうかしてるのかしら？早く済ませてね」
 				ENDIF
-			;1=�l�ڂ����� 
+			;1=人目がある 
 			CASE 1
-				IF TALENT:����
-					PRINTFORML �u�����Ŏn�߂���%CALLNAME:MASTER%�̖��͂ɑ��̖����C�t���Ă��܂���v
-					PRINTFORMW �u����Ȃ̑ʖځA%CALLNAME:MASTER%�͎��̂��́c�v
-				ELSEIF TALENT:�v��
-					PRINTFORML �u����ȂƂ���Ŏn�߂��炠���Ƃ����ԂɌ�p��v
-					PRINTFORMW �u�T�j�[��A��ė���Ηǂ�����������H�v
+				IF TALENT:恋慕
+					PRINTFORML 「ここで始めたら%CALLNAME:MASTER%の魅力に他の娘が気付いてしまうわ」
+					PRINTFORMW 「そんなの駄目、%CALLNAME:MASTER%は私のもの…」
+				ELSEIF TALENT:思慕
+					PRINTFORML 「こんなところで始めたらあっという間に御用よ」
+					PRINTFORMW 「サニーを連れて来れば良かったかしら？」
 				ELSE
-					PRINTFORML �u�����Ȃ��炷��̂������́H�ϑԂˁv
-					PRINTFORMW �u�p���������p���N�������Ȃ�%CALLNAME:MASTER%1�l�ł���ė~������v
+					PRINTFORML 「見られながらするのがいいの？変態ね」
+					PRINTFORMW 「恥ずかしい姿を晒したいなら%CALLNAME:MASTER%1人でやって欲しいわ」
 				ENDIF 
-			;2=��O�͌�
+			;2=野外は嫌
 			CASE 2
-				IF TALENT:����
-					PRINTFORML �u�_�炩���x�b�h�Ɣ����V�[�c�B������������̃R�[�q�[�c�v
-					PRINTFORMW �u������%CALLNAME:MASTER%�̕��𒅂����c�B�����ɂ͂��ꂪ�����Ă�̂�H�v
-				ELSEIF TALENT:�v��
-					PRINTFORML �u�c�������ɉ��l���߂Â��Ă���݂����B����܂���v
-					PRINTFORMW �u�ǂ����̕������؂肽�����S�u���Ȃ��G�b�`�ł�ł��傤�H�v
+				IF TALENT:恋慕
+					PRINTFORML 「柔らかいベッドと白いシーツ。愛し合った後のコーヒー…」
+					PRINTFORMW 「そして%CALLNAME:MASTER%の服を着た私…。室内にはこれが揃ってるのよ？」
+				ELSEIF TALENT:思慕
+					PRINTFORML 「…こっちに何人か近づいてくるみたい。離れましょ」
+					PRINTFORMW 「どこかの部屋を借りた方が心置きなくエッチでるでしょう？」
 				ELSE
-					PRINTFORMW �u��Ȃ琯�������ă��}���`�b�N�Ɂc�Ȃ�킯�Ȃ���ˁv
+					PRINTFORMW 「夜なら星も見えてロマンチックに…なるわけないわね」
 				ENDIF 
-			;3=���l���v���C�͊���
+			;3=多人数プレイは勘弁
 			CASE 3
-				IF TALENT:����
-					PRINTFORML �u�c%CALLNAME:MASTER%�͎��Ŗ�����ˁH�v
-					PRINTFORML �u�c%CALLNAME:MASTER%�ɂ͎���������Ȃ����ˁH�v
-					PRINTFORMW �Ί�Ŕ���X�^�[�ɉ������%CALLNAME:MASTER%�͑��l���v���C����߂��B
-				ELSEIF TALENT:�v��
-					PRINTFORMW �u�c�������Ȃ炻�̐l�Ƃ���΂�������Ȃ��B���͉������Ă�����v
+				IF TALENT:恋慕
+					PRINTFORML 「…%CALLNAME:MASTER%は私で満足よね？」
+					PRINTFORML 「…%CALLNAME:MASTER%には私しかいらないわよね？」
+					PRINTFORMW 笑顔で迫るスターに押されて%CALLNAME:MASTER%は多人数プレイを諦めた。
+				ELSEIF TALENT:思慕
+					PRINTFORMW 「…したいならその人とすればいいじゃない。私は遠慮しておくわ」
 				ELSE
-					PRINTFORML �u�d�����d�������Ɍ˂͗��Ă��Ȃ���v
-					PRINTFORML �u�N����U������Ō�A���菄���ēV��̐V���ɍڂ�ł��傤�ˁw�d���ɗ~���ϑԌ���x�c�Ɓv
-					PRINTFORMW �u�����Ȃ����獢��̂�%CALLNAME:MASTER%��H�v
+					PRINTFORML 「妖精も妖怪も口に戸は立てられないわ」
+					PRINTFORML 「誰かを誘ったら最後、巡り巡って天狗の新聞に載るでしょうね『妖精に欲情する変態現る』…と」
+					PRINTFORMW 「そうなったら困るのは%CALLNAME:MASTER%よ？」
 				ENDIF 
-			;4=���ӂ������Ă����[�h�������
+			;4=合意があってもムードが足りぬ
 			CASE 4
-				IF TALENT:����
-					PRINTFORML �u�������������Ă΂��肾�Ƃ��̈���������O�ɂȂ��v
-					PRINTFORMW �u��������������҂��ĂĂ���Ȃ�������H�v
-				ELSEIF TALENT:�v��
-					PRINTFORMW �u���͑���̋C��T����x�͂ł��邯�ǁA%CALLNAME:MASTER%�ɂ����̔\�͂��K�v�Ȃ悤�ˁv
+				IF TALENT:恋慕
+					PRINTFORML 「いつも愛し合ってばかりだとその愛が当たり前になるわ」
+					PRINTFORMW 「だからもう少し待っててくれないかしら？」
+				ELSEIF TALENT:思慕
+					PRINTFORMW 「私は相手の気を探る程度はできるけど、%CALLNAME:MASTER%にもこの能力が必要なようね」
 				ELSE
-					PRINTFORMW �u���V�����C�^�Y�����v���������������ɂ��Ă���Ȃ�������H�v
+					PRINTFORMW 「今新しいイタズラが思いつきそうだから後にしてくれないかしら？」
 				ENDIF 
 		ENDSELECT
-	ELSEIF TCVAR:�����񂹏���
-		SELECTCASE TCVAR:�����񂹏���
-			;1=���ʂɍ��ӃQ�b�g
+	ELSEIF TCVAR:抱き寄せ初回
+		SELECTCASE TCVAR:抱き寄せ初回
+			;1=普通に合意ゲット
 			CASE 1
-				IF TALENT:���� 
-					PRINTFORML �u%CALLNAME:MASTER%�͖{���Ɏ����D���Ȃ̂ˁv
-					PRINTFORML �u�c�����A����ȂɒN�����D���ɂȂ����̂͏��߂Ă�������Ȃ���v
-					PRINTFORML �u�ӂӁA�y�����V��Ő����Ă�΂����Ǝv�����̂Ɂc�v
-					PRINTFORML �X�^�[��%CALLNAME:MASTER%�̋��Ɋ��Y���B�ڂ��Ƃɔ��΂��������ď_�a�Ȋ��%CALLNAME:MASTER%�����グ���B
-					PRINTFORML �u���͂�����%CALLNAME:MASTER%�Ɉ����ꂽ�Ǝv���悤�ɂȂ�Ȃ�āv
-					PRINTFORML �u�����Ă���Ȃɂ�%CALLNAME:MASTER%�Ƃ���̂͐S�n�悢���́v
-					PRINTFORML �u������%CALLNAME:MASTER%�������ς������āv
-				ELSEIF TALENT:�v��
-					PRINTFORML %CALLNAME:MASTER%���X�^�[������񂹂悤�Ƙr��L�΂��B
-					PRINTFORML �X�^�[�͖ڂ��ׂ߂Ěn�߂�悤��%CALLNAME:MASTER%�̎�̂Ђ�Ɏw�𗍂߂���B
-					PRINTFORML �u�d����������ăE�T���炵�Ƃ������̗V�тŕ����ė~�����Ȃ��́v
-					PRINTFORML �u�c�D�������Ă����H�v
-					PRINTFORML ��ڌ�����%CALLNAME:MASTER%���݂�X�^�[�ɓ�����悤�ɁA�ޏ���D�����������ւƕ�ݍ��񂾁B
-					PRINTFORML �u�c����A���i�ˁv
+				IF TALENT:恋慕 
+					PRINTFORML 「%CALLNAME:MASTER%は本当に私が好きなのね」
+					PRINTFORML 「…私も、こんなに誰かを好きになったのは初めてかもしれないわ」
+					PRINTFORML 「ふふ、楽しく遊んで生きてればいいと思ったのに…」
+					PRINTFORML スターは%CALLNAME:MASTER%の胸に寄り添う。目もとに微笑をたたえて柔和な顔で%CALLNAME:MASTER%を見上げた。
+					PRINTFORML 「今はずっと%CALLNAME:MASTER%に愛されたと思うようになるなんて」
+					PRINTFORML 「だってこんなにも%CALLNAME:MASTER%といるのは心地よいもの」
+					PRINTFORML 「だから%CALLNAME:MASTER%もいっぱい愛して」
+				ELSEIF TALENT:思慕
+					PRINTFORML %CALLNAME:MASTER%がスターを抱き寄せようと腕を伸ばす。
+					PRINTFORML スターは目を細めて嗜めるように%CALLNAME:MASTER%の手のひらに指を絡めせる。
+					PRINTFORML 「妖精だからってウサ晴らしとかただの遊びで抱いて欲しくないの」
+					PRINTFORML 「…優しくしてくれる？」
+					PRINTFORML 上目遣いで%CALLNAME:MASTER%をみるスターに答えるように、彼女を優しく抱き胸へと包み込んだ。
+					PRINTFORML 「…うん、合格ね」
 				ELSE
-					PRINTFORML �u�Ӂ[��%CALLNAME:MASTER%�����̋C�Ȃ̂ˁv
-					PRINTFORMW �u�܁A�ǂ��񂶂�Ȃ�������B�����ƋC�����悭���Ăˁv
+					PRINTFORML 「ふーん%CALLNAME:MASTER%もその気なのね」
+					PRINTFORMW 「ま、良いんじゃないかしら。ちゃんと気持ちよくしてね」
 				ENDIF 
-			;2=��ɃL�X���炢�����
+			;2=先にキスぐらいしろよ
 			CASE 2
-				IF TALENT:����
-					PRINTFORML �X�^�[��%CALLNAME:MASTER%�̘r�̒��ŕs�����ɖj��c��܂����B
-					PRINTFORML �u���ƃJ���_���d�˂�̂ɁA�L�X�Ȃ�ĕs�v���Ǝv���Ă�̂�����H�v
-					PRINTFORMW �u%CALLNAME:MASTER%�͂���ŕ��C�ł��傤���ǁA���͏��������҂�����v
-				ELSEIF TALENT:�v��
-					PRINTFORML �u�˂��A��������~�������킩��H�v
-					PRINTFORML �X�^�[�͂���݂悪���ɐO�Ɏ�𓖂�%CALLNAME:MASTER%�����グ���B
-					PRINTFORML %CALLNAME:MASTER%�͎���X����ƃW�b�g���Ƃ��������𓊂��Ȃ���X�^�[�͐O���炵�ă^���������B
-					PRINTFORMW �u�c�O����%CALLNAME:MASTER%�B����̖��ߍ����͂��̌ザ�����肵�Ă����Ȃ��Ƃˁv
+				IF TALENT:恋慕
+					PRINTFORML スターは%CALLNAME:MASTER%の腕の中で不満げに頬を膨らませた。
+					PRINTFORML 「私とカラダを重ねるのに、キスなんて不要だと思ってるのかしら？」
+					PRINTFORMW 「%CALLNAME:MASTER%はそれで平気でしょうけど、私は少しだけ淋しいわ」
+				ELSEIF TALENT:思慕
+					PRINTFORML 「ねぇ、私が何を欲しいかわかる？」
+					PRINTFORML スターはこれみよがしに唇に手を当て%CALLNAME:MASTER%を見上げた。
+					PRINTFORML %CALLNAME:MASTER%は首を傾げるとジットリとした視線を投げながらスターは唇を尖らしてタメ息をつく。
+					PRINTFORMW 「残念だわ%CALLNAME:MASTER%。これの埋め合せはこの後じっくりしてもらわないとね」
 				ELSE
-					PRINTFORML �u�n�@�c���[�h���ւ���������Ȃ���v
-					PRINTFORML �u�܁A�L���`�ǂ������̍s�ׂ����߂�Ȃ炻��ł�������������Ȃ���v
-					PRINTFORMW �X�^�[�͌���␂߂Ȃ����%CALLNAME:MASTER%�̎���󂯓��ꂽ�B
+					PRINTFORML 「ハァ…ムードもへったくれもないわ」
+					PRINTFORML 「ま、キモチ良いだけの行為を求めるならそれでもいいかもしれないわ」
+					PRINTFORMW スターは肩を竦めながらも%CALLNAME:MASTER%の手を受け入れた。
 				ENDIF 
-			;3=�Z��or����ɂ͏��ĂȂ������您�c
+			;3=媚薬or発情には勝てなかったよお…
 			CASE 3
-				IF TALENT:����
-					PRINTFORML �u���b�c�v
-					PRINTFORML %CALLNAME:MASTER%����������ɃX�^�[��%CALLNAME:MASTER%�̐O�ɂނ���Ԃ���B
-					PRINTFORML ���I�~���𖞂����悤�ɑ��������܂�%CALLNAME:MASTER%�̌��ɐ�������Â�B
-					PRINTFORML �u�񂣂��c��b�c�͂��c�v
-					PRINTFORML �u�D����%CALLNAME:MASTER%�c���̐g�̂�����S���A�������̂��́c�v	
-					PRINTFORMW �u
-				ELSEIF TALENT:�v��
-					PRINTFORML %CALLNAME:MASTER%���X�^�[������O����A�j�Ƀ|�[�b�ƍg���������Ă����B
-					PRINTFORML �Y�̏L���ɂ��ꂢ�����G�X�Ƃ����ԓx�͂Ȃ��M�S��%CALLNAME:MASTER%�ւƃJ���_���C�����B
-					PRINTFORML �u�����K�}���ł��Ȃ��Ȃ�āc����ȂƂ���2�l�ɂ͌������Ȃ���v
-					PRINTFORMW �u���肢�A�������߂āc�v
+				IF TALENT:恋慕
+					PRINTFORML 「ンッ…」
+					PRINTFORML %CALLNAME:MASTER%が抱くより先にスターは%CALLNAME:MASTER%の唇にむしゃぶりつく。
+					PRINTFORML 性的欲求を満たすように息が続くまで%CALLNAME:MASTER%の口に舌先を入れ貪る。
+					PRINTFORML 「んぅっ…んッ…はぁ…」
+					PRINTFORML 「好きよ%CALLNAME:MASTER%…この身体も顔も全部、私だけのもの…」	
+					PRINTFORMW 「
+				ELSEIF TALENT:思慕
+					PRINTFORML %CALLNAME:MASTER%がスターを抱く前から、頬にポーッと紅味が増していく。
+					PRINTFORML 雄の臭いにつれられいつもの飄々とした態度はなく熱心に%CALLNAME:MASTER%へとカラダを擦りつける。
+					PRINTFORML 「もうガマンできないなんて…こんなところ2人には見せられないわ」
+					PRINTFORMW 「お願い、早く沈めて…」
 				ELSE
-					PRINTFORML �u����ȏ󋵂łȂ����%CALLNAME:MASTER%�̎�𕥂��̂��Ă���v
-					PRINTFORML �X�^�[�͐��I�ȍ��g�ōr������f�����A��肫�����\���%CALLNAME:MASTER%�̘r�ɕ�����Ă���B
-					PRINTFORML �u����ł�%CALLNAME:MASTER%�̑̉����ƂĂ��C���������̂ɂ͋t�炦�Ȃ��̂ˁv
-					PRINTFORMW �u�����Ȃ����琸�X�y���ނ����Ȃ���ˁB�c���A�n�߂܂���v
+					PRINTFORML 「こんな状況でなければ%CALLNAME:MASTER%の手を払いのけてたわ」
+					PRINTFORML スターは性的な高揚で荒い息を吐きつつも、苦りきった表情で%CALLNAME:MASTER%の腕に抱かれている。
+					PRINTFORML 「それでも%CALLNAME:MASTER%の体温がとても気持ちいいのには逆らえないのね」
+					PRINTFORMW 「こうなったら精々楽しむしかないわね。…さ、始めましょ」
 					
 				ENDIF 
-			;4=�������c���󂳂��Ȃ�����޸�޸�
+			;4=悔しい…刻印さえなければﾋﾞｸﾋﾞｸﾝ
 			CASE 4
-				IF TALENT:����
-					PRINTFORML �u���͂��ł����v��B�ق�A����ȂɁc�v
-					PRINTFORML �X�^�[�������t����悤�ɃX�J�[�g���߂����Ă݂���B
-					PRINTFORML ���ɗc�S����g���g���ƔG�ꂽ���t�����҂�`���A�����b�Ƃ����M�C��%CALLNAME:MASTER%�̗~�]���h�������B
-					PRINTFORMW �u%CALLNAME:MASTER%�̂��~�����āA����ȂɂȂ��Ă�́c�˂��A�����c%UNICODE(0x2665) *1%�v
-				ELSEIF TALENT:�v��
-					PRINTFORML �u�U���Ă��ꂽ%CALLNAME:MASTER%�ɂ͊��ӂ��Ă�̂�v
-					PRINTFORML �u���̗d���ɂ͋�����Ȃ�Ėܑ̖����V�сc�v
-					PRINTFORMW �u�y���݂܂���%UNICODE(0x2665) *1%�v
+				IF TALENT:恋慕
+					PRINTFORML 「私はいつでも大丈夫よ。ほら、こんなに…」
+					PRINTFORML スターが見せ付けるようにスカートをめくってみせる。
+					PRINTFORML 既に幼膣からトロトロと濡れた愛液が太股を伝い、ムワッとした熱気が%CALLNAME:MASTER%の欲望を刺激した。
+					PRINTFORMW 「%CALLNAME:MASTER%のが欲しくて、こんなになってるの…ねぇ、早く…%UNICODE(0x2665) *1%」
+				ELSEIF TALENT:思慕
+					PRINTFORML 「誘ってくれた%CALLNAME:MASTER%には感謝してるのよ」
+					PRINTFORML 「他の妖精には教えるなんて勿体無い遊び…」
+					PRINTFORMW 「楽しみましょ%UNICODE(0x2665) *1%」
 				ELSE
-					PRINTFORML �u�t�t�b�c�����Ɉ�����Ȃ�ĂȂ��Ă��v
-					PRINTFORMW �u�C�����悢�V�тȂ犽�}����v
+					PRINTFORML 「フフッ…そこに愛や恋なんてなくても」
+					PRINTFORMW 「気持ちよい遊びなら歓迎だわ」
 				ENDIF 
-			;6=�܂񂴂�ł��Ȃ�
+			;6=まんざらでもない
 			CASE 6
-				IF TALENT:����
-					PRINTFORML �u�����ˁA%CALLNAME:MASTER%����������̂͂킩���Ă���v
-					PRINTFORML �u�ł��c������������Ă��肢���Ă���%CALLNAME:MASTER%�̊�c�v
-					PRINTFORMW �u�Ƃ��Ă����킢�炵���������������߂Ă��Ă���������H�v
-				ELSEIF TALENT:�v��
-					PRINTFORML �u%CALLNAME:MASTER%�ƂȂ�c��[�A����ς�_����v
-					PRINTFORMW �X�^�[�͏Ί��%CALLNAME:MASTER%�̎肩��X�����Ɣ����o�����B
+				IF TALENT:恋慕
+					PRINTFORML 「そうね、%CALLNAME:MASTER%も興味あるのはわかってたわ」
+					PRINTFORML 「でも…私を抱きたくてお願いしてくる%CALLNAME:MASTER%の顔…」
+					PRINTFORMW 「とってもかわいらしいわ♪もう少し眺めていていいかしら？」
+				ELSEIF TALENT:思慕
+					PRINTFORML 「%CALLNAME:MASTER%となら…んー、やっぱりダメ♪」
+					PRINTFORMW スターは笑顔で%CALLNAME:MASTER%の手からスルリと抜け出した。
 				ELSE
-					PRINTFORML �u�����A����%CALLNAME:MASTER%���������悤�Ƃ��Ă邩�@���Ă�v
-					PRINTFORMW �u�ł�����Ȋ֌W�͂܂������Ǝv���̂�ˁv
+					PRINTFORML 「ええ、私も%CALLNAME:MASTER%が何をしようとしてるか察してる」
+					PRINTFORMW 「でもそんな関係はまだ早いと思うのよね」
 				ENDIF 
-			;�ʖ�
+			;駄目
 			CASE 7
-				PRINTFORMW �u%CALLNAME:MASTER%�͎��Ƃ���Ȋ֌W�ɂȂ肽���́H�ʔ�����k�ˁv
-			;�_�O
+				PRINTFORMW 「%CALLNAME:MASTER%は私とそんな関係になりたいの？面白い冗談ね」
+			;論外
 			CASE 8
-				PRINTFORML �C�����ƃX�^�[�̎p�������Ȃ��c�B
-				PRINTFORML %CALLNAME:MASTER%�͖�X�Ƃ����C���Ŏ��͂�T������������Ȃ������B
-				PRINTFORMW �u�G��ʐ_�ɂ�����Ȃ��ˁv
+				PRINTFORML 気がつくとスターの姿が見えない…。
+				PRINTFORML %CALLNAME:MASTER%は悶々とした気分で周囲を探したが見つからなかった。
+				PRINTFORMW 「触らぬ神にたたりなしね」
 		ENDSELECT
 	ELSE
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;351,�A��o��
+;351,連れ出す
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_351
-;�A��o���ɂ�TRAIN_MESSAGE������
+;連れ出しにはTRAIN_MESSAGEが無い
 CALL M_KOJO_MESSAGE_COM_K7_351_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_351_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 
-	IF TALENT:����
+	IF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1283,10 +1283,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%��������������ɃX�^�[��%CALLNAME:MASTER%�ɂ��Ă����B
-				PRINTFORMW �u���Ă��ė~�����Ȃ�Č���Ȃ��Ă��킩���B���A�ǂ��ɍs���́H�v
+				PRINTFORML %CALLNAME:MASTER%が何か言うより先にスターは%CALLNAME:MASTER%についてきた。
+				PRINTFORMW 「ついてきて欲しいなんて言わなくてもわかるわ。さ、どこに行くの？」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1295,8 +1295,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�ʔ������݂̂͂�Ȃŕ��������ׂ��ˁv
-				PRINTFORMW �u�����͂ǂ�Ȃ��Ƃ��N����̂�����H�v
+				PRINTFORML 「面白いものはみんなで分け合うべきね」
+				PRINTFORMW 「今日はどんなことが起きるのかしら？」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -1307,20 +1307,20 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%������A��čs���񂶂�Ȃ���v
-				PRINTFORMW �u���������%CALLNAME:MASTER%�ɂ��Ă���������v
+				PRINTFORML 「%CALLNAME:MASTER%が私を連れて行くんじゃないわ」
+				PRINTFORMW 「私が勝手に%CALLNAME:MASTER%についていくだけよ」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;352,��������
-;FLAG:�b�㐫��(1=���s)
-;TFLAG:193 (1=���� 0=���s)
+;352,告白する
+;FLAG:甲斐性無(1=失敗)
+;TFLAG:193 (1=成功 0=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_352
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_352
@@ -1330,44 +1330,44 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_352_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF TFLAG:193 == 1
-		PRINTFORML �u�����D���H�v
-		PRINTFORML �u����c�����̓G�C�v�����t�[��������������H�v
-		PRINTFORML �u����Ȃ��Ƃ��Y��Ă��Ȃ�ėd���̖��܂ꂾ��v
-		PRINTFORML �X�^�[��%CALLNAME:MASTER%�̍����ɂ���������ۂ��΂��B
-		PRINTFORML �j��}���Ȃ������X����d���͂ǂ����킴�Ƃ炵�����A���炵���B
-		PRINTFORML ����%CALLNAME:MASTER%�͖{���ɍD�����Ɛ^���ɃX�^�[����������΁A��]���Ĉ������ɔ��΂ށB
-		PRINTFORML �u��������āc%CALLNAME:MASTER%�ƈꏏ�ɂ���̂͊y������v
-		PRINTFORML �u�T�j�[�ƃ��i�Ƃ��鎞�������B�ꏏ�ɗV��ŒT�����Ĉ��Y���āc�v
-		PRINTFORML �u�����̎��͂Ƃ��Ă��P���ĎW�X�Ƃ��Ă���́v
-		PRINTFORML �u�ł��c�����܂ł��������m�͑��݂��Ȃ��B���R�͒��������o�ĕς���Ă�����v
-		PRINTFORML �u�c������A�������鉽����������̂��c�ƂĂ����낵��������B���ꂱ������ł��܂����Ɂv
-		PRINTFORML �X�^�[�͎����������߂�B�ς���Ă��܂��܂��Ǝ���̌��ɂ߂荞�܂���قǋ����d�������B
-		PRINTFORML �u�t�t�A���a�҂͎��ʑO�ɉ��x�����ʋ��|�𖡂키���Ė{���������̂ˁB�̂̎��Ȃ�΂��Ă�����v
-		PRINTFORML �u�����A�����ς���Ă�B�����āA�P�l�ŗV��ŉ��ł��ȒP�ɖY��Ă��܂��d���Ɂc�ς�肽���Ȃ��́B��΂Ɂv
-		PRINTFORML �u%CALLNAME:MASTER%�̎v���o�c�T�j�[�ƃ��i�̎v���o�A�݂�Ȃ̎v���o��Y��Ă��܂���������Ȃ�āA�ς��؂�Ȃ��v
-		PRINTFORML �����ȗd���͂����̂悤��%CALLNAME:MASTER%�������B���̉��ɂ��鋯�����S�͈��܂ƂȂ��āA�������Ĕ��΂ޔޏ��̓���G�炷�B
-		PRINTFORML �u�����A%CALLNAME:MASTER%�̍������󂯂��獡�ȏ�̊�тƈ����݂�����Ă����v
-		PRINTFORML �u����ł��c%CALLNAME:MASTER%�͎��������āc�\�\�I�v
-		PRINTFORML �s���ɐk����X�^�[�̐g�̂��ӂ��ɕ����񂹂�ꂽ�B
-		PRINTFORML %CALLNAME:MASTER%�͔ޏ��̕s���������������̂悤�ɔM���D�������i���ޏ���G�߂�B
-		PRINTFORML �u�c�c���v
-		PRINTFORML �X�^�[���Â񂶂Ď󂯓���A%CALLNAME:MASTER%�̋��ɖj���񂹈����m���߂Ă����B
-		PRINTFORML �u�c�{���Ɏ����D���Ȃ̂ˁv
-		PRINTFORMW �u�����������炶��ς܂Ȃ���B���������Ĉ��������܂��傤�c�v
+		PRINTFORML 「私が好き？」
+		PRINTFORML 「あら…今日はエイプリルフールだったかしら？」
+		PRINTFORML 「そんなことも忘れてたなんて妖精の名折れだわ」
+		PRINTFORML スターは%CALLNAME:MASTER%の告白にいたずらっぽく笑う。
+		PRINTFORML 頬を抑えながら首を傾げる仕草はどこかわざとらしくも、可愛らしい。
+		PRINTFORML だが%CALLNAME:MASTER%は本当に好きだと真剣にスターを見据えれば、一転して哀しげに微笑む。
+		PRINTFORML 「こうやって…%CALLNAME:MASTER%と一緒にいるのは楽しいわ」
+		PRINTFORML 「サニーとルナといる時もそう。一緒に遊んで探検して悪戯して…」
+		PRINTFORML 「今この時はとっても輝いて燦々としているの」
+		PRINTFORML 「でも…何時までも同じモノは存在しない。自然は長い時を経て変わっていくわ」
+		PRINTFORML 「…だから、今が壊れる何時かが来るのが…とても恐ろしく感じる。それこそ死んでしまう程に」
+		PRINTFORML スターは自らを抱きしめる。変わってしまうまいと自らの肩にめり込ませるほど強く硬く抱く。
+		PRINTFORML 「フフ、臆病者は死ぬ前に何度も死ぬ恐怖を味わうって本当だったのね。昔の私なら笑っていたわ」
+		PRINTFORML 「そう、私も変わってる。そして、１人で遊んで何でも簡単に忘れてしまう妖精に…変わりたくないの。絶対に」
+		PRINTFORML 「%CALLNAME:MASTER%の思い出…サニーとルナの思い出、みんなの思い出を忘れてしまう日が来るなんて、耐え切れない」
+		PRINTFORML 小さな妖精はいつものように%CALLNAME:MASTER%を見た。その奥にある怯えた心は溢れ涙となって、無理して微笑む彼女の瞳を濡らす。
+		PRINTFORML 「もし、%CALLNAME:MASTER%の告白を受けたら今以上の喜びと哀しみがやってくるわ」
+		PRINTFORML 「それでも…%CALLNAME:MASTER%は私を愛して…――！」
+		PRINTFORML 不安に震えるスターの身体がふいに抱き寄せられた。
+		PRINTFORML %CALLNAME:MASTER%は彼女の不安を押し消すかのように熱く優しく抱擁し彼女を宥める。
+		PRINTFORML 「……ン」
+		PRINTFORML スターも甘んじて受け入れ、%CALLNAME:MASTER%の胸に頬を寄せ愛を確かめていく。
+		PRINTFORML 「…本当に私が好きなのね」
+		PRINTFORMW 「もういたずらじゃ済まないわ。命をかけて愛しあいましょう…」
 	ELSE
-		PRINTFORML �u%CALLNAME:MASTER%����������������Ăǂ������́H�v
+		PRINTFORML 「%CALLNAME:MASTER%ったらもじもじしてどうしたの？」
 		PRINTFORMW 
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;353,�C�^�Y������
-;FLAG:�b�㐫��(1=���s)
+;353,イタズラする
+;FLAG:甲斐性無(1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_353
 CALL TRAIN_MESSAGE
@@ -1376,7 +1376,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_353_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -1384,9 +1384,9 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;354,�Y���Q����i����͋N���ĕz�c�ɏ��������j
-;CFLAG:����(1�ȏ�=�N���Ȃ�
-;CFLAG:������(0�ȊO=�N���Ȃ�
+;354,添い寝する（相手は起きて布団に招く感じ）
+;CFLAG:衰弱(1以上=起きない
+;CFLAG:お招き(0以外=起きない
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_354
 CALL TRAIN_MESSAGE
@@ -1395,14 +1395,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_354_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
-	ELSEIF CFLAG:���� > 1 || CFLAG:������ != 0
+	IF FLAG:時間停止
+	ELSEIF CFLAG:衰弱 > 1 || CFLAG:お招き != 0
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1411,10 +1411,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�c�҂��Ă���%CALLNAME:MASTER%�v
-				PRINTFORMW �u�����g�߂����܂��傤�B��͒������́v
+				PRINTFORML 「…待ってたわ%CALLNAME:MASTER%」
+				PRINTFORMW 「早く暖めあいましょう。夜は長いもの」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1423,8 +1423,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���c�܂��V�т���Ȃ��̂�����H�v
-				PRINTFORMW �u��X�������Ă�ƃI�o�P�ɘA�ꋎ�����B�t�t�v
+				PRINTFORML 「ン…まだ遊びたりないのかしら？」
+				PRINTFORMW 「夜更かししてるとオバケに連れ去れるわよ。フフ」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -1435,14 +1435,14 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u������ۂɂȂ��Ă����Ȃ�ď������v
-				PRINTFORMW �u������ۂ炵����������%CALLNAME:MASTER%��g�߂Ă��傤�����ȁv
+				PRINTFORML 「湯たんぽになってくれるなんて助かるわ」
+				PRINTFORMW 「湯たんぽらしく動かずに%CALLNAME:MASTER%を暖めてちょうだいな」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;355,���~�߁i�n�̕��̉��ϒ��x�ɗ��߂�ׂ�
+;355,時止め（地の文の改変程度に留めるべき
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_355
 CALL TRAIN_MESSAGE
@@ -1451,7 +1451,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_355_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -1459,8 +1459,8 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;360,�g��C����
-;TCVAR:20(27=�J�Ԃ������� 32=�O��������� 35=�X�J�[�g�̒��������� 53=�p�C�Y�� 73=�ςӂς� 77=�����z�킹�� 85=�u�}������ 86=�������カ�z�[���h 87=�`�}������ 88=���U��u 89=���U��`
+;360,身を任せる
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_360
 CALL TRAIN_MESSAGE
@@ -1469,64 +1469,64 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_360_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	SELECTCASE TCVAR:20
-		;�J�Ԃ�������
+		;谷間を見せる
 		CASE 27
-			PRINTFORML �X�^�[�͂Ȃ������񂹏グ�J�Ԃ�������C���ɂȂ����B
-			PRINTFORML �u���A������Ă�̂�����ˁc�v
-			PRINTFORMW �X�^�[�͔�ꂽ�悤�ȕ\��Ń^�����������B
-		;�O��������� 
+			PRINTFORML スターはない胸を寄せ上げ谷間を作った気分になった。
+			PRINTFORML 「私、何やってるのかしらね…」
+			PRINTFORMW スターは疲れたような表情でタメ息をついた。
+		;前から抱きつく 
 		CASE 32
-			PRINTFORML �u����%CALLNAME:MASTER%�̋����đ傫���̂ˁv
-			PRINTFORMW �u�����Ƃ������Ă��������炢�c�v
-		;�X�J�[�g�̒���������
+			PRINTFORML 「あぁ%CALLNAME:MASTER%の胸って大きいのね」
+			PRINTFORMW 「ずっとこうしていたいくらい…」
+		;スカートの中を見せる
 		CASE 35
-			PRINTFORML �X�^�[���X�J�[�g�̐����܂݂�����Ɛ��X�������҂��I�ɂȂ�B
-			PRINTFORML �������Ă���̂������Ƃ�Ɗ��΂�ł���悤���B
-			PRINTFORMW �u�G������_���􌩂邾����v
-		;�p�C�Y��
+			PRINTFORML スターがスカートの裾をつまみあげると瑞々しい太股が露になる。
+			PRINTFORML 興奮しているのかしっとりと汗ばんでいるようだ。
+			PRINTFORMW 「触ったらダメ♪見るだけよ」
+		;パイズリ
 		CASE 53
-			PRINTFORML �u���͂Ȃ����ǂ��������ďグ��Ɓc�z���A�L���`�ǂ������Ȋ�ɕς���Ă����v
-			PRINTFORML �X�^�[�͊�p�ɒj�����X���X���Ɣ������ŎC�肠����B
-			PRINTFORML �u���b�c�v
-			PRINTFORMW �_�炩�ȓ���̓ˋN���Ђ�������A���̓x�ɃX�^�[�̊Â�����%CALLNAME:MASTER%�̏�~��~�����������B
-		;�ςӂς�
+			PRINTFORML 「胸はないけどこう摺って上げると…ホラ、キモチ良さそうな顔に変わっているわ」
+			PRINTFORML スターは器用に男根をスリスリと薄い胸で擦りあげる。
+			PRINTFORML 「ンッ…」
+			PRINTFORMW 柔らかな乳首の突起がひっかかり、その度にスターの甘い声が%CALLNAME:MASTER%の情欲を掻き立たせた。
+		;ぱふぱふ
 		CASE 73
-			PRINTFORML �X�^�[%CALLNAME:MASTER%�����ɕ����񂹂�Ɩj���肷��悤�ɋ����C��t�����B
-			PRINTFORML �Â��L����%CALLNAME:MASTER%�̕@�E��Ƃ��A���̓x�ɒj�����r�N�r�N�ƒ��˂�B
-			PRINTFORML �u�ǂ��H�������Ă���������H�v
-		;�����z�킹��
+			PRINTFORML スター%CALLNAME:MASTER%を胸に抱き寄せると頬ずりするように胸を擦り付けた。
+			PRINTFORML 甘い臭いが%CALLNAME:MASTER%の鼻孔を犯し、その度に男根がビクビクと跳ねる。
+			PRINTFORML 「どう？興奮してきたかしら？」
+		;乳を吸わせる
 		CASE 77
-			PRINTFORML �u�ӂӁA�����q�����q�v
-			PRINTFORMW �X�^�[�͐Ԏq�����₷�悤�ɓ����%CALLNAME:MASTER%�ɋz�킹�Ȃ��瓪�𕏂ŕt�����B
-		;V�}������
+			PRINTFORML 「ふふ、いい子いい子」
+			PRINTFORMW スターは赤子をあやすように乳首を%CALLNAME:MASTER%に吸わせながら頭を撫で付けた。
+		;V挿入する
 		CASE 85
-			PRINTFORML �X�^�[��%CALLNAME:MASTER%�̒j��������̖��ق֏��������B
-			PRINTFORML �c����~�������銴�G�ɑł��Ђ�����Ȃ���A�X�^�[���S���ւƍ����͒��ݍ���ł����c
-			PRINTFORMW �u�����A�������c����������c%UNICODE(0x2665) *1%�v
-		;�������カ�z�[���h
+			PRINTFORML スターは%CALLNAME:MASTER%の男根を自らの蜜壷へ招き入れる。
+			PRINTFORML 幼肉を掻き分ける感触に打ちひしがれながら、スターの膣奥へと剛直は沈み込んでいく…
+			PRINTFORMW 「ぁっ、ぁぁぁ…来ちゃった…%UNICODE(0x2665) *1%」
+		;だいしゅきホールド
 		CASE 86
-			IF TALENT:����
-				PRINTFORML �X�^�[��%CALLNAME:MASTER%�̍����������葫�Œ͂ނ�
-				PRINTFORML �����ɔM���f���𕬂������Ȃ��皑�����B
-				PRINTFORMW �u�K�}�����Ȃ��Ă����́A�����ς����傤�����c%UNICODE(0x2665) *1%�v
+			IF TALENT:恋慕
+				PRINTFORML スターは%CALLNAME:MASTER%の腰をがっちり足で掴むと
+				PRINTFORML 耳元に熱い吐息を噴きかけながら囁いた。
+				PRINTFORMW 「ガマンしなくていいの、いっぱいちょうだい…%UNICODE(0x2665) *1%」
 			ELSE
-				PRINTFORMW �u�����c�͂��c�����Ƃ�%UNICODE(0x2665) *1%�v
+				PRINTFORMW 「あっ…はぁ…もっとっ%UNICODE(0x2665) *1%」
 			ENDIF
-		;���U��V
+		;腰振りV
 		CASE 88
-			PRINTFORMW �u�����A�����A�����A�X�S���b%UNICODE(0x2665) *1%�v
+			PRINTFORMW 「あっ、あっ、ああ、スゴいッ%UNICODE(0x2665) *1%」
 		CASEELSE
 	ENDSELECT
 ENDIF
 RETURN 1
 ;==================================================
-;361,��R����
-;TCVAR:20(27=�J�Ԃ������� 32=�O��������� 35=�X�J�[�g�̒��������� 53=�p�C�Y�� 73=�ςӂς� 77=�����z�킹�� 85=�u�}������ 86=�������カ�z�[���h 87=�`�}������ 88=���U��u 89=���U��`
+;361,抵抗する
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_361
 CALL TRAIN_MESSAGE
@@ -1535,60 +1535,60 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_361_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	SELECTCASE TCVAR:20
-		;�O��������� 
+		;前から抱きつく 
 		CASE 32
-			PRINTFORMW �u����c��Ȃ��l�v
-			PRINTFORML �X�^�[�̎肩�痣���%CALLNAME:MASTER%�Ɍ���␂߂ĉ��b�ȕ\���Ԃ����B
-		;�X�J�[�g�̒���������
+			PRINTFORMW 「あら…つれない人」
+			PRINTFORML スターの手から離れる%CALLNAME:MASTER%に肩を竦めて怪訝な表情を返した。
+		;スカートの中を見せる
 		CASE 35
-			PRINTFORML �u���^���Ԃɂ��邩�Ǝv������A�ӊO�Ƃ��������o���͂���̂ˁH�v
-		;�p�C�Y��
+			PRINTFORML 「顔を真っ赤にするかと思ったら、意外とこういう経験はあるのね？」
+		;パイズリ
 		CASE 53
-			PRINTFORML �u���͉�������Ă�̂�����ˁc�v
-			PRINTFORMW �X�^�[�͎����߂����΂݂����Ȃ���%CALLNAME:MASTER%�ɋ����C��t���Ă���B
-		;�ςӂς�
+			PRINTFORML 「私は何をやってるのかしらね…」
+			PRINTFORMW スターは自傷めいた笑みをしながら%CALLNAME:MASTER%に胸を擦り付けている。
+		;ぱふぱふ
 		CASE 73
-			PRINTFORML �u���ꂪ�����ˁc�v
-			PRINTFORMW �X�^�[�͓��̐F�������Ȃ���%CALLNAME:MASTER%�̒j�����������Ƌ����񂹂Ă���B
-		;�����z�킹��
+			PRINTFORML 「これが虚無ね…」
+			PRINTFORMW スターは瞳の色を失いながら%CALLNAME:MASTER%の男根を挟もうと胸を寄せている。
+		;乳を吸わせる
 		CASE 77
-			PRINTFORML �u�c�C�������Ă���Ȃ�����Ƃ���Ԃ点�悤������v
-			PRINTFORMW �X�^�[�͈Ӓn�����΂݂𕂂��ׂē����%CALLNAME:MASTER%�ɉ����t�����B
-		;�������カ�z�[���h
+			PRINTFORML 「…イヤがっているならもっとしゃぶらせようかしら」
+			PRINTFORMW スターは意地悪い笑みを浮かべて乳首を%CALLNAME:MASTER%に押し付けた。
+		;だいしゅきホールド
 		CASE 86
-				PRINTFORML �u��A�����c�I�_���b�c����Ȃ��ł�%UNICODE(0x2665) *1%�v
-				PRINTFORML %CALLNAME:MASTER%�̒j���͓��ǂɒ��߂����Ȃ���C���A�M����Ă����B
-				PRINTFORML �X�^�[�͒�R����%CALLNAME:MASTER%������Ȃ��悤����ɍ��̓����𑁂߂��B
+				PRINTFORML 「や、だぁ…！ダメッ…離れないでっ%UNICODE(0x2665) *1%」
+				PRINTFORML %CALLNAME:MASTER%の男根は肉壁に締めつけられながら擦られ、熱されていく。
+				PRINTFORML スターは抵抗する%CALLNAME:MASTER%が離れないようさらに腰の動きを早めた。
 		CASEELSE
 			SELECTCASE RAND:3
 				CASE 1
-					PRINTFORML �u����Ȋ炵����]�v��%CALLNAME:MASTER%���C�W�߂����Ȃ����Ⴄ���v
-					PRINTFORMW �X�^�[�̓]�N�]�N�Ɛg�k�����Ȃ���%CALLNAME:MASTER%�ɖ����ɂȂ��Ă���B
+					PRINTFORML 「そんな顔したら余計に%CALLNAME:MASTER%をイジめたくなっちゃうわ♪」
+					PRINTFORMW スターはゾクゾクと身震いしながら%CALLNAME:MASTER%に夢中になっている。
 				CASE 0
-					PRINTFORML �u��R����%CALLNAME:MASTER%�������񂾂���c�v
-					PRINTFORMW �X�^�[�͂�肢������������%CALLNAME:MASTER%��ӂߗ��Ă��B
+					PRINTFORML 「抵抗する%CALLNAME:MASTER%が悪いんだから…」
+					PRINTFORMW スターはよりいっそう激しく%CALLNAME:MASTER%を責め立てた。
 				CASEELSE
-					PRINTFORML �u�_���A�������Ȃ��c%UNICODE(0x2665) *1%�v
-					PRINTFORMW �X�^�[�͔��΂݂Ȃ���s�ׂ𑱂��Ă���B
+					PRINTFORML 「ダメ、逃がさない…%UNICODE(0x2665) *1%」
+					PRINTFORMW スターは微笑みながら行為を続けている。
 			ENDSELECT
 	ENDSELECT
 ENDIF
 RETURN 1
 
 ;==================================================
-;363,�ǂݕ������i[�c�t]������p�j
-;TFLAG:193(1=�听�� 0=���� -1=���s)(�n�̕����򖳂�
-;CFLAG:�Y���Q��(1=�z�cor�x�b�h�̒��Ŗ{��ǂ�
-;MASTER��TARGET���啿�̏ꍇ�A�G�̏��TARGET���悹��
+;363,読み聞かせ（[幼稚]持ち専用）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;CFLAG:添い寝中(1=布団orベッドの中で本を読む
+;MASTERがTARGETより大柄の場合、膝の上にTARGETを乗せる
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_363
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_363
@@ -1598,7 +1598,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_363_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -1606,8 +1606,8 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;364,���܂�(���A�E�V�A�X�J�[���b�g�o���p
-;TFLAG:193(���܂��ɎQ�����Ă�l��
+;364,豆まき(萃香、勇儀、スカーレット姉妹用
+;TFLAG:193(豆まきに参加してる人数
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_364
 CALL TRAIN_MESSAGE
@@ -1616,7 +1616,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_364_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -1624,7 +1624,7 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;365,���_�Ђֈړ�(���c�A�_�ގq�A�z�K�q�p
+;365,守矢神社へ移動(早苗、神奈子、諏訪子用
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_365
 CALL TRAIN_MESSAGE
@@ -1633,7 +1633,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_365_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -1641,26 +1641,26 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;402,�A�Q
-;TFLAG:193(0=�ʏ� 1=�q���ƈꏏ�ɐ�̎��ŐQ��)
+;402,就寝
+;TFLAG:193(0=通常 1=子供と一緒に川の字で寝る)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_402
-;�A�Q��TRAIN_MESSAGE�͖���
+;就寝にTRAIN_MESSAGEは無い
 CALL M_KOJO_MESSAGE_COM_K7_402_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_402_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF CFLAG:318 == 1
-		PRINTFORML �u�c�c�c�v
-		PRINTFORML �X�^�[�͑�l���������̐Q���ւƖ߂��Ă������B
-		PRINTFORML %CALLNAME:MASTER%�������̃x�b�h�ɐ��荞�񂾂��ǂ����`�N�`�N����c�B
-		PRINTFORMW �c�c�c�c�c�I�I�z�c�̒��ɑ�ʂ̃I�i���~�������Ă����I
-	ELSEIF TALENT:����
+		PRINTFORML 「………」
+		PRINTFORML スターは大人しく自分の寝室へと戻っていった。
+		PRINTFORML %CALLNAME:MASTER%も自分のベッドに潜り込んだがどうもチクチクする…。
+		PRINTFORMW ……………！！布団の中に大量のオナモミが入っていた！
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1669,10 +1669,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���₷�݁A���Ƃ����l�v
-				PRINTFORMW �X�^�[�͖T��%CALLNAME:MASTER%�̖j�ɃL�X����ƃN�X�N�X�Ə΂��Ȃ��炻�̏�𗣂ꂽ�B
+				PRINTFORML 「おやすみ、いとしい人」
+				PRINTFORMW スターは傍で%CALLNAME:MASTER%の頬にキスするとクスクスと笑いながらその場を離れた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1681,8 +1681,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�Q��܂ŒN�ɂ��C�^�Y������Ȃ��悤������Ă������v
-				PRINTFORMW �������Ė���ɂ��O�Ɍ���%CALLNAME:MASTER%�́A�X�^�[������ɕM���B���Ă����̂����Ă��܂����B
+				PRINTFORML 「寝るまで誰にもイタズラされないよう見守ってあげるわ」
+				PRINTFORMW そうして眠りにつく前に見た%CALLNAME:MASTER%は、スターが後ろ手に筆を隠していたのを見てしまった。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -1693,25 +1693,25 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���炨�x��%CALLNAME:MASTER%�B�ǂ������v
+				PRINTFORML 「あらお休み%CALLNAME:MASTER%。良い夢を」
 				PRINTFORMW 
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;403,�x�e
-;CFLAG:TARGET:����(1=TARGET���Q�Ă�ׂŋx�e
+;403,休憩
+;CFLAG:TARGET:睡眠(1=TARGETが寝てる隣で休憩
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_403
 CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K7_403_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COM_K7_403_1
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1720,11 +1720,11 @@ RETURN RESULT
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�͋x�e����%CALLNAME:MASTER%�̔w���ɕ������Ԃ���Ɩj�𐠂�񂹂Ă����B
-				PRINTFORMW �u��������ĉ����Ȃ��̂��K���Ƃ����炵�����ǁv
-				PRINTFORML �u�����������ق����y�����čK�����Ǝv���́v
+				PRINTFORML スターは休憩する%CALLNAME:MASTER%の背中に覆いかぶさると頬を摺り寄せてきた。
+				PRINTFORMW 「こうやって何もないのが幸せというらしいけど」
+				PRINTFORML 「何かあったほうが楽しくて幸せだと思うの」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1733,8 +1733,8 @@ RETURN RESULT
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�͔��ł����V��̐V����ǂ݂Ȃ���A���ܕ��ꂽ�悤�ɂ��ߑ������Ă���B
-				PRINTFORMW �u�V���ȈٕρH����������ԁc�����̐V���͑��ς�炸�݂����v
+				PRINTFORML スターは飛んできた天狗の新聞を読みながら、時折呆れたようにため息をついている。
+				PRINTFORMW 「新たな異変？下着が空を飛ぶ…ここの新聞は相変わらずみたい」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -1745,12 +1745,12 @@ RETURN RESULT
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�͉����ʔ������̂��Ȃ����L�����L�����ƕӂ�����񂵂Ă���B
-				PRINTFORMW �u�T���̂���߂����ɖʔ������̂��������肷��̂�ˁv
+				PRINTFORML スターは何か面白いものがないかキョロキョロと辺りを見回している。
+				PRINTFORMW 「探すのをやめた時に面白いものがあったりするのよね」
 		ENDSELECT
 	ENDIF
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -1758,25 +1758,25 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;405,�o�|����(���s���f�[�g
-;���������Ȃ̂ŁACOMF405 �o�|����.ERB���Q�Ƃ̂���
+;405,出掛ける(同行時デート
+;条件が厄介なので、COMF405 出掛ける.ERBを参照のこと
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_405
-;�o�|�����TRAIN_MESSAGE�͖���
+;出掛けるにTRAIN_MESSAGEは無い
 CALL M_KOJO_MESSAGE_COM_K7_405_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_405_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	;TARGET�ƃf�[�g
-	IF CFLAG:���s
+	;TARGETとデート
+	IF CFLAG:同行
 		IF CFLAG:318 == 1
 	 		PRINTFORML
-		ELSEIF TALENT:����
+		ELSEIF TALENT:恋慕
 			SELECTCASE RAND:3
 				;CASE 1
 					;PRINTFORML 
@@ -1785,10 +1785,10 @@ IF LOCAL
 					;PRINTFORML 
 					;PRINTFORMW 
 				CASEELSE
-					PRINTFORML �X�^�[�͐��������ɂ����Ċ��ɂ��o�����̏����͖��[�Ȃ悤���B
-					PRINTFORMW �u�ق�%CALLNAME:MASTER%�A�������Ȃ��ƒu���Ă����v
+					PRINTFORML スターは水筒を肩にかけて既にお出かけの準備は万端なようだ。
+					PRINTFORMW 「ほら%CALLNAME:MASTER%、早くしないと置いてくわよ」
 			ENDSELECT
-		ELSEIF TALENT:�v��
+		ELSEIF TALENT:思慕
 			SELECTCASE RAND:3
 				;CASE 1
 					;PRINTFORML 
@@ -1797,7 +1797,7 @@ IF LOCAL
 					;PRINTFORML 
 					;PRINTFORMW 
 				CASEELSE
-					PRINTFORML �u%CALLNAME:MASTER%�Ɠ���Ή����|���Ȃ���v
+					PRINTFORML 「%CALLNAME:MASTER%と入れば何も怖くないわ」
 			ENDSELECT
 		ELSE
 			SELECTCASE RAND:3
@@ -1808,23 +1808,23 @@ IF LOCAL
 					;PRINTFORML 
 					;PRINTFORMW 
 				CASEELSE
-					PRINTFORML �u����2�l�ƕʂ�čs������̂��v���Ԃ�c���Ă킯����Ȃ��̂�ˁv
-					PRINTFORMW �u���āc%CALLNAME:MASTER%�ƂȂ�ǂ�ȏꏊ�ɂ�����̂�����H�v
+					PRINTFORML 「あの2人と別れて行動するのも久しぶり…ってわけじゃないのよね」
+					PRINTFORMW 「さて…%CALLNAME:MASTER%とならどんな場所にいけるのかしら？」
 			ENDSELECT
 		ENDIF
-	;TARGET�ȊO�ƃf�[�g
-	ELSEIF CFLAG:MASTER:���s
-	;���o������������
+	;TARGET以外とデート
+	ELSEIF CFLAG:MASTER:同行
+	;お出かけお見送り
 	ELSE
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;410,�|��
-;FLAG:70(1=���Ԓ�~��
-;TFLAG:193(0=���Ă邾�� 1=�ꏏ�ɑ|��)
-;TFLAG:194(3=���ꍂ 2=���ꒆ 1=����� 0=����ŏ�
-;OUTROOF(CFLAG:���݈ʒu)(��O�|���i�~�͐Ⴉ��
+;410,掃除
+;FLAG:70(1=時間停止中
+;TFLAG:193(0=見てるだけ 1=一緒に掃除)
+;TFLAG:194(3=汚れ高 2=汚れ中 1=汚れ低 0=汚れ最小
+;OUTROOF(CFLAG:現在位置)(野外掃除（冬は雪かき
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_410
 CALL TRAIN_MESSAGE
@@ -1833,26 +1833,26 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_410_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF FLAG:70
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			CASE 1
-				PRINTFORML �u�c�E�ɖыʂ�3�C�A���ɗd����1�l�B��Ă��I�v
-				PRINTFORMW �X�^�[�ƘA�g���Ȃ��畨���I�ɑ|������萋�����B
+				PRINTFORML 「…右に毛玉が3匹、左に妖精が1人隠れてるわ！」
+				PRINTFORMW スターと連携しながら物理的に掃除をやり遂げた。
 			CASE 0
-				PRINTFORML �u2�l�ł��΂����Ƃ����Ԃˁv
+				PRINTFORML 「2人でやればあっという間ね」
 				PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�S�~�Ǝv�����������������s��Ȃ��󂩂�����Ȃ��v
-				PRINTFORMW �u�󂭂��̐����`���̐����������炢�����́B�P���炢�߂ڂ������̂������Ă�����������Ȃ��H�v
+				PRINTFORML 「ゴミと思いきやもしかしたら壮大なお宝かもしれない」
+				PRINTFORMW 「宝くじの数もチリの数も同じくらいだもの。１つぐらいめぼしいものがあってもいい筈じゃない？」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1861,8 +1861,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�T�j�[�⃋�i�̕������|�������Ȃ́v
-				PRINTFORMW �u���̂����āH����͓����x��Č�Еt�����������邩��v
+				PRINTFORML 「サニーやルナの方がお掃除が上手なの」
+				PRINTFORMW 「何故かって？それは逃げ遅れて後片付けをさせられるから」
 		ENDSELECT
 	ELSEIF TFLAG:193 == 1
 		SELECTCASE RAND:3
@@ -1873,8 +1873,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u����Ȃ��ƂȂ�2�l���A��ė���Ηǂ�������v
-				PRINTFORMW �u3�l����2�l�ɔC���Ď��͋C���˂Ȃ��x�߂�̂Ɂv
+				PRINTFORML 「こんなことなら2人も連れて来れば良かったわ」
+				PRINTFORMW 「3人寄れば2人に任せて私は気兼ねなく休めるのに」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -1885,16 +1885,16 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���A�������Ȃ��ő|���𑱂��Ă��傤�����v
-				PRINTFORML �j�R�j�R�Ƃ����������X�^�[���x�����Ȃ���%CALLNAME:MASTER%�͑|���𑱂����B
-				PRINTFORMW �c�c%CALLNAME:MASTER%�͂������{��ꂽ�C�������B
+				PRINTFORML 「さ、遠慮しないで掃除を続けてちょうだい」
+				PRINTFORML ニコニコとこちらを見るスターを警戒しながら%CALLNAME:MASTER%は掃除を続けた。
+				PRINTFORMW ……%CALLNAME:MASTER%はいつもより倍疲れた気がした。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;411,�퓬�P��
-;TFLAG:194(3=�Ă̒��� 2=���o���V�C 1=���V�� 0=����or�ʏ�V�C
+;411,戦闘訓練
+;TFLAG:194(3=夏の昼間 2=ヤバい天気 1=悪天候 0=屋内or通常天気
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_411
 CALL TRAIN_MESSAGE
@@ -1903,13 +1903,13 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_411_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1918,11 +1918,11 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%�����炱���C���˂Ȃ��X�y���J�[�h��錾�ł����I�v
-				PRINTFORML �u�����I�w�X�^�[�X�g�[���x�I�v
-				PRINTFORMW  �~�蒍�����̒e���̒��A%CALLNAME:MASTER%�ƃX�^�[�͏΂������Ȃ���P�����y���񂾁B
+				PRINTFORML 「%CALLNAME:MASTER%だからこそ気兼ねなくスペルカードを宣言できるわ！」
+				PRINTFORML 「星光！『スターストーム』！」
+				PRINTFORMW  降り注ぐ星の弾幕の中、%CALLNAME:MASTER%とスターは笑いあいながら訓練を楽しんだ。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1931,8 +1931,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�Â���I��������I�v
-				PRINTFORMW �X�^�[�Ǝ���`���̐퓬�P�����s�����B
+				PRINTFORML 「甘いわ！もらった！」
+				PRINTFORMW スターと実戦形式の戦闘訓練を行った。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -1940,17 +1940,17 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASE 0
-				PRINTFORML �u�����邪�����ƌ�������ǒǂ��l�߂�ꂽ�猋�ǐ키�����Ȃ��̂�ˁv
-				PRINTFORMW %CALLNAME:MASTER%�͎��@�_���̒e���ɋ��܂�Ȃ��炻�̙ꂫ�𕷂����B
+				PRINTFORML 「逃げるが勝ちと言うけれど追い詰められたら結局戦うしかないのよね」
+				PRINTFORMW %CALLNAME:MASTER%は自機狙いの弾幕に挟まれながらその呟きを聞いた。
 			CASEELSE
-				PRINTFORMW �u���ɂ���Ă���%CALLNAME:MASTER%�͂����Ƃ����Ԃɕ��̑O�̐o��v
+				PRINTFORMW 「私にやられてたら%CALLNAME:MASTER%はあっという間に風の前の塵よ」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;412,�׋�
-;ABL:���{(ABL:MASTER:���{����=MASTER�������Ă��炤 ABL:MASTER:���{��菬=TARGET�������Ă��炤
+;412,勉強
+;ABL:教養(ABL:MASTER:教養より大=MASTERが教えてもらう ABL:MASTER:教養より小=TARGETが教えてもらう
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_412
 CALL TRAIN_MESSAGE
@@ -1959,14 +1959,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_412_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1975,11 +1975,11 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���̎��ԑт͗얲�����邩�炱������N���_���ˁv
-				PRINTFORML �u%CALLNAME:MASTER%�����ɂȂ錄�ɃT�j�[�������ŉ��ʂ������Ȃ����āc�v
-				PRINTFORMW %CALLNAME:MASTER%���̕׋����������΂Ȃ������F��Ȃ���׋��𑱂����B
+				PRINTFORML 「この時間帯は霊夢がいるからここから侵入ダメね」
+				PRINTFORML 「%CALLNAME:MASTER%が囮になる隙にサニーがここで下駄を見えなくして…」
+				PRINTFORMW %CALLNAME:MASTER%この勉強が実を結ばない事を祈りながら勉強を続けた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -1988,9 +1988,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�Ǝ�܂�����Ȃ��炠���c�׋������B
-				PRINTFORML �u�V�т���̕׋���v
-				PRINTFORML �u�܂邽�����т��Ɂ􂨂��������􂠂˂����������􂽂��ɂ�����v
+				PRINTFORML スターと手まりをしながらあそ…勉強した。
+				PRINTFORML 「遊びも一つの勉強よ」
+				PRINTFORML 「まるたけえびすに♪おしおいけ♪あねさんろっかく♪たこにしき♪」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2001,27 +2001,27 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�|�Ɓ|����������{�ɂȂ�̂Ȃ�c�v
-				PRINTFORML �u�C�����������ގ��ɗ������ނ��Ƃ�������y�����Ȃ邩����H�v
-				PRINTFORMW �u���x�T�j�[�ɂ���Ă��炤�K�v�������ˁv
+				PRINTFORML 「－と－をかけたら＋になるのなら…」
+				PRINTFORML 「気分が落ち込む時に落ち込むことをしたら楽しくなるかしら？」
+				PRINTFORMW 「今度サニーにやってもらう必要があるわね」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;413,����
-;TFLAG:194(100�ȏ�=�֒f�̃��j���[ 3=�f�U�[�g 2=��H 1=�y�H
+;413,料理
+;TFLAG:194(100以上=禁断のメニュー 3=デザート 2=主食 1=軽食
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_413
-;TFLAG:194��100�ȏ�̏ꍇ�̂�
+;TFLAG:194が100以上の場合のみ
 CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K7_413_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COM_K7_413_1
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2030,10 +2030,10 @@ RETURN RESULT
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%�������ł���Ȃ珫���������`�v
-				PRINTFORMW �u���͕v�ł��Ȃł��Ǝ��ł���悤�ɂȂ�Ȃ��ƃ_���Ȃ񂾂���v
+				PRINTFORML 「%CALLNAME:MASTER%が料理できるなら将来助かるわ～」
+				PRINTFORMW 「今は夫でも妻でも家事できるようにならないとダメなんだから」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2042,8 +2042,8 @@ RETURN RESULT
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���̃L�m�R����ꂽ��ǂ�������H�v
-				PRINTFORMW �u����Ȃ񂩃s�����Ɨ��Ďh���I�Ȗ��ɂȂ肻����v
+				PRINTFORML 「このキノコを入れたらどうかしら？」
+				PRINTFORMW 「これなんかピリリと来て刺激的な味になりそうよ」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2054,27 +2054,27 @@ RETURN RESULT
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�����H�ނ��������̂�%CALLNAME:MASTER%�v
-				PRINTFORML �u�������茩�͂��Ă����邩��K���o���Ăˁ�v
-				PRINTFORMW �u���ꂮ����������̖����͂������肵�Ƃ��������g�ׂ̈�B�E�t�t�c�v
+				PRINTFORML 「いい食材が入ったのね%CALLNAME:MASTER%」
+				PRINTFORML 「しっかり見届けてあげるからガンバってね♪」
+				PRINTFORMW 「くれぐれも調味料の味見はしっかりしといた方が身の為よ。ウフフ…」
 		ENDSELECT
 	ENDIF
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;414,�H�������
-;TFLAG:193(1=�听�� 0=���� -1=���s)
-;TFLAG:194(1=�m�[�p������Ԃ���� 2=�֒f�̃��j���[ 31=�h�[�s���O�R���\���X�[�v 30=���b�c�@�����`�[�Y�ƃg�}�g�̃T���_ 34=�M���M�[����
-;TCVAR:MASTER:308(bit0=�Z���� bit1=���� bit3=���h bit4=���� bit5=�킳�� bit6=���_����
+;414,食事を取る
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:194(1=ノーパンしゃぶしゃぶ 2=禁断のメニュー 31=ドーピングコンソメスープ 30=モッツァレラチーズとトマトのサラダ 34=ギンギー料理
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_414
-;���۔���
-;TFLAG:192(-2=�R�}���h�I��(��TARGET���������s)�A-1���������s�A0=COM�ˑ�(��TARGET����������)�A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了(非TARGET時強制失敗)、-1＝強制失敗、0=COM依存(非TARGET時強制成功)、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_414
@@ -2084,14 +2084,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_414_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORML
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2100,10 +2100,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%�������ł���Ȃ珫���������`�v
-				PRINTFORMW �u���͕v�ł��Ȃł��Ǝ��ł���悤�ɂȂ�Ȃ��ƃ_���Ȃ񂾂���v
+				PRINTFORML 「%CALLNAME:MASTER%が料理できるなら将来助かるわ～」
+				PRINTFORMW 「今は夫でも妻でも家事できるようにならないとダメなんだから」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2112,8 +2112,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���̃L�m�R����ꂽ��ǂ�������H�v
-				PRINTFORMW �u����Ȃ񂩃s�����Ɨ��Ďh���I�Ȗ��ɂȂ肻����v
+				PRINTFORML 「このキノコを入れたらどうかしら？」
+				PRINTFORMW 「これなんかピリリと来て刺激的な味になりそうよ」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2124,21 +2124,21 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�����H�ނ��������̂�%CALLNAME:MASTER%�v
-				PRINTFORML �u�������茩�͂��Ă����邩��K���o���Ăˁ�v
-				PRINTFORMW �u���ꂮ����������̖����͂������肵�Ƃ��������g�ׂ̈�B�E�t�t�c�v
+				PRINTFORML 「いい食材が入ったのね%CALLNAME:MASTER%」
+				PRINTFORML 「しっかり見届けてあげるからガンバってね♪」
+				PRINTFORMW 「くれぐれも調味料の味見はしっかりしといた方が身の為よ。ウフフ…」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;415,�H�����ӂ�܂�
-;TFLAG:193(1=�听�� 0=���� -1=���s)
-;TCVAR:MASTER:308(bit0=�Z���� bit1=���� bit3=���h bit4=���� bit5=�킳�� bit6=���_����
+;415,食事をふるまう
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_415
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_415
@@ -2148,14 +2148,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_415_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORML
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2164,10 +2164,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�������̗ʂ�ς����́H�����݂̖̂��ˁv
-				PRINTFORMW �u��������%CALLNAME:MASTER%�̍���������ɐ�ۂ�łĂ�Ȃ�Ď��͍K���҂����v
+				PRINTFORML 「調味料の量を変えたの？私ごのみの味ね」
+				PRINTFORMW 「こうして%CALLNAME:MASTER%の作った料理に舌鼓を打てるなんて私は幸せ者だわ♪」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2176,9 +2176,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u����A����͂����ɂ悭���������ˁv
-				PRINTFORML �X�^�[�͗�������Ɏ��Q����������ۂ�ł���B
-				PRINTFORMW �u%CALLNAME:MASTER%����t�������H��߂Ƃ��H����c�O�v
+				PRINTFORML 「うん、これはお酒によく合いそうね」
+				PRINTFORML スターは料理を肴に持参したお酒を呑んでいる。
+				PRINTFORMW 「%CALLNAME:MASTER%も一杯いかが？やめとく？あら残念」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2189,20 +2189,20 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%����������́H�ւ��c�v
-				PRINTFORMW �u�]�茩�����Ɩ��������c����͊O�ŗ��s���Ă闿���Ȃ̂�����H�v
+				PRINTFORML 「%CALLNAME:MASTER%も料理するの？へぇ…」
+				PRINTFORMW 「余り見たこと無い料理…これは外で流行ってる料理なのかしら？」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;416,���t����
-;TFLAG:193(1=�听�� 0=���� -1=���s)
-;TFLAG:�g�p�y��(1=�L�[�{�[�h 2=�s�A�m 3=�M�^�[ 4=�g�����y�b�g 5=���@�C�I����)
+;416,演奏する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:使用楽器(1=キーボード 2=ピアノ 3=ギター 4=トランペット 5=ヴァイオリン)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_416
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_416
@@ -2212,57 +2212,57 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_416_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE TFLAG:193
 			CASE 1
-				PRINTFORML %CALLNAME:MASTER%�����t���I���ƃX�^�[�͐ɂ��ޕK�v�̖�������Ō}�����ꂽ�B
-				PRINTFORMW �u�������Ă�����Ă��܂����̉��F�˂��v 
+				PRINTFORML %CALLNAME:MASTER%が演奏し終わるとスターは惜しむ必要の無い拍手で迎え入れた。
+				PRINTFORMW 「いつ聴いても惚れてしまう程の音色ねぇ」 
 			CASE 0
-				PRINTFORML �u�����y���׋�����%CALLNAME:MASTER%�ƃf���I�ŉ��t���Ă݂�̂��y�������ˁv
-				PRINTFORMW �u���̎��͎��葫��苳���Ă����H�v
+				PRINTFORML 「私も楽器を勉強して%CALLNAME:MASTER%とデュオで演奏してみるのも楽しそうね」
+				PRINTFORMW 「その時は手取り足取り教えてくれる？」
 			CASEELSE
-				PRINTFORML �u�����Ă�%CALLNAME:MASTER%�����炱��������v
-				PRINTFORMW �u�����Ɨ��K���ď�肭�Ȃ��āI�v
+				PRINTFORML 「愛してる%CALLNAME:MASTER%だからこそ言うわ」
+				PRINTFORMW 「もっと練習して上手くなって！」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE TFLAG:193
 			CASE 1
-				PRINTFORML �X�^�[��%CALLNAME:MASTER%�̉��F�ɍ��킹�āA�ڂ�������Ɛg�̂�h�炵�Ă���B
-				PRINTFORMW �u�c�������˖{���Ɂv
+				PRINTFORML スターは%CALLNAME:MASTER%の音色に合わせて、目を閉じゆらゆらと身体を揺らしている。
+				PRINTFORMW 「…いい音ね本当に」
 			CASE 0
-				PRINTFORML �u���t���Ă�l�̑O�ɂ͂��ΑK��������炵������%CALLNAME:MASTER%�͒u���Ȃ��́H�v
+				PRINTFORML 「演奏してる人の前にはお賽銭箱があるらしいけど%CALLNAME:MASTER%は置かないの？」
 				PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�C�ɂ��铮���͒����g�Ŋl���𗎂Ƃ���ł����āv
-				PRINTFORMW �u�������������̂��Ƃ�����%CALLNAME:MASTER%�͔̉̂�ԗd���𗎂Ƃ����̉̏��͂Ȃ̂�v
+				PRINTFORML 「海にいる動物は超音波で獲物を落とすんですって」
+				PRINTFORMW 「何が言いたいのかというと%CALLNAME:MASTER%の歌は飛ぶ妖精を落とす程の歌唱力なのよ」
 		ENDSELECT
 	ELSE
 		SELECTCASE TFLAG:193
 			CASE 1
-				PRINTFORML �u�����Ȃ����t����B���x�A���̍L��Ő��񉉑t���Ă��炦�Ȃ��H�v
-				PRINTFORMW �u���̉��ɒނ��Ă錄�ɁA���B���l�Ԃ̂��ƂɔE�э��߂邩��v
+				PRINTFORML 「悪くない演奏だわ。今度、里の広場で是非演奏してもらえない？」
+				PRINTFORMW 「その音に釣られてる隙に、私達が人間のお家に忍び込めるから」
 			CASE 0
-				PRINTFORML �u���X�A���[�������������ł�����n�߂��̂�����H�v
-				PRINTFORMW �u�`������������Ȃ��̂ˁA�Ȃ��񂾁v
+				PRINTFORML 「何々、ラーメンかお豆腐でも売り始めたのかしら？」
+				PRINTFORMW 「チャルメラじゃないのね、なぁんだ」
 				
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%�̉��t���p���܂�O�ɃX�^�[�͎p���B���Ă��܂����悤���B
+				PRINTFORML %CALLNAME:MASTER%の演奏が恥じまる前にスターは姿を隠してしまったようだ。
 				PRINTFORMW 
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;417,���Q������
-;TFLAG:193(0=MASTER��������ɂ��ĐQ�Ă��� 1=MASTER�̕G�𖍂ɂ��ĐQ�Ă��� 2=�Q��ɃL�X���ꂽ 3=�Q����̂������܂ꂽ 4=MASTER���G������Ă� 5=�鏈or�y�j�X����
-;CFLAG:�Y���Q��(1=�ꏏ�ɐQ�Ă���
+;417,昼寝をする
+;TFLAG:193(0=MASTERを抱き枕にして寝ている 1=MASTERの膝を枕にして寝ている 2=寝顔にキスされた 3=寝顔をのぞき込まれた 4=MASTERが膝枕されてる 5=秘処orペニス揉み
+;CFLAG:添い寝中(1=一緒に寝ている
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_417
 CALL TRAIN_MESSAGE
@@ -2271,14 +2271,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_417_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	;ELSEIF CFLAG:318 == 1
 		;PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2287,10 +2287,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%�̓X�^�[������Ȃ��璋�Q�ɓ��邱�Ƃɂ����B
-				PRINTFORMW �u�X�D�[�c�X�D�[�c�v
+				PRINTFORML %CALLNAME:MASTER%はスターを抱きながら昼寝に入ることにした。
+				PRINTFORMW 「スゥー…スゥー…」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2299,8 +2299,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�X�D�c�X�D�c�v
-				PRINTFORMW %CALLNAME:MASTER%�̓X�^�[�̂��ǂ��Ȃ��Q������Ȃ��疰��ɂ����B
+				PRINTFORML 「スゥ…スゥ…」
+				PRINTFORMW %CALLNAME:MASTER%はスターのあどけない寝顔を見ながら眠りについた。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2311,15 +2311,15 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�c�ςȎ����Ȃ��łˁv
-				PRINTFORMW �u����������ǂ��Ȃ邩�c���z���ɂ��C�������v
+				PRINTFORML 「…変な事しないでね」
+				PRINTFORMW 「もししたらどうなるか…ご想像にお任せするわ」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;421,��|������
-;���������G�Ȃ̂ŁACOMF421 ��|��.ERB����сAEVENT_MESSAGE_COM400.ERB�̊�|������̍����Q�Ƃ̂���
+;421,願掛けする
+;条件が複雑なので、COMF421 願掛け.ERBおよび、EVENT_MESSAGE_COM400.ERBの願掛けするの項を参照のこと
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_421
 CALL TRAIN_MESSAGE
@@ -2328,7 +2328,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_421_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2337,14 +2337,14 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;422�`430�́A����R�}���h�Ȃ̂Ńe���v���ł͑Ή����܂���
+;422～430は、特殊コマンドなのでテンプレでは対応しません
 ;==================================================
 
 ;==================================================
-;431,�����C�ł��낮
-;TFLAG:209(4=�l���̑K���Ŕԑ䂿����{�点�Ă��� 1=�K���ɓ�����
-;TFLAG:211(4=�n��̉���Ŕԑ�d����{�点�Ă��� 1=����ɓ�����
-;TFLAG:194(1=�A�������s��(�\�����Ȃ��\������H
+;431,お風呂でくつろぐ
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;TFLAG:194(1=連続入浴不可(表示しない可能性あり？
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_431
 CALL TRAIN_MESSAGE
@@ -2353,14 +2353,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_431_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2369,15 +2369,15 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u������v
-				PRINTFORML �X�^�[�̐��S�C��%CALLNAME:MASTER%�̊�ʂɂƂт�����B
-				PRINTFORMW �u�A�n�c�����C�̒��ł����f��G�ˁB�v
-				PRINTFORML ���đ����ɔ��ł��鐅�S�C��%CALLNAME:MASTER%���������Ɖ��ŃK�[�h���U�h����J��L����B
-				PRINTFORML �u����A�h������_����������c�ق�ق���I�v
-				PRINTFORML �����C�ł͂��Ⴎ���тɃX�^�[�̔��������Ԃ݂�тсA�͂����鐅�򖗂��X�^�[�����������G�炵���B
-				PRINTFORMW %CALLNAME:MASTER%�͊y���������C�ł̂ЂƎ����߂������B
+				PRINTFORML 「それっ」
+				PRINTFORML スターの水鉄砲が%CALLNAME:MASTER%の顔面にとびかかる。
+				PRINTFORMW 「アハ…お風呂の中でも油断大敵ね。」
+				PRINTFORML 立て続けに飛んでくる水鉄砲に%CALLNAME:MASTER%も負けじと桶でガードし攻防戦を繰り広げる。
+				PRINTFORML 「やっ、防いじゃダメよもうっ…ほらほらっ！」
+				PRINTFORML お風呂ではしゃぐたびにスターの白い肌が赤みを帯び、はじける水飛沫がスターを艶かしく濡らした。
+				PRINTFORMW %CALLNAME:MASTER%は楽しくお風呂でのひと時を過ごした。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2386,12 +2386,12 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���[��C���������[�v
-				PRINTFORML �X�^�[�͒������������c�q�ɂ��Ă����C�̂ւ�ɘr���̂����낢�ł���B
-				PRINTFORMW �����ʂ�悤�Ȕw���̔��ɐ��ɔG��A�̂��Ă��鐅��1�H�������Ƃ�Ă��܂��������B
-				PRINTFORML �u�c���܂肨���C�ő����ł̓_�����ċ����Ȃ������H�v
-				PRINTFORML %CALLNAME:MASTER%�͖��ӎ��ɃX�^�[�ւƐL�΂��Ă����r���Q�ĂĂЂ����܂���B
-				PRINTFORMW �u����o�������Ȃ�قǂ̔������Ƃ����̂������C�͂��Ȃ���c�B�t�t�v 
+				PRINTFORML 「うーん気持ちいいー」
+				PRINTFORML スターは長い長髪をお団子にしてお風呂のへりに腕をのせくつろいでいる。
+				PRINTFORMW 透き通るような背中の肌に水に濡れ、のっている水玉1滴さえ見とれてしまいそうだ。
+				PRINTFORML 「…あまりお風呂で騒いではダメって教わらなかった？」
+				PRINTFORML %CALLNAME:MASTER%は無意識にスターへと伸ばしていた腕を慌ててひっこませる。
+				PRINTFORMW 「手を出したくなるほどの美しさというのも悪い気はしないわ…。フフ」 
 		ENDSELECT
 	ELSE
 		PRINTFORML 
@@ -2399,10 +2399,10 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;432,�����C�ł��낮
-;�\���^�C�~���O�͓�����Ȃ̂ŁA�����C�オ��ł�
-;TFLAG:209(4=�l���̑K���Ŕԑ䂿����{�点�Ă��� 1=�K���ɓ�����
-;TFLAG:211(4=�n��̉���Ŕԑ�d����{�点�Ă��� 1=����ɓ�����
+;432,お風呂でくつろぐ
+;表示タイミングは入浴後なので、お風呂上がりでの
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_432
 CALL TRAIN_MESSAGE
@@ -2411,7 +2411,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_432_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2419,8 +2419,8 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;436,�Ǐ�
-;TFLAG:193(�I�������w(1=�E�E(���w�H) 2=���s 3=���w),�I�������p��(4=���s 5=���p��),�I�����G�b�`�Ȗ{(6=���������{ 7=�ی��̈� 8=�J�[�}�X�[�g��))
+;436,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_436
 CALL TRAIN_MESSAGE
@@ -2429,7 +2429,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_436_1
 ;==================================================
-;440,�҂�
+;440,待つ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_440
 CALL TRAIN_MESSAGE
@@ -2438,14 +2438,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_440_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2454,10 +2454,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�ǂ��ɂ��Ă����ɕ|�����̂Ȃ�ĂȂ���v
-				PRINTFORMW �u%CALLNAME:MASTER%�����Ă����Ȃ�ǂ��ɂ��Ă����S������v
+				PRINTFORML 「どこにいても私に怖いものなんてないわ」
+				PRINTFORMW 「%CALLNAME:MASTER%がいてくれるならどこにいても安心だから」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2466,9 +2466,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�`��v
-				PRINTFORML �u�C�ɂ��Ȃ��ŁA���������ŏI��邩��v
-				PRINTFORMW �҂��Ă���Ԃ�%CALLNAME:MASTER%�̔��̓X�^�[�Ƀ��{���Ńf�R���[�V�������ꂽ�B
+				PRINTFORML 「～♪」
+				PRINTFORML 「気にしないで、もうすぐで終わるから」
+				PRINTFORMW 待っている間に%CALLNAME:MASTER%の髪はスターにリボンでデコレーションされた。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2479,15 +2479,15 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �K�T�S�\�K�T�S�\�c�c
-				PRINTFORML �u���Ƃ͂�����������āc�v
-				PRINTFORMW %CALLNAME:MASTER%�͋��ŉ������d�|���Ă���X�^�[���C�ɂȂ��Ă��傤���Ȃ��B
+				PRINTFORML ガサゴソガサゴソ……
+				PRINTFORML 「あとはこれをこうして…」
+				PRINTFORMW %CALLNAME:MASTER%は隅で何かを仕掛けているスターが気になってしょうがない。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;441,���Ƃ��󂯂�(�d����p
+;441,授業を受ける(慧音専用
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_441
 CALL TRAIN_MESSAGE
@@ -2496,7 +2496,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_441_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2504,7 +2504,7 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;442,���̂���i������
+;442,伐採する（未実装
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_442
 CALL TRAIN_MESSAGE
@@ -2513,7 +2513,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_442_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2522,18 +2522,18 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;442�ȍ~�̃R�}���h�́A���s���Ă�����͂����炭�\������Ȃ��̂Ńe���v���ł��X���[
+;442以降のコマンドは、実行しても口上はおそらく表示されないのでテンプレでもスルー
 ;==================================================
 
 
-;��������������������������������������������������
-;�f�[�g�n�R�}���h
-;�f�[�g�n����͕����ʂ�O�o��Ŕ���
-;��������������������������������������������������
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;デート系コマンド
+;デート系口上は文字通り外出先で発生
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 [SKIPSTART]
-;���󖢎���
+;現状未実装
 ;==================================================
-;600,�f�[�g��b
+;600,デート会話
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_600
 CALL TRAIN_MESSAGE
@@ -2542,7 +2542,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_600_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2551,7 +2551,7 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;601,�f�[�g�X�L���V�b�v
+;601,デートスキンシップ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_601
 CALL TRAIN_MESSAGE
@@ -2560,7 +2560,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_601_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2569,7 +2569,7 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;602,�f�[�g�L�X
+;602,デートキス
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_602
 CALL TRAIN_MESSAGE
@@ -2578,7 +2578,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_602_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2587,12 +2587,12 @@ ENDIF
 RETURN 1
 [SKIPEND]
 ;==================================================
-;603,����q��
-;TFLAG:193(1=�听�� 0=���� -1=���s)(���s�ł��ӂ�قǂ��ꂽ��͂��܂���
+;603,手を繋ぐ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗でもふりほどかれたりはしません
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_603
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_603
@@ -2602,14 +2602,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_603_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		;PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2618,11 +2618,11 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%�̋C�z�͊o���Ă邩�牽�������Ă����ꗣ��ɂȂ�Ȃ���v
-				PRINTFORML �u�ł��������Ď���q���ł����Ȃ�āA����ȂɎ��𑩔��������̂�����H�v
-				PRINTFORMW �Ӓn�������ŃX�^�[��%CALLNAME:MASTER%�����グ���B
+				PRINTFORML 「%CALLNAME:MASTER%の気配は覚えてるから何があっても離れ離れにならないわ」
+				PRINTFORML 「でもこうして手を繋いでくれるなんて、そんなに私を束縛したいのかしら？」
+				PRINTFORMW 意地悪い瞳でスターは%CALLNAME:MASTER%を見上げた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2631,9 +2631,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u����G�X�R�[�g���Ă����́H�v
-				PRINTFORML �u��낵�����肢���܂���B�t�t�c�v
-				PRINTFORMW �ŋ����������悤�ȓ���ŃX�J�[�g��E�ރX�^�[��%CALLNAME:MASTER%�͋��������������Č������B
+				PRINTFORML 「あらエスコートしてくれるの？」
+				PRINTFORML 「よろしくお願いしますわ。フフ…」
+				PRINTFORMW 芝居がかったような動作でスカートを摘むスターに%CALLNAME:MASTER%は恭しく頭を下げて見せた。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2644,25 +2644,25 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���܂苭������Ȃ��łˁv
-				PRINTFORMW �u���ƃx�^�x�^�ƐG��Ȃ��ŗ~������B������ꂿ�Ⴄ����Ȃ��v
+				PRINTFORML 「あまり強く握らないでね」
+				PRINTFORMW 「あとベタベタと触らないで欲しいわ。誤解されちゃうじゃない」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 
 ;==================================================
-;604,�U�􂷂�
-;�f�[�g���̏ꍇ�ACFLAG:���݈ʒu�Ɉړ���̏ꏊ�����ɓ����Ă�
+;604,散策する
+;デート中の場合、CFLAG:現在位置に移動先の場所が既に入ってる
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_604
-;�U�􂷂�ɂ�TRAIN_MESSAGE������
+;散策するにはTRAIN_MESSAGEが無い
 CALL M_KOJO_MESSAGE_COM_K7_604_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_604_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2670,29 +2670,29 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;605,��蓹����
-;TFLAG:193(1=�听�� 0=���� -1=���s)(�n�̕�����
+;605,寄り道する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文無し
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_605
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_605
-;��蓹����ɂ�TRAIN_MESSAGE������
+;寄り道するにはTRAIN_MESSAGEが無い
 CALL M_KOJO_MESSAGE_COM_K7_605_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_605_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2701,11 +2701,11 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�ƈꏏ�ɋC�܂܂Ɋ�蓹�ɋ΂��񂾁B
-				PRINTFORML �u�����e�ɂ��ʔ��������]�����Ă���́v
-				PRINTFORMW �u�ړI�n�Ɍ����������Ŋy�������������ς�����v
+				PRINTFORML スターと一緒に気ままに寄り道に勤しんだ。
+				PRINTFORML 「そう脇にも面白い物が転がっているの」
+				PRINTFORMW 「目的地に向かうだけで楽しい事がいっぱいだわ」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2714,8 +2714,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u����͒������L�m�R�ˁB���̐Ԃ��͓̂ł�����1��x�݂ɂȂ邭�炢��������v�v
-				PRINTFORMW �X�^�[�Ɠ��[�ɐ������L�m�R�����y���񂾁B
+				PRINTFORML 「これは珍しいキノコね。この赤いのは毒だけど1回休みになるくらいだから大丈夫」
+				PRINTFORMW スターと道端に生えたキノコ狩りを楽しんだ。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2726,20 +2726,20 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u��蓹����ɂ��������瑁���ړI�n�Ɍ������܂��傤�H�v
-				PRINTFORMW �X�^�[�͂܂�Ȃ����Ƀ^���������Ȃ���%CALLNAME:MASTER%�̌��ɂ��Ă��Ă���B
+				PRINTFORML 「寄り道する暇があったら早く目的地に向かいましょう？」
+				PRINTFORMW スターはつまらなそうにタメ息をつきながら%CALLNAME:MASTER%の後ろについてきている。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 
 ;==================================================
-;610,�H���ɗU��
-;TFLAG:193(1=�听�� 0=���� -1=���s)
+;610,食事に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_610
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_610
@@ -2749,14 +2749,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_610_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2765,12 +2765,12 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�͂�%CALLNAME:MASTER%�A���[��%UNICODE(0x2665) *1%�v
-				PRINTFORMW �X�^�[�́u�͂����[��v��%CALLNAME:MASTER%�͒p����������Ȃ�������������Ď󂯓��ꂽ�B
-				PRINTFORML �u�ȁ[�񂿂���āc�􂨂����[�v
-				PRINTFORML �����o���ꂽ�����͏u���Ɉ������߂��A����������q�X�^�[�̌��̒��ւƋz�����܂�Ă������B
+				PRINTFORML 「はい%CALLNAME:MASTER%、あーん%UNICODE(0x2665) *1%」
+				PRINTFORMW スターの「はいあーん」を%CALLNAME:MASTER%は恥ずかしがりながらも口をあけて受け入れた。
+				PRINTFORML 「なーんちゃって…♪おいしー」
+				PRINTFORML 差し出された料理は瞬時に引っ込められ、いたずらっ子スターの口の中へと吸い込まれていった。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2779,10 +2779,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�L�m�R�O���^���ɘa���L�m�R�}���l�A�����ăL�m�R�a���n���o�[�O�c�v
-				PRINTFORML �u���`��l���̗����̓\�[�X���ǂ������������ˁv
-				PRINTFORML �u����ł������������猾�����ƂȂ���v
-				PRINTFORMW %CALLNAME:MASTER%�ƃX�^�[�͗��������ɂȂ�j���������Ȃ���H�����y���񂾁B
+				PRINTFORML 「キノコグラタンに和風キノコマリネ、そしてキノコ和風ハンバーグ…」
+				PRINTFORML 「う～ん人里の料理はソースもどれも美味しいわね」
+				PRINTFORML 「これでお酒があったら言うことなし♪」
+				PRINTFORMW %CALLNAME:MASTER%とスターは落ちそうになる頬をおさえながら食事を楽しんだ。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2793,20 +2793,20 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�͊��������ɍ������֎q����Ԃ炳�����������v���v���Ƃ����Ă���B
-				PRINTFORML �u���B�d��������ȏꏊ�ŐH���Ȃ�Ă��������ł��Ȃ����́v
-				PRINTFORMW �u�ǂ�ȗ��������邩�y���݂ˁv
+				PRINTFORML スターは嬉しそうに座った椅子からぶらさがった足をプラプラとさせている。
+				PRINTFORML 「私達妖精がこんな場所で食事なんてそうそうできないもの」
+				PRINTFORMW 「どんな料理が来るか楽しみね」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 
 ;==================================================
-;613,�����҂�����i�I�~�b�g����܂���
+;613,お金稼ぎする（オミットされました
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_613
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_613
@@ -2816,7 +2816,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_613_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -2824,8 +2824,8 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;614,�H�ނ̔����o��
-;TFLAG:193(1=�w�����f�[�g�o���A�b�v 0=�w�� -1=��w��)
+;614,食材の買い出し
+;TFLAG:193(1=購入＆デート経験アップ 0=購入 -1=非購入)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_614
 CALL TRAIN_MESSAGE
@@ -2834,14 +2834,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_614_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2850,10 +2850,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%�̍�����������H�ׂ���̊y���݂ˁv
+				PRINTFORML 「%CALLNAME:MASTER%の作った料理が食べられるの楽しみね」
 				PRINTFORMW 
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2862,8 +2862,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u����Ƃ���Ƃ���c�v
-				PRINTFORMW �u���Ⴀ���Ƃ͂���v���肢�ˁv
+				PRINTFORML 「これとこれとこれ…」
+				PRINTFORMW 「じゃああとはお会計お願いね」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2873,16 +2873,16 @@ IF LOCAL
 			CASE 0
 				PRINTFORML 
 			CASEELSE
-				PRINTFORMW �u�����������łƂ�΂����Ɗy��H�v
+				PRINTFORMW 「買うよりも畑でとればもっと楽よ？」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;615,���ٓ���H�ׂ�
-;���s�\�ꏊ�@���n���ʂ�,�}������̉�,���̌�,�����̑�,���寂̒r,��i�̋u,�R�̌�,�V�E
-;TFLAG:193(1=�听�� 0=���� -1=���s)
-;ABL:�����Z�\(2����=�����ȏo�� 4����=���������������� 4�ȏ�=��i)
+;615,お弁当を食べる
+;実行可能場所　お地蔵通り,枝垂れ柳の下,霧の湖,玄武の沢,大蝦蟇の池,絶景の丘,山の湖,天界
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:料理技能(2未満=微妙な出来 4未満=そこそこ美味しい 4以上=絶品)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_615
 CALL TRAIN_MESSAGE
@@ -2891,14 +2891,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_615_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF ABL:�����Z�\ > 3
+	ELSEIF ABL:料理技能 > 3
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2907,15 +2907,15 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�����͎��R�I�ȗ����Ɋ����Ă݂��́v
-				PRINTFORML �X�^�[���p�ӂ��Ă��ꂽ���ٓ��ɂ͂ǂ񂮂�p���ɖ؂̎����u�ߕ���
-				PRINTFORML �X�ō̂��H�ނ��ӂ񂾂�Ɏg���Ă���悤�ŁA�L�����Ŗ��킢�[�����肪%CALLNAME:MASTER%�̋󕠂��h�������B
-				PRINTFORMW �u�X�Ŕ��ō̂ꂽ�������������ǁA�X�̌b�݂��Ƃ��Ă����������񂾂���v
-				PRINTFORMW �u���Ƃ������p�ӂ��Ă���́B�����炵�̗ǂ��ꏊ�œۂނ̂͊i�ʂ�ˁv
-				PRINTFORML �X�^�[�͂��ꌩ�悪���Ɋ`��Z��������%CALLNAME:MASTER%�Ɍ����t����B
-				PRINTFORML �X�^�[�̗�������ɒ��H�Ƃ������y���񂾁B
+				PRINTFORML 「今日は自然的な料理に括ってみたの」
+				PRINTFORML スターが用意してくれたお弁当にはどんぐりパンに木の実の炒め物と
+				PRINTFORML 森で採れる食材がふんだんに使われているようで、豊かがで味わい深い香りが%CALLNAME:MASTER%の空腹を刺激した。
+				PRINTFORMW 「街で畑で採れた料理もいいけど、森の恵みもとっても美味しいんだから」
+				PRINTFORMW 「あとお酒も用意してあるの。見晴らしの良い場所で呑むのは格別よね」
+				PRINTFORML スターはこれ見よがしに柿を浸けた酒を%CALLNAME:MASTER%に見せ付ける。
+				PRINTFORML スターの料理を肴に昼食とお酒を楽しんだ。
 		ENDSELECT
-	ELSEIF ABL:�����Z�\ > 2
+	ELSEIF ABL:料理技能 > 2
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2924,12 +2924,12 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�o�X�ł܂��V�����o�������Ǝv���ĐF�X����Ă݂��񂾂��ǂǂ�������H�v
-				PRINTFORML �X�^�[���L�������ٓ����J���Ă݂��
-				PRINTFORMW �����ɏĂ��ꂽ�����؂��Ðh���^���ɐZ���ďĂ��ꂽ���C���h�ȗ�����
-				PRINTFORML �傫�ȏd���ɃM���E�M���E�ɋl�ߍ��܂�Ă����B
-				PRINTFORML �u������ƍ�肷������������Ȃ����ǁA���ꂮ�炢�Ȃ�%CALLNAME:MASTER%���H�ׂ�����I����΂��āI�v
-				PRINTFORML �������Ă����X�^�[��T���%CALLNAME:MASTER%�͂Ȃ�Ƃ�������H�ׂ������B
+				PRINTFORML 「出店でまた新しい出そうかと思って色々作ってみたんだけどどうかしら？」
+				PRINTFORML スターが広げたお弁当を開けてみると
+				PRINTFORMW 豪快に焼かれた肉や野菜が甘辛いタレに浸けて焼かれたワイルドな料理が
+				PRINTFORML 大きな重箱にギュウギュウに詰め込まれていた。
+				PRINTFORML 「ちょっと作りすぎたかもしれないけど、これぐらいなら%CALLNAME:MASTER%も食べきれるわ！がんばって！」
+				PRINTFORML 応援してくれるスターを傍らに%CALLNAME:MASTER%はなんとか料理を食べきった。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -2940,10 +2940,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���������オ��I�v
-				PRINTFORML �d���ɂ͔������ʂ�ꂽ�L�m�R�������~���l�߂��Ă����B
-				PRINTFORML �V�N���d�_�ɒu�����t���b�V���ȃL�m�R�B�͍��ɂ������o���c�c�r�N�r�N�����Ă���B
-				PRINTFORML �u���@�̐X�̃L�m�R���蓖���肵�����ɏ�������Ă݂���v
+				PRINTFORML 「さぁ召し上がれ！」
+				PRINTFORML 重箱には美しく彩られたキノコ料理が敷き詰められていた。
+				PRINTFORML 新鮮を重点に置いたフレッシュなキノコ達は今にも動き出し……ビクビク動いている。
+				PRINTFORML 「魔法の森のキノコを手当たりしだいに飾りつけしてみたわ」
 				PRINTFORMW 
 		ENDSELECT
 	ENDIF
@@ -2951,12 +2951,12 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;617,�Ö����ɗU��
-;TFLAG:193(1=�听�� 0=���� -1=���s)(�n�̕�����͑听���̂ݒǉ�
+;617,甘味処に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐は大成功のみ追加
 ;==================================================
 @M_KOJO_SUCCESS_COM_K7_617
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K7_617
@@ -2966,14 +2966,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_617_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2982,10 +2982,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���ꂮ�炢�Ȃ玄������Ă����܂��傤���v
-				PRINTFORMW �u%CALLNAME:MASTER%�͊Ö����H�ׂ�Ď���%CALLNAME:MASTER%�ɗ�����H�ׂĂ��炦��winwin�ˁv
+				PRINTFORML 「これぐらいなら私が作ってあげましょうか」
+				PRINTFORMW 「%CALLNAME:MASTER%は甘味が食べれて私も%CALLNAME:MASTER%に料理を食べてもらえてwinwinね」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -2994,8 +2994,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���c�q�͖�������������B����Ƃ��݂��炵�H�v
-				PRINTFORMW �u�F��Ȗ����y���݂�����B%CALLNAME:MASTER%���ꏏ�ɂ��c�q�𗊂݂܂��傤�v
+				PRINTFORML 「お団子は蜜がいいかしら。それともみたらし？」
+				PRINTFORMW 「色んな味を楽しみたいわ。%CALLNAME:MASTER%も一緒にお団子を頼みましょう」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3006,15 +3006,15 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�ƊÖ����ł��`����H�ׂ��B
-				PRINTFORML �u��A�������v
-				PRINTFORML �u���ł��H�ׂ�ꂻ���ˁB���̂��َq�����ł��炨��������H�v
+				PRINTFORML スターと甘味処でお汁粉を食べた。
+				PRINTFORML 「ん、おいし」
+				PRINTFORML 「幾らでも食べられそうね。他のお菓子も包んでもらおうかしら？」
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;618,�ԉ��i����͕\������Ȃ��͗l�H
+;618,花屋（口上は表示されない模様？
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_618
 CALL TRAIN_MESSAGE
@@ -3023,7 +3023,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_618_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -3031,9 +3031,9 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;620,��ވ�
-;TFLAG:193(1=�݂��o��OK 0=�݂��o���s��
-;ITEM:10X (X=1��p�w�쏑 X=2�����w�쏑 X=3���� X=4�䉾���q
+;620,鈴奈庵
+;TFLAG:193(1=貸し出しOK 0=貸し出し不可
+;ITEM:10X (X=1戦術指南書 X=2調理指南書 X=3字引 X=4御伽草子
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_620
 CALL TRAIN_MESSAGE
@@ -3042,14 +3042,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_620_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3058,11 +3058,11 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u%CALLNAME:MASTER%���`�Ŏ��������؂�悤������v
-				PRINTFORML �u����Ȃ񂩂ǂ��H�v
-				PRINTFORMW �X�^�[�͏Ί�Łw�����w�쏑�G���x%CALLNAME:MASTER%�Ɏ�n�����B
+				PRINTFORML 「%CALLNAME:MASTER%名義で私も何か借りようかしら」
+				PRINTFORML 「これなんかどう？」
+				PRINTFORMW スターは笑顔で『恋愛指南書絵巻』%CALLNAME:MASTER%に手渡した。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3071,9 +3071,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�c�c�����͉����s�v�c�ȋC�z��������v
-				PRINTFORML �X�^�[�͈ꌩ�Ȃ�̕ϓN�������{����Ɏ��_���Ƀy�[�W���߂���B
-				PRINTFORMW �u�l����Ȃ��A���炩�ɗd���̋C�z�A���f�͋֕��̂悤�ˁv
+				PRINTFORML 「……ここは何か不思議な気配が多いわ」
+				PRINTFORML スターは一見なんの変哲も無い本を手に取り神妙にページをめくる。
+				PRINTFORMW 「人じゃない、明らかに妖怪の気配、油断は禁物のようね」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3084,16 +3084,16 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�������炵�b�オ���肻���Ȃ��X�ˁv
-				PRINTFORMW �X�^�[�͊܂ݏ΂����B�����Ƃ������X���𕨐F���Ă���B
+				PRINTFORML 「いたずらし甲斐がありそうなお店ね」
+				PRINTFORMW スターは含み笑いを隠そうともせず店内を物色している。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;621,�ނ������
-;TFLAG:193(0=�ނ�Ȃ� 1�`4=�� 11�`15=���܂��� 610=�؍� 131=���̎�D 21=���[�^�[ 609=�X�̗� 606=���̒�)
-;TFLAG:194(1000�ȏ�Ȃ�TARGET���ނ���)
+;621,釣りをする
+;TFLAG:193(0=釣れない 1～4=魚 11～15=うまい魚 610=木材 131=守矢の守札 21=ローター 609=氷の鱗 606=龍の爪)
+;TFLAG:194(1000以上ならTARGETが釣った)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_621
 CALL TRAIN_MESSAGE
@@ -3102,14 +3102,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_621_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3118,10 +3118,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���ɂ����l��������́v
-				PRINTFORMW �u�܂����̔��e�𐅒��ɕ��荞��Łc�c��k��v
+				PRINTFORML 「私にいい考えがあるの」
+				PRINTFORMW 「まずこの爆弾を水中に放り込んで……冗談よ」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3130,8 +3130,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�c�������̕��ɋC�z���������v
-				PRINTFORMW �u�傩������Ȃ�����C�����Ȃ��Ƃˁv
+				PRINTFORML 「…少し奥の方に気配を感じるわ」
+				PRINTFORMW 「主かもしれないから気をつけないとね」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3142,15 +3142,15 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u��������Α�ʂ��Ǝv�����H�c�O�A���������C�܂���Ȃ̂�v
+				PRINTFORML 「私がいれば大量だと思った？残念、魚も私も気まぐれなのよ」
 				PRINTFORMW 
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;660,�Ǐ�
-;TFLAG:193(�I�������w(1=�E�E(���w�H) 2=���s 3=���w),�I�������p��(4=���s 5=���p��),�I�����G�b�`�Ȗ{(6=���������{ 7=�ی��̈� 8=�J�[�}�X�[�g��))
+;660,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_660
 CALL TRAIN_MESSAGE
@@ -3159,14 +3159,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_660_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORML
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3175,12 +3175,12 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%�����z�����N�̎ʖ{�ɖڂ�ʂ��Ă�ƃX�^�[�����Y���Ă����B
-				PRINTFORML �u����A�d���̗���ǂ�ł�́H���̂��Ƃ�׋����Ă����Ȃ�Ċ�������v
-				PRINTFORML �u���ǕS���͈ꌩ�ɂ�������B�ڂ̑O�̎��������ƌ��Ă������́v
-				PRINTFORMW �X�^�[������グ�Ȃ���A%CALLNAME:MASTER%�̓X�^�[�𖞑�����܂Ŋώ@�����B
+				PRINTFORML %CALLNAME:MASTER%が幻想郷縁起の写本に目を通してるとスターが寄り添ってきた。
+				PRINTFORML 「あら、妖精の欄を読んでるの？私のことを勉強してくれるなんて嬉しいわ」
+				PRINTFORML 「けど百聞は一見にしかずよ。目の前の私をもっと見てもいいの」
+				PRINTFORMW スターを抱き上げながら、%CALLNAME:MASTER%はスターを満足するまで観察した。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3189,9 +3189,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �X�^�[�̓��K�l���N�C�b�Ƃ����Ȃ���Ǐ��ɋ΂���ł���v
-				PRINTFORMW �u���̃��K�l�̓��i�̂�B������Ɣq�؂��Ă�́v
-				PRINTFORML %CALLNAME:MASTER%�̓��K�l���������X�^�[�̗��m�I�Ȗ��͂ɏ���������Ă��܂����B
+				PRINTFORML スターはメガネをクイッとあげながら読書に勤しんでいる」
+				PRINTFORMW 「このメガネはルナのよ。ちょっと拝借してるの」
+				PRINTFORML %CALLNAME:MASTER%はメガネをかけたスターの理知的な魅力に少し見惚れてしまった。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3202,15 +3202,15 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�z�R�����ۂ��đދ��ȏꏊ�˂��v
-				PRINTFORMW �X�^�[�͖ʔ����Ȃ������ɖ{�I�𒭂߂Ă���B
+				PRINTFORML 「ホコリっぽくて退屈な場所ねぇ」
+				PRINTFORMW スターは面白くなさそうに本棚を眺めている。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;698,�����ɓ���
-;TARGET�̕����ɓ���ꍇ�̂ݕ\��
+;698,部屋に入る
+;TARGETの部屋に入る場合のみ表示
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_698
 CALL TRAIN_MESSAGE
@@ -3219,14 +3219,14 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_698_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3235,10 +3235,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���܂蕔���ɗ���ƁA�������Ⴂ���Ă��܂���c%UNICODE(0x2665) *1%�v
-				PRINTFORMW ���w����X�^�[�̖j�͂킸���ɓ��F�ɉΏƂ��Ă����B
+				PRINTFORML 「あまり部屋に来ると、私も勘違いしてしまうわ…%UNICODE(0x2665) *1%」
+				PRINTFORMW 顔を背けるスターの頬はわずかに桃色に火照っていた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3247,8 +3247,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u��������Ⴂ�B���ݕ��̓R�[�q�[�H����Ƃ��^���|�|�R�[�q�[�H�v
-				PRINTFORMW �X�^�[%CALLNAME:MASTER%�ɋC�����Ƙa�₩�ȕ\��Ń|�b�g���������Ă���B
+				PRINTFORML 「いらっしゃい。飲み物はコーヒー？それともタンポポコーヒー？」
+				PRINTFORMW スター%CALLNAME:MASTER%に気がつくと和やかな表情でポットを準備している。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3259,14 +3259,14 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�����̕����ɓ���ɂ̓m�b�N���K�v�ł͂Ȃ�������H�v
-				PRINTFORMW �X�^�[�͂܂�%CALLNAME:MASTER%���x�����Ă���悤���c�B
+				PRINTFORML 「女性の部屋に入るにはノックが必要ではないかしら？」
+				PRINTFORMW スターはまだ%CALLNAME:MASTER%を警戒しているようだ…。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;699,�O�ɏo��
+;699,外に出る
 ;==================================================
 @M_KOJO_MESSAGE_COM_K7_699
 CALL TRAIN_MESSAGE
@@ -3275,7 +3275,7 @@ RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K7_699_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
@@ -3283,17 +3283,17 @@ IF LOCAL
 ENDIF
 RETURN 1
 
-;��������������������������������������������������
-;�h���R�}���h
-;��������������������������������������������������
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;派生コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
-;60,������
-;�O�^�[���G����X�L���V�b�v�R�}���h
-;TFLAG:193(1=�听�� 0=���� -1=���s)(���s����̂�TARGET
+;60,耳かき
+;前ターン膝枕後スキンシップコマンド
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗するのはTARGET
 ;==================================================
 @M_KOJO_SUCCESS_SCOM_K7_60
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_SCOM_K7_60
@@ -3301,14 +3301,14 @@ CALL M_KOJO_MESSAGE_SCOM_K7_60_1
 ;RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K7_60_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3317,10 +3317,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�������ǂ��́H����������c�v
-				PRINTFORMW �ނ��y�����ɝ���%CALLNAME:MASTER%�̎p���X�^�[�͏΂��������Ȃ��玨�������Ă��ꂽ�B
+				PRINTFORML 「ここが良いの？ｺｼｮｺｼｮｺｼｮ…」
+				PRINTFORMW むず痒そうに捩る%CALLNAME:MASTER%の姿をスターは笑いを堪えながら耳かきしてくれた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3329,9 +3329,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���������Ăق������Ȃ�āc����v
-				PRINTFORML �u�I��������B�c�ӂ��`�v
-				PRINTFORMW �X�^�[�͂����΂䂢�����킴�Ƃ炵��%CALLNAME:MASTER%�̎��ɐ��������Ă����B
+				PRINTFORML 「耳かきしてほしいだなんて…んっ」
+				PRINTFORML 「終わったわよ。…ふぅ～」
+				PRINTFORMW スターはこそばゆい息をわざとらしく%CALLNAME:MASTER%の耳に吹きかけてきた。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3342,30 +3342,30 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�͂��A�������v
-				PRINTFORMW %CALLNAME:MASTER%�̓X�^�[�����������������Ŏ₵���|�������c�B
+				PRINTFORML 「はい、耳かき」
+				PRINTFORMW %CALLNAME:MASTER%はスターからもらった耳かきで寂しく掃除した…。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;61,�����܂���
-;(TARGET��������or����)�Y���Q���A�O�^�[����������A�Q�R�}���h
-;���򖳂�
+;61,抱きまくら
+;(TARGET睡眠時間or衰弱)添い寝中、前ターン抱きつく後就寝コマンド
+;分岐無し
 ;==================================================
 @M_KOJO_MESSAGE_SCOM_K7_61
 CALL M_KOJO_MESSAGE_SCOM_K7_61_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K7_61_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3374,10 +3374,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�����������̂ˁc%CALLNAME:MASTER%���āv
-				PRINTFORMW �X�^�[��%CALLNAME:MASTER%�̋��Ɋ�������߂�Ƃ܂ǂ�݂ւƗ����Č������B
+				PRINTFORML 「あたたかいのね…%CALLNAME:MASTER%って」
+				PRINTFORMW スターは%CALLNAME:MASTER%の胸に顔をうずめるとまどろみへと落ちて言った。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3386,8 +3386,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�ӂӁA�������߂�ꂽ��ׂ�Ă��܂������ˁv
-				PRINTFORMW �u�킩���Ă��B%CALLNAME:MASTER%�͂���Ȃ��Ƃ��Ȃ��́v
+				PRINTFORML 「ふふ、抱きしめられたら潰れてしまいそうね」
+				PRINTFORMW 「わかってるわ。%CALLNAME:MASTER%はそんなことしないの」
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3398,23 +3398,23 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%���X�^�[��������ɂ��悤�Ƃ���ƍI�݂ɐQ�]����Ȃ��炩�킳�ꂽ�B
-				PRINTFORML �u���܂�Q���Ŗ\��Ȃ��ŗ~������c�v
+				PRINTFORML %CALLNAME:MASTER%がスターを抱き枕にしようとすると巧みに寝転がりながらかわされた。
+				PRINTFORML 「あまり寝床で暴れないで欲しいわ…」
 				PRINTFORMW 
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;62,�f�R����[
-;�O�^�[�������Ō�L�X����
-;TFLAG:193(1=�听�� 0=���� -1=���s)(�n�̕����򖳂�
-;ABL:�~�](5�ȏ�=������Ȃ�
-;ABL:�e��(5�ȏ�=�Ƃ��
+;62,デコちゅー
+;前ターン頭撫で後キスする
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;ABL:欲望(5以上=物足りない
+;ABL:親密(5以上=照れる
 ;==================================================
 @M_KOJO_SUCCESS_SCOM_K7_62
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_SCOM_K7_62
@@ -3422,14 +3422,14 @@ CALL M_KOJO_MESSAGE_SCOM_K7_62_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K7_62_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
-		PRINTFORMW �u�c����v
-	ELSEIF TALENT:����
+		PRINTFORMW 「…何よ」
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3437,10 +3437,10 @@ IF LOCAL
 			;CASE 0
 				;PRINTFORML 
 			CASEELSE
-				PRINTFORML �X�^�[%CALLNAME:MASTER%����ڌ����Ō��グ�Ȃ���%CALLNAME:MASTER%�̕��̐���͂�ł���B
-				PRINTFORMW �u������x�c���肢���Ă�����������H�v
+				PRINTFORML スター%CALLNAME:MASTER%を上目遣いで見上げながら%CALLNAME:MASTER%の服の裾を掴んでいる。
+				PRINTFORMW 「もう一度…お願いしてもいいかしら？」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3448,8 +3448,8 @@ IF LOCAL
 			CASE 0
 				;PRINTFORML 
 			CASEELSE
-				PRINTFORML �u����A���肪�Ƃ�%CALLNAME:MASTER%�v
-				PRINTFORMW �X�^�[�͏΂݂�������Ƃ��Ԃ��Ƃ΂����%CALLNAME:MASTER%�̖j�ɃL�X��Ԃ����B
+				PRINTFORML 「あら、ありがとう%CALLNAME:MASTER%」
+				PRINTFORMW スターは笑みを向けるとお返しとばかりに%CALLNAME:MASTER%の頬にキスを返した。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3459,20 +3459,20 @@ IF LOCAL
 			CASE 0
 				;PRINTFORML 
 			CASEELSE
-				PRINTFORML �X�^�[�͉��b�ȕ\��ň��������%CALLNAME:MASTER%�̐O���痣�ꂽ�B
-				PRINTFORMW �u���܂肻���䂤���Ƃ͂����債�Ă�����v 
+				PRINTFORML スターは怪訝な表情で一歩下がり%CALLNAME:MASTER%の唇から離れた。
+				PRINTFORMW 「あまりそうゆうことはえんりょしておくわ」 
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;63,�����ƃL�X����
-;�O�^�[���L�X�����L�X����
-;���������EVENT_MESSAGE_COM500.ERB�Q��
+;63,もっとキスする
+;前ターンキスする後キスする
+;分岐条件はEVENT_MESSAGE_COM500.ERB参照
 ;==================================================
 @M_KOJO_SUCCESS_SCOM_K7_63
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_SCOM_K7_63
@@ -3480,15 +3480,15 @@ CALL M_KOJO_MESSAGE_SCOM_K7_63_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K7_63_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3497,10 +3497,10 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML %CALLNAME:MASTER%���Â�悤�ȃL�X���X�^�[���󂯓���A���r�ɉ񂵂���ɃL�X�����߂Ă���B
-				PRINTFORMW �u���b�c�`���c�c�v
+				PRINTFORML %CALLNAME:MASTER%の貪るようなキスをスターも受け入れ、首を腕に回しさらにキスを求めてくる。
+				PRINTFORMW 「ンッ…チュ……」
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3509,7 +3509,7 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u���炠��A�Â���V����ˁc���b�v
+				PRINTFORML 「あらあら、甘えん坊さんね…ンッ」
 				PRINTFORMW 
 		ENDSELECT
 	ELSE
@@ -3521,21 +3521,21 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML ��������%CALLNAME:MASTER%�̐O�ɏ_�炩���ыʂ̊��G������c�B
-				PRINTFORMW �u����ȂɃL�X���������̂Ȃ炱�̃E�T�M�ƈ���[�߂Ă͂ǂ��H�v
-				PRINTFORML %CALLNAME:MASTER%�͊�ɂւ΂�����E�T�M�������������̂Ɋi������n���ƂȂ����B
+				PRINTFORML 尚も迫る%CALLNAME:MASTER%の唇に柔らかい毛玉の感触が当る…。
+				PRINTFORMW 「そんなにキスがしたいのならこのウサギと愛を深めてはどう？」
+				PRINTFORML %CALLNAME:MASTER%は顔にへばりついたウサギを引き剥がすのに格闘するハメとなった。
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;80,�������
-;�f�[�g�o����ړI�n�ɒ����܂ł̊�
-;TFLAG:193(1=�听�� 0=���� -1=���s)
+;80,手を引く
+;デート出発後目的地に着くまでの間
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_SUCCESS_SCOM_K7_80
-;���۔���
-;TFLAG:192(-2=�R�}���h�I���A-1���������s�A0=COM�ˑ��A1=��������or�听��
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_SCOM_K7_80
@@ -3544,14 +3544,14 @@ CALL M_KOJO_MESSAGE_SCOM_K7_80_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K7_80_1
 ;-------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:���Ԓ�~
+	IF FLAG:時間停止
 	ELSEIF CFLAG:318 == 1
 		PRINTFORMW 
-	ELSEIF TALENT:����
+	ELSEIF TALENT:恋慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3560,11 +3560,11 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�}���Ή��Ƃ��������A���̕ӂ����Ȃ���T������̂͂ǂ��H�v
-				PRINTFORML �u��k��B�ł��Q�ĂĂ������ƂȂ�Ĉ���Ȃ���v
-				PRINTFORMW %CALLNAME:MASTER%�̓X�^�[�ɗG�߂��A�������������ɂ߂��B
+				PRINTFORML 「急がば回れとも言うし、その辺を回りながら探索するのはどう？」
+				PRINTFORML 「冗談よ。でも慌てていいことなんて一つもないわ」
+				PRINTFORMW %CALLNAME:MASTER%はスターに宥められ、少しだけ歩を緩めた。
 		ENDSELECT
-	ELSEIF TALENT:�v��
+	ELSEIF TALENT:思慕
 		SELECTCASE RAND:3
 			;CASE 1
 				;PRINTFORML 
@@ -3573,8 +3573,8 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �u�͂��͂��A����ȍQ�ĂȂ��Ă������Ȃ����v
-				PRINTFORMW �X�^�[�͂̂�т肵��������%CALLNAME:MASTER%�ɂ��킹�ĕt���ė��Ă���B
+				PRINTFORML 「はいはい、そんな慌てなくても逃げないわよ」
+				PRINTFORMW スターはのんびりした口調で%CALLNAME:MASTER%にあわせて付いて来ている。
 		ENDSELECT
 	ELSE
 		SELECTCASE RAND:3
@@ -3585,9 +3585,9 @@ IF LOCAL
 				;PRINTFORML 
 				;PRINTFORMW 
 			CASEELSE
-				PRINTFORML �c�����Ă���͂��̃X�^�[�̎肪�₯�ɗ₽���B
-				PRINTFORMW �U��Ԃ��%CALLNAME:MASTER%�͂����̌u�����������Ă����B
-				PRINTFORML �u���\�Ɉ�������Ɖ�ꂿ�Ⴄ����Ȃ��v
+				PRINTFORML …握っているはずのスターの手がやけに冷たい。
+				PRINTFORMW 振り返ると%CALLNAME:MASTER%はただの蛍光灯を握っていた。
+				PRINTFORML 「乱暴に引っ張ると壊れちゃうじゃない」
 		ENDSELECT
 	ENDIF
 ENDIF

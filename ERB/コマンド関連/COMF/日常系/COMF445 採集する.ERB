@@ -1,379 +1,379 @@
-;�̏W����
+﻿;採集する
 @COM445
-#DIM �̏W��
-#DIM �̏W�p���[
-#DIM �̏W�p���[M
-#DIM �̏W�p���[T
-#DIM �y�n�̌b��
+#DIM 採集物
+#DIM 採集パワー
+#DIM 採集パワーM
+#DIM 採集パワーT
+#DIM 土地の恵み
 #DIM CHARA
-#DIM �̏W�ʒu
-;�����炳�܂Ȑl�̕~�n�ł̖��f�̏W�͂�߂�
-SELECTCASE CFLAG:MASTER:���݈ʒu
-	CASE ���z�̔�, 438
-		IF ABL:[[�H��]]:�e�� < 5
+#DIM 採集位置
+;あからさまな人の敷地での無断採集はやめる
+SELECTCASE CFLAG:MASTER:現在位置
+	CASE 太陽の畑, 438
+		IF ABL:[[幽香]]:親密 < 5
 			DRAWLINE
-			PRINTFORML �����Ŗ��f�ō̏W������͔̂��Ɋ댯�ȋC������c
+			PRINTFORML ここで無断で採集をするのは非常に危険な気がする…
 			RETURN -1
 		ENDIF
-	;�V�E�A����
-	CASE �V�E, 833
-		IF ABL:[[�V�q]]:�e�� < 5
+	;天界、桃園
+	CASE 天界, 833
+		IF ABL:[[天子]]:親密 < 5
 			DRAWLINE
-			PRINTFORML �����Ŗ��f�ō̏W������̂̓}�Y���C������c
+			PRINTFORML ここで無断で採集をするのはマズい気がする…
 			RETURN -1
 		ENDIF
 ENDSELECT
 
-�̏W�� = 0
-�̏W�p���[M = 0
-�̏W�p���[T = 0
+採集物 = 0
+採集パワーM = 0
+採集パワーT = 0
 LOCAL:4 = 0
 
-;�Q���Ҕ���
-IF FLAG:�f�[�g���� && !FLAG:70
-	CHARA = FLAG:�f�[�g����
-ELSEIF TARGET && ABL:TARGET:�e�� >= 5 && !FLAG:70
+;参加者判定
+IF FLAG:デート相手 && !FLAG:70
+	CHARA = FLAG:デート相手
+ELSEIF TARGET && ABL:TARGET:親密 >= 5 && !FLAG:70
 	CHARA = TARGET
 ELSE
 	CHARA = 0
 ENDIF
 
-;�y�n�̌b�݁B���ւ���-25�`+25�̊Ԃ������_���ŕ����B�ނ���Q�l�ɁB
-�y�n�̌b�� = FLAG:���ւ��C�x���g / 20 - 25
+;土地の恵み。日替わりで-25～+25の間をランダムで浮動。釣りを参考に。
+土地の恵み = FLAG:日替わりイベント / 20 - 25
 
-SIF ITEM:�O���̓V�H
-	�y�n�̌b�� += 5
+SIF ITEM:三粒の天滴
+	土地の恵み += 5
 
-;�̏W�p���[�ݒ�
-�̏W�p���[M = 10 + TALENT:MASTER:�̏WLv * 10 + ABL:MASTER:���{ * 5 + TFLAG:�K�^�␳ * 10
+;採集パワー設定
+採集パワーM = 10 + TALENT:MASTER:採集Lv * 10 + ABL:MASTER:教養 * 5 + TFLAG:幸運補正 * 10
 SIF ITEM:108
-	�̏W�p���[M += 10
+	採集パワーM += 10
 
 SIF CHARA && !FLAG:70
-	�̏W�p���[T = 10 + TALENT:CHARA:�̏WLv * 10 + ABL:CHARA:���{ * 5
-;�Q���҂ōł��p���[���������̂���ɁA1/2���������P�l�̃p���[�𑫂�
-IF �̏W�p���[M >= �̏W�p���[T
-	�̏W�p���[ = �̏W�p���[M + (�̏W�p���[T / 2)
+	採集パワーT = 10 + TALENT:CHARA:採集Lv * 10 + ABL:CHARA:教養 * 5
+;参加者で最もパワーが高いものを基準に、1/2したもう１人のパワーを足す
+IF 採集パワーM >= 採集パワーT
+	採集パワー = 採集パワーM + (採集パワーT / 2)
 ELSE
-	�̏W�p���[ = �̏W�p���[T + (�̏W�p���[M / 2)
+	採集パワー = 採集パワーT + (採集パワーM / 2)
 ENDIF
-�̏W�ʒu = GATHERING_SPOT(CFLAG:MASTER:���݈ʒu)
+採集位置 = GATHERING_SPOT(CFLAG:MASTER:現在位置)
 REPEAT 5
-	REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%�ƈꏏ�� #  \@�̏W��.%"." * COUNT%
+	REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%と一緒に #  \@採集中.%"." * COUNT%
 	TWAIT 150, 1
 REND
-;�f�o�b�O�p
-;PRINTFORML �̏W�ʒu{�̏W�ʒu}
-;PRINTFORML �̏W�p���[{�̏W�p���[}
+;デバッグ用
+;PRINTFORML 採集位置{採集位置}
+;PRINTFORML 採集パワー{採集パワー}
 
 $TREASURSARCH
 
-CALL Gathering_Drawing(�̏W�ʒu, �̏W�p���[, �y�n�̌b��)
+CALL Gathering_Drawing(採集位置, 採集パワー, 土地の恵み)
 
-�̏W�� = RESULT:0
+採集物 = RESULT:0
 TFLAG:194 = RESULT:1
 VARSET RESULT
-;���s�񐔂��P�񑝂₷
+;試行回数を１回増やす
 LOCAL:4 ++
-;�̏W�����C�ɓ���Ȃ��ꍇ�͈�������
-IF �̏W�� != 0
+;採集物が気に入らない場合は引き直し
+IF 採集物 != 0
 	SETCOLOR 0x00FF00
-	PRINTFORM %ITEMNAME:(�̏W��)%
+	PRINTFORM %ITEMNAME:(採集物)%
 	RESETCOLOR
-	PRINTFORML (�������F{ITEM:(�̏W��)})�����������B�̏W���܂����H
-	CALL ASK_YN
+	PRINTFORML (所持数：{ITEM:(採集物)})が見つかった。採集しますか？
+	CALL ASK_YN("採集する","探し直す")
 	IF !RESULT
 		CLEARLINE 4
 	ELSE
 		CLEARLINE 4
-		�̏W�� = 0
+		採集物 = 0
 		TFLAG:194 = 0
 		REPEAT 5
-			REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%�ƈꏏ�� #  \@�̏W��.%"." * COUNT%
+			REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%と一緒に #  \@採集中.%"." * COUNT%
 			TWAIT 150, 1
 		REND
 	ENDIF
 ENDIF
 
-;���s�񐔂R��ȉ��ō̏W�����m�ۂ���Ă��Ȃ��ꍇ�̓��[�v
-SIF LOCAL:4 <= 3 && �̏W�� == 0
+;試行回数３回以下で採集物が確保されていない場合はループ
+SIF LOCAL:4 <= 3 && 採集物 == 0
 	GOTO TREASURSARCH
 
-;�A�C�e�����菈�� 99�ȏ�ɂȂ�Ȃ��悤�ɂ���
-IF �̏W�� != 0
-	LOCALS = %ITEMNAME:�̏W��%
+;アイテム入手処理 99個以上にならないようにする
+IF 採集物 != 0
+	LOCALS = %ITEMNAME:採集物%
 	CALL GET_ITEM(LOCALS, TFLAG:194 , 2)
 ENDIF
 
-;��{�̌o��
-EXP:MASTER:�̏W�o�� ++
-SIF !�̏W��
-	EXP:MASTER:�̏W�o�� += 2
+;基本の経験
+EXP:MASTER:採集経験 ++
+SIF !採集物
+	EXP:MASTER:採集経験 += 2
 SIF CHARA
-	EXP:CHARA:�̏W�o�� ++
+	EXP:CHARA:採集経験 ++
 
 SIF ITEM:108 && !RAND:2
-	EXP:MASTER:�̏W�o�� ++
+	EXP:MASTER:採集経験 ++
 
-SIF ABL:MASTER:���{ <= 2
-	EXP:MASTER:�w�K�o�� ++
+SIF ABL:MASTER:教養 <= 2
+	EXP:MASTER:学習経験 ++
 
-;�\�͍��ŋ����Ă��炤�E�����Ă�����
-IF �̏W�p���[M >= �̏W�p���[T && CHARA
-	EXP:CHARA:�̏W�o�� ++
+;能力差で教えてもらう・教えてあげる
+IF 採集パワーM >= 採集パワーT && CHARA
+	EXP:CHARA:採集経験 ++
 ELSEIF CHARA
-	EXP:MASTER:�̏W�o�� ++
+	EXP:MASTER:採集経験 ++
 ENDIF
 
-;�f�[�g�o��
-IF CHK_DATENOW(CFLAG:CHARA:�f�[�g��) && CHARA > 0
-	EXP:MASTER:�f�[�g�o�� ++
-	EXP:CHARA:�f�[�g�o�� ++
+;デート経験
+IF CHK_DATENOW(CFLAG:CHARA:デート中) && CHARA > 0
+	EXP:MASTER:デート経験 ++
+	EXP:CHARA:デート経験 ++
 ENDIF
 
-;���Ԓ�~����TSP��
+;時間停止時はTSP減
 IF FLAG:70
 	BASE:MASTER:TSP -= 120
 ELSE
-	;���Ԍo��
+	;時間経過
 	TIME += 60
-	;�̗͌����͐퓬�\�͂ɂ���Č����}��
-	DOWNBASE:MASTER:�̗� = 180 - (ABL:MASTER:�퓬�\�� * 15)
-	DOWNBASE:MASTER:�C�� = 150 
+	;体力減少は戦闘能力によって減少抑制
+	DOWNBASE:MASTER:体力 = 180 - (ABL:MASTER:戦闘能力 * 15)
+	DOWNBASE:MASTER:気力 = 150 
 ENDIF
 
-;�Q���҂̃\�[�X,����R�}���h�������󂯂Ȃ��̂ōT���߂�,������Ȃ��Ɣ���
+;参加者のソース,同一コマンド制限を受けないので控えめに,見つからないと半減
 IF CHARA > 0
-	;�Œ�Ŋl������\�[�X
-	SOURCE:CHARA:���y = 300
-	SOURCE:CHARA:� = 50
+	;固定で獲得するソース
+	SOURCE:CHARA:歓楽 = 300
+	SOURCE:CHARA:情愛 = 50
 	
-	;ABL:�]�����݂�
-	IF ABL:�]�� <= 1
-		SOURCE:CHARA:���y += (ABL:�]�� * 40)
-		SOURCE:CHARA:� += (ABL:�e�� * 20)
-	ELSEIF ABL:�]�� <= 3
-		SOURCE:CHARA:���y += 200 + (ABL:�]�� * 40)
-		SOURCE:CHARA:� += 50 + (ABL:�e�� * 30)
-	ELSEIF ABL:�]�� <= 5
-		SOURCE:CHARA:���y += 500 + (ABL:�]�� * 40)
-		SOURCE:CHARA:� += 200 + (ABL:�e�� * 30)
-	ELSEIF ABL:�]�� <= 8
-		SOURCE:CHARA:���y += 750 + (ABL:�]�� * 60)
-		SOURCE:CHARA:� += 300 + (ABL:�e�� * 40)
-	ELSEIF ABL:�]�� <= 11
-		SOURCE:CHARA:���y += 1000 + (ABL:�]�� * 60)
-		SOURCE:CHARA:� += 600 + (ABL:�e�� * 40)
+	;ABL:従順をみる
+	IF ABL:従順 <= 1
+		SOURCE:CHARA:歓楽 += (ABL:従順 * 40)
+		SOURCE:CHARA:情愛 += (ABL:親密 * 20)
+	ELSEIF ABL:従順 <= 3
+		SOURCE:CHARA:歓楽 += 200 + (ABL:従順 * 40)
+		SOURCE:CHARA:情愛 += 50 + (ABL:親密 * 30)
+	ELSEIF ABL:従順 <= 5
+		SOURCE:CHARA:歓楽 += 500 + (ABL:従順 * 40)
+		SOURCE:CHARA:情愛 += 200 + (ABL:親密 * 30)
+	ELSEIF ABL:従順 <= 8
+		SOURCE:CHARA:歓楽 += 750 + (ABL:従順 * 60)
+		SOURCE:CHARA:情愛 += 300 + (ABL:親密 * 40)
+	ELSEIF ABL:従順 <= 11
+		SOURCE:CHARA:歓楽 += 1000 + (ABL:従順 * 60)
+		SOURCE:CHARA:情愛 += 600 + (ABL:親密 * 40)
 	ELSE
-		SOURCE:CHARA:���y += 1600 + (ABL:�]�� * 30)
-		SOURCE:CHARA:� += 1000 + (ABL:�e�� * 20)
+		SOURCE:CHARA:歓楽 += 1600 + (ABL:従順 * 30)
+		SOURCE:CHARA:情愛 += 1000 + (ABL:親密 * 20)
 	ENDIF
-	SIF CHARA != FLAG:�f�[�g���� 
-		SOURCE:CHARA:� = 0
+	SIF CHARA != FLAG:デート相手 
+		SOURCE:CHARA:情愛 = 0
 	
-	;�D���x�݂͂Ȃ�
+	;好感度はみない
 	
-	SOURCE:CHARA:�� = 200 + 100 * ABL:�]��
-	SOURCE:CHARA:���� = 200 + 100 * ABL:�T�h���C
+	SOURCE:CHARA:受動 = 200 + 100 * ABL:従順
+	SOURCE:CHARA:征服 = 200 + 100 * ABL:サドっ気
 	
-	;�̏W���ʂ��݂�A�A�C�e�����i�ɉ����ĂƂ肠�����ݒ�
-	IF �̏W��
-		SELECTCASE ITEMPRICE:(�̏W��)
+	;採集成果をみる、アイテム価格に応じてとりあえず設定
+	IF 採集物
+		SELECTCASE ITEMPRICE:(採集物)
 			CASE 1 TO 499
-				TIMES SOURCE:CHARA:���y , 1.00
-				TIMES SOURCE:CHARA:�� , 1.00
-				TIMES SOURCE:CHARA:���� , 1.00
-				SOURCE:CHARA:�B�� = 80
+				TIMES SOURCE:CHARA:歓楽 , 1.00
+				TIMES SOURCE:CHARA:受動 , 1.00
+				TIMES SOURCE:CHARA:征服 , 1.00
+				SOURCE:CHARA:達成 = 80
 			CASE 500 TO 999
-				TIMES SOURCE:CHARA:���y , 1.10
-				TIMES SOURCE:CHARA:�� , 1.10
-				TIMES SOURCE:CHARA:���� , 1.10
-				SOURCE:CHARA:�B�� = 115
+				TIMES SOURCE:CHARA:歓楽 , 1.10
+				TIMES SOURCE:CHARA:受動 , 1.10
+				TIMES SOURCE:CHARA:征服 , 1.10
+				SOURCE:CHARA:達成 = 115
 			CASE 1000 TO 2999
-				TIMES SOURCE:CHARA:���y , 1.25
-				TIMES SOURCE:CHARA:�� , 1.25
-				TIMES SOURCE:CHARA:���� , 1.15
-				SOURCE:CHARA:�B�� = 125
+				TIMES SOURCE:CHARA:歓楽 , 1.25
+				TIMES SOURCE:CHARA:受動 , 1.25
+				TIMES SOURCE:CHARA:征服 , 1.15
+				SOURCE:CHARA:達成 = 125
 			CASE 3000 TO 5999
-				TIMES SOURCE:CHARA:���y , 1.50
-				TIMES SOURCE:CHARA:�� , 1.50
-				TIMES SOURCE:CHARA:���� , 1.25
-				SOURCE:CHARA:�B�� = 150
+				TIMES SOURCE:CHARA:歓楽 , 1.50
+				TIMES SOURCE:CHARA:受動 , 1.50
+				TIMES SOURCE:CHARA:征服 , 1.25
+				SOURCE:CHARA:達成 = 150
 			CASE 6000 TO 9999
-				TIMES SOURCE:CHARA:���y , 1.75
-				TIMES SOURCE:CHARA:�� , 1.75
-				TIMES SOURCE:CHARA:���� , 1.50
-				SOURCE:CHARA:�B�� = 200
+				TIMES SOURCE:CHARA:歓楽 , 1.75
+				TIMES SOURCE:CHARA:受動 , 1.75
+				TIMES SOURCE:CHARA:征服 , 1.50
+				SOURCE:CHARA:達成 = 200
 			CASE 10000 TO 14999
-				TIMES SOURCE:CHARA:���y , 2.00
-				TIMES SOURCE:CHARA:�� , 2.00
-				TIMES SOURCE:CHARA:���� , 1.75
-				SOURCE:CHARA:�B�� = 300
+				TIMES SOURCE:CHARA:歓楽 , 2.00
+				TIMES SOURCE:CHARA:受動 , 2.00
+				TIMES SOURCE:CHARA:征服 , 1.75
+				SOURCE:CHARA:達成 = 300
 			CASEELSE
-				TIMES SOURCE:CHARA:���y , 2.25
-				TIMES SOURCE:CHARA:�� , 2.25
-				TIMES SOURCE:CHARA:���� , 2.00
-				SOURCE:CHARA:�B�� = 350
+				TIMES SOURCE:CHARA:歓楽 , 2.25
+				TIMES SOURCE:CHARA:受動 , 2.25
+				TIMES SOURCE:CHARA:征服 , 2.00
+				SOURCE:CHARA:達成 = 350
 		ENDSELECT
-	;������Ȃ�
+	;見つからない
 	ELSE
-		TIMES SOURCE:CHARA:���y , 0.50
-		TIMES SOURCE:CHARA:�� , 0.50
-		TIMES SOURCE:CHARA:���� , 0.50
+		TIMES SOURCE:CHARA:歓楽 , 0.50
+		TIMES SOURCE:CHARA:受動 , 0.50
+		TIMES SOURCE:CHARA:征服 , 0.50
 	ENDIF
-	;�̏W���̃L�����ɉ������ŗL�����i�㏑���j
-	SELECTCASE �̏W��
-		;�J�G��
+	;採集物のキャラに応じた固有反応（上書き）
+	SELECTCASE 採集物
+		;カエル
 		CASE 706
-		;�`���m
-			IF CHARA == [[�`���m]]
-				TIMES SOURCE:CHARA:���y , 2.00
-				TIMES SOURCE:CHARA:�� , 2.00
-				TIMES SOURCE:CHARA:���� , 2.00
-			;�z�K�q
-			ELSEIF CHARA == [[�z�K�q]]
-				TIMES SOURCE:CHARA:���y , 0.50
-				TIMES SOURCE:CHARA:�� , 0.50
-				TIMES SOURCE:CHARA:���� , 0.50
+		;チルノ
+			IF CHARA == [[チルノ]]
+				TIMES SOURCE:CHARA:歓楽 , 2.00
+				TIMES SOURCE:CHARA:受動 , 2.00
+				TIMES SOURCE:CHARA:征服 , 2.00
+			;諏訪子
+			ELSEIF CHARA == [[諏訪子]]
+				TIMES SOURCE:CHARA:歓楽 , 0.50
+				TIMES SOURCE:CHARA:受動 , 0.50
+				TIMES SOURCE:CHARA:征服 , 0.50
 			ELSE
-				TIMES SOURCE:CHARA:���y , 1.25
-				TIMES SOURCE:CHARA:�� , 1.00
-				TIMES SOURCE:CHARA:���� , 1.00
+				TIMES SOURCE:CHARA:歓楽 , 1.25
+				TIMES SOURCE:CHARA:受動 , 1.00
+				TIMES SOURCE:CHARA:征服 , 1.00
 			ENDIF
-			SOURCE:CHARA:�B�� = 110
+			SOURCE:CHARA:達成 = 110
 	ENDSELECT
 ENDIF
 
-;�t���O�����n��
-TFLAG:SELECTCOM�̕��� = �̏W��
+;フラグ引き渡し
+TFLAG:SELECTCOMの分岐 = 採集物
 
 RETURN 1
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;�̏W����
+;採集する
 @COM_ABLE445
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(445)
 	RETURN RESULT
-;�̏W�ł���ꏊ�ł���
-SIF !GATHERING_SPOT(CFLAG:MASTER:���݈ʒu)
+;採集できる場所である
+SIF !GATHERING_SPOT(CFLAG:MASTER:現在位置)
 	RETURN 0
-;�f�[�g���̓f�[�g����Ƃ���
-SIF FLAG:�f�[�g���� && TARGET != FLAG:�f�[�g����
+;デート中はデート相手とだけ
+SIF FLAG:デート相手 && TARGET != FLAG:デート相手
 	RETURN 0
-;������
-SIF CFLAG:MASTER:����
+;睡眠中
+SIF CFLAG:MASTER:睡眠
 	RETURN 0
-SIF CFLAG:���ӂ�
+SIF CFLAG:うふふ
 	RETURN 0
-;�̗́E�C�͕s��
-SIF BASE:MASTER:�C�� < 650 || BASE:MASTER:�̗� < 680
+;体力・気力不足
+SIF BASE:MASTER:気力 < 650 || BASE:MASTER:体力 < 680
 	RETURN 0
-;���Ԓ�~�����\�i���j
+;時間停止中も可能（仮）
 ;SIF FLAG:70
 ;	RETURN 0
 RETURN 1
 
 ;-----------------------------------------------------------
-;���݈ʒu����̏W�X�|�b�g������o���֐�
-;ARG		���݈ʒu
-;ARG:1		@ShowGatheringSpots����̎Q�Ɨp
-;RETURN		0 �Y���Ȃ�	1�`30 �X�A����	31�`60 ���n		61�` ����
-;COMMENT	�ꏊ��ǉ������ꍇ�ACASE��ύX�̎�
+;現在位置から採集スポットを割り出す関数
+;ARG		現在位置
+;ARG:1		@ShowGatheringSpotsからの参照用
+;RETURN		0 該当なし	1～30 森、草原	31～60 水系		61～ 特殊
+;COMMENT	場所を追加した場合、CASEを変更の事
 ;-----------------------------------------------------------
 @GATHERING_SPOT(ARG, ARG:1)
 #FUNCTION
 IF !IN_HOME(ARG) && !ARG:1
-;�T�u�}�b�v�Ȃǂł̔���
+;サブマップなどでの判定
 	SELECTCASE ARG
-		CASE 50				;�d���̑��
+		CASE 50				;妖精の大樹
 			SIF MAIN_MAP != 0
 				RETURNF 1
-		CASE �Ίp�̒|��		;430 ���C���}�b�v�ł́u�n�����v���w�肷�邽�ߏ��O
+		CASE 斜角の竹林		;430 メインマップでは「地下室」を指定するため除外
 			SIF MAIN_MAP != 4
 				RETURNF 2
-		CASE �����̋u
+		CASE 無名の丘
 			RETURNF 3
-		CASE ���z�̔�
+		CASE 太陽の畑
 			RETURNF 4
-		CASE �Ďv�̓�
+		CASE 再思の道
 			RETURNF 5
-		CASE �Ö؂̑��		;530
+		CASE 古木の大樹		;530
 			SIF MAIN_MAP != 5
 				RETURNF 6
-		CASE 630	;�O�r�̐�`���E�ɂ�����}���q�K
+		CASE 630	;三途の川～冥界におけるマヨヒガ
 			SIF MAIN_MAP != 6
 				RETURNF 7
-		CASE �ފ�
+		CASE 彼岸
 			RETURNF 8
-		CASE �[�̎��C
+		CASE 麓の樹海
 			SIF MAIN_MAP != 7
 				RETURNF 11
-		CASE ��i�̋u
+		CASE 絶景の丘
 			SIF MAIN_MAP != 8
 				RETURNF 12
-		CASE �V�E
+		CASE 天界
 			RETURNF 13
-		CASE ���с`���l
+		CASE 桃林～砂浜
 			RETURNF 14
-		CASE ���̌�
+		CASE 霧の湖
 			SIF MAIN_MAP != 3
 				RETURNF 31
-		CASE �O�r�̐�
+		CASE 三途の川
 			RETURNF 32
-		CASE �����̑�
+		CASE 玄武の沢
 			SIF MAIN_MAP != 7
 				RETURNF 33
-		CASE ���寂̒r
+		CASE 大蝦蟇の池
 			SIF MAIN_MAP != 7
 				RETURNF 34
-		CASE ��V�̑�
+		CASE 九天の滝
 			SIF MAIN_MAP != 8
 				RETURNF 35
-		CASE �R�̌�
+		CASE 山の湖
 			SIF MAIN_MAP != 8
 				RETURNF 36
-		CASE �n���̐[��
+		CASE 地獄の深道
 			SIF MAIN_MAP != 9
 				RETURNF 37
-		CASE ��n
+		CASE 墓地
 			RETURNF 61
-		CASE ������
+		CASE 無縁塚
 			RETURNF 62
-		CASE �Ԍ���n���Z���^�[
+		CASE 間欠泉地下センター
 			RETURNF 64
-		CASE �ܔM�n����
+		CASE 灼熱地獄跡
 			RETURNF 65
-		CASE ���z����
+		CASE 幻想風穴
 			SIF MAIN_MAP != 9
 				RETURNF 66
-		CASE �Â��̊C
+		CASE 静かの海
 			RETURNF 67
 	ENDSELECT
 ELSE
-	;���C���}�b�v�ł̔���
+	;メインマップでの判定
 	SELECTCASE ARG
-		;����_�ЁF����̐X
+		;博霊神社：鎮守の森
 		CASE 25
 			RETURNF 1
-		;���@���F��n
+		;命蓮寺：墓地
 		CASE 121
 			RETURNF 61
-		;�g���فF�Δ�
+		;紅魔館：湖畔
 		CASE 343
 			RETURNF 31
-		;�i�����F�Ίp�̒|�сA�����̋u�A���z�̔�
+		;永遠亭：斜角の竹林、無名の丘、太陽の畑
 		CASE 433
 			RETURNF 2
 		CASE 436
 			RETURNF 3
 		CASE 438
 			RETURNF 4
-		;���@�̐X�F�����ˁA�L�m�R�Q���n�A�Ďv�̓��A�Ö؂̑��
+		;魔法の森：無縁塚、キノコ群生地、再思の道、古木の大樹
 		CASE 506
 			RETURNF 62
 		CASE 507
@@ -382,12 +382,12 @@ ELSE
 			RETURNF 5
 		CASE 540
 			RETURNF 6
-		;���E�F�ފ݁A���_�@����
+		;冥界：彼岸、八雲邸玄関
 		CASE 604
 			RETURNF 8
 		CASE 630
 			RETURNF 7
-		;�d���̎R�R�[�F��֑������A�����̑�A�����A���寂̒r�A�n���Ԍ���Z���^�[
+		;妖怪の山山麓：沢へ続く道、玄武の沢、中腹、大蝦蟇の池、地下間欠泉センター
 		CASE 702
 			RETURNF 9
 		CASE 703
@@ -398,7 +398,7 @@ ELSE
 			RETURNF 34
 		CASE 712
 			RETURNF 64
-		;�d���̎R�R���F����A��̗��A�ΔȁA����
+		;妖怪の山山頂：頂上、滝の裏、湖畔、桃園
 		CASE 805
 			RETURNF 12
 		CASE 806
@@ -407,137 +407,142 @@ ELSE
 			RETURNF 36
 		CASE 833
 			RETURNF 13
-		;�n��F�ܔM�n���ՁA��݁A�c���̒�
+		;地底：灼熱地獄跡、川岸、縦穴の底
 		CASE 928
 			RETURNF 65
 		CASE 945
 			RETURNF 37
 		CASE 948
 			RETURNF 66
+		;月:桃林～砂浜、入り江
+		CASE 1014, 1015
+			RETURNF 14
+		CASE 1016
+			RETURNF 67
 	ENDSELECT
 ENDIF
 RETURNF 0
 
 ;-------------------------------------------------
-;���̍̏W�X�|�b�g�ł̍̏W���̏o�����������֐�
-;�A�C�e���ԍ�ARG:0
-;GATHERING_SPOT(ARG)�̕Ԃ�lARG:1�i�̏W�X�|�b�g�j  ��
-;�o���ۂ𐔎��ŕԂ� �o��==1 ��o��==0
-;�A�C�e����ǉ������ꍇ�́AGROUPMATCH���ɂ��ꂼ��ǋL
+;その採集スポットでの採集物の出現判定をする関数
+;アイテム番号ARG:0
+;GATHERING_SPOT(ARG)の返り値ARG:1（採集スポット）  の
+;出現可否を数字で返す 出現==1 非出現==0
+;アイテムを追加した場合は、GROUPMATCH内にそれぞれ追記
 ;-------------------------------------------------
 @GATHERING_PRODUCT(ARG:0, ARG:1)
 #FUNCTION
 
 SELECTCASE ARG:1
-	;����̐X�A�d���̑��
+	;鎮守の森、妖精の大樹
 	CASE 1
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 607, 608, 611, 612, 616, 619, 621, 622, 626, 627, 628, 636)
 			RETURNF 1
-	;�Ίp�̒|��
+	;斜角の竹林
 	CASE 2
 		SIF GROUPMATCH(ARG:0, 607, 608, 611, 612, 613, 618, 619, 629, 635, 640)
 			RETURNF 1
-	;�����̋u
+	;無名の丘
 	CASE 3
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 603, 612, 616, 620, 626, 627, 631, 636, 638)
 			RETURNF 1
-	;���z�̔�
+	;太陽の畑
 	CASE 4
 		SIF GROUPMATCH(ARG:0, 612, 613, 614, 615, 617, 618, 619, 620, 623, 624, 626, 627)
 			RETURNF 1
-	;�Ďv�̓�
+	;再思の道
 	CASE 5
 		SIF GROUPMATCH(ARG:0, 612, 614, 619, 624, 631, 632, 638)
 			RETURNF 1
-	;�Ö؂̑��
+	;古木の大樹
 	CASE 6
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 603, 604, 605, 607, 608, 611, 612, 616, 618, 621, 622, 623, 625, 626, 627, 628)
 			RETURNF 1
-	;�}���q�K
+	;マヨヒガ
 	CASE 7
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 603, 607, 608, 611, 612, 616, 617, 619, 621, 622, 626, 627, 628)
 			RETURNF 1
-	;�ފ�
+	;彼岸
 	CASE 8
 		SIF GROUPMATCH(ARG:0, 600, 601, 607, 608, 612, 614, 620, 624, 638)
 			RETURNF 1
-	;�R���E��֑�����
+	;山道・沢へ続く道
 	CASE 9
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 607, 608, 611, 612, 616, 617, 621, 622, 626, 627, 628, 636)
 			RETURNF 1
-	;�R���E����
+	;山道・中腹
 	CASE 10
 		SIF GROUPMATCH(ARG:0, 611, 613, 616, 619, 621, 622, 623, 633)
 			RETURNF 1
-	;�[�̎��C
+	;麓の樹海
 	CASE 11
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 607, 608, 611, 612, 613, 616, 617, 619, 621, 622, 623, 626, 627, 628, 633)
 			RETURNF 1
-	;��i�̋u�A����
+	;絶景の丘、頂上
 	CASE 12
 		SIF GROUPMATCH(ARG:0, 602, 603, 607, 608, 611, 612, 615, 616, 619, 621, 622, 625, 626, 627, 628)
 			RETURNF 1
-	;�V�E�A����
+	;天界、桃園
 	CASE 13
 		SIF GROUPMATCH(ARG:0, 617, 623, 630)
 			RETURNF 1
-	;���с`���l
+	;桃林～砂浜
 	CASE 14
 		SIF GROUPMATCH(ARG:0, 607, 608, 613, 617, 618, 624, 625, 630)
 			RETURNF 1
-	;���̌΁A�Δ�(�g����)
+	;霧の湖、湖畔(紅魔館)
 	CASE 31
 		SIF GROUPMATCH(ARG:0, 606, 607, 608, 609, 611, 612, 617, 624, 633, 706)
 			RETURNF 1
-	;�O�r�̐�
+	;三途の川
 	CASE 32
 		SIF GROUPMATCH(ARG:0, 607, 608, 612, 614, 631, 638, 706)
 			RETURNF 1
-	;�����̑�
+	;玄武の沢
 	CASE 33
 		SIF GROUPMATCH(ARG:0, 606, 607, 609, 611, 612, 618, 635, 706)
 			RETURNF 1
-	;���寂̒r
+	;大蝦蟇の池
 	CASE 34
 		SIF GROUPMATCH(ARG:0, 604, 612, 620, 631, 636, 706)
 			RETURNF 1
-	;��V�̑�A��̗�
+	;九天の滝、滝の裏
 	CASE 35
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 606, 609, 611, 613, 631, 634, 706)
 			RETURNF 1
-	;�R�̌΁A�Δȁi�d���̎R�R���j
+	;山の湖、湖畔（妖怪の山山頂）
 	CASE 36
 		SIF GROUPMATCH(ARG:0, 606, 607, 609, 611, 612, 618, 632, 706)
 			RETURNF 1
-	;�n���̐[���A���
+	;地獄の深道、川岸
 	CASE 37
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 604, 606, 609, 620, 631, 633, 636, 706)
 			RETURNF 1
-	;��n
+	;墓地
 	CASE 61
 		SIF GROUPMATCH(ARG:0, 601, 602, 604, 614, 620, 631, 636, 638)
 			RETURNF 1
-	;������
+	;無縁塚
 	CASE 62
 		SIF GROUPMATCH(ARG:0, 604, 606, 609, 631, 634, 635, 636, 638)
 			RETURNF 1
-	;�L�m�R�Q���n
+	;キノコ群生地
 	CASE 63
 		SIF GROUPMATCH(ARG:0, 600, 601, 602, 603, 604, 605, 605, 629)
 			RETURNF 1
-	;�Ԍ���n���Z���^�[
+	;間欠泉地下センター
 	CASE 64
 		SIF GROUPMATCH(ARG:0, 632, 634, 637)
 			RETURNF 1
-	;�ܔM�n����
+	;灼熱地獄跡
 	CASE 65
 		SIF GROUPMATCH(ARG:0, 631, 634, 635, 637, 638)
 			RETURNF 1
-	;���z�����A�c���̒�
+	;幻想風穴、縦穴の底
 	CASE 66
 		SIF GROUPMATCH(ARG:0, 602, 604, 631, 632)
 			RETURNF 1
-	;�Â��̊C
+	;静かの海
 	CASE 67
 		SIF GROUPMATCH(ARG:0, 639)
 			RETURNF 1
@@ -545,11 +550,11 @@ ENDSELECT
 RETURNF 0
 
 ;-------------------------------------------------
-;�̏W���̋G�߂��Ƃ̏o������
-;�A�C�e���ԍ�ARG:0�̋G�߂��Ƃ�
-;�o���ۂ𐔎��ŕԂ��֐� �o��==1 ��o��==0
-;�A�C�e����ǉ������ꍇ�́ACASE�ɒǋL
-;ARG:1 �ɍ̏W�n�_������ƁA�ȉ��̃��X�g�p�̎��ɕϊ� �ȗ���
+;採集物の季節ごとの出現判定
+;アイテム番号ARG:0の季節ごとの
+;出現可否を数字で返す関数 出現==1 非出現==0
+;アイテムを追加した場合は、CASEに追記
+;ARG:1 に採集地点を入れると、以下のリスト用の式に変換 省略可
 ;-------------------------------------------------
 @GATHERING_SEASON(ARG:0, ARG:1 = 0)
 #FUNCTION
@@ -559,31 +564,31 @@ SIF GatheringSeason
 	LOCAL = GatheringSeason
 
 SELECTCASE LOCAL
-	;�t:
+	;春:
 	CASE 1
 		SELECTCASE ARG:0
 			CASE 600 TO 602, 604 TO 608, 610 TO 613, 616, 618 TO 627, 629, 631 TO 640, 706
 				RETURNF 1
 		ENDSELECT
-	;��
+	;夏
 	CASE 2
 		SELECTCASE ARG:0
 			CASE 600 TO 601, 603, 606 TO 608, 612 TO 613, 618 TO 627, 630 TO 640, 706
 				RETURNF 1
 		ENDSELECT
-	;�H
+	;秋
 	CASE 3
 		SELECTCASE ARG:0
 			CASE 600 TO 608, 611 TO 614, 616 TO 623, 625 TO 628, 631 TO 640, 706
 				RETURNF 1
 		ENDSELECT
-	;�~
+	;冬
 	CASE 4
-		;�V�E�A�n��A���ƃL�m�R�Q���n�͉ĂƂ݂Ȃ��č̏W�\
+		;天界、地底、月とキノコ群生地は夏とみなして採集可能
 		IF ARG:1
 			LOCAL:1 =ARG:1
 		ELSE
-			LOCAL:1 = GATHERING_SPOT(CFLAG:MASTER:���݈ʒu)
+			LOCAL:1 = GATHERING_SPOT(CFLAG:MASTER:現在位置)
 		ENDIF
 
 		IF GROUPMATCH(LOCAL:1, 13, 14, 37, 63, 64, 65, 66, 67)
@@ -602,10 +607,10 @@ RETURNF 0
 
 @SHOW_GATHERING_LIST
 #DIM PLACE
-PRINTFORML �̏W�ꏊ�ꗗ
-CALL COLORMESSAGE(@"�����f�ށ@",C_YELLOW)
-CALL COLORMESSAGE(@"�����f�ށ@",C_P_GREEN)
-CALL COLORMESSAGE(@"�ō����f��",C_AQUA)
+PRINTFORML 採集場所一覧
+CALL COLORMESSAGE(@"中級素材　",C_YELLOW)
+CALL COLORMESSAGE(@"高級素材　",C_P_GREEN)
+CALL COLORMESSAGE(@"最高級素材",C_AQUA)
 PRINTFORML 
 DRAWLINE
 FOR LOCAL,1, 90
@@ -615,7 +620,7 @@ FOR LOCAL,1, 90
 NEXT
 PRINTFORML 
 DRAWLINE
-PRINTFORML [99] ��߂�
+PRINTFORML [99] やめる
 INPUT
 PLACE = RESULT
 IF ForagePlaceName(PLACE) != ""
@@ -630,10 +635,10 @@ ENDIF
 @SHOW_GATHERING_LIST_SELECT(PLACE)
 #DIM PLACE
 DRAWLINE
-PRINTFORML �̏W�\���ꗗ
-CALL COLORMESSAGE(@"�����f�ށ@",C_YELLOW)
-CALL COLORMESSAGE(@"�����f�ށ@",C_P_GREEN)
-CALL COLORMESSAGE(@"�ō����f��",C_AQUA)
+PRINTFORML 採集可能物一覧
+CALL COLORMESSAGE(@"中級素材　",C_YELLOW)
+CALL COLORMESSAGE(@"高級素材　",C_P_GREEN)
+CALL COLORMESSAGE(@"最高級素材",C_AQUA)
 PRINTFORML 
 DRAWLINE
 
@@ -655,30 +660,30 @@ FOR LOCAL,600,710
 		LOCALS = %ITEMNAME:LOCAL%
 		IF ITEMPRICE:LOCAL >= 1000
 			SETCOLOR C_YELLOW
-			SIF ABL:MASTER:���{ < 1
-				LOCALS = �H�H�H
+			SIF ABL:MASTER:教養 < 1
+				LOCALS = ？？？
 		ENDIF
 		IF ITEMPRICE:LOCAL >= 3000
 			SETCOLOR C_P_GREEN
-			SIF ABL:MASTER:���{ < 2
-				LOCALS = �H�H�H
+			SIF ABL:MASTER:教養 < 2
+				LOCALS = ？？？
 		ENDIF
 		IF ITEMPRICE:LOCAL >= 10000
 			SETCOLOR C_AQUA
-			SIF ABL:MASTER:���{ < 3
-				LOCALS = �H�H�H
+			SIF ABL:MASTER:教養 < 3
+				LOCALS = ？？？
 		ENDIF
-		;�G�ߏ����𖞂����Ă��Ȃ��ꍇ�͊D�F�\�L��
+		;季節条件を満たしていない場合は灰色表記に
 		SIF !GATHERING_SEASON(LOCAL, PLACE)
 			SETCOLOR 0x606060
 
-		PRINTFORM %LOCALS%�@
+		PRINTFORM %LOCALS%　
 	ENDIF
 	RESETCOLOR
 NEXT
 
 ;-----------------------------
-;�����Ŏw�肵�����i�͈͓��̑f�ނ̒����烉���_���ɓ���
+;引数で指定した価格範囲内の素材の中からランダムに入手
 ;-----------------------------
 @GetRandMaterial(QYT, PriceRange:0, PriceRange:1)
 #DIM PriceRange, 2
@@ -690,10 +695,10 @@ cNumber = 0
 FOR LOCAL, 600, 700
 	SIF ITEMNAME:LOCAL == ""
 		CONTINUE
-	;�A�C�e�����i���
+	;アイテム価格上限
 	SIF ITEMPRICE:LOCAL > PriceRange:0
 		CONTINUE
-	;�����͏ȗ���
+	;下限は省略可
 	SIF ITEMPRICE:LOCAL < PriceRange:1
 		CONTINUE
 	SIF ITEM:LOCAL >= 99
@@ -707,7 +712,7 @@ SIF !cNumber
 FOR LOCAL,0,QYT
 	Chosen = RAND:cNumber
 	ITEM:(cArray:Chosen) ++
-	CALL COLORMESSAGE(@"%ITEMNAME:(cArray:Chosen)%����ɓ��ꂽ",C_YELLOW,1)
+	CALL COLORMESSAGE(@"%ITEMNAME:(cArray:Chosen)%を手に入れた",C_YELLOW,1)
 NEXT
 
 @ForagePlaceName(ARG)
@@ -715,117 +720,117 @@ NEXT
 SELECTCASE ARG
 CASE 1
 	IF MAIN_MAP == 0
-		LOCALS = ����̐X
+		LOCALS = 鎮守の森
 	ELSE
-		LOCALS = �d���̑��
+		LOCALS = 妖精の大樹
 	ENDIF
 CASE 2
-	LOCALS = �Ίp�̒|��
+	LOCALS = 斜角の竹林
 CASE 3
-	LOCALS = �����̋u
+	LOCALS = 無名の丘
 CASE 4
-	LOCALS = ���z�̔�
+	LOCALS = 太陽の畑
 CASE 5
-	LOCALS = �Ďv�̓�
+	LOCALS = 再思の道
 CASE 6
-	LOCALS = �Ö؂̑��
+	LOCALS = 古木の大樹
 CASE 7
 	IF MAIN_MAP == 6
-		LOCALS = ���_�@����
+		LOCALS = 八雲邸玄関
 	ELSE
-		LOCALS = �}���q�K
+		LOCALS = マヨヒガ
 	ENDIF
 CASE 8
-	LOCALS = �ފ�
+	LOCALS = 彼岸
 CASE 9
-	LOCALS = �R���E��֑�����
+	LOCALS = 山道・沢へ続く道
 CASE 10
-	LOCALS = �R���E����
+	LOCALS = 山道・中腹
 CASE 11
-	LOCALS = �[�̎��C
+	LOCALS = 麓の樹海
 CASE 12
 	IF MAIN_MAP == 8
-		LOCALS = ����
+		LOCALS = 頂上
 	ELSE
-		LOCALS = ��i�̋u
+		LOCALS = 絶景の丘
 	ENDIF
 CASE 13
 	IF MAIN_MAP == 8
-		LOCALS = ����
+		LOCALS = 桃園
 	ELSE
-		LOCALS = �V�E
+		LOCALS = 天界
 	ENDIF
 CASE 14
-	LOCALS = ���с`���l
+	LOCALS = 桃林～砂浜
 CASE 31
 	IF MAIN_MAP == 3
-		LOCALS = �Δ�(�g����)
+		LOCALS = 湖畔(紅魔館)
 	ELSE
-		LOCALS = ���̌�
+		LOCALS = 霧の湖
 	ENDIF
 CASE 32
-	LOCALS = �O�r�̐�
+	LOCALS = 三途の川
 CASE 33
-	LOCALS = �����̑�
+	LOCALS = 玄武の沢
 CASE 34
-	LOCALS = ���寂̒r
+	LOCALS = 大蝦蟇の池
 CASE 35
 	IF MAIN_MAP == 8
-		LOCALS = ��̗�
+		LOCALS = 滝の裏
 	ELSE
-		LOCALS = ��V�̑�
+		LOCALS = 九天の滝
 	ENDIF
 CASE 36
 	IF MAIN_MAP == 8
-		LOCALS = �Δȁi�d���̎R�R���j
+		LOCALS = 湖畔（妖怪の山山頂）
 	ELSE
-		LOCALS = �R�̌�
+		LOCALS = 山の湖
 	ENDIF
 CASE 37
 	IF MAIN_MAP == 9
-		LOCALS = ��݁i�n��j
+		LOCALS = 川岸（地底）
 	ELSE
-		LOCALS = �n���̐[��
+		LOCALS = 地獄の深道
 	ENDIF
 CASE 61
-	LOCALS = ��n
+	LOCALS = 墓地
 CASE 62
-	LOCALS = ������
+	LOCALS = 無縁塚
 CASE 63
-	LOCALS = �L�m�R�Q���n
+	LOCALS = キノコ群生地
 CASE 64
-	LOCALS = �Ԍ���n���Z���^�[
+	LOCALS = 間欠泉地下センター
 CASE 65
-	LOCALS = �ܔM�n����
+	LOCALS = 灼熱地獄跡
 CASE 66
 	IF MAIN_MAP == 9
-		LOCALS = �c���̒�
+		LOCALS = 縦穴の底
 	ELSE
-		LOCALS = ���z����
+		LOCALS = 幻想風穴
 	ENDIF
 CASE 67
-	LOCALS = �Â��̊C
+	LOCALS = 静かの海
 CASEELSE
 	LOCALS =
 ENDSELECT
 
 RETURNF LOCALS
 
-@Gathering_Drawing(�̏W�ʒu, �̏W�p���[, Modification)
-;RESULT:0	�̏W�A�C�e��
-;RESULT:1	�̏W��
-#DIM �̏W�ʒu
-#DIM �̏W�p���[
+@Gathering_Drawing(採集位置, 採集パワー, Modification)
+;RESULT:0	採集アイテム
+;RESULT:1	採集量
+#DIM 採集位置
+#DIM 採集パワー
 #DIM Chosen
 #DIM QTY
 #DIM Modification
-#DIM start			;���I�J�n�l
-#DIM end			;���I�I���l
-#DIM difference		;���Zor���Z
+#DIM start			;抽選開始値
+#DIM end			;抽選終了値
+#DIM difference		;加算or減算
 Chosen = 0
 QTY = 0
-;�̏W���̑I�o
-;�����_���Ō����X�^�[�g�ʒu�����炵����A�����̌�����ς����肷��
+;採集物の選出
+;ランダムで検索スタート位置をずらしたり、検索の向きを変えたりする
 SELECTCASE RAND:5
 	CASE 0
 		start = 600 + RAND:40
@@ -846,39 +851,39 @@ SELECTCASE RAND:5
 ENDSELECT
 
 FOR LOCAL:0, start, end, difference
-	;�A�C�e���������łȂ��A�o�������𖞂����A���L������łȂ�
+	;アイテムが無名でなく、出現条件を満たし、所有数上限でない
 	SIF ITEMNAME:(LOCAL:0) == ""
 		CONTINUE
 	IF ITEM:(LOCAL:0) == 99
-		DEBUGPRINTFORML ��������̂���%ITEMNAME:(LOCAL:0)%���X�L�b�v
+		DEBUGPRINTFORML 所持上限のため%ITEMNAME:(LOCAL:0)%をスキップ
 		CONTINUE
 	ENDIF
 	IF !GATHERING_SEASON(LOCAL:0)
-		DEBUGPRINTFORML �G�ߊO��̂���%ITEMNAME:(LOCAL:0)%���X�L�b�v
+		DEBUGPRINTFORML 季節外れのため%ITEMNAME:(LOCAL:0)%をスキップ
 		CONTINUE
 	ENDIF
-	IF  GATHERING_PRODUCT(LOCAL:0, �̏W�ʒu) < 1
-		DEBUGPRINTFORML �ʒu���s�K�؂Ȃ���%ITEMNAME:(LOCAL:0)%���X�L�b�v
+	IF  GATHERING_PRODUCT(LOCAL:0, 採集位置) < 1
+		DEBUGPRINTFORML 位置が不適切なため%ITEMNAME:(LOCAL:0)%をスキップ
 		CONTINUE
 	ENDIF
 	LOCAL:5 = ITEMPRICE:(LOCAL:0) + 1000
-	;�̏W�p���[�{�␳�l �� ��A�C�e����p+1000 �������������
-	IF �̏W�p���[ + Modification < SQRT(LOCAL:5)
-		DEBUGPRINTFORML �̏W�p���[�s���Ȃ���%ITEMNAME:(LOCAL:0)%���X�L�b�v
+	;採集パワー＋補正値 が √アイテム費用+1000 を上回ったら入手
+	IF 採集パワー + Modification < SQRT(LOCAL:5)
+		DEBUGPRINTFORML 採集パワー不足なため%ITEMNAME:(LOCAL:0)%をスキップ
 		CONTINUE
 	ENDIF
-	DEBUGPRINTFORML %ITEMNAME:(LOCAL:0)%�Ɍ���
+	DEBUGPRINTFORML %ITEMNAME:(LOCAL:0)%に決定
 	Chosen = LOCAL:0
-	;���i10000�𒴂���󏭃A�C�e���͂P������ɓ���Ȃ��A����ȉ��̉��i�т͍̏W�p���[�ɉ����ĕ������肪�\��
+	;価格10000を超える希少アイテムは１つしか手に入らない、それ以下の価格帯は採集パワーに応じて複数入手が可能に
 	SELECTCASE LOCAL:5
 		CASE 0 TO 2000
-			QTY = MAX((RAND:(SQRT(�̏W�p���[)) - 1), 1)
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 1), 1)
 		CASE 2001 TO 4000
-			QTY = MAX((RAND:(SQRT(�̏W�p���[)) - 2), 1)
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 2), 1)
 		CASE 4001 TO 7000
-			QTY = MAX((RAND:(SQRT(�̏W�p���[)) - 3), 1)
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 3), 1)
 		CASE 7001 TO 9999
-			QTY = MAX((RAND:(SQRT(�̏W�p���[)) - 4), 1)
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 4), 1)
 		CASEELSE
 			QTY = 1
 	ENDSELECT

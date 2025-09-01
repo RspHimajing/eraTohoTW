@@ -1,11 +1,11 @@
-;-------------------------------------------------
-;�A��o��
-;����n�R�}���h�A���x��2
+﻿;-------------------------------------------------
+;連れ出す
+;日常系コマンド、レベル2
 ;-------------------------------------------------
 @COM351
 #DIM NUM_TARGET
 NUM_TARGET = GET_TARGETNUM()
-;�A��o��
+;連れ出す
 VARSET LOCAL
 SIF !NUM_TARGET
 	RETURN -1
@@ -19,37 +19,37 @@ IF NUM_TARGET == 1 || LOCAL:97 == 1
 		RETURN -1
 	ELSEIF COM_351_CONDITION(TARGET) < 2
 		DRAWLINE
-		PRINTFORMW %CALLNAME:(TARGET)%�͎�荞�ݒ��ł��B
+		PRINTFORMW %CALLNAME:(TARGET)%は取り込み中です。
 		RETURN -1
 	ENDIF
-	IF CFLAG:TARGET:���s
-		CFLAG:TARGET:���s = 0
-		CFLAG:MASTER:���s = 0
-		PRINTFORMW ���s�������܂��B
+	IF CFLAG:TARGET:同行
+		CFLAG:TARGET:同行 = 0
+		CFLAG:MASTER:同行 = 0
+		PRINTFORMW 同行解除します。
 	ELSE
-		CFLAG:TARGET:���s = 60
-		;�J�{�O�{�Por���肪�P�̎��͑������P
-		SIF TIME:5 > 3 && TIME:5 < 14 && OUTROOF(CFLAG:MASTER:���݈ʒu) && (ITEM:36 || EQUIP:TARGET:�A�N�Z�T�� == 6)
+		CFLAG:TARGET:同行 = 60
+		;雨＋外＋傘or相手が傘の時は相合い傘
+		SIF TIME:5 > 3 && TIME:5 < 14 && OUTROOF(CFLAG:MASTER:現在位置) && (ITEM:36 || EQUIP:TARGET:アクセサリ == 6)
 			TEQUIP:TARGET:201 = 1
-		PRINTFORMW %CALLNAME:TARGET%��A��o���܂�
-		CFLAG:MASTER:���s = 60
+		PRINTFORMW %CALLNAME:TARGET%を連れ出します
+		CFLAG:MASTER:同行 = 60
 	ENDIF
 	TIME += 1
-	SIF CFLAG:TARGET:���s
+	SIF CFLAG:TARGET:同行
 		CALL KOJO_MESSAGE_SEND("DIRECT",351,TARGET,-1,-1)
 	RETURN 1
 ENDIF
 
 
-PRINTL �N��U���܂����H
+PRINTL 誰を誘いますか？
 FOR LOCAL, 1, NUM_TARGET + 1
 	SIF COM_351_CONDITION(TARGET:LOCAL) <= 0
 		CONTINUE
 	PRINTFORML [{LOCAL}] - %CALLNAME:(TARGET:LOCAL)%
 NEXT
-PRINTL [98] - �܂Ƃ߂ĘA��o��
-PRINTL [99] - ���s����
-PRINTL [100] - ��߂�
+PRINTL [98] - まとめて連れ出す
+PRINTL [99] - 同行解除
+PRINTL [100] - やめる
 DO
 	INPUT
 	SELECTCASE RESULT
@@ -57,24 +57,24 @@ DO
 		RETURN -1
 	CASE 99
 		FOR LOCAL, 1, NUM_TARGET + 1
-			SIF CFLAG:(TARGET:LOCAL):���s 
-				CFLAG:(TARGET:LOCAL):���s =  0
-			;�������P���Ȃ��Ȃ�
+			SIF CFLAG:(TARGET:LOCAL):同行 
+				CFLAG:(TARGET:LOCAL):同行 =  0
+			;相合い傘もなくなる
 			TEQUIP:(TARGET:LOCAL):201 = 0
 		NEXT
-		CFLAG:MASTER:���s = 0
+		CFLAG:MASTER:同行 = 0
 		RETURN 1
 	CASE 98
 		FOR LOCAL, 1, NUM_TARGET + 1
 			IF COM_351_CONDITION(TARGET:LOCAL) >= 3
-				CFLAG:(TARGET:LOCAL):���s = 60
+				CFLAG:(TARGET:LOCAL):同行 = 60
 				LOCAL:98 += 1
 			ENDIF
 		NEXT
-		PRINTFORMW {LOCAL:98}�l�܂Ƃ߂ĘA��o���܂�
-		CFLAG:MASTER:���s = 60
+		PRINTFORMW {LOCAL:98}人まとめて連れ出します
+		CFLAG:MASTER:同行 = 60
 		TIME += LOCAL:98
-		SIF CFLAG:TARGET:���s
+		SIF CFLAG:TARGET:同行
 			CALL KOJO_MESSAGE_SEND("DIRECT",351,TARGET,-1,-1)
 		RETURN 1
 	CASEELSE
@@ -85,7 +85,7 @@ DO
 			CLEARLINE 1
 			CONTINUE
 		ELSEIF COM_351_CONDITION(TARGET:RESULT) < 2
-			PRINTFORMW %CALLNAME:(TARGET:RESULT)%�͎�荞�ݒ��ł��B
+			PRINTFORMW %CALLNAME:(TARGET:RESULT)%は取り込み中です。
 			CLEARLINE 2
 			CONTINUE
 		ENDIF
@@ -93,69 +93,69 @@ DO
 	ENDSELECT
 LOOP 1
 
-CFLAG:(TARGET:RESULT):���s = 60
-;�J�{�O�{�Por���肪�P�̎��͑������P
-SIF TIME:5 > 3 && TIME:5 < 14 && OUTROOF(CFLAG:MASTER:���݈ʒu) && (ITEM:36 || EQUIP:TARGET:�A�N�Z�T�� == 6)
+CFLAG:(TARGET:RESULT):同行 = 60
+;雨＋外＋傘or相手が傘の時は相合い傘
+SIF TIME:5 > 3 && TIME:5 < 14 && OUTROOF(CFLAG:MASTER:現在位置) && (ITEM:36 || EQUIP:TARGET:アクセサリ == 6)
 	TEQUIP:TARGET:201 = 1
-PRINTFORMW %CALLNAME:(TARGET:RESULT)%��A��o���܂�
-CFLAG:MASTER:���s = 60
+PRINTFORMW %CALLNAME:(TARGET:RESULT)%を連れ出します
+CFLAG:MASTER:同行 = 60
 TIME += 1
-;SOURCE�܂ł��񂳂Ȃ��̂ł����Ō����\��������
-SIF CFLAG:TARGET:���s
+;SOURCEまでを回さないのでここで口上を表示させる
+SIF CFLAG:TARGET:同行
 	CALL KOJO_MESSAGE_SEND("DIRECT",351,TARGET,-1,-1)
 
 RETURN 1
 
 @EQUIP_COM351(ARG)
-;�\�[�X�͍T���߂ɓK���B������肷�����̂Ŏ��d
+;ソースは控えめに適当。愛情入りすぎたので自重
 IF FLAG:70 == 1
 
 ELSE
-	SOURCE:���y += ABL:�e�� * 5
-	SOURCE:� += ABL:�e�� * 5
-	SOURCE:���� += 100 - MIN(ABL:�e�� * 10,100)
-	SIF ABL:�e�� > 9 && TIME_PROGRESS(TIME:1) > 10
-	EXP:ARG:����o�� += RAND:2
+	SOURCE:歓楽 += ABL:親密 * 5
+	SOURCE:情愛 += ABL:親密 * 5
+	SOURCE:反感 += 100 - MIN(ABL:親密 * 10,100)
+	SIF ABL:親密 > 9 && TIME_PROGRESS(TIME:1) > 10
+	EXP:ARG:愛情経験 += RAND:2
 ENDIF
 RETURN 1
 
 ;-------------------------------------------------
-;���s����
+;実行判定
 ;-------------------------------------------------
 @COM_ABLE351
-;��~���͕s��
+;停止中は不可
 SIF FLAG:70
 	RETURN 0
-;�A��o�����s����
+;連れ出す実行判定
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(351)
 	RETURN RESULT
-;�C��0
-SIF BASE:MASTER:�C�� <= 0
+;気力0
+SIF BASE:MASTER:気力 <= 0
 	RETURN 0
-SIF CFLAG:���ӂ�
+SIF CFLAG:うふふ
 	RETURN 0
-;�f�[�g��
-SIF CHK_DATENOW(CFLAG:MASTER:�f�[�g��)
+;デート中
+SIF CHK_DATENOW(CFLAG:MASTER:デート中)
 	RETURN 0
-SIF IN_HOME(CFLAG:���݈ʒu) == 0
+SIF IN_HOME(CFLAG:現在位置) == 0
 	RETURN 0
 SIF COM_351_CONDITION(TARGET) == 0
 	RETURN 0
-;;TARGET�̓�ꍇ�����x1
+;;TARGETの馴れ合い強度1
 ;FOR LOCAL,0,CHARANUM
-;	;TARGET:1�`��������
+;	;TARGET:1～をさがす
 ;	SIF !TARGET:LOCAL
 ;		CONTINUE
-;	;�Y���Q��
-;	SIF CFLAG:(TARGET:LOCAL):�Y���Q��
+;	;添い寝中
+;	SIF CFLAG:(TARGET:LOCAL):添い寝中
 ;		CONTINUE
-;	;�d�����͏��O
-;	SIF CFLAG:(TARGET:LOCAL):�s�� == 5 && CFLAG:(TARGET:LOCAL):350 != 49 && CFLAG:(TARGET:LOCAL):350 != 51
+;	;仕事中は除外
+;	SIF CFLAG:(TARGET:LOCAL):行動 == 5 && CFLAG:(TARGET:LOCAL):350 != 49 && CFLAG:(TARGET:LOCAL):350 != 51
 ;		CONTINUE
-;	;�\�ȃL�����������1��Ԃ�
+;	;可能なキャラが居れば1を返す
 ;	SIF COM_351_CONDITION(TARGET:LOCAL) > 0
 ;		RETURN 1
 ;NEXT
@@ -163,29 +163,29 @@ RETURN 1
 
 
 
-;�߂�l
-; 3 �܂Ƃ߂ĘA��o����
-; 2 �ʑI���ŘA��o����
-; 1 �A��o���Ȃ��i��荞�ݒ����b�Z�[�W�j
-; 0 �A��o���Ȃ�
+;戻り値
+; 3 まとめて連れ出せる
+; 2 個別選択で連れ出せる
+; 1 連れ出せない（取り込み中メッセージ）
+; 0 連れ出せない
 @COM_351_CONDITION(CHARA)
 #FUNCTION
 #DIM CHARA
 SIF CHARA == MASTER
 	RETURNF 0
-SIF CFLAG:CHARA:�ԓx > 0 && CFLAG:CHARA:���� == 0 && CFLAG:CHARA:�s�� != 5
+SIF CFLAG:CHARA:態度 > 0 && CFLAG:CHARA:睡眠 == 0 && CFLAG:CHARA:行動 != 5
 	RETURNF 3
 
-;���ݓ��s���̃L�����͋���(���s�����𖞂����Ȃ��Ȃ����ꍇ�Ɏ蓮�œ��s�����ł���悤�ɂ���)
-SIF CFLAG:CHARA:���s
+;現在同行中のキャラは許可(同行条件を満たさなくなった場合に手動で同行解除できるようにする)
+SIF CFLAG:CHARA:同行
 	RETURNF 2
-SIF CFLAG:CHARA:������
+SIF CFLAG:CHARA:負け犬
 	RETURNF 2
-SIF CFLAG:CHARA:�ԓx < 1 && TCVAR:CHARA:�D�� == 0 && !CAN_IRAI_CHARA_GO_TOGATHER(CHARA)
+SIF CFLAG:CHARA:態度 < 1 && TCVAR:CHARA:泥酔 == 0 && !CAN_IRAI_CHARA_GO_TOGATHER(CHARA)
 	RETURNF 0
-SIF CFLAG:CHARA:����
+SIF CFLAG:CHARA:睡眠
 	RETURNF 0
-SIF CFLAG:CHARA:�s�� == 5 && !TCVAR:CHARA:�D��
+SIF CFLAG:CHARA:行動 == 5 && !TCVAR:CHARA:泥酔
 	RETURNF 1
 
 RETURNF 2

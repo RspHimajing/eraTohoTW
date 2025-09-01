@@ -1,195 +1,195 @@
-;-------------------------------------------------
-;�s���[�g�[�N
+﻿;-------------------------------------------------
+;ピロートーク
 ;-------------------------------------------------
 @COM23
-#DIM �񕜑O�̗�
-#DIM �񕜑O�C��
-#DIM �񕜌�̗�
-#DIM �񕜌�C��
-#DIM �񕜑O����
-#DIM �񕜌㐸��
-#DIM �񕜑O�̗͂Q
-#DIM �񕜑O�C�͂Q
-#DIM �񕜌�̗͂Q
-#DIM �񕜌�C�͂Q
+#DIM 回復前体力
+#DIM 回復前気力
+#DIM 回復後体力
+#DIM 回復後気力
+#DIM 回復前精力
+#DIM 回復後精力
+#DIM 回復前体力２
+#DIM 回復前気力２
+#DIM 回復後体力２
+#DIM 回復後気力２
 
-;��b�ݐϒl��臒l�𒴂���Ǝ��s
+;会話累積値が閾値を超えると失敗
 IF TCVAR:302
-	PRINTFORML %CALLNAME:TARGET%�ɘb�������悤�Ƃ��������t��������Ȃ�
-	PRINTW ������ɋC�܂�����C�����ꂽ�c
+	PRINTFORML %CALLNAME:TARGET%に話しかけようとしたが言葉が見つからない
+	PRINTW あたりに気まずい空気が流れた…
 	TIME += 10
-	DOWNBASE:�C�� += 100
-	DOWNBASE:PLAYER:�C�� += 100
+	DOWNBASE:気力 += 100
+	DOWNBASE:PLAYER:気力 += 100
 	RETURN 1
 ENDIF
 
-;======��b��������======
-;�Œ�Ŋl������\�[�X
-SOURCE:���y = 200
+;======会話からｺﾋﾟﾍﾟ======
+;固定で獲得するソース
+SOURCE:歓楽 = 200
 
-;ABL:�e�����݂�
-IF ABL:�e�� <= 1
-	SOURCE:���y += (ABL:�]�� * 40)
-ELSEIF ABL:�e�� <= 3
-	SOURCE:���y += 200 + (ABL:�]�� * 40)
-ELSEIF ABL:�e�� <= 5
-	SOURCE:���y += 500 + (ABL:�]�� * 40)
-ELSEIF ABL:�e�� <= 8
-	SOURCE:���y += 750 + (ABL:�]�� * 60)
-ELSEIF ABL:�e�� <= 10
-	SOURCE:���y += 1000 + (ABL:�]�� * 60)
+;ABL:親密をみる
+IF ABL:親密 <= 1
+	SOURCE:歓楽 += (ABL:従順 * 40)
+ELSEIF ABL:親密 <= 3
+	SOURCE:歓楽 += 200 + (ABL:従順 * 40)
+ELSEIF ABL:親密 <= 5
+	SOURCE:歓楽 += 500 + (ABL:従順 * 40)
+ELSEIF ABL:親密 <= 8
+	SOURCE:歓楽 += 750 + (ABL:従順 * 60)
+ELSEIF ABL:親密 <= 10
+	SOURCE:歓楽 += 1000 + (ABL:従順 * 60)
 ELSE
-	SOURCE:���y += 1600 + (ABL:�]�� * 30)
+	SOURCE:歓楽 += 1600 + (ABL:従順 * 30)
 ENDIF
 
-;�D���x���݂�
+;好感度をみる
 IF CFLAG:2 <= 1000
-	SOURCE:���y += CFLAG:2
+	SOURCE:歓楽 += CFLAG:2
 ELSEIF CFLAG:2 <= 5000
-	SOURCE:���y += 500 + (CFLAG:2 - 500) / 3
+	SOURCE:歓楽 += 500 + (CFLAG:2 - 500) / 3
 ELSE
-	SOURCE:���y += 2000 + (CFLAG:2 - 5000) / 5
+	SOURCE:歓楽 += 2000 + (CFLAG:2 - 5000) / 5
 ENDIF
-SIF SOURCE:���y < 0
-	SOURCE:���y = 0
+SIF SOURCE:歓楽 < 0
+	SOURCE:歓楽 = 0
 
 
-SOURCE:�� = 100 + 100 * ABL:�]��
-SOURCE:���� = 100 + 100 * ABL:�T�h���C
+SOURCE:受動 = 100 + 100 * ABL:従順
+SOURCE:征服 = 100 + 100 * ABL:サドっ気
 
-;����������łȂ��Ɛ�������������
-LOCAL = RAND:(200 - TALENT:���� * 100 - TALENT:�v�� * 50)
+;しかし恋慕でないと成功率が下がる
+LOCAL = RAND:(200 - TALENT:恋慕 * 100 - TALENT:思慕 * 50)
 
 IF LOCAL <= 20
-	;�听��
+	;大成功
 	TFLAG:98 = 2
-	EXP:PLAYER:��b�o�� ++
+	EXP:PLAYER:会話経験 ++
 	TFLAG:193 = 1
 ELSEIF LOCAL >= 95
-	;�^�������Ǝ��s
-	TFLAG:�D���x�}�C�i�X = 2
+	;運が悪いと失敗
+	TFLAG:好感度マイナス = 2
 	TFLAG:193 = -1
 ENDIF
 
 IF TFLAG:193 == -1
-	TIMES SOURCE:���y , 0.10
-	TIMES SOURCE:���� , 0.50
-	TIMES SOURCE:�� , 0.50
+	TIMES SOURCE:歓楽 , 0.10
+	TIMES SOURCE:征服 , 0.50
+	TIMES SOURCE:受動 , 0.50
 ELSEIF TFLAG:193 == 0
-	TIMES SOURCE:���y , 1.00
-	TIMES SOURCE:���� , 1.00
-	TIMES SOURCE:�� , 1.00
+	TIMES SOURCE:歓楽 , 1.00
+	TIMES SOURCE:征服 , 1.00
+	TIMES SOURCE:受動 , 1.00
 ELSE
-	TIMES SOURCE:���y , 2.00
-	TIMES SOURCE:���� , 2.00
-	TIMES SOURCE:�� , 2.00
+	TIMES SOURCE:歓楽 , 2.00
+	TIMES SOURCE:征服 , 2.00
+	TIMES SOURCE:受動 , 2.00
 ENDIF
-SELECTCASE ABL:PLAYER:�b�p�Z�\
+SELECTCASE ABL:PLAYER:話術技能
 	CASE 0
-		TIMES SOURCE:���y , 0.20
-		TIMES SOURCE:���� , 0.20
-		TIMES SOURCE:�� , 0.20
+		TIMES SOURCE:歓楽 , 0.20
+		TIMES SOURCE:征服 , 0.20
+		TIMES SOURCE:受動 , 0.20
 	CASE 1
-		TIMES SOURCE:���y , 0.40
-		TIMES SOURCE:���� , 0.40
-		TIMES SOURCE:�� , 0.40
+		TIMES SOURCE:歓楽 , 0.40
+		TIMES SOURCE:征服 , 0.40
+		TIMES SOURCE:受動 , 0.40
 	CASE 2
-		TIMES SOURCE:���y , 0.70
-		TIMES SOURCE:���� , 0.70
-		TIMES SOURCE:�� , 0.70
+		TIMES SOURCE:歓楽 , 0.70
+		TIMES SOURCE:征服 , 0.70
+		TIMES SOURCE:受動 , 0.70
 	CASE 3
-		TIMES SOURCE:���y , 1.00
-		TIMES SOURCE:���� , 1.00
-		TIMES SOURCE:�� , 1.00
+		TIMES SOURCE:歓楽 , 1.00
+		TIMES SOURCE:征服 , 1.00
+		TIMES SOURCE:受動 , 1.00
 	CASE 4
-		TIMES SOURCE:���y , 1.20
-		TIMES SOURCE:���� , 1.20
-		TIMES SOURCE:�� , 1.20
+		TIMES SOURCE:歓楽 , 1.20
+		TIMES SOURCE:征服 , 1.20
+		TIMES SOURCE:受動 , 1.20
 	CASEELSE
-		TIMES SOURCE:���y , 1.50
-		TIMES SOURCE:���� , 1.50
-		TIMES SOURCE:�� , 1.50
+		TIMES SOURCE:歓楽 , 1.50
+		TIMES SOURCE:征服 , 1.50
+		TIMES SOURCE:受動 , 1.50
 ENDSELECT
 ;==================================
-;��b�ݐϒl
-TCVAR:301 += 800 / (10 + ABL:PLAYER:�b�p�Z�\)
-�񕜑O�̗� = BASE:PLAYER:�̗�
-�񕜑O�C�� = BASE:PLAYER:�C��
-�񕜑O���� = BASE:PLAYER:����
-�񕜑O���� = BASE:PLAYER:����
-�񕜑O�̗͂Q = BASE:�̗�
-�񕜑O�C�͂Q = BASE:�C��
+;会話累積値
+TCVAR:301 += 800 / (10 + ABL:PLAYER:話術技能)
+回復前体力 = BASE:PLAYER:体力
+回復前気力 = BASE:PLAYER:気力
+回復前精力 = BASE:PLAYER:精力
+回復前精力 = BASE:PLAYER:精力
+回復前体力２ = BASE:体力
+回復前気力２ = BASE:気力
 
-CALL RECOVER_PERMIL(PLAYER,20,"�̗�",1)
-CALL RECOVER_PERMIL(PLAYER,50,"�C��",1)
-CALL RECOVER_PERMIL(PLAYER,50,"����",1)
+CALL RECOVER_PERMIL(PLAYER,20,"体力",1)
+CALL RECOVER_PERMIL(PLAYER,50,"気力",1)
+CALL RECOVER_PERMIL(PLAYER,50,"精力",1)
 
-CALL RECOVER_PERMIL(TARGET,20,"�̗�",1)
-CALL RECOVER_PERMIL(TARGET,50,"�C��",1)
+CALL RECOVER_PERMIL(TARGET,20,"体力",1)
+CALL RECOVER_PERMIL(TARGET,50,"気力",1)
 
 IF TFLAG:193 == -1
-	CALL RECOVER_PERMIL(PLAYER,-80,"�C��",1)
-	CALL RECOVER_PERMIL(TARGET,-80,"�C��",1)
+	CALL RECOVER_PERMIL(PLAYER,-80,"気力",1)
+	CALL RECOVER_PERMIL(TARGET,-80,"気力",1)
 ENDIF
 
 TIME += 30
-�񕜌�̗� = BASE:PLAYER:�̗�
-�񕜌�C�� = BASE:PLAYER:�C��
-�񕜌㐸�� = BASE:PLAYER:����
-�񕜌�̗͂Q = BASE:�̗�
-�񕜌�C�͂Q = BASE:�C��
+回復後体力 = BASE:PLAYER:体力
+回復後気力 = BASE:PLAYER:気力
+回復後精力 = BASE:PLAYER:精力
+回復後体力２ = BASE:体力
+回復後気力２ = BASE:気力
 
 DRAWLINE
-PRINTFORML �̗�+{ABS(�񕜌�̗� - �񕜑O�̗�)}�i%CALLNAME:PLAYER%�j
-PRINTFORML �C��+{ABS(�񕜌�C�� - �񕜑O�C��)}�i%CALLNAME:PLAYER%�j
-PRINTFORML ����+{ABS(�񕜌㐸�� - �񕜑O����)}�i%CALLNAME:PLAYER%�j
-PRINTFORML �̗�+{ABS(�񕜌�̗͂Q - �񕜑O�̗͂Q)}�i%CALLNAME:TARGET%�j
-PRINTFORML �C��+{ABS(�񕜌�C�͂Q - �񕜑O�C�͂Q)}�i%CALLNAME:TARGET%�j
+PRINTFORML 体力+{ABS(回復後体力 - 回復前体力)}（%CALLNAME:PLAYER%）
+PRINTFORML 気力+{ABS(回復後気力 - 回復前気力)}（%CALLNAME:PLAYER%）
+PRINTFORML 精力+{ABS(回復後精力 - 回復前精力)}（%CALLNAME:PLAYER%）
+PRINTFORML 体力+{ABS(回復後体力２ - 回復前体力２)}（%CALLNAME:TARGET%）
+PRINTFORML 気力+{ABS(回復後気力２ - 回復前気力２)}（%CALLNAME:TARGET%）
 RETURN 1
 
 ;-------------------------------------------------
-;���s����
+;実行判定
 ;-------------------------------------------------
 @COM_ABLE23
-;�s���[�g�[�N
+;ピロートーク
 SIF !TFLAG:100
 	RETURN 0
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(150)
 	RETURN RESULT
-;���肪���ĂȂ��Ƒʖ�
-SIF BASE:�̗� > MAXBASE:�̗� / 2
+;相手が疲れてないと駄目
+SIF BASE:体力 > MAXBASE:体力 / 2
 	RETURN 0
 
-;���Ԓ�~�����ʖ�
+;時間停止中も駄目
 SIF FLAG:70
 	RETURN 0
-;�Ȃ񂩑������Ă�ƃ_��
+;なんか装着してるとダメ
 FOR LOCAL,11,25
 	SIF TEQUIP:LOCAL
 		RETURN 0
 NEXT
-;�}�����͑ʖ�
+;挿入中は駄目
 SIF TEQUIP:50 != -1
 	RETURN 0
 SIF TEQUIP:51 != -1
 	RETURN 0
-;�V�����[���̓_��
+;シャワー中はダメ
 SIF TEQUIP:32
 	RETURN 0
-;����z�����̓_��
+;乳首吸い中はダメ
 SIF TEQUIP:41
 	RETURN 0
-;�����ݒ��̓_��
+;乳揉み中はダメ
 SIF TEQUIP:42
 	RETURN 0
-;�p���L�X
-SIF TEQUIP:�p���L�X
+;継続キス
+SIF TEQUIP:継続キス
 	RETURN 0
-;��������
-SIF CFLAG:�C�^�Y�� > 1
+;睡眠姦中
+SIF CFLAG:イタズラ > 1
 	RETURN 0
-;�x�b�h���[���łȂ��ƃ_��
-SIF !BEDROOM(CFLAG:PLAYER:���݈ʒu)
+;ベッドルームでないとダメ
+SIF !BEDROOM(CFLAG:PLAYER:現在位置)
 	RETURN 0
 RETURN 1

@@ -1,239 +1,237 @@
+﻿;-------------------------------------------------
+; eraTheWorld 4.630proto用 クラウンピース口上
 ;-------------------------------------------------
-; eraTheWorld 4.630proto�p �N���E���s�[�X����
-;-------------------------------------------------
-;���҂ɂ��C���A���M�A���ςɂ��ẮA�����̃��C�Z���X�����ɏ]���Ă��������B
+;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
 
 ;**** FlagManagement **********************************************************
-;�{����ɂĎg�p���Ă���CFLAG�ETCVAR��
-;TCVAR:111:350	���t���O
-;TCVAR:111:351	�����|���ꂽ�t���O
-;TCVAR:111:352	�I�i�o������
-;TCVAR:111:353	�f�[�g��b
-;TCVAR:111:355	�����t���O�iTCVAR�j
-;TCVAR:111:356	�n���o�[�K�[�H�ׂ���
-;TCVAR:111:357	�����A�����W
-;TCVAR:111:358	�����񈥎A
-;CFLAG:111:1001	�����t���O
-;CFLAG:111:1002	�Ō�ɉ������
-;CFLAG:111:1003	�������ĂȂ�
-;CFLAG:111:1004	���L�p
-;CFLAG:111:1010	�����o�o�Y
-;CFLAG:111:1011�`1020	�q���̐��i
-;CFLAG:111:1021�`1030	�e��������Ȃ�
-;CFLAG:111:1031�`1040	�^�����ߋ�
-;CFLAG:111:1041�`1050	�^�����v���[���g
-;CFLAG:111:1051�`1060	�莆�C�x���g�i�s�x
-;CFLAG:111:1091	�悿�悿�x�r�[�̔ԍ�
-;CFLAG:111:1100	�o�[�W����
+;本口上にて使用しているCFLAG・TCVAR等
+;TCVAR:111:350	汗フラグ
+;TCVAR:111:351	押し倒されたフラグ
+;TCVAR:111:352	オナバレ分岐
+;TCVAR:111:353	デート会話
+;TCVAR:111:355	満足フラグ（TCVAR）
+;TCVAR:111:356	ハンバーガー食べたい
+;TCVAR:111:357	料理アレンジ
+;TCVAR:111:358	一日一回挨拶
+;CFLAG:111:1001	満足フラグ
+;CFLAG:111:1002	最後に会った日
+;CFLAG:111:1003	昨日会ってない
+;CFLAG:111:1004	日記用
+;CFLAG:111:1010	無自覚出産
+;CFLAG:111:1011～1020	子供の性格
+;CFLAG:111:1021～1030	親が分からない
+;CFLAG:111:1031～1040	与えた玩具
+;CFLAG:111:1041～1050	与えたプレゼント
+;CFLAG:111:1051～1060	手紙イベント進行度
+;CFLAG:111:1091	よちよちベビーの番号
+;CFLAG:111:1100	バージョン
 ;******************************************************************************
 
-;### ���㑶�ݔ��� ###################################
+;### 口上存在判定 ###################################
 @M_KOJO_K111(ARG)
-;������RESULTS��ݒ肷��Ƒ��̓��L���������˂����܂�Ă����퓮�삷��B
+;ここでRESULTSを設定すると他の同キャラ口上を突っ込まれても正常動作する。
 
 ;RESULTS = _TEST_
 
-;�Ɛݒ肷��ƁA"EVENT"�n�C�x���g����
-;M_KOJO_TEST_EVENT_K111_1() �Ƃ��ŌĂ΂��c�͂��B�i���e�X�g�@�\�j
+;と設定すると、"EVENT"系イベントだと
+;M_KOJO_TEST_EVENT_K111_1() とかで呼ばれる…はず。（未テスト機能）
 
-;������CFLAG��TALENT�𗘗p����ꍇ�A�L�����ԍ����K�{�ł�
+;ここでCFLAGやTALENTを利用する場合、キャラ番号が必須です
 
-;��������L��1������ƁA�������ɃR�}���h���オ�ǂݍ��܂��悤��
-CFLAG:111:��������L = 0
-CFLAG:111:���Ԓ�~����L = 0
+;眠姦口上有に1を入れると、眠姦時にコマンド口上が読み込まれるように
+CFLAG:111:眠姦口上有 = 0
+CFLAG:111:時間停止口上有 = 0
 
-;���L�p
-CALL DAIRY_BEFORE_CHECK_K111
 
 RETURN 1
-;### ����F���� ###################################
+;### 口上色判定 ###################################
 @M_KOJO_COLOR_K111
 SETCOLOR 0xE86FC7
 
 @M_KOJO_COLOR_K111_CHILD(ARG)
 IF ARG == 1
-	;���̎q
+	;女の子
 	SETCOLOR 0xFF6D6D
 ELSEIF ARG == 2
-	;�j�̎q
+	;男の子
 	SETCOLOR 0x7E6BFF
 ENDIF
 
-;����������������������������������������������������
-;"UPDATE����"
-;����������������������������������������������������
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;"UPDATE判定"
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
 @M_KOJO_UPDATE_K111
 #DIM VERSION
-;����Ǝ���UPDATE�p
-;ENCOUNTER��p�ɓƎ�����t���O���d���񂾏ꍇ���ɂǂ���
-;UPDATE�����CFLAG���g���ꍇ�A�L�����ԍ��̎w�肪�K�v�ɂȂ�܂�
-VERSION = 116
+;口上独自のUPDATE用
+;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
+;UPDATE判定でCFLAGを使う場合、キャラ番号の指定が必要になります
+VERSION = 117
 CALL M_KOJO_COLOR_K111
-IF !TALENT:111:�L�X���o�� || EXP:111:�L�X�o��
-	SIF FIRSTTIME("�t�@�[�X�g�L�X", 0, 111)
-		PRINTFORML �E���̃f�[�^�̃N���E���s�[�X�̓L�X���o���ς݂ł�
+IF !TALENT:111:キス未経験 || EXP:111:キス経験
+	SIF FIRSTTIME("ファーストキス", 0, 111)
+		PRINTFORML ・このデータのクラウンピースはキスを経験済みです
 ENDIF
-IF EXP:111:�����o��
-	SIF FIRSTTIME("���t�̖�", 0, 111)
-		PRINTFORML �E���̃f�[�^�̃N���E���s�[�X�͐��t�̖���m���Ă��܂�
+IF EXP:111:精飲経験
+	SIF FIRSTTIME("精液の味", 0, 111)
+		PRINTFORML ・このデータのクラウンピースは精液の味を知っています
 ENDIF
 RESETCOLOR
 IF CFLAG:111:1100 == VERSION
 	CALL M_KOJO_COLOR_K111
-	PRINTFORML �ŐV�o�[�W�����ł�(ver.{CFLAG:111:1100 / 100}.{CFLAG:111:1100 % 100})
+	PRINTFORML 最新バージョンです(ver.{CFLAG:111:1100 / 100}.{CFLAG:111:1100 % 100})
 	RESETCOLOR
 ELSE
 	CFLAG:111:1100 = VERSION
 	CALL M_KOJO_COLOR_K111
-	PRINTFORML UPDATE�����I(ver.{CFLAG:111:1100 / 100}.{CFLAG:111:1100 % 100})
+	PRINTFORML UPDATE完了！(ver.{CFLAG:111:1100 / 100}.{CFLAG:111:1100 % 100})
 	RESETCOLOR
 ENDIF
 SIF !CFLAG:111:1002
 	CFLAG:111:1002 = DAY
-;FIRSTTIME"������"�͎{���悤���Ȃ��̂ŏȗ��@�����܂ŏd�v�ł͂Ȃ���
+;FIRSTTIME"お招き"は施しようがないので省略　そこまで重要ではないし
 RETURN 1
 
-;����������������������������������������������������
-;"ENCOUNTER"�n�C�x���g�i�G�N�X�g���\���j
-;����������������������������������������������������
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;"ENCOUNTER"系イベント（エクストラ構文）
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
 @M_KOJO_ENCOUNTER_K111
-;���ΖʁA���A�̃^�C�~���O
-;TALENT�̕ύX�͂����łǂ����B
-;��
-IF CFLAG:111:���݈ʒu >= 1000 && CFLAG:111:���݈ʒu < 1100
-	PRINTFORMW �u����H�v
-	PRINTFORMW �u�M���͂�����H�v
-	PRINTFORMW �u���̖�������ȂƂ���܂łȂɂ��ɗ����̂�v
-	PRINTFORML �u����l�l�ɂ͎���o���Ȃƌ����Ă邯�ǁv
-	PRINTFORMW �u���������痈���Ȃ�����������Ă�������ˁ[�v
+;初対面、挨拶のタイミング
+;TALENTの変更はここでどうぞ。
+;月
+IF CFLAG:111:現在位置 >= 1000 && CFLAG:111:現在位置 < 1100
+	PRINTFORMW 「およ？」
+	PRINTFORMW 「貴方はだあれ？」
+	PRINTFORMW 「月の民がこんなところまでなにしに来たのよ」
+	PRINTFORML 「ご主人様には手を出すなと言われてるけど」
+	PRINTFORMW 「向こうから来たならやっつけちゃってもいいよねー」
 	PRINTFORML 
-	PRINTFORML %CALLNAME:MASTER%�����܂ŗ��Ă݂��
-	PRINTFORML �₽��h��Ȋi�D�������d���Əo���킵��
-	PRINTFORML �@[0] - �����
+	PRINTFORML %CALLNAME:MASTER%が月まで来てみると
+	PRINTFORML やたら派手な格好をした妖精と出くわした
+	PRINTFORML 　[0] - 名乗る
 	INPUT
-	PRINTFORML �u���Ă���H �n��l�Ȃ́H�v
-	PRINTFORMW �u�ȁ[�񂾂܂�Ȃ��v
-	PRINTFORMW �u�������͒n���̗d���N���E���s�[�X�v
-	PRINTFORMW �u�˂��˂��A%CALLNAME:MASTER%�I�v
-	PRINTFORMW �u���܂ŗ����n��l���Ă��Ƃ͘r������ł��傤�H�v
-	PRINTFORMW �u�������ƗV�ڂ���[��v
-;����ȊO
+	PRINTFORML 「ってあれ？ 地上人なの？」
+	PRINTFORMW 「なーんだつまんない」
+	PRINTFORMW 「あたいは地獄の妖精クラウンピース」
+	PRINTFORMW 「ねえねえ、%CALLNAME:MASTER%！」
+	PRINTFORMW 「月まで来た地上人ってことは腕が立つんでしょう？」
+	PRINTFORMW 「あたいと遊ぼうよー♪」
+;それ以外
 ELSE
 	
-	PRINTFORMW �u����H�v
-	PRINTFORMW �u�M���͂�����H�v
+	PRINTFORMW 「およ？」
+	PRINTFORMW 「貴方はだあれ？」
 	PRINTFORML 
-	PRINTFORML ���˂ɂ₽��h��Ȋi�D�������d���Əo���킵��
-	PRINTFORMW �@[0] - �����
+	PRINTFORML 唐突にやたら派手な格好をした妖精と出くわした
+	PRINTFORMW 　[0] - 名乗る
 	INPUT
-	PRINTFORMW �u�������͒n���̗d���N���E���s�[�X�v
-	PRINTFORMW �u���͂���l�l�ƈꏏ�ɒn��̊ό������Ă���́v
-	PRINTFORMW �u�˂��˂��A%CALLNAME:MASTER%�I�v
-	PRINTFORMW �u���傤�ǉɂ��Ă��Ƃ���Ȃ́v
-	PRINTFORMW �u�������ƗV�ڂ���[��v
+	PRINTFORMW 「あたいは地獄の妖精クラウンピース」
+	PRINTFORMW 「今はご主人様と一緒に地上の観光をしているの」
+	PRINTFORMW 「ねえねえ、%CALLNAME:MASTER%！」
+	PRINTFORMW 「ちょうど暇してたところなの」
+	PRINTFORMW 「あたいと遊ぼうよー♪」
 ENDIF
-;�Ō�ɂ�������
+;最後にあった日
 CFLAG:111:1002 = DAY
 RETURN 1
 
-;����������������������������������������������������
-;"SP_EVENT"�n�C�x���g
-;����������������������������������������������������
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;"SP_EVENT"系イベント
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
-;�f�[�g�A��Ƀt�@�[�X�gKISS�i���ӂ��t���j
+;デート帰りにファーストKISS（合意も付く）
 ;==================================================
 @M_KOJO_SPEVENT_K111_1(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
-	PRINTFORMW �u�˂��˂�%CALLNAME:MASTER%�A���҂��āv
+	PRINTFORMW 「ねえねえ%CALLNAME:MASTER%、目瞑って」
 	PRINTW 
 	SETCOLOR 255, 100, 255
-	PRINTFORMW �c�c����%UNICODE(0x2764)%
+	PRINTFORMW ……ちゅ%UNICODE(0x2764)%
 	CALL M_KOJO_COLOR_K111
 	PRINTL 
-	PRINTFORMW �u���ւցA�L�X����������[%UNICODE(0x2764)%�v
-	IF FIRSTTIME("�t�@�[�X�g�L�X")
-		PRINTFORMW �u�������̃t�@�[�X�g�L�X�A%CALLNAME:MASTER%�ɂ������������v
-		IF TALENT:111:����
-			CSTR:111:�t�@�[�X�g�L�X�r������ = %PRINT_DATE_F(DAY)%�A%DATENAME_PLACE()%�Ńf�[�g�����A��ɑ�D����%CALLNAME:MASTER%�Ƀt�@�[�X�g�L�X�������
-		ELSEIF TALENT:111:�v��
-			CSTR:111:�t�@�[�X�g�L�X�r������ = %PRINT_DATE_F(DAY)%�A%DATENAME_PLACE()%�Ńf�[�g�����A��ɋC�ɂȂ��Ă���%CALLNAME:MASTER%�Ƀt�@�[�X�g�L�X�������
+	PRINTFORMW 「えへへ、キスしちゃったー%UNICODE(0x2764)%」
+	IF FIRSTTIME("ファーストキス")
+		PRINTFORMW 「あたいのファーストキス、%CALLNAME:MASTER%にあげちゃった♪」
+		IF TALENT:111:恋慕
+			CSTR:111:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%DATENAME_PLACE()%でデートした帰りに大好きな%CALLNAME:MASTER%にファーストキスを捧げた
+		ELSEIF TALENT:111:思慕
+			CSTR:111:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%DATENAME_PLACE()%でデートした帰りに気になっていた%CALLNAME:MASTER%にファーストキスを捧げた
 		ELSE
-			CSTR:111:�t�@�[�X�g�L�X�r������ = %PRINT_DATE_F(DAY)%�A%DATENAME_PLACE()%�Ńf�[�g�����A���%CALLNAME:MASTER%�Ƀt�@�[�X�g�L�X�������
+			CSTR:111:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%DATENAME_PLACE()%でデートした帰りに%CALLNAME:MASTER%にファーストキスを捧げた
 		ENDIF
 	ENDIF
-	;�L�X���L�����Z���������ꍇ�͈ȉ����J��
-	;TCVAR:�L�X�L�����Z�� = 1
+	;キスをキャンセルしたい場合は以下を開放
+	;TCVAR:キスキャンセル = 1
 ENDIF
 RETURN 1
 
 ;==================================================
-;�f�[�g�A��ɍ����i���l���t���j
+;デート帰りに告白（恋人が付く）
 ;==================================================
 @M_KOJO_SPEVENT_K111_2(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�������e
-	;���̍������e�\����Ɏ󂯂邩�ǂ����̑I�𕪂��\������܂�
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;告白内容
+	;この告白内容表示後に受けるかどうかの選択分が表示されます
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 0
-		;����
-		IF FIRSTTIME("����")
-			PRINTFORML �u�ˁA�˂�%CALLNAME:MASTER%�A���̂��c�c�v
-			PRINTFORMW �N���E���s�[�X�͕������~�߂āA�������ْ������l�q�Řb�������Ă���
-			PRINTFORMW �u���́A���̂ˁI %CALLNAME:MASTER%�I�v
-			PRINTFORMW �u�������A%CALLNAME:MASTER%�̂��ƍD���I�I�v
-			PRINTFORMW �u�����ƍl���Ă��́c�c�A�����ƌ������������́c�c�v
-			PRINTFORMW �u����ŁA�C�Â����́c�c�������A%CALLNAME:MASTER%�ɗ����������%UNICODE(0x2764)%�v
-			PRINTFORMW �u�ǂ����悤���Ȃ��D���Ȃ́c�c�˂��A%CALLNAME:MASTER%�͂������̂��ƍD���H�v
-		;�ȍ~
+		;初回
+		IF FIRSTTIME("告白")
+			PRINTFORML 「ね、ねえ%CALLNAME:MASTER%、あのさ……」
+			PRINTFORMW クラウンピースは歩調を止めて、珍しく緊張した様子で話しかけてきた
+			PRINTFORMW 「あの、あのね！ %CALLNAME:MASTER%！」
+			PRINTFORMW 「あたい、%CALLNAME:MASTER%のこと好き！！」
+			PRINTFORMW 「ずっと考えてたの……、ずっと言いたかったの……」
+			PRINTFORMW 「それで、気づいたの……あたい、%CALLNAME:MASTER%に恋しちゃった%UNICODE(0x2764)%」
+			PRINTFORMW 「どうしようもなく好きなの……ねえ、%CALLNAME:MASTER%はあたいのこと好き？」
+		;以降
 		ELSE
-			PRINTFORML �u�˂��A%CALLNAME:MASTER%�c�c�v
-			PRINTFORMW �N���E���s�[�X��%CALLNAME:MASTER%���Ăю~�߁A��ڌ����Řb�������Ă���
-			PRINTFORMW �u%CALLNAME:MASTER%�͂܂��N�Ƃ��t�������ĂȂ���ł���H�v
-			PRINTFORMW �u���́A�O�ɂ����������ǁc�c����ς肠��������_���H�v
+			PRINTFORML 「ねえ、%CALLNAME:MASTER%……」
+			PRINTFORMW クラウンピースは%CALLNAME:MASTER%を呼び止め、上目遣いで話しかけてきた
+			PRINTFORMW 「%CALLNAME:MASTER%はまだ誰とも付き合ってないんでしょ？」
+			PRINTFORMW 「その、前にも言ったけど……やっぱりあたいじゃダメ？」
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�����I�b�P�[�i���l���t���j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;告白オッケー（恋人が付く）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW �u�ق�ƁI�H�v
-		PRINTFORMW �u���Ⴀ�A�����������R�C�r�g���ˁI�v
-		PRINTFORML �N���E���s�[�X�͖��ʂ̏΂݂ł҂��҂�񒵂ˏo��
-		PRINTFORMW ���̐����̂܂�%CALLNAME:MASTER%�ɔ�т��Ă���
-		PRINTFORMW �u����%UNICODE(0x2764)% ���ꂵ��%UNICODE(0x2764)%�v
-		PRINTFORMW �u%CALLNAME:MASTER%�A�D��%UNICODE(0x2764)% ��D��%UNICODE(0x2764)%�v
-		PRINTFORMW �u���ꂩ����A�����Ƃ����ƗV�ڂ��ˁ�v
+		PRINTFORMW 「ほんと！？」
+		PRINTFORMW 「じゃあ、あたいたちコイビトだね！」
+		PRINTFORML クラウンピースは満面の笑みでぴょんぴょん跳ね出し
+		PRINTFORMW その勢いのまま%CALLNAME:MASTER%に飛びついてきた
+		PRINTFORMW 「えへ%UNICODE(0x2764)% うれしい%UNICODE(0x2764)%」
+		PRINTFORMW 「%CALLNAME:MASTER%、好き%UNICODE(0x2764)% 大好き%UNICODE(0x2764)%」
+		PRINTFORMW 「これからも、もっともっと遊ぼうね♪」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�������s
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;告白失敗
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW �u�������c�c�A������A�����́v
-		PRINTFORMW �u�������A�����̋C��������������A�������肵���v
-		PRINTFORMW �N���E���s�[�X�͍��ɂ��܂���ꂻ���Ȗڂ��S�V�S�V�ƎC���āA�����ʂ�J��������
-		PRINTFORMW �u���Ⴀ%CALLNAME:MASTER%���������̂��ƍD���ɂȂ�܂ł���΂�I�v
-		PRINTFORMW �u�����炱�ꂩ����܂��V��łˁv
+		PRINTFORMW 「そっか……、ううん、いいの」
+		PRINTFORMW 「あたい、自分の気持ち言えたから、すっきりした」
+		PRINTFORMW クラウンピースは今にも涙が溢れそうな目をゴシゴシと擦って、文字通り開き直った
+		PRINTFORMW 「じゃあ%CALLNAME:MASTER%があたいのこと好きになるまでがんばる！」
+		PRINTFORMW 「だからこれからもまた遊んでね」
 		RETURN 1
 	ENDIF
 
@@ -241,30 +239,30 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;�f�[�g�A��
+;デート帰り
 ;==================================================
 @M_KOJO_SPEVENT_K111_3(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�ʏ�A��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;通常帰宅
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 0
-		PRINTFORML �u���[�y���������I�v
-		PRINTFORMW �u�܂����ł������悤�ˁ�v
+		PRINTFORML 「あー楽しかった！」
+		PRINTFORMW 「またおでかけしようね♪」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;������������C�x���g
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;反発刻印消去イベント
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
@@ -272,8 +270,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;��������2>1���x���_�E���C�x���g
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;反発刻印2>1レベルダウンイベント
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
@@ -281,8 +279,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;��������3>2���x���_�E���C�x���g
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;反発刻印3>2レベルダウンイベント
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
@@ -293,24 +291,24 @@ IF LOCAL
 ENDIF
 RETURN 1
 
-;����������������������������������������������������
-;"EVENT"�n�C�x���g
-;����������������������������������������������������
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;"EVENT"系イベント
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
-;�����ő���
+;部屋で遭遇
 ;==================================================
 @M_KOJO_EVENT_K111_1(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;MASTER�������Ă�����TARGET�������Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MASTERが入ってきた＆TARGETが入ってきた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && (ARG == 1 || ARG == 2) && !TCVAR:111:358
@@ -318,85 +316,85 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;TARGET�������Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;TARGETが入ってきた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 
-	;�������܂���
+	;統合しました
 
 	;-------------------------------------------------
-	;TARGET�����C�ɓ����Ă��Ĉꏏ�ɓ���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;TARGETが風呂に入ってきて一緒に入る
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	;�p�����Ƒ�̓����Ă���
+	;恥薄いと大体入ってくる
 	IF LOCAL:1 && ARG == 3
-		PRINTFORML �u���I %CALLNAME:MASTER%�����Ă��́I�v
-		PRINTFORMW �u����\/\/\/ ���Ⴀ�ꏏ�ɓ����\/\/\/�v
+		PRINTFORML 「あ！ %CALLNAME:MASTER%入ってたの！」
+		PRINTFORMW 「えへ\/\/\/ じゃあ一緒に入ろっ\/\/\/」
 		CALL M_KOJO_EVENT_K111_1_END
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;TARGET�����C�ɓ����Ă��ďo�čs����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;TARGETが風呂に入ってきて出て行った
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-		PRINTFORML �u���I %CALLNAME:MASTER%�����Ă��́I�v
-		PRINTFORMW �u���߂�ˁ[�A���ז����܂����[�v
+		PRINTFORML 「あ！ %CALLNAME:MASTER%入ってたの！」
+		PRINTFORMW 「ごめんねー、お邪魔しましたー」
 		CALL M_KOJO_EVENT_K111_1_END
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;TARGET�����C�ɓ����Ă��Ēǂ��o���ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;TARGETが風呂に入ってきて追い出された
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
-		PRINTFORML �u���I %CALLNAME:MASTER%�����Ă��́I�v
-		PRINTFORMW �u�ӂӁ[��� �����������邩��%CALLNAME:MASTER%�͏o�Ă��Ăˁ�v
+		PRINTFORML 「あ！ %CALLNAME:MASTER%入ってたの！」
+		PRINTFORMW 「ふふーん♪ あたいが入るから%CALLNAME:MASTER%は出てってね♪」
 		CALL M_KOJO_EVENT_K111_1_END
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�O�o��ő�������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;外出先で遭遇した
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 6 && !TCVAR:111:358
-		;�n���E�B���D��
+		;ハロウィン優先
 		IF DAY:2 == 3 && DAY:3 == 30
 			CALL M_KOJO_EVENT_K111_1_HALLOWEEN
 		ELSE
-			PRINTFORML �u���I %CALLNAME:MASTER%�I�v
-			IF TALENT:111:����
-				;��
-				IF CFLAG:111:���݈ʒu >= 1000 && CFLAG:111:���݈ʒu < 1100
-					;���l
-					IF TALENT:111:���l
-						PRINTFORMW �u��ɗ��Ă��ꂽ�́I�H�v
-						PRINTFORMW �u��[���� %CALLNAME:MASTER%��D���[%UNICODE(0x2764)%�v
+			PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+			IF TALENT:111:恋慕
+				;月
+				IF CFLAG:111:現在位置 >= 1000 && CFLAG:111:現在位置 < 1100
+					;恋人
+					IF TALENT:111:恋人
+						PRINTFORMW 「会いに来てくれたの！？」
+						PRINTFORMW 「わーい♪ %CALLNAME:MASTER%大好きー%UNICODE(0x2764)%」
 					ELSE
-						PRINTFORMW �u�Ȃɂ��ɂ����́H�v
-						PRINTFORMW �u�������������V�ڂ���[�I�v
+						PRINTFORMW 「なにしにきたの？」
+						PRINTFORMW 「せっかくだし遊ぼうよー！」
 					ENDIF
 				ELSE
 					SELECTCASE RAND:4
 					CASE 0
-						PRINTFORMW �u����ȂƂ���ŉ�Ƃ͊���ˁI�v
+						PRINTFORMW 「こんなところで会うとは奇遇ね！」
 					CASE 1
-						PRINTFORMW �u�˂��˂��A�ꏏ�ɂǂ����s���Ȃ��H�v
+						PRINTFORMW 「ねえねえ、一緒にどこか行かない？」
 					CASE 2
-						PRINTFORMW �u�ЂƂ�ł��ł����H �������ƗV�ڂ���`�v
+						PRINTFORMW 「ひとりでおでかけ？ あたいと遊ぼうよ～」
 					CASEELSE
-						PRINTFORMW �u�V�ڂ��V�ڂ���v
+						PRINTFORMW 「遊ぼっ遊ぼっ♪」
 					ENDSELECT
 				ENDIF
 			ELSE
-				PRINTFORMW �u�˂��˂��A�Ȃɂ��Ă�́[�H�v
+				PRINTFORMW 「ねえねえ、なにしてるのー？」
 			ENDIF
-			;�o�����^�C��
+			;バレンタイン
 			SIF DAY:2 == 4 && DAY:3 == 14
 				CALL M_KOJO_EVENT_K111_1_VALENTINE
 		ENDIF
@@ -404,55 +402,55 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���L�����ƃf�[�g���ɑ�������
-	;ARG:1�Ƀf�[�g����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;他キャラとデート中に遭遇した
+	;ARG:1にデート相手
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 7 && !TCVAR:111:358
-		;�n���E�B���D��
+		;ハロウィン優先
 		IF DAY:2 == 3 && DAY:3 == 30
 			CALL M_KOJO_EVENT_K111_1_HALLOWEEN
 		ELSE
-			PRINTFORML �u���I %CALLNAME:MASTER%�I�v
-			IF TALENT:111:����
-				;�w�J�[�e�B�A�ƃf�[�g
-				IF FLAG:�f�[�g���� == 113
-					PRINTFORML �u���A����l�l�c�c�I�v
-					PRINTFORMW �u�����ƁA���́A�������͂����ɋ��Ă��ǂ��ł����c�c�H�v
-				;���ςƃf�[�g
-				ELSEIF FLAG:�f�[�g���� == 112
-					PRINTFORML �u��A�F�l�l�c�c�I�v
-					PRINTFORMW �u�����ƁA���́A�������͂����ɋ��Ă��ǂ��ł����c�c�H�v
-				;�O�����ƃf�[�g
-				ELSEIF GROUPMATCH(FLAG:�f�[�g����, [[�T�j�[]], [[���i]], [[�X�^�[]])
-					PRINTFORML �u�Q�b�I %NAME:(FLAG:�f�[�g����)%�I�v
-					PRINTFORMW �u%CALLNAME:MASTER%�͎��ƗV�Ԃ񂾂���I ����Ȃ�����I�v
-				;�d���ƃf�[�g
-				ELSEIF TALENT:(FLAG:�f�[�g����):�d��
-					PRINTFORMW �u�Ȃɂ悻���A���ǂ��́H�v
-				;����ȊO
+			PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+			IF TALENT:111:恋慕
+				;ヘカーティアとデート
+				IF FLAG:デート相手 == 113
+					PRINTFORML 「ご、ご主人様……！」
+					PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+				;純狐とデート
+				ELSEIF FLAG:デート相手 == 112
+					PRINTFORML 「ゆ、友人様……！」
+					PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+				;三月精とデート
+				ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+					PRINTFORML 「ゲッ！ %NAME:(FLAG:デート相手)%！」
+					PRINTFORMW 「%CALLNAME:MASTER%は私と遊ぶんだから！ 離れなさいよ！」
+				;妖精とデート
+				ELSEIF TALENT:(FLAG:デート相手):妖精
+					PRINTFORMW 「なによそいつ、仲良いの？」
+				;それ以外
 				ELSE
-					PRINTFORMW �u�ނ��A���[�ꂻ�̖��H�v
+					PRINTFORMW 「むっ、だーれその娘？」
 				ENDIF
 			ELSE
-				;�w�J�[�e�B�A�ƃf�[�g
-				IF FLAG:�f�[�g���� == 113
-					PRINTFORML �u����l�l���I�v
-					PRINTFORMW �u����l�łȂɂ��Ă���ł����H�v
-				;���ςƃf�[�g
-				ELSEIF FLAG:�f�[�g���� == 112
-					PRINTFORML �u�F�l�l���I�v
-					PRINTFORMW �u����l�łȂɂ��Ă���ł����H�v
-				;�O�����ƃf�[�g
-				ELSEIF GROUPMATCH(FLAG:�f�[�g����, [[�T�j�[]], [[���i]], [[�X�^�[]])
-					PRINTFORML �u�����A%CALLNAME:(FLAG:�f�[�g����)%�����邶���I�v
-					PRINTFORMW �u�Ȃɂ��Ă�́H �������������Ă�[�I�v
+				;ヘカーティアとデート
+				IF FLAG:デート相手 == 113
+					PRINTFORML 「ご主人様も！」
+					PRINTFORMW 「お二人でなにしてたんですか？」
+				;純狐とデート
+				ELSEIF FLAG:デート相手 == 112
+					PRINTFORML 「友人様も！」
+					PRINTFORMW 「お二人でなにしてたんですか？」
+				;三月精とデート
+				ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+					PRINTFORML 「おっ、%CALLNAME:(FLAG:デート相手)%もいるじゃん！」
+					PRINTFORMW 「なにしてるの？ あたいも混ぜてよー！」
 				ELSE
-					PRINTFORMW �u�˂��˂��A�Ȃɂ��Ă�́[�H�v
+					PRINTFORMW 「ねえねえ、なにしてるのー？」
 				ENDIF
 			ENDIF
-			;�o�����^�C��
+			;バレンタイン
 			SIF DAY:2 == 4 && DAY:3 == 14
 				CALL M_KOJO_EVENT_K111_1_VALENTINE
 		ENDIF
@@ -460,105 +458,105 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;MAIN_MAP��ň���ŏ��̈��A
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MAIN_MAP上で一日最初の挨拶
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 8
-		;���Ƃ肠��������
+		;▼とりあえず封印
 ;		CALL M_KOJO_EVENT_K111_1_MAINMAP
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�O�o��ň���ŏ��̈��A
-	;ARG:1�Ƀf�[�g����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;外出先で一日最初の挨拶
+	;ARG:1にデート相手
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-;�ꎞ����
+;一時凍結
 ;	IF LOCAL:1 && ARG == 9
-;		;�f�[�g����Ȃ�
+;		;デート相手なし
 ;		IF !ARG:1
-;			;�n���E�B���D��
+;			;ハロウィン優先
 ;			IF DAY:2 == 3 && DAY:3 == 30
 ;				CALL M_KOJO_EVENT_K111_1_HALLOWEEN
 ;			ELSE
-;				PRINTFORML �u���I %CALLNAME:MASTER%�I�v
-;				IF TALENT:111:����
-;					;��
-;					IF CFLAG:111:���݈ʒu >= 1000 && CFLAG:111:���݈ʒu < 1100
-;						;���l
-;						IF TALENT:111:���l
-;							PRINTFORMW �u��ɗ��Ă��ꂽ�́I�H�v
-;							PRINTFORMW �u��[���� %CALLNAME:MASTER%��D���[%UNICODE(0x2764)%�v
+;				PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+;				IF TALENT:111:恋慕
+;					;月
+;					IF CFLAG:111:現在位置 >= 1000 && CFLAG:111:現在位置 < 1100
+;						;恋人
+;						IF TALENT:111:恋人
+;							PRINTFORMW 「会いに来てくれたの！？」
+;							PRINTFORMW 「わーい♪ %CALLNAME:MASTER%大好きー%UNICODE(0x2764)%」
 ;						ELSE
-;							PRINTFORMW �u�Ȃɂ��ɂ����́H�v
-;							PRINTFORMW �u�������������V�ڂ���[�I�v
+;							PRINTFORMW 「なにしにきたの？」
+;							PRINTFORMW 「せっかくだし遊ぼうよー！」
 ;						ENDIF
 ;					ELSE
 ;						SELECTCASE RAND:4
 ;						CASE 0
-;							PRINTFORMW �u����ȂƂ���ŉ�Ƃ͊���ˁI�v
+;							PRINTFORMW 「こんなところで会うとは奇遇ね！」
 ;						CASE 1
-;							PRINTFORMW �u�˂��˂��A�ꏏ�ɂǂ����s���Ȃ��H�v
+;							PRINTFORMW 「ねえねえ、一緒にどこか行かない？」
 ;						CASE 2
-;							PRINTFORMW �u�ЂƂ�ł��ł����H �������ƗV�ڂ���`�v
+;							PRINTFORMW 「ひとりでおでかけ？ あたいと遊ぼうよ～」
 ;						CASEELSE
-;							PRINTFORMW �u�V�ڂ��V�ڂ���v
+;							PRINTFORMW 「遊ぼっ遊ぼっ♪」
 ;						ENDSELECT
 ;					ENDIF
 ;				ELSE
-;					PRINTFORMW �u�˂��˂��A�Ȃɂ��Ă�́[�H�v
+;					PRINTFORMW 「ねえねえ、なにしてるのー？」
 ;				ENDIF
-;				;�o�����^�C��
+;				;バレンタイン
 ;				SIF DAY:2 == 4 && DAY:3 == 14
 ;					CALL M_KOJO_EVENT_K111_1_VALENTINE
 ;			ENDIF
-;		;�f�[�g���肠��
+;		;デート相手あり
 ;		ELSE
-;			;�n���E�B���D��
+;			;ハロウィン優先
 ;			IF DAY:2 == 3 && DAY:3 == 30
 ;				CALL M_KOJO_EVENT_K111_1_HALLOWEEN
 ;			ELSE
-;				PRINTFORML �u���I %CALLNAME:MASTER%�I�v
-;				IF TALENT:111:����
-;					;�w�J�[�e�B�A�ƃf�[�g
-;					IF FLAG:�f�[�g���� == 113
-;						PRINTFORML �u���A����l�l�c�c�I�v
-;						PRINTFORMW �u�����ƁA���́A�������͂����ɋ��Ă��ǂ��ł����c�c�H�v
-;					;���ςƃf�[�g
-;					ELSEIF FLAG:�f�[�g���� == 112
-;						PRINTFORML �u��A�F�l�l�c�c�I�v
-;						PRINTFORMW �u�����ƁA���́A�������͂����ɋ��Ă��ǂ��ł����c�c�H�v
-;					;�O�����ƃf�[�g
-;					ELSEIF GROUPMATCH(FLAG:�f�[�g����, [[�T�j�[]], [[���i]], [[�X�^�[]])
-;						PRINTFORML �u�Q�b�I %CALLNAME:(FLAG:�f�[�g����)%�I�v
-;						PRINTFORMW �u%CALLNAME:MASTER%�͎��ƗV�Ԃ񂾂���I ����Ȃ�����I�v
-;					;�d���ƃf�[�g
-;					ELSEIF TALENT:(FLAG:�f�[�g����):�d��
-;						PRINTFORMW �u�Ȃɂ悻���A���ǂ��́H�v
-;					;����ȊO
+;				PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+;				IF TALENT:111:恋慕
+;					;ヘカーティアとデート
+;					IF FLAG:デート相手 == 113
+;						PRINTFORML 「ご、ご主人様……！」
+;						PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+;					;純狐とデート
+;					ELSEIF FLAG:デート相手 == 112
+;						PRINTFORML 「ゆ、友人様……！」
+;						PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+;					;三月精とデート
+;					ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+;						PRINTFORML 「ゲッ！ %CALLNAME:(FLAG:デート相手)%！」
+;						PRINTFORMW 「%CALLNAME:MASTER%は私と遊ぶんだから！ 離れなさいよ！」
+;					;妖精とデート
+;					ELSEIF TALENT:(FLAG:デート相手):妖精
+;						PRINTFORMW 「なによそいつ、仲良いの？」
+;					;それ以外
 ;					ELSE
-;						PRINTFORMW �u�ނ��A���[�ꂻ�̖��H�v
+;						PRINTFORMW 「むっ、だーれその娘？」
 ;					ENDIF
 ;				ELSE
-;					;�w�J�[�e�B�A�ƃf�[�g
-;					IF FLAG:�f�[�g���� == 113
-;						PRINTFORML �u����l�l���I�v
-;						PRINTFORMW �u����l�łȂɂ��Ă���ł����H�v
-;					;���ςƃf�[�g
-;					ELSEIF FLAG:�f�[�g���� == 112
-;						PRINTFORML �u�F�l�l���I�v
-;						PRINTFORMW �u����l�łȂɂ��Ă���ł����H�v
-;					;�O�����ƃf�[�g
-;					ELSEIF GROUPMATCH(FLAG:�f�[�g����, [[�T�j�[]], [[���i]], [[�X�^�[]])
-;						PRINTFORML �u�����A%CALLNAME:(FLAG:�f�[�g����)%�����邶���I�v
-;						PRINTFORMW �u�Ȃɂ��Ă�́H �˂��˂��Ȃɂ��Ă�́[�H�H�v
+;					;ヘカーティアとデート
+;					IF FLAG:デート相手 == 113
+;						PRINTFORML 「ご主人様も！」
+;						PRINTFORMW 「お二人でなにしてたんですか？」
+;					;純狐とデート
+;					ELSEIF FLAG:デート相手 == 112
+;						PRINTFORML 「友人様も！」
+;						PRINTFORMW 「お二人でなにしてたんですか？」
+;					;三月精とデート
+;					ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+;						PRINTFORML 「おっ、%CALLNAME:(FLAG:デート相手)%もいるじゃん！」
+;						PRINTFORMW 「なにしてるの？ ねぇねぇなにしてるのー？？」
 ;					ELSE
-;						PRINTFORMW �u�˂��˂��A�Ȃɂ��Ă�́[�H�v
+;						PRINTFORMW 「ねえねえ、なにしてるのー？」
 ;					ENDIF
 ;				ENDIF
-;				;�o�����^�C��
+;				;バレンタイン
 ;				SIF DAY:2 == 4 && DAY:3 == 14
 ;					CALL M_KOJO_EVENT_K111_1_VALENTINE
 ;			ENDIF
@@ -569,175 +567,175 @@ IF LOCAL
 ENDIF
 
 @M_KOJO_EVENT_K111_1_MAINMAP(ARG)
-;�o�����^�C���@���␳
+;バレンタイン機嫌補正
 SIF DAY:2 == 4 && DAY:3 == 14
-	TALENT:111:�@�� = MAX(TALENT:111:�@��, 0)
-;�n���E�B��
+	TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
+;ハロウィン
 IF DAY:2 == 3 && DAY:3 == 30
 	CALL M_KOJO_EVENT_K111_1_HALLOWEEN
-;�s�@��
-ELSEIF TALENT:111:�@�� == -1 || CFLAG:111:�u�`�M�� || MARK:111:�������� >= 3
-	PRINTFORMW �u���A%CALLNAME:MASTER%�c�c�v
-;12���ȏ����ĂȂ�
+;不機嫌
+ELSEIF TALENT:111:機嫌 == -1 || CFLAG:111:ブチギレ || MARK:111:反発刻印 >= 3
+	PRINTFORMW 「あ、%CALLNAME:MASTER%……」
+;12日以上会ってない
 ELSEIF DAY - CFLAG:111:1002 >= 12
-	PRINTFORML �u���A%CALLNAME:MASTER%�I�v
-	;���lor����
-	IF TALENT:111:���l || TALENT:111:����
-		PRINTFORMW �u�ŋߌ������Ȃ���������₵�c����Ȃ��āA�S�z��������I�v
-		PRINTFORMW �u�˂��A������Ă��Ă����c�c�H�v
+	PRINTFORML 「あ、%CALLNAME:MASTER%！」
+	;恋人or恋慕
+	IF TALENT:111:恋人 || TALENT:111:恋慕
+		PRINTFORMW 「最近見かけなかったから寂し…じゃなくて、心配だったよ！」
+		PRINTFORMW 「ねえ、ぎゅってしていい……？」
 	ELSE
-		PRINTFORMW �u�v���Ԃ肾�ˁA���C���Ă��H�v
+		PRINTFORMW 「久しぶりだね、元気してた？」
 	ENDIF
-;MASTER�������Ă��� or �������_
-ELSEIF ARG == 2  || CFLAG:MASTER:�����ʒu / 100 == CFLAG:111:�����ʒu / 100
-	PRINTFORML �u���A%CALLNAME:MASTER%�I�v
-	;�H
+;MASTERが入ってきた or 同じ拠点
+ELSEIF ARG == 2  || CFLAG:MASTER:初期位置 / 100 == CFLAG:111:初期位置 / 100
+	PRINTFORML 「あ、%CALLNAME:MASTER%！」
+	;？
 	IF !RAND:100
-		PRINTFORML �u�������I�I�v
-		PRINTFORMW �N���E���s�[�X�͋삯����Ă��悤�Ƃ��Đ���ɂ����]��
+		PRINTFORML 「あたっ！！」
+		PRINTFORMW クラウンピースは駆け寄ってこようとして盛大にすっ転んだ
 	ELSE
 		SELECTCASE RAND:4
 		CASE 0
-			PRINTFORMW �u����H �ق��؂ɂ��͂�Ԃ��t���Ă����I�v
+			PRINTFORMW 「およ？ ほっぺにごはんつぶが付いてるよっ！」
 		CASE 1
-			PRINTFORMW �u�����͉����ėV�ڂ����ȁ`�v
+			PRINTFORMW 「今日は何して遊ぼうかな～」
 		CASE 2
-			PRINTFORMW �u���܂Ђ܁H �˂��Ђ܁H�H�v
+			PRINTFORMW 「いまひま？ ねえひま？？」
 		CASEELSE
-			PRINTFORMW �u�˂��˂��V�ځ[�I�v
+			PRINTFORMW 「ねえねえ遊ぼー！」
 		ENDSELECT
 	ENDIF
-;TARGET�������Ă��� or ����ȊO
+;TARGETが入ってきた or それ以外
 ELSE
 	SELECTCASE RAND:4
 	CASE 0
-		PRINTFORMW �u����ف[�A���U�����Ă��́I�v
+		PRINTFORMW 「やっほー、お散歩してたの！」
 	CASE 1
-		PRINTFORMW �u����ف[�A�Ȃɂ��Ă��́H�v
+		PRINTFORMW 「やっほー、なにしてたの？」
 	CASE 2
-		PRINTFORMW �u����ف[�A���A����荞�ݒ��������H�v
+		PRINTFORMW 「やっほー、あ、お取り込み中だった？」
 	CASEELSE
-		PRINTFORMW �u����ف[�A����������v
+		PRINTFORMW 「やっほー、きちゃった」
 	ENDSELECT
 ENDIF
-;�o�����^�C���`���R
+;バレンタインチョコ
 IF DAY:2 == 4 && DAY:3 == 14
 	CALL M_KOJO_EVENT_K111_1_VALENTINE
-;��@��
-ELSEIF TALENT:111:�@�� == 1 && TALENT:111:����
-	PRINTFORMW �u���ւց`�A��������l�l�ɖJ�߂�ꂿ������`��v
+;上機嫌
+ELSEIF TALENT:111:機嫌 == 1 && TALENT:111:恋慕
+	PRINTFORMW 「えへへ～、今朝ご主人様に褒められちゃった～♪」
 ENDIF
 CALL M_KOJO_EVENT_K111_1_END
 
-;�n���E�B�����A
+;ハロウィン挨拶
 @M_KOJO_EVENT_K111_1_HALLOWEEN
-PRINTFORMW �u�g���b�N �� �I�A �� �g���[�g�I�I�v
-PRINTFORMW �u���َq����[��������v
-PRINTFORMW �u����Ƃ�%CALLNAME:MASTER%�̓C�^�Y���̕��������̂��ȁ`�H�v
-PRINTFORMW �u�c�c�ǂ���������_���H�v
-;�@���␳
-TALENT:111:�@�� = MAX(TALENT:111:�@��, 0)
+PRINTFORMW 「トリック ☆ オア ☆ トリート！！」
+PRINTFORMW 「お菓子ちょーだいっ♪」
+PRINTFORMW 「それとも%CALLNAME:MASTER%はイタズラの方がいいのかな～？」
+PRINTFORMW 「……どっちもじゃダメ？」
+;機嫌補正
+TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
 
-;�o�����^�C�����A�i�ʏ툥�A��ɒǉ��j
+;バレンタイン挨拶（通常挨拶後に追加）
 @M_KOJO_EVENT_K111_1_VALENTINE
-SELECTCASE CFLAG:111:�D���x
+SELECTCASE CFLAG:111:好感度
 CASE 1000 TO 3000
-	;�u���b�N�T���_�[
-	PRINTFORMW �u�͂�����I�v
+	;ブラックサンダー
+	PRINTFORMW 「はいこれ！」
 CASE 3001 TO 5000
-	;�`���R���[�g
-	PRINTFORMW �u�͂�����A�`���R���[�g�I�v
+	;チョコレート
+	PRINTFORMW 「はいこれ、チョコレート！」
 CASE IS > 5000
-	IF EXP:111:����o�� < 100
-		;�����`���R
-		PRINTFORMW �u�͂�����A�n�b�s�`�o�����^�C�`���I�v
+	IF EXP:111:愛情経験 < 100
+		;高級チョコ
+		PRINTFORMW 「はいこれ、ハッピ～バレンタイ～ン！」
 	ELSE
-		;����`���R
-		PRINTFORMW �u�͂�����I ����l�l�ƈꏏ�ɍ���Ă����́I�v
-		PRINTFORMW �u�n�b�s�`�o�����^�C�������v
+		;手作りチョコ
+		PRINTFORMW 「はいこれ！ ご主人様と一緒に作ってきたの！」
+		PRINTFORMW 「ハッピ～バレンタインっ☆」
 	ENDIF
 ENDSELECT
-;�@���␳
-TALENT:111:�@�� = MAX(TALENT:111:�@��, 0)
+;機嫌補正
+TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
 
-;���A����I������
-;���オ�\������Ȃ��Ă���������܂�
+;挨拶口上終了処理
+;口上が表示されなくても処理されます
 @M_KOJO_EVENT_K111_1_END
-;�Ō�ɉ������
+;最後に会った日
 CFLAG:111:1002 = DAY
-;������
+;一日一回
 TCVAR:111:358 = 1
-;����ŁA�s�@���ł͂Ȃ��A�f�[�g���ł͂Ȃ��A�~���s����75%�ȏ�
-IF TALENT:111:���� && TALENT:111:�@�� >= 0 && !FLAG:�f�[�g���� && CFLAG:111:���܂��Ă�x >= 750
-	PRINTFORMDW �N���E���s�[�X�͖j����߂Ă����������Ă���c�c
+;恋慕で、不機嫌ではなく、デート中ではなく、欲求不満が75%以上
+IF TALENT:111:恋慕 && TALENT:111:機嫌 >= 0 && !FLAG:デート相手 && CFLAG:111:溜まってる度 >= 750
+	PRINTFORMDW クラウンピースは頬を染めてもじもじしている……
 	SELECTCASE RAND:4
 	CASE 1
-		PRINTFORMW �u�́I�H �ׁA�ׂɉ���������Ƃ��v���ĂȂ����[�I�I�v
+		PRINTFORMW 「は！？ べ、べつに会いたかったとか思ってないしー！！」
 	CASE 2
-		PRINTFORMW �u�ȁA�Ȃ�ł��Ȃ���I ����A�����͏����ȁ`���āI�v
+		PRINTFORMW 「な、なんでもないよ！ きょ、今日は暑いな～って！」
 	CASE 3
-		PRINTFORMW �u�˂��f�[�g���悤��[�I �f�[�g%UNICODE(0x2764)% �f�[�g%UNICODE(0x2764)%�v
+		PRINTFORMW 「ねぇデートしようよー！ デート%UNICODE(0x2764)% デート%UNICODE(0x2764)%」
 	CASEELSE
-		PRINTFORMW �u�����`�A�����͂Ȃ񂾂��g�̂��u���́`�c�c�v
+		PRINTFORMW 「うぅ～、今日はなんだか身体が疼くの～……」
 	ENDSELECT
 ENDIF
 RETURN 1
 
 ;==================================================
-;���N�����Ƃ��i���͂悤����j
+;朝起きたとき（おはよう口上）
 ;==================================================
 @M_KOJO_EVENT_K111_2(ARG,ARG:1)
-#DIM ����
+#DIM 分岐
 CALL MESSAGE_GOODMONING(ARG,ARG:1)
 
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�񓯐������肪��ɋN���Ă�
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;非同棲かつ相手が先に起きてる
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		;-------------------------------------------------
-		;TARGET������MASTER�������Ă���i���玞�Y���Q���A�Q���̂݁H
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;TARGET私室にMASTERが入っている（恋慕時添い寝中就寝時のみ？
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && !ARG:1
 			PRINTL 
-			PRINTFORMW �u���͂悤�I �悭���ꂽ�H�v
-			���� = RAND:10
-			IF GROUPMATCH(����, 1, 2, 3) || TALENT:111:�@�� == 1 || CFLAG:111:1001 == DAY - 1
-;				;��Ӗ���,�Y���C���������ǂ܂����O�A��
+			PRINTFORMW 「おはよう！ よく眠れた？」
+			分岐 = RAND:10
+			IF GROUPMATCH(分岐, 1, 2, 3) || TALENT:111:機嫌 == 1 || CFLAG:111:1001 == DAY - 1
+;				;昨晩満足,ズレ修正したけどまだ懸念アリ
 				IF CFLAG:111:1001 == DAY - 1
-					PRINTFORML �u����%UNICODE(0x2764)% ����͂����ς����łĂ�������������v
-					PRINTFORMW �u�܂����x���������悤�ˁ�v
-					TALENT:111:�@�� = 1
+					PRINTFORML 「えへ%UNICODE(0x2764)% 昨日はいっぱい愛でてもらっちゃった♪」
+					PRINTFORMW 「また今度えっちしようね♪」
+					TALENT:111:機嫌 = 1
 				ELSE
-					PRINTFORMW �u�ӂӁ� %CALLNAME:MASTER%�̐Q�炨�����납�������v
+					PRINTFORMW 「ふふ♪ %CALLNAME:MASTER%の寝顔おもしろかったよ♪」
 				ENDIF
-			ELSEIF ���� == 0 || TALENT:111:�@�� == -1
-				PRINTFORML �u�Q���ŏ��̎q�̖��O�Ă�ł���H�v
-				PRINTFORMW �u�ǂ��������Ƃ��ȁH ����H�v
-				TALENT:111:�@�� = -1
-			ELSEIF GROUPMATCH(����, 4, 5, 6)
-				PRINTFORML �u�ӂӁ� %CALLNAME:MASTER%������j���j�����Ȃ���Q�Ă�񂾂��́v
-				PRINTFORMW �u��̂ǂ�Ȗ��������̂�����H�v
+			ELSEIF 分岐 == 0 || TALENT:111:機嫌 == -1
+				PRINTFORML 「寝言で女の子の名前呼んでたよ？」
+				PRINTFORMW 「どういうことかな？ うん？」
+				TALENT:111:機嫌 = -1
+			ELSEIF GROUPMATCH(分岐, 4, 5, 6)
+				PRINTFORML 「ふふ♪ %CALLNAME:MASTER%ったらニヤニヤしながら寝てるんだもの」
+				PRINTFORMW 「一体どんな夢を見たのかしら？」
 			ELSE
-				PRINTFORML �u�N�X�N�X�c�c����͂͂́�v
-				PRINTFORMW �u���߂�ˁA����ɗ���������������́I�v
+				PRINTFORML 「クスクス……きゃははは♪」
+				PRINTFORMW 「ごめんね、お顔に落書きしちゃったの！」
 			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;MASTER������TARGET�������Ă��Ă�(���疳���ł������Ă���\���L��
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;MASTER私室にTARGETが入ってきてる(恋慕無しでも入ってくる可能性有り
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
@@ -747,8 +745,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���������肪�N���Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;同棲かつ相手が起きている
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
@@ -756,8 +754,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���������肪�Q�Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;同棲かつ相手が寝ている
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
@@ -765,108 +763,108 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;MASTER���N���Ă��āA���肪�N���Ă���
-	;�Y���Q��TARGET�N���͂�����iTARGET����or�Y���Q��TARGET���������セ�̂܂�MASTER���N����������ő��肪�N�������ꍇ����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MASTERが起きていて、相手が起きてきた
+	;添い寝時TARGET起床はこちら（TARGET衰弱or添い寝中TARGET睡魔負け後そのままMASTERが起き続けた上で相手が起床した場合限定
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
 		;-------------------------------------------------
-		;�񓯐�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;非同棲
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && !ARG:1
 			PRINTL 
-			PRINTFORML �u���͂�`�`�ӂ킟�`�`���v
-			PRINTFORMW �u�c�c�c�c����H �Ȃ��%CALLNAME:MASTER%������́H�v
-			PRINTFORMW �u���������A�������Q��������񂾂����v
+			PRINTFORML 「おはよ～～ふわぁ～～ぁ」
+			PRINTFORMW 「…………あれ？ なんで%CALLNAME:MASTER%がいるの？」
+			PRINTFORMW 「あそっか、あたい寝ちゃったんだっけ」
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;������
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;同棲中
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
 			PRINTL 
-			PRINTFORML �u���͂�`�`�ӂ킟�`�`���v
+			PRINTFORML 「おはよ～～ふわぁ～～ぁ」
 			IF !RAND:2
-				PRINTFORMW �u���[�āA����������V�Ԃ��`�v
+				PRINTFORMW 「さーて、今日も一日遊ぶぞ～」
 			ELSE
-				PRINTFORMW �u�c�c�c�c�����ꖰ�肵�Ă����H�v
+				PRINTFORMW 「…………もう一眠りしていい？」
 			ENDIF
 			RETURN 1
 		ENDIF
-		;����
+		;両方
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;��Q��Ƃ��i���₷�݌���j
+;夜寝るとき（おやすみ口上）
 ;==================================================
 @M_KOJO_EVENT_K111_3(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�����ɋA��i�莞�ɂȂ��ĐQ��j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;自室に帰る（定時になって寝る）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 1 && !CFLAG:111:���ӂ�
-		;�N���E���s�[�X�̕���
-		IF CFLAG:111:���݈ʒu == OMANEKIBEYA()
-			PRINTFORMW �u�ӂ킟�`���c�c�����Ȃ��Ă���������v
-			PRINTFORMW �u���₷��%CALLNAME:MASTER%�c�c�v
-			;���܂��
-			SIF !TCVAR:(CFLAG:MASTER:������):�A���֎~ && NEMUKE() < 720
-				PRINTFORMW �u�c�c����Ƃ����܂ŋ��Ă����c�c�H�v
-		;����ȊO
+	IF LOCAL:1 && ARG == 1 && !CFLAG:111:うふふ
+		;クラウンピースの部屋
+		IF CFLAG:111:現在位置 == OMANEKIBEYA()
+			PRINTFORMW 「ふわぁ～ぁ……眠くなってきちゃった」
+			PRINTFORMW 「おやすみ%CALLNAME:MASTER%……」
+			;泊まれる
+			SIF !TCVAR:(CFLAG:MASTER:お招き):連泊禁止 && NEMUKE() < 720
+				PRINTFORMW 「……それとも朝まで居てくれる……？」
+		;それ以外
 		ELSE
-			PRINTFORMW �u�ӂ킟�`���c�c�����Ȃ��Ă���������v
-			PRINTFORMW �u�o�C�o�C%CALLNAME:MASTER%�A�܂��ˁv
+			PRINTFORMW 「ふわぁ～ぁ……眠くなってきちゃった」
+			PRINTFORMW 「バイバイ%CALLNAME:MASTER%、またね」
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�������ɂ��Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;眠そうにしている
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW �u�ӂ킟�`���c�c������c�c�v
+		PRINTFORMW 「ふわぁ～ぁ……眠いや……」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�������i�N���Ă��Ȃ��̂ŉ�b�Ƃ������͐Q���H�j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;睡眠中（起きていないので会話というよりは寝言？）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		SELECTCASE RAND:3
 		CASE 0
-			PRINTFORMW �u�����c�c�����c�c�v
+			PRINTFORMW 「すぅ……すぅ……」
 		CASE 1
-			PRINTFORMW �u��`�c�ނɂ�ނɂ�c�c�v
+			PRINTFORMW 「ん～…むにゃむにゃ……」
 		CASE 2
-			PRINTFORMW �u������ȂĂ��������`���ށc�c�v
+			PRINTFORMW 「いっつるなてぃっくた～いむ……」
 		ENDSELECT
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�C�^�Y����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;イタズラ中
+	;記入チェック（=0, 非表示、1, 表示）
 	;LOCAL:1 = 0
 	;-------------------------------------------------
 	;IF LOCAL:1 && ARG == 4
@@ -874,44 +872,44 @@ IF LOCAL
 		;RETURN 1
 	;ENDIF
 	;-------------------------------------------------
-	;���㒆
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;衰弱中
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
-		PRINTFORMW �u�͂��͂��͂��c�c�v
-		PRINTFORMW �u���߂��%CALLNAME:MASTER%�A��ꂿ������c���₷�݁c�c�v
+		PRINTFORMW 「はあはあはあ……」
+		PRINTFORMW 「ごめんね%CALLNAME:MASTER%、疲れちゃった…おやすみ……」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;MASTER���_�E���i�����܂ŉ^�΂��j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MASTERがダウン（部屋まで運ばれる）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 6
-		PRINTFORMW �u���[���A%CALLNAME:MASTER%���v�H�v
-		PRINTFORML �u��[�ƁA�ǂ����悤�c�c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�̕����ɉ^�ׂ΂������ȁv
-		PRINTFORMW �u�񂵂���I ���A�d�����[�I�v
+		PRINTFORMW 「あーらら、%CALLNAME:MASTER%大丈夫？」
+		PRINTFORML 「んーと、どうしよう……」
+		PRINTFORMW 「%CALLNAME:MASTER%の部屋に運べばいいかな」
+		PRINTFORMW 「んしょっ！ お、重たいー！」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;TARGET�������܂Ŗ߂��Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;TARGETが自室まで戻ってきた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 7
 		;-------------------------------------------------
-		;���̂܂ܒ��ւ��ĐQ��
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;そのまま着替えて寝た
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 0
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;��������ǂ��o���ꂽ
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;部屋から追い出された
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
@@ -919,36 +917,36 @@ IF LOCAL
 		ENDIF
 	ENDIF
 	;-------------------------------------------------
-	;��ݏZTARGET��MAIN_MAP�ŋx�e
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;非在住TARGETがMAIN_MAPで休憩
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 8
 		PRINTFORMW 
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�ړ������ꂿ����
+;移動時すれちがい
 ;==================================================
 @M_KOJO_EVENT_K111_4(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�����~�܂���
-	;���̌㑘������ɐڑ�
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;立ち止まった
+	;この後遭遇口上に接続
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
@@ -956,8 +954,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�y����߂��Ēʂ�߂���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;軽く会釈して通り過ぎた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
@@ -965,340 +963,340 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�������Ēʂ�߂���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;無視して通り過ぎた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORML
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;���҉���Ń��[�h�ω�
+;他者介入でムード変化
 ;==================================================
 @M_KOJO_EVENT_K111_5(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;���ς������Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;純狐が入ってきた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 112
-		PRINTFORMW �u���I �F�l�l�I�v
+		PRINTFORMW 「あ！ 友人様！」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�w�J�[�e�B�A�������Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ヘカーティアが入ってきた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 113
-		PRINTFORMW �u���I ����l�l�I�v
+		PRINTFORMW 「あ！ ご主人様！」
 		RETURN 1
 	ENDIF
-	;���̑�
-	PRINTFORML �u�����H %CALLNAME:MASTER%�A�ǂ����ė����́H�v
+	;その他
+	PRINTFORML 「ありゃ？ %CALLNAME:MASTER%、どうして離れるの？」
 ENDIF
 RETURN 1
 
 ;==================================================
-;���ڌ�����
+;情事を目撃した
 ;==================================================
 @M_KOJO_EVENT_K111_6(ARG,ARG:1)
-;������TARGET
-;ARG�ɏ����
+;口上主はTARGET
+;ARGに情事相手
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;���ڌ������i��ꍇ���x:��j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;情事を目撃した（馴れ合い度:低）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 1
-		IF TALENT:111:���l
-			PRINTFORML �u�����I�I�I�v
-			;�w�J�[�e�B�A��
+		IF TALENT:111:恋人
+			PRINTFORML 「あっ！！！」
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORMW �u���A����l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ご、ご主人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 				PRINTFORML 
-				PRINTFORMW �u�͂��͂��͂��c�c�v
-				PRINTFORMW �i���v�c�c%CALLNAME:MASTER%�̂��ƐM���Ă����c�c�j
-			;���ς�
+				PRINTFORMW 「はあはあはあ……」
+				PRINTFORMW （大丈夫……%CALLNAME:MASTER%のこと信じてるもん……）
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORMW �u��A�F�l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ゆ、友人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 			ELSE
-				PRINTFORMW �u%CALLNAME:MASTER%�c�c�v
-				PRINTFORMW �u������������̂Ɂc�c�����c�c�v
+				PRINTFORMW 「%CALLNAME:MASTER%……」
+				PRINTFORMW 「あたいがいるのに……ぐす……」
 			ENDIF
-		ELSEIF TALENT:111:����
-			PRINTFORML �u�����I�I�v
-			;�w�J�[�e�B�A��
+		ELSEIF TALENT:111:恋慕
+			PRINTFORML 「あっ！！」
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORMW �u���A����l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ご、ご主人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 				PRINTFORML 
-				PRINTFORMW �u�͂��͂��͂��c�c�v
-				PRINTFORMW �i���c�c����Ȃ̌������Ȃ������c�c�j
-			;���ς�
+				PRINTFORMW 「はあはあはあ……」
+				PRINTFORMW （嫌……あんなの見たくなかった……）
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORMW �u��A�F�l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ゆ、友人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 			ELSE
-				PRINTFORMW �u���c�c�v
-				PRINTFORMW �u�c�c%CALLNAME:MASTER%�̂΂��I�v
+				PRINTFORMW 「う……」
+				PRINTFORMW 「……%CALLNAME:MASTER%のばか！」
 			ENDIF
 		ELSE
-			PRINTFORML �u���[�[�I�v
-			PRINTFORMW �u���[����������[��������[��v
-			;�w�J�[�e�B�A��
+			PRINTFORML 「あーー！」
+			PRINTFORMW 「見ーちゃった見ーちゃったー♪」
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORMW �u����l�l������ȂɂȂ��āc�c�v
-				PRINTFORMW �u����͂͂͂́[��v
-			;���ς�
+				PRINTFORMW 「ご主人様があんなになって……」
+				PRINTFORMW 「きゃははははー♪」
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORMW �u�F�l�l������ȂɂȂ��āc�c�v
-				PRINTFORMW �u����͂͂͂́[��v
+				PRINTFORMW 「友人様があんなになって……」
+				PRINTFORMW 「きゃははははー♪」
 			ENDIF
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�������ƎQ���i��ꍇ���x:���j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;負けじと参加（馴れ合い度:高）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 2
-		IF TALENT:111:���l
-			PRINTFORML �u�����I�I�I�v
-			;�w�J�[�e�B�A��
+		IF TALENT:111:恋人
+			PRINTFORML 「あっ！！！」
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORML �u����l�l�A���߂ł���[��v
-				PRINTFORMW �u%CALLNAME:MASTER%�͂������̂��̂ł�����A�������������Ă��炢�܂���%UNICODE(0x2764)%�v
-			;���ς�
+				PRINTFORML 「ご主人様、だめですよー♪」
+				PRINTFORMW 「%CALLNAME:MASTER%はあたいのものですから、あたいも混ぜてもらいますよ%UNICODE(0x2764)%」
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORML �u�F�l�l�A���߂ł���[��v
-				PRINTFORMW �u%CALLNAME:MASTER%�͂������̂��̂ł�����A�������������Ă��炢�܂���%UNICODE(0x2764)%�v
+				PRINTFORML 「友人様、だめですよー♪」
+				PRINTFORMW 「%CALLNAME:MASTER%はあたいのものですから、あたいも混ぜてもらいますよ%UNICODE(0x2764)%」
 			ELSE
-				PRINTFORML �u%CALLNAME:MASTER%�A�Ȃɂ��Ă�̂��ȁ[�H�v
-				PRINTFORMW �u���߂���I %CALLNAME:MASTER%�͂������̂���Ȃ񂾂���I�v
+				PRINTFORML 「%CALLNAME:MASTER%、なにしてるのかなー？」
+				PRINTFORMW 「だめだよ！ %CALLNAME:MASTER%はあたいのもんなんだから！」
 			ENDIF
-		ELSEIF TALENT:111:����
-			;�w�J�[�e�B�A��
+		ELSEIF TALENT:111:恋慕
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORML �u���A����l�l�c�c�I�v
-				PRINTFORMW �u���A���́A���������������Ă����ł������I�H�v
-			;���ς�
+				PRINTFORML 「ご、ご主人様……！」
+				PRINTFORMW 「あ、あの、あたいも混ざっていいですかっ！？」
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORML �u��A�F�l�l�c�c�I�v
-				PRINTFORMW �u���A���́A���������������Ă����ł������I�H�v
+				PRINTFORML 「ゆ、友人様……！」
+				PRINTFORMW 「あ、あの、あたいも混ざっていいですかっ！？」
 			ELSE
-				PRINTFORML �u���[�[�I�I�v
-				PRINTFORMW �u%CALLNAME:MASTER%�A���������ꏏ�ɍ��[���Ă�%UNICODE(0x2764)%�v
+				PRINTFORML 「あーー！！」
+				PRINTFORMW 「%CALLNAME:MASTER%、あたいも一緒に混ーぜてっ%UNICODE(0x2764)%」
 			ENDIF
 		ELSE
-			;�w�J�[�e�B�A��
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORML �u���I ����l�l�I�v
-				PRINTFORMW �u�y�������ł��ˁ� �������������Ă�������%UNICODE(0x2764)%�v
-			;���ς�
+				PRINTFORML 「あ！ ご主人様！」
+				PRINTFORMW 「楽しそうですね♪ あたいも混ぜてください%UNICODE(0x2764)%」
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORML �u���I �F�l�l�I�v
-				PRINTFORMW �u�y�������ł��ˁ� �������������Ă�������%UNICODE(0x2764)%�v
+				PRINTFORML 「あ！ 友人様！」
+				PRINTFORMW 「楽しそうですね♪ あたいも混ぜてください%UNICODE(0x2764)%」
 			ELSE
-				PRINTFORML �u���[�[�I�I�v
-				PRINTFORMW �u%CALLNAME:MASTER%�A���������ꏏ�ɍ��[���Ă�%UNICODE(0x2764)%�v
+				PRINTFORML 「あーー！！」
+				PRINTFORMW 「%CALLNAME:MASTER%、あたいも一緒に混ーぜてっ%UNICODE(0x2764)%」
 			ENDIF
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�C�܂������ɗ�������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;気まずそうに立ち去る
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	;��݈���ƑS������,����Ȃ�����
+	;弱み握りと全く同じ,握らないけど
 	IF LOCAL:1 && ARG:1 == 3
-		IF TALENT:111:���l
-			PRINTFORML �u�����I�I�I�v
-			;�w�J�[�e�B�A��
+		IF TALENT:111:恋人
+			PRINTFORML 「あっ！！！」
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORMW �u���A����l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ご、ご主人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 				PRINTFORML 
-				PRINTFORMW �u�͂��͂��͂��c�c�v
-				PRINTFORMW �i���v�c�c%CALLNAME:MASTER%�̂��ƐM���Ă����c�c�j
-			;���ς�
+				PRINTFORMW 「はあはあはあ……」
+				PRINTFORMW （大丈夫……%CALLNAME:MASTER%のこと信じてるもん……）
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORMW �u��A�F�l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ゆ、友人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 			ELSE
-				PRINTFORMW �u%CALLNAME:MASTER%�c�c�v
-				PRINTFORMW �u������������̂Ɂc�c�����c�c�v
+				PRINTFORMW 「%CALLNAME:MASTER%……」
+				PRINTFORMW 「あたいがいるのに……ぐす……」
 			ENDIF
-		ELSEIF TALENT:111:����
-			PRINTFORML �u�����I�I�v
-			;�w�J�[�e�B�A��
+		ELSEIF TALENT:111:恋慕
+			PRINTFORML 「あっ！！」
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORMW �u���A����l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ご、ご主人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 				PRINTFORML 
-				PRINTFORMW �u�͂��͂��͂��c�c�v
-				PRINTFORMW �i���c�c����Ȃ̌������Ȃ������c�c�j
-			;���ς�
+				PRINTFORMW 「はあはあはあ……」
+				PRINTFORMW （嫌……あんなの見たくなかった……）
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORMW �u��A�F�l�l�c�c�I�v
-				PRINTFORMW �u�����A���́A���A���������ǂ����c�c�v
+				PRINTFORMW 「ゆ、友人様……！」
+				PRINTFORMW 「いえ、その、ご、ごゆっくりどうぞ……」
 			ELSE
-				PRINTFORMW �u���c�c�v
-				PRINTFORMW �u�c�c%CALLNAME:MASTER%�̂΂��I�v
+				PRINTFORMW 「う……」
+				PRINTFORMW 「……%CALLNAME:MASTER%のばか！」
 			ENDIF
 		ELSE
-			PRINTFORML �u���[�[�I�v
-			PRINTFORMW �u���[����������[��������[��v
-			;�w�J�[�e�B�A��
+			PRINTFORML 「あーー！」
+			PRINTFORMW 「見ーちゃった見ーちゃったー♪」
+			;ヘカーティアと
 			IF ARG == 113
-				PRINTFORMW �u����l�l������ȂɂȂ��āc�c�v
-				PRINTFORMW �u����͂͂͂́[��v
-			;���ς�
+				PRINTFORMW 「ご主人様があんなになって……」
+				PRINTFORMW 「きゃははははー♪」
+			;純狐と
 			ELSEIF ARG == 112
-				PRINTFORMW �u�F�l�l������ȂɂȂ��āc�c�v
-				PRINTFORMW �u����͂͂͂́[��v
+				PRINTFORMW 「友人様があんなになって……」
+				PRINTFORMW 「きゃははははー♪」
 			ENDIF
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;MASTER�ɗU���ĎQ��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MASTERに誘われて参加
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	;IF LOCAL:1 && ARG:1 == 4
 		;PRINTFORML
 		;RETURN 1
 	;ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�������ꂽ
+;情事を見られた
 ;==================================================
 @M_KOJO_EVENT_K111_7(ARG,ARG:1)
-;������TARGET
-;ARG�ɖڌ���
+;口上主はTARGET
+;ARGに目撃者
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�������ꂽ�i�ڌ��҂̓�ꍇ���x:��j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;情事を見られた（目撃者の馴れ合い度:低）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 1
-		;�w�J�[�e�B�A�Ɍ���ꂿ�Ⴄ
+		;ヘカーティアに見られちゃう
 		IF ARG == 113
-			PRINTFORMW �u����%UNICODE(0x2764)% ���߂�Ȃ�������l�l��v
-		;���ςɌ���ꂿ�Ⴄ
+			PRINTFORMW 「えへ%UNICODE(0x2764)% ごめんなさいご主人様♪」
+		;純狐に見られちゃう
 		ELSEIF ARG == 112
-			PRINTFORMW �u����%UNICODE(0x2764)% ���߂�Ȃ����F�l�l��v
+			PRINTFORMW 「えへ%UNICODE(0x2764)% ごめんなさい友人様♪」
 		ELSE
-			PRINTFORMW �u�C�ɂ��Ȃ��C�ɂ��ȁ[����v
+			PRINTFORMW 「気にしない気にしなーい♪」
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ڌ��҂��������ƎQ���i�ڌ��҂̓�ꍇ���x:���j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;目撃者が負けじと参加（目撃者の馴れ合い度:高）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 2
-		;�w�J�[�e�B�A�Ɍ���ꂿ�Ⴄ
+		;ヘカーティアに見られちゃう
 		IF ARG == 113
-			PRINTFORMW �u����l�l�����ꏏ���܂����`�H ����͂��� �����ł����v
-		;���ςɌ���ꂿ�Ⴄ
+			PRINTFORMW 「ご主人様もご一緒しますか～？ きゃはっ♪ いいですよ♪」
+		;純狐に見られちゃう
 		ELSEIF ARG == 112
-			PRINTFORMW �u�F�l�l�����ꏏ���܂����`�H ����͂��� �����ł����v
+			PRINTFORMW 「友人様もご一緒しますか～？ きゃはっ♪ いいですよ♪」
 		ELSE
-			PRINTFORMW �u���[�A���傤���Ȃ��Ȃ��`��v
+			PRINTFORMW 「もー、しょうがないなぁ～♪」
 		ENDIF
-		PRINTFORMW �u�R�o���Ă�����ł���H �����ق����y���������ˁ�v
+		PRINTFORMW 「３Ｐっていうんでしょ？ 多いほうが楽しいかもね♪」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ڌ��҂���������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;目撃者が立ち去る
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	;�ڌ��Ɠ��l�Ɉ���ꂽ���Ɠ���
+	;目撃と同様に握られた時と同じ
 	IF LOCAL:1 && ARG:1 == 3
-		;�w�J�[�e�B�A�Ɍ���ꂿ�Ⴄ
+		;ヘカーティアに見られちゃう
 		IF ARG == 113
-			PRINTFORMW �u����%UNICODE(0x2764)% ���߂�Ȃ�������l�l��v
-		;���ςɌ���ꂿ�Ⴄ
+			PRINTFORMW 「えへ%UNICODE(0x2764)% ごめんなさいご主人様♪」
+		;純狐に見られちゃう
 		ELSEIF ARG == 112
-			PRINTFORMW �u����%UNICODE(0x2764)% ���߂�Ȃ����F�l�l��v
+			PRINTFORMW 「えへ%UNICODE(0x2764)% ごめんなさい友人様♪」
 		ELSE
-			PRINTFORMW �u�C�ɂ��Ȃ��C�ɂ��ȁ[����v
+			PRINTFORMW 「気にしない気にしなーい♪」
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;MASTER�ɗU���Ėڌ��҂��Q��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MASTERに誘われて目撃者も参加
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	;IF LOCAL:1 && ARG:1 == 4
 		;PRINTFORML
 		;RETURN 1
 	;ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�ڌ��������₢�l�߂�
+;目撃した情事を問い詰める
 ;==================================================
 @M_KOJO_EVENT_K111_8(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;MASTER�����₢�l��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MASTERだけ問い詰め
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 1
@@ -1306,87 +1304,87 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;��l�Ƃ�����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;二人とも説教
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 2
 		PRINTFORML
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�p���c�v�����ꂽ
+;パンツ没収された
 ;==================================================
 @M_KOJO_EVENT_K111_9(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�����ꏊ�ɋ��ăp���c��������ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;同じ場所に居てパンツを回収された
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 1
-		IF FIRSTTIME("�p���c�v��")
-			PRINTFORMW �u����H %CALLNAME:MASTER%�A�Ȃ񂩗��Ƃ�����v
-			PRINTFORML �u������I �Ȃɂ���I�p�����v
-			PRINTFORML %CALLNAME:MASTER%�͍Q�ĂăN���E���s�[�X�̌����ǂ���
-			PRINTFORMW �u���I ���I�I�v
+		IF FIRSTTIME("パンツ没収")
+			PRINTFORMW 「およ？ %CALLNAME:MASTER%、なんか落としたよ」
+			PRINTFORML 「うっわ！ なにこれ！パンｔ」
+			PRINTFORML %CALLNAME:MASTER%は慌ててクラウンピースの口を塞いだ
+			PRINTFORMW 「んん！ んん！！」
 			PRINTFORML 
-			PRINTFORML �u�c�c�Ղ́I�v
-			PRINTFORMW �u�Ȃ�ł���Ȃ̎����Ă�́[�H �����[���I�v
-			PRINTFORMW �u�݂�ȂɌ����ӂ炵���Ⴈ�������ȁ[��v
-			PRINTFORML �u����͂͂͂́[�I ��k��[��v
-			PRINTFORMW �u�ł��A�������ꂽ���Ȃ�������A�킩���Ă��ˁ�v
+			PRINTFORML 「……ぷは！」
+			PRINTFORMW 「なんでそんなの持ってるのー？ きもーい！」
+			PRINTFORMW 「みんなに言いふらしちゃおうっかなー♪」
+			PRINTFORML 「きゃははははー！ 冗談よー♪」
+			PRINTFORMW 「でも、そうされたくなかったら、わかってるよね♪」
 		ELSE
-			PRINTFORML �u���I %CALLNAME:MASTER%�I �܂��p�����v
-			PRINTFORML %CALLNAME:MASTER%�͍Q�ĂăN���E���s�[�X�̌����ǂ���
-			PRINTFORMW �u���I ���I�I�v
+			PRINTFORML 「あ！ %CALLNAME:MASTER%！ またパンｔ」
+			PRINTFORML %CALLNAME:MASTER%は慌ててクラウンピースの口を塞いだ
+			PRINTFORMW 「んん！ んん！！」
 			PRINTFORML 
-			PRINTFORML �u�c�c�Ղ́I�v
-			PRINTFORMW �u�܂������D�_����Ă�́[�H ��߂��ق���������[�H�v
-			PRINTFORML �u����W�߂Ăǂ��������Ȃ́H�v
-			PRINTFORMW �u����͂͂͂́[�I �����[����v
+			PRINTFORML 「……ぷは！」
+			PRINTFORMW 「また下着泥棒やってるのー？ やめたほうがいいよー？」
+			PRINTFORML 「それ集めてどうするつもりなの？」
+			PRINTFORMW 「きゃははははー！ きもーい♪」
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�������ړ����Ƀp���c��������ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;遠距離移動中にパンツを回収された
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 2
-		IF FIRSTTIME("�p���c�v��")
-			PRINTFORMW �u����H %CALLNAME:MASTER%�A�Ȃ񂩗��Ƃ�����v
-			PRINTFORML �u������I �Ȃɂ���I�p�����v
-			PRINTFORML %CALLNAME:MASTER%�͍Q�ĂăN���E���s�[�X�̌����ǂ���
-			PRINTFORMW �u���I ���I�I�v
+		IF FIRSTTIME("パンツ没収")
+			PRINTFORMW 「およ？ %CALLNAME:MASTER%、なんか落としたよ」
+			PRINTFORML 「うっわ！ なにこれ！パンｔ」
+			PRINTFORML %CALLNAME:MASTER%は慌ててクラウンピースの口を塞いだ
+			PRINTFORMW 「んん！ んん！！」
 			PRINTFORML 
-			PRINTFORML �u�c�c�Ղ́I�v
-			PRINTFORMW �u�Ȃ�ł���Ȃ̎����Ă�́[�H �����[���I�v
-			PRINTFORMW �u�݂�ȂɌ����ӂ炵���Ⴈ�������ȁ[��v
-			PRINTFORML �u����͂͂͂́[�I ��k��[��v
-			PRINTFORMW �u�ł��A�������ꂽ���Ȃ�������A�킩���Ă��ˁ�v
+			PRINTFORML 「……ぷは！」
+			PRINTFORMW 「なんでそんなの持ってるのー？ きもーい！」
+			PRINTFORMW 「みんなに言いふらしちゃおうっかなー♪」
+			PRINTFORML 「きゃははははー！ 冗談よー♪」
+			PRINTFORMW 「でも、そうされたくなかったら、わかってるよね♪」
 		ELSE
-			PRINTFORML �u���I %CALLNAME:MASTER%�I �܂��p�����v
-			PRINTFORML %CALLNAME:MASTER%�͍Q�ĂăN���E���s�[�X�̌����ǂ���
-			PRINTFORMW �u���I ���I�I�v
+			PRINTFORML 「あ！ %CALLNAME:MASTER%！ またパンｔ」
+			PRINTFORML %CALLNAME:MASTER%は慌ててクラウンピースの口を塞いだ
+			PRINTFORMW 「んん！ んん！！」
 			PRINTFORML 
-			PRINTFORML �u�c�c�Ղ́I�v
-			PRINTFORMW �u�܂������D�_����Ă�́[�H ��߂��ق���������[�H�v
-			PRINTFORML �u����W�߂Ăǂ��������Ȃ́H�v
-			PRINTFORMW �u����͂͂͂́[�I �����[����v
+			PRINTFORML 「……ぷは！」
+			PRINTFORMW 「また下着泥棒やってるのー？ やめたほうがいいよー？」
+			PRINTFORML 「それ集めてどうするつもりなの？」
+			PRINTFORMW 「きゃははははー！ きもーい♪」
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1395,197 +1393,197 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;�����|����
+;押し倒した
 ;==================================================
 @M_KOJO_EVENT_K111_10(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;MASTER�������|�����i�J�n���j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;MASTERを押し倒した（開始時）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		SELECTCASE RAND:3
 		CASE 0
-			PRINTFORML �u�ӂӁc�c%UNICODE(0x2764)%�v
-			PRINTFORML �u�����炯����%CALLNAME:MASTER%�c�c�v
+			PRINTFORML 「ふふ……%UNICODE(0x2764)%」
+			PRINTFORML 「隙だらけだよ%CALLNAME:MASTER%……」
 		CASE 1
-			PRINTFORML �u���߂��%CALLNAME:MASTER%�c�c�v
-			PRINTFORML �u�����������䖝�ł��Ȃ��c�c%UNICODE(0x2764)%�v
+			PRINTFORML 「ごめんね%CALLNAME:MASTER%……」
+			PRINTFORML 「あたいもう我慢できない……%UNICODE(0x2764)%」
 		CASEELSE
-			PRINTFORML �u���f�������%CALLNAME:MASTER%�c�c�v
-			PRINTFORML �u�������͗d���Ȃ̂�%UNICODE(0x2764)%�v
+			PRINTFORML 「油断したわね%CALLNAME:MASTER%……」
+			PRINTFORML 「あたいは妖精なのよ%UNICODE(0x2764)%」
 		ENDSELECT
-		IF TALENT:111:����
-			PRINTFORMW �u�������ƈꏏ�ɒn���ɑ��܂���%UNICODE(0x2764)%�v
+		IF TALENT:111:恋慕
+			PRINTFORMW 「あたいと一緒に地獄に堕ちましょ%UNICODE(0x2764)%」
 		ELSE
-			PRINTFORMW �u���̂܂ܒn���ɑƂ��Ă�����%UNICODE(0x2764)%�v
+			PRINTFORMW 「このまま地獄に堕としてあげる%UNICODE(0x2764)%」
 		ENDIF
-		;�D�P��
-		IF TALENT:111:�D�P && CFLAG:111:�D�P���o��� == 1
+		;妊娠中
+		IF TALENT:111:妊娠 && CFLAG:111:妊娠自覚状態 == 1
 			PRINTFORML 
-			PRINTFORMW �u��������[�ԁI �����̎q������񂾂���A�₳����������v
-			;����Ȃ��Ƃ����D�����肵���Ⴂ�܂�
-		;�댯��
-		ELSEIF CFLAG:111:�������� == 7 && !TALENT:111:�D�P && CFLAG:111:������ == 2
+			PRINTFORMW 「だいじょーぶ！ お腹の子もいるんだから、やさしくするわ♪」
+			;そんなこといいつつ好き勝手しちゃいます
+		;危険日
+		ELSEIF CFLAG:111:生理周期 == 7 && !TALENT:111:妊娠 && CFLAG:111:生解禁 == 2
 			PRINTFORML 
-			PRINTFORMW �i��ӂӁc�c%UNICODE(0x2764)% ���킹���Ⴈ�����ȁ[��j
-			;������ƃ����f������
+			PRINTFORMW （んふふ……%UNICODE(0x2764)% 狂わせちゃおっかなー♪）
+			;ちょっとヤンデレかも
 		ENDIF
 		TCVAR:111:351 = 1
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�Ȃ��߂�ꂽ�i�I�����j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;なだめられた（終了時）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		SELECTCASE ARG:1
 		CASE 0
-			;�����o����
-			IF TALENT:111:����
-				;�D�P��
-				IF TALENT:111:�D�P && CFLAG:111:�D�P���o��� == 1
-					PRINTFORML �u�ӂ��c�c�A�܂��������Ȃ����c�c�v
-					PRINTFORMW �u�����͉䖝����c�c�v
-					;�䖝���܂���
-				;�댯��
-				ELSEIF CFLAG:111:�������� == 7 && !TALENT:111:�D�P && CFLAG:111:������ == 2
-					PRINTFORML �u�ӂ��c�c�A����Ȃ��c�c�v
-					PRINTFORMW �u����Ȃ񂶂ᑫ��Ȃ���[�I�v
-					;�����ɍÑ�
+			;抜け出した
+			IF TALENT:111:恋慕
+				;妊娠中
+				IF TALENT:111:妊娠 && CFLAG:111:妊娠自覚状態 == 1
+					PRINTFORML 「ふぇ……、まぁしかたないか……」
+					PRINTFORMW 「今日は我慢する……」
+					;我慢しません
+				;危険日
+				ELSEIF CFLAG:111:生理周期 == 7 && !TALENT:111:妊娠 && CFLAG:111:生解禁 == 2
+					PRINTFORML 「ふぇ……、そんなぁ……」
+					PRINTFORMW 「こんなんじゃ足りないよー！」
+					;無限に催促
 				ELSE
 					SELECTCASE RAND:3
 					CASE 0
-						PRINTFORML �u�ӂ��c�c�A����Ȃ��c�c�v
-						PRINTFORMW �u%CALLNAME:MASTER%�̂����I �������I�v
+						PRINTFORML 「ふぇ……、そんなぁ……」
+						PRINTFORMW 「%CALLNAME:MASTER%のけち！ いけず！」
 					CASE 1
-						PRINTFORML �u�ӂ��c�c�A����Ȃ��c�c�v
-						PRINTFORMW �u�����ƗV�ڂ���`�`�I�v
+						PRINTFORML 「ふぇ……、そんなぁ……」
+						PRINTFORMW 「もっと遊ぼうよ～～！」
 					CASEELSE
-						PRINTFORML �u�ӂ��c�c�A����Ȃ��c�c�v
-						PRINTFORMW �u�܂��܂����ꂩ�炾�����̂Ɂ[�I�v
+						PRINTFORML 「ふぇ……、そんなぁ……」
+						PRINTFORMW 「まだまだこれからだったのにー！」
 					ENDSELECT
 				ENDIF
 			ELSE
-				PRINTFORML �u�ӂ��c�c�A����Ȃ��c�c�v
-				PRINTFORMW �u��������Ȃ��A������񂶂�Ȃ��񂾂���[�I�v
+				PRINTFORML 「ふぇ……、そんなぁ……」
+				PRINTFORMW 「いいじゃない、減るもんじゃないんだからー！」
 			ENDIF
 		CASE 1
-		;�����������[�h�����I��
+		;抱き着きモード満足終了
 			RETURN 1
 		CASE 2
-		;�����������[�h�����I��
+		;抱き着きモード強制終了
 			RETURN 1
 		ENDSELECT
 		TCVAR:111:351 = 0
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�����o�����s
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;抜け出す失敗
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		SELECTCASE ARG:1
 		CASE 1
-		;�D���ɂ��ď�Ԃ��甲���o���Ȃ�����
-			PRINTFORML �u���炱��A%CALLNAME:MASTER%�͂������̃I���`���Ȃ񂾂���A����Ȃ��Ƃ������Ė��ʂ���v
-			PRINTFORMW �u�I���`���̓I���`���炵�������Ȑ��Ŗ��Ă��Ȃ����I�v
+		;好きにして状態から抜け出せなかった
+			PRINTFORML 「こらこら、%CALLNAME:MASTER%はあたいのオモチャなんだから、そんなことしたって無駄だよ」
+			PRINTFORMW 「オモチャはオモチャらしく愉快な声で鳴いていなさい！」
 			RETURN 1
 		CASE 2
-		;�~���s���������Ĕ����o���Ȃ�����
+		;欲求不満が高くて抜け出せなかった
 			SELECTCASE RAND:3
 			CASE 0
-				PRINTFORMW �u�����`�߂�%UNICODE(0x2764)% �܂��܂����ꂩ�炾���v
+				PRINTFORMW 「だぁ～めぇ%UNICODE(0x2764)% まだまだこれからだよ♪」
 			CASE 1
-				PRINTFORML �u������Ɩ\��Ȃ��ŁI�v
-				PRINTFORMW �u�����Ƃ������ɃS�z�[�V���Ȃ���%UNICODE(0x2764)%�v
+				PRINTFORML 「ちょっと暴れないで！」
+				PRINTFORMW 「もっとあたいにゴホーシしなさい%UNICODE(0x2764)%」
 			CASEELSE
-				PRINTFORMW �u���[�I �҂��đ҂��āI ���߂��I �����Ƃ���́[�I�v
+				PRINTFORMW 「あー！ 待って待って！ だめぇ！ もっとするのー！」
 			ENDSELECT
 			RETURN 1
 		ENDSELECT
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;����ő���
+;浴場で遭遇
 ;==================================================
 @M_KOJO_EVENT_K111_11(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�ǂ��o���ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;追い出された
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	;�p�����Ƒ�����邪
+	;恥薄いと大抵入れるが
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML �u��[�I�I �������I �ւ񂽂��I�v
-		PRINTFORMW �u�łĂ��I �łĂ��I �n���ɑ���I�v
+		PRINTFORML 「わー！！ えっち！ へんたい！」
+		PRINTFORMW 「でてけ！ でてけ！ 地獄に堕ちろ！」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ڂ��������i�ǂ��o����Ȃ��j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;目が合った（追い出されない）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		;�w�J�[�e�B�A���ꏏ
-		IF CFLAG:113:���s
-			PRINTFORML �u���I ����l�l�I�v
-			PRINTFORMW �u�݂�Ȃł����C�ɓ���܂��傤��v
-		;���ς��ꏏ
-		ELSEIF CFLAG:112:���s
-			PRINTFORML �u���I �F�l�l�I�v
-			PRINTFORMW �u�݂�Ȃł����C�ɓ���܂��傤��v
+		;ヘカーティアも一緒
+		IF CFLAG:113:同行
+			PRINTFORML 「あ！ ご主人様！」
+			PRINTFORMW 「みんなでお風呂に入りましょう♪」
+		;純狐も一緒
+		ELSEIF CFLAG:112:同行
+			PRINTFORML 「あ！ 友人様！」
+			PRINTFORMW 「みんなでお風呂に入りましょう♪」
 		ELSE
-			PRINTFORML �u���I %CALLNAME:MASTER%���I�v
-			PRINTFORMW �u�ꏏ�ɂ����C�͂���[��v
+			PRINTFORML 「あ！ %CALLNAME:MASTER%だ！」
+			PRINTFORMW 「一緒にお風呂はいろー♪」
 		ENDIF
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�Q���ɔE�э���
+;寝床に忍び込み
 ;==================================================
 @M_KOJO_EVENT_K111_12(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�ǂ��o�����i�{��j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;追い出される（怒り）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
@@ -1593,8 +1591,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�Q���ɐN��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;寝床に侵入
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 1
@@ -1602,8 +1600,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�Q���ɐN���i���肪����j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;寝床に侵入（相手が恋慕）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 2
@@ -1611,8 +1609,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�Q���ɐN���i���肪����E����j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;寝床に侵入（相手が恋慕・衰弱）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 3
@@ -1620,8 +1618,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ǂ��o�����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;追い出される
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 4
@@ -1629,36 +1627,36 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ǂ��o�����i����j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;追い出される（衰弱）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG:1 == 5
 		PRINTFORML
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;���d����
+;お仕事中
 ;==================================================
 @M_KOJO_EVENT_K111_13(ARG,ARG:1)
-;������TARGET
-;ARG:1�Ɏc���Ă���d����
+;口上主はTARGET
+;ARG:1に残っている仕事量
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�d���J�n�i�E��ֈړ�����j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;仕事開始（職場へ移動する）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
@@ -1666,8 +1664,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�Ɩ���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;業務中
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
@@ -1675,69 +1673,69 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�d���I��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;仕事終了
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORML
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�H���n
+;食事系
 ;==================================================
 @M_KOJO_EVENT_K111_14(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;�����Ă����H����H�ׂ�ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;持っていた食物を食べられた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == -1
-		;�ꏏ�ɍ����
-		IF DISHASSI == 111
-			PRINTFORML �u�H�ׂȂ��́H ���Ⴀ�����������Ⴈ�[���ƁI�v
-		;����ĂȂ�
+		;一緒に作った
+		IF DISH_ASSI == 111
+			PRINTFORML 「食べないの？ じゃあいただいちゃおーっと！」
+		;作ってない
 		ELSE
-			PRINTFORML �u���A�����������Ȃ̎����Ă邶���I ���[�炢���I�v
+			PRINTFORML 「お、おいしそうなの持ってるじゃん！ もーらいっ！」
 		ENDIF
 		TCVAR:111:356 = 0
 		TCVAR:111:357 = 0
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;MASTER�������|����
+;MASTERが押し倒した
 ;==================================================
 @M_KOJO_EVENT_K111_15(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�������i�����|���R�}���h�ɓ����H
-	;MASTER�������|�����i�E�t�t�J�n���j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;未実装（押し倒しコマンドに統合？
+	;MASTERが押し倒した（ウフフ開始時）
+	;記入チェック（=0, 非表示、1, 表示）
 	;LOCAL:1 = 0
 	;-------------------------------------------------
 	;IF LOCAL:1 && ARG == 1
@@ -1745,67 +1743,67 @@ IF LOCAL
 		;RETURN 1
 	;ENDIF
 	;-------------------------------------------------
-	;�����I���i�E�t�t�I�����j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;逢瀬終了（ウフフ終了時）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		IF FLAG:���Ԓ�~
+		IF FLAG:時間停止
 			RETURN 1
-		ELSEIF TALENT:����
-			;����
+		ELSEIF TALENT:恋慕
+			;満足
 			IF TCVAR:111:355
 				SELECTCASE RAND:3
 				CASE 1
-					PRINTFORML �u�͂��͂��c�c%UNICODE(0x2764)%�v
-					PRINTFORMW �u%CALLNAME:MASTER%�A���������悩������ �܂����悤�˂�%UNICODE(0x2764)%�v
+					PRINTFORML 「はあはあ……%UNICODE(0x2764)%」
+					PRINTFORMW 「%CALLNAME:MASTER%、すっごいよかった♪ またしようねっ%UNICODE(0x2764)%」
 				CASE 2
-					PRINTFORML �u��ӂ�%UNICODE(0x2764)%�v
-					PRINTFORMW �u�C���̓T�C�R�[��� %CALLNAME:MASTER%�A���肪�Ƃ�%UNICODE(0x2764)% �����%UNICODE(0x2764)%�v
+					PRINTFORML 「んふふ%UNICODE(0x2764)%」
+					PRINTFORMW 「気分はサイコーよ♪ %CALLNAME:MASTER%、ありがとっ%UNICODE(0x2764)% ちゅっ%UNICODE(0x2764)%」
 				CASEELSE
-					;���񂱎g��Ȃ��Ă�����
-					PRINTFORML �u�͂��͂��c�c%UNICODE(0x2764)% %CALLNAME:MASTER%�c�c�Ȃ��Ȃ���邶��Ȃ��c�c�I�v
-					PRINTFORMW �u�c�c����%ONEDARI_MASTER_TINKO()%�ɕ����Ȃ��񂾂�����c�c�I�v
+					;ちんこ使わなくても言う
+					PRINTFORML 「はあはあ……%UNICODE(0x2764)% %CALLNAME:MASTER%……なかなかやるじゃない……！」
+					PRINTFORMW 「つ……つぎは%ONEDARI_MASTER_TINKO()%に負けないんだからっ……！」
 				ENDSELECT
-			ELSEIF CFLAG:111:���܂��Ă�x < 200
-				PRINTFORML �u�ӂ��c�c�v
-				PRINTFORMW �u����%UNICODE(0x2764)% �܂����悤��%UNICODE(0x2764)%�v
-			ELSEIF CFLAG:111:���܂��Ă�x < 500
-				PRINTFORML �u���������́H�v
-				PRINTFORMW �u����������Ƃ�����������%UNICODE(0x2764)%�v
-			ELSEIF CFLAG:111:���܂��Ă�x < 800
-				PRINTFORML �u�ӂ����c�c�I������Ⴄ�̂��H�v
-				PRINTFORMW �u�����Ƃ��Ă������̂Ɂc�c%UNICODE(0x2764)%�v
+			ELSEIF CFLAG:111:溜まってる度 < 200
+				PRINTFORML 「ふぅ……」
+				PRINTFORMW 「えへ%UNICODE(0x2764)% またしようね%UNICODE(0x2764)%」
+			ELSEIF CFLAG:111:溜まってる度 < 500
+				PRINTFORML 「もういいの？」
+				PRINTFORMW 「もうちょっとしたかったな%UNICODE(0x2764)%」
+			ELSEIF CFLAG:111:溜まってる度 < 800
+				PRINTFORML 「ふぇぇ……終わっちゃうのぉ？」
+				PRINTFORMW 「もっとしてもいいのに……%UNICODE(0x2764)%」
 			ELSE
-				PRINTFORML �u�����A�����܂��c�c�H�v
-				PRINTFORMW �u�ނ��`�`�A�����Ƃ��悤��`�I�v
+				PRINTFORML 「えっ、おしまい……？」
+				PRINTFORMW 「むぅ～～、もっとしようよ～！」
 			ENDIF
 		ELSE
-			PRINTFORMW �u�ӂ��c�c�I���Ȃ́c�c�H�v
+			PRINTFORMW 「ふぇ……終わりなの……？」
 		ENDIF
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�Y���Q����
+;添い寝する
 ;==================================================
 @M_KOJO_EVENT_K111_16(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�Y���Q���n�߂��i�J�n���j(���݂���
-	;�L���`�F�b�N
+	;添い寝を始めた（開始時）(存在せず
+	;記入チェック
 	;LOCAL:1 = 0
 	;-------------------------------------------------
 	;IF LOCAL:1 && ARG == 1
@@ -1813,492 +1811,492 @@ IF LOCAL
 		;RETURN 1
 	;ENDIF
 	;-------------------------------------------------
-	;�Y���Q���I�������i�I�����j
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;添い寝を終了した（終了時）
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		PRINTFORML
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 ;==================================================
-;���~�ߏI����
+;時止め終了時
 ;==================================================
 @M_KOJO_EVENT_K111_17(ARG,ARG:1)
-#DIM �\���ς�
-;������TARGET
-;�r���Ɩ��L����Ă��Ȃ����m�͏󋵂ɂ���Ă͘A���ŕ\�������̂Œ���
-;ARG�Ɏː���
-;ARG:1�Ɏː����
+#DIM 表示済み
+;口上主はTARGET
+;排他と明記されていないモノは状況によっては連続で表示されるので注意
+;ARGに射精状況
+;ARG:1に射精状態
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
-�\���ς� = 0
+表示済み = 0
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;ARG=1�`3�͔r��
-	;��̉���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ARG=1～3は排他
+	;謎の快感
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW �u��I�H�v
-		PRINTFORML �i�Ȃ񂾂덡�́c�c�j
-		PRINTFORMW �i�C�����悩�����悤�ȁc�c�j
+		PRINTFORMW 「ん！？」
+		PRINTFORML （なんだろ今の……）
+		PRINTFORMW （気持ちよかったような……）
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�Ⓒ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;絶頂
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORML �u�Ђ��b�b�I�I�v
-		PRINTFORMW �N���E���s�[�X�͗ܖڂɂȂ�Ȃ���j��W�����߂Ă���
-		PRINTFORMW �u�Ȃ񂩍��c�c�ӂ����c�c�Ȃ�ł��H�v
+		PRINTFORML 「ひぐッッ！！」
+		PRINTFORMW クラウンピースは涙目になりながら頬を淡く染めている
+		PRINTFORMW 「なんか今……ふぇぇ……なんでぇ？」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�p���c����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;パンツ紛失
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-		PRINTFORML �u������H�v
-		PRINTFORMW �u�������̃p���c�c����A�Ȃ�ł��Ȃ��c�c�v
-		;�p���c�̂��Ƃ͒m��Ȃ�
-		IF FIRSTTIME("�p���c�v��", 1)
-			PRINTFORMW �i���������ȁc�c�Y��Ă���������Ȃ�Ă��Ɓc�c�j
-		;�p���c��v���������Ƃ�����
+		PRINTFORML 「あれっ？」
+		PRINTFORMW 「あたいのパン……いや、なんでもない……」
+		;パンツのことは知らない
+		IF FIRSTTIME("パンツ没収", 1)
+			PRINTFORMW （おかしいな……忘れてきちゃったなんてこと……）
+		;パンツを没収したことがある
 		ELSE
-			PRINTFORML �i�Ђ���Ƃ���%CALLNAME:MASTER%�c�c�H�j
-			PRINTFORMW �i�c�c�ł��ǂ�����āH�H�j
+			PRINTFORML （ひょっとして%CALLNAME:MASTER%……？）
+			PRINTFORMW （……でもどうやって？？）
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�y�����o�����ː��z
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;【無自覚口内射精】
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-		;���t���Œᐸ��
+		;精液中毒低精飲
 		IF ARG:1 == 1
-			;����m��Ȃ�
-			IF FIRSTTIME("���t�̖�", 1)
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u�Ȃ񂾂��A�ˑR�A���ق��I�v
-				PRINTFORMW �u�����[�A�悭�킩��Ȃ����ǈ��񂶂������c�c�v
-			;����m���Ă���
+			;味を知らない
+			IF FIRSTTIME("精液の味", 1)
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「なんだか、突然、けほっ！」
+				PRINTFORMW 「うぇー、よくわかんないけど飲んじゃったよ……」
+			;味を知っている
 			ELSE
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u���ꂥ���I�H ���̂��āA���ق��I�v
-				PRINTFORMW �u��c�c�C���������c�c�v
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「あれぇっ！？ 今のって、けほっ！」
+				PRINTFORMW 「ん……気持ち悪い……」
 			ENDIF
-		;���t���Œ�f���o��
+		;精液中毒低吐き出し
 		ELSEIF ARG:1 == 2
-			;����m��Ȃ�
-			IF FIRSTTIME("���t�̖�", 1)
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u�Ȃ񂾂��A�ˑR�A���ق��I�v
-				PRINTFORMW �u�����[�c�c����A�Ȃɂ���c�c�C���������c�c�v
-			;����m���Ă���
+			;味を知らない
+			IF FIRSTTIME("精液の味", 1)
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「なんだか、突然、けほっ！」
+				PRINTFORMW 「げぇー……うわ、なにこれ……気持ち悪い……」
+			;味を知っている
 			ELSE
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u���ꂥ���I�H ���̂��āA���ق��I�v
-				PRINTFORMW �u�����[�c�c�������A����ς�c�c�������v
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「あれぇっ！？ 今のって、けほっ！」
+				PRINTFORMW 「げぇー……ああっ、やっぱり……おえっ」
 			ENDIF
-		;���t���Œ��ŕ���
+		;精液中毒低手で覆う
 		ELSEIF ARG:1 == 3
-			;����m��Ȃ�
-			IF FIRSTTIME("���t�̖�", 1)
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u�Ȃ񂾂��A�ˑR�A���ق��I�v
-				PRINTFORMW �u�ނ��c�c�Ȃ񂾂���A�ꂭ�ċC���������c�c�v
-			;����m���Ă���
+			;味を知らない
+			IF FIRSTTIME("精液の味", 1)
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「なんだか、突然、けほっ！」
+				PRINTFORMW 「むぐ……なんだこれ、苦くて気持ち悪い……」
+			;味を知っている
 			ELSE
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u���ꂥ���I�H ���̂��āA���ق��I�v
-				PRINTFORMW �u�ނ��c�c�ނ����c�c�Ȃ�ł���Ȃ́c�c�v
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「あれぇっ！？ 今のって、けほっ！」
+				PRINTFORMW 「むぐ……むぐぐ……なんでこんなの……」
 			ENDIF
-		;���t���ō�����
+		;精液中毒高精飲
 		ELSEIF ARG:1 == 4
-			PRINTFORML �u�񂮃b�I�H �S�N���b�I�v
-			PRINTFORMW �u�ӂ��c�c�Ȃ�Łc�c�H�v
-			PRINTFORMW �u��c�c�������c�c��v
-		;�Z���ł�����
-		;�Z�����t�����t���Œ�f���o��
+			PRINTFORML 「んぐッ！？ ゴクンッ！」
+			PRINTFORMW 「ふぇ……なんで……？」
+			PRINTFORMW 「ん……おいし……♪」
+		;濃厚でも同じ
+		;濃厚精液＆精液中毒低吐き出し
 		ELSEIF ARG:1 == 5
-			;����m��Ȃ�
-			IF FIRSTTIME("���t�̖�", 1)
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u�Ȃ񂾂��A�ˑR�A���ق��I�v
-				PRINTFORMW �u�����[�c�c����A�Ȃɂ���c�c�C���������c�c�v
-			;����m���Ă���
+			;味を知らない
+			IF FIRSTTIME("精液の味", 1)
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「なんだか、突然、けほっ！」
+				PRINTFORMW 「げぇー……うわ、なにこれ……気持ち悪い……」
+			;味を知っている
 			ELSE
-				PRINTFORML �u�񂮃b�I�H �Q�z�b�Q�z�b�I�v
-				PRINTFORMW �u���ꂥ���I�H ���̂��āA���ق��I�v
-				PRINTFORMW �u�����[�c�c�������A����ς�c�c�������v
+				PRINTFORML 「んぐッ！？ ゲホッゲホッ！」
+				PRINTFORMW 「あれぇっ！？ 今のって、けほっ！」
+				PRINTFORMW 「げぇー……ああっ、やっぱり……おえっ」
 			ENDIF
-		;�Z�����t�����t���ō�����
+		;濃厚精液＆精液中毒高精飲
 		ELSEIF ARG:1 == 6
-			PRINTFORML �u�񂮃b�I�H �S�N���b�I�v
-			PRINTFORMW �u�ӂ��c�c�Ȃ�Łc�c�H�v
-			PRINTFORMW �u��c�c�������c�c��v
+			PRINTFORML 「んぐッ！？ ゴクンッ！」
+			PRINTFORMW 「ふぇ……なんで……？」
+			PRINTFORMW 「ん……おいし……♪」
 		ENDIF
-		�\���ς� = 1
+		表示済み = 1
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�y�����o��ʎː��z
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;【無自覚顔面射精】
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
-		;�c�t���������t�o��100����
+		;幼稚持ち＆精液経験100未満
 		IF ARG:1 == 1
-		;�ʏ�ʂ������
+		;通常ぬぐい取り
 		ELSEIF ARG:1 == 2
-			IF �\���ς�
-				PRINTFORMW �u�����c�c��ɂ��t���Ă�c�c�v
+			IF 表示済み
+				PRINTFORMW 「うぇ……顔にも付いてる……」
 			ELSE
-				PRINTFORML �u�Ђ��c�c�Ȃɂ��ꂥ�c�c�v
-				PRINTFORMW �u�Ȃ�ł���Ȃ́c�c�C���������c�c�v
+				PRINTFORML 「ひっ……なにこれぇ……」
+				PRINTFORMW 「なんでこんなの……気持ち悪い……」
 			ENDIF
-		;��ː��t�r�߂Ƃ�
+		;顔射精液舐めとり
 		ELSEIF ARG:1 == 3
-			IF �\���ς�
-				PRINTFORMW �u���A��ɂ��t���Ă�c�c�؂�؂�v
+			IF 表示済み
+				PRINTFORMW 「あ、顔にも付いてる……ぺろぺろ」
 			ELSE
-				PRINTFORML �u�Ђ��c�c�Ȃ�ł���c�c�v
-				PRINTFORMW �u��c�c�؂�؂�v
+				PRINTFORML 「ひっ……なんでこれ……」
+				PRINTFORMW 「ん……ぺろぺろ」
 			ENDIF
 		ENDIF
-		�\���ς� = 1
+		表示済み = 1
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�y�����o����ː��z
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;【無自覚手淫射精】
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 6
-		;�ʂ������
+		;ぬぐい取り
 		IF ARG:1 == 1
-			IF �\���ς�
-				PRINTFORMW �u����ȂƂ��ɂ��c�c�v
+			IF 表示済み
+				PRINTFORMW 「こんなとこにも……」
 			ELSE
-				PRINTFORML �u�����c�c�Ȃɂ��ꂥ�c�c�v
-				PRINTFORMW �u������ƁA�ǂ����悤�c�c�v
+				PRINTFORML 「うぇ……なにこれぇ……」
+				PRINTFORMW 「ちょっと、どうしよう……」
 			ENDIF
-		;�r�߂Ƃ�
+		;舐めとり
 		ELSEIF ARG:1 == 2
-			IF �\���ς�
-				PRINTFORMW �u���A��ɂ��c�c�؂�؂�v
+			IF 表示済み
+				PRINTFORMW 「あ、手にも……ぺろぺろ」
 			ELSE
-				PRINTFORML �u�����c�c�Ȃ�Łc�c�v
-				PRINTFORMW �u��c�c�؂�؂�v
+				PRINTFORML 「うぇ……なんで……」
+				PRINTFORMW 「ん……ぺろぺろ」
 			ENDIF
 		ENDIF
-		�\���ς� = 1
+		表示済み = 1
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�y�����o�A�i���ː��z
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;【無自覚アナル射精】
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 7
-		;�`���o0
+		;Ａ感覚0
 		IF ARG:1 == 1
-			PRINTFORML �u�ЃM�b�I�I�v
-			PRINTFORMW �u���c�c�Ȃ�A�ŁA���K���A�}�Ɂc�c�ɂ��c�c�v
-		;�\���ȊO
+			PRINTFORML 「ひギッ！！」
+			PRINTFORMW 「う……なん、で、お尻が、急に……痛い……」
+		;ソレ以外
 		ELSEIF ARG:1 == 2
-			PRINTFORML �u�ЃM�b�I�I�v
-			PRINTFORMW �u���c�c�Ȃ�A�ŁA���K���A�}�Ɂc�c�ɂ��c�c�v
+			PRINTFORML 「ひギッ！！」
+			PRINTFORMW 「う……なん、で、お尻が、急に……痛い……」
 		ENDIF
-		�\���ς� = 2
+		表示済み = 2
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�y�����o�����r���z
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;【無自覚処女喪失】
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 8
-		IF �\���ς� == 2
-			PRINTFORML �u�����b�c�c�I�I�v
-			PRINTFORMW �u�ɂ��c�c�ɂ��悤�c�c�v
+		IF 表示済み == 2
+			PRINTFORML 「あぐッ……！！」
+			PRINTFORMW 「痛い……痛いよう……」
 		ELSE
-			PRINTFORML �u�ЃM�b�I�I�v
-			PRINTFORMW �u���c�c���������c�c�ɂ��c�c�Ȃɂ���c�c�v
+			PRINTFORML 「ひギッ！！」
+			PRINTFORMW 「ぐ……いたたた……痛い……なにこれ……」
 		ENDIF
-		�\���ς� = 2
+		表示済み = 2
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�y�����o�S���ː��z
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;【無自覚膣内射精】
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 9
-		;�񏈏��S���ː��s���Ȃ�
+		;非処女膣内射精ピルなし
 		IF ARG:1 == 1
-			PRINTFORML �u��c�c�I�H�v
-			PRINTFORMW �u�Ȃ񂩁c�c����H�c�c���������v
-		;�񏈏��S���ː��s������
+			PRINTFORML 「ん……！？」
+			PRINTFORMW 「なんか……あれ？……おかしい」
+		;非処女膣内射精ピルあり
 		ELSEIF ARG:1 == 2
-			PRINTFORML �u��c�c�I�H�v
-			PRINTFORMW �u�Ȃ񂩁c�c����H�c�c���������v
-		;�����S���ː�
+			PRINTFORML 「ん……！？」
+			PRINTFORMW 「なんか……あれ？……おかしい」
+		;処女膣内射精
 		ELSEIF ARG:1 == 3
-			PRINTFORML �u��c�c�I�H�v
-			PRINTFORMW �u�Ȃ񂾂�A���̊��o�c�c�H�v
+			PRINTFORML 「ん……！？」
+			PRINTFORMW 「なんだろ、この感覚……？」
 		ENDIF
-		�\���ς� = 2
+		表示済み = 2
 		RETURN 1
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;�i�}�ł�点�뎞
+;ナマでやらせろ時
 ;==================================================
 @M_KOJO_EVENT_K111_18(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;��D�v���䎌
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;避妊要求台詞
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW �u�ӂ��c�c�Ԃ����ł����Ⴄ�悧�c�c�v
-		PRINTFORMW �u�܁A�܂���������Ȃ����ȁc�c�H�v
+		PRINTFORMW 「ふぇ……赤ちゃんできちゃうよぉ……」
+		PRINTFORMW 「ま、まだ早いじゃないかな……？」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�f����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;断った
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW �u�_������c�c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�͂�����������Ȃ����ǁA�������͂����āA�|����c�c�v
+		PRINTFORMW 「ダメだよ……」
+		PRINTFORMW 「%CALLNAME:MASTER%はいいかもしれないけど、あたいはだって、怖いよ……」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�f�����̂ɔS���Đ؂ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;断ったのに粘られて切れた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-		PRINTFORMW �u�C�[���I�I�v
-		PRINTFORMW �u%CALLNAME:MASTER%�̕����炸���I �n���ɑ���I�v
-		PRINTFORMW �N���E���s�[�X�̓J���J���ɂȂ��ċ���ȕ���ł������܂����I�I
+		PRINTFORMW 「イーヤ！！」
+		PRINTFORMW 「%CALLNAME:MASTER%の分からず屋！ 地獄に堕ちろ！」
+		PRINTFORMW クラウンピースはカンカンになって強烈な平手打ちをかました！！
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�댯���ȊO����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;危険日以外許可
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-		PRINTFORMW �u���[��c�c�킩�����v
-		PRINTFORMW �u%CALLNAME:MASTER%�̂��߂�����A������%UNICODE(0x2764)%�v
+		PRINTFORMW 「うーん……わかった」
+		PRINTFORMW 「%CALLNAME:MASTER%のためだもん、いいよ%UNICODE(0x2764)%」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�댯������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;危険日許可
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
-		PRINTFORMW �u��[�c�c�킩�����I�v
-		PRINTFORMW �u�ꏏ�ɐԂ������%UNICODE(0x2764)%�v
+		PRINTFORMW 「んー……わかった！」
+		PRINTFORMW 「一緒に赤ちゃん作ろ%UNICODE(0x2764)%」
 		RETURN 1
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;�_�Е�炵�����F���ĖႤ
+;神社暮らしを承認して貰う
 ;==================================================
 @M_KOJO_EVENT_K111_19(ARG,ARG:1)
-;������ARG
+;口上主はARG
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�F�߂���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;認められる
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML �u��[���I ������[�I�v
-		PRINTFORMW �u���Ⴀ��������l�l�ɕ񍐂��ɍs���Ȃ���I�v
-		PRINTFORML �N���E���s�[�X�͊��Ƀw�J�[�e�B�A�Ƙb�����Ă����炵��
-		PRINTFORMW �ǂ����O����v�悵�Ă����悤��
-		PRINTFORML �u����Œn���̂��d���͂ЂƂ܂��I�[����v
-		PRINTFORML �u����l�l�Ƃ��ʂꂷ��͎̂₵������ǁc�c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�̉��Ő������Ă݂������ˁI�v
-		PRINTFORML �N���E���s�[�X�͒���؂��ē�������ł���
-		PRINTFORMW �����������Ă����%CALLNAME:MASTER%�̕����ǂ��o���ꂩ�˂Ȃ�
+		PRINTFORML 「わーい！ やったー！」
+		PRINTFORMW 「じゃあ早速ご主人様に報告しに行かなきゃ！」
+		PRINTFORML クラウンピースは既にヘカーティアと話をつけていたらしい
+		PRINTFORMW どうやら前から計画していたようだ
+		PRINTFORML 「これで地獄のお仕事はひとまず終ーわり♪」
+		PRINTFORML 「ご主人様とお別れするのは寂しいけれど……」
+		PRINTFORMW 「%CALLNAME:MASTER%の下で成長してみせるもんね！」
+		PRINTFORML クラウンピースは張り切って働くつもりでいる
+		PRINTFORMW うかうかしていると%CALLNAME:MASTER%の方が追い出されかねない
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�F�߂��Ȃ�
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;認められない
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORML �u�ԁ[�I �����[�I�v
-		PRINTFORMW �u�Ȃɂ�I ���������d�������炢���Ȃ��́I�H�v
-		PRINTFORMW �u�������͂�����̗d���Ƃ̓��P���Ⴄ�񂾂���I�v
+		PRINTFORML 「ぶー！ けちー！」
+		PRINTFORMW 「なによ！ あたいが妖精だからいけないの！？」
+		PRINTFORMW 「あたいはそこらの妖精とはワケが違うんだから！」
 		RETURN 1
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;�A�
+;帰宅時
 ;==================================================
 @M_KOJO_EVENT_K111_20(ARG,ARG:1)
-;������LOCALS or RESULT
+;口上主はLOCALS or RESULT
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�ʏ�A��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;通常帰宅
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML �u���A��������Ȏ��Ԃ��A�A��Ȃ��Ɓv
-		PRINTFORMW �u�o�C�o�C%CALLNAME:MASTER%�A�܂��ˁ`�v
+		PRINTFORML 「あ、もうこんな時間だ、帰らないと」
+		PRINTFORMW 「バイバイ%CALLNAME:MASTER%、またね～」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�f�[�g���A��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;デート中帰宅
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		IF CFLAG:111:���݈ʒu == OMANEKIBEYA()
-			IF CFLAG:111:���ӂ�
-				;�ז��ɂȂ�Ȃ��悤�\�����Ȃ�
+		IF CFLAG:111:現在位置 == OMANEKIBEYA()
+			IF CFLAG:111:うふふ
+				;邪魔にならないよう表示しない
 				RETURN 1
 			ELSE
-				PRINTFORMW �u�ӂ킟�`���c�c�����Ȃ��Ă���������v
-				PRINTFORMW �u�΂��΂�%CALLNAME:MASTER%�c�c�v
-				;���܂��
-				SIF !TCVAR:(CFLAG:MASTER:������):�A���֎~ && NEMUKE() < 720
-					PRINTFORMW �u�c�c����Ƃ����܂ŋ��Ă����c�c�H�v
+				PRINTFORMW 「ふわぁ～ぁ……眠くなってきちゃった」
+				PRINTFORMW 「ばいばい%CALLNAME:MASTER%……」
+				;泊まれる
+				SIF !TCVAR:(CFLAG:MASTER:お招き):連泊禁止 && NEMUKE() < 720
+					PRINTFORMW 「……それとも朝まで居てくれる……？」
 			ENDIF
 		ELSE
-			PRINTFORML �u���A��������Ȏ��Ԃ��A�A��Ȃ��Ɓv
-			PRINTFORMW �u�����͊y����������� ���Ⴀ��%CALLNAME:MASTER%�A�܂��ˁ`�v
+			PRINTFORML 「あ、もうこんな時間だ、帰らないと」
+			PRINTFORMW 「今日は楽しかったよ♪ じゃあね%CALLNAME:MASTER%、またね～」
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���֐�ł�������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;玄関先でお見送り
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 3 && CFLAG:111:���݈ʒu != OMANEKIBEYA()
-		PRINTFORML �u���A��������Ȏ��Ԃ��v
-		PRINTFORMW �u�����͊y����������� ���肪�Ƃ�%CALLNAME:MASTER%�A�܂��ˁ`�v
+	IF LOCAL:1 && ARG == 3 && CFLAG:111:現在位置 != OMANEKIBEYA()
+		PRINTFORML 「あ、もうこんな時間だ」
+		PRINTFORMW 「今日は楽しかったよ♪ ありがとう%CALLNAME:MASTER%、またね～」
 		RETURN 1
 	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;�ח��f���擾��
+;陥落素質取得時
 ;==================================================
 @M_KOJO_EVENT_K111_21(ARG,ARG:1)
-;������ARG
+;口上主はARG
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;����擾
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;恋慕取得
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW �i%CALLNAME:MASTER%�c�c�c�c�j
-		PRINTFORMW �i�c�c�c�c�c�c�j
-		PRINTFORMW �u�c�c�c�c����Ȃ��v
+		PRINTFORMW （%CALLNAME:MASTER%…………）
+		PRINTFORMW （………………）
+		PRINTFORMW 「…………眠れない」
 		PRINTFORML 
-		PRINTFORMW �N���E���s�[�X�͕z�c�̒��ŕ��v���ɒ^���Ă���
+		PRINTFORMW クラウンピースは布団の中で物思いに耽っていた
 		PRINTFORML 
-		PRINTFORMW �i�Ȃ�ł��낤�A����������%CALLNAME:MASTER%�̎��l�����Ⴄ�j
-		PRINTFORMW �i�Ȃ񂾂��������ς��c�c�A����Ȃ̂��������j
-		PRINTFORMW �i����l�l�ɕ����Ă݂悤���ȁc�c�j
+		PRINTFORMW （なんでだろう、毎日ずっと%CALLNAME:MASTER%の事考えちゃう）
+		PRINTFORMW （なんだかあたい変だ……、こんなのおかしい）
+		PRINTFORMW （ご主人様に聞いてみようかな……）
 		PRINTFORML 
-		;�w�J�[�e�B�A�̐e����6�ȏ�
-		IF ABL:113:�e�� >= 6
-			PRINTFORMW �i%CALLNAME:MASTER%�͂���l�l���ǂ��v���Ă�̂��ȁc�c�j
-			PRINTFORMW �i�c�c�c�c�c�c�j
-			PRINTFORMW �i�c�c�₾�A�l�������Ȃ��j
-			PRINTFORMW �i����l�l�Ƃ����ǂ��݂��������ǁA����͂Ȃ񂾂������c�c�j
-			PRINTFORMW �i����l�l�̎���������Ȃ��̂ɁA�����ɂȂ����Ⴄ�c�c�j
+		;ヘカーティアの親密が6以上
+		IF ABL:113:親密 >= 6
+			PRINTFORMW （%CALLNAME:MASTER%はご主人様をどう思ってるのかな……）
+			PRINTFORMW （………………）
+			PRINTFORMW （……やだ、考えたくない）
+			PRINTFORMW （ご主人様とも仲良いみたいだけど、それはなんだか嫌だ……）
+			PRINTFORMW （ご主人様の事嫌いじゃないのに、嫌いになっちゃう……）
 		ELSE
-			PRINTFORMW �i����l�l��%CALLNAME:MASTER%���ǂ��v���Ă�̂��ȁc�c�j
-			PRINTFORMW �i�������ƁA����l�l�ƁA%CALLNAME:MASTER%�ňꏏ�ɗV��ł݂����ȁj
-			PRINTFORMW �i�����Ɗy�������낤�Ȃ��A�����ėV�ڂ����Ȃ��j
-			PRINTFORMW �i���A�F�l�l���������肵�ā[�c�c�j
-			PRINTFORMW �i�c�c�c�c�c�c�j
-			PRINTFORMW �i���[��A�ł�����ς��l�����������Ȃ��j
-			PRINTFORMW �i%CALLNAME:MASTER%�̎��͂���l�l�ɂ͔閧�ɂ������c�c�j
+			PRINTFORMW （ご主人様は%CALLNAME:MASTER%をどう思ってるのかな……）
+			PRINTFORMW （あたいと、ご主人様と、%CALLNAME:MASTER%で一緒に遊んでみたいな）
+			PRINTFORMW （きっと楽しいだろうなぁ、何して遊ぼうかなぁ）
+			PRINTFORMW （あ、友人様も混ぜたりしてー……）
+			PRINTFORMW （………………）
+			PRINTFORMW （うーん、でもやっぱり二人だけがいいなぁ）
+			PRINTFORMW （%CALLNAME:MASTER%の事はご主人様には秘密にしたい……）
 		ENDIF
 		PRINTFORML 
-		PRINTFORMW �i�ǂ����Ă��낤�c�c�A�������C�P�i�C���Ƃ��Ă�̂��ȁc�c�j
-		PRINTFORMW �u�����c�c������Ȃ���A�ꂵ����c�c%CALLNAME:MASTER%�v
-		PRINTFORMW �u������%CALLNAME:MASTER%�c�c�v
-		PRINTFORMW �u������悤�c�c�v
-		PRINTFORMW �u�T�ɋ��Ă悤�c�c�v
+		PRINTFORMW （どうしてだろう……、あたいイケナイことしてるのかな……）
+		PRINTFORMW 「うう……分からないよ、苦しいよ……%CALLNAME:MASTER%」
+		PRINTFORMW 「助けて%CALLNAME:MASTER%……」
+		PRINTFORMW 「会いたいよう……」
+		PRINTFORMW 「傍に居てよう……」
 		PRINTFORML 
-		PRINTFORMW �\�\�N���E���s�[�X�̖���Ȃ���͑���
+		PRINTFORMW ――クラウンピースの眠れない夜は続く
 		PRINTL 
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�v��擾
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;思慕取得
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW �i�Ӂ[��A%CALLNAME:MASTER%�����j
-		PRINTFORMW �i�ŋ߂悭�V��ł���Ă邵�A�ꏏ�ɂ���Ɗy�����Ȃ��j
-		PRINTFORMW �i�܂��V�т����Ȃ��A���͂���邩�Ȃ��j
-		PRINTFORMW �u�ӂӂӁc�c�� �Ȃ񂾂��l���邾���Ŋy�����Ȃ��Ă����Ⴄ��v
+		PRINTFORMW （ふーん、%CALLNAME:MASTER%かぁ）
+		PRINTFORMW （最近よく遊んでくれてるし、一緒にいると楽しいなぁ）
+		PRINTFORMW （また遊びたいなぁ、次はいつ会えるかなぁ）
+		PRINTFORMW 「ふふふ……♪ なんだか考えるだけで楽しくなってきちゃう♪」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���~�擾
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;愛欲取得
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
@@ -2306,8 +2304,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���l�擾
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;愛人取得
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
@@ -2315,8 +2313,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�Z�t���擾
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;セフレ取得
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
@@ -2326,21 +2324,21 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;�����I�����Ɏ���
+;調教終了時に自慰
 ;==================================================
 @M_KOJO_EVENT_K111_22(ARG,ARG:1)
-;������ARG
-;ARG:0�Ɏ��ԏ�
-;ARG:1�Ɏ��Ԏ��
+;口上主はARG
+;ARG:0に自慰状況
+;ARG:1に自慰種類
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
-;�S���ꊇ
+;全部一括
 IF LOCAL
 	;-------------------------------------------------
-	;�ʏ펩��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;通常自慰
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
@@ -2348,8 +2346,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;����������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;同居時自慰
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
@@ -2357,8 +2355,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���������t����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;中だし精液自慰
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
@@ -2366,19 +2364,19 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���m�����i���Ԓ��łɂ�镪�򂠂�
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;無知持ち（自慰中毒による分岐あり
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-		;���m�����C�x���g����i�\���͈�x����
-		IF ABL:LOCAL:���Ԓ��� >= 5
-		;�n�̕�����B���������ꍇ��[SKIPSTART][SKIPEND]���폜���Ă�������
+		;無知消去イベントあり（表示は一度だけ
+		IF ABL:LOCAL:自慰中毒 >= 5
+		;地の文分岐。書きたい場合は[SKIPSTART][SKIPEND]を削除してください
 		[SKIPSTART]
-		ELSEIF ABL:LOCAL:���Ԓ��� == 4
-		ELSEIF ABL:LOCAL:���Ԓ��� == 3
-		ELSEIF ABL:LOCAL:���Ԓ��� == 2
-		ELSEIF ABL:LOCAL:���Ԓ��� == 1
+		ELSEIF ABL:LOCAL:自慰中毒 == 4
+		ELSEIF ABL:LOCAL:自慰中毒 == 3
+		ELSEIF ABL:LOCAL:自慰中毒 == 2
+		ELSEIF ABL:LOCAL:自慰中毒 == 1
 		[SKIPEND]
 		ELSE
 		ENDIF
@@ -2386,14 +2384,14 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ח��f�����莩�Ԓ��ō���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;陥落素質あり自慰中毒高め
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
 		;-------------------------------------------------
-		;�a�q��or�a���o10�ȏ�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;Ｂ敏感orＢ感覚10以上
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
@@ -2401,8 +2399,8 @@ IF LOCAL
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;�`�q��or�`���o10�ȏ�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;Ａ敏感orＡ感覚10以上
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 2
@@ -2410,8 +2408,8 @@ IF LOCAL
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;�b�q��or�b���o10�ȏ�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;Ｃ敏感orＣ感覚10以上
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 3
@@ -2419,8 +2417,8 @@ IF LOCAL
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;�u�q��or�u���o10�ȏ�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;Ｖ敏感orＶ感覚10以上
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 4
@@ -2428,28 +2426,28 @@ IF LOCAL
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;���ʎw�薳��
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;部位指定無し
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 5
 			PRINTFORML  
 			RETURN 1
 		ENDIF
-		;���̑�
-		;��̕������؏������ɁA�����ɏ������ƂŊח��f�����莩�Ԓ��ō��ߎ��Ԃ̋��ʌ����\�����邱�Ƃ��o���܂�
+		;その他
+		;上の分岐を一切書かずに、ここに書くことで陥落素質あり自慰中毒高め自慰の共通口上を表示することが出来ます
 		PRINTFORML  
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;���Ԓ��ō���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;自慰中毒高め
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 6
 		;-------------------------------------------------
-		;�K���S�o����
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;尻穴膣腔同時
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
@@ -2457,449 +2455,449 @@ IF LOCAL
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
-		;�S�o�̂�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;膣腔のみ
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 2
 			PRINTFORML  
 			RETURN 1
 		ENDIF
-		;���̑�
-		;��̕������؏������ɁA�����ɏ������ƂŎ��Ԓ��ō��ߎ��Ԃ̋��ʌ����\�����邱�Ƃ��o���܂�
+		;その他
+		;上の分岐を一切書かずに、ここに書くことで自慰中毒高め自慰の共通口上を表示することが出来ます
 		PRINTFORML  
 		RETURN 1
 	ENDIF
-	;���̑�
-	;��̕������؏������ɁA�����ɏ������ƂŎ��Ԃ̋��ʌ����\�����邱�Ƃ��o���܂�
-	;�䖝
+	;その他
+	;上の分岐を一切書かずに、ここに書くことで自慰の共通口上を表示することが出来ます
+	;我慢
 	IF ARG == 7
-		PRINTFORML �u�����A�ǂ�����c�c�V�������ǁc�c�v
-		PRINTFORML �u����ς�%CALLNAME:MASTER%�ɃV�Ă��炨���c�c%UNICODE(0x2764)%�v
-	;�ʏ�
+		PRINTFORML 「うう、どうしよ……シたいけど……」
+		PRINTFORML 「やっぱり%CALLNAME:MASTER%にシてもらおう……%UNICODE(0x2764)%」
+	;通常
 	ELSE
-		PRINTFORML �u�͂��͂��͂��c�c���\/\/\/�v
-		IF TALENT:111:����
-			PRINTFORML �u���߁c�c���̂܂܂��Ɖ䖝�ł��Ȃ��c�c�v
-			PRINTFORML �u�������c�c%CALLNAME:MASTER%%UNICODE(0x2764)% ��c�c�����Ɓc�c��%UNICODE(0x2764)%�v
+		PRINTFORML 「はあはあはあ……んっ\/\/\/」
+		IF TALENT:111:恋慕
+			PRINTFORML 「だめ……このままだと我慢できない……」
+			PRINTFORML 「ああっ……%CALLNAME:MASTER%%UNICODE(0x2764)% ん……もっと……んぁ%UNICODE(0x2764)%」
 		ENDIF
-		SIF TALENT:111:���� || TALENT:111:�v��
-			PRINTFORML �u����%CALLNAME:MASTER%���c�c%UNICODE(0x2764)%�v
+		SIF TALENT:111:恋慕 || TALENT:111:思慕
+			PRINTFORML 「んんっ%CALLNAME:MASTER%っ……%UNICODE(0x2764)%」
 	ENDIF
 	PRINTL 
 	RETURN 1
 ENDIF
 RETURN 1
 ;==================================================
-;����A�ꂾ��
+;浴場連れだし
 ;==================================================
 @M_KOJO_EVENT_K111_23(ARG,ARG:1)
-;������LOCAL
+;口上主はLOCAL
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�f��ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;断られた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML �u���H �ꏏ�ɂ����C���肽���́H�v
-		PRINTFORMW �u�����������́H�v
+		PRINTFORML 「え？ 一緒にお風呂入りたいの？」
+		PRINTFORMW 「頭おかしいの？」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ꏏ�ɓ����Ă��ꂽ
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;一緒に入ってくれた
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW �u��[���� �����C�[��v
+		PRINTFORMW 「わーい♪ お風呂ー♪」
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 ;==================================================
-;���D
+;懐妊
 ;==================================================
 @M_KOJO_EVENT_K111_24(ARG,ARG:1)
-;������LOCAL
+;口上主はLOCAL
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;恋慕
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW �u�����I ������ĂЂ���Ƃ��āc�c�I�v
+		PRINTFORMW 「あっ！ これってひょっとして……！」
 		PRINTFORML 
-		PRINTFORML �N���E���s�[�X�͐g�ٕ̂̈ςɋC�Â�
-		PRINTFORMW �}����%CALLNAME:MASTER%�̉��֌��������Ƃ������A�͂��Ƃ��Ă��̕��݂��ɂ߂�
+		PRINTFORML クラウンピースは身体の異変に気づき
+		PRINTFORMW 急いで%CALLNAME:MASTER%の下へ向かおうとしたが、はっとしてその歩みを緩めた
 		PRINTFORML 
-		PRINTFORMW �u�˂��I %CALLNAME:MASTER%�I �ق�A����A�Ԃ����I�v
-		PRINTFORMW �u��������%CALLNAME:MASTER%�́A�Ԃ�����I�v
-		PRINTFORML �u����܂葛���Ȃ��Ȃ�����������ǁc�c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�A�ދ���������₾��A�Ԃ����ɂ��e���ł��Ⴄ��I�v
+		PRINTFORMW 「ねえ！ %CALLNAME:MASTER%！ ほら、これ、赤ちゃん！」
+		PRINTFORMW 「あたいと%CALLNAME:MASTER%の、赤ちゃんよ！」
+		PRINTFORML 「あんまり騒げなくなっちゃったけど……」
+		PRINTFORMW 「%CALLNAME:MASTER%、退屈させちゃやだよ、赤ちゃんにも影響でちゃうよ！」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�v��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;思慕
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	;����
+	;同じ
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW �u�����I ������ĂЂ���Ƃ��āc�c�I�v
+		PRINTFORMW 「あっ！ これってひょっとして……！」
 		PRINTFORML 
-		PRINTFORML �N���E���s�[�X�͐g�ٕ̂̈ςɋC�Â�
-		PRINTFORMW �}����%CALLNAME:MASTER%�̉��֌��������Ƃ������A�͂��Ƃ��Ă��̕��݂��ɂ߂�
+		PRINTFORML クラウンピースは身体の異変に気づき
+		PRINTFORMW 急いで%CALLNAME:MASTER%の下へ向かおうとしたが、はっとしてその歩みを緩めた
 		PRINTFORML 
-		PRINTFORMW �u�˂��I %CALLNAME:MASTER%�I �ق�A����A�Ԃ����I�v
-		PRINTFORMW �u��������%CALLNAME:MASTER%�́A�Ԃ�����I�v
-		PRINTFORML �u����܂葛���Ȃ��Ȃ�����������ǁc�c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�A�ދ���������₾��A�Ԃ����ɂ��e���ł��Ⴄ��I�v
+		PRINTFORMW 「ねえ！ %CALLNAME:MASTER%！ ほら、これ、赤ちゃん！」
+		PRINTFORMW 「あたいと%CALLNAME:MASTER%の、赤ちゃんよ！」
+		PRINTFORML 「あんまり騒げなくなっちゃったけど……」
+		PRINTFORMW 「%CALLNAME:MASTER%、退屈させちゃやだよ、赤ちゃんにも影響でちゃうよ！」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ח��f������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;陥落素質無し
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	;����,�D���łȂ��Ƃ��Ƃ肠������ԏ����������킢���i������j
+	;同じ,好きでなくともとりあえず喜ぶ純粋さがかわいい（言い訳）
 	IF LOCAL:1 && ARG == 3
-		PRINTFORMW �u�����I ������ĂЂ���Ƃ��āc�c�I�v
+		PRINTFORMW 「あっ！ これってひょっとして……！」
 		PRINTFORML 
-		PRINTFORML �N���E���s�[�X�͐g�ٕ̂̈ςɋC�Â�
-		PRINTFORMW �}����%CALLNAME:MASTER%�̉��֌��������Ƃ������A�͂��Ƃ��Ă��̕��݂��ɂ߂�
+		PRINTFORML クラウンピースは身体の異変に気づき
+		PRINTFORMW 急いで%CALLNAME:MASTER%の下へ向かおうとしたが、はっとしてその歩みを緩めた
 		PRINTFORML 
-		PRINTFORMW �u�˂��I %CALLNAME:MASTER%�I �ق�A����A�Ԃ����I�v
-		PRINTFORMW �u��������%CALLNAME:MASTER%�́A�Ԃ�����I�v
-		PRINTFORML �u����܂葛���Ȃ��Ȃ�����������ǁc�c�v
-		PRINTFORMW �u%CALLNAME:MASTER%�A�ދ���������₾��A�Ԃ����ɂ��e���ł��Ⴄ��I�v
+		PRINTFORMW 「ねえ！ %CALLNAME:MASTER%！ ほら、これ、赤ちゃん！」
+		PRINTFORMW 「あたいと%CALLNAME:MASTER%の、赤ちゃんよ！」
+		PRINTFORML 「あんまり騒げなくなっちゃったけど……」
+		PRINTFORMW 「%CALLNAME:MASTER%、退屈させちゃやだよ、赤ちゃんにも影響でちゃうよ！」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�����o
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;無自覚
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-		PRINTFORMW �u�����I�H ������ĂЂ���Ƃ��āc�c�v
-		PRINTFORMW �u�Ȃ�łȂ�łȂ�Łc�c�H�H �₾�c�c���킢�c�c�v
+		PRINTFORMW 「えっ！？ これってひょっとして……」
+		PRINTFORMW 「なんでなんでなんで……？？ やだ……こわい……」
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 ;==================================================
-;�o�Y
+;出産
 ;==================================================
 @M_KOJO_EVENT_K111_25(ARG,ARG:1)
-;������LOCAL
-;ARG:1	���l�ڂ̎q����
+;口上主はLOCAL
+;ARG:1	何人目の子供か
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
-	;�q���̐��i�ݒ�i�܂��j
+	;子供の性格設定（まだ）
 ;	CALL M_KOJO_K111_CHILD_TYPE_SETTING(ARG:1)
-	;�����o���Z�b�g
+	;無自覚リセット
 	CFLAG:111:1010 = 0
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;恋慕
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW �u�͂��͂��͂��͂��c�c�v
-		PRINTFORMW �u���A�Y�܂��c�c�I�I�v
+		PRINTFORMW 「はあはあはあはあ……」
+		PRINTFORMW 「う、産まれる……！！」
 		PRINTFORML 
-		PRINTFORMW �u�Ԃ����c�c%CALLNAME:MASTER%�Ƃ������̐Ԃ����c�c\/\/\/�v
-		PRINTFORMW �u����� ���킢��\/\/\/�v
+		PRINTFORMW 「赤ちゃん……%CALLNAME:MASTER%とあたいの赤ちゃん……\/\/\/」
+		PRINTFORMW 「きゃ♪ かわいい\/\/\/」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�v��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;思慕
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW �u�͂��͂��͂��͂��c�c�v
-		PRINTFORMW �u���A�Y�܂��c�c�I�I�v
+		PRINTFORMW 「はあはあはあはあ……」
+		PRINTFORMW 「う、産まれる……！！」
 		PRINTFORML 
-		PRINTFORMW �u�Ԃ����c�c%CALLNAME:MASTER%�Ƃ������̐Ԃ����c�c\/\/\/�v
-		PRINTFORMW �u����� ���킢��\/\/\/�v
+		PRINTFORMW 「赤ちゃん……%CALLNAME:MASTER%とあたいの赤ちゃん……\/\/\/」
+		PRINTFORMW 「きゃ♪ かわいい\/\/\/」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�ח��f������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;陥落素質無し
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-		PRINTFORMW �u�͂��͂��͂��͂��c�c�v
-		PRINTFORMW �u���A�Y�܂��c�c�I�I�v
+		PRINTFORMW 「はあはあはあはあ……」
+		PRINTFORMW 「う、産まれる……！！」
 		PRINTFORML 
-		PRINTFORMW �u�Ԃ����c�c%CALLNAME:MASTER%�Ƃ������̐Ԃ����c�c\/\/\/�v
-		PRINTFORMW �u����� ���킢��\/\/\/�v
+		PRINTFORMW 「赤ちゃん……%CALLNAME:MASTER%とあたいの赤ちゃん……\/\/\/」
+		PRINTFORMW 「きゃ♪ かわいい\/\/\/」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�����o
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;無自覚
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-		PRINTFORMW �u�͂��͂��͂��͂��c�c�v
-		PRINTFORMW �u���A�Y�܂��c�c�I�I�v
+		PRINTFORMW 「はあはあはあはあ……」
+		PRINTFORMW 「う、産まれる……！！」
 		PRINTFORML 
-		PRINTFORMW �u�Ԃ����c�c�ǂ����āc�c�N�̎q�Ȃ񂾂�c�c�v
-		PRINTFORMW �u�����c�c�A���킢���c�c�v
-		;�����o�o�Y,�e��������Ȃ�
+		PRINTFORMW 「赤ちゃん……どうして……誰の子なんだろ……」
+		PRINTFORMW 「あっ……、かわいい……」
+		;無自覚出産,親が分からない
 		CFLAG:111:1010 = 1
 		CFLAG:111:(1020 + ARG:1) = 1
 		RETURN 1
 	ENDIF
-	;���̑�
+	;その他
 	PRINTFORML  
 ENDIF
 RETURN 1
 
 ;==================================================
-;�I�i�o��
+;オナバレ
 ;==================================================
 @M_KOJO_EVENT_K111_26(ARG,ARG:1)
 
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	SELECTCASE ARG
 		;-------------------------------------------------
 		CASE 0
-		;����ꂽ�u��
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;見られた瞬間
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			IF FIRSTTIME("�I�i�o��")
-				PRINTFORMW �u��c%CALLNAME:MASTER%�c�c���A�����炻���Ɂc�c�v
-				PRINTFORML �u�ȁA�Ȃɂ�I �ʂɂ����ł���I �����������ď��̎q�Ȃ񂾂���I�v
-				PRINTFORMW �u�����菟��ɓ����Ă��Ȃ��ł�I�v
+			IF FIRSTTIME("オナバレ")
+				PRINTFORMW 「わ…%CALLNAME:MASTER%……い、いつからそこに……」
+				PRINTFORML 「な、なによ！ 別にいいでしょ！ あたいだって女の子なんだから！」
+				PRINTFORMW 「それより勝手に入ってこないでよ！」
 				TCVAR:111:352 = 1
-			ELSEIF TALENT:111:���� && GETBIT(CFLAG:111:��������, 1)
-				;10���ȏ����ĂȂ�
+			ELSEIF TALENT:111:恋慕 && GETBIT(CFLAG:111:既成事実, 1)
+				;10日以上会ってない
 				IF DAY - CFLAG:111:1002 >= 10
-					PRINTFORML �u���c%CALLNAME:MASTER%�c�c�I�v
-					PRINTFORMW �u����́c�����āA���́A�ŋ߉�Ȃ��āA���݂����āc�c�v
-					PRINTFORMW �u�䖝�ł��Ȃ��āc�c������A�����c�c�v
+					PRINTFORML 「あ…%CALLNAME:MASTER%……！」
+					PRINTFORMW 「これは…だって、その、最近会えなくて、さみしくて……」
+					PRINTFORMW 「我慢できなくて……だから、うう……」
 					TCVAR:111:352 = 4
 				ELSE
-					PRINTFORML �u�Ȃ�%CALLNAME:MASTER%���`�A����Ȃ狏����Č����Ă�`�`�v
+					PRINTFORML 「なんだ%CALLNAME:MASTER%か～、居るなら居るって言ってよ～～」
 					PRINTL 
-					PRINTFORML �N���E���s�[�X�͉����g��G�炵���܂ܔ��J���̊�œ��X�ƌ��ւɏo�Ă���
-					PRINTFORMW ���͂ɂ͔M�C�Ƃ��َq�̂悤�ȊÂ����肪�Y���Ă���c�c
+					PRINTFORML クラウンピースは下半身を濡らしたまま半開きの眼で堂々と玄関に出てきた
+					PRINTFORMW 周囲には熱気とお菓子のような甘い香りが漂っている……
 					PRINTL 
-					PRINTFORML �u�킴�킴��ɗ��Ă��ꂽ�́`�H �������`��v
-					PRINTFORMW �u�������`�H �f�[�g�H ������H �������A�ꏏ�ɂ��ѐH�ׂ悤��`�v
+					PRINTFORML 「わざわざ会いに来てくれたの～？ 嬉しい～♪」
+					PRINTFORMW 「何しゅる～？ デート？ お泊り？ そうだ、一緒にご飯食べようよ～」
 					TCVAR:111:352 = 3
 				ENDIF
 			ELSE
-				PRINTFORMW �u���c%CALLNAME:MASTER%�c�c�������Ƃ��낾�����̂Ɂc�c�v
-				PRINTFORMW �u����Ȃ��āI �܂��`���ɂ����́I�H �ϑԁI�v
+				PRINTFORMW 「う…%CALLNAME:MASTER%……今いいところだったのに……」
+				PRINTFORMW 「じゃなくて！ また覗きにきたの！？ 変態！」
 				TCVAR:111:352 = 2
 			ENDIF
-;			PRINTFORMW �u���[�����I�I ���߂��I �C���b%UNICODE(0x2764)%�v
-;			PRINTFORML �c�c�ǂ���猩��ꂽ���Ƃɋ������ĐⒸ���Ă��܂����悤��
-;			PRINTFORMW �������N���E���s�[�X�͕��R�ƊJ�������Ă���
-;			PRINTFORML �u�Ȃɂ�I �ʂɂ����ł���I�v
-;			PRINTFORMW �u�����菟��ɓ����Ă��Ȃ��ł�I�v
+;			PRINTFORMW 「あーっっ！！ だめっ！ イくッ%UNICODE(0x2764)%」
+;			PRINTFORML ……どうやら見られたことに興奮して絶頂してしまったようだ
+;			PRINTFORMW しかしクラウンピースは平然と開き直っている
+;			PRINTFORML 「なによ！ 別にいいでしょ！」
+;			PRINTFORMW 「それより勝手に入ってこないでよ！」
 			GOTO FINISH
 		ENDIF
 		;-------------------------------------------------
 		CASE 1
-		;�������Ȃ�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;何もしない
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTL 
-			;����,����Ȃ�or���ӂ܂�
+			;初回,恋慕なしor合意まだ
 			IF TCVAR:111:352 == 1 || TCVAR:111:352 == 2
-				PRINTFORMW �u�΂��I �łĂ��I�v
-			;����{����
+				PRINTFORMW 「ばか！ でてけ！」
+			;恋慕＋合意
 			ELSEIF TCVAR:111:352 == 3
-				PRINTFORMW �u�ӂ����`�H �ǂ�����������́`�H�v
-			;�v���Ԃ�
+				PRINTFORMW 「ふぇぇ～？ どうしちゃったの～？」
+			;久しぶり
 			ELSEIF TCVAR:111:352 == 4
-				PRINTFORMW �u�����I �҂��āc���c�c�v
+				PRINTFORMW 「あっ！ 待って…ぁ……」
 			ENDIF
 			GOTO FINISH
 		ENDIF
 		;-------------------------------------------------
 		CASE 2
-		;���̂܂ܑ��s
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;そのまま続行
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTL 
-			;����,����Ȃ�or���ӂ܂�
+			;初回,恋慕なしor合意まだ
 			IF TCVAR:111:352 == 1 || TCVAR:111:352 == 2
-				PRINTFORML �u���A������́c�c�H�v
-				PRINTFORMW �u����A���Ⴀ���Ăā�v
-			;����{����
+				PRINTFORML 「え、続けるの……？」
+				PRINTFORMW 「うん、じゃあ見てて♪」
+			;恋慕＋合意
 			ELSEIF TCVAR:111:352 == 3
-				PRINTFORML �u���A���̂܂܂��āc�c����������́c�c�H�v
-				PRINTFORMW �u��������%CALLNAME:MASTER%������̂ɂ��c�c�v
-				PRINTFORMW �u������A����Ȃ猩���邾��������ˁI�v
-			;�v���Ԃ�
+				PRINTFORML 「え、そのままって……続きをするの……？」
+				PRINTFORMW 「せっかく%CALLNAME:MASTER%がいるのにぃ……」
+				PRINTFORMW 「んもう、それなら見せるだけだからね！」
+			;久しぶり
 			ELSEIF TCVAR:111:352 == 4
-				PRINTFORML �u���A���̂܂܂��āc�c����������́c�c�H�v
-				PRINTFORMW �u�����c����ȁc�c���E�����悧�c�c�v
-				PRINTFORMW �u���ꂶ�Ⴀ�A�������̃I�i�j�[���Ăĉ������c�c�v
+				PRINTFORML 「え、そのままって……続きをするの……？」
+				PRINTFORMW 「うう…そんな……生殺しだよぉ……」
+				PRINTFORMW 「それじゃあ、あたいのオナニー見てて下さい……」
 			ENDIF
-;			PRINTFORMW �u���c�c������́c�c�H�v
-;			PRINTFORMW �u����A���Ⴀ���Ăā�v
-;			PRINTFORMW �u�c�c�͂���%UNICODE(0x2764)% ���%UNICODE(0x2764)%�v
-;			PRINTFORMW �u�₟%UNICODE(0x2764)% %CALLNAME:MASTER%�Ɍ����Ă�̃C�C�����c�c%UNICODE(0x2764)%�v
+;			PRINTFORMW 「え……続けるの……？」
+;			PRINTFORMW 「うん、じゃあ見てて♪」
+;			PRINTFORMW 「……はあっ%UNICODE(0x2764)% んっ%UNICODE(0x2764)%」
+;			PRINTFORMW 「やぁ%UNICODE(0x2764)% %CALLNAME:MASTER%に見られてるのイイかも……%UNICODE(0x2764)%」
 			GOTO FINISH
 		ENDIF
 		;-------------------------------------------------
 		CASE 3
-		;�ǂ��o��
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;追い出し
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTL 
-			PRINTFORMW �u�΁[���I�I �n���ɑ���I�v
+			PRINTFORMW 「ばーか！！ 地獄に堕ちろ！」
 			GOTO FINISH
 		ENDIF
 		;-------------------------------------------------
 		CASE 4
-		;������Ⴄ
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;やっちゃう
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTL 
-			PRINTFORML �u�Ȃɂ���A%CALLNAME:MASTER%�����܂��Ă�񂶂�Ȃ�%UNICODE(0x2764)%�v
-			PRINTFORMW �u������A�ꏏ�ɂ���%UNICODE(0x2764)%�v
+			PRINTFORML 「なにそれ、%CALLNAME:MASTER%も溜まってるんじゃない%UNICODE(0x2764)%」
+			PRINTFORMW 「いいよ、一緒にしよ%UNICODE(0x2764)%」
 			GOTO FINISH
 		ENDIF
 		;-------------------------------------------------
 		CASE 5
-		;����
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;事後
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTL 
-			PRINTFORML �u�͂��͂��͂��c�c�C�����悩�������c�c%UNICODE(0x2764)%�v
-			PRINTFORMW �u�܁A�܂����Ă����Ă������񂾂���˂��I�v
+			PRINTFORML 「はあはあはあ……気持ちよかったぁ……%UNICODE(0x2764)%」
+			PRINTFORMW 「ま、またしてあげてもいいんだからねっ！」
 			GOTO FINISH
 		ENDIF
 		;-------------------------------------------------
 		CASE 6
-		;���エ����
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;事後お泊り
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTL 
-			PRINTFORML �u�v
-			PRINTFORMW �u�v
+			PRINTFORML 「」
+			PRINTFORMW 「」
 			RETURN 1
 		ENDIF
 	ENDSELECT
 ENDIF
 $FINISH
-;�Ō�ɉ������
+;最後に会った日
 CFLAG:111:1002 = DAY
-TCVAR:111:����������� = 1
+TCVAR:111:今日会ったか = 1
 RETURN 1
 
 
-;�����̂Ŏ����Ă���
+;遠いので持ってきた
 ;-------------------------------------------------
-;�I�i�o���������̒n�̕��B
-;�f�t�H���g�̂��̂ƒu�����������ꍇ�͏㉺��SKIPSTART~SKIPEND���O���Ă��������B
-;�u��������C���Ȃ��Ȃ�X���[�B
+;オナバレ遭遇時の地の文。
+;デフォルトのものと置き換えたい場合は上下のSKIPSTART~SKIPENDを外してください。
+;置き換える気がないならスルー。
 ;-------------------------------------------------
 @M_KOJO_EVENT_K111_ONABARE_1(ARG)
 ;-------------------------------------------------
 SELECTCASE RAND:5
 CASE 0
-	PRINTFORMW �u���c����C�����C�C�c�c�v
+	PRINTFORMW 「あ…これ気持ちイイ……」
 CASE 1
-	PRINTFORMW �u�����ザ�񂳂܂��c�����͂��߂ł��悧�c�c�₟�c�v
+	PRINTFORMW 「ごしゅじんさまぁ…そこはだめですよぉ……やぁ…」
 CASE 2
-	PRINTFORMW �u�͂��c����l�l�c�c�������c�c�����Ɓc�c�v
+	PRINTFORMW 「はい…ご主人様……そこが……もっと……」
 CASE 3
-	PRINTFORMW �u�ӂ��`�c����ȂƂ���Łc�c�݂�Ȃ����Ă�悧�c�c�v
+	PRINTFORMW 「ふぇ～…こんなところで……みんなが見てるよぉ……」
 CASEELSE
-	IF TALENT:111:����
-		PRINTFORMW �u��c%CALLNAME:MASTER%�c�c�����Ƃ��c�₳�������c�c����c%UNICODE(0x2764)%�v
+	IF TALENT:111:恋慕
+		PRINTFORMW 「ん…%CALLNAME:MASTER%……もっとぉ…やさしくぅ……ぁん…%UNICODE(0x2764)%」
 	ELSE
-		PRINTFORMW �u��c����c�c�v
+		PRINTFORMW 「ん…あん……」
 	ENDIF
 ENDSELECT
 PRINTL 
-PRINTFORMW �C�Â���Ȃ��悤�ɕ����̒���`���ƁA�N���E���s�[�X���I�i�j�[�ɒ^���Ă���
+PRINTFORMW 気づかれないように部屋の中を覗くと、クラウンピースがオナニーに耽っていた
 SELECTCASE RAND:3
 CASE 0
-	PRINTFORML �N���E���s�[�X�͑傫�Ȃʂ�����݂ɂ����݂��Ȃ���Â������グ�P�����Ă���
+	PRINTFORML クラウンピースは大きなぬいぐるみにしがみつきながら甘い声を上げ善がっている
 CASE 1
-	PRINTFORML �N���E���s�[�X�͌҂�傫���J���Ȃ��珰�ɓ]����
-	PRINTFORML ���є��肵���̐��Őg�̂�Œ��ꒃ�ɕ��ŉ񂵂Ă���
+	PRINTFORML クラウンピースは股を大きく開きながら床に転がり
+	PRINTFORML えび反りした体勢で身体を滅茶苦茶に撫で回している
 CASEELSE
-	PRINTFORML �N���E���s�[�X�͕����͂������܂܃\�t�@�ɂ��炵�Ȃ�����
-	PRINTFORML �Â������グ�Ȃ���������Ǝw�𓮂����Ă���
+	PRINTFORML クラウンピースは服をはだけたままソファにだらしなく座り
+	PRINTFORML 甘い声を上げながらゆっくりと指を動かしている
 ENDSELECT
 SELECTCASE RAND:2
 CASE 0
-	PRINTFORM �����̒��͌��֐�܂œ͂��قǂɋ���ȊÂ��������������߂Ă���
+	PRINTFORM 部屋の中は玄関先まで届くほどに強烈な甘い匂いが立ち込めていて
 CASEELSE
-	PRINTFORM �����̒������C�̏������d�������ŏƂ炵�Ă���
+	PRINTFORM 部屋の中を狂気の松明が妖しい光で照らしていて
 ENDSELECT
-PRINTFORMW �A���̂܂܂���Ɠ������������Ȃ肻����
-PRINTFORML �������A�����ȕ����ɋ������炵���b�����Ɨd���ȕ��͋C�Ɉ��܂�
-PRINTFORMW %CALLNAME:MASTER%�͂��̏�𓮂����ɁA�Ђ�������y�ɓM��鏭���Ɍ��Ƃ�Ă��܂����c�c
+PRINTFORMW 、このままいると頭がおかしくなりそうだ
+PRINTFORML しかし、小さな部屋に響く可愛らしい喘ぎ声と妖艶な雰囲気に飲まれ
+PRINTFORMW %CALLNAME:MASTER%はその場を動けずに、ひたすら快楽に溺れる少女に見とれてしまった……
 PRINTL 
-PRINTFORMW �u�I�I �c�c�N�I�H�v
-;��26-1��
+PRINTFORMW 「！！ ……誰！？」
+;＞26-1へ
 ;-------------------------------------------------
 
 [SKIPSTART]
 ;-------------------------------------------------
-;�I�i�o���ł��̂܂ܑ����Ă��炤�ꍇ�̒n�̕��B
-;�f�t�H���g�̂��̂ƒu�����������ꍇ�͏㉺��SKIPSTART~SKIPEND���O���Ă��������B
-;�u��������C���Ȃ��Ȃ�X���[�B
+;オナバレでそのまま続けてもらう場合の地の文。
+;デフォルトのものと置き換えたい場合は上下のSKIPSTART~SKIPENDを外してください。
+;置き換える気がないならスルー。
 ;-------------------------------------------------
 @M_KOJO_EVENT_K111_ONABARE_2(ARG)
 ;-------------------------------------------------
-;����,����Ȃ��{���ӂ܂�
+;初回,恋慕なし＋合意まだ
 IF TCVAR:111:352 == 1 || TCVAR:111:352 == 2
 	PRINTFORMW 
-;����{����,�v���Ԃ�
+;恋慕＋合意,久しぶり
 ELSEIF TCVAR:111:352 == 3 || TCVAR:111:352 == 4
 	PRINTFORMW 
 ENDIF
@@ -2907,162 +2905,162 @@ ENDIF
 
 
 ;-------------------------------------------------
-;�I�i�o���Ȃ������b�N�X�̒n�̕��B
-;�f�t�H���g�̂��̂ƒu�����������ꍇ�͏㉺��SKIPSTART~SKIPEND���O���Ă��������B
-;�u��������C���Ȃ��Ȃ�X���[�B
+;オナバレなし崩しックスの地の文。
+;デフォルトのものと置き換えたい場合は上下のSKIPSTART~SKIPENDを外してください。
+;置き換える気がないならスルー。
 ;-------------------------------------------------
-@M_KOJO_EVENT_K111_ONABARE_3(�O�Y�P,�{�Ԃ͂ǂ�����,��,������)
+@M_KOJO_EVENT_K111_ONABARE_3(前戯１,本番はどっちか,回数,注入量)
 ;-------------------------------------------------
-#DIM �O�Y�P
+#DIM 前戯１
 ;1=C 2=B 3=M
-#DIM �{�Ԃ͂ǂ�����
-;0�łu�A1�ł`
-#DIM ������
-#DIM ��
+#DIM 本番はどっちか
+;0でＶ、1でＡ
+#DIM 注入量
+#DIM 回数
 
-SELECTCASE �O�Y�P
+SELECTCASE 前戯１
 	CASE 1
-		PRINTFORML �b�ӂ�
+		PRINTFORML Ｃ責め
 	CASE 2
-		PRINTFORML �a�ӂ�
+		PRINTFORML Ｂ責め
 	CASE 3
-		PRINTFORML �l�ӂ�
+		PRINTFORML Ｍ責め
 ENDSELECT
 
-IF �{�Ԃ͂ǂ�����
-	PRINTFORML A�Ŗ{��
+IF 本番はどっちか
+	PRINTFORML Aで本番
 ELSE
-	PRINTFORML V�Ŗ{��
+	PRINTFORML Vで本番
 ENDIF
 ;-------------------------------------------------
 [SKIPEND]
 
 ;==================================================
-;���肩��f�[�g�̂��U��
+;相手からデートのお誘い
 ;==================================================
 @M_KOJO_EVENT_K111_27(ARG,ARG:1)
-;������LOCAL
-;ARG:1�͖ړI�n
+;口上主はLOCAL
+;ARG:1は目的地
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	SELECTCASE ARG
 	CASE 0
 		;-------------------------------------------------
-		;�U������
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;誘い文句
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			PRINTFORML �u�˂��˂�%CALLNAME:MASTER%�A���ł��������v
+			PRINTFORML 「ねえねえ%CALLNAME:MASTER%、おでかけしよ♪」
 			SELECTCASE STR:(5000 + ARG:1)
-			CASE "����_��"
-				PRINTFORMW �u����_�Ђɍs�������Ȃ��`��v
-			CASE "���@��"
-				PRINTFORMW �u���@���ɍs�������Ȃ��`��v
-			CASE "�l�Ԃ̗�"
-				PRINTFORMW �u���Ńf�[�g������I �f�[�g�I�v
-			CASE "���̌΁`�g����"
-				PRINTFORMW �u���̌΂ɍs�������Ȃ��`��v
-			CASE "�����̒|��"
-				PRINTFORMW �u�����̒|�тɍs�������Ȃ��`��v
-			CASE "���@�̐X"
-				PRINTFORMW �u���@�̐X�ɍs�������Ȃ��`��v
-			CASE "�O�r�̐�`���E"
-				PRINTFORML �u�O�r�̐�A�ꏏ�ɓn��I�v
-				PRINTFORMW �u���v��`%CALLNAME:MASTER%�ƂȂ炠�����n���ɑƂ��ꂽ���ā`�v
-			CASE "�d���̎R (�R�[)"
-				PRINTFORMW �u�d���̎R�ɍs�������Ȃ��`��v
-			CASE "�d���̎R (�R��)"
-				PRINTFORMW �u�R�o�肪�������Ȃ��`��v
-			CASE "�n��"
-				PRINTFORMW �u�n�ꐢ�E�ɍs���Ă݂����Ȃ��`��v
-			CASE "���̐��E�`��"
-				PRINTFORMW �u���ɍs������ �����Ǝv���H��������ȋ߂��̂�I�v
+			CASE "博麗神社"
+				PRINTFORMW 「博麗神社に行きたいなぁ～♪」
+			CASE "命蓮寺"
+				PRINTFORMW 「命蓮寺に行きたいなぁ～♪」
+			CASE "人間の里"
+				PRINTFORMW 「里でデートしよっ！ デート！」
+			CASE "霧の湖～紅魔館"
+				PRINTFORMW 「霧の湖に行きたいなぁ～♪」
+			CASE "迷いの竹林"
+				PRINTFORMW 「迷いの竹林に行きたいなぁ～♪」
+			CASE "魔法の森"
+				PRINTFORMW 「魔法の森に行きたいなぁ～♪」
+			CASE "三途の川～冥界"
+				PRINTFORML 「三途の川、一緒に渡ろ！」
+				PRINTFORMW 「大丈夫よ～%CALLNAME:MASTER%とならあたい地獄に堕とされたって～」
+			CASE "妖怪の山 (山麓)"
+				PRINTFORMW 「妖怪の山に行きたいなぁ～♪」
+			CASE "妖怪の山 (山頂)"
+				PRINTFORMW 「山登りがしたいなぁ～♪」
+			CASE "地底"
+				PRINTFORMW 「地底世界に行ってみたいなぁ～♪」
+			CASE "夢の世界～月"
+				PRINTFORMW 「月に行こっ♪ 遠いと思う？ここからな近いのよ！」
 			ENDSELECT
 			RETURN 1
 		ENDIF
 	CASE 1
 		;-------------------------------------------------
-		;�󂯂�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;受けた
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			PRINTFORMW �u��[���� %CALLNAME:MASTER%�₳���[��v
+			PRINTFORMW 「わーい♪ %CALLNAME:MASTER%やさしー♪」
 			RETURN 1
 		ENDIF
 	CASE 2
 		;-------------------------------------------------
-		;�f����
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;断った
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			PRINTFORML �u�ԁ[�A�������v
-			PRINTFORMW �u�܁A�������� ���Ⴀ���x�ˁ�v
+			PRINTFORML 「ぶー、いじわる」
+			PRINTFORMW 「ま、いっか♪ じゃあ今度ね♪」
 			RETURN 1
 		ENDIF
 	CASE 3
 		;-------------------------------------------------
-		;�����ɗU��ꂽ
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;部屋に誘われた
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			PRINTFORML �u�˂��˂��A�����͂������̂����ɗ��Ȃ��H�v
-			IF FIRSTTIME("������", 1, 111)
-				PRINTFORML �u�����͗��e�����Ȃ��̂�I�v
-				PRINTFORMW �u�c�c�������Ȃ����ǁv
+			PRINTFORML 「ねえねえ、今日はあたいのうちに来ない？」
+			IF FIRSTTIME("お招き", 1, 111)
+				PRINTFORML 「今日は両親がいないのよ！」
+				PRINTFORMW 「……いつもいないけど」
 			ELSE
 				SELECTCASE RAND:3
 				CASE 0
-					PRINTFORMW �u%CALLNAME:MASTER%�Ɍ����������̂�����́�v
+					PRINTFORMW 「%CALLNAME:MASTER%に見せたいものがあるの♪」
 				CASE 1
-					PRINTFORMW �u%CALLNAME:MASTER%�̎藿�����H�ׂ����ȁ[�A�ȁ[��āv
+					PRINTFORMW 「%CALLNAME:MASTER%の手料理が食べたいなー、なーんて」
 				CASEELSE
-					PRINTFORMW �u�����ƁA���́A��l�����肪�����Ȃ����āc�c�v
+					PRINTFORMW 「えっと、その、二人っきりがいいなぁって……」
 				ENDSELECT
 			ENDIF
 			RETURN 1
 		ENDIF
 	CASE 4
 		;-------------------------------------------------
-		;�����ɗU��ꂽ�̂��󂯂�
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;部屋に誘われたのを受けた
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			IF FIRSTTIME("������", 0, 111)
-				PRINTFORML �u�ق�ƁI�H ��[����v
-				PRINTFORMW �u������ƎU�炩���Ă邩������Ȃ����ǁA������%CALLNAME:MASTER%�Ȃ�C�ɓ�����v
+			IF FIRSTTIME("お招き", 0, 111)
+				PRINTFORML 「ほんと！？ わーい♪」
+				PRINTFORMW 「ちょっと散らかってるかもしれないけど、きっと%CALLNAME:MASTER%なら気に入るわ♪」
 			ELSE
-				;����
+				;晴れ
 				IF TIME:5 <= 1
-					PRINTFORML �u������[�I�v
-					PRINTFORML �u���Ⴀ����q���ŁI �ЂƂ���тōs����[�I�v
-					;TIME += -1 * TIME_REQUIRED(GET_MAPID(CFLAG:MASTER:���݈ʒu), 10) / 2
-					;�������玞�ԒZ�k���Ă����悤�Ǝv�������ǒ���ɏo��n�̕��̕\�����ꗂ��o��̂ł�߁B-X�����Ă͕̂ς���ˁc
+					PRINTFORML 「やったー！」
+					PRINTFORML 「じゃあ手を繋いで！ ひとっ飛びで行くよー！」
+					;TIME += -1 * TIME_REQUIRED(GET_MAPID(CFLAG:MASTER:現在位置), 10) / 2
+					;遠いから時間短縮してあげようと思ったけど直後に出る地の文の表示と齟齬が出るのでやめ。-X分ってのは変だよね…
 				ELSE
-					PRINTFORML �u���[�悩�����I�v
-					PRINTFORMW �u�����Ȃ�Ǝv���ĕ�����Еt���Ă������̂��v
-					;�Ƃ������Ă邯�Ǖ����̉���͕ω����܂���i�����ł͂ł��Ȃ��j
-					;�{�l�͐���t������Еt��������ł���̂ł��I
+					PRINTFORML 「あーよかった！」
+					PRINTFORMW 「こうなると思って部屋を片付けておいたのよ♪」
+					;とか言ってるけど部屋の汚れは変化しません（ここではできない）
+					;本人は精一杯部屋を片付けたつもりでいるのです！
 				ENDIF
 			ENDIF
 			RETURN 1
 		ENDIF
 	CASE 5
 		;-------------------------------------------------
-		;�����ɗU��ꂽ�̂�f����
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;部屋に誘われたのを断った
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			PRINTFORML �u�������c�c�v
-			PRINTFORMW �u����ς肨�����܂͉������̂ˁc�c�v
+			PRINTFORML 「そっか……」
+			PRINTFORMW 「やっぱりお月さまは遠いものね……」
 			RETURN 1
 		ENDIF
 	ENDSELECT
@@ -3070,134 +3068,134 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;�E�ߌ���
+;脱衣口上
 ;==================================================
 @M_KOJO_EVENT_K111_28(ARG,ARG:1)
-;������TARGET
-;ARG�ɒE�������I��
-;ARG:1�iARG=3�̏ꍇ�݂̂���j�n�̕��̔���
+;口上主はTARGET
+;ARGに脱がし方選択
+;ARG:1（ARG=3の場合のみあり）地の文の反応
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	SELECTCASE ARG
 		;-------------------------------------------------
 		CASE 0
-		;�S���ɂ���
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;全裸にする
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			;���Ԓ�~��
-			IF FLAG:���Ԓ�~
+			;時間停止時
+			IF FLAG:時間停止
 				IF TCVAR:111:350
-					PRINTFORML �N���E���s�[�X�̒E�������͏���Ă��ă������Ƃ����M�C������Ă���
-					PRINTFORMW %CALLNAME:MASTER%�͂ǂ����Ô��ŗd���ȓ����������Ղ�k����
+					PRINTFORML クラウンピースの脱いだ服は蒸れていてムワっとした熱気を放っている
+					PRINTFORMW %CALLNAME:MASTER%はどこか甘美で妖艶な匂いをたっぷり嗅いだ
 				ENDIF
-			;�ʏ�
+			;通常
 			ELSE
 				IF TCVAR:111:350
-					PRINTFORML �N���E���s�[�X�̒E�������͏���Ă��ă������Ƃ����M�C������Ă���
-					PRINTFORMW �u�����k���Ȃ��ł�I �������I�v
+					PRINTFORML クラウンピースの脱いだ服は蒸れていてムワっとした熱気を放っている
+					PRINTFORMW 「匂い嗅がないでよ！ きもい！」
 				ELSE
-					PRINTFORML �u���Ⴀ%CALLNAME:MASTER%���E������%UNICODE(0x2764)%�v
-					PRINTFORMW �u�Ӂ[�A���������v
+					PRINTFORML 「じゃあ%CALLNAME:MASTER%が脱がして%UNICODE(0x2764)%」
+					PRINTFORMW 「ふー、すっきり♪」
 				ENDIF
 			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 1
-		;�����p�ɂ���
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;下着姿にする
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1
-			;���Ԓ�~��
+			;時間停止時
 			IF FLAG:70
-			;�ʏ�
+			;通常
 			ELSE
 			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 2
-		;���E��
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;半脱ぎ
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1
-			;���Ԓ�~��
+			;時間停止時
 			IF FLAG:70
-			;�ʏ�
+			;通常
 			ELSE
 			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 3
-		;�p���c���傤����
-		;�L���`�F�b�N�i=0, ��\���A1, �\���j
+		;パンツちょうだい
+		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			SELECTCASE ARG:1
 				;-------------------------------------------------
 				CASE 0
-				;�����ł�
-				;�L���`�F�b�N�i=0, ��\���A1, �\���j
+				;交換です
+				;記入チェック（=0, 非表示、1, 表示）
 				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
-					PRINTFORMW �u�˂��˂��A���Ⴀ�������悤���v
+					PRINTFORMW 「ねえねえ、じゃあ交換しようよ♪」
 					RETURN 1
 				ENDIF
 				;-------------------------------------------------
 				CASE 1
-				;OK�i���X
-				;�L���`�F�b�N�i=0, ��\���A1, �\���j
+				;OK（嬉々
+				;記入チェック（=0, 非表示、1, 表示）
 				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
 					IF TCVAR:111:350
-						PRINTFORML �u���[�c�c�����͂�����Ɓc�c�v
-						PRINTFORMW �u���́A����������������c�c�v
-						PRINTFORMW �u���āA���ł��������̂����݂����Ȋ炵�Ă�́I�H �w���^�C�I�v
+						PRINTFORML 「えー……今日はちょっと……」
+						PRINTFORMW 「その、汗かいちゃったし……」
+						PRINTFORMW 「って、何でそっちがのいいみたいな顔してんの！？ ヘンタイ！」
 					ELSE
-						PRINTFORML �u���H �p���c�H�v
-						PRINTFORMW �u�������炱�̂��Ɖ������΂����́H�v
-						PRINTFORMW �u�܂�������A%CALLNAME:MASTER%���~�����Ȃ炠����%UNICODE(0x2764)%�v
+						PRINTFORML 「え？ パンツ？」
+						PRINTFORMW 「あげたらこのあと何履けばいいの？」
+						PRINTFORMW 「まぁいいや、%CALLNAME:MASTER%が欲しいならあげる%UNICODE(0x2764)%」
 					ENDIF
 					RETURN 1
 				ENDIF
 				;-------------------------------------------------
 				CASE 2
-				;OK�i�a�X
-				;�L���`�F�b�N�i=0, ��\���A1, �\���j
+				;OK（渋々
+				;記入チェック（=0, 非表示、1, 表示）
 				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
 					IF TCVAR:111:350
-						PRINTFORML �u���[�c�c�����͂�����Ɓc�c�v
-						PRINTFORMW �u���́A����������������c�c�v
-						PRINTFORMW �u���āA���ł��������̂����݂����Ȋ炵�Ă�́I�H �w���^�C�I�v
+						PRINTFORML 「えー……今日はちょっと……」
+						PRINTFORMW 「その、汗かいちゃったし……」
+						PRINTFORMW 「って、何でそっちがのいいみたいな顔してんの！？ ヘンタイ！」
 					ELSE
-						PRINTFORML �u���H �p���c�H�v
-						PRINTFORMW �u����Ȃ̖���Ăǂ�����́c�c�H�v
-						PRINTFORMW �u�܂�������A%CALLNAME:MASTER%���~�����Ȃ炠���邯�ǁc�c�v
+						PRINTFORML 「え？ パンツ？」
+						PRINTFORMW 「そんなの貰ってどうするの……？」
+						PRINTFORMW 「まぁいいや、%CALLNAME:MASTER%が欲しいならあげるけど……」
 					ENDIF
 					RETURN 1
 				ENDIF
 				;-------------------------------------------------
 				CASE 3
-				;���ł�
-				;�L���`�F�b�N�i=0, ��\���A1, �\���j
+				;嫌です
+				;記入チェック（=0, 非表示、1, 表示）
 				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
-					PRINTFORML �u���H �p���c�H�v
-					PRINTFORMW �u�₾��I �������I�v
+					PRINTFORML 「え？ パンツ？」
+					PRINTFORMW 「やだよ！ きもい！」
 					RETURN 1
 				ENDIF
 				RETURN 1
@@ -3208,30 +3206,30 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;�{�����
+;怒り口上
 ;==================================================
 @M_KOJO_EVENT_K111_29(ARG,ARG:1)
-;������TARGET
-;ARG��TARGET�̓x���ŕ���
+;口上主はTARGET
+;ARGはTARGETの度胸で分岐
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�{�点�Ă��܂���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;怒らせてしまった
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW �u%CALLNAME:MASTER%�Ȃ�Č����I �n���ɑ���I�v
+		PRINTFORMW 「%CALLNAME:MASTER%なんて嫌い！ 地獄に堕ちろ！」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�������Ă��܂����@[���a]����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;泣かせてしまった　[臆病]持ち
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
@@ -3240,57 +3238,57 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;���肪�����|��������
+;相手が押し倒しを解除
 ;==================================================
 @M_KOJO_EVENT_K111_30(ARG,ARG:1)
-;������TARGET
+;口上主はTARGET
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 
 IF LOCAL
 	;-------------------------------------------------
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-	;��ꂽ
-		PRINTFORML �u�ӂ��c�c��ꂿ�������v
-		PRINTFORMW �u���߂��%CALLNAME:MASTER%%UNICODE(0x2764)%�A�����������v
+	;疲れた
+		PRINTFORML 「ふぅ……疲れちゃった♪」
+		PRINTFORMW 「ごめんね%CALLNAME:MASTER%%UNICODE(0x2764)%、もういいよ♪」
 		TCVAR:111:351 = 0
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-	;�������ĉ��
-		PRINTFORML �u�ӂ��c�c%UNICODE(0x2764)%�v
-		PRINTFORMW �u���肪��%CALLNAME:MASTER%%UNICODE(0x2764)%�A�����������v
+	;満足して解放
+		PRINTFORML 「ふぅ……%UNICODE(0x2764)%」
+		PRINTFORMW 「ありがと%CALLNAME:MASTER%%UNICODE(0x2764)%、もういいよ♪」
 		TCVAR:111:351 = 0
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-	;���������Ƃ���������|���ꂽ
-		PRINTFORML �u�����%UNICODE(0x2764)%�v
-		PRINTFORMW �u���`�A���傤���Ȃ��ɂ႟%UNICODE(0x2764)%�v
+	;満足したところを押し倒された
+		PRINTFORML 「きゃっ%UNICODE(0x2764)%」
+		PRINTFORMW 「も～、しょうがないにゃぁ%UNICODE(0x2764)%」
 		TCVAR:111:351 = 0
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-	;����܂ł��Ă�����
-		PRINTFORML �u�ӂӁc�c���������%UNICODE(0x2764)%�v
-		PRINTFORMW �u�C�b�c�A���i�e�B�b�N�^�`�C��%UNICODE(0x2764) * 2%�v
+	;壊れるまでしてあげる
+		PRINTFORML 「ふふ……言ったわね%UNICODE(0x2764)%」
+		PRINTFORMW 「イッツ、ルナティックタ～イム%UNICODE(0x2764) * 2%」
 		RETURN 1
 	ENDIF
 ENDIF
@@ -3298,23 +3296,23 @@ RETURN 1
 
 
 ;==================================================
-;����̏I����(AFTERTRA�j�[�̑O)�A�ʎ����Ȃ���ΌĂяo����Ȃ�
+;一日の終了時(AFTERTRAニーの前)、面識がなければ呼び出されない
 ;==================================================
 @M_KOJO_EVENT_KX_31(ARG,ARG:1)
-;������TARGET
-;ARG�͉���ĂȂ�����
-;�����ȏ����ĂȂ��������s�������Ƃ��ł��܂�
-;CFLAG:�I�i�o���ŕ������Ă��悳����
+;口上主はTARGET
+;ARGは会ってない日数
+;何日以上会ってなかったら愚痴を言うとかできます
+;CFLAG:オナバレで分岐入れてもよさそう
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;��������Ă��Ȃ�
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;今日会っていない
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG
@@ -3322,8 +3320,8 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;��������Ă���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;今日会っている
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 0

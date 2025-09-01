@@ -1,113 +1,113 @@
-@�ŗL�˗�76(ARG, O_DATA, V_NAME)
+﻿@固有依頼76(ARG, O_DATA, V_NAME)
 #FUNCTION
 #LOCALSIZE 1
 #LOCALSSIZE 1
 #DIMS O_DATA
 #DIMS V_NAME
 SELECTCASE ARG % 1000
-;ID101�F���~�}�W�炢
-;�܁[�A���z���肵�ĂȂ����낤���Ǝ����߂̉򂾂�
-;�Z����������Ȃ��Ǝv�����̂ł���
+;ID101：お盆マジつらい
+;まー、幻想入りしてないだろうし独自解釈の塊だが
+;忙しそうだよなぁと思ったのである
 CASE 101
 	SELECTCASE O_DATA
-	CASE "�˗���"
-		CALLF MAKE_STR(V_NAME, "���~�}�W�炢")
-	CASE "�˗����e�\��"
-		CALLF MAKE_STR(V_NAME, "�O�r�̓n��̕⍲������")
-	CASE "�˗���V�\��"
+	CASE "依頼名"
+		CALLF MAKE_STR(V_NAME, "お盆マジつらい")
+	CASE "依頼内容表示"
+		CALLF MAKE_STR(V_NAME, "三途の渡守の補佐をする")
+	CASE "依頼報酬表示"
 		CALLF MAKE_STR(V_NAME, @"\\5000")
-	CASE "�˗����s�R�}���h��"
-		CALLF MAKE_STR(V_NAME, "�����̂���`��")
+	CASE "依頼実行コマンド名"
+		CALLF MAKE_STR(V_NAME, "小町のお手伝い")
 		
-	CASE "�˗����e"
-		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(0, "���"))
-	CASE "�˗��T�u"
-	CASE "�˗�����"
-	;�������ł͂Ȃ�������Ɋm�肵�܂�
-	CASE "�˗�������"
-	;����͑��̌ŗL�˗��Ƃ̑��Ίm���Ȃ��10���ł͂���܂���
+	CASE "依頼内容"
+		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(0, "作業"))
+	CASE "依頼サブ"
+	CASE "依頼期限"
+	;発生時ではなく受託時に確定します
+	CASE "依頼発生率"
+	;これは他の固有依頼との相対確率なんで10％ではありません
 		CALLF MAKE_INT(V_NAME, 10)
-	CASE "�˗���������"
-		SIF GET_MONTH() == "�Ă̌�" && INRANGE(DAY:3, 1, 15)
+	CASE "依頼発生条件"
+		SIF GET_MONTH() == "夏の月" && INRANGE(DAY:3, 1, 15)
 			CALLF MAKE_INT(V_NAME, 1)
-	CASE "�˗�����\����"
-	;����\��@COM_ABLE366���m�F�̂���
-		;�Ă̌��̑O�������~�F��
-		IF !(GET_MONTH() == "�Ă̌�" && INRANGE(DAY:3, 1, 15))
-		;�y���͋x��
+	CASE "依頼受託可能条件"
+	;受託可能は@COM_ABLE366も確認のこと
+		;夏の月の前半をお盆認定
+		IF !(GET_MONTH() == "夏の月" && INRANGE(DAY:3, 1, 15))
+		;土日は休む
 		ELSEIF IS_WEEKEND(DAY)
-		;�d���̎��ԑтłȂ�
+		;仕事の時間帯でない
 		ELSEIF !INRANGE(TIME / 60, 10, 15)
-		ELSEIF CFLAG:76:����Q��
-		;�����Ƃ�������ɎO�r�̐�ɂ���
-		ELSEIF ALLSAMES(CFLAG:76:���݈ʒu, CFLAG:MASTER:���݈ʒu, �O�r�̐�) 
+		ELSEIF CFLAG:76:宴会参加
+		;小町といっしょに三途の川にいる
+		ELSEIF ALLSAMES(CFLAG:76:現在位置, CFLAG:MASTER:現在位置, 三途の川) 
 			CALLF MAKE_INT(V_NAME, 1)
 		ENDIF
-	CASE "�˗����s�\����"
-	;���s�\��@COM_ABLE367���m�F�̂���
-		SIF ALLSAMES(CFLAG:76:���݈ʒu, CFLAG:MASTER:���݈ʒu, �O�r�̐�) 
+	CASE "依頼実行可能条件"
+	;実行可能は@COM_ABLE367も確認のこと
+		SIF ALLSAMES(CFLAG:76:現在位置, CFLAG:MASTER:現在位置, 三途の川) 
 			CALLF MAKE_INT(V_NAME, 1)
-	;����/���s������CARRYOUT�Œ��ڏ���
-	;SOURCE��ITEM����ȂǁA���e�����G�Ȃ̂�
-	CASE "�˗����ŏ���"
-		SIF !(GET_MONTH() == "�Ă̌�" && INRANGE(DAY:3, 1, 15))
+	;成功/失敗処理はCARRYOUTで直接書く
+	;SOURCEやITEM入手など、内容が複雑なので
+	CASE "依頼消滅条件"
+		SIF !(GET_MONTH() == "夏の月" && INRANGE(DAY:3, 1, 15))
 			CALLF MAKE_INT(V_NAME, 1)
 	ENDSELECT
 ENDSELECT
 
 
 
-;�ŗL�˗��̐ݒ�p
-;���̊֐��͎��s/����/���s����
-;��V�ƃy�i���e�B�ƒn�̕��݂̂������܂�
-;�e�L�����̃��b�Z�[�W�͕ʏ��ɂ�
-@IRAI_�ŗL76(CHARA, IRAI_ID, SCENE)
+;固有依頼の設定用
+;この関数は実行/成功/失敗時の
+;報酬とペナルティと地の文のみを扱います
+;各キャラのメッセージは別所にて
+@IRAI_固有76(CHARA, IRAI_ID, SCENE)
 #DIM  CHARA
 #DIM  IRAI_ID
 #DIMS SCENE
 #DIM  CLIENT_ID
 CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
-SELECTCASE STR_DATA_IRAI(IRAI_ID, "�˗���", CLIENT_ID)
-;�X�̈˗����ŕ���
-CASE "���~�}�W�炢"
+SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+;個々の依頼名で分岐
+CASE "お盆マジつらい"
 	SELECTCASE SCENE
-	CASE "�˗������\��"
-	;������p�̕\������݂��������p
-	;����ς݂̈˗��\���Ŏg�p����܂�
+	CASE "依頼条件表示"
+	;何か専用の表示情報を設けたい時用
+	;受託済みの依頼表示で使用されます
 	;
-	;PRINT�n������SOURCE�Ƃ��͓��ꂿ��_���AWAIT��������
-	;�����ȊO�̕\�����ڂ�
-	;PRINTFORML �@�@�@�@�@�F
-	;�ƂȂ��Ă���̂ŃX�y�[�X�𑵂����ق������h�����ǂ��ł�
+	;PRINT系だけでSOURCEとかは入れちゃダメ、WAITも無しで
+	;ここ以外の表示項目は
+	;PRINTFORML 　　　　　：
+	;となっているのでスペースを揃えたほうが見栄えが良いです
 	
-	CASE "�˗����s��"
-	;����CASE�Ɍ���ARESULT���Ӗ��������܂�
-	;�˗����s����RESULT�ɂ�IRAI_CONST_RESULT()���g�p���Ă�������
-	;�\�Ȉ�����"�L�����Z��", "���s���Đ���", "���s���Ď��s", "���s���Ė�����"�ł�
-	;�Ǝ��������d���݂�������"���s���Ė�����"�Ő扄�΂�����Ȃ肵�Ă�������
-		DOWNBASE:MASTER:�̗� += 100
-		DOWNBASE:MASTER:�C�� += 50
-		PRINTFORMW %CALLNAME:MASTER%�͖S�҂ł������Ԃ��͌��Ŏ��_�����ɍ������ē�����
+	CASE "依頼実行時"
+	;このCASEに限り、RESULTが意味を持ちます
+	;依頼実行時のRESULTにはIRAI_CONST_RESULT()を使用してください
+	;可能な引数は"キャンセル", "実行して成功", "実行して失敗", "実行して未解決"です
+	;独自処理を仕込みたい時は"実行して未解決"で先延ばしするなりしてください
+		DOWNBASE:MASTER:体力 += 100
+		DOWNBASE:MASTER:気力 += 50
+		PRINTFORMW %CALLNAME:MASTER%は亡者でごった返す河原で死神たちに混じって働いた
 		TIME += 120
-		RETURN IRAI_CONST_RESULT("���s���Đ���")
-	CASE "�˗�������"
-	;�����񍐎��̕�V�Ȃ�
-		SOURCE:TARGET:���y += 500
-		SOURCE:TARGET:���� += 500
-		;�V�X�e�����b�Z�[�W���D���x�ω�
-		;�Ō�̈��������D���x���ω�
+		RETURN IRAI_CONST_RESULT("実行して成功")
+	CASE "依頼成功時"
+	;成功報告時の報酬など
+		SOURCE:TARGET:歓楽 += 500
+		SOURCE:TARGET:征服 += 500
+		;システムメッセージつき好感度変化
+		;最後の引数だけ好感度が変化
 		CALL CHANGE_CFLAG(2, TARGET, 20)
-		;�V�X�e�����b�Z�[�W���M���x�ω�
-		;�Ō�̈��������M���x���ω�
+		;システムメッセージつき信頼度変化
+		;最後の引数だけ信頼度が変化
 		CALL CHANGE_CFLAG(4, TARGET, 10)
 		CALL GET_MONEY_YEN(5000, 2)
-	CASE "�˗����s��"
-	;���s�񍐎��̏���
-		;�V�X�e�����b�Z�[�W���D���x�ω�
-		;�Ō�̈��������D���x���ω�
+	CASE "依頼失敗時"
+	;失敗報告時の処理
+		;システムメッセージつき好感度変化
+		;最後の引数だけ好感度が変化
 		CALL CHANGE_CFLAG(2, TARGET, -20)
-		;�V�X�e�����b�Z�[�W���M���x�ω�
-		;�Ō�̈��������M���x���ω�
+		;システムメッセージつき信頼度変化
+		;最後の引数だけ信頼度が変化
 		CALL CHANGE_CFLAG(4, TARGET, -10)
 	ENDSELECT
 	

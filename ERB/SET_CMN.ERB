@@ -1,162 +1,162 @@
-;----------------------------------
-;�B�����t���O�Z�b�g CFLAG:330SET
-;�Ăяo�����̐������𔻒肵�����Ƃ��ēn���ꂽ�l���t���O�ɃZ�b�g����
-;ARG=SET�l ARG:1=�Z�b�g�Ώ� ARG:2=MASTER�A��
+﻿;----------------------------------
+;隠密中フラグセット CFLAG:330SET
+;呼び出し時の整合性を判定し引数として渡された値をフラグにセットする
+;ARG=SET値 ARG:1=セット対象 ARG:2=MASTER連動
 ;----------------------------------
 @SET_SNEAK(ARG,ARG:1,ARG:2)
 SELECTCASE ARG
 	;FLAG_OFF
 	CASE 0
-		;�������`�F�b�N
-		CFLAG:(ARG:1):�B���� = 0
+		;整合性チェック
+		CFLAG:(ARG:1):隠密中 = 0
 		IF ARG:2 == 1
-			CFLAG:MASTER:�B���� = 0
+			CFLAG:MASTER:隠密中 = 0
 		ELSEIF ARG:2 == 2
-			SIF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu
-				CFLAG:MASTER:�B���� = 0
+			SIF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置
+				CFLAG:MASTER:隠密中 = 0
 		ENDIF
 	;FLAG_ON
 	CASE 1
-		;�������`�F�b�N
-		;TARGET��MASTER���������������łȂ��ƃZ�b�g�͏o���Ȃ�
-		IF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu && CFLAG:(ARG:1):����
-			CFLAG:(ARG:1):�B���� = 1
+		;整合性チェック
+		;TARGETとMASTERが同室かつ睡眠中でないとセットは出来ない
+		IF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置 && CFLAG:(ARG:1):睡眠
+			CFLAG:(ARG:1):隠密中 = 1
 			SIF ARG:2 == 1
-				CFLAG:MASTER:�B���� = 1
+				CFLAG:MASTER:隠密中 = 1
 		ELSE
 		ENDIF
 ENDSELECT
 
 ;----------------------------------
-;�C�^�Y���t���O�Z�b�g CFLAG:331SET
-;�Ăяo�����̐������𔻒肵�����Ƃ��ēn���ꂽ�l���t���O�ɃZ�b�g����
-;ARG=SET�l ARG:1=�Z�b�g�Ώ� ARG:2=MASTER�A��ON
+;イタズラフラグセット CFLAG:331SET
+;呼び出し時の整合性を判定し引数として渡された値をフラグにセットする
+;ARG=SET値 ARG:1=セット対象 ARG:2=MASTER連動ON
 ;----------------------------------
 @SET_PRANK(ARG,ARG:1,ARG:2)
 SELECTCASE ARG
 	;FLAG_OFF
 	CASE 0
-		;�������`�F�b�N
-		CFLAG:(ARG:1):�C�^�Y�� = 0
+		;整合性チェック
+		CFLAG:(ARG:1):イタズラ = 0
 		IF ARG:2 == 1
-			CFLAG:MASTER:�C�^�Y�� = 0
+			CFLAG:MASTER:イタズラ = 0
 		ELSEIF ARG:2 == 2
-			SIF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu
-				CFLAG:MASTER:�C�^�Y�� = 0
+			SIF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置
+				CFLAG:MASTER:イタズラ = 0
 		ENDIF
 	;FLAG_ON
 	CASE 1
-		;�������`�F�b�N
-		;TARGET��MASTER�������E�B�����E�������łȂ��ƃZ�b�g�͏o���Ȃ�
-		IF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu && CFLAG:(ARG:1):�B���� == CFLAG:MASTER:�B���� && CFLAG:(ARG:1):����
-			CFLAG:(ARG:1):�C�^�Y�� = 1
+		;整合性チェック
+		;TARGETとMASTERが同室・隠密中・睡眠中でないとセットは出来ない
+		IF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置 && CFLAG:(ARG:1):隠密中 == CFLAG:MASTER:隠密中 && CFLAG:(ARG:1):睡眠
+			CFLAG:(ARG:1):イタズラ = 1
 			SIF ARG:2 == 1
-				CFLAG:MASTER:�C�^�Y�� = 1
+				CFLAG:MASTER:イタズラ = 1
 		ELSE
 
 		ENDIF
-	;�ߌ��ȃC�^�Y��FLAG_ON
+	;過激なイタズラFLAG_ON
 	CASE 2
-		;�������`�F�b�N
-		;TARGET��MASTER�������E�B�����E�������E���ɃC�^�Y��FLAG_ON�łȂ��ƃZ�b�g�͏o���Ȃ�
-		IF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu && CFLAG:(ARG:1):�B���� == CFLAG:MASTER:�B���� && CFLAG:(ARG:1):�C�^�Y�� > 0 && CFLAG:(ARG:1):����
-			CFLAG:(ARG:1):�C�^�Y�� = 2
+		;整合性チェック
+		;TARGETとMASTERが同室・隠密中・睡眠中・既にイタズラFLAG_ONでないとセットは出来ない
+		IF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置 && CFLAG:(ARG:1):隠密中 == CFLAG:MASTER:隠密中 && CFLAG:(ARG:1):イタズラ > 0 && CFLAG:(ARG:1):睡眠
+			CFLAG:(ARG:1):イタズラ = 2
 			SIF ARG:2 == 1
-				CFLAG:MASTER:�C�^�Y�� = 2
+				CFLAG:MASTER:イタズラ = 2
 		ELSE
 
 		ENDIF
 ENDSELECT
 
 ;----------------------------------
-;�Y���Q�t���O�Z�b�g CFLAG:334SET
-;�Ăяo�����̐������𔻒肵�����Ƃ��ēn���ꂽ�l���t���O�ɃZ�b�g����
-;ARG=SET�l ARG:1=�Z�b�g�Ώ� ARG:2=MASTER�A��ON (1=�������ɋN���� 2=�����Ȃ�N����)
+;添い寝フラグセット CFLAG:334SET
+;呼び出し時の整合性を判定し引数として渡された値をフラグにセットする
+;ARG=SET値 ARG:1=セット対象 ARG:2=MASTER連動ON (1=無条件に起きる 2=同室なら起きる)
 ;----------------------------------
 @SET_TOGETHER(ARG,ARG:1,ARG:2)
 SELECTCASE ARG
 	;FLAG_OFF
 	CASE 0
-		;�������`�F�b�N
-		CFLAG:(ARG:1):�Y���Q�� = 0
+		;整合性チェック
+		CFLAG:(ARG:1):添い寝中 = 0
 		IF ARG:2 == 1
-			CFLAG:MASTER:�Y���Q�� = 0
+			CFLAG:MASTER:添い寝中 = 0
 		ELSEIF ARG:2 == 2
-			SIF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu
-				CFLAG:MASTER:�Y���Q�� = 0
+			SIF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置
+				CFLAG:MASTER:添い寝中 = 0
 		ENDIF
 	;FLAG_ON
 	CASE 1
-		;�������`�F�b�N
-		;TARGET��MASTER�������E�������łȂ��ƃZ�b�g�͏o���Ȃ�
-		IF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu && CFLAG:(ARG:1):����
-			CFLAG:(ARG:1):�Y���Q�� = 1
+		;整合性チェック
+		;TARGETとMASTERが同室・睡眠中でないとセットは出来ない
+		IF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置 && CFLAG:(ARG:1):睡眠
+			CFLAG:(ARG:1):添い寝中 = 1
 			SIF ARG:2 == 1
-				CFLAG:MASTER:�Y���Q�� = 1
+				CFLAG:MASTER:添い寝中 = 1
 		ELSE
 		ENDIF
 ENDSELECT
 
 ;----------------------------------
-;�������t���O�Z�b�g CFLAG:313SET
-;�Ăяo�����̐������𔻒肵�����Ƃ��ēn���ꂽ�l���t���O�ɃZ�b�g����
-;ARG=SET�l ARG:1=�Z�b�g�Ώ� ARG:2=MASTER�A��ON
+;睡眠中フラグセット CFLAG:313SET
+;呼び出し時の整合性を判定し引数として渡された値をフラグにセットする
+;ARG=SET値 ARG:1=セット対象 ARG:2=MASTER連動ON
 ;----------------------------------
 @SET_SLEEP(ARG,ARG:1,ARG:2)
 SELECTCASE ARG
 	;FLAG_OFF
 	CASE 0
-		;�������`�F�b�N
-		CFLAG:(ARG:1):���� = 0
-		;�����t���O��MASTER�A���͎g��Ȃ����낤���ǁc �Ƃ������Ă���Y���Q�Ŏg�����ƂɁc
+		;整合性チェック
+		CFLAG:(ARG:1):睡眠 = 0
+		;睡眠フラグでMASTER連動は使わないだろうけど… とか言ってたら添い寝で使うことに…
 		IF ARG:2 == 1
-			CFLAG:MASTER:���� = 0
+			CFLAG:MASTER:睡眠 = 0
 		ELSEIF ARG:2 == 2
-			SIF CFLAG:(ARG:1):���݈ʒu == CFLAG:MASTER:���݈ʒu
-				CFLAG:MASTER:���� = 0
+			SIF CFLAG:(ARG:1):現在位置 == CFLAG:MASTER:現在位置
+				CFLAG:MASTER:睡眠 = 0
 		ENDIF
-		SETBIT CFLAG:(ARG:1):���ւ����s, 0
-		CLEARBIT CFLAG:(ARG:1):���ւ����s, 1
-		;��J�Ɛ����[�x�����Z�b�g
-		TCVAR:ARG:��J�x   = 0
-		TCVAR:ARG:�����[�x = 0
+		SETBIT CFLAG:(ARG:1):着替え実行, 0
+		CLEARBIT CFLAG:(ARG:1):着替え実行, 1
+		;疲労と睡眠深度をリセット
+		TCVAR:ARG:疲労度   = 0
+		TCVAR:ARG:睡眠深度 = 0
 	;FLAG_ON
 	CASE 1
-		;�������`�F�b�N
-		;�f�B���C���̓Z�b�g�o���Ȃ�
-		IF !CFLAG:(ARG:1):�f�B���C || ARG:1 == MASTER
-			CFLAG:(ARG:1):���� = 1
-			CFLAG:(ARG:1):�f�[�g�� = MAIN_MAP
-			;MASTER�A���͎g���n�iry
+		;整合性チェック
+		;ディレイ中はセット出来ない
+		IF !CFLAG:(ARG:1):ディレイ || ARG:1 == MASTER
+			CFLAG:(ARG:1):睡眠 = 1
+			CFLAG:(ARG:1):デート中 = MAIN_MAP
+			;MASTER連動は使わなn（ry
 			SIF ARG:2 == 1
-				CFLAG:MASTER:���� = 1
-		;���㎞�̓f�B���C�����Q��
-		ELSEIF CFLAG:(ARG:1):����
-			CFLAG:(ARG:1):���� = 1
-			CFLAG:(ARG:1):�f�[�g�� = MAIN_MAP
-			;MASTER�A���͎g���n�iry
+				CFLAG:MASTER:睡眠 = 1
+		;衰弱時はディレイ中も寝る
+		ELSEIF CFLAG:(ARG:1):衰弱
+			CFLAG:(ARG:1):睡眠 = 1
+			CFLAG:(ARG:1):デート中 = MAIN_MAP
+			;MASTER連動は使わなn（ry
 			SIF ARG:2 == 1
-				CFLAG:MASTER:���� = 1
+				CFLAG:MASTER:睡眠 = 1
 		ENDIF
-		IF CFLAG:(ARG:1):���� == 1 && GETBIT(CFLAG:(ARG:1):���ւ����s, 0)
-			TCVAR:(ARG:1):�����[�x = 1200 * (TCVAR:(ARG:1):�����򋭓x + 1)
-			TCVAR:(ARG:1):�����[�x += TCVAR:(ARG:1):��J�x / 3
+		IF CFLAG:(ARG:1):睡眠 == 1 && GETBIT(CFLAG:(ARG:1):着替え実行, 0)
+			TCVAR:(ARG:1):睡眠深度 = 1200 * (TCVAR:(ARG:1):睡眠薬強度 + 1)
+			TCVAR:(ARG:1):睡眠深度 += TCVAR:(ARG:1):疲労度 / 3
 		ENDIF
-		SETBIT CFLAG:(ARG:1):���ւ����s, 1
-		CLEARBIT CFLAG:(ARG:1):���ւ����s, 0
-		IF CFLAG:(ARG:1):�f�B���C || !��������(ARG:1) || (CFLAG:(ARG:1):���� && CFLAG:(ARG:1):���݈ʒu != CFLAG:(ARG:1):�����ʒu)
-			SETBIT CFLAG:(ARG:1):���ւ����s, 0
-			CLEARBIT CFLAG:(ARG:1):���ւ����s, 1
+		SETBIT CFLAG:(ARG:1):着替え実行, 1
+		CLEARBIT CFLAG:(ARG:1):着替え実行, 0
+		IF CFLAG:(ARG:1):ディレイ || !睡眠時間(ARG:1) || (CFLAG:(ARG:1):衰弱 && CFLAG:(ARG:1):現在位置 != CFLAG:(ARG:1):初期位置)
+			SETBIT CFLAG:(ARG:1):着替え実行, 0
+			CLEARBIT CFLAG:(ARG:1):着替え実行, 1
 		ENDIF
 		SIF ARG:1 == MASTER
 			CALL BUFF_RESET
 ENDSELECT
 
-;�����֘A�����Ƃ��Ă����ɒǉ�
+;睡眠関連処理としてここに追加
 ;----------------------------------
-;��J�x�Y�o�֐�
-;DOWNBASE�����J�x���Z�o����
-;��0�����̂��߂ɍ쐬
+;疲労度産出関数
+;DOWNBASEから疲労度を算出する
+;√0避けのために作成
 ;ARG:RETURNF
 ;_10:_1
 ;_25:_2
@@ -165,11 +165,11 @@ ENDSELECT
 ;125:36
 ;150:45
 ;200:89
-;DOWNBASE�ɂ̗͑͂Ȃ�x12�A�C�͂Ȃ�x8�̌W�������A���ۂ̔�J�x���Z�l��
-;�̗�100�����1314�A�̗�200�����3718
-;�C��100�����715�A�C��200�����2023
-;�i�d��Ōv�Z�����̂Ō덷���o�܂��j
-;���V��ŌP������Ɓu���ʂقǔ���v
+;DOWNBASEには体力ならx12、気力ならx8の係数がつき、実際の疲労度加算値は
+;体力100消費で1314、体力200消費で3718
+;気力100消費で715、気力200消費で2023
+;（電卓で計算したので誤差が出ます）
+;悪天候で訓練すると「死ぬほど疲れる」
 ;----------------------------------
 @CULC_TIRED(ARG)
 #FUNCTION
@@ -179,127 +179,127 @@ LOCAL = ARG / 10
 RETURNF LOCAL * SQRT(LOCAL)
 
 ;----------------------------------
-;��J�x���Z�֐� TCVAR:151ADD
-;���MASTER�����Ɛ�������̂��߂ɍ쐬
+;疲労度加算関数 TCVAR:151ADD
+;主にMASTER避けと睡眠判定のために作成
 ;----------------------------------
 @ADD_TIRED(CHARA, VALUE)
 #DIM CHARA
 #DIM VALUE
-SIF CHARA == MASTER || CFLAG:CHARA:����
+SIF CHARA == MASTER || CFLAG:CHARA:睡眠
 	RETURN
-TCVAR:CHARA:��J�x += VALUE
+TCVAR:CHARA:疲労度 += VALUE
 
 
 ;----------------------------------
-;�f�[�g�t���O�Z�b�g CFLAG:12SET
-;�Ăяo�����̐������𔻒肵�n���ꂽ�ꏊ�ւ̃f�[�g�t���O���Z�b�g����
-;ARG=�f�[�g�� 
-;�f�[�g�ł̍s�����`�͂�����Ɠ���
-;XXYZ	XX=�f�[�g��NO Y=�f�[�g��h���ꏊ Z=�ړ����v���ԁiX*10min)
+;デートフラグセット CFLAG:12SET
+;呼び出し時の整合性を判定し渡された場所へのデートフラグをセットする
+;ARG=デート先 
+;デートでの行き先定義はちょっと特殊
+;XXYZ	XX=デート先NO Y=デート先派生場所 Z=移動所要時間（X*10min)
 ;----------------------------------
 @SET_DATE(ARG, C_ID)
 #DIM C_ID
 ;FLAG_OFF
 IF ARG == 99 || ARG == 9999
-;�f�[�g�I��
-;�_�Ђ͔h���ꏊ��6�܂łȂ̂ő��v�Ȃ͂��B����ł��߂Ȃ�ARG == 10000�ɂ���
-	;�������`�F�b�N
-	IF CHK_DATENOW(CFLAG:C_ID:�f�[�g��)
-		CFLAG:C_ID:�f�[�g�� = MAIN_MAP
-		CFLAG:MASTER:�f�[�g�� = MAIN_MAP
-		FLAG:�f�[�g���� = 0
-		TFLAG:�f�[�g�O�D���x = 0
+;デート終了
+;神社は派生場所が6までなので大丈夫なはず。これでだめならARG == 10000にする
+	;整合性チェック
+	IF CHK_DATENOW(CFLAG:C_ID:デート中)
+		CFLAG:C_ID:デート中 = MAIN_MAP
+		CFLAG:MASTER:デート中 = MAIN_MAP
+		FLAG:デート相手 = 0
+		TFLAG:デート前好感度 = 0
 		SIF !AT_HOME(C_ID)
-			CFLAG:C_ID:���݈ʒu = GET_ENTRANCE(MAIN_MAP)
+			CFLAG:C_ID:現在位置 = GET_ENTRANCE(MAIN_MAP)
 		SIF !AT_HOME(MASTER)
-			CFLAG:MASTER:���݈ʒu = GET_ENTRANCE(MAIN_MAP)
+			CFLAG:MASTER:現在位置 = GET_ENTRANCE(MAIN_MAP)
 		IF ARG == 9999
-			CFLAG:MASTER:���݈ʒu = �䏊
-			CFLAG:C_ID:���݈ʒu = �䏊
+			CFLAG:MASTER:現在位置 = 台所
+			CFLAG:C_ID:現在位置 = 台所
 		ENDIF
 	ENDIF
 ;FLAG_ON
 ELSE
-	;�������`�F�b�N
-	;���㒆�Ȃ珈�����s��Ȃ�
-	;SIF CHK_DATENOW(CFLAG:C_ID:�f�[�g��) || CFLAG:C_ID:����
-	SIF CFLAG:C_ID:����
+	;整合性チェック
+	;衰弱中なら処理を行わない
+	;SIF CHK_DATENOW(CFLAG:C_ID:デート中) || CFLAG:C_ID:衰弱
+	SIF CFLAG:C_ID:衰弱
 		RETURN
-	;�C�͂������ƃf�[�g�͍s���Ȃ�
-	SIF BASE:MASTER:�C�� <= 0 || BASE:C_ID:�C�� <= 0
+	;気力が無いとデートは行けない
+	SIF BASE:MASTER:気力 <= 0 || BASE:C_ID:気力 <= 0
 		RETURN
 
-	CFLAG:C_ID:�f�[�g�� = ARG
-	CFLAG:MASTER:�f�[�g�� = ARG
-	FLAG:�f�[�g���� = C_ID
-	TFLAG:�f�[�g�O�D���x = CFLAG:C_ID:�D���x
+	CFLAG:C_ID:デート中 = ARG
+	CFLAG:MASTER:デート中 = ARG
+	FLAG:デート相手 = C_ID
+	TFLAG:デート前好感度 = CFLAG:C_ID:好感度
 	IF C_ID == 0
-		CFLAG:MASTER:���݈ʒu = GET_ENTRANCE(ARG)
+		CFLAG:MASTER:現在位置 = GET_ENTRANCE(ARG)
 	ELSE
 		IF ARG == 2
-			CALL EX_COSTUME(C_ID, "�l���f�[�g")
+			CALL EX_COSTUME(C_ID, "人里デート")
 			SIF RESULT
-				PRINTFORMW %CALLNAME:C_ID%�͐l�������̕��ɒ��ւ��܂���
+				PRINTFORMW %CALLNAME:C_ID%は人里向きの服に着替えました
 		ENDIF
-		CFLAG:C_ID:���݈ʒu = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:���݈ʒu / 100, ARG) / 10)
-		CFLAG:MASTER:���݈ʒu = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:���݈ʒu / 100, ARG) / 10)
-		;�_�Ѓ}�b�v��0�ԂȂ̂ŋ���̍�̗�O����
+		CFLAG:C_ID:現在位置 = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:現在位置 / 100, ARG) / 10)
+		CFLAG:MASTER:現在位置 = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:現在位置 / 100, ARG) / 10)
+		;神社マップが0番なので苦肉の策の例外処理
 		IF !ARG
-			CFLAG:C_ID:���݈ʒu += 1100
-			CFLAG:MASTER:���݈ʒu += 1100
+			CFLAG:C_ID:現在位置 += 1100
+			CFLAG:MASTER:現在位置 += 1100
 		ENDIF
 	ENDIF
 	CALL HappenToChild
 ENDIF
 
 ;----------------------------------
-;�s���}�~���ԃZ�b�g CFLAG:313SET
-;���݂̏ꏊ�ɂɃZ�b�g����
-;ARG=�Ăяo����� ARG:1=�Z�b�g�Ώ�
+;行動抑止時間セット CFLAG:313SET
+;現在の場所ににセットする
+;ARG=呼び出し種類 ARG:1=セット対象
 ;----------------------------------
 @SET_DERAY(ARG,ARG:1)
-IF !CFLAG:(ARG:1):�f�B���C
-	;�Ăяo���`���ɂ�菈���ύX 1=�ꏊ�ɂ��f�B���C 2�ȍ~=�C�x���g�ɂ��f�B���C
+IF !CFLAG:(ARG:1):ディレイ
+	;呼び出し形式により処理変更 1=場所によるディレイ 2以降=イベントによるディレイ
 	SELECTCASE ARG
-		;����̏ꏊ�ɓ�������f�B���C
+		;特定の場所に入ったらディレイ
 		CASE 1
-			SELECTCASE CFLAG:(ARG:1):���݈ʒu
-				;�䏊�͗�������̂Ńf�B���C����
+			SELECTCASE CFLAG:(ARG:1):現在位置
+				;台所は料理するのでディレイ発生
 				CASE 11
-					IF ABL:(ARG:1):�����Z�\ >= 3
-						CFLAG:(ARG:1):�f�B���C = 30
-					ELSEIF ABL:(ARG:1):�����Z�\ > 1 && ABL:(ARG:1):�����Z�\ < 3
-						CFLAG:(ARG:1):�f�B���C = 60
+					IF ABL:(ARG:1):料理技能 >= 3
+						CFLAG:(ARG:1):ディレイ = 30
+					ELSEIF ABL:(ARG:1):料理技能 > 1 && ABL:(ARG:1):料理技能 < 3
+						CFLAG:(ARG:1):ディレイ = 60
 					ELSE
-						CFLAG:(ARG:1):�f�B���C = 120
+						CFLAG:(ARG:1):ディレイ = 120
 					ENDIF
-				;�����C�ɓ���ƃf�B���C����
+				;お風呂に入るとディレイ発生
 				CASE 12
-					CFLAG:(ARG:1):�f�B���C = 60
+					CFLAG:(ARG:1):ディレイ = 60
 			ENDSELECT
-		;���N������f�B���C�i���͋C�����܂Ƃ܂�Ȃ����l�j
+		;朝起きたらディレイ（朝は気分がまとまらないしネ）
 		CASE 2
-			CFLAG:(ARG:1):�f�B���C = 60
-		;�d���I����̓f�B���C
+			CFLAG:(ARG:1):ディレイ = 60
+		;仕事終了後はディレイ
 		CASE 3
-			CFLAG:(ARG:1):�f�B���C = 20
-		;�Y���Q�������撣���ċN���Ă����i���㎞�ȊO�j
+			CFLAG:(ARG:1):ディレイ = 20
+		;添い寝やったら頑張って起きてくれる（衰弱時以外）
 		CASE 4
-			SIF !CFLAG:(ARG:1):����
-				CFLAG:(ARG:1):�f�B���C = 60
-		;�����|����Ȃ��߂���f�B���C
+			SIF !CFLAG:(ARG:1):衰弱
+				CFLAG:(ARG:1):ディレイ = 60
+		;押し倒されなだめたらディレイ
 		CASE 5
-			CFLAG:(ARG:1):�f�B���C = 40
-		;�G�����̓f�B���C
+			CFLAG:(ARG:1):ディレイ = 40
+		;膝枕時はディレイ
 		CASE 6
-			CFLAG:(ARG:1):�f�B���C = 10
+			CFLAG:(ARG:1):ディレイ = 10
 		CASE 99
 			;Deray Clear to Do nothing
 	ENDSELECT
 ELSE
 	SELECTCASE ARG
-		;�f�B���C���N���A
+		;ディレイをクリア
 		CASE 99
-			CFLAG:(ARG:1):�f�B���C = 0
+			CFLAG:(ARG:1):ディレイ = 0
 	ENDSELECT
 ENDIF

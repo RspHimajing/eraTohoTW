@@ -1,15 +1,15 @@
-
+﻿
 ;=========================================================
-;	�A�ԉ摜�A�j���[�V����
+;	連番画像アニメーション
 ;
-;	sRes_Name	�F���\�[�X�̖��O������@���̖��O�̌�ɘA�Ԑ�����t����
-;	iStart		�F�J�n�ԍ�
-;	iEnd		�F�J�n����̕`�文��
-;	iAnime_Num	�F�S�̂̃A�j���[�V�����J��Ԃ��� �ȗ�0�ŃI�v�V�����ݒ肵���t���O�񐔂ɂȂ�܂�
-;	iRollback	�F���[���o�b�N�����邩�t���O
-;	iWait		�F1���̕\������
-;	iSize		�F��s�̍����ɑ΂���T�C�Y�����l�@�c��@�c����ێ��@�ȗ���1000(10�{)
-;	sAlign		�Falign�����@�ȗ��ō��񂹁@left, center, right�̎O�킪�w��ł��܂�
+;	sRes_Name	：リソースの名前文字列　この名前の後に連番数字を付ける
+;	iStart		：開始番号
+;	iEnd		：開始からの描画枚数
+;	iAnime_Num	：全体のアニメーション繰り返し回数 省略0でオプション設定したフラグ回数になります
+;	iRollback	：ロールバックさせるかフラグ
+;	iWait		：1枚の表示時間
+;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
+;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
 ;=========================================================
 @PRINT_IMAGE_ANIMATION(sRes_Name,iStart=0,iEnd=4,iAnime_Num=0,iRollback=1,iWait=100,iSize=1000,sAlign="left")
 #DIMS sRes_Name
@@ -22,14 +22,14 @@
 #DIMS sAlign
 
 
-SIF !FLAG:�摜�\�� || sRes_Name == ""
+SIF !FLAG:画像表示 || sRes_Name == ""
 	RETURN RESULT
 
-SIF !FLAG:�A�j���[�V����
+SIF !FLAG:アニメーション
 	RETURN RESULT
 
 SIF !iAnime_Num
-	iAnime_Num = FLAG:�A�j���[�V����
+	iAnime_Num = FLAG:アニメーション
 
 FOR LOCAL,0,iAnime_Num
 	FOR LOCAL:1,iStart,(iStart+iEnd)
@@ -38,7 +38,7 @@ FOR LOCAL,0,iAnime_Num
 		CLEARLINE iSize/100
 	NEXT
 	
-	;���[���o�b�N�����邩
+	;ロールバックさせるか
 	SIF !iRollback
 		CONTINUE
 
@@ -51,13 +51,13 @@ NEXT
 RETURN RESULT
 
 ;=========================================================
-;	����ʂ̃A�j���[�V�����摜�\��
+;	正常位のアニメーション画像表示
 ;
-;	sRes_Name	�F�Ō�ɕ\������摜�̃��\�[�X��
-;	iSize		�F��s�̍����ɑ΂���T�C�Y�����l�@�c��@�c����ێ��@�ȗ���1000(10�{)
-;	sAlign		�Falign�����@�ȗ��ō��񂹁@left, center, right�̎O�킪�w��ł��܂�
+;	sRes_Name	：最後に表示する画像のリソース名
+;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
+;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
 ;=========================================================
-@PRINT_IMAGE_ANIMATION_�����(sRes_Name,iSize=1000,sAlign="left")
+@PRINT_IMAGE_ANIMATION_正常位(sRes_Name,iSize=1000,sAlign="left")
 #DIMS sRes_Name
 #DIM iSize
 #DIMS sAlign
@@ -66,50 +66,50 @@ RETURN RESULT
 #DIMS sPrint_Res_Name
 #DIMS sAnime_Res_Name
 
-SIF !FLAG:�摜�\�� || sRes_Name == "" || !FLAG:�}�G�\��
+SIF !FLAG:画像表示 || sRes_Name == "" || !FLAG:挿絵表示
 	RETURN RESULT
 
-IF sRes_Name == "�����_�ː�"
-	sPrint_Res_Name = %sRes_Name%_{FLAG:�ː��摜���}
+IF sRes_Name == "正常位_射精"
+	sPrint_Res_Name = %sRes_Name%_{FLAG:射精画像種類}
 ELSE
 	sPrint_Res_Name = %sRes_Name%
 ENDIF
 
-IF !FLAG:�A�j���[�V����
+IF !FLAG:アニメーション
 	CALL PRINT_IMAGE(sPrint_Res_Name,iSize,sAlign)
 	RETURN RESULT
 ENDIF
 
-sAnime_Res_Name = �����_�}��_
+sAnime_Res_Name = 正常位_挿入_
 
-IF sRes_Name == "�����_�ː�" || sRes_Name == "�����_�Ⓒ"
+IF sRes_Name == "正常位_射精" || sRes_Name == "正常位_絶頂"
 	iStart = 1
 ELSE
 	iStart= 0
 ENDIF
 
-CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,iStart,4-iStart,FLAG:�A�j���[�V����,1,,iSize,sAlign)
+CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,iStart,4-iStart,FLAG:アニメーション,1,,iSize,sAlign)
 CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,iStart,4-iStart,1,0,,iSize,sAlign)
 
-IF sRes_Name == "�����_�ː�"
-	sAnime_Res_Name = �����_�ː�_{FLAG:�ː��摜���}_
-	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,0,2,FLAG:�A�j���[�V����,0,,iSize,sAlign)
-	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,2,2,FLAG:�A�j���[�V����,1,,iSize,sAlign)
+IF sRes_Name == "正常位_射精"
+	sAnime_Res_Name = 正常位_射精_{FLAG:射精画像種類}_
+	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,0,2,FLAG:アニメーション,0,,iSize,sAlign)
+	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,2,2,FLAG:アニメーション,1,,iSize,sAlign)
 ENDIF
 CALL PRINT_IMAGE(sPrint_Res_Name,iSize,sAlign)
 
 RETURN RESULT
 
 ;=========================================================
-;	��w�ʂ̃A�j���[�V�����摜�\��
-;	�R�}���ȂǕς�����̂ŕʂ�
+;	後背位のアニメーション画像表示
+;	コマ数など変わったので別で
 ;
-;	sRes_Name	�F�Ō�ɕ\������摜�̃��\�[�X��
-;	iTarget		�F�ː������l��(0:���Ȃ�, 1:����ȊO)
-;	iSize		�F��s�̍����ɑ΂���T�C�Y�����l�@�c��@�c����ێ��@�ȗ���1000(10�{)
-;	sAlign		�Falign�����@�ȗ��ō��񂹁@left, center, right�̎O�킪�w��ł��܂�
+;	sRes_Name	：最後に表示する画像のリソース名
+;	iTarget		：射精した人物(0:あなた, 1:それ以外)
+;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
+;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
 ;=========================================================
-@PRINT_IMAGE_ANIMATION_��w��(sRes_Name,iTarget=0,iSize=1000,sAlign="left")
+@PRINT_IMAGE_ANIMATION_後背位(sRes_Name,iTarget=0,iSize=1000,sAlign="left")
 #DIMS sRes_Name
 #DIM iTarget
 #DIM iSize
@@ -119,52 +119,52 @@ RETURN RESULT
 #DIMS sAnime_Res_Name
 #DIM iAnimeCon
 
-SIF !FLAG:�摜�\�� || sRes_Name == "" || !FLAG:�}�G�\��
+SIF !FLAG:画像表示 || sRes_Name == "" || !FLAG:挿絵表示
 	RETURN RESULT
 
-IF sRes_Name == "��w��_�ː�"
-	sPrint_Res_Name = %sRes_Name%_{FLAG:�ː��摜���}
-	SIF NOWEX:MASTER:�ː� > 1
-		sPrint_Res_Name = %sRes_Name%_{FLAG:�ː��摜���}_9
+IF sRes_Name == "後背位_射精"
+	sPrint_Res_Name = %sRes_Name%_{FLAG:射精画像種類}
+	SIF NOWEX:MASTER:射精 > 1
+		sPrint_Res_Name = %sRes_Name%_{FLAG:射精画像種類}_9
 ELSE
 	sPrint_Res_Name = %sRes_Name%
 ENDIF
 
-IF !FLAG:�A�j���[�V����
+IF !FLAG:アニメーション
 	CALL PRINT_IMAGE(sPrint_Res_Name,iSize,sAlign)
 	RETURN RESULT
 ENDIF
 
 
-IF sRes_Name == "��w��_�}��"
+IF sRes_Name == "後背位_挿入"
 	
-	iAnimeCon = FLAG:�A�j���[�V����/2?FLAG:�A�j���[�V����/2#1
-	CALL PRINT_IMAGE_ANIMATION("��w��_�}��_",0,6,iAnimeCon,1,,iSize,sAlign)
+	iAnimeCon = FLAG:アニメーション/2?FLAG:アニメーション/2#1
+	CALL PRINT_IMAGE_ANIMATION("後背位_挿入_",0,6,iAnimeCon,1,,iSize,sAlign)
 		
-	iAnimeCon = (FLAG:�A�j���[�V����-iAnimeCon)?FLAG:�A�j���[�V����-iAnimeCon#1
-	CALL PRINT_IMAGE_ANIMATION("��w��_�}��2_",0,12,iAnimeCon,0)
+	iAnimeCon = (FLAG:アニメーション-iAnimeCon)?FLAG:アニメーション-iAnimeCon#1
+	CALL PRINT_IMAGE_ANIMATION("後背位_挿入2_",0,12,iAnimeCon,0)
 ELSE
-	IF sRes_Name == "��w��_�Ⓒ"
-		iAnimeCon = FLAG:�A�j���[�V����/2?FLAG:�A�j���[�V����/2#1
-		CALL PRINT_IMAGE_ANIMATION("��w��_�}��2_",0,12,iAnimeCon,0)
+	IF sRes_Name == "後背位_絶頂"
+		iAnimeCon = FLAG:アニメーション/2?FLAG:アニメーション/2#1
+		CALL PRINT_IMAGE_ANIMATION("後背位_挿入2_",0,12,iAnimeCon,0)
 	ENDIF
 	
-	CALL PRINT_IMAGE_ANIMATION("��w��_�Ⓒ_",0,4,FLAG:�A�j���[�V����,0)
-	CALL PRINT_IMAGE_ANIMATION("��w��_�Ⓒ_",0,2,1,0)
+	CALL PRINT_IMAGE_ANIMATION("後背位_絶頂_",0,4,FLAG:アニメーション,0)
+	CALL PRINT_IMAGE_ANIMATION("後背位_絶頂_",0,2,1,0)
 ENDIF
-IF sRes_Name == "��w��_�ː�"
-	sAnime_Res_Name = ��w��_�ː�_{FLAG:�ː��摜���}_
+IF sRes_Name == "後背位_射精"
+	sAnime_Res_Name = 後背位_射精_{FLAG:射精画像種類}_
 	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,0,8,1,0,,iSize,sAlign)
-	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,6,2,FLAG:�A�j���[�V����,1,,iSize,sAlign)
+	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,6,2,FLAG:アニメーション,1,,iSize,sAlign)
 	
-	;��ʂȂ�ǉ���
+	;大量なら追加で
 	IF iTarget == 0
-		IF NOWEX:MASTER:�ː� > 1
-			CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,8,2,FLAG:�A�j���[�V����,1,,iSize,sAlign)
+		IF NOWEX:MASTER:射精 > 1
+			CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,8,2,FLAG:アニメーション,1,,iSize,sAlign)
 		ENDIF
 	ELSE
-		IF NOWEX:TARGET:�ː� > 1
-			CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,8,2,FLAG:�A�j���[�V����,1,,iSize,sAlign)
+		IF NOWEX:TARGET:射精 > 1
+			CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,8,2,FLAG:アニメーション,1,,iSize,sAlign)
 		ENDIF
 	ENDIF
 	
@@ -173,14 +173,14 @@ CALL PRINT_IMAGE(sPrint_Res_Name,iSize,sAlign)
 
 RETURN RESULT
 ;=========================================================
-;	�ː���̃A�j���[�V�����摜�\��
+;	射精後のアニメーション画像表示
 ;
-;	sRes_Name	�F�Ō�ɕ\������摜�̃��\�[�X��
-;	iTarget		�F�ː������l��(0:���Ȃ�, 1:����ȊO)
-;	iSize		�F��s�̍����ɑ΂���T�C�Y�����l�@�c��@�c����ێ��@�ȗ���1000(10�{)
-;	sAlign		�Falign�����@�ȗ��ō��񂹁@left, center, right�̎O�킪�w��ł��܂�
+;	sRes_Name	：最後に表示する画像のリソース名
+;	iTarget		：射精した人物(0:あなた, 1:それ以外)
+;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
+;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
 ;=========================================================
-@PRINT_IMAGE_ANIMATION_�ː���(sRes_Name="�����_���o��",iTarget=0,iSize=1000,sAlign="left")
+@PRINT_IMAGE_ANIMATION_射精後(sRes_Name="正常位_中出し",iTarget=0,iSize=1000,sAlign="left")
 #DIMS sRes_Name
 #DIM iTarget
 #DIM iSize
@@ -191,29 +191,29 @@ RETURN RESULT
 #DIMS sType
 #DIM SAVE_RESULT
 
-SIF !FLAG:�摜�\�� || sRes_Name == "" || !FLAG:�}�G�\��
+SIF !FLAG:画像表示 || sRes_Name == "" || !FLAG:挿絵表示
 	RETURN RESULT
 
-IF !FLAG:�A�j���[�V����
+IF !FLAG:アニメーション
 	CALL PRINT_IMAGE(sRes_Name,iSize,sAlign)
 	RETURN RESULT
 ENDIF
 SAVE_RESULT = RESULT
 SPLIT sRes_Name,"_",sType
 
-IF sType == "��w��"
+IF sType == "後背位"
 	IF iTarget == 0
-		sAnime_Res_Name = %sType%_�ː�_{FLAG:�ː��摜���}_\@NOWEX:MASTER:�ː�>1?9#7\@
+		sAnime_Res_Name = %sType%_射精_{FLAG:射精画像種類}_\@NOWEX:MASTER:射精>1?9#7\@
 	ELSE
-		sAnime_Res_Name = %sType%_�ː�_{FLAG:�ː��摜���}_\@NOWEX:TARGET:�ː�>1?9#7\@
+		sAnime_Res_Name = %sType%_射精_{FLAG:射精画像種類}_\@NOWEX:TARGET:射精>1?9#7\@
 	ENDIF
 ELSE
-	sAnime_Res_Name = %sType%_�ː�_{FLAG:�ː��摜���}_3
+	sAnime_Res_Name = %sType%_射精_{FLAG:射精画像種類}_3
 ENDIF
 
 iWait = 500
 CALL PRINT_IMAGE(@"%sAnime_Res_Name%",iSize,sAlign)
-sAnime_Res_Name = %sType%_�}��_
+sAnime_Res_Name = %sType%_挿入_
 TWAIT iWait, 0
 CLEARLINE iSize/100
 
@@ -224,9 +224,9 @@ FOR LOCAL,3,0,-1
 	CLEARLINE iSize/100
 NEXT
 
-;��w�ʂ̂݃A�j��
-IF sType == "��w��"
-	sAnime_Res_Name = %sType%_�ː���_
+;後背位のみアニメ
+IF sType == "後背位"
+	sAnime_Res_Name = %sType%_射精後_
 	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,0,2,1,0,iWait,iSize,sAlign)
 	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,2,2,0,0,iWait,iSize,sAlign)
 ENDIF

@@ -1,6 +1,6 @@
-@KICKOUT_1()
+﻿@KICKOUT_1()
 #FUNCTION
-SELECTCASE CHK_INHOME(CFLAG:MASTER:���݈ʒu)
+SELECTCASE CHK_INHOME(CFLAG:MASTER:現在位置)
 	CASE 12
 		RETURNF 107
 ENDSELECT
@@ -8,7 +8,7 @@ RETURNF 101
 
 @BATHCHECK_1(ARG)
 #FUNCTION
-SELECTCASE CHK_INHOME(CFLAG:MASTER:���݈ʒu)
+SELECTCASE CHK_INHOME(CFLAG:MASTER:現在位置)
 	CASE 12
 		RETURNF 1
 ENDSELECT
@@ -17,10 +17,10 @@ RETURNF 0
 @OPENPLACE_1(ARG)
 #FUNCTION
 SELECTCASE CHK_INHOME(ARG)
-	;���O
+	;屋外
 	CASE 1,2,6,21
 		RETURNF 2
-	;���ցA�L��
+	;玄関、廊下
 	CASE 4,7,8,9,10,11
 		RETURNF 1
 	CASE 23,29
@@ -31,28 +31,28 @@ ENDSELECT
 
 @MAP_UNIQUEMESSAGE_1
 VARSET LOCAL
-SELECTCASE CFLAG:MASTER:���݈ʒu
+SELECTCASE CFLAG:MASTER:現在位置
 	CASE 104
-		PRINTFORML �傫�Ȗ؋����u����Ă���
+		PRINTFORML 大きな木魚が置かれている
 		RETURN 1
 	CASE 109
-		PRINTFORML �ؒ���̌F���u����Ă���
+		PRINTFORML 木彫りの熊が置かれている
 		RETURN 1
 	CASE 110
-		PRINTFORML ����ɑ卪���݂邳��Ă���
+		PRINTFORML 軒先に大根が吊るされている
 		RETURN 1
 	CASE 119
 		FOR LOCAL,1,CHARANUM
-			IF CFLAG:LOCAL:���݈ʒu == 112
+			IF CFLAG:LOCAL:現在位置 == 112
 				LOCAL:1 = LOCAL
 				LOCAL:2 ++
 			ENDIF
 		NEXT
 		IF !LOCAL:2
-			PRINTFORML ���Ȃ���ɂ��ĕ��C��`����閧���u������
+			PRINTFORML 居ながらにして風呂を覗ける秘密装置がある
 		ELSE
-			PRINTFORML �閧���u��ʂ��ē�������%CALLNAME:(LOCAL:1)%\@ LOCAL:2 > 1? ����# \@��������
-			PRINTFORML ��i���ȁI
+			PRINTFORML 秘密装置を通じて入浴中の%CALLNAME:(LOCAL:1)%\@ LOCAL:2 > 1? たち# \@が見える
+			PRINTFORML 絶景かな！
 		ENDIF
 		RETURN 1
 	CASEELSE
@@ -60,9 +60,9 @@ SELECTCASE CFLAG:MASTER:���݈ʒu
 ENDSELECT
 
 ;-----------------------------------------
-;�񎩑�ɍ����ւ���ꏊID��Ԃ��֐�
-;ARG,�Ώ�ID
-;RETURNF,�����ւ��ςݑΏ�ID
+;非自宅時に差し替える場所IDを返す関数
+;ARG,対象ID
+;RETURNF,差し替え済み対象ID
 ;-----------------------------------------
 @MAP_SEARCH_REPLACEMENT_1(ARG)
 #FUNCTION
@@ -87,14 +87,14 @@ RETURNF 0
 #DIM PLACE_ID
 IF MAIN_MAP == 1
 	SIF INRANGE(PLACE_ID, 123, 134)
-		RETURNF "��������"
+		RETURNF "聖徳道場"
 	;SIF INRANGE(PLACE_ID, 101, 122)
-	RETURNF "���@��"
+	RETURNF "命蓮寺"
 ELSE
 	SELECTCASE PLACE_ID
 	CASE 160
-		RETURNF "��������"
+		RETURNF "聖徳道場"
 	CASEELSE
-		RETURNF "���@��"
+		RETURNF "命蓮寺"
 	ENDSELECT
 ENDIF

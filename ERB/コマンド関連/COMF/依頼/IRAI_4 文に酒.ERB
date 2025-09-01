@@ -1,6 +1,6 @@
-[SKIPSTART]
+﻿[SKIPSTART]
 ;--------------------------------------------
-;��{�������낢��(5)
+;基本条件いろいろ(5)
 ;--------------------------------------------
 @IRAI_SETTING_4
 
@@ -8,86 +8,86 @@ IRAI_SETTING_DEADLINE:4 = 8
 IRAI_SETTING_TARGET:4 = 29
 IRAI_SETTING_CLIENT:4 = 29
 
-IRAI_SETTING_COMMANDNAME:4 = ������n��
+IRAI_SETTING_COMMANDNAME:4 = お酒を渡す
 
 
 ;--------------------------------------------
-;�˗��������̃��b�Z�[�W
+;依頼発生時のメッセージ
 ;--------------------------------------------
 @IRAI_INITIALMESSAGE_4
-PRINTFORML �u�������~�����ł��˂��v
-PRINTFORML �u�ǂ�Ȃ��̂ł������ł�����A�O�قǎ����Ă��Ă��������ȁv
-PRINTFORML �u�ӗ�͒e�݂܂���A�ǂ��ł��H�v
-PRINTFORML �˗����e�F�������O�ȏ�[������
-PRINTFORML ��V�@�@�F\\5000
+PRINTFORML 「お酒が欲しいですねえ」
+PRINTFORML 「どんなものでもいいですから、三つほど持ってきてくださいな」
+PRINTFORML 「謝礼は弾みますよ、どうです？」
+PRINTFORML 依頼内容：お酒を三つ以上納入する
+PRINTFORML 報酬　　：\\5000
 
 ;--------------------------------------------
-;�˗����s���̃��b�Z�[�W��\�[�X�Ȃǂ̏���
+;依頼実行時のメッセージやソースなどの処理
 ;--------------------------------------------
 @IRAI_CARRYOUT_4
-PRINTL �ǂ��n�������H
-CALL ���ꗗ�\��(3)
+PRINTL どれを渡そうか？
+CALL 酒一覧表示(3)
 IF RESULT >= 51 && RESULT <= 53
-	PRINTFORMW %CALLNAME:MASTER%��%CALLNAME:TARGET%�ɂ�����n����
+	PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%にお酒を渡した
 	ITEM:RESULT -= 3
-	;TFLAG�ɓn������ԍ���ۑ��B��V�Ȃǂ𕪊򂳂������ꍇ�ɁB
+	;TFLAGに渡した酒番号を保存。報酬などを分岐させたい場合に。
 	TFLAG:194 = RESULT
 ELSE
 	RETURN -1
 ENDIF
 
 ;--------------------------------------------
-;�˗����s���̃��b�Z�[�W��\�[�X�Ȃǂ̏���
+;依頼失敗時のメッセージやソースなどの処理
 ;--------------------------------------------
 @IRAI_FAILED_4
-IF TALENT:29:����
-	PRINTFORML �u�����A�����x�������ł��B���߂�Ȃ����ˁA%CALLNAME:MASTER%����v
+IF TALENT:29:恋慕
+	PRINTFORML 「あやや、少し遅かったです。ごめんなさいね、%CALLNAME:MASTER%さん」
 ELSE
-	PRINTFORML �u���݂܂��񂪁A�����x�������ł��˂��v
+	PRINTFORML 「すみませんが、少し遅かったですねえ」
 ENDIF
-;�V�X�e�����b�Z�[�W���D���x�ω�
-;�Ō�̈��������D���x���ω�
+;システムメッセージつき好感度変化
+;最後の引数だけ好感度が変化
 CALL CHANGE_CFLAG(2,TARGET,-20)
 
-;�V�X�e�����b�Z�[�W���M���x�ω�
-;�Ō�̈��������M���x���ω�
+;システムメッセージつき信頼度変化
+;最後の引数だけ信頼度が変化
 CALL CHANGE_CFLAG(4,TARGET,-10)
 ;--------------------------------------------
-;�˗��B�����̃��b�Z�[�W��\�[�X�Ȃǂ̏���
+;依頼達成時のメッセージやソースなどの処理
 ;--------------------------------------------
 @IRAI_SUCCESS_4
-IF TALENT:29:����
-	PRINTFORML �u���肪�Ƃ��������܂��A%CALLNAME:MASTER%�����v
+IF TALENT:29:恋慕
+	PRINTFORML 「ありがとうございます、%CALLNAME:MASTER%さん♪」
 ELSE
-	PRINTFORML �u���A���肪�Ƃ��������܂��v
+	PRINTFORML 「あ、ありがとうございます」
 ENDIF
 CALL KIGEN_CHANGE(TARGET,100,1)
-SOURCE:TARGET:���y += 2000
-;�V�X�e�����b�Z�[�W���D���x�ω�
-;�Ō�̈��������D���x���ω�
+SOURCE:TARGET:歓楽 += 2000
+;システムメッセージつき好感度変化
+;最後の引数だけ好感度が変化
 CALL CHANGE_CFLAG(2,TARGET,30)
 
-;�V�X�e�����b�Z�[�W���M���x�ω�
-;�Ō�̈��������M���x���ω�
+;システムメッセージつき信頼度変化
+;最後の引数だけ信頼度が変化
 CALL CHANGE_CFLAG(4,TARGET,10)
 
 MONEY += 5000
 ;--------------------------------------------
-;�˗����s����
+;依頼実行条件
 ;--------------------------------------------
 @IRAI_ACTABLE_4
 SIF SHIRAHU(TARGET) == 1 && (ITEM:51 >= 3 || ITEM:52 >= 3 || ITEM:53 >= 3)
 	RETURN 1
 
 ;--------------------------------------------
-;�˗���������
+;依頼発生条件
 ;--------------------------------------------
 @IRAI_HAPPEN_4
 SIF !RAND:5
 	RETURN 1
 
 ;--------------------------------------------
-;�˗����ŏ���
+;依頼消滅条件
 ;--------------------------------------------
 @IRAI_VANISH_4
 SIF !RAND:3

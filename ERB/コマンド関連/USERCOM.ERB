@@ -1,160 +1,163 @@
-;FileName_USERCOM.ERB ------------------------------ Rev1.00
-;�R�}���h���菈��
+﻿;FileName_USERCOM.ERB ------------------------------ Rev1.00
+;コマンド判定処理
 ;CALL		SYSTEM
 ;ARG		VOID
 ;RETURN		VOID
 ;COMMENT	
 ;-----------------------------------------------------------
 @USERCOM
-#DIM �\�͕\���p�_�~�[
-#DIM ��������
-#DIM �p���c����
-#DIM �Ȃ��ߔ���
+#DIM 能力表示用ダミー
+#DIM 装備部位
+#DIM パンツ消費
+#DIM なだめ判定
 $LOOP_USERCOM
-;��ʃR�}���h(COMF)
+;一般コマンド(COMF)
 IF RESULT >= 0 && RESULT < 800
-	;�A��o������
-	IF RESULT == 351 && !CHK_DATENOW(CFLAG:MASTER:�f�[�g��)
+	;連れ出す判定
+	IF RESULT == 351 && !CHK_DATENOW(CFLAG:MASTER:デート中)
 		CALL COM_ABLE351
 		SIF !RESULT
 			RETURN 0
-		PRINTL �A��o��
-		STR:0 = �A��o��
+		PRINTL 連れ出す
+		STR:0 = 連れ出す
 		CALL COM351
 		RETURN 0
 	ENDIF
-	;�R�}���h�o�^�`�F�b�N
+	;コマンド登録チェック
 	SIF TRAINNAME:RESULT == ""
 		RETURN 0
-	;SELECTCOM��TFLAG:3(SELECTCOM�ޔ�)�ɓ��͒l�Z�b�g
+	;SELECTCOMとTFLAG:3(SELECTCOM退避)に入力値セット
 	SELECTCOM = RESULT
 	TFLAG:3 = SELECTCOM
-	;�ꕔ�R�}���h�̓��ꐧ��
+	;一部コマンドの特殊制限
 	SELECTCASE SELECTCOM
 		CASE 100 TO 107,140 TO 145
-			IF TALENT:TARGET:�D�P
-				PRINTW �D�w�ɂ���Ȏ����킯�ɂ����Ȃ�
+			IF TALENT:TARGET:妊娠
+				PRINTW 妊婦にそんな事やるわけにいかない
 				RETURN 0
-;			ELSEIF !GETBIT(CFLAG:TARGET:��������, 4)
-;				CALL �r�l����
+;			ELSEIF !GETBIT(CFLAG:TARGET:既成事実, 4)
+;				CALL ＳＭ許可
 			ENDIF
 		CASE 60 TO 71
-			IF TALENT:TARGET:�D�P && (CFLAG:TARGET:903 <= 30 || CFLAG:TARGET:903 >= 71)
-				PRINTFORMW ����%CALLNAME:TARGET%�ɖ����͂����Ȃ������������낤
+			IF TALENT:TARGET:妊娠 && (CFLAG:TARGET:903 <= 30 || CFLAG:TARGET:903 >= 71)
+				PRINTFORMW 今は%CALLNAME:TARGET%に無理はさせない方がいいだろう
 				RETURN 0
-;			ELSEIF !GETBIT(CFLAG:TARGET:��������, 3)
-;				CALL �`����
+;			ELSEIF !GETBIT(CFLAG:TARGET:既成事実, 3)
+;				CALL Ａ許可
 			ENDIF
 	ENDSELECT
 	SIF GLOBAL_COMABLE2(SELECTCOM)
 		RETURN 0
-	;�R�}���h�g�p�\����
+	;コマンド使用可能判定
 	TRYCALLFORM COM_ABLE{SELECTCOM}
 	SIF RESULT == 0
 		RETURN 0
-	;���s����(���s���ۓ�)�`�F�b�N
+	;実行制限(実行拒否等)チェック
 	TRYCALLFORM CAN_COM{SELECTCOM}(1)
-	IF RESULT == 0 && !CFLAG:������ && !TCVAR:�����
-		;���s�l�\���̂��ߍēxCAN_COM
+	IF RESULT == 0 && !CFLAG:負け犬 && !TCVAR:無理矢理
+		;実行値表示のため再度CAN_COM
 		TRYCALLFORM CAN_COM{SELECTCOM}(0)
 		RETURN 0
 	ENDIF
-	;�_�~�[TRAIN
+	;ダミーTRAIN
 	DOTRAIN 999
-;����\���i�������j
+;履歴表示（未実装）
 ELSEIF RESULT == 800
 	CALL SHOW_EQUIP
-	TFLAG:Info�\���� = 0
+	TFLAG:Info表示中 = 0
 	RETURN 1
-;����\��
+;汚れ表示
 ELSEIF RESULT == 801
 	CALL STAIN_INFO
-	TFLAG:Info�\���� = 0
+	TFLAG:Info表示中 = 0
 	RETURN 1
-;TARGET�ύX
+;TARGET変更
 ELSEIF RESULT == 802
-	IF !CFLAG:�Y���Q��
+	IF !CFLAG:添い寝中
 		CALL TARGET_CHANGE
-		TFLAG:Info�\���� = 0
+		TFLAG:Info表示中 = 0
 		RETURN 1
 	ENDIF
-;TARGET�̏�ԕ\��
+;TARGETの状態表示
 ELSEIF RESULT == 803
 	IF TARGET == MASTER
-		CALL SINGLE_CHARA_STATE(MASTER, "�u�������v")
+		CALL SINGLE_CHARA_STATE(MASTER, "「調教中」")
 	ELSE
 		CALL TARGET_LIST_STATE
 	ENDIF
-	TFLAG:Info�\���� = 0
+	TFLAG:Info表示中 = 0
 	RETURN 1
-;MASTER�̏�ԕ\��
+;MASTERの状態表示
 ELSEIF RESULT == 804
-	CALL SINGLE_CHARA_STATE(MASTER, "�u�������v")
-	TFLAG:Info�\���� = 0
+	CALL SINGLE_CHARA_STATE(MASTER, "「調教中」")
+	TFLAG:Info表示中 = 0
 	RETURN 1
-;�R�}���h�t�B���^
+ELSEIF RESULT == 805
+	CALL SHOW_ALLITEM
+	RETURN 1
+;コマンドフィルタ
 ELSEIF RESULT == 809
 	CALL OPTION_COMMAND_FILTER
-ELSEIF RESULT == 815 && FLAG:70 && !CFLAG:TARGET:���� && AT_HOME(MASTER)
-	IF BATHCHECK(CFLAG:MASTER:���݈ʒu) || IN_TOILET(CFLAG:MASTER:���݈ʒu)
-		PRINTFORMW ���΂ɂ��̏ꏊ�ł͕s����
-	ELSEIF TFLAG:�^�� != TARGET
-		PRINTFORMW %CALLNAME:MASTER%��%CALLNAME:TARGET%��w������
-		TFLAG:�^�� = TARGET
+ELSEIF RESULT == 815 && FLAG:70 && !CFLAG:TARGET:睡眠 && AT_HOME(MASTER)
+	IF BATHCHECK(CFLAG:MASTER:現在位置) || IN_TOILET(CFLAG:MASTER:現在位置)
+		PRINTFORMW 流石にこの場所では不味い
+	ELSEIF TFLAG:運搬 != TARGET
+		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%を背負った
+		TFLAG:運搬 = TARGET
 	ELSE
-		PRINTFORMW %CALLNAME:MASTER%��%CALLNAME:TARGET%���~�낵��
-		TFLAG:�^�� = 0
+		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%を降ろした
+		TFLAG:運搬 = 0
 	ENDIF
 ELSEIF RESULT == 816
-	FLAG:�摜�\�� = !FLAG:�摜�\��
-;�W��
-ELSEIF RESULT == 817 && FLAG:70 && TALENT:MASTER:�W�� && AT_HOME(MASTER) && !CFLAG:���ӂ�
+	FLAG:画像表示 = !FLAG:画像表示
+;集合
+ELSEIF RESULT == 817 && FLAG:70 && TALENT:MASTER:集合 && AT_HOME(MASTER) && !CFLAG:うふふ
 	CALL SYUGO()
 ELSEIF RESULT == 817
-	FLAG:�}�G�\�� = !FLAG:�}�G�\��
+	FLAG:挿絵表示 = !FLAG:挿絵表示
 ELSEIF RESULT == 818
-	CALL SHOW_GATHERING_LIST_SELECT(GATHERING_SPOT(CFLAG:MASTER:���݈ʒu))
-;����E������
-ELSEIF RESULT == 820 && EQUIP:0 && !(TFLAG:102 == 3 && TFLAG:���������[�h)
-	CALL ����E������
-;�����������˂�R�}���h�̐؂藣��
-ELSEIF RESULT == 821 && EQUIP:0 && EQUIP:TARGET:�����g�����Q
-	IF !TARGET && !FLAG:70 && !CFLAG:MASTER:�C�^�Y��
+	CALL SHOW_GATHERING_LIST_SELECT(GATHERING_SPOT(CFLAG:MASTER:現在位置))
+;服を脱がせる
+ELSEIF RESULT == 820 && EQUIP:0 && !(TFLAG:102 == 3 && TFLAG:抱きつきモード)
+	CALL 服を脱がせる
+;下着をくすねるコマンドの切り離し
+ELSEIF RESULT == 821 && EQUIP:0 && EQUIP:TARGET:下半身下着２
+	IF !TARGET && !FLAG:70 && !CFLAG:MASTER:イタズラ
 		CALL SIMATTYAUOJISAN
 	ELSE
 		SIF CFLAG:TARGET:291 == 0
-			CALL �E�ߏ���(TARGET, "�����˂�")
+			CALL 脱衣処理(TARGET, "くすねる")
 	ENDIF
-;�㔼�g������E����
-ELSEIF RESULT == 822 && EQUIP:TARGET:0 && EQUIP:TARGET:�㔼�g�����P != 0
+;上半身下着を脱がす
+ELSEIF RESULT == 822 && EQUIP:TARGET:0 && EQUIP:TARGET:上半身下着１ != 0
 	IF !TARGET
 		CALL SIMATTYAUOJISAN
 	ELSE
-		IF EQUIP:TARGET:�㔼�g�㒅�P || EQUIP:TARGET:�㔼�g�㒅�Q || EQUIP:TARGET:�����s�[�X || EQUIP:TARGET:���� || EQUIP:TARGET:�{�f�B�[�X�[�c
-			PRINTFORM %CALLNAME:TARGET%��%SHOW_TOP(TARGET,1)%�𔧏R�����A
+		IF EQUIP:TARGET:上半身上着１ || EQUIP:TARGET:上半身上着２ || EQUIP:TARGET:ワンピース || EQUIP:TARGET:着物 || EQUIP:TARGET:ボディースーツ
+			PRINTFORM %CALLNAME:TARGET%の%SHOW_TOP(TARGET,1)%を肌蹴させ、
 		ELSE
-			PRINTFORM %CALLNAME:TARGET%��
+			PRINTFORM %CALLNAME:TARGET%の
 		ENDIF
-		PRINTFORMW %CLOTHNAME(7,EQUIP:TARGET:�㔼�g�����P)%���O����
-		EQUIP:TARGET:�㔼�g�����P = 0
-		TEQUIP:TARGET:�㔼�g���ߏ� = 1
-		TEQUIP:TARGET:�㔼�g�͂������ = 1
-		EQUIP:MASTER:�㔼�g�����P = 0
-		TEQUIP:MASTER:�㔼�g���ߏ� = 1
-		TEQUIP:MASTER:�㔼�g�͂������ = 1
+		PRINTFORMW %CLOTHNAME(7,EQUIP:TARGET:上半身下着１)%を外した
+		EQUIP:TARGET:上半身下着１ = 0
+		TEQUIP:TARGET:上半身着衣状況 = 1
+		TEQUIP:TARGET:上半身はだけ状態 = 1
+		EQUIP:MASTER:上半身下着１ = 0
+		TEQUIP:MASTER:上半身着衣状況 = 1
+		TEQUIP:MASTER:上半身はだけ状態 = 1
 		RETURN 0
 	ENDIF
-;�����p�ɂ���
-ELSEIF RESULT == 823 && EQUIP:0 && (EQUIP:TARGET:�㔼�g�㒅�P || EQUIP:TARGET:�㔼�g�㒅�Q || EQUIP:TARGET:�����s�[�X || EQUIP:TARGET:���� || EQUIP:TARGET:�O��)
+;下着姿にする
+ELSEIF RESULT == 823 && EQUIP:0 && (EQUIP:TARGET:上半身上着１ || EQUIP:TARGET:上半身上着２ || EQUIP:TARGET:ワンピース || EQUIP:TARGET:着物 || EQUIP:TARGET:外衣)
 	IF !TARGET
 		CALL SIMATTYAUOJISAN
 	ELSE
-		CALL �E�ߏ���(TARGET, "�����p�ɂ���")
-		CALL �E�ߏ���(MASTER, "�����p�ɂ���")
+		CALL 脱衣処理(TARGET, "下着姿にする")
+		CALL 脱衣処理(MASTER, "下着姿にする")
 	ENDIF
-;�g�̑��肷��
-ELSEIF RESULT == 824 && MEASUREMENTCHECK(CFLAG:TARGET:���݈ʒu)
-	CALL ASK_M(@"%CALLNAME:MASTER%�𑪒�",1,@"%CALLNAME:TARGET%�𑪒�",1,"��߂�",1)
+;身体測定する
+ELSEIF RESULT == 824 && MEASUREMENTCHECK(CFLAG:TARGET:現在位置)
+	CALL ASK_M(@"%CALLNAME:MASTER%を測定",1,@"%CALLNAME:TARGET%を測定",1,"やめる",1)
 	SELECTCASE RESULT
 		CASE 0
 			CALL SOMATOMETRY(MASTER)
@@ -163,43 +166,43 @@ ELSEIF RESULT == 824 && MEASUREMENTCHECK(CFLAG:TARGET:���݈ʒu)
 		CASE 2
 	ENDSELECT
 	RETURN 0
-;�������D�R�}���h��
-ELSEIF RESULT == 825 && TFLAG:�p���c���D
+;下着収奪コマンドし
+ELSEIF RESULT == 825 && TFLAG:パンツ収奪
 	IF !FLAG:70
 		CALL SIMATTYAUOJISAN
 	ELSE
 		FOR LOCAL,1,CHARANUM
-			IF CFLAG:LOCAL:���݈ʒu == CFLAG:MASTER:���݈ʒu && !CFLAG:LOCAL:�m�[�p�� && EQUIP:LOCAL:�����g�����Q
+			IF CFLAG:LOCAL:現在位置 == CFLAG:MASTER:現在位置 && !CFLAG:LOCAL:ノーパン && EQUIP:LOCAL:下半身下着２
 				SIF !PANTS_ALREADY_COLLECTED(LOCAL)
 					SETCOLOR C_PINK
-				PRINTFORMW %CALLNAME:LOCAL%�̂͂��Ă���%PANTSNAME(EQUIP:LOCAL:�����g�����Q, LOCAL)%��E�����ĉ��ɓ��ꂽ
+				PRINTFORMW %CALLNAME:LOCAL%のはいていた%PANTSNAME(EQUIP:LOCAL:下半身下着２, LOCAL)%を脱がして懐に入れた
 				RESETCOLOR
 				CALL PANTS_GET(LOCAL)
 			ENDIF
 		NEXT
-		TFLAG:Info�\���� = 0
+		TFLAG:Info表示中 = 0
 		RETURN 0
 	ENDIF
 ELSEIF RESULT == 826
-	IF TEQUIP:�ł炵���[�h
-		TEQUIP:�ł炵���[�h = 0
+	IF TEQUIP:焦らしモード
+		TEQUIP:焦らしモード = 0
 	ELSE
-		IF TCVAR:MASTER:�C������
-			PRINTFORMW �ƂĂ�����ȗ]�T�͂Ȃ��I
+		IF TCVAR:MASTER:イきそう
+			PRINTFORMW とてもそんな余裕はない！
 	 	ELSEIF (EX:20 + EX:21 + EX:22 + EX:23 + EX:24) > 0
-	 		PRINTFORMW ��������ȏ�ł点�Ȃ����낤
+	 		PRINTFORMW もうこれ以上焦らせないだろう
 	 	ELSE
-	 		TEQUIP:�ł炵���[�h = 1
+	 		TEQUIP:焦らしモード = 1
 	 	ENDIF
 	 ENDIF
-;�ߌ��ȃC�^�Y���i�������j
-ELSEIF RESULT == 830 && CFLAG:�C�^�Y�� < 2
-	PRINTFORML %CALLNAME:MASTER%��%CALLNAME:TARGET%�̕����������Ɣ��R������
+;過激なイタズラ（未実装）
+ELSEIF RESULT == 830 && CFLAG:イタズラ < 2
+	PRINTFORML %CALLNAME:MASTER%は%CALLNAME:TARGET%の服をゆっくりと肌蹴させた
 	EQUIP:0 = 0
-	SIF CFLAG:TARGET:������ < 2
-	CFLAG:TARGET:������ = 2
+	SIF CFLAG:TARGET:睡眠姦 < 2
+	CFLAG:TARGET:睡眠姦 = 2
 	CALL SET_PRANK(2,TARGET,1)
-	CALL �E�ߏ���(TARGET, "�S��", "�u�\���Ȃ��v")
+	CALL 脱衣処理(TARGET, "全裸", "「表示なし」")
 	FOR LOCAL,1,CHARANUM
 		CALL CLOTHES_SETTING_TRAIN(LOCAL)
 	NEXT
@@ -208,50 +211,50 @@ ELSEIF RESULT == 830 && CFLAG:�C�^�Y�� < 2
 ;ELSEIF RESULT == 99999
 ;	TIME:5 = 4
 ;	RETURN 1
-;�����o��
+;抜け出す
 ELSEIF RESULT == 850
 	SELECTCOM = RESULT
 	TFLAG:3 = SELECTCOM
 	DOTRAIN 999
-;���ꏊ�@�m=============================================================================================================================
-ELSEIF RESULT == 811 && TALENT:MASTER:���ꏊ�@�m && AT_HOME(MASTER) && !CFLAG:���ӂ�
-	TFLAG:206 = CFLAG:MASTER:���݈ʒu
+;居場所察知=============================================================================================================================
+ELSEIF RESULT == 811 && TALENT:MASTER:居場所察知 && AT_HOME(MASTER) && !CFLAG:うふふ
+	TFLAG:206 = CFLAG:MASTER:現在位置
 	CALL HITOSAGASI()
 	INPUT
-	IF GROUPMATCH(RESULT, 0, CFLAG:MASTER:���݈ʒu)
-		TFLAG:Info�\���� = 0
+	IF GROUPMATCH(RESULT, 0, CFLAG:MASTER:現在位置)
+		TFLAG:Info表示中 = 0
 		RETURN 1
 	ENDIF
 	IF MAP_CAN_MOVE(RESULT) == 0
-		IF TFLAG:�ړ��s�\���b�Z�[�W == 999
-			PRINTFORMW �����������Ă���
+		IF TFLAG:移動不能メッセージ == 999
+			PRINTFORMW 鍵がかかっている
 			CLEARLINE 2
 			REUSELASTLINE 
 		ELSE
 			TRYCALLFORM MAP_CANNOT_WORD_{MAIN_MAP}(RESULT)
 		ENDIF
-		TFLAG:�ړ��s�\���b�Z�[�W = 0
+		TFLAG:移動不能メッセージ = 0
 		NEXTCOM = -1
 		RETURN 0
 	ELSEIF IN_HOME(RESULT) == 1
-		;NEXTCOM = GETNUM(TRAINNAME, "�ړ�")
+		;NEXTCOM = GETNUM(TRAINNAME, "移動")
 		;TFLAG:195 = RESULT
-		CALL SKIP_MOVE(CFLAG:MASTER:���݈ʒu, RESULT)
+		CALL SKIP_MOVE(CFLAG:MASTER:現在位置, RESULT)
 	ENDIF
-	TFLAG:Info�\���� = 0
+	TFLAG:Info表示中 = 0
 	RETURN 1
 ;====================================================
-ELSEIF RESULT == 812 && TALENT:MASTER:�������@�m && AT_HOME(MASTER) && !CFLAG:���ӂ�
-	TFLAG:206 = CFLAG:MASTER:���݈ʒu
+ELSEIF RESULT == 812 && TALENT:MASTER:汚部屋察知 && AT_HOME(MASTER) && !CFLAG:うふふ
+	TFLAG:206 = CFLAG:MASTER:現在位置
 	CALL OHEYA_CHECK
 	INPUT
-	IF GROUPMATCH(RESULT, 0, CFLAG:MASTER:���݈ʒu)
-		TFLAG:Info�\���� = 0
+	IF GROUPMATCH(RESULT, 0, CFLAG:MASTER:現在位置)
+		TFLAG:Info表示中 = 0
 		RETURN 1
 	ENDIF
 	IF MAP_CAN_MOVE(RESULT) == 0
-		IF TFLAG:�ړ��s�\���b�Z�[�W == 999
-			PRINTFORMW �����������Ă���
+		IF TFLAG:移動不能メッセージ == 999
+			PRINTFORMW 鍵がかかっている
 			CLEARLINE 2
 			REUSELASTLINE 
 		ELSE
@@ -260,165 +263,165 @@ ELSEIF RESULT == 812 && TALENT:MASTER:�������@�m && AT_HOME(MASTER) && !CFLAG:��
 		NEXTCOM = -1
 		RETURN 0
 	ELSEIF IN_HOME(RESULT) == 1
-		CALL SKIP_MOVE(CFLAG:MASTER:���݈ʒu, RESULT)
+		CALL SKIP_MOVE(CFLAG:MASTER:現在位置, RESULT)
 	ENDIF
-	TFLAG:Info�\���� = 0
+	TFLAG:Info表示中 = 0
 	RETURN 1
-ELSEIF RESULT == 813 && GETBIT(TALENT:MASTER:���@�m, 1) && !CFLAG:���ӂ�
-	PRINTFORML �C�͂�����āA���~�����ė]���Ă��鏭����T���܂��B
-	;CALL ASK_M("��߂�",1,"����",1,"�G�}���g���Ĕ���",CSTR:MASTER:12 != "")
-	CALL ASK_M("��߂�",1,"����",1,"�G�}���g���Ĕ���",FLAG:�p���c�A��)
+ELSEIF RESULT == 813 && GETBIT(TALENT:MASTER:劣情察知, 1) && !CFLAG:うふふ
+	PRINTFORML 気力を消費して、性欲を持て余している少女を探します。
+	;CALL ASK_M("やめる",1,"発動",1,"触媒を使って発動",CSTR:MASTER:12 != "")
+	CALL ASK_M("やめる",1,"発動",1,"触媒を使って発動",FLAG:パンツ輸送)
 	SELECTCASE RESULT
 		CASE 0
 			RETURN -1
 		CASE 1,2
-			PRINTFORMW %CALLNAME:MASTER%��\@RESULT == 2 ?�E�����Ẵp���c�����肵�߁A # \@���_�𓝈ꂵ���I
+			PRINTFORMW %CALLNAME:MASTER%は\@RESULT == 2 ?脱ぎたてのパンツを握りしめ、 # \@精神を統一した！
 			SETCOLOR 255,100,255
 			FONTBOLD
 			FOR LOCAL,1,CHARANUM
-				IF CFLAG:LOCAL:���܂��Ă�x >= 500
-					PRINTFORML %CALLNAME:LOCAL%�͐��~�����ė]���Ă���c�I
-					SIF CFLAG:LOCAL:���݈ʒu == SUKIMA() && RESULT == 2
-						PRINTFORML �����āA%CALLNAME:LOCAL%�͍��Ƃɂ���I�@�c�c�����B
+				IF CFLAG:LOCAL:溜まってる度 >= 500
+					PRINTFORML %CALLNAME:LOCAL%は性欲を持て余している…！
+					SIF CFLAG:LOCAL:現在位置 == SUKIMA() && RESULT == 2
+						PRINTFORML そして、%CALLNAME:LOCAL%は今家にいる！　……多分。
 				ENDIF
 			NEXT
 			RESETCOLOR
 			FONTREGULAR
 			IF RESULT == 1
-				BASE:MASTER:�C�� -= 500
+				BASE:MASTER:気力 -= 500
 			ELSE
-				PRINTFORMW %CALLNAME:MASTER%���W���������ƁA��̒��ɂ������p���c�͑�C�ɗn����悤�ɏ�����
+				PRINTFORMW %CALLNAME:MASTER%が集中を解くと、手の中にあったパンツは大気に溶けるように消えた
 				CSTR:MASTER:12 =
-				FLAG:�p���c�A�� = 0
+				FLAG:パンツ輸送 = 0
 				VARSET PANTS_TEMP
-				BASE:MASTER:�C�� -= 50
+				BASE:MASTER:気力 -= 50
 			ENDIF
 			SIF !FLAG:70
 				TIME += 5
-			TFLAG:Info�\���� = 0
+			TFLAG:Info表示中 = 0
 			RETURN 1
 	ENDSELECT
 
-;�t�B���^----------------------------
+;フィルタ----------------------------
 ELSEIF RESULT == 839
-	FLAG:�Ǝ��A���t�B���^ = !FLAG:�Ǝ��A���t�B���^
+	FLAG:家事アンフィルタ = !FLAG:家事アンフィルタ
 	RETURN -1
 ELSEIF RESULT == 4000
-	CFLAG:�I�[�g�b�� ++
-	SIF CFLAG:�I�[�g�b�� > 2
-		CFLAG:�I�[�g�b�� = 0
+	CFLAG:オート喘ぎ ++
+	SIF CFLAG:オート喘ぎ > 2
+		CFLAG:オート喘ぎ = 0
 	RETURN -1
 ELSEIF RESULT >= 831 && RESULT <= 843
 	CFLAG:TARGET:(RESULT - 830 + 590) = !CFLAG:TARGET:(RESULT - 830 + 590)
 	RETURN -1
-;������---------------------------- 
+;未完成---------------------------- 
 
-;�^�[�Q�b�g�ύX
-ELSEIF RESULT >=1001 && RESULT < (CHARANUM + 1000) && CFLAG:(RESULT - 1000):����
-	;�����G��ސ؂�ւ�
+;ターゲット変更
+ELSEIF RESULT >=1001 && RESULT < (CHARANUM + 1000) && CFLAG:(RESULT - 1000):同室
+	;立ち絵種類切り替え
 	SIF RESULT - 1000 == TARGET
-		FLAG:�����G��� = !FLAG:�����G���
+		FLAG:立ち絵種類 = !FLAG:立ち絵種類
 	TFLAG:104 = (RESULT - 1000)
-;�X�g�[�L���O�Ώې؂�ւ�
-ELSEIF RESULT >=4001 && RESULT < (CHARANUM + 4000) && CFLAG:(RESULT - 4000):����
+;ストーキング対象切り替え
+ELSEIF RESULT >=4001 && RESULT < (CHARANUM + 4000) && CFLAG:(RESULT - 4000):同室
 	IF STALKED == RESULT - 4000
 		STALKED = 0
 	ELSE
 		STALKED = RESULT - 4000
 	ENDIF
-;������I����
+;一日を終える
 ;ELSEIF RESULT == 888
 ;	BEGIN AFTERTRAIN
-;�_�ЂɗU��
+;神社に誘う
 ELSEIF RESULT == 990 && CAN_DATE(TARGET)
-	CALL �O�o�悩��U���邩(TARGET)
+	CALL 外出先から誘えるか(TARGET)
 	IF !RESULT
 		RETURN 1
 	ELSE
-		CALL �A��̎��Ԍo��
+		CALL 帰宅の時間経過
 		CALL SET_DATE(99,TARGET)
-		CFLAG:TARGET:���݈ʒu = ENTRANCE
-		CFLAG:MASTER:���݈ʒu = ENTRANCE
-		CFLAG:TARGET:�f�[�g�� = MAIN_MAP
-		CFLAG:MASTER:�f�[�g�� = MAIN_MAP
-		CFLAG:TARGET:���s = 60
-		CFLAG:MASTER:���s = 60
-		IF TARGET == 93 && !GETBIT (FLAG:�v�[��, 0)
+		CFLAG:TARGET:現在位置 = ENTRANCE
+		CFLAG:MASTER:現在位置 = ENTRANCE
+		CFLAG:TARGET:デート中 = MAIN_MAP
+		CFLAG:MASTER:デート中 = MAIN_MAP
+		CFLAG:TARGET:同行 = 60
+		CFLAG:MASTER:同行 = 60
+		IF TARGET == 93 && !GETBIT (FLAG:プール, 0)
 			TIME += 30
-			BASE:MASTER:�̗� = MAX(BASE:MASTER:�̗� - 500,500)
+			BASE:MASTER:体力 = MAX(BASE:MASTER:体力 - 500,500)
 		ENDIF
-		IF CFLAG:TARGET:������ && (!TALENT:TARGET:���� && !TALENT:TARGET:�v�� && !TALENT:TARGET:���~)
-			PRINTFORMW ������%CALLNAME:TARGET%�������ɘA��ċA����
+		IF CFLAG:TARGET:負け犬 && (!TALENT:TARGET:恋慕 && !TALENT:TARGET:思慕 && !TALENT:TARGET:愛欲)
+			PRINTFORMW 嫌がる%CALLNAME:TARGET%を強引に連れて帰った
 		ELSE
-			PRINTFORMW �ɂ����ɂ��Ă���%CALLNAME:TARGET%��A��ċA��邱�Ƃɂ���
+			PRINTFORMW 暇そうにしていた%CALLNAME:TARGET%を連れて帰宅することにした
 		ENDIF
 		RETURN 1
 	ENDIF
-;�[�ˎ{��
+;納戸施錠
 ELSEIF RESULT == 991 
-	IF CFLAG:MASTER:�����ʒu == 53 && CFLAG:MASTER:���݈ʒu == 53
-		FLAG:�[�ˎ{�� = !FLAG:�[�ˎ{��
+	IF CFLAG:MASTER:初期位置 == 53 && CFLAG:MASTER:現在位置 == 53
+		FLAG:納戸施錠 = !FLAG:納戸施錠
 		RETURN 0
-	ELSEIF FLAG:�[�ˎ{��
-		FLAG:�[�ˎ{�� = 0
+	ELSEIF FLAG:納戸施錠
+		FLAG:納戸施錠 = 0
 		RETURN 0
 	ENDIF
-;�f�[�g�ɗU��
+;デートに誘う
 ELSEIF RESULT == 992 && CAN_DATE(TARGET)
-	CALL �O�o�悩��U���邩(TARGET)
+	CALL 外出先から誘えるか(TARGET)
 	IF !RESULT
 		RETURN 1
 	ELSE
-		CFLAG:MASTER:���s = 60
-		CFLAG:TARGET:���s = 60
-		CFLAG:TARGET:�f�[�g�� = CFLAG:MASTER:���݈ʒu / 100
-		FLAG:�f�[�g���� = TARGET
-		TFLAG:�f�[�g�O�D���x = CFLAG:TARGET:�D���x
+		CFLAG:MASTER:同行 = 60
+		CFLAG:TARGET:同行 = 60
+		CFLAG:TARGET:デート中 = CFLAG:MASTER:現在位置 / 100
+		FLAG:デート相手 = TARGET
+		TFLAG:デート前好感度 = CFLAG:TARGET:好感度
 		TIME += 1
-		IF CFLAG:������
-			PRINTFORMW ������%CALLNAME:TARGET%�������ɘA��o����
+		IF CFLAG:負け犬
+			PRINTFORMW 嫌がる%CALLNAME:TARGET%を強引に連れ出した
 		ELSE
-			PRINTFORMW �ɂ����ɂ��Ă���%CALLNAME:TARGET%��A��ăf�[�g���邱�Ƃɂ���
+			PRINTFORMW 暇そうにしていた%CALLNAME:TARGET%を連れてデートすることにした
 		ENDIF
 	ENDIF
-;�J�����_�[
+;カレンダー
 ELSEIF RESULT == 993
-	CALL �J�����_�[
+	CALL カレンダー
 ELSEIF RESULT == 994
 	CALL SHOW_HAVE_COLLECTION()
 ELSEIF RESULT == 995
 	IF AT_HOME(MASTER)
-		INVERTBIT FLAG:�u�Ԉړ�, 1
+		INVERTBIT FLAG:瞬間移動, 1
 	ELSE
-		INVERTBIT FLAG:�u�Ԉړ�, 0
+		INVERTBIT FLAG:瞬間移動, 0
 	ENDIF
-;���Ԓ�~����
-ELSEIF RESULT == 999 && FLAG:70 == 1 && !CFLAG:���ӂ�
-	CALL ���Ԓ�~����
-	;�͂����t���O���I�t
+;時間停止解除
+ELSEIF RESULT == 999 && FLAG:70 == 1 && !CFLAG:うふふ
+	CALL 時間停止解除
+	;はだけフラグをオフ
 	TEQUIP:2 = 0
-	TEQUIP:�㔼�g�͂������ = 0
-	;�L�����S���̕��ăZ�b�e�B���O
+	TEQUIP:上半身はだけ状態 = 0
+	;キャラ全員の服再セッティング
 	FOR LOCAL,0,CHARANUM
 		CALL CLOTHES_SETTING_TRAIN(LOCAL)
-		;�㒅�E�ߍς݃t���O���I�t
+		;上着脱衣済みフラグをオフ
 		TEQUIP:LOCAL:5 = 0
-		;�g�̑���I��
-		SIF CFLAG:LOCAL:�g�̑��� == 2
-			CFLAG:LOCAL:�g�̑��� = 1
+		;身体測定終了
+		SIF CFLAG:LOCAL:身体測定 == 2
+			CFLAG:LOCAL:身体測定 = 1
 	NEXT
-;�����I��
-ELSEIF RESULT == 999 && CFLAG:���ӂ�
-	SIF CFLAG:MASTER:�C�^�Y�� == 2
+;逢瀬終了
+ELSEIF RESULT == 999 && CFLAG:うふふ
+	SIF CFLAG:MASTER:イタズラ == 2
 		CALL SET_PRANK(0,TARGET,2)
-	IF CFLAG:���ӂ� == 2
+	IF CFLAG:うふふ == 2
 			SELECTCOM = RESULT
 			TFLAG:3 = SELECTCOM
 			DOTRAIN 999
 	ELSE
 		IF FLAG:70 == 1
 			FOR LOCAL,0,CHARANUM
-				SIF CFLAG:���ӂ� == 2
+				SIF CFLAG:うふふ == 2
 					CALL SET_DERAY(5,LOCAL)
 				CALL ENDUFUFU(LOCAL)
 			NEXT
@@ -426,140 +429,149 @@ ELSEIF RESULT == 999 && CFLAG:���ӂ�
 		ELSE
 			CALL AFTER_AFFAIR
 			FOR LOCAL,1,CHARANUM
-				;���ӂӏI������Ăяo��
-				SIF CFLAG:LOCAL:���ӂ� == 1 || (CFLAG:LOCAL:�C�^�Y�� >= 1 && CFLAG:LOCAL:��������L)
+				;うふふ終了口上呼び出し
+				SIF CFLAG:LOCAL:うふふ == 1 || (CFLAG:LOCAL:イタズラ >= 1 && CFLAG:LOCAL:眠姦口上有)
 					CALL KOJO_MESSAGE_SEND("EVENT",15,LOCAL,2,0)
 				CALL ENDUFUFU(LOCAL)
 			NEXT
 			TFLAG:106 = 0
 		ENDIF
-		;MASTER�Ƃ̐ڐG�ʒu�����Z�b�g
+		;MASTERとの接触位置をリセット
 		CALL TOUCH_SET(0,0,0,1)
-		;�͂����t���O���I�t
+		;はだけフラグをオフ
 		TEQUIP:2 = 0
-		TEQUIP:�㔼�g�͂������ = 0
-		;�L�����S���̕��ăZ�b�e�B���O
+		TEQUIP:上半身はだけ状態 = 0
+		;キャラ全員の服再セッティング
 		FOR LOCAL,0,CHARANUM
 			CALL CLOTHES_SETTING_TRAIN(LOCAL)
-			;�㒅�E�ߍς݃t���O���I�t
+			;上着脱衣済みフラグをオフ
 			TEQUIP:LOCAL:5 = 0
 		NEXT
 		RETURN 1
 	ENDIF
-;�C�^�Y���I��
-ELSEIF RESULT == 999 && CFLAG:�C�^�Y�� && !CFLAG:���ӂ�
+;イタズラ終了
+ELSEIF RESULT == 999 && CFLAG:イタズラ && !CFLAG:うふふ
 	FOR LOCAL,0,CHARANUM
 		CALL SET_PRANK(0,LOCAL,1)
 	NEXT
-	;MASTER�Ƃ̐ڐG�ʒu�����Z�b�g
+	;MASTERとの接触位置をリセット
 	CALL TOUCH_SET(0,0,0,1)
-	;�͂����t���O���I�t
+	;はだけフラグをオフ
 	TEQUIP:2 = 0
-	TEQUIP:�㔼�g�͂������ = 0
-	;�L�����S���̕��ăZ�b�e�B���O
+	TEQUIP:上半身はだけ状態 = 0
+	;キャラ全員の服再セッティング
 	FOR LOCAL,0,CHARANUM
 		CALL CLOTHES_SETTING_TRAIN(LOCAL)
-		;�㒅�E�ߍς݃t���O���I�t
+		;上着脱衣済みフラグをオフ
 		TEQUIP:LOCAL:5 = 0
 	NEXT
 	RETURN 1
-;�Y���Q�I��
-ELSEIF RESULT == 999 && CFLAG:�Y���Q��
+;添い寝終了
+ELSEIF RESULT == 999 && CFLAG:添い寝中
 	FOR LOCAL,0,CHARANUM
 		CALL SET_TOGETHER(0,LOCAL,1)
 	NEXT
-	;MASTER�Ƃ̐ڐG�ʒu�����Z�b�g
+	;MASTERとの接触位置をリセット
 	CALL TOUCH_SET(0,0,0,1)
 	CALL KOJO_MESSAGE_SEND("EVENT",16,TARGET,2,0)
-	;����Ȃ�Q��
-	SIF CFLAG:TARGET:���� && !TCVAR:TARGET:�x�e��
+	;衰弱なら寝る
+	SIF CFLAG:TARGET:衰弱 && !TCVAR:TARGET:休憩中
 		CALL CHARA_SLEEP, TARGET,0
 
-	;�͂����t���O���I�t
+	;はだけフラグをオフ
 	TEQUIP:2 = 0
-	TEQUIP:�㔼�g�͂������ = 0
-	;�L�����S���̕��ăZ�b�e�B���O
+	TEQUIP:上半身はだけ状態 = 0
+	;キャラ全員の服再セッティング
 	FOR LOCAL,0,CHARANUM
 		CALL CLOTHES_SETTING_TRAIN(LOCAL)
-		;�㒅�E�ߍς݃t���O���I�t
+		;上着脱衣済みフラグをオフ
 		TEQUIP:LOCAL:5 = 0
 	NEXT
 	RETURN 1
-;�f�[�g�I��
-ELSEIF RESULT == 999 && CHK_DATENOW(CFLAG:MASTER:�f�[�g��) && CFLAG:MASTER:���݈ʒu != OMANEKIBEYA()
-	CALL �O�o�悩��A��
+;デート終了
+ELSEIF RESULT == 999 && CHK_DATENOW(CFLAG:MASTER:デート中) && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
+	CALL 外出先から帰宅
 	RETURN 1
 ELSEIF RESULT == 3000
-	TFLAG:PALAM��\�� = !TFLAG:PALAM��\��
+	TFLAG:PALAM非表示 = !TFLAG:PALAM非表示
 ELSEIF RESULT == 3001
-	TFLAG:Status��\�� = !TFLAG:Status��\��
+	TFLAG:Status非表示 = !TFLAG:Status非表示
 ELSEIF RESULT == 3002
-	TFLAG:USERCOM��\�� = !TFLAG:USERCOM��\��
+	TFLAG:USERCOM非表示 = !TFLAG:USERCOM非表示
 ELSEIF RESULT == 3003
-	TFLAG:LOOK��\�� = !TFLAG:LOOK��\��
+	TFLAG:LOOK非表示 = !TFLAG:LOOK非表示
 	
-;���\�[�X�\���֘A
+;リソース表示関連
 ELSEIF RESULT == 3100
-	;�\���ݒ�̐؂�ւ�
-	FLAG:�摜�\���ݒ� = !FLAG:�摜�\���ݒ�
+	;表示設定の切り替え
+	FLAG:画像表示設定 = !FLAG:画像表示設定
 ELSEIF RESULT == 3101
-	;�摜�\���l�� -
-	FLAG:�摜�\�� = MAX(FLAG:�摜�\��-1,1)
+	;画像表示人数 -
+	FLAG:画像表示 = MAX(FLAG:画像表示-1,1)
 	
 ELSEIF RESULT == 3102
-	;�摜�\���l�� +
-	FLAG:�摜�\�� = MIN(FLAG:�摜�\��+1,10)
+	;画像表示人数 +
+	FLAG:画像表示 = MIN(FLAG:画像表示+1,10)
 ELSEIF RESULT == 3103
-	;�\���ʒu�؂�ւ�
-	FLAG:�摜�\���ʒu = !FLAG:�摜�\���ʒu
+	;表示位置切り替え
+	FLAG:画像表示位置 = !FLAG:画像表示位置
 
 ELSEIF RESULT == 3104
-	;�g�\�� ON/OFF
-	FLAG:�摜�g�\�� = !FLAG:�摜�g�\��
+	;枠表示 ON/OFF
+	FLAG:画像枠表示 = !FLAG:画像枠表示
 ELSEIF RESULT == 3105
-	FLAG:�����G��� = !FLAG:�����G���
+	FLAG:立ち絵種類 = !FLAG:立ち絵種類
 ELSEIF RESULT == 3106
 	isModifier = MAX(isModifier - 10, -50)
 ELSEIF RESULT == 3107
 	isModifier = MIN(isModifier + 10, 50)
 ELSEIF RESULT == 3108
-	FLAG:���������\�� = !FLAG:���������\��
+	FLAG:巨乳差分表示 = !FLAG:巨乳差分表示
 ELSEIF RESULT == 3109
-	FLAG:�ǉ��G�t�F�N�g = !FLAG:�ǉ��G�t�F�N�g
+	FLAG:追加エフェクト = !FLAG:追加エフェクト
 ELSEIF RESULT == 3110
-	CFLAG:TARGET:�����ւ��K�p = !CFLAG:TARGET:�����ւ��K�p
+	CFLAG:TARGET:差し替え適用 = !CFLAG:TARGET:差し替え適用
+ELSEIF RESULT == 3111
+	IF FLAG:マルチサイズ
+		FLAG:マルチサイズ = !FLAG:マルチサイズ
+		デフォルトキャラ画像横幅 = 180
+	ELSEIF デフォルトキャラ画像横幅 == 180
+		デフォルトキャラ画像横幅 = 270
+	ELSE
+		FLAG:マルチサイズ = !FLAG:マルチサイズ
+	ENDIF
 ELSEIF RESULT == 9999
 	FOR LOCAL,1,CHARANUM
-		PRINTFORMLC %CALLNAME:LOCAL% ���݈ʒu�F{CFLAG:LOCAL:���݈ʒu}
+		PRINTFORMLC %CALLNAME:LOCAL% 現在位置：{CFLAG:LOCAL:現在位置}
 	NEXT
 ENDIF
-TFLAG:Info�\���� = 0
+TFLAG:Info表示中 = 0
 RETURN 0
 
 ;FileName_USERCOM.ERB ------------------------------ Rev1.00
-;TARGET�ύX����
+;TARGET変更処理
 ;CALL		USER
 ;ARG		VOID
 ;RETURN		VOID
 ;COMMENT	
 ;-----------------------------------------------------------
 @TARGET_CHANGE
-PRINTFORML %CALLNAME:TARGET%�̑�������Ă��܂�
-PRINTL [0] - �߂�
+PRINTFORML %CALLNAME:TARGET%の相手をしています
+PRINTL [0] - 戻る
 FOR LOCAL,1,CHARANUM
-	SIF CFLAG:LOCAL:���݈ʒu == CFLAG:MASTER:���݈ʒu
-		PRINTFORML [{LOCAL}] - %CALLNAME:LOCAL% (�D���x:{CFLAG:LOCAL:2})
+	SIF CFLAG:LOCAL:現在位置 == CFLAG:MASTER:現在位置
+		PRINTFORML [{LOCAL}] - %CALLNAME:LOCAL% (好感度:{CFLAG:LOCAL:2})
 NEXT
 INPUT
 IF RESULT <= 0 || RESULT >= CHARANUM
 	RETURN 0
-ELSEIF CFLAG:RESULT:���݈ʒu == CFLAG:MASTER:���݈ʒu
+ELSEIF CFLAG:RESULT:現在位置 == CFLAG:MASTER:現在位置
 	TFLAG:104 = RESULT
 ENDIF
 
 ;----------------------------------------------------------
 ;FileName_USERCOM.ERB ------------------------------ Rev1.00
-;����\�������i�������j
+;履歴表示処理（未実装）
 ;CALL		SYSTEM
 ;ARG		VOID
 ;RETURN		VOID
@@ -569,67 +581,67 @@ ENDIF
 WAIT
 
 ;FileName_USERCOM.ERB ------------------------------ Rev1.00
-;����R�}���h�̐��۔���
+;日常コマンドの成否判定
 ;CALL					USER
-;ARG:0�i�����ő�l		�R�}���h���̐��ۏ����̍ő�l
-;ARG:1�i�����l			�R�}���h���̐����l
-;ARG:2�i�听���␳�l	�R�}���h���̑听���ɑ΂���␳�l
+;ARG:0（条件最大値		コマンド事の成否条件の最大値
+;ARG:1（成功値			コマンド事の成功値
+;ARG:2（大成功補正値	コマンド事の大成功に対する補正値
 ;RETURN		VOID
-;COMMENT	�e�R�}���h�ɎU��΂��Ă��鐬�۔�����ꊇ
+;COMMENT	各コマンドに散らばっている成否判定を一括
 ;-------------------------------------------------
-@SUC_FAIL(�����ő�l,�����l,�听���␳�l)
-#DIM �����ő�l
-#DIM �����l
-#DIM �����l
-#DIM �听���␳�l
+@SUC_FAIL(条件最大値,成功値,大成功補正値)
+#DIM 条件最大値
+#DIM 条件値
+#DIM 成功値
+#DIM 大成功補正値
 
-SIF !�����ő�l
-	�����ő�l = 100
+SIF !条件最大値
+	条件最大値 = 100
 
-�����l = RAND:�����ő�l
+条件値 = RAND:条件最大値
 
-SIF !�����l
-	�����l = MIN(90 + GET_SUCCESS_RATE() / 5, 99)
+SIF !成功値
+	成功値 = MIN(90 + GET_SUCCESS_RATE() / 5, 99)
 
 SELECTCASE TFLAG:192
-	;�ʏ�
+	;通常
 	CASE 0
-		;�听��
-		IF �����l <= 9 + �听���␳�l
+		;大成功
+		IF 条件値 <= 9 + 大成功補正値
 			TFLAG:193 = 1
-		;���s
-		ELSEIF �����l >= �����l
+		;失敗
+		ELSEIF 条件値 >= 成功値
 			TFLAG:193 = -1
-		;����
+		;成功
 		ELSE
 			TFLAG:193 = 0
 		ENDIF
-	;��������or�听��(�����������͑听�����₷���悤��
+	;強制成功or大成功(強制成功時は大成功しやすいように
 	CASE 1
-		;�听��
-		IF �����l <= 19 + �听���␳�l / 2
+		;大成功
+		IF 条件値 <= 19 + 大成功補正値 / 2
 			TFLAG:193 = 1
-		;����
+		;成功
 		ELSE
 			TFLAG:193 = 0
 		ENDIF
-	;�������sor�R�}���h�I��
+	;強制失敗orコマンド終了
 	CASE -1,-2
 		TFLAG:193 = -1
 ENDSELECT
-�����ő�l = 0
-�����l = 0
-�����l = 0
-�听���␳�l = 0
+条件最大値 = 0
+条件値 = 0
+成功値 = 0
+大成功補正値 = 0
 
 @SOMATOMETRY(ARG)
-PRINTFORML %CALLNAME:ARG%�̐g�̑�����s����
+PRINTFORML %CALLNAME:ARG%の身体測定を行った
 CALL MAKE_SIZE(ARG)
-CFLAG:ARG:�g�̑��� = 1
+CFLAG:ARG:身体測定 = 1
 CALL SHOW_SIZE(ARG)
-CALL ASK_YN("�đ��肷��","����ł悵")
+CALL ASK_YN("再測定する","これでよし")
 IF !RESULT
-	CFLAG:ARG:�g�̑��� = 2
+	CFLAG:ARG:身体測定 = 2
 	RESTART
 ENDIF
 

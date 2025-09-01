@@ -1,23 +1,23 @@
+﻿;-------------------------------------------------
+;身長・体重・3サイズの表示処理
 ;-------------------------------------------------
-;�g���E�̏d�E3�T�C�Y�̕\������
-;-------------------------------------------------
-;BASE:20 �c �g��
-;BASE:21 �c �̏d
-;BASE:22 �c �o�X�g
-;BASE:23 �c �E�F�X�g
-;BASE:24 �c �q�b�v
-;MAXBASE:20 �c �g���W��
-;MAXBASE:21 �c �̏d�W��
-;MAXBASE:22 �c �o�X�g�W��
-;MAXBASE:23 �c �E�F�X�g�W��
-;MAXBASE:24 �c �q�b�v�W��
+;BASE:20 … 身長
+;BASE:21 … 体重
+;BASE:22 … バスト
+;BASE:23 … ウェスト
+;BASE:24 … ヒップ
+;MAXBASE:20 … 身長係数
+;MAXBASE:21 … 体重係数
+;MAXBASE:22 … バスト係数
+;MAXBASE:23 … ウェスト係数
+;MAXBASE:24 … ヒップ係数
 
 @MAKE_SIZE, ARG
-;�g�̑���t���O�������Ă���ꍇ�͌W���𐶐�
-;�g�̑���ς݂����ݒ�̏ꍇ������
-;CSV�ɋL������Ă��Ȃ��ꍇ�̕W���l��1000
+;身体測定フラグが立っている場合は係数を生成
+;身体測定済みかつ未設定の場合も生成
+;CSVに記入されていない場合の標準値は1000
 VARSET LOCAL
-IF CFLAG:ARG:�g�̑��� == 2 || (CFLAG:ARG:�g�̑��� == 1 && (MAXBASE:ARG:�g�� == 0 || MAXBASE:ARG:�̏d == 0 || MAXBASE:ARG:�o�X�g == 0 || MAXBASE:ARG:�E�F�X�g == 0 || MAXBASE:ARG:�q�b�v == 0))
+IF CFLAG:ARG:身体測定 == 2 || (CFLAG:ARG:身体測定 == 1 && (MAXBASE:ARG:身長 == 0 || MAXBASE:ARG:体重 == 0 || MAXBASE:ARG:バスト == 0 || MAXBASE:ARG:ウェスト == 0 || MAXBASE:ARG:ヒップ == 0))
 	FOR LOCAL, 20, 25
 		MAXBASE:ARG:LOCAL = CSVBASE(ARG,LOCAL)
 		SIF MAXBASE:ARG:LOCAL == 0
@@ -26,162 +26,162 @@ IF CFLAG:ARG:�g�̑��� == 2 || (CFLAG:ARG:�g�̑��� == 1 && (MAXBASE:ARG:�g�� == 0
 	NEXT
 ENDIF
 
-;===�g���̎Z�o===
-;��{�l
-BASE:ARG:�g�� = (TALENT:ARG:���� == 2) ? 1700 # 1500
-BASE:ARG:�g�� = BASE:ARG:�g�� * MAXBASE:ARG:�g�� / 1000
+;===身長の算出===
+;基本値
+BASE:ARG:身長 = (TALENT:ARG:性別 == 2) ? 1700 # 1500
+BASE:ARG:身長 = BASE:ARG:身長 * MAXBASE:ARG:身長 / 1000
 
-;�̌^�␳
-IF TALENT:ARG:�̌^ == -2
-	TIMES BASE:ARG:�g��, 0.80
-ELSEIF TALENT:ARG:�̌^ == -1
-	TIMES BASE:ARG:�g��, 0.90
-ELSEIF TALENT:ARG:�̌^ == 1
-	TIMES BASE:ARG:�g��, 1.10
-ELSEIF TALENT:ARG:�̌^ == 2
-	TIMES BASE:ARG:�g��, 1.20
-ELSEIF TALENT:ARG:�̌^ == 3
-	TIMES BASE:ARG:�g��, 1.50
+;体型補正
+IF TALENT:ARG:体型 == -2
+	TIMES BASE:ARG:身長, 0.80
+ELSEIF TALENT:ARG:体型 == -1
+	TIMES BASE:ARG:身長, 0.90
+ELSEIF TALENT:ARG:体型 == 1
+	TIMES BASE:ARG:身長, 1.10
+ELSEIF TALENT:ARG:体型 == 2
+	TIMES BASE:ARG:身長, 1.20
+ELSEIF TALENT:ARG:体型 == 3
+	TIMES BASE:ARG:身長, 1.50
 ENDIF
 
-;===�E�F�X�g�̎Z�o===
-;��{�l
-BASE:ARG:�E�F�X�g = BASE:ARG:�g�� * 40 / 100
-BASE:ARG:�E�F�X�g = BASE:ARG:�E�F�X�g * MAXBASE:ARG:�E�F�X�g / 1000
+;===ウェストの算出===
+;基本値
+BASE:ARG:ウェスト = BASE:ARG:身長 * 40 / 100
+BASE:ARG:ウェスト = BASE:ARG:ウェスト * MAXBASE:ARG:ウェスト / 1000
 
-;�̌^�␳
-IF TALENT:ARG:�̌^ == -2
-	TIMES BASE:ARG:�E�F�X�g, 1.16
-ELSEIF TALENT:ARG:�̌^ == -1
-	TIMES BASE:ARG:�E�F�X�g, 1.08
+;体型補正
+IF TALENT:ARG:体型 == -2
+	TIMES BASE:ARG:ウェスト, 1.16
+ELSEIF TALENT:ARG:体型 == -1
+	TIMES BASE:ARG:ウェスト, 1.08
 ENDIF
 
-;���̑��␳
-SIF TALENT:ARG:����
-	TIMES BASE:ARG:�E�F�X�g, 0.95
+;その他補正
+SIF TALENT:ARG:魅力
+	TIMES BASE:ARG:ウェスト, 0.95
 
-;===�o�X�g�̎Z�o===
-;��{�l
-BASE:ARG:�o�X�g = BASE:ARG:�g�� * 51 / 100
-BASE:ARG:�o�X�g = BASE:ARG:�o�X�g * MAXBASE:ARG:�o�X�g / 1000
+;===バストの算出===
+;基本値
+BASE:ARG:バスト = BASE:ARG:身長 * 51 / 100
+BASE:ARG:バスト = BASE:ARG:バスト * MAXBASE:ARG:バスト / 1000
 
-;�o�X�g�T�C�Y�␳
-IF TALENT:ARG:�o�X�g�T�C�Y == -2
-	TIMES BASE:ARG:�o�X�g, 0.84
-ELSEIF TALENT:ARG:�o�X�g�T�C�Y == -1
-	TIMES BASE:ARG:�o�X�g, 0.92
-ELSEIF TALENT:ARG:�o�X�g�T�C�Y == 1
-	TIMES BASE:ARG:�o�X�g, 1.08
-ELSEIF TALENT:ARG:�o�X�g�T�C�Y == 2
-	TIMES BASE:ARG:�o�X�g, 1.16
+;バストサイズ補正
+IF TALENT:ARG:バストサイズ == -2
+	TIMES BASE:ARG:バスト, 0.84
+ELSEIF TALENT:ARG:バストサイズ == -1
+	TIMES BASE:ARG:バスト, 0.92
+ELSEIF TALENT:ARG:バストサイズ == 1
+	TIMES BASE:ARG:バスト, 1.08
+ELSEIF TALENT:ARG:バストサイズ == 2
+	TIMES BASE:ARG:バスト, 1.16
 ENDIF
 
-;�a���o�ɂ��␳
-BASE:ARG:�o�X�g = BASE:ARG:�o�X�g * (1000 + MIN(ABL:ARG:�a���o, 100)) / 1000
+;Ｂ感覚による補正
+BASE:ARG:バスト = BASE:ARG:バスト * (1000 + MIN(ABL:ARG:Ｂ感覚, 100)) / 1000
 
-;���̑��␳
-SIF TALENT:ARG:����
-	TIMES BASE:ARG:�o�X�g, 1.05
+;その他補正
+SIF TALENT:ARG:魅力
+	TIMES BASE:ARG:バスト, 1.05
 
-;�A���_�[�o�X�g�ȉ��Ȃ�␳
-BASE:ARG:�o�X�g = MAX(BASE:ARG:�g�� * 43 / 100, BASE:ARG:�o�X�g)
+;アンダーバスト以下なら補正
+BASE:ARG:バスト = MAX(BASE:ARG:身長 * 43 / 100, BASE:ARG:バスト)
 
-;===�q�b�v�̎Z�o===
-;��{�l
-BASE:ARG:�q�b�v = BASE:ARG:�g�� * 53 / 100
-BASE:ARG:�q�b�v = BASE:ARG:�q�b�v * MAXBASE:ARG:�q�b�v / 1000
+;===ヒップの算出===
+;基本値
+BASE:ARG:ヒップ = BASE:ARG:身長 * 53 / 100
+BASE:ARG:ヒップ = BASE:ARG:ヒップ * MAXBASE:ARG:ヒップ / 1000
 
-;���̑��␳
-SIF TALENT:ARG:����
-	TIMES BASE:ARG:�q�b�v, 1.05
+;その他補正
+SIF TALENT:ARG:魅力
+	TIMES BASE:ARG:ヒップ, 1.05
 
-;===�̏d�̎Z�o===
-;��{�l
-BASE:ARG:�̏d = BASE:ARG:�g�� * BASE:ARG:�g�� / 5000
-BASE:ARG:�̏d = BASE:ARG:�̏d * MAXBASE:ARG:�̏d / 1000
+;===体重の算出===
+;基本値
+BASE:ARG:体重 = BASE:ARG:身長 * BASE:ARG:身長 / 5000
+BASE:ARG:体重 = BASE:ARG:体重 * MAXBASE:ARG:体重 / 1000
 
-;�̌^�␳
-IF TALENT:ARG:�̌^ == -2
-	TIMES BASE:ARG:�̏d, 0.80
-ELSEIF TALENT:ARG:�̌^ == -1
-	TIMES BASE:ARG:�̏d, 0.90
-ELSEIF TALENT:ARG:�̌^ == 1
-	TIMES BASE:ARG:�̏d, 1.10
-ELSEIF TALENT:ARG:�̌^ == 2
-	TIMES BASE:ARG:�̏d, 1.20
-ELSEIF TALENT:ARG:�̌^ == 3
-	TIMES BASE:ARG:�̏d, 1.50
-ELSEIF TALENT:ARG:�̌^ == 5
-	TIMES BASE:ARG:�̏d, 10.00
+;体型補正
+IF TALENT:ARG:体型 == -2
+	TIMES BASE:ARG:体重, 0.80
+ELSEIF TALENT:ARG:体型 == -1
+	TIMES BASE:ARG:体重, 0.90
+ELSEIF TALENT:ARG:体型 == 1
+	TIMES BASE:ARG:体重, 1.10
+ELSEIF TALENT:ARG:体型 == 2
+	TIMES BASE:ARG:体重, 1.20
+ELSEIF TALENT:ARG:体型 == 3
+	TIMES BASE:ARG:体重, 1.50
+ELSEIF TALENT:ARG:体型 == 5
+	TIMES BASE:ARG:体重, 10.00
 ENDIF
 
-;���̑��␳
-SIF TALENT:ARG:����
-	TIMES BASE:ARG:�̏d, 0.95
+;その他補正
+SIF TALENT:ARG:魅力
+	TIMES BASE:ARG:体重, 0.95
 
 @SHOW_SIZE, ARG
-#DIM L_PENIS,20 ; P�T�C�Y�v�Z�p
-;LOCAL:21 �c �D�P���̑̏d�̌v�Z�l
-;LOCAL:23 �c �D�P���̃E�F�X�g�̌v�Z�l
+#DIM L_PENIS,20 ; Pサイズ計算用
+;LOCAL:21 … 妊娠時の体重の計算値
+;LOCAL:23 … 妊娠時のウェストの計算値
 VARSET LOCAL
 CALL MAKE_SIZE, ARG
-IF CFLAG:ARG:�g�̑��� == 0
+IF CFLAG:ARG:身体測定 == 0
 	PRINTL
-	PRINTFORML �� �T�C�Y ��-------------------------------------------------------------------------
-	PRINTL  ������
+	PRINTFORML □ サイズ □-------------------------------------------------------------------------
+	PRINTL  未測定
 ELSE
 	PRINTL
-	PRINT �� 
-	CALL PRINTBUTTON_EX("[�T�C�Y]",160,TFLAG:160)
-	PRINTL ��------------------------------------------------------------------------
-	IF !TFLAG:�T�C�Y�\��
-		;�v���C���[�̐g���E�̏d�͕s��
-		IF ARG == NO:0 && TALENT:ARG:���� == 2
-			PRINTFORM  �g��:???cm  �̏d:??kg
+	PRINT □ 
+	CALL PRINTBUTTON_EX("サイズ",160,TFLAG:160)
+	PRINTL  □------------------------------------------------------------------------
+	IF !TFLAG:サイズ表示
+		;プレイヤーの身長・体重は不明
+		IF ARG == NO:0 && TALENT:ARG:性別 == 2
+			PRINTFORM  身長:???cm  体重:??kg
 		ELSE
-			;�g��
-			CALL ShowScaleInCM(ARG, BASE:ARG:�g��, " �g��:")
-			;�̏d
-			IF TALENT:ARG:�D�P
-				;�g��150cm��10kg���x����
-				LOCAL:21 = BASE:ARG:�̏d + (BASE:ARG:�g�� * BASE:ARG:�g�� * CFLAG:ARG:�D�P�o�ߓ��� / 2250000)
-				PRINTFORM    �̏d:{LOCAL:21 / 10}.{LOCAL:21 % 10}\@ TALENT:ARG:�̌^ == -5? g# kg\@
-				PRINTFORML  �D�P�O({BASE:ARG:�̏d / 10}.{BASE:ARG:�̏d % 10}\@ TALENT:ARG:�̌^ == -5? g# kg\@)
+			;身長
+			CALL ShowScaleInCM(ARG, BASE:ARG:身長, " 身長:")
+			;体重
+			IF TALENT:ARG:妊娠
+				;身長150cmで10kg程度増加
+				LOCAL:21 = BASE:ARG:体重 + (BASE:ARG:身長 * BASE:ARG:身長 * CFLAG:ARG:妊娠経過日数 / 2250000)
+				PRINTFORM    体重:{LOCAL:21 / 10}.{LOCAL:21 % 10}\@ TALENT:ARG:体型 == -5? g# kg\@
+				PRINTFORML  妊娠前({BASE:ARG:体重 / 10}.{BASE:ARG:体重 % 10}\@ TALENT:ARG:体型 == -5? g# kg\@)
 			ELSE
-				;���l�̑̏d��1/10^3
-				PRINTFORML    �̏d:{BASE:ARG:�̏d / 10}.{BASE:ARG:�̏d % 10}\@ TALENT:ARG:�̌^ == -5? g# kg\@
+				;小人の体重は1/10^3
+				PRINTFORML    体重:{BASE:ARG:体重 / 10}.{BASE:ARG:体重 % 10}\@ TALENT:ARG:体型 == -5? g# kg\@
 			ENDIF
 		ENDIF
-		;[�I�g�R]������3�T�C�Y�͕\�����Ȃ�
-		IF TALENT:ARG:���� != 2
-			;�o�X�g
-			CALL ShowScaleInCM(ARG, BASE:ARG:�o�X�g, "   �a:")
+		;[オトコ]持ちは3サイズは表示しない
+		IF TALENT:ARG:性別 != 2
+			;バスト
+			CALL ShowScaleInCM(ARG, BASE:ARG:バスト, "   Ｂ:")
 			PRINTFORM %LOCALS:0%
 			CALL PRINT_CUPSIZE, ARG
-			;�E�F�X�g
-			IF TALENT:ARG:�D�P
-				;�g��150cm��30cm���x����
-				LOCAL:23 = BASE:ARG:�E�F�X�g + (BASE:ARG:�g�� * CFLAG:ARG:�D�P�o�ߓ��� / 500)
-				CALL ShowScaleInCM(ARG, LOCAL:23, "/ �v:")
-				CALL ShowScaleInCM(ARG, BASE:ARG:�E�F�X�g, " �D�P�O(")
+			;ウェスト
+			IF TALENT:ARG:妊娠
+				;身長150cmで30cm程度増加
+				LOCAL:23 = BASE:ARG:ウェスト + (BASE:ARG:身長 * CFLAG:ARG:妊娠経過日数 / 500)
+				CALL ShowScaleInCM(ARG, LOCAL:23, "/ Ｗ:")
+				CALL ShowScaleInCM(ARG, BASE:ARG:ウェスト, " 妊娠前(")
 				PRINTPLAIN )/
 			ELSE
-				CALL ShowScaleInCM(ARG, BASE:ARG:�E�F�X�g, "/ �v:")
+				CALL ShowScaleInCM(ARG, BASE:ARG:ウェスト, "/ Ｗ:")
 				PRINTFORM /
 			ENDIF
-			;�q�b�v
-			CALL ShowScaleInCM(ARG, BASE:ARG:�q�b�v, " �g:")
+			;ヒップ
+			CALL ShowScaleInCM(ARG, BASE:ARG:ヒップ, " Ｈ:")
 			PRINTFORML 
 		ENDIF
 		IF HAS_PENIS(ARG)
-			;�o
+			;Ｐ
 			CALL GET_PENIS_SIZE, L_PENIS, ARG
-			CALL ShowScaleInCM(ARG, L_PENIS:1, " �o:")
-			CALL ShowScaleInCM(ARG, L_PENIS:5, " ���a�F")
-			CALL ShowScaleInCM(ARG, L_PENIS:8, "  �i���펞:")
-			CALL ShowScaleInCM(ARG, L_PENIS:7, " ���a�F")
+			CALL ShowScaleInCM(ARG, L_PENIS:1, " Ｐ:")
+			CALL ShowScaleInCM(ARG, L_PENIS:5, " 直径：")
+			CALL ShowScaleInCM(ARG, L_PENIS:8, "  （平常時:")
+			CALL ShowScaleInCM(ARG, L_PENIS:7, " 直径：")
 			PRINTPLAIN )
-			CALL ShowScaleInCM(ARG, L_PENIS:11, " �Ћʒ��a�F")
+			CALL ShowScaleInCM(ARG, L_PENIS:11, " 片玉直径：")
 			PRINTFORML 
 		ENDIF
 	ENDIF
@@ -191,73 +191,73 @@ PRINTL
 
 
 @PRINT_CUPSIZE, ARG
-;�o�X�g�̃J�b�v�T�C�Y����
-SPLIT "(-) ,(AAA) ,(AA) ,(A) ,(B) ,(C) ,(D) ,(E) ,(F) ,(G) ,(H) ,(I) ,(J) ,(K) ,(L) ,(M) ,(N) ,(O) ,(P) ,(Q) ,(R) ,(S) ,(T) ,(U) ,(V) ,(W) ,(X) ,(Y) ,(Z) ,(Z+) ,(�K�i�O) ",",",LOCALS
-;��{�l
-LOCAL = (BASE:ARG:�o�X�g - (BASE:ARG:�g�� * 43 / 100)) / 25
+;バストのカップサイズ生成
+SPLIT "(-) ,(AAA) ,(AA) ,(A) ,(B) ,(C) ,(D) ,(E) ,(F) ,(G) ,(H) ,(I) ,(J) ,(K) ,(L) ,(M) ,(N) ,(O) ,(P) ,(Q) ,(R) ,(S) ,(T) ,(U) ,(V) ,(W) ,(X) ,(Y) ,(Z) ,(Z+) ,(規格外) ",",",LOCALS
+;基本値
+LOCAL = (BASE:ARG:バスト - (BASE:ARG:身長 * 43 / 100)) / 25
 
-;���l��1/10
-SIF TALENT:ARG:�̌^ == -5
+;小人は1/10
+SIF TALENT:ARG:体型 == -5
 	TIMES LOCAL, 0.10
 
-;������ϐ����኱�s���R�Ȃ̂Ŗ������쐬
+;文字列変数が若干不自由なので無理やり作成
 LOCAL = LIMIT(LOCAL, 0, 30)
 LOCALS:0 = %LOCALS:(LOCAL)%
 PRINTFORM %LOCALS:0%
 
 
 
-; �y�j�X�e��T�C�Y�擾 ���e�͊e����������Q��
+; ペニス各種サイズ取得 内容は各代入部分を参照
 @GET_PENIS_SIZE(L_PENIS, ARG)
 #DIM REF L_PENIS,0
 #DIM L_PSCALE
 
-; �����p�V�[�h�l
-L_PENIS:0 = BASE:ARG:�g��*100 + BASE:ARG:�E�F�X�g*10 + BASE:ARG:�q�b�v
+; 長さ用シード値
+L_PENIS:0 = BASE:ARG:身長*100 + BASE:ARG:ウェスト*10 + BASE:ARG:ヒップ
 
-; NOISE2()�͕��ϕt�߂̒l���o�₷���̂ŁA�ɒ[�Ȓl�̓��A�ȑ��݂ɂȂ�B����Ȋ����Ő��l���l����
+; NOISE2()は平均付近の値が出やすいので、極端な値はレアな存在になる。そんな感じで数値を考える
 
-; �`��̋�̓I�ȃT�C�Y�̃X�P�[���������܂����킩���ĂȂ��̂œK���ɏ����܂���
-; �ł���������Ɨc���̌^�{�`��=1�̂Ƃ�������ƕs���R�Ȋ����ɂȂ�B����TALENT:�`��͐�ΓI�ȕ]���Ȃ̂������ڂ̊��ɂ͂Ƃ����Ӗ��Ȃ̂��R���K���J���i�C
-; �Ƃ肠�������낢��ł�����i���Ε]���j�ł���Ƃ���
-IF TALENT:ARG:�`�� == 1 ; �����n
+; 形状の具体的なサイズのスケール感がいまいちわかってないので適当に書きました
+; でもこうすると幼児体型＋形状=1のときちょっと不自然な感じになる。このTALENT:形状は絶対的な評価なのか見た目の割にはという意味なのかコレガワカラナイ
+; とりあえずいろいろできる方（相対評価）でやっといた
+IF TALENT:ARG:形状 == 1 ; 未成熟
 	L_PSCALE = (NOISE2(L_PENIS:0, 25) + 45)
-ELSEIF TALENT:ARG:�`�� == 2 ; �d��
+ELSEIF TALENT:ARG:形状 == 2 ; 租賃
 	L_PSCALE = (NOISE2(L_PENIS:0, 30) + 70)
-ELSEIF TALENT:ARG:�`�� == 6 ; ����Ԃ�
+ELSEIF TALENT:ARG:形状 == 6 ; ごんぶと
 	L_PSCALE = (NOISE2(L_PENIS:0, 100) + 175)
-ELSEIF TALENT:ARG:�`�� == 10 ; �n����
+ELSEIF TALENT:ARG:形状 == 10 ; 馬並み
 	L_PSCALE = (NOISE2(L_PENIS:0, 125) + 275)
-ELSE ; �ʏ�
-	; 150cm�̐g���ɑ΂���10.0cm�`17.5cm�����E�Ƃ��Ă݂�
+ELSE ; 通常
+	; 150cmの身長に対して10.0cm～17.5cmを限界としてみる
 	L_PSCALE = (NOISE2(L_PENIS:0, 75) + 100)
 ENDIF
-; �����B�g���ɉ����ă��T�C�Y�B150cm�����Ɋg��k��
-L_PENIS:1 = BASE:ARG:�g�� * L_PSCALE / 1500
+; 長さ。身長に応じてリサイズ。150cmを境に拡大縮小
+L_PENIS:1 = BASE:ARG:身長 * L_PSCALE / 1500
 
-; �ޏk�� �Ƃ肠����25%�`75%
+; 萎縮率 とりあえず25%～75%
 L_PENIS:2 = NOISE2(L_PENIS:0 * 10 + 100, 50) + 25
-; �ޏk��T�C�Y
+; 萎縮後サイズ
 L_PENIS:8 = L_PENIS:1 * L_PENIS:2 / 100
 
-; �����p�V�[�h�l
-L_PENIS:9 = BASE:ARG:�g��*1 + BASE:ARG:�E�F�X�g*100 + BASE:ARG:�q�b�v*10
-; �����W��
+; 太さ用シード値
+L_PENIS:9 = BASE:ARG:身長*1 + BASE:ARG:ウェスト*100 + BASE:ARG:ヒップ*10
+; 太さ係数
 L_PENIS:3 = (NOISE2(L_PENIS:9, 30) + 85)
-; ����(��)
+; 太さ(周)
 L_PENIS:4 = L_PENIS:1 * 80 * L_PENIS:3 / 10000
-; ����(���a)
+; 太さ(直径)
 L_PENIS:5 = L_PENIS:4 * 1000000 / 3141592
-; ���펞����(��)
+; 平常時太さ(周)
 L_PENIS:6 = L_PENIS:1 * 60 * L_PENIS:3 / 10000
-; ���펞����(���a)
+; 平常時太さ(直径)
 L_PENIS:7 = L_PENIS:6 * 1000000 / 3141592
 
-;�ʗp�V�[�h�l
-L_PENIS:10 = BASE:ARG:�g��*10 + BASE:ARG:�E�F�X�g*1 + BASE:ARG:�q�b�v*100
-; �Ћʒ��a �Ƃ肠�������񂿂�̑傫���ɔ��
+;玉用シード値
+L_PENIS:10 = BASE:ARG:身長*10 + BASE:ARG:ウェスト*1 + BASE:ARG:ヒップ*100
+; 片玉直径 とりあえずちんちんの大きさに比例
 L_PENIS:11 = L_PENIS:1 * 18 * (NOISE2(L_PENIS:10, 40) + 80) / 10000
-; �܉���
+; 袋横幅
 L_PENIS:12 = L_PENIS:11 * 210 / 100
 
 @ShowScaleInCM(C_ID, SIZE, ARGS)
@@ -265,7 +265,7 @@ L_PENIS:12 = L_PENIS:11 * 210 / 100
 #DIM SIZE
 
 PRINTFORM %ARGS%
-IF TALENT:C_ID:�̌^ == -5
+IF TALENT:C_ID:体型 == -5
 	PRINTFORM {SIZE / 100}.{SIZE % 100 / 10}{SIZE % 10}cm
 ELSE
 	PRINTFORM {SIZE / 10}.{SIZE % 10}cm

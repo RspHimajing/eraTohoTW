@@ -1,66 +1,66 @@
-;-------------------------------------------------
-;������K�˂�
+﻿;-------------------------------------------------
+;部屋を訪ねる
 ;-------------------------------------------------
 @COM697
-#DIM �Ǝ�
-#DIM ���i
-#DIM ���C
-#DIM �����̉���
+#DIM 家主
+#DIM 嫉妬
+#DIM 浮気
+#DIM 部屋の汚れ
 FOR LOCAL,1,CHARANUM
-	IF CFLAG:LOCAL:����ʒu == CFLAG:MASTER:���݈ʒu
-		SIF CFLAG:LOCAL:�o��
+	IF CFLAG:LOCAL:自宅位置 == CFLAG:MASTER:現在位置
+		SIF CFLAG:LOCAL:出禁
 			CONTINUE
 		SIF LOCAL == TARGET
 			CONTINUE
-		SIF CFLAG:LOCAL:��݈����
+		SIF CFLAG:LOCAL:弱み握られ
 			SETCOLOR C_AQUA
-		SIF CFLAG:LOCAL:���݈ʒu != SUKIMA() || !VISIT(LOCAL) || CFLAG:LOCAL:���_���K || BASE:LOCAL:�̗� < 1000
+		SIF CFLAG:LOCAL:現在位置 != SUKIMA() || !VISIT(LOCAL) || CFLAG:LOCAL:拠点来訪 || BASE:LOCAL:体力 < 1000
 			SETCOLOR C_GRAY
 		PRINTFORML [{LOCAL}] %OMANEKI_PLACE(LOCAL)%
 		RESETCOLOR
 	ENDIF
 NEXT
 DRAWLINE
-PRINTL [999] ��߂�
+PRINTL [999] やめる
 INPUT
 SIF RESULT == 999
 	RETURN -1
-SIF CFLAG:RESULT:����ʒu != CFLAG:MASTER:���݈ʒu
+SIF CFLAG:RESULT:自宅位置 != CFLAG:MASTER:現在位置
 	RETURN -1
 
-�Ǝ� = RESULT
+家主 = RESULT
 
-;�ʂ̎q�ƃf�[�g��
-IF FLAG:�f�[�g����
-	PRINTFORMW %OMANEKI_PLACE(�Ǝ�)%�ɓ��낤�Ƃ������A%CALLNAME:(FLAG:�f�[�g����)%�Ɏv���������ɂ܂ꂽ
+;別の子とデート中
+IF FLAG:デート相手
+	PRINTFORMW %OMANEKI_PLACE(家主)%に入ろうとしたが、%CALLNAME:(FLAG:デート相手)%に思いっきり睨まれた
 	RETURN -1
 ENDIF
 
-;�����ĂȂ����`�F�b�N
-���C = 0
-���i = 0
+;見られてないかチェック
+浮気 = 0
+嫉妬 = 0
 FOR LOCAL,1,CHARANUM
-	IF LOCAL != �Ǝ� && CFLAG:LOCAL:���݈ʒu == CFLAG:MASTER:���݈ʒu
+	IF LOCAL != 家主 && CFLAG:LOCAL:現在位置 == CFLAG:MASTER:現在位置
 		SIF LOCAL == 60
-			���i = 60
-		SIF TALENT:LOCAL:���� && CFLAG:LOCAL:�M���x < 1000
-			���C = LOCAL
+			嫉妬 = 60
+		SIF TALENT:LOCAL:恋慕 && CFLAG:LOCAL:信頼度 < 1000
+			浮気 = LOCAL
 	ENDIF
 NEXT
-;�p���X�B���o����4�l���Z��ł���n��a�͂��Ȃ��Փx������
-;�A���L�������삯���Ă���̂œ�҂��Ă�Ƒ��
-IF ���i || ���C
-	PRINTFORM %OMANEKI_PLACE(�Ǝ�)%�ɓ��낤�Ƃ������A
-	IF ���i
-		PRINTFORMW �S�̂悤�Ȍ`����%CALLNAME:���i%�Ɏז����ꂽ
+;パルスィが出現し4人も住んでいる地霊殿はかなり難易度が高い
+;連動キャラも駆けつけてくるので二股してると大変
+IF 嫉妬 || 浮気
+	PRINTFORM %OMANEKI_PLACE(家主)%に入ろうとしたが、
+	IF 嫉妬
+		PRINTFORMW 鬼のような形相の%CALLNAME:嫉妬%に邪魔された
 	ELSE
-		PRINTFORMW ���b�Ȋ������%CALLNAME:���C%�ɌĂю~�߂�ꂽ
+		PRINTFORMW 怪訝な顔をした%CALLNAME:浮気%に呼び止められた
 	ENDIF
 	RETURN -1
 ENDIF
 
-IF TCVAR:�Ǝ�:����K��
-	PRINTFORML �����͂�����߂Ă�����
+IF TCVAR:家主:お宅訪問
+	PRINTFORML 今日はもうやめておこう
 	RETURN -1
 ENDIF
 
@@ -68,42 +68,42 @@ SELECTCASE RAND:10
 	CASE IS <= 1
 		TFLAG:193 = 1
 	CASE 2 TO 4
-	;���Z
+	;多忙
 		TFLAG:193 = 2
 	CASE 5,6,7
-	;������Ƃ���
+	;ちょっとだけ
 		TFLAG:193 = 3
 	CASE 8,9
-	;�グ�Ă��炦��
+	;上げてもらえる
 		TFLAG:193 = 4
 ENDSELECT
-SIF !TALENT:�Ǝ�:���� && !TALENT:�Ǝ�:�v�� && TFLAG:193 > 2
+SIF !TALENT:家主:恋慕 && !TALENT:家主:思慕 && TFLAG:193 > 2
 	TFLAG:193 --
 
-SIF CFLAG:�Ǝ�:���݈ʒu != SUKIMA() || !VISIT(�Ǝ�) || CFLAG:�Ǝ�:���_���K || BASE:�Ǝ�:�̗� < 1000
+SIF CFLAG:家主:現在位置 != SUKIMA() || !VISIT(家主) || CFLAG:家主:拠点来訪 || BASE:家主:体力 < 1000
 	TFLAG:193 = 1
 
-PRINTFORMW %CALLNAME:MASTER%��%OMANEKI_PLACE(�Ǝ�)%��K�˂�
-TCVAR:�Ǝ�:����K�� = 1
+PRINTFORMW %CALLNAME:MASTER%は%OMANEKI_PLACE(家主)%を訪ねた
+TCVAR:家主:お宅訪問 = 1
 [IF_DEBUG]
-IF FLAG:�e�X�g�v���C�p�I�i�o����������
-	CALL ONABARE(�Ǝ�)
+IF FLAG:テストプレイ用オナバレ強制発生
+	CALL ONABARE(家主)
 	GOTO OWARI
 ENDIF
 [ENDIF]
 
-CALL IRAI_VISIT_HOME(�Ǝ�)
+CALL IRAI_VISIT_HOME(家主)
 SIF RESULT
 	GOTO OWARI
 
 
 IF DAY:2 == 3 && (DAY:3 == 13 || DAY:3 == 15) && TFLAG:193 > 1
-	CFLAG:�Ǝ�:�Ō�ɉ������ = DAY
-	PRINTFORML %CALLNAME:�Ǝ�%���o�Ă���
-	PRINTFORMW �u�ڂ����ړ�����A�O�p�΂����Ƀ\�o������I�v%CALLNAME:MASTER%�͖L����F����
-	IF ABL:�Ǝ�:���{ >= 5 || �Ǝ� == 77 || �Ǝ� == 78
-		PRINTFORML %CALLNAME:�Ǝ�%�͂��َq�����ꂽ�I
-		;�����������Ă��邨�َq�������_����
+	CFLAG:家主:最後に会った日 = DAY
+	PRINTFORML %CALLNAME:家主%が出てきた
+	PRINTFORMW 「ぼうじぼ当たれ、三角ばたけにソバ当たれ！」%CALLNAME:MASTER%は豊作を祈った
+	IF ABL:家主:教養 >= 5 || 家主 == 77 || 家主 == 78
+		PRINTFORML %CALLNAME:家主%はお菓子をくれた！
+		;現状実装されているお菓子をランダムに
 		SELECTCASE RAND:5
 			CASE 0
 				ITEM:120 ++
@@ -117,96 +117,96 @@ IF DAY:2 == 3 && (DAY:3 == 13 || DAY:3 == 15) && TFLAG:193 > 1
 				ITEM:376 ++
 		ENDSELECT
 	ELSE
-		PRINTFORML %CALLNAME:�Ǝ�%�͉��b�Ȋ�����Ă���c�ǂ����u�ڂ����ځv��m��Ȃ��悤��
-		PRINTFORML %CALLNAME:�Ǝ�%�͖ق��Ĕ���߂Ă��܂���
-		PRINTFORML %CALLNAME:MASTER%�͔߂����Ȃ���
+		PRINTFORML %CALLNAME:家主%は怪訝な顔をしている…どうやら「ぼうじぼ」を知らないようだ
+		PRINTFORML %CALLNAME:家主%は黙って扉を閉めてしまった
+		PRINTFORML %CALLNAME:MASTER%は悲しくなった
 	ENDIF
 	TIME += 10
 	RETURN 1
 ENDIF
 
-IF TFLAG:193 > 1 && CFLAG:�Ǝ�:���܂��Ă�x > 300
-	IF RAND:(CFLAG:�Ǝ�:���܂��Ă�x + TFLAG:�K�^�␳ * 50) >= RAND:700
-		CALL ONABARE(�Ǝ�)
+IF TFLAG:193 > 1 && CFLAG:家主:溜まってる度 > 300
+	IF RAND:(CFLAG:家主:溜まってる度 + TFLAG:幸運補正 * 50) >= RAND:700
+		CALL ONABARE(家主)
 		GOTO OWARI
-	ELSEIF ITEM:�e���u�J�^���v
-		PRINTL ����A�J�^���̗l�q���c�H
-		CALL ASK_YN("���o��","�����Ă���")
+	ELSEIF ITEM:兎符「開運大紋」
+		PRINTL おや、開運大紋の様子が…？
+		CALL ASK_YN("取り出す","放っておく")
 		IF !RESULT
-			ITEM:�e���u�J�^���v --
-			CALL COLORMESSAGE(@"�e���u�J�^���v�������I",C_YELLOW,2)
-			CALL ONABARE(�Ǝ�)
+			ITEM:兎符「開運大紋」 --
+			CALL COLORMESSAGE(@"兎符「開運大紋」が発動！",C_YELLOW,2)
+			CALL ONABARE(家主)
 			GOTO OWARI
 		ENDIF
 	ENDIF
 ENDIF
 SELECTCASE TFLAG:193
 	CASE 1
-		IF CFLAG:MASTER:���݈ʒu == CFLAG:�Ǝ�:���݈ʒu
-			PRINTFORMW �ڂ̑O�ɂ���%CALLNAME:�Ǝ�%����A����ɓ���Ȃƌ���ꂽ
+		IF CFLAG:MASTER:現在位置 == CFLAG:家主:現在位置
+			PRINTFORMW 目の前にいる%CALLNAME:家主%から、勝手に入るなと言われた
 		ELSE
-			PRINTFORMW �Ԏ����Ȃ��c�@���炩�Q�Ă���̂��낤
+			PRINTFORMW 返事がない…　留守か寝ているのだろう
 		ENDIF
 	CASE 2
-		CFLAG:�Ǝ�:�Ō�ɉ������ = DAY
-		PRINTFORMW %CALLNAME:�Ǝ�%���o�Ă���
-		IF !TALENT:�Ǝ�:���� && !TALENT:�Ǝ�:�v��
-			PRINTFORM %CALLNAME:�Ǝ�%�͖��f�����ɁA
+		CFLAG:家主:最後に会った日 = DAY
+		PRINTFORMW %CALLNAME:家主%が出てきた
+		IF !TALENT:家主:恋慕 && !TALENT:家主:思慕
+			PRINTFORM %CALLNAME:家主%は迷惑そうに、
 		ELSE
-			PRINTFORM %CALLNAME:�Ǝ�%�͐\����Ȃ������ɁA
+			PRINTFORM %CALLNAME:家主%は申し訳なさそうに、
 		ENDIF
-		PRINTFORMW �����͎��Ԃ��Ȃ�����܂����x�ƌ�����
-		PRINTFORM ������邩�����Ă݂�ƁA
-		IF !RAND:2 && !GETBIT (TFLAG:������,5)
-			PRINTFORMW ������%GET_MAPNAME(MAIN_MAP)%�ɍs������Ƃ̂��Ƃ�
-			CFLAG:�Ǝ�:�������K = 1
-			SETBIT TFLAG:������,5
+		PRINTFORMW 今日は時間がないからまた今度と言った
+		PRINTFORM 明日会えるか聞いてみると、
+		IF !RAND:2 && !GETBIT (TFLAG:一日一回,5)
+			PRINTFORMW 明日は%GET_MAPNAME(MAIN_MAP)%に行くつもりとのことだ
+			CFLAG:家主:翌日来訪 = 1
+			SETBIT TFLAG:一日一回,5
 		ELSE
-			PRINTFORMW ������Ƃ킩��Ȃ��A�ƌ���ꂽ
+			PRINTFORMW ちょっとわからない、と言われた
 		ENDIF
-		CALL COM697_1(�Ǝ�)
+		CALL COM697_1(家主)
 		TIME += 5
 	CASE 3
-		CFLAG:�Ǝ�:�Ō�ɉ������ = DAY
-		PRINTFORML %CALLNAME:�Ǝ�%���o�Ă���
-		PRINTFORML %CALLNAME:�Ǝ�%�ɉ�����Ȃ������痈���ƌ����ƁA���������Ȃ�Əグ�Ă��炦��
-		PRINTFORMW �c
-		PRINTFORMW �c�c
-		PRINTFORMW �c�c�c
-		PRINTFORMW %CALLNAME:�Ǝ�%�Ƃ��΂炭�k�΂���
-		PRINTFORMW �ʂ�ہA������邩�����Ă݂�
-		IF !RAND:2 && !GETBIT (TFLAG:������,5)
-			PRINTFORMW ������%GET_MAPNAME(MAIN_MAP)%�ɍs������Ƃ̂��Ƃ�
-			CFLAG:�Ǝ�:�������K = 1
-			SETBIT TFLAG:������,5
+		CFLAG:家主:最後に会った日 = DAY
+		PRINTFORML %CALLNAME:家主%が出てきた
+		PRINTFORML %CALLNAME:家主%に会いたくなったから来たと言うと、少しだけならと上げてもらえた
+		PRINTFORMW …
+		PRINTFORMW ……
+		PRINTFORMW ………
+		PRINTFORMW %CALLNAME:家主%としばらく談笑した
+		PRINTFORMW 別れ際、明日会えるか聞いてみた
+		IF !RAND:2 && !GETBIT (TFLAG:一日一回,5)
+			PRINTFORMW 明日は%GET_MAPNAME(MAIN_MAP)%に行くつもりとのことだ
+			CFLAG:家主:翌日来訪 = 1
+			SETBIT TFLAG:一日一回,5
 		ELSE
-			PRINTFORMW ������Ƃ킩��Ȃ��A�ƌ���ꂽ
+			PRINTFORMW ちょっとわからない、と言われた
 		ENDIF
-		CALL COM697_1(�Ǝ�)
+		CALL COM697_1(家主)
 		TIME += 27
 	CASE 4
-		CFLAG:�Ǝ�:�Ō�ɉ������ = DAY
-		PRINTFORMW %CALLNAME:�Ǝ�%���o�Ă���
-		PRINTFORMW %CALLNAME:�Ǝ�%�͊����������c
-		CALL ASK_YN("�f�[�g�ɗU��","���ז�����")
-		IF !RESULT || !TALENT:�Ǝ�:����
+		CFLAG:家主:最後に会った日 = DAY
+		PRINTFORMW %CALLNAME:家主%が出てきた
+		PRINTFORMW %CALLNAME:家主%は嬉しそうだ…
+		CALL ASK_YN("デートに誘う","お邪魔する")
+		IF !RESULT || !TALENT:家主:恋慕
 			IF !RESULT
-				PRINTFORMW %CALLNAME:�Ǝ�%���f�[�g�ɗU����
+				PRINTFORMW %CALLNAME:家主%をデートに誘った
 			ELSE
-				PRINTFORML ���ז������ė~�����Ɗ�������A���ۂ���Ă��܂���
-				PRINTFORMW ����Ƀf�[�g�Ȃ�ƒ�Ă���A%CALLNAME:MASTER%�͈������������Ȃ�����
+				PRINTFORML お邪魔させて欲しいと願ったが、拒否されてしまった
+				PRINTFORMW 代わりにデートならと提案され、%CALLNAME:MASTER%は一も二も無くうなずいた
 			ENDIF
-			CFLAG:MASTER:���s = 60
-			CFLAG:�Ǝ�:���s = 60
-			CFLAG:�Ǝ�:���݈ʒu = CFLAG:MASTER:���݈ʒu
-			CFLAG:�Ǝ�:�f�[�g�� = CFLAG:MASTER:���݈ʒu / 100
-			CFLAG:�Ǝ�:���_���K = 1
-			FLAG:�f�[�g���� = �Ǝ�
-			TFLAG:�f�[�g�O�D���x = CFLAG:�Ǝ�:2
+			CFLAG:MASTER:同行 = 60
+			CFLAG:家主:同行 = 60
+			CFLAG:家主:現在位置 = CFLAG:MASTER:現在位置
+			CFLAG:家主:デート中 = CFLAG:MASTER:現在位置 / 100
+			CFLAG:家主:拠点来訪 = 1
+			FLAG:デート相手 = 家主
+			TFLAG:デート前好感度 = CFLAG:家主:2
 		ELSE
-			;�f�[�g��������ĂȂ��̂Ƀf�[�g�����������̂̓o�O�̌��ɂȂ肩�˂Ȃ��̂ň�U�I�~�b�g
-			;CFLAG:�Ǝ�:�f�[�g�� = CFLAG:MASTER:���݈ʒu / 100
-			CALL OMANEKI_ENTER(�Ǝ�)
+			;デート処理入れてないのにデート中だけ入れるのはバグの元になりかねないので一旦オミット
+			;CFLAG:家主:デート中 = CFLAG:MASTER:現在位置 / 100
+			CALL OMANEKI_ENTER(家主)
 		ENDIF
 ENDSELECT
 
@@ -215,105 +215,108 @@ TIME += 3
 RETURN 1
 
 @COM697_1(ARG)
-#DIM ���yUP
-#DIM ��UP
-#DIM ����UP
+#DIM 歓楽UP
+#DIM 受動UP
+#DIM 征服UP
 
-;��b�̃R���p�`
+;会話のコンパチ
 TFLAG:98 = 5
-;�Œ�Ŋl������\�[�X
-���yUP = 200
-��UP = 0
-����UP = 0
-;ABL:�e�����݂�
-IF ABL:ARG:�e�� <= 1
-	���yUP += (ABL:ARG:�]�� * 40)
-ELSEIF ABL:ARG:�e�� <= 3
-	���yUP += 200 + (ABL:ARG:�]�� * 40)
-ELSEIF ABL:ARG:�e�� <= 5
-	���yUP += 500 + (ABL:ARG:�]�� * 40)
-ELSEIF ABL:ARG:�e�� <= 8
-	���yUP += 750 + (ABL:ARG:�]�� * 60)
-ELSEIF ABL:ARG:�e�� <= 10
-	���yUP += 1000 + (ABL:ARG:�]�� * 60)
+;固定で獲得するソース
+歓楽UP = 200
+受動UP = 0
+征服UP = 0
+;ABL:親密をみる
+IF ABL:ARG:親密 <= 1
+	歓楽UP += (ABL:ARG:従順 * 40)
+ELSEIF ABL:ARG:親密 <= 3
+	歓楽UP += 200 + (ABL:ARG:従順 * 40)
+ELSEIF ABL:ARG:親密 <= 5
+	歓楽UP += 500 + (ABL:ARG:従順 * 40)
+ELSEIF ABL:ARG:親密 <= 8
+	歓楽UP += 750 + (ABL:ARG:従順 * 60)
+ELSEIF ABL:ARG:親密 <= 10
+	歓楽UP += 1000 + (ABL:ARG:従順 * 60)
 ELSE
-	���yUP += 1600 + (ABL:ARG:�]�� * 30)
+	歓楽UP += 1600 + (ABL:ARG:従順 * 30)
 ENDIF
 
-;�D���x���݂�
+;好感度をみる
 IF CFLAG:ARG:2 <= 1000
-	���yUP += CFLAG:ARG:2
+	歓楽UP += CFLAG:ARG:2
 ELSEIF CFLAG:2 <= 5000
-	���yUP += 500 + (CFLAG:ARG:2 - 500) / 3
+	歓楽UP += 500 + (CFLAG:ARG:2 - 500) / 3
 ELSE
-	���yUP += 2000 + (CFLAG:ARG:2 - 5000) / 5
+	歓楽UP += 2000 + (CFLAG:ARG:2 - 5000) / 5
 ENDIF
-SIF ���yUP < 0
-	���yUP = 0
+SIF 歓楽UP < 0
+	歓楽UP = 0
 
 
-��UP = 100 + 100 * ABL:ARG:�]��
-����UP = 100 + 100 * ABL:ARG:�T�h���C
+受動UP = 100 + 100 * ABL:ARG:従順
+征服UP = 100 + 100 * ABL:ARG:サドっ気
 
-SELECTCASE ABL:MASTER:�b�p�Z�\
+SELECTCASE ABL:MASTER:話術技能
 	CASE 0
-		TIMES ���yUP , 0.20
-		TIMES ����UP , 0.20
-		TIMES ��UP , 0.20
+		TIMES 歓楽UP , 0.20
+		TIMES 征服UP , 0.20
+		TIMES 受動UP , 0.20
 	CASE 1
-		TIMES ���yUP , 0.40
-		TIMES ����UP , 0.40
-		TIMES ��UP , 0.40
+		TIMES 歓楽UP , 0.40
+		TIMES 征服UP , 0.40
+		TIMES 受動UP , 0.40
 	CASE 2
-		TIMES ���yUP , 0.70
-		TIMES ����UP , 0.70
-		TIMES ��UP , 0.70
+		TIMES 歓楽UP , 0.70
+		TIMES 征服UP , 0.70
+		TIMES 受動UP , 0.70
 	CASE 3
-		TIMES ���yUP , 1.00
-		TIMES ����UP , 1.00
-		TIMES ��UP , 1.00
+		TIMES 歓楽UP , 1.00
+		TIMES 征服UP , 1.00
+		TIMES 受動UP , 1.00
 	CASE 4
-		TIMES ���yUP , 1.20
-		TIMES ����UP , 1.20
-		TIMES ��UP , 1.20
+		TIMES 歓楽UP , 1.20
+		TIMES 征服UP , 1.20
+		TIMES 受動UP , 1.20
 	CASEELSE
-		TIMES ���yUP , 1.50
-		TIMES ����UP , 1.50
-		TIMES ��UP , 1.50
+		TIMES 歓楽UP , 1.50
+		TIMES 征服UP , 1.50
+		TIMES 受動UP , 1.50
 ENDSELECT
 
 IF TFLAG:193 == 3
-	TIMES ���yUP , 3.50
-	TIMES ����UP , 3.50
-	TIMES ��UP , 3.50
-	TFLAG:�D���x�{�[�i�X = 200
+	TIMES 歓楽UP , 3.50
+	TIMES 征服UP , 3.50
+	TIMES 受動UP , 3.50
+	TFLAG:好感度ボーナス = 200
 ENDIF
-SOURCE:ARG:���y = ���yUP
-SOURCE:ARG:���� = ����UP
-SOURCE:ARG:�� = ��UP
+SOURCE:ARG:歓楽 = 歓楽UP
+SOURCE:ARG:征服 = 征服UP
+SOURCE:ARG:受動 = 受動UP
 
 CALL FAVOR_CALC(ARG)
 CALL TRUST_CALC(ARG)
-TFLAG:�D���x�{�[�i�X = 0
+TFLAG:好感度ボーナス = 0
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;������K�˂�
+;部屋を訪ねる
 @COM_ABLE697
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(697)
 	RETURN RESULT
 SIF AT_HOME(MASTER)
 	RETURN 0
-;���Ԓ�~��
+;時間停止中
 SIF FLAG:70
+	RETURN 0
+;潜伏モード中は不可
+SIF GETBIT(FLAG:潜伏,0)
 	RETURN 0
 LOCAL:1 = 0
 FOR LOCAL,1,CHARANUM
-	SIF CFLAG:LOCAL:�o��
+	SIF CFLAG:LOCAL:出禁
 		CONTINUE
-	SIF CFLAG:LOCAL:����ʒu == CFLAG:MASTER:���݈ʒu && !CFLAG:LOCAL:�_�ЍݏZ && LOCAL != TARGET; && (TALENT:LOCAL:�v�� || TALENT:LOCAL:����) 
+	SIF CFLAG:LOCAL:自宅位置 == CFLAG:MASTER:現在位置 && !CFLAG:LOCAL:神社在住 && LOCAL != TARGET; && (TALENT:LOCAL:思慕 || TALENT:LOCAL:恋慕) 
 		LOCAL:1 ++
 NEXT
 

@@ -1,188 +1,192 @@
-;�Ƌ
+﻿;家具屋
 @COM625
-#DIM ���l
-#DIM ���[�v��
-#DIM ���U���g
-#DIM ���ޕۊ�
-#DIM �폜�s��
+#DIM 売値
+#DIM ループ数
+#DIM リザルト
+#DIM 資材保管
+#DIM 削除行数
 #DIM MaterialQTY
 #DIMS DiscountedPrice
 
-���[�v�� = 0
+ループ数 = 0
 
-;�J�X���ԁE�X����
+;開店時間・閉店時間
 IF INRANGE(TIME:0, 480, 1020) == 0
-	PRINTFORMW �c�Ǝ��ԊO�̂悤��
+	PRINTFORMW 営業時間外のようだ
 	RETURN -1
 ENDIF
 
-;����C�x���g
-IF FLAG:�Ō�ɉƋ�ɖK�ꂽ�� == 0
+;初回イベント
+IF FLAG:最後に家具屋に訪れた日 == 0
 	PRINTL 
-	PRINTFORMW �Ƌ�A�Ə����ꂽ�Ŕ��ڂɗ��܂�A�����������Ă݂͂����̂́c
-	PRINTFORMW �u�c�c�񂾂�A���̃c���́B������H�v
-	PRINTFORMW �u���H�@��������A�����͉Ƌ����B�ȂɁH�@���蕨�͂Ȃ��̂����āH�v
-	PRINTFORMW �u�A�z�ʂ����B�^���X�ɂ��뉽�ɂ���A�����󂯂Ă��炱��������񂾁B�ŁA���͉ɂ��Ă邾���̘b����v
-	PRINTFORMW �u�c�c����ŁH�@�����~�����񂾁A�A���^�v
-	PRINTFORMW �u�c�c�����H�@���������Ă��猈�߂悤�Ǝv���Ă��H�v
-	PRINTFORMW �u��₩���Ȃ�A��ȁc�c�ƌ��������Ƃ������A���Ⴀ�˂��B�����ƁA�O�̎d���̒��ʂ͂��Ɓ\�\�v
-	PRINTFORMW �@�j���A�����A�Ɠ˂��o���Ă������ʂɂ́A���O�ə{���ʂ����Ȏ��Ŕ�p��������Ă�����
-	PRINTFORMW �@�c�c����A���b�I�H
-	PRINTFORMW �u����Ⴀ�r�ɂ�����������i�����Ȃ񂾁A����Ȉ�������������킯�˃F����v
-	PRINTFORMW �@���������Ƃ��Ȃ�܂��񂩂ˁ[�A�Ɛq�˂Ă݂�Ɓc
-	PRINTFORMW �u���ɌӍ���~���āA�ꂩ��\�܂ł������Ƀu���������Ȃ�A�v�������萁���|���Ă��g�R�����v
-	PRINTFORMW �u�c�c�������ȁB�ޗ��ɂȂ�w���ށx��p�ӂ��Ă�����A���̕��l�����Ď󂯂Ă���Ă��������v
-	PRINTFORMW �@���ꂱ�ꂱ�ꂭ�炢�A�ƁA�z�ʂ��������c�c�܂��A���Ƃ����������Ȋz�ʂɗ��������Ă���
-	PRINTFORMW �u�ӂ�B�܂��A�p�ӂ��ł����甭�����Ă���ȁB�ō��̈�i���d�グ�Ă���v
+	PRINTFORMW 家具屋、と書かれた看板が目に留まり、軒をくぐってはみたものの…
+	PRINTFORMW 「……んだよ、そのツラは。あぁん？」
+	PRINTFORMW 「あ？　そうだよ、ここは家具屋だよ。なに？　売り物はないのかって？」
+	PRINTFORMW 「アホぬかせ。タンスにしろ何にしろ、注文受けてからこさえるもんだ。で、今は暇してるだけの話だよ」
+	PRINTFORMW 「……それで？　何が欲しいんだ、アンタ」
+	PRINTFORMW 「……あぁ？　実物を見てから決めようと思ってた？」
+	PRINTFORMW 「冷やかしなら帰んな……と言いたいとこだが、しゃあねえ。えぇと、前の仕事の帳面はっと――」
+	PRINTFORMW 　男が、ずい、と突き出してきた書面には、存外に几帳面そうな字で費用が書かれていたが
+	PRINTFORMW 　……うわ、高ッ！？
+	PRINTFORMW 「そりゃあ腕によりをかけた逸品揃いなんだ、そんな安請け合いするわけねェだろ」
+	PRINTFORMW 　そこを何とかなりませんかねー、と尋ねてみると…
+	PRINTFORMW 「金に胡坐を掻いて、一から十までこっちにブン投げるんなら、思いっきり吹っ掛けてやるトコだが」
+	PRINTFORMW 「……そうだな。材料になる『製材』を用意してくれりゃ、その分値引いて受けてやってもいいぜ」
+	PRINTFORMW 　これこれこれくらい、と、額面を示される……まあ、何とか払えそうな額面に落ち着いていた
+	PRINTFORMW 「ふん。まぁ、用意ができたら発注してくんな。最高の逸品を仕上げてやるよ」
 	PRINTL 
-	���[�v�� = 1
+	ループ数 = 1
 ENDIF
+
+SIF FLAG:作成中家具
+	FLAG:家具作成残り = MAX(FLAG:家具作成残り-((DAY:0 - FLAG:最後に家具屋に訪れた日)*2),0)
 
 $LOOP_SELECT
 
-IF ���[�v��
+IF ループ数
 	PRINTL 
-	IF FLAG:�Ƌ�쐬�c��
-		PRINTFORMW �u�ǂ����ǂ������A�����Z�����񂾁I�v
+	IF FLAG:家具作成残り
+		PRINTFORMW 「どいたどいたぁ、俺ぁ忙しいんだ！」
 	ELSE
-		PRINTFORMW �u�Ȃ񂾁A�܂��Ȃ񂩗p����v
+		PRINTFORMW 「なんだ、まだなんか用かよ」
 	ENDIF
 ELSE
-	;���허�X
+	;平常来店
 	PRINTL 
-	;�Ƌ����
-	IF FLAG:�Ƌ�쐬�c�� >= 14
-		PRINTFORMW �u�Ȃ񂾁A�A���^���B�C�����F��A�܂��}�ʈ������΂��������Ắv
-	ELSEIF FLAG:�Ƌ�쐬�c�� >= 9
-		PRINTFORMW �u�Ȃ񂾁A�A���^���B�����̉Ƌ�Ȃ�܂��܂������邺�v
-	ELSEIF FLAG:�Ƌ�쐬�c�� >= 5
-		PRINTFORMW �u�Ȃ񂾁A�A���^���B�����̉Ƌ�Ȃ�i��ł��A�S�z����ȁv
-	ELSEIF FLAG:�Ƌ�쐬�c�� >= 2
-		PRINTFORMW �u�����A�������傢�Œ����̉Ƌ�A�d�オ�邺�I�v
-	ELSEIF FLAG:�쐬���Ƌ� && FLAG:�Ƌ�쐬�c�� == 0
-		;������
-		IF FLAG:�쐬���Ƌ� == 902
-			PRINTFORMW �u�您�A�悭�����ȁB�@���H�@���C�̊����͋߂��Ō��͂������A�Ȃ�ł킴�킴�X�܂ŗ��Ȃ���Ȃ�Ȃ��̂��A���ƁH�v
-			PRINTFORMW �u�[�i���̎����킵�Ƃ��F�X���񂾂�B���̕ӁA����������Ȃ��ƌ㕅�ꂪ�c��̂����Ȃ񂾁v
+	;家具発注中
+	IF FLAG:家具作成残り >= 14
+		PRINTFORMW 「なんだ、アンタか。気が早ェよ、まだ図面引いたばっかだっての」
+	ELSEIF FLAG:家具作成残り >= 9
+		PRINTFORMW 「なんだ、アンタか。注文の家具ならまだまだかかるぜ」
+	ELSEIF FLAG:家具作成残り >= 5
+		PRINTFORMW 「なんだ、アンタか。注文の家具なら進んでるよ、心配すんな」
+	ELSEIF FLAG:家具作成残り >= 2
+		PRINTFORMW 「おう、もうちょいで注文の家具、仕上がるぜ！」
+	ELSEIF FLAG:作成中家具 && FLAG:家具作成残り == 0
+		;完成日
+		IF FLAG:作成中家具 == 902
+			PRINTFORMW 「よお、よく来たな。　え？　風呂の完成は近くで見届けたし、なんでわざわざ店まで来なきゃなんないのか、だと？」
+			PRINTFORMW 「納品書の取り交わしとか色々あんだよ。その辺、きっちりやらないと後腐れが残るのも嫌なんだ」
 		ELSE
-			PRINTFORMW �u�您�B�҂������ȁB���ꂪ�A�����̕i���v
+			PRINTFORMW 「よお。待たせたな。これが、注文の品だ」
 		ENDIF
-		IF FLAG:�쐬���Ƌ� == 907
-			PRINTFORMW �u����c�c�܂��A���΂Ƀz�E�L�͐�傶��Ȃ�����ȁA������Ǝ�Ԃ������������v
-		ELSEIF ITEM:(FLAG:�쐬���Ƌ�) == 2
-			PRINTFORMW �u���₟�c�c�v�X�ɔ[���̎d���������B���ɁA�E�l�����ɐs������Ă��񂾁v
-		ELSEIF ITEM:(FLAG:�쐬���Ƌ�) == 1 
-			PRINTFORMW �u�ӂ�A�C�ɂȂ����Ƃ���͎����ꂽ���c�c�܂��A����Ȃ��񂾂�v
-			PRINTFORMW �u��鑤�̖����ƁA�g�����̖����͈Ⴄ�����ɃY�������ɂ��邪�A����𗼗�����̂��E�l���Ă��񂾂���ȁv
+		IF FLAG:作成中家具 == 907
+			PRINTFORMW 「いや……まぁ、流石にホウキは専門じゃないからな、ちょっと手間がかかったぜ」
+		ELSEIF ITEM:(FLAG:作成中家具) == 2
+			PRINTFORMW 「いやぁ……久々に納得の仕事だった。実に、職人冥利に尽きるってもんだ」
+		ELSEIF ITEM:(FLAG:作成中家具) == 1 
+			PRINTFORMW 「ふん、気になったところは手を入れたが……まあ、こんなもんだろ」
+			PRINTFORMW 「作る側の満足と、使う側の満足は違う微妙にズレた所にあるが、それを両立するのが職人ってもんだからな」
 		ELSE
-			PRINTFORMW �u�~�����Ƌ�����A�܂������������B�����A���̉Ƌ�ɕs������������A����������Ă���v
+			PRINTFORMW 「欲しい家具がありゃ、また声をかけろよ。あぁ、今の家具に不満を感じたら、それも教えてくれ」
 		ENDIF
 		PRINTL 
 		SETCOLOR 0x00FF00
-		PRINTFORM %ITEMNAME:(FLAG:�쐬���Ƌ�)%
-		IF ITEM:(FLAG:�쐬���Ƌ�) == 0
-			PRINTFORMW ����ɓ��ꂽ�I
+		PRINTFORM %ITEMNAME:(FLAG:作成中家具)%
+		IF ITEM:(FLAG:作成中家具) == 0
+			PRINTFORMW を手に入れた！
 		ELSE
-			PRINTFORMW �����C����A�g���S�n���ǂ��Ȃ����I
+			PRINTFORMW が改修され、使い心地が良くなった！
 		ENDIF
 		RESETCOLOR
 		PRINTL 
-		ITEM:(FLAG:�쐬���Ƌ�) ++
-		FLAG:�쐬���Ƌ� = 0
+		ITEM:(FLAG:作成中家具) ++
+		FLAG:作成中家具 = 0
 	ELSE
-		IF DAY:0 - FLAG:�Ō�ɉƋ�ɖK�ꂽ�� > 28
-			PRINTFORMW �u�Ȃ񂾁A�A���^���B���悢�撍�����H�v
-		ELSEIF FLAG:�Ō�ɉƋ�ɖK�ꂽ�� == DAY:0
-			PRINTFORMW �u�Ȃ񂾂�B�A���^�ɍ\���Ă���قǁc�c�c�����A�ɂ���A�������v
+		IF DAY:0 - FLAG:最後に家具屋に訪れた日 > 28
+			PRINTFORMW 「なんだ、アンタか。いよいよ注文か？」
+		ELSEIF FLAG:最後に家具屋に訪れた日 == DAY:0
+			PRINTFORMW 「なんだよ。アンタに構ってられるほど………ああ、暇だよ、悪ぃか」
 		ELSE
-			PRINTFORMW �u�Ȃ񂾁A�A���^���B�Ƌ�~�����̂��H�v
+			PRINTFORMW 「なんだ、アンタか。家具が欲しいのか？」
 		ENDIF
 	ENDIF
 ENDIF
 
-���[�v�� ++
-FLAG:�Ō�ɉƋ�ɖK�ꂽ�� = DAY:0
+ループ数 ++
+FLAG:最後に家具屋に訪れた日 = DAY:0
 
-PRINTFORM �@�@������: %TOSTR(MONEY,"#,###")%
-IF FLAG:�쐬���Ƌ�
-	PRINTFORML �@�@%ITEMNAME:(FLAG:�쐬���Ƌ�)%���쐬���@�[���F����{FLAG:�Ƌ�쐬�c��}��
+PRINTFORM 　　所持金: %TOSTR(MONEY,"#,###")%
+IF FLAG:作成中家具
+	PRINTFORML 　　%ITEMNAME:(FLAG:作成中家具)%を作成中　納期：あと{FLAG:家具作成残り}日
 ELSE
 	PRINTL 
 ENDIF
 DRAWLINE
 
-CALL ASK_M("�Ƌ������Ăق���", !FLAG:�쐬���Ƌ�, "������e���m�F����", 1, "�X���o��", 2)
+CALL ASK_M("家具を作ってほしい", !FLAG:作成中家具, "取引内容を確認する", 1, "店を出る", 2)
 
 SELECTCASE RESULT
-	;�Ƌ������Ăق���
+	;家具を作ってほしい
 	CASE 0
-		PRINTFORMW �u�A���^���K�v�����ȉƋ�ƂȂ�Ɓc�c�܂��A����ȂƂ��납�H�v
+		PRINTFORMW 「アンタが必要そうな家具となると……まぁ、こんなところか？」
 
 		$INPUT_LOOP01
-		;���X�g�̌Ăяo��
-		�폜�s�� = 0
+		;リストの呼び出し
+		削除行数 = 0
 		FOR LOCAL, 902, 908
-			�폜�s�� ++
+			削除行数 ++
 			IF ITEM:LOCAL == 3
-				PRINTPLAINFORM �@[{LOCAL}]
+				PRINTPLAINFORM 　[{LOCAL}]
 				LOCALS = %ITEMNAME:LOCAL%Lv{ITEM:LOCAL}
 				PRINTPLAINFORM %LOCALS, 21, LEFT%
 			ELSE
-				PRINTFORM �@
+				PRINTFORM 　
 				PRINTFORM [{LOCAL}]
 				IF ITEM:LOCAL == 0
-					;������
+					;未所持
 					PRINTFORM %ITEMNAME:LOCAL, 21, LEFT%
 				ELSE
-					;����
+					;所持
 					LOCALS = %ITEMNAME:LOCAL%Lv{ITEM:LOCAL}
 					PRINTFORM %LOCALS, 21, LEFT%
 				ENDIF
 			ENDIF
 			CALL FURNITURE_EXPLANATION(LOCAL)
 		NEXT
-		PRINTFORML �@[999]����ς��߂�
-		�폜�s�� ++
+		PRINTFORML 　[999]やっぱりやめる
+		削除行数 ++
 		
 		INPUT
 		
-		���U���g = RESULT
-		MaterialQTY = FURNITURE(���U���g, "�y�����", ITEM:���U���g)
-		SELECTCASE ���U���g
+		リザルト = RESULT
+		MaterialQTY = FURNITURE(リザルト, "軽減上限", ITEM:リザルト)
+		SELECTCASE リザルト
 			CASE 902 TO 907
-				;Lv3�̎��͑I���ł��Ȃ�
-				IF ITEM:���U���g == 3
-					CLEARLINE �폜�s�� + 1
+				;Lv3の時は選択できない
+				IF ITEM:リザルト == 3
+					CLEARLINE 削除行数 + 1
 					GOTO INPUT_LOOP01
 				ENDIF
 
-				;�����Ƌ�̐������쐬
+				;注文家具の請求を作成
 				DRAWLINE
-				PRINTFORML %ITEMNAME:���U���g%��\@ ITEM:���U���g == 0? ����# ���C\@
-				;�������ޗʂł̒l�����̕\�L
-				;Lv1��2�̎��͔��z
-				IF ITEM:���U���g == 1
-					PRINTFORM �@��p�@�@�@�@�F\\%TOSTR((ITEMPRICE:���U���g / 2),"#,###")% �� 
+				PRINTFORML %ITEMNAME:リザルト%の\@ ITEM:リザルト == 0? 発注# 改修\@
+				;所持製材量での値引きの表記
+				;Lv1→2の時は半額
+				IF ITEM:リザルト == 1
+					PRINTFORM 　費用　　　　：\\%TOSTR((ITEMPRICE:リザルト / 2),"#,###")% → 
 				ELSE
-					PRINTFORM �@��p�@�@�@�@�F\\%TOSTR(ITEMPRICE:���U���g,"#,###")%  �� 
+					PRINTFORM 　費用　　　　：\\%TOSTR(ITEMPRICE:リザルト,"#,###")%  → 
 				ENDIF
-				DiscountedPrice = %TOSTR(FURNITURE(���U���g, 0, ITEM:���U���g),"#,###")%
+				DiscountedPrice = %TOSTR(FURNITURE(リザルト, 0, ITEM:リザルト),"#,###")%
 				
-				IF FURNITURE(���U���g, 0, ITEM:���U���g) == FURNITURE(���U���g, "�Œ�z", ITEM:���U���g)
+				IF FURNITURE(リザルト, 0, ITEM:リザルト) == FURNITURE(リザルト, "最低額", ITEM:リザルト)
 					SETCOLOR C_RED
-				ELSEIF ITEM:���U���g == 1 && FURNITURE(���U���g, 0, ITEM:���U���g) < ITEMPRICE:���U���g / 2
+				ELSEIF ITEM:リザルト == 1 && FURNITURE(リザルト, 0, ITEM:リザルト) < ITEMPRICE:リザルト / 2
 					SETCOLOR C_YELLOW
-				ELSEIF FURNITURE(���U���g, 0, ITEM:���U���g) < ITEMPRICE:���U���g
+				ELSEIF FURNITURE(リザルト, 0, ITEM:リザルト) < ITEMPRICE:リザルト
 					SETCOLOR C_YELLOW
 				ENDIF
-				PRINTFORML \\%DiscountedPrice% \@ FURNITURE(���U���g, 0, ITEM:���U���g) == FURNITURE(���U���g, "�Œ�z", ITEM:���U���g)? �ň��l�I# \@
+				PRINTFORML \\%DiscountedPrice% \@ FURNITURE(リザルト, 0, ITEM:リザルト) == FURNITURE(リザルト, "最低額", ITEM:リザルト)? 最安値！# \@
 				RESETCOLOR
 
-				;���i�y���ɕK�v�Ȏ��ޗʂƌ��ݏ����ʂ̔�r
-				PRINTFORM �@���i�y�������F%WOOD_NAME(FURNITURE(���U���g, "���ޔԍ�"))%�̐���PRINTFORM ��{MaterialQTY}�p�ӂ���@
-				SIF LOG_SALES:FURNITURE(���U���g, "���ޔԍ�") >= MaterialQTY
+				;価格軽減に必要な資材量と現在所持量の比較
+				PRINTFORM 　価格軽減条件：%WOOD_NAME(FURNITURE(リザルト, "資材番号"))%の製材
+				PRINTFORM を{MaterialQTY}用意する　
+				SIF LOG_SALES:FURNITURE(リザルト, "資材番号") >= MaterialQTY
 					SETCOLOR C_RED
-				PRINTFORML �i{LOG_SALES:FURNITURE(���U���g, "���ޔԍ�")}�^{MaterialQTY}�j
+				PRINTFORML （{LOG_SALES:FURNITURE(リザルト, "資材番号")}／{MaterialQTY}）
 				RESETCOLOR
 			CASE 999
 				PRINTL 
@@ -192,99 +196,99 @@ SELECTCASE RESULT
 				GOTO INPUT_LOOP01
 		ENDSELECT
 		PRINTL 
-		IF ITEM:���U���g == 0
-			CALL ASK_M("���̉Ƌ������Ă��炤", MONEY >= FURNITURE(���U���g, 0), "��߂�", 1)
+		IF ITEM:リザルト == 0
+			CALL ASK_M("この家具を作ってもらう", MONEY >= FURNITURE(リザルト, 0), "やめる", 1)
 		ELSE
-			CALL ASK_M("���̉Ƌ�����C���Ă��炤", MONEY >= FURNITURE(���U���g, 0, ITEM:���U���g) && ITEM:���U���g <= 2, "��߂�", 1)
+			CALL ASK_M("この家具を改修してもらう", MONEY >= FURNITURE(リザルト, 0, ITEM:リザルト) && ITEM:リザルト <= 2, "やめる", 1)
 		ENDIF
 		
 		IF RESULT
-			CLEARLINE 9 + �폜�s��
+			CLEARLINE 9 + 削除行数
 			GOTO INPUT_LOOP01
 		ELSE
-			;��p�̎x����
-			PRINTFORMW �@������: \\%TOSTR(MONEY,"#,###")% �� \\%TOSTR(MONEY - FURNITURE(���U���g, 0, ITEM:���U���g),"#,###")%
-			PRINTFORM �@
-			CALL PAY_MONEY_YEN(FURNITURE(���U���g, 0, ITEM:���U���g))
+			;費用の支払い
+			PRINTFORMW 　所持金: \\%TOSTR(MONEY,"#,###")% → \\%TOSTR(MONEY - FURNITURE(リザルト, 0, ITEM:リザルト),"#,###")%
+			PRINTFORM 　
+			CALL PAY_MONEY_YEN(FURNITURE(リザルト, 0, ITEM:リザルト))
 
-			;���ޓ��̏���  �y������ʈȏ�Ɏ����Ă���Ώ���ʕ����炵�A����ɒB���Ă��Ȃ���ΑS������
-			;���݂̐��ނ̗ʂ�ޔ����Ă���v�Z
-			���ޕۊ� = LOG_SALES:FURNITURE(���U���g, "���ޔԍ�")
-			LOG_SALES:FURNITURE(���U���g, "���ޔԍ�") = MAX(0, LOG_SALES:FURNITURE(���U���g, "���ޔԍ�") - MaterialQTY)
-			;���͕���
-			PRINTFORMW �@%WOOD_NAME(FURNITURE(���U���g, "���ޔԍ�"))%�̐��ށF{���ޕۊ�} �� {LOG_SALES:FURNITURE(���U���g, "���ޔԍ�")}
+			;製材等の消費  軽減上限量以上に持っていれば上限量分減らし、上限に達していなければ全部消費
+			;現在の製材の量を退避してから計算
+			資材保管 = LOG_SALES:FURNITURE(リザルト, "資材番号")
+			LOG_SALES:FURNITURE(リザルト, "資材番号") = MAX(0, LOG_SALES:FURNITURE(リザルト, "資材番号") - MaterialQTY)
+			;文章部分
+			PRINTFORMW 　%WOOD_NAME(FURNITURE(リザルト, "資材番号"))%の製材：{資材保管} → {LOG_SALES:FURNITURE(リザルト, "資材番号")}
 			PRINTL 
-			IF ITEM:���U���g
-				PRINTFORMW �u�Ȃ񂾁A�O�̉Ƌ�ɕs��������̂��H�@�㓙����˂����B{FURNITURE(���U���g, "����", ITEM:���U���g)}����ɓX�ɗ�����A�r�b�N���V�����Ă�炟�v
+			IF ITEM:リザルト
+				PRINTFORMW 「なんだ、前の家具に不満があんのか？　上等じゃねぇか。{FURNITURE(リザルト, "期間", ITEM:リザルト)}日後に店に来いよ、ビックリ仰天させてやらぁ」
 			ELSE
-				PRINTFORMW �u�����A�_�񐬗����B�[����{FURNITURE(���U���g, "����", ITEM:���U���g)}���ゾ�B�܂��X�Ɋ�o���Ă���ȁv
+				PRINTFORMW 「うし、契約成立だ。納期は{FURNITURE(リザルト, "期間", ITEM:リザルト)}日後だ。また店に顔出してくんな」
 			ENDIF
-			FLAG:�Ƌ�쐬�c�� = FURNITURE(���U���g, "����", ITEM:���U���g)
-			FLAG:�쐬���Ƌ� = ���U���g
+			FLAG:家具作成残り = FURNITURE(リザルト, "期間", ITEM:リザルト)
+			FLAG:作成中家具 = リザルト
 		ENDIF
-	;������e���m�F����
+	;取引内容を確認する
 	CASE 1
-		PRINTFORMW �u�����H�@���������m�F���������Ƃ��H�v
-		PRINTFORMW �u�����Ƃ�Ƌ�Ȃ񂾂���A�Ƌ�����Ɍ��܂��Ă񂾂�v
-		PRINTFORMW �u�ޗ��̐��ނ�p�ӂ��Ă����Ⴀ�A�l�������č���Ă���v
-		PRINTFORMW �u������O�����A�������ꂽ�Ƌ�����ɂ͂���Ȃ�Ɏ��Ԃ������邼�v
-		PRINTFORMW �u���łɁA���̊��Ԃ͒������ꂽ�Ƌ�̍쐬�ɐ�O���邩��A���̒����͎󂯂Ȃ�����ȁv
-		PRINTFORMW �u�����A����������Ƌ�ɕs��������Ȃ�A�����Ɍ�����B���͎�邪�A�����ڎw���Ă���v
+		PRINTFORMW 「あぁ？　もっかい確認したいだとぉ？」
+		PRINTFORMW 「こちとら家具屋なんだから、家具を作るに決まってんだろ」
+		PRINTFORMW 「材料の製材を用意してくれりゃあ、値引きして作ってやるよ」
+		PRINTFORMW 「当たり前だが、発注された家具を作るにはそれなりに時間がかかるぞ」
+		PRINTFORMW 「ついでに、その期間は注文された家具の作成に専念するから、他の注文は受けないからな」
+		PRINTFORMW 「あぁ、もし作った家具に不満があるなら、すぐに言えよ。金は取るが、より上を目指してやんよ」
 		PRINTL 
 	CASE 2
-		PRINTFORMW �u�������ƋA��ȁv
+		PRINTFORMW 「さっさと帰んな」
 		PRINTL 
-		TIME += ���[�v�� * 5
+		TIME += ループ数 * 5
 		RETURN -1
 
 ENDSELECT
 GOTO LOOP_SELECT
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;�Ƌ
+;家具屋
 @COM_ABLE625
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(625)
 	RETURN RESULT
 
 IF !AT_HOME(MASTER)
-	SIF CFLAG:MASTER:���݈ʒu != �����X
+	SIF CFLAG:MASTER:現在位置 != 長屋街
 		RETURN 0
 ELSE
-	;�����O
-	SIF CFLAG:MASTER:���݈ʒu != 214
+	;長屋前
+	SIF CFLAG:MASTER:現在位置 != 214
 		RETURN 0
 ENDIF
-;������
-SIF CFLAG:����
+;睡眠中
+SIF CFLAG:睡眠
 	RETURN 0
-;���Ԓ�~��
+;時間停止中
 SIF FLAG:70
 	RETURN 0
 RETURN 1
 
 
 ;-------------------------------------------------
-;�����ł���Ƌ�X�g�ɕt�����������
-;ARG �Ƌ�̃A�C�e���ԍ�
+;注文できる家具リストに付随する説明文
+;ARG 家具のアイテム番号
 ;-------------------------------------------------
 @FURNITURE_EXPLANATION(ARG)
 
 IF ITEM:ARG
-	PRINTFORM �ݒu�ꏊ�F
+	PRINTFORM 設置場所：
 	SELECTCASE ARG
 		CASE 902
 			LOCALS = %NAME_FROM_PLACE(NEAR_BATH(1))%
 		CASE 904, 907
-			LOCALS = %CALLNAME:MASTER%�����������Ă���
+			LOCALS = %CALLNAME:MASTER%が持ち歩いている
 		CASEELSE
-			LOCALS = %CALLNAME:MASTER%�̎���
+			LOCALS = %CALLNAME:MASTER%の私室
 	ENDSELECT
 	PRINTFORMD %LOCALS, 26, LEFT%
 ELSE
-	PRINTFORM �@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@�@
+	PRINTFORM 　　　　　　　　　　　　　　　　　　
 ENDIF
 
 SIF ITEM:ARG == 0
@@ -292,40 +296,40 @@ SIF ITEM:ARG == 0
 
 SELECTCASE ARG
 	CASE 902
-		PRINTFORM �c�ݒu�����ꏊ�ł̓����̗̑́E�C�͉񕜂𑝉�
+		PRINTFORM …設置した場所での入浴の体力・気力回復を増加
 	CASE 903
-		PRINTFORM �c�����ɂ��̗́E�C�́E���͉񕜂𑝉�
+		PRINTFORM …睡眠による体力・気力・精力回復を増加
 	CASE 904
-		PRINTFORM �c�����̏o���h����ǂ�����
+		PRINTFORM …料理の出来栄えを良くする
 	CASE 905
-		PRINTFORM �c�����ł̕׋��⒲���̌������グ��
+		PRINTFORM …私室での勉強や調合の効率を上げる
 	CASE 906
-		PRINTFORM �c�����ł̋x�e�̗̑́E�C�́E���͉񕜂𑝉�
+		PRINTFORM …私室での休憩の体力・気力・精力回復を増加
 	CASE 907
-		PRINTFORM �c�|���̌������グ��
+		PRINTFORM …掃除の効率を上げる
 	CASEELSE
 		PRINT 
 ENDSELECT
 IF ITEM:ARG == 3
 	SETCOLOR C_ORANGE
-	PRINTFORML ����
+	PRINTFORML ▲▲
 ELSEIF ITEM:ARG == 2
 	SETCOLOR C_YELLOW
-	PRINTFORML ��
+	PRINTFORML ▲
 ELSE
 	PRINTL 
 ENDIF
 RESETCOLOR
 
 ;-------------------------------------------------
-;�Ƌ���Ŏg�p����e�퐔�l���܂Ƃ߂��֐�
-;�����902�`907
-;F_ID �c�Ƌ�̃A�C�e���ԍ�
-;ARGS 0= �␳���i(�ȗ���)  1= ���ނɂ��y�������
-;      2= �Ƌ�ɑΉ����鎑�ޔԍ�  3= �y���Œ�z  
-;      4= ������̍쐬����   ��Ԃ�
-;EnhanceTime 0= ������(�ȗ���)  1= �����P  2= �����Q
-;        ���ITEM:�Ƌ�ԍ������ė��p
+;家具注文で使用する各種数値をまとめた関数
+;現状は902～907
+;F_ID …家具のアイテム番号
+;ARGS 0= 補正価格(省略時)  1= 資材による軽減上限数
+;      2= 家具に対応する資材番号  3= 軽減最低額  
+;      4= 発注後の作成期間   を返す
+;EnhanceTime 0= 初発注(省略時)  1= 強化１  2= 強化２
+;        主にITEM:家具番号を入れて利用
 ;-------------------------------------------------
 @FURNITURE(F_ID, ARGS, EnhanceTime = 0)
 #FUNCTION
@@ -333,75 +337,75 @@ RESETCOLOR
 #DIM EnhanceTime
 #DIM DiscountRate
 #DIM MaxDiscount
-#DIM ���ޔԍ�
-#DIM �y�����
-#DIM �Œ�z
-#DIM �␳���i
-#DIM ����
+#DIM 資材番号
+#DIM 軽減上限
+#DIM 最低額
+#DIM 補正価格
+#DIM 期間
 
-;�莝�����ނƂ̒������i��\�L
+;手持ち製材との調整価格を表記
 SELECTCASE F_ID
-	;�q�m�L���C
+	;ヒノキ風呂
 	CASE 902
-		���ޔԍ� = 2;�q�m�L
-		�y����� = 50
-		�Œ�z = 250000
-		���� = 15
-	;�L���̃x�b�h
+		資材番号 = 2;ヒノキ
+		軽減上限 = 50
+		最低額 = 250000
+		期間 = 15
+	;キリのベッド
 	CASE 903
-		���ޔԍ� = 8;�L��
-		�y����� = 30
-		�Œ�z = 200000
-		���� = 10
-	;�C�`���E�̂܂Ȕ�
+		資材番号 = 8;キリ
+		軽減上限 = 30
+		最低額 = 200000
+		期間 = 10
+	;イチョウのまな板
 	CASE 904
-		���ޔԍ� = 6;�C�`���E
-		�y����� = 10
-		�Œ�z = 50000
-		���� = 5
-	;�P���L�̊��֎q
+		資材番号 = 6;イチョウ
+		軽減上限 = 10
+		最低額 = 50000
+		期間 = 5
+	;ケヤキの机椅子
 	CASE 905
-		���ޔԍ� = 7;�P���L
-		�y����� = 30
-		�Œ�z = 200000
-		���� = 10
-	;�i���̃\�t�@�[
+		資材番号 = 7;ケヤキ
+		軽減上限 = 30
+		最低額 = 200000
+		期間 = 10
+	;ナラのソファー
 	CASE 906
-		���ޔԍ� = 9;�i��
-		�y����� = 30
-		�Œ�z = 200000
-		���� = 10
-	;�J�X�^���|�
+		資材番号 = 9;ナラ
+		軽減上限 = 30
+		最低額 = 200000
+		期間 = 10
+	;カスタム竹箒
 	CASE 907
-		���ޔԍ� = 12;�|
-		�y����� = 30
-		�Œ�z = 30000
-		���� = 10
+		資材番号 = 12;竹
+		軽減上限 = 30
+		最低額 = 30000
+		期間 = 10
 ENDSELECT
 
-;Lv1��Lv2���͔���  Lv2��Lv3���͍ŏ��Ɠ�����
-MaxDiscount = ITEMPRICE:F_ID - �Œ�z
+;Lv1→Lv2時は半分  Lv2→Lv3時は最初と同じで
+MaxDiscount = ITEMPRICE:F_ID - 最低額
 IF EnhanceTime == 1
-	�y����� /= 2
-	�Œ�z /= 2
-	���� /= 2
+	軽減上限 /= 2
+	最低額 /= 2
+	期間 /= 2
 	MaxDiscount /= 2
 ENDIF
 
-SIF ARGS == "���ޔԍ�"
-	RETURNF ���ޔԍ�
-SIF ARGS == "�y�����"
-	RETURNF �y�����
-SIF ARGS == "�Œ�z"
-	RETURNF �Œ�z
-SIF ARGS == "����"
-	RETURNF ����
+SIF ARGS == "資材番号"
+	RETURNF 資材番号
+SIF ARGS == "軽減上限"
+	RETURNF 軽減上限
+SIF ARGS == "最低額"
+	RETURNF 最低額
+SIF ARGS == "期間"
+	RETURNF 期間
 	
-DiscountRate = 100 * MIN(LOG_SALES:���ޔԍ�, �y�����) / �y�����
+DiscountRate = 100 * MIN(LOG_SALES:資材番号, 軽減上限) / 軽減上限
 
 IF EnhanceTime == 1
-	�␳���i = (ITEMPRICE:F_ID / 2) - MaxDiscount * DiscountRate / 100
+	補正価格 = (ITEMPRICE:F_ID / 2) - MaxDiscount * DiscountRate / 100
 ELSE
-	�␳���i = ITEMPRICE:F_ID - MaxDiscount * DiscountRate / 100
+	補正価格 = ITEMPRICE:F_ID - MaxDiscount * DiscountRate / 100
 ENDIF
-RETURNF �␳���i
+RETURNF 補正価格

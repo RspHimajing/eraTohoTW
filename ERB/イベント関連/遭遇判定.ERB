@@ -1,106 +1,106 @@
-@��������
-#DIM ��{������
-#DIM ������
+﻿@遭遇判定
+#DIM 基本遭遇率
+#DIM 遭遇率
 
-������ = 0
+遭遇率 = 0
 FOR LOCAL, 1, CHARANUM
-	;����ݏZ�L�����Ȃ瑘�����Ȃ�
-	SIF CFLAG:LOCAL:�_�ЍݏZ > 0
+	;自宅在住キャラなら遭遇しない
+	SIF CFLAG:LOCAL:神社在住 > 0
 		CONTINUE
-;�K��҂��ꂼ��̑����t���O������
-	CFLAG:LOCAL:�����ʒu = 0
+;訪問者それぞれの遭遇フラグ初期化
+	CFLAG:LOCAL:遭遇位置 = 0
 NEXT
 LOCAL:2 = CHARANUM
 
-;�悭�l�����炱�̌v�Z���x�����Ȃ��Ă������ɋC�Â���
-;�L�����������邽�тɒ�������̂��Ȃ񂾂��A���Őݒ肵�����������Ƃ����C�������̂ŕύX
-;���Ƒ����m���̃o�����X�����͓����̂Ă���́i��җl�ɂ��C�����܂��j
-SELECTCASE (FLAG:�o�֐l�� * 100 / CHARANUM)
+;よく考えたらこの計算何度もしなくていい事に気づいた
+;キャラ数増えるたびに調整するのもなんだし、％で設定した方がいいといい気がしたので変更
+;％と遭遇確率のバランス調整は投げ捨てるもの（作者様にお任せします）
+SELECTCASE (FLAG:出禁人数 * 100 / CHARANUM)
 	CASE IS >= 60
-		��{������ = 26
+		基本遭遇率 = 26
 	CASE IS >= 45
-		��{������ = 28
+		基本遭遇率 = 28
 	CASE IS >= 30
-		��{������ = 30
+		基本遭遇率 = 30
 	CASE IS >= 15
-		��{������ = 32
+		基本遭遇率 = 32
 	CASE IS >= 10
-		��{������ = 34
+		基本遭遇率 = 34
 	CASEELSE
-		��{������ = 36
+		基本遭遇率 = 36
 ENDSELECT
 
 FOR LOCAL, 1, CHARANUM
-	;����ݏZ�L�����Ȃ瑘�����Ȃ�
-	SIF CFLAG:LOCAL:�_�ЍݏZ > 0
+	;自宅在住キャラなら遭遇しない
+	SIF CFLAG:LOCAL:神社在住 > 0
 		CONTINUE
-	IF !(CFLAG:LOCAL:���_���K && CFLAG:LOCAL:����Q��)
-		;10�ȉ��ɂȂ�΃f�t�H���g�ݒ肾�Ɗm��ő����t���O���������Ȃ̂Łi0�ȉ��łȂ���΁j���Ȃ�
-		������ = ��{������ - (TALENT:LOCAL:�v�� + TALENT:LOCAL:���� * 2)
-		SIF CFLAG:LOCAL:�˗���
-			������ -= 3
+	IF !(CFLAG:LOCAL:拠点来訪 && CFLAG:LOCAL:宴会参加)
+		;10以下になればデフォルト設定だと確定で遭遇フラグが立つだけなので（0以下でなければ）問題なし
+		遭遇率 = 基本遭遇率 - (TALENT:LOCAL:思慕 + TALENT:LOCAL:恋慕 * 2)
+		SIF CFLAG:LOCAL:依頼状況
+			遭遇率 -= 3
 		SELECTCASE LOCAL
-			;�L�����ʂɑ�������ς���ꍇ��CASE��������E�f�t�H���g��10/(��{������)
+			;キャラ別に遭遇率を変える場合はCASEを加える・デフォルトは10/(基本遭遇率)
 			CASEELSE
-				SIF RAND:������ + 1 <= 10
-					CALL �����t���O����(LOCAL)
+				SIF RAND:遭遇率 + 1 <= 10
+					CALL 遭遇フラグ決定(LOCAL)
 		ENDSELECT
 	ENDIF
-	SIF CFLAG:LOCAL:���݈ʒu == SUKIMA() && CFLAG:LOCAL:�_�ЍݏZ
-		CFLAG:LOCAL:���݈ʒu = CFLAG:LOCAL:�_�ЍݏZ
+	SIF CFLAG:LOCAL:現在位置 == SUKIMA() && CFLAG:LOCAL:神社在住
+		CFLAG:LOCAL:現在位置 = CFLAG:LOCAL:神社在住
 NEXT
 
-@�����t���O����(ARG)
-;CFLAG:ARG:�����ʒu = ARG�̑����n�_
-;LOCAL = �Z�o���ꂽ���n�_�i�����n�_/10�j
-;LOCAL:1 = �����_���Ɍ��߂�ꂽ�n��
+@遭遇フラグ決定(ARG)
+;CFLAG:ARG:遭遇位置 = ARGの遭遇地点
+;LOCAL = 算出された仮地点（遭遇地点/10）
+;LOCAL:1 = ランダムに決められた地域
 
-;25%�Ŏ���ɏo���B��������ւ̏ꍇ�̓X�L�b�v
-;���̌㎩��ɂȂ�\��������̂Ŏ��ۂ͂����ƍ���
-IF !RAND:4 && INRANGE(CFLAG:ARG:����ʒu , 100 , 1100)
-	CFLAG:ARG:�����ʒu = CFLAG:ARG:����ʒu
-;33%(�������ꍇ��25%)�ł悭�s���n��B�悭�s���n�悪���ݒ�̏ꍇ�̓X�L�b�v
-;���̌�悭�s���n��ɂȂ�\��������̂Ŏ��ۂ͂����ƍ���
-ELSEIF !RAND:2 && CFLAG:ARG:�悭�s���n�� >= 0 && CFLAG:ARG:�悭�s���n�� != MAIN_MAP
+;25%で自宅に出現。自宅が未解禁の場合はスキップ
+;この後自宅になる可能性もあるので実際はもっと高い
+IF !RAND:4 && INRANGE(CFLAG:ARG:自宅位置 , 100 , 1100)
+	CFLAG:ARG:遭遇位置 = CFLAG:ARG:自宅位置
+;33%(自宅がある場合約25%)でよく行く地域。よく行く地域が未設定の場合はスキップ
+;この後よく行く地域になる可能性もあるので実際はもっと高い
+ELSEIF !RAND:2 && CFLAG:ARG:よく行く地域 >= 0 && CFLAG:ARG:よく行く地域 != MAIN_MAP
 	CALL FISHER_YATES_SHAFFLE(9)
-	;1�`10�̐������V���b�t�����ď��ԂɈ����ă`�F�b�N�A�ő�10��̔���ŏI���͂��B
+	;1～10の数字をシャッフルして順番に引いてチェック、最大10回の判定で終わるはず。
 	FOR LOCAL:10 , 0 , 9
-		LOCAL = CFLAG:ARG:�悭�s���n�� * 10 + SHAFFLE_ARRAY:(LOCAL:10) + 1
-		;�o���ꏊ���`�F�b�N
+		LOCAL = CFLAG:ARG:よく行く地域 * 10 + SHAFFLE_ARRAY:(LOCAL:10) + 1
+		;出現場所かチェック
 		CALLFORM CHARAMOVE_DATA_{ARG}(7,LOCAL)
-		;�o���ꏊ����Ȃ���΍Ē��I�i�o���ꏊ���ݒ肳��Ă��Ȃ��Ƒ����ʒu���ύX����Ȃ��̂Œ��Ӂj
+		;出現場所じゃなければ再抽選（出現場所が設定されていないと遭遇位置が変更されないので注意）
 		SIF !RESULT
 			CONTINUE
-		;�o���ꏊ�ɐݒ�
+		;出現場所に設定
 		BREAK
 	NEXT
-	;�ꏊ��ݒ�
-	;������悭�s���n����ɏo���ꏊ���ݒ肳��Ă��Ȃ������ꍇ�A�Ō�Ɉ������ꏊ������悤��
-	CFLAG:ARG:�����ʒu = LOCAL * 10
-;�悭�s���n�悪����ꍇ66%�E���������ꍇ��50%�E���������ꍇ75%�E�����Ȃ��ꍇ100%
-;����E�悭�s���n����܂�őI�o
+	;場所を設定
+	;万が一よく行く地域内に出現場所が設定されていなかった場合、最後に引いた場所が入るように
+	CFLAG:ARG:遭遇位置 = LOCAL * 10
+;よく行く地域がある場合66%・自宅もある場合約50%・自宅だけある場合75%・何もない場合100%
+;自宅・よく行く地域も含んで選出
 ELSE
 	CALL FISHER_YATES_SHAFFLE(11)
 	FOR LOCAL:10 , 0 , 11
-		;�����_���ɒn��I��
+		;ランダムに地域選択
 		LOCAL:1 = SHAFFLE_ARRAY:(LOCAL:10)
-		;���_�}�b�v�Ȃ�Ē��I
+		;拠点マップなら再抽選
 		SIF LOCAL:1 == MAIN_MAP
 			CONTINUE
-		;CHARAMOVE���Q�Ƃ��čs���Ȃ��n�悾������Ē��I
+		;CHARAMOVEを参照して行かない地域だったら再抽選
 		RESULT = 0
 		CALLFORM CHARAMOVE_DATA_{ARG}(6,LOCAL:1)
 		SIF !RESULT
 			CONTINUE
 		BREAK
 	NEXT
-	;�s���n�悪�ݒ肳��Ă��Ȃ������ꍇ�A�Ō�Ɉ������n��ɍs��
+	;行く地域が設定されていなかった場合、最後に引いた地域に行く
 	
 	CALL FISHER_YATES_SHAFFLE(9)
 	FOR LOCAL:10 , 0 , 9
-		;�����_���ɏꏊ��I��
+		;ランダムに場所を選択
 		LOCAL = LOCAL:1 * 10 + SHAFFLE_ARRAY:(LOCAL:10) + 1
-		;CHARAMOVE���Q�Ƃ��čs���Ȃ��n�悾������Ē��I
+		;CHARAMOVEを参照して行かない地域だったら再抽選
 		RESULT = 0
 		CALLFORM CHARAMOVE_DATA_{ARG}(7,LOCAL)
 		SIF !RESULT
@@ -109,27 +109,27 @@ ELSE
 			CONTINUE
 		BREAK
 	NEXT
-	;�o���ꏊ�ɐݒ�
-	;������o���ꏊ���ݒ肳��Ă��Ȃ������ꍇ�A�Ō�Ɉ������ꏊ������悤��
-	CFLAG:ARG:�����ʒu = LOCAL * 10
+	;出現場所に設定
+	;万が一出現場所が設定されていなかった場合、最後に引いた場所が入るように
+	CFLAG:ARG:遭遇位置 = LOCAL * 10
 ENDIF
 
-@�o�����(ARG)
-;=1���_�ɂ͗��Ȃ� =2���� =3 �Z��ł�
+@出現状態(ARG)
+;=1拠点には来ない =2来る =3 住んでる
 #FUNCTION
-IF CFLAG:ARG:�o�� || TALENT:ARG:�s������
+IF CFLAG:ARG:出禁 || TALENT:ARG:行きずり
 	RETURNF 0
-ELSEIF CFLAG:ARG:�_�ЍݏZ
+ELSEIF CFLAG:ARG:神社在住
 	RETURNF 3
-ELSEIF CFLAG:ARG:���_���K
+ELSEIF CFLAG:ARG:拠点来訪
 	RETURNF 2
-ELSEIF CFLAG:ARG:����Q��
+ELSEIF CFLAG:ARG:宴会参加
 	RETURNF 2
 ELSEIF !CHARA_HOLIDAY(ARG)
 	RETURNF 1
-ELSEIF CFLAG:ARG:������
+ELSEIF CFLAG:ARG:お招き
 	RETURNF 1
-ELSEIF CFLAG:ARG:�����ʒu
+ELSEIF CFLAG:ARG:遭遇位置
 	RETURNF 1
 ELSE
 	RETURNF 0
