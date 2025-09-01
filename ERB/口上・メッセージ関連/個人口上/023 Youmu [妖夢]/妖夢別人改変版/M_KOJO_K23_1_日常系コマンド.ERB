@@ -1129,13 +1129,79 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_306_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;時間停止中
 	IF FLAG:70
-	;通常
+	;睡眠中、泥酔
+	ELSEIF CFLAG:睡眠 || TCVAR:泥酔 == 1
+	;ブチギレor反発
+	ELSEIF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		PRINTFORML 「…………」
+		PRINTFORMW 鞘から刀身が覗いたのを見て%CALLNAME:MASTER%は反射的に手を引っ込めた……
+	;恋慕
+	ELSEIF TALENT:恋慕
+		IF TALENT:妊娠
+		
+		ELSEIF 充填率(TARGET,1) > 30
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「えっ！？　ぃ、今力を加えてはっ…ぅ、あ、ああぁあ！HPH」","L"
+					PRINTFORMW 膨らみを抑えた事で膣口へと精液が逆流し、不意の性感に妖夢が身体を仰け反らせる
+				CASE 1
+					PRINTFORML 「成果が目で分かるまでになると達成感すら湧いてきますね……」
+					PRINTFORMW 「こんなに使っていただけるとは……あっ！？　そ、それはちょっと強……っ！」
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:4
+				CASE 0
+					PRINTFORML 「ぁ……%CALLNAME:MASTER%さん、あまり妙な触り方は……んっ、んんぅ……」
+					PRINTFORMW 美しくくびれた腰回りに徐に指を沿わせると、されるがままの妖夢がこそばゆそうに身を捩った
+				CASE 1
+					PRINTFORML 「ええと……そんなにお気に召しましたか……？」
+					PRINTFORMW 引き締まった身体の曲線から生まれるしなやかな触り心地が癖になりそうだ……
+				CASE 2
+					PRINTFORML 「ええぇ……半霊の方の……？」
+					PRINTFORMW 「しいて言うならもう少し上ですかね……ひん！？　そ、そこは違いますって……！」
+				CASE 3
+					PRINTFORML 「わっ……ぁ……も、もし機会があれば幽々子様にも同じ事をお願いできませんか？」
+						IF TALENT:66:恋慕
+							PRINTFORMW 「万一%CALLNAME:MASTER%さんがお腹のお肉が摘まめてしまったら、多少は食事量を自制して下さるかもしれませんので……」
+						ELSE
+							PRINTFORMW 「……って、こんな事は気安い間柄でもなければ即刻不興を買ってしまいますよね。お忘れ下さい」
+						ENDIF
+			ENDSELECT
+		ENDIF
+	;それ以外
 	ELSE
+		IF TALENT:妊娠
+		
+		ELSEIF 充填率(TARGET,1) > 30
+			PRINTDATAL
+				DATAFORM 「っ！？　こ、このっ、ふざけ……ッ」
+				DATAFORM 「ぅ、うあっ！？　こ、んな物をぉ……！！」
+			ENDDATA
+			PRINTDATAW
+				DATAFORM 無遠慮に注ぎ込まれた子種が中で静かに疼いているのを感じる……
+				DATAFORM 存分に吐き捨てられた精液が窮屈とばかりに自己主張している……
+			ENDDATA
+		ELSEIF ABL:親密 > 5
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「な、何を……えっ？」
+					PRINTFORMW 「はあ……そりゃ鍛えてますし、寧ろ弛んでいたら大問題ですよ」
+				CASE 1
+					PRINTFORML 「……流石に気安すぎるのでは」
+					PRINTFORMW 眉間に皴が寄っているものの、今のところ振り払おうとする気配はない
+			ENDSELECT
+		ELSE
+			PRINTDATAL
+				DATAFORM 「は……はっ！？　ど、どこを触って……！」
+				DATAFORM 「……あの、腕が飛んでもしりませんよ？」
+			ENDDATA
+			PRINTFORMW 警戒した妖夢は刀の柄に手を伸ばしかけている……
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1
@@ -1173,7 +1239,6 @@ IF LOCAL
 	IF FLAG:70
 	;睡眠中、泥酔
 	ELSEIF CFLAG:睡眠 || TCVAR:泥酔 == 1
-	;通常
 	;ブチギレ
 	ELSEIF CFLAG:318 == 1
 		PRINTFORML 「…………」
@@ -3465,6 +3530,22 @@ IF LOCAL
 					PRINTFORML 「お、お節？　あー……まあ、練習に一品という事でしたら……ん？」
 					PRINTFORMW （重箱に長皿、漆器まで……これはまさか、一通りやる事になるのでは……？）
 				ENDIF
+			CASE "恵方巻"
+				IF DAY:2 == 4 && DAY:3 == 3
+					PRINTFORML 「今日は節分ですからね、季節の行事は見合った縁起物で彩りましょう！」
+					PRINTFORMW 「折角ですし、一目で普通の海苔巻ではないと分かるくらいには豪華にしたいところです」
+					PRINTFORMW 「……おぉ、そこまで長い巻き簾があるとは。これは気合が入りますね……！」
+				ELSE
+					PRINTFORML 「ふむふむ……この材料は海苔巻を作られるんですね、私もお手伝い――」
+					PRINTFORM 「えっ、恵方巻……？　別に普通に海苔巻で良いのでは……
+						IF TALENT:思慕 || TALENT:恋慕
+							PRINTFORMW し、承知しました……」
+							PRINTFORMW （次の節分を見据えているのかしら……？）
+						ELSE
+							PRINTFORMW わ、分かりましたよ……」
+							PRINTFORMW （変な所に拘る人だなぁ……）
+						ENDIF
+				ENDIF
 
 			CASE "白玉みつまめ"
 				IF FIRSTTIME("妖夢固有料理")
@@ -3795,6 +3876,26 @@ SELECTCASE DISHNAME
 				PRINTFORMW （……んん？　あの料理の種類……まさかお節！？　こ、この時期に……！？）
 			ENDIF
 		ENDIF
+	CASE "恵方巻"
+		IF DISH_ASSI == 23
+			IF DAY:2 == 4 && DAY:3 == 3
+				PRINTFORML 「張り切って随分長い恵方巻になってしまいましたね……」
+				PRINTFORMW 「これを一息で食べるのは、骨が折れるどころの話ではなさそうですが……どうしましょう？」
+			ELSE
+				PRINTFORML 「こうも立派で具が豊富なら、季節外れであろうと十人中六人くらいはこれを恵方巻だと認めてくれるでしょう」
+				PRINTFORMW 「問題は立派にするために些か長さを自重できなかった事ですが……まさか作法通りに……？」
+			ENDIF
+		ELSE
+			IF DAY:2 == 4 && DAY:3 == 3
+				PRINTFORML 「その立派な海苔巻は……恵方巻ですね！」
+				PRINTFORMW 「流石にそれほどともなると、切らずに食べるのは難しそうですけど……へ？」
+				PRINTFORMW 「い、いえ、ですからそのままは無茶――もぐぅ！？」
+			ELSE
+				PRINTFORML 「……ん？　切っていない海苔巻とは……え、恵方巻？」
+				PRINTFORMW 「節分に用意する料理では……え！？　いや、せめて切り分けるべきですよ……！」
+				PRINTFORMW 「恵方巻というだけでも不可解なのに、そんな太くて長くて立派な物をそのままなんて――もがぁ！？」
+			ENDIF
+		ENDIF
 
 	;固有23
 	CASE "白玉みつまめ"
@@ -4045,6 +4146,33 @@ SELECTCASE DISHNAME
 				ENDIF
 				PRINTFORMW 「何より時期ではないのに、この大きさの重箱を埋めきるほどの備えをされているとは……」
 				PRINTFORMW （……もし異変で盆と正月が一緒に来たら、お節の方は%CALLNAME:MASTER%さんにお願いしてみよう）
+			ENDIF
+		ENDIF
+	CASE "恵方巻"
+		IF TFLAG:193 == -1
+			PRINTFORML 「……！　…………っ！？」
+			PRINTFORMW （こ、この長さはやはり厳しいっ……こんな時の為にも刀を呑む芸は練習しておくべきだった……！）
+				IF CFLAG:23:2003 == 1
+					PRINTFORMW 妖夢が悪戦苦闘する様を横目に、%CALLNAME:MASTER%は自分の分を食べやすい大きさに切り分けた
+				ELSE
+					PRINTFORMW %CALLNAME:MASTER%は妖夢が恵方巻に苦戦する様子をハラハラしながら見守った
+				ENDIF
+		ELSE
+			IF DISH_ASSI == 23
+				PRINTFORMW 「……そうですね、ここは無理せず切り分けていただきましょうか」
+			ELSE
+				PRINTFORMW 「むぐ、ぐ……ぷはっ！　い、幾らなんでもこれは無茶ですって……一先ず切りましょう！」
+			ENDIF
+			IF DAY:2 == 2 && DAY:3 == 14
+				PRINTFORM 「験を担ぐのも大切ですけど、それで
+			ELSE
+				PRINTFORM 「そもそも節分でもないのに験を担ぐ必要はありませんし、
+			ENDIF
+			PRINTFORML 食事が苦行になってしまっては本末転倒ですからね」
+			IF CFLAG:23:2003 == 1
+				PRINTFORMW 妖夢が改めて手際よく切り分けた恵方巻を談笑しつつ楽しんだ
+			ELSE
+				PRINTFORMW 「%CALLNAME:MASTER%さんの分はこちらに……へ？　は、はぁ、やめておきますか……」
 			ENDIF
 		ENDIF
 
@@ -4922,6 +5050,24 @@ SELECTCASE MUSHI_NAME
 		PRINTFORML 「つ、捕まえるんですか、あれ……確かに大物には違いありませんけど……」
 		PRINTFORMW （今は大人しくしてるけど、いきなり飛んで来たらどうしよう……！？）
 
+	;飛蝗（仮）
+	CASE "ショウリョウバッタ"
+		PRINTFORML 「ん？　あれは……相変わらず周囲が緑だと見付けづらいバッタです」
+		PRINTFORML 「……そういえばショウリョウバッタって漢字にするとどう書くんでしょう？　あまりピンと来なくて……」
+			IF ABL:MASTER:教養 > 3
+				PRINTFORMW 「――へえぇ、精霊船が由来で精霊蝗虫なんですか。それなら私も覚えておくべきですね」
+			ELSE
+				PRINTFORMW 「少量？　それとも将領？　むむむ……」
+			ENDIF
+	CASE "トノサマバッタ"
+		PRINTFORML 「名前の印象が強いからか、普通にしていても若干偉そうに見えてきますね……」
+		PRINTFORML 「……とはいえ、トノサマバッタって最初からトノサマなんでしょうか？」
+		PRINTFORMW 「や、アシガルとかショウグン時代を経て成長できた個体がトノサマになったりとか……」
+	CASE "スズムシ", "マツムシ", "ウマオイ"
+		PRINTFORML 「秋の夜長といえば、ですね」
+		PRINTFORML 「普段あまり書は嗜まないのですけど、彼らの鳴き声は無性に意欲を掻き立ててくるのが不思議ですよ」
+		PRINTFORMW 「つい鍛錬の手を止めてしまったりもするあたり、見事と言うほかありません」
+
 	CASE "ダンゴムシ"
 		PRINTFORML 「おや、真っ当なダンゴムシですよ」
 		PRINTFORML 「こうして地面でもぞもぞしていると、水中にいる巨大な方とは違ってなかなか微笑ましいですよねえ」
@@ -5272,7 +5418,7 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;610,食事に誘う
+;610,食事に誘う＠TW鈴瑚参考
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_別人版_SUCCESS_COM_K23_610
@@ -5294,10 +5440,137 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_610_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	PRINTFORML
+	;人間の里
+	IF CFLAG:MASTER:現在位置 / 100 == 2
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「え、私の？　一人で外食する機会はあまりないので、そこまで詳しくはないのですが……」
+				PRINTFORMW 「あっ……あのお店は私も時々お世話になっていまして、特に天ぷらが絶品なんですよ」
+					SELECTCASE DAY:2
+						CASE 1
+							PRINTFORML 「今なら春の山菜を揚げて下さるでしょうか？　サクッとした食感と仄かな苦みが見事に共存していて……」
+						CASE 2
+							PRINTFORML 「今は夏野菜を美味しくいただけそうですね。茄子は外せませんし、モロコシやオクラなんかも……」
+						CASE 3
+							PRINTFORML 「秋ならばやはり旬のサツマイモでしょう。定番であるからこそ、楽しみ方にも幅があるというものです」
+						CASE 4
+							PRINTFORML 「ワカサギを仕入れてくれていると良いのですが……あれは一口食べるとなかなか箸が止まらないんですよねぇ」
+					ENDSELECT
+				PRINTFORMW %CALLNAME:MASTER%達は妖夢の勧める店に入り、季節の天ぷらで空腹と気分を満たした
+			CASE 1
+				PRINTFORML %CALLNAME:MASTER%は妖夢と共に賑わいを見せる食堂へと足を運んだ
+				PRINTFORMW 「この味噌汁、美味しい……出汁は何を使ってるのかな……ご飯もこんなにふっくらと……」
+				PRINTFORML 「人入りも納得の定食です。しっかりとした主菜もあるのに、味噌汁と白米だけでも十分に満足できますよ」
+				PRINTFORMW 「――ん？　いえ、私の注文では……え！？　%CALLNAME:MASTER%さん、幾ら美味しいとはいえ頼みすぎでは……！」
+			CASE 2
+				PRINTFORML 人里には軽食や持ち帰りを意識した形式で売られている商品もそれなりに多い
+				PRINTFORML %CALLNAME:MASTER%は幾つかそれらを買い込み妖夢と分けて食べる事にした
+				PRINTFORMW 「成程、二人で分ければ色々食べられて楽しいですね」
+					IF TALENT:恋人
+						PRINTFORML 「――ふふ、では僭越ながら私から……はい、あーん♪」
+						PRINTFORMW 妖夢と食事をしている間、周囲からの視線などまるで気にならなかった
+					ELSEIF TALENT:恋慕
+						PRINTFORML 「――ぇ、えぇ！？　う……そ、それをご所望でしたら……ぁ、あーん……」
+						PRINTFORMW 妖夢は顔を真っ赤にしつつも大人しく%CALLNAME:MASTER%の要望を受け入れた
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「――え？　い、いやぁ、この衆目の中ではちょっと……」
+					ELSE
+						PRINTFORMW 「――は？　いやいや、今時恋人同士でだってそんな事しませんよ」
+					ENDIF
+			CASE 3
+				PRINTFORML 何処にしようかと迷っている最中に目に入ったやや高級感の漂う店に入ってみた
+				PRINTFORMW 「こ、こんな高そうな店でご馳走になってしまって良いのでしょうか？　代金は私も……」
+				PRINTFORML
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML 「……すごい、あの値段でこんなに……！　しかもお皿も凝った物を使われています……こんなお店があったなんて！」
+							PRINTFORMW 思わぬ穴場に出会えた僥倖を互いに喜びつつ、運ばれてくる料理を存分に楽しんだ
+							TALENT:機嫌 = +1
+						CASE 1
+							PRINTFORML 「ぁ、あぁ……%CALLNAME:MASTER%さん……ここのお品書き、値段が書いていないのですが……」
+							PRINTFORMW 案の定会計は高く付いたが、結局どうしても払うと譲らない妖夢と割り勘するところで収まった
+								IF TALENT:機嫌 == 1
+									TALENT:機嫌 = 0
+								ENDIF
+					ENDSELECT
+		ENDSELECT
+	;迷いの竹林
+	ELSEIF CFLAG:MASTER:現在位置 / 100 == 4
+		PRINTFORML 「ふーむ……相変わらず見事です、この腕は不慮の事故で失われるには惜しい」
+		PRINTFORMW 「本来はそこまでする義理は無いですが……%CALLNAME:MASTER%さん、少しだけ席を外しますね」
+		PRINTFORML
+		PRINTDATAL
+			DATAFORM 「幽々子様は近頃……をお散歩されるのが…………どうしても用事があるなら、必ず…………」
+			DATAFORM 「もし近々……に出掛けるのであれば、これを…………三本もあれば、逃げる時間は…………」
+		ENDDATA
+		PRINTFORMW 屋台の向こうからどうにも不穏な助言が聞こえる……
+	;三途の川～冥界
+	ELSEIF CFLAG:MASTER:現在位置 / 100 == 6
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「ここはほぼいつも宛ら縁日と言った様相ですが、全体で見るとこういった酒の肴寄りの物も多く売っています」
+				PRINTFORMW 「その所為か生死を問わず飲んだくれに人気があって、あの死神が仕事をサボって屋台を回っている姿もよく見かけるんですよね……」
+				PRINTFORML 「……あっ、あと意外なところでは」
+				PRINTFORMW 「紅魔館の門番、偶に飲みに来ているんですよ。態々ここまで来る辺り、余程メイドの目が恐ろしいんでしょう」
+			CASE 1
+				PRINTFORML 丁度良さそうな物がないか見て回っていると、変わったわたあめの屋台を見付けた
+				PRINTFORMW 「おっ、人魂わたあめですね。冥界で人気の甘味なんですよ」
+				PRINTFORML 「ちょっと冷たすぎる気もしますけど私も好きなんですよねぇ……それにしてもつくづく秀逸な造形です」
+				PRINTFORMW 「考案者は少なくとも私と同等かそれ以上に人魂を見慣れている筈……まさか、屋敷の幽霊……？」
+			CASE 2
+				PRINTFORML 手頃な食事を探していると、異彩を放つ屋台を見付けた
+				PRINTFORMW 「その“赤い”としか形容できないラーメンは一体……えっ、閻魔様考案の料理なんですか！？」
+				PRINTFORML 「――はぁ、原案より大分辛さは抑えていると。それでも見ているだけで目が痛くなりますね……」
+				PRINTFORMW 「私は辛い物は苦手なので普通のラーメンもあって助かりましたよ……ずずず」
+			CASE 3
+				PRINTFORML 「ほほう、焼き魚に刺身まで。近くに川がありますし魚売りもいるので、それを利用しない手はありませんか」
+				PRINTFORMW 「……ただ最近は三途の川に変な生物も住んでいます。勿論珍味に収まる範囲ならそれで構わないのですが」
+				PRINTFORML 「ゲテモノの活け造りなんて買わされた時は、店主と丁重な“話し合い”をする必要があるでしょう」
+				PRINTFORMW %CALLNAME:MASTER%は挑戦的なメニューを扱う屋台が妖夢に発見されない事を祈った
+		ENDSELECT
+	;地底
+	ELSEIF CFLAG:MASTER:現在位置 / 100 == 9
+		PRINTFORML 定食も出しているという看板が目に入り、妖夢と最寄りの居酒屋に入った
+			IF TALENT:恋人
+				PRINTFORMW 談笑しつつ料理を待つ間、妖夢がいつの間にか寄ってきていた怨霊に絡まれだした
+				PRINTFORML
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML 「――な、馴れ初め！？　あ～、いや～……いつから意識していたかとかは、実はちょっと曖昧で……」
+							PRINTFORMW 訊かれる（？）ままに語り続ける妖夢に肝を冷やしたものの、幸いにもすぐに料理は運ばれてきた
+						CASE 1
+							PRINTFORML 「――ふふん、羨ましいでしょう？　自分で言うのもなんですけど、私には過ぎたる殿方ですよ」
+							PRINTFORMW 得意気に胸を張った妖夢が%CALLNAME:MASTER%へと肩を寄せ、半霊が怨霊を押し退けるように追い払った
+							TALENT:機嫌 = +1
+					ENDSELECT
+			ELSEIF TALENT:恋慕
+				PRINTFORMW 顔を付き合わせて注文を決めている最中、妖夢がいつの間にか寄ってきていた怨霊に絡まれだした
+				PRINTFORML
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML 「――そ、そんな迫り方が！？　ぅ、いや、そこまでは些か強引過ぎるのでは……押しが必要なのは認めますけど……」
+							PRINTFORMW 怨霊の言葉は理解できないが、一体何を吹き込まれているのだろうか……
+						CASE 1
+							PRINTFORML 「――ぁ、そ、そう見えます？　まだそこまでの関係ではなくて、いずれそうなれればなぁと……」
+							PRINTFORMW 怨霊と会話（？）している妖夢はどことなく上機嫌に見える……
+							TALENT:機嫌 = +1
+					ENDSELECT
+			ELSEIF TALENT:思慕
+				PRINTFORMW 軽く話しながら料理を待っていると、近くの怨霊に妖夢が絡まれ始めた
+				PRINTFORML
+				PRINTFORML 「――え？　決してそういった関係では……多少意識してはいますけど……って何言わせるんですか！」
+				PRINTFORMW 半霊が怨霊を激しくどついている……
+			ELSE
+				PRINTFORMW 言葉数少なく料理を待つ間、何やら妖夢が寄ってきた怨霊に絡まれだした
+				PRINTFORML
+				PRINTFORML 「――実はどうして連れてこられたのかよく分かっていなくて……は？　鈍い？」
+				PRINTFORMW 妖夢にはこの状況はデートと認識されていないようだ……
+			ENDIF
+	ENDIF
 ENDIF
 RETURN 1
 
@@ -5534,10 +5807,42 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_617_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	SELECTCASE RAND:4
+		CASE 0
+			PRINTFORML 「おぉ～……ここは洋菓子を主に扱っているんですか」
+			PRINTFORML 「屋敷では洋食はあまり作りませんし、洋菓子ともなれば尚更です」
+			PRINTFORMW 「折角連れてきていただけたんですから、ちょっと珍しい物を頼んでみるのも……」
+			PRINTFORMW 「どれにしようかな…………よし決めた。%TEXTR("こっちのケーキ/あっちのタルト/そこのプリン/")%にしてみますね」
+		CASE 1
+			PRINTFORML 「%CALLNAME:MASTER%さんもこちらのお店をご存じでしたか！　私もよくお世話になるんですよ」
+			PRINTFORMW 「幽々子様がこのどら焼きを大層お気に召していまして、分けていただいている内に私も病みつきに……」
+			PRINTFORML 「今食べる分だけではなく屋敷へのお土産も欲しいですね……ちょっと追加で頼んできます」
+			PRINTFORMW 「すみません、どら焼きを一箱……いや足りないか……三箱お願いします――はい、こちらこそいつもありがとうございます」
+		CASE 2
+			PRINTFORML 「お団子とお茶、安心感のある組み合わせですよねぇ」
+			PRINTFORMW 「……ん……渋めに淹れられたお茶は甘めの%TEXTR("タレ/餡子/生地/")%によく合います」
+			PRINTFORML 「一服しながら眺める往来は、普段より趣があるような気がしますよ」
+			PRINTFORMW 店先の縁台に腰かけてゆったりと憩いの時間を満喫した
+		CASE 3
+			PRINTFORML 「……ん？　カップル用のパフェとは……」
+			PRINTFORMW 「あちらで食べている物がそれのようです。確かに二人用と見て間違いない大きさですが……」
+				IF TALENT:恋人
+					PRINTFORML 「――ええ、私が食べさせて差し上げますね。店側がそう銘打っているのですから、こちらも相応の礼儀を示さなければ」
+					PRINTFORMW 時間をかけて小洒落た器が空になるまで、注文したパフェに恥じないほど妖夢といちゃついた
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「――はい、構いませんよ。私も少し興味があったので……た、食べさせ合いっこでもしてみます？」
+					PRINTFORMW %CALLNAME:MASTER%は妖夢と隣で身悶えする半霊の反応を楽しみながら、二人でのんびりとパフェを味わった
+				ELSEIF TALENT:思慕
+					PRINTFORML 「――あ～……頼まれます？　でしたら私もお付き合いしますけど……常人が一人で食べる量ではありませんよ」
+					PRINTFORMW 渋々ではあるが妖夢の了承を得られたため、注文したパフェを二人でどうにか完食した
+				ELSE
+					PRINTFORML 「――は？　私達は別にそういう関係ではありませんし、そもそも頼めませんよ」
+					PRINTFORMW にべもなく断られたのでそれぞれ普通のパフェを頼んだ……
+				ENDIF
+	ENDSELECT
 ENDIF
 RETURN 1
 ;==================================================

@@ -864,13 +864,13 @@ IF LOCAL
 		PAT = TALENT:PAIR:無知 ? 6 # CFLAG:PAIR:性格傾向
 		PAT = PAIR == 76 ? 76 # PAT
 		LOCAL = BEDROOM(CFLAG:PLAYER:現在位置) || (BATHROOM() && ITEM:20)
-		IF GROUPMATCH(TFLAG:193, 30, 76, 999)
-			CALL M_KOJO_COLOR_K30
-		ELSE
-			PRINTFORMDL %CALLNAME:MASTER%に命令された映姫だが、何やら%CALLNAME:PAIR%を気にかけている
-			PRINTFORMDL \@ LOCAL ? 座りこんで # 脚を軽く開き \@%SLIT(30, 1)%に指をかけてはいるが、なかなか拡げて見せてくれない…
-			PRINTFORMW 
-		ENDIF
+		PRINTFORMDL %CALLNAME:MASTER%に命令された映姫だが、何やら%CALLNAME:PAIR%を気にかけている
+		PRINTFORMDL \@ LOCAL ? 座りこんで # 脚を軽く開き \@%SLIT(30, 1)%に指をかけてはいるが、なかなか拡げて見せてくれない…
+		PRINTFORMW 
+		CALL SET_KOJO_COLOR(PAIR)
+		LOCAL:1 = GETCOLOR()
+		CALL M_KOJO_COLOR_K30
+
 		SELECTCASE  TFLAG:193
 			;映姫様消極的
 			CASE 1
@@ -910,7 +910,7 @@ IF LOCAL
 					CALL COLORMESSAGE(@"「四季さま、隠さなくてもいいじゃないですか…」\n
 					「ほら、%TEXTR(@"こんなにきれいなおまんこ、見せなきゃもったいないですよ/
 					閻魔様の秘密…しっかり、見せつけてやりましょうよ/
-					%CALLNAME:MASTER%もあんな顔して待ってますよ")%…♥」", 0xFF003C, 2, 0)
+					%CALLNAME:MASTER%もあんな顔して待ってますよ")%…♥」", LOCAL:1, 2, 0)
 					}
 				PRINTFORML 「……え！？　%K30_C_NAME(PAIR)%っ、何っ、するの…！？\@ PAIR == 76 ? 　冗談はやめなさい！ # \@」
 				PRINTFORML （%K30_C_NAME(PAIR)%の指、当たってる……ぬるぬるなの、気づかれちゃう…！）
@@ -976,8 +976,8 @@ IF LOCAL
 						PRINTFORMDL 呼びかけられた%CALLNAME:PAIR%の方はあまり意味を理解してなさそうだ
 						PRINTFORMDL 比べっこなら負けないわ、などと変な意気込みを見せながら映姫の横にちょこんと\@ LOCAL ? 座った # 立った \@
 					CASE 76
-						CALL COLORMESSAGE(@"「はいはい、四季さま…待ってました」", 0xFF003C, 1, 0)
-						CALL COLORMESSAGE(@"「%CALLNAME:MASTER%にあたいらのおまんこ…しっかり見せつけてやりましょうよ♥」", 0xFF003C, 1, 0)
+						CALL COLORMESSAGE(@"「はいはい、四季さま…待ってました」", LOCAL:1, 1, 0)
+						CALL COLORMESSAGE(@"「%CALLNAME:MASTER%にあたいらのおまんこ…しっかり見せつけてやりましょうよ♥」", LOCAL:1, 1, 0)
 						PRINTFORMDW 小町はいかにも楽しげな様子で映姫の横へと\@ LOCAL ? 座った # 並んだ \@
 				ENDSELECT
 				IF GROUPMATCH(PAIR, 76, 129)
@@ -999,13 +999,11 @@ IF LOCAL
 					PRINTFORML （私、すごい、格好…してる…♥　%K30_C_NAME(MASTER)%…どんな顔で見てるのかしら…♥）
 				ENDIF
 				PRINTFORMW 
-				RESETCOLOR
-				TRYCALLFORM M_KOJO_COLOR_K{PAIR}
-				SIF PAT != 76
+				CALL SET_KOJO_COLOR(PAIR)
+				IF PAT != 76
 					PRINTFORML 「………………\@ GROUPMATCH(PAT, 3, 6) ? ♪ # \@」
-				CALL M_KOJO_COLOR_K30
-				SIF PAT != 76
 					PRINTFORMD %CALLNAME:PAIR%
+				ENDIF
 				SELECTCASE PAT
 					CASE 1
 						PRINTFORMDL の方は目をぎゅっと閉じ口も固く引き結んだままだ
@@ -1030,9 +1028,10 @@ IF LOCAL
 							PRINTFORMDW だが無邪気そうな行動とはうらはらに、%CALLNAME:PAIR%の膣口は誘うようにひくついている…
 						ENDIF
 					CASE 76
-						CALL COLORMESSAGE(@"「こんな美女ふたりのおまんこを拝めるなんて」\n「%CALLNAME:MASTER%、ホントお前さんは幸せ者だねえ…♥」", 0xFF003C, 1, 0)
+						PRINTFORML 「こんな美女ふたりのおまんこを拝めるなんて」\n「%CALLNAME:MASTER%、ホントお前さんは幸せ者だねえ…♥」
 						PRINTFORMDW 相変わらず軽口を叩いているが、溢れ出る愛液が小町の羞恥と興奮をはっきり表している… 
 				ENDSELECT
+				CALL M_KOJO_COLOR_K30
 			;ここから映姫様と小町超積極的＠薄い本でありがちなシチュエーションをやってみたかった
 			;映姫様に挿入
 			CASE 30
@@ -1050,7 +1049,7 @@ IF LOCAL
 			;小町に挿入
 			CASE 76
 				PRINTFORMDW 小町の脚を抱えると正面から一息に突き挿れた…
-				SETCOLOR 0xFF003C
+				CALL SET_KOJO_COLOR([[小町]])
 				PRINTDATAL 
 					DATAFORM 「ああっ…♥　おまんこっ！　おまんこぉ♥　最高だよぉ…♥」
 					DATAFORM 「～～～っ♥♥　おちんぽっ♥　きたぁ…♥♥」
@@ -1067,17 +1066,17 @@ IF LOCAL
 				PRINTFORMDW あえて手を出さずそのまま二人を眺めることにした
 				PRINTFORML 「え、ええっ…！？　ここまでやって、何も…してくれないの…？」
 				PRINTFORMW 「私も小町も…そんなに魅力ないのかしら…」
-				CALL COLORMESSAGE(@"「こんな美女が二人して迫ってるんだよっ！？」\n「お前さん、急におっ勃たなくなっちまったのかい…？」", 0xFF003C, 2, 0)
+				CALL COLORMESSAGE(@"「こんな美女が二人して迫ってるんだよっ！？」\n「お前さん、急におっ勃たなくなっちまったのかい…？」", LOCAL:1, 2, 0)
 				PRINTFORML 
 				PRINTFORMDL いきなり梯子を外されてしまい、二人は火照った身体を持て余しているようだ
 				PRINTFORMDL しばらくの間なんとか%CALLNAME:MASTER%の気を引こうとしていたが、どこか様子が怪しい…
 				PRINTFORMW 
 				PRINTFORML 「んっ……♥　小町…あんな冷たい人、もう放っておきましょう…」
-				CALL COLORMESSAGE(@"「ですよね、四季様…このまま、あたいらだけで、楽しんで……あんっ♥」", 0xFF003C, 1, 0)
+				CALL COLORMESSAGE(@"「ですよね、四季様…このまま、あたいらだけで、楽しんで……あんっ♥」", LOCAL:1, 1, 0)
 				PRINTFORMDL いつの間にか二人の手は自分のではなく、互いの%SLIT()%をまさぐりあっていた
 				PRINTFORMDW どちらともなく身体を動かし乳首やクリトリスをねっとり擦りつけている…
 				PRINTFORML 「小町…こっち、向いて……ちゅっ♥　ちゅる、じゅるっ…♥」
-				CALL COLORMESSAGE(@"「んむっ♥　じゅるるっ！　ぷはっ…」\n「四季さま……しきさまぁ…♥　もっと、しましょうよぅ…♥」", 0xFF003C, 1, 0)
+				CALL COLORMESSAGE(@"「んむっ♥　じゅるるっ！　ぷはっ…」\n「四季さま……しきさまぁ…♥　もっと、しましょうよぅ…♥」", LOCAL:1, 1, 0)
 				PRINTFORMDW さらに濃密なキスまで繰り返す二人を見て%CALLNAME:MASTER%はいつもと趣の違う満足感を得た…
 		ENDSELECT
 		RETURN
@@ -1166,6 +1165,8 @@ FOR COUNT, 0, 2
 		RETURN
 NEXT
 ;ここまで通ったら二人同時にくぱぁ→誘惑されてTINKO挿れる…という感じに
+CALL SET_KOJO_COLOR([[小町]])
+LOCAL:1 = GETCOLOR()
 CALL K30_D_LINE
 PRINTFORMDL %CALLNAME:PLAYER%に命令され、映姫は\@ BEDROOM() ? 布団 # マット \@に座り込む
 PRINTFORMDL だが、小町と%CALLNAME:PLAYER%の顔を伺うだけで、いっこうに秘貝を拡げてくれない…
@@ -1178,7 +1179,7 @@ PRINTFORMDL そのまま耳元に口を寄せ何か囁くと、小町もにや�
 PRINTFORMW 
 PRINTFORML 「ふふっ、準備終わりました…♥」
 PRINTFORML 「さあ…%K30_C_NAME(MASTER)%、私たちの大事なところ、よく見てね…♥」
-CALL COLORMESSAGE(@"「%CALLNAME:MASTER%、四季様とあたいのおまんこ…しっかり目に焼き付けておくれよ…♥」", 0xFF003C, 2, 0)
+CALL COLORMESSAGE(@"「%CALLNAME:MASTER%、四季様とあたいのおまんこ…しっかり目に焼き付けておくれよ…♥」", LOCAL:1, 2, 0)
 PRINTFORMDL …さっきのこそこそ話は上司と部下の打ち合わせだったらしい
 PRINTFORMDL 小町が両脚を映姫の膝で開かれながら、秘唇を二本指で拡げて、ナカまで見せつけてくる
 PRINTFORMDL 映姫も小町にのしかかったまま、両手で尻たぶごと陰唇を割り開き、膣口から菊穴まで全部を晒している…
@@ -1187,19 +1188,19 @@ SELECTCASE RAND:4
 	CASE 0
 		PRINTFORML 「もちろん、見てるだけで満足してませんよね…」
 		PRINTFORMW 「%K30_C_NAME(MASTER)%、ここに…挿れてもらえますか…♥」
-		CALL COLORMESSAGE(@"「ここは見るもんじゃあない、使うもんさ…」\n「%CALLNAME:MASTER%…あたいのおまんこに、挿れてくれるかい…♥」", 0xFF003C, 2, 0)
+		CALL COLORMESSAGE(@"「ここは見るもんじゃあない、使うもんさ…」\n「%CALLNAME:MASTER%…あたいのおまんこに、挿れてくれるかい…♥」", LOCAL:1, 2, 0)
 	CASE 1
 		PRINTFORML 「見て…ここ、とってもはしたなくて…触るだけで、もうたまらないの…♥」
 		PRINTFORML 「いますぐ、貴方の…おちんちんで、慰めてもらえますか…♥」
-		CALL COLORMESSAGE(@"「見えるかい？　この穴…ここが、%CALLNAME:MASTER%専用のおちんぽケースだよ…♥」\n「お前さんのおちんぽが恋しくて、涎をたらして待ってるんだよう♥」", 0xFF003C, 2, 0)
+		CALL COLORMESSAGE(@"「見えるかい？　この穴…ここが、%CALLNAME:MASTER%専用のおちんぽケースだよ…♥」\n「お前さんのおちんぽが恋しくて、涎をたらして待ってるんだよう♥」", LOCAL:1, 2, 0)
 	CASE 2
 		PRINTFORML 「私…わたし、もう…我満できないの…」
 		PRINTFORML 「お願い、貴方の…おちんちん、挿れてください…♥」
-		CALL COLORMESSAGE(@"「あ、あたいだって、お預けなんて、ムリ…っ！」\n「早くっ、お前さんのおちんぽっ、挿れておくれよう♥」", 0xFF003C, 2, 0)
+		CALL COLORMESSAGE(@"「あ、あたいだって、お預けなんて、ムリ…っ！」\n「早くっ、お前さんのおちんぽっ、挿れておくれよう♥」", LOCAL:1, 2, 0)
 	CASE 3
 		PRINTFORML 「%K30_C_NAME(MASTER)%、閻魔の言葉には素直に従うものですよ…」
 		PRINTFORMW 「貴方は今すぐ…私といっぱい、愛し合うべきですね…♥」
-		CALL COLORMESSAGE(@"「%CALLNAME:MASTER%、死神の言うことに逆らっちゃあいけないよ…」\n「お前さんは…あたいを、ハメ倒してくれるんだろっ♥」", 0xFF003C, 2, 0)
+		CALL COLORMESSAGE(@"「%CALLNAME:MASTER%、死神の言うことに逆らっちゃあいけないよ…」\n「お前さんは…あたいを、ハメ倒してくれるんだろっ♥」", LOCAL:1, 2, 0)
 ENDSELECT
 PRINTFORMDL さらに二人揃って膣口を拡げながら、ここに挿れてくれとアピールまでしてきた
 PRINTFORMDL どちらもとても魅力的だが…
@@ -1811,9 +1812,7 @@ IF LOCAL
 				CALL HPH_PRINT, @"「…ああっHPH　わたしっ、これだけでっ、キモチいぃ…HPH」", "W"
 		ENDIF
 		PRINTFORML 
-		RESETCOLOR
-		CALL KOJO_ACTIVE_INFO(TFLAG:194)
-		TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{TFLAG:194}
+		CALL SET_KOJO_COLOR(TFLAG:194)
 		IF TFLAG:193 == 2
 			PRINTFORMW 「……あっ………んっ♥　\@ TFLAG:194 == 76 ? 四季さま…# \@すご…い…♥」
 			PRINTFORMDL %CALLNAME:(TFLAG:194)%は閻魔様の痴態を目の当たりにして、我慢できずにアナニーを始めていた
@@ -2375,9 +2374,7 @@ IF LOCAL
 					ENDDATA
 					PRINTFORML 「今度は%K30_C_NAME(PAIR)%の番ですよ…どうしたいですか？」
 					PRINTFORMW 
-					RESETCOLOR
-					CALL KOJO_ACTIVE_INFO(PAIR)
-					TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{PAIR}
+					CALL SET_KOJO_COLOR(PAIR)
 					SELECTCASE CFLAG:PAIR:性格傾向
 						;気弱系
 						CASE 1
@@ -2433,9 +2430,7 @@ IF LOCAL
 						ENDIF
 						PRINTFORML 
 						PRINTFORMDL あまりの気持ちよさに%CALLNAME:MASTER%はうめき声を漏らしそうになるが
-						RESETCOLOR
-						CALL KOJO_ACTIVE_INFO(PAIR)
-						TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{PAIR}
+						CALL SET_KOJO_COLOR(PAIR)
 						PRINTFORML 「はむっ…ちゅっ♥　ちゅるっ……ちゅっ♥」
 						IF CFLAG:PAIR:性格傾向 == 2
 							PRINTFORMDL %CALLNAME:PAIR%が続ける濃厚なキスで声をあげることすら叶わない
@@ -2447,9 +2442,7 @@ IF LOCAL
 							DATAFORM 「ほら…こんなふうに、もっと%K30_C_NAME(MASTER)%に喜んでもらいましょう……ちゅぅ」
 							DATAFORM 「それなら、私からはもうちょっと大胆に……ちゅぅ」
 						ENDDATA
-						RESETCOLOR
-						CALL KOJO_ACTIVE_INFO(PAIR)
-						TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{PAIR}
+						CALL SET_KOJO_COLOR(PAIR)
 						IF LOCAL == 0
 							PRINTFORMDL 控えめな%CALLNAME:PAIR%へ見せつけるように、映姫はさらに唇へキスを重ねる
 							PRINTFORMDW 先ほどとは違い%CALLNAME:MASTER%の口の中を舌でねぶるように舐め回す…
@@ -2472,9 +2465,7 @@ IF LOCAL
 					PRINTFORML 「ほんとうに欲張りな注文ね……♥」
 					PRINTFORMW 「それなら、ほら…%K30_C_NAME(MASTER)%も%K30_C_NAME(PAIR)%も、もっと顔近づけて…舌、出して…」
 					PRINTFORML 「れろっ…じゅっ、じゅる……ちゅっ♥　れろぉ…じゅるるっ…」
-					RESETCOLOR
-					CALL KOJO_ACTIVE_INFO(PAIR)
-					TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{PAIR}
+					CALL SET_KOJO_COLOR(PAIR)
 					PRINTFORML 「じゅっ、じゅうぅ♥　れろっ、ちゅるるっ…じゅる……」
 					CALL M_KOJO_COLOR_K30
 					PRINTFORMDW 三人は頬を擦り合わせるほど顔を寄せて、互いに舌を伸ばし絡め合うような口づけを始めた…
@@ -2483,9 +2474,7 @@ IF LOCAL
 					PRINTFORML 「%K30_C_NAME(MASTER)%、こぼれてますよ……じゅるっ…れろっ、れろぉ…♥」
 					PRINTFORMDW 同じように口の周りをべとべとにしながら、映姫は垂れ落ちるよだれを舐め取ってきた…
 					PRINTFORML 「%K30_C_NAME(PAIR)%……はい、どうぞ……じゅっ、じゅる……じゅるるっ♥」
-					RESETCOLOR
-					CALL KOJO_ACTIVE_INFO(PAIR)
-					TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{PAIR}
+					CALL SET_KOJO_COLOR(PAIR)
 					PRINTFORML 「ちゅる♥　じゅっぅ…ちゅうぅっ、じゅるるっ♥」
 					CALL M_KOJO_COLOR_K30
 					PRINTFORMDW 映姫はすぐさま%CALLNAME:PAIR%と唇を重ねる。舐め取った唾液を分け与えるようだ…
@@ -3001,21 +2990,25 @@ RETURN 1
 ;==================================================
 @M_KOJO_MESSAGE_MESSAGECHECK_COM_K30_24
 SIF TCVAR:30:385 || TCVAR:30:泥酔 || !TALENT:恋慕 || GET_TARGETNUM() > 1
-	RETURN 3
+	RETURN 2
 RETURN 1
 
 @M_KOJO_MESSAGE_COM_K30_24
 PRINTFORML 
-IF BASE:体力 < 1000
+IF BASE:体力 < 800
 	PRINTDATAL
 		DATAFORM 「上手く動けるかわかりませんが…」
 		DATAFORM 「どうでしょうか、貴方に…満足してもらえるかしら…」
 		DATAFORM 「ちゃんと出来なかったら、ごめんなさい…」
 	ENDDATA
-	PRINTFORMDL 映姫は少し疲れた様子で%TEXTR("大きく息を吐いた/額に浮いた汗を拭った")%
+	PRINTFORMDW 映姫はかなり疲れた様子で%TEXTR("大きく息を吐いた/額に浮いた汗を拭った")%
 	RETURN 1
 ELSE
 	SELECTCASE CFLAG:溜まってる度
+		CASE IS < 100
+			PRINTFORML 「えっと……私？」
+			PRINTFORMW 「今から頑張れるかしら…」
+			RETURN 1
 		CASE IS < 250
 			PRINTDATAL
 				DATAFORM 「わかりました」\n「…ふふっ、今度は私がご奉仕します♥」
@@ -3036,42 +3029,59 @@ ELSE
 			ENDDATA
 		CASEELSE
 			PRINTDATAL
-				DATAFORM 「いいわよ…いっぱい、イジめてあげるから♥」
-				DATAFORM 「%K30_C_NAME(MASTER)%…そんなに、私に責められたいのね…♥」
+				DATAFORM 「いいわよ…いっぱい、してあげますよ♥」
+				DATAFORM 「わかったわ…♥」\n「もういいって言っても、代わってあげませんから♥」
 				DATAFORM 「気持ちよくなるのも…ひと任せなの？」\n「そんなものぐさな人には…オシオキ、ですね♥」
 			ENDDATA
 	ENDSELECT
 ENDIF
-SIF CFLAG:溜まってる度 < 250
-	RETURN 1
-;次回カウンター誘導
-SELECTCASE RAND:3
-	;フェラ
-	CASE 0
-		CALL CCOM_ABLE51(30)
-		IF RESULT && BASE:MASTER:勃起 < 1000 && ABL:精液中毒 >= 2
-			PRINTFORML 
-			PRINTFORML 「まずは%TEXTR("おっきく/元気に/ここから、/")%してあげますね…♥」
-			TCVAR:30:次回カウンター = 51
-		ENDIF
-	;騎乗位Ｖ
-	CASE 1
-		CALL CCOM_ABLE85(30)
-		IF RESULT && ABL:30:膣射中毒 > 3 && EX:30:膣内精液
-			PRINTFORMDL 映姫は精液が\@ 充填率(30, 1) > 10 ? 垂れ落ちる # 溢れ出る \@%SLIT(30)%を擦り寄せてきた 
-			TCVAR:30:次回カウンター = 85
-		ENDIF
-	;騎乗位Ａ
-	CASE 2
-		CALL CCOM_ABLE87(30)
-		IF RESULT && ABL:30:肛射中毒 > 3 && EX:30:アナル内精液
-			PRINTFORML 
-			PRINTDATAL 
-				DATAFORM 「また…おしり、で…良いですよね♥」
-				DATAFORM 「恥ずかしいけど、やっぱり…ここ、が、いいの…♥」
-				DATAFORM 「もう一回…おしり、で…したかったの…♥」
-			ENDDATA
-			TCVAR:30:次回カウンター = 87
-		ENDIF
-ENDSELECT
+CALL TOUCH_RESET_M(30)
+CALL TOUCH_RESET_T(30)
+IF RAND:3 && CFLAG:溜まってる度 > 150
+	;次回カウンター誘導
+	SELECTCASE RAND:3
+		;フェラ
+		CASE 0
+			CALL CCOM_ABLE51(30)
+			IF RESULT && ABL:精液中毒 >= 2 && CFLAG:口に精液
+				PRINTFORMW
+				IF BASE:MASTER:勃起 < 1000
+					PRINTFORML 「まずは%TEXTR("おっきく/元気に/ここから、/")%してあげますね…♥」
+					PRINTFORMDL 映姫は半勃ちのペニスに恭しくキスを捧げた
+				ELSE
+					PRINTDATAL 
+						DATAFORM 「でも…まずは、いちど…射精してから…♥」
+						DATAFORM 「ああ、でも…%K30_C_NAME(MASTER)%、すごく、元気…♥」
+						DATAFORM 「やっぱり…私、こうしてあげるのが…好き…♥」」
+					ENDDATA
+					PRINTFORMDL 映姫はそそり立つ%TEXTR("ペニス/陰茎/肉棒/イチモツ/剛直/男根/怒張")%へ引き寄せられるように舌を伸ばした
+				ENDIF
+				TCVAR:30:次回カウンター = 51
+			ENDIF
+		;騎乗位Ｖ
+		CASE 1
+			CALL CCOM_ABLE85(30)
+			IF RESULT && ABL:30:膣射中毒 > 3 && EX:30:膣内精液
+				PRINTFORMW
+				PRINTFORML 「さあ、また…愛し合いましょ…♥」
+				PRINTFORMDL 映姫は精液が\@ 充填率(30, 1) > 10 ? 垂れ落ちる # 溢れ出る \@%SLIT(30)%を擦り寄せてきた 
+				TCVAR:30:次回カウンター = 85
+			ENDIF
+		;騎乗位Ａ
+		CASE 2
+			CALL CCOM_ABLE87(30)
+			IF RESULT && ABL:30:肛射中毒 > 3 && EX:30:アナル内精液
+				PRINTFORMW
+				STRDATA LOCALS 
+					DATAFORM 「じゃあ、また…おしり、で…良いですよねHPH」
+					DATAFORM 「恥ずかしいけど、やっぱり…ここ、が、いいの…HPH」
+					DATAFORM 「もう一回…おしり、で…したかったの…HPH」
+				ENDDATA
+				CALL HPH_PRINT, @"「%LOCALS%」\n「……んっ、あっHPH　あッHPHHPH」", "L"
+				PRINTFORMDL 映姫は精液\@ 充填率(30, 1) > 10 ? が垂れる # まみれの \@アナルに%CALLNAME:MASTER%のペニスをくちゅくちゅと押し当てている
+				TCVAR:30:次回カウンター = 87
+			ENDIF
+	ENDSELECT
+ENDIF
+WAIT
 RETURN 1

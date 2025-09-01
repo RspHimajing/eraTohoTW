@@ -108,15 +108,14 @@ RETURNF 1
 ;同部屋のキャラを拾う式中関数
 ;アリス口上の関数お借りして平文化しました。ERHだと動作が速かったり安定するのかな
 ;丸コピはあれなので知り合い以外はランダムで選んでIDを返すように。誰もいなければ0を返す
-;引数が真-TARGET内ランダム、偽-優先順序付き（[恋人]持ち→知り合い→TARGET内ランダム）
-;映姫様の知り合いは8人,小町>久侘歌>さとり>ヘカーティア>阿求>幽々子>紫>瓔花の順に(勝手に)設定
+;引数が真-TARGET内ランダム、偽-優先順序付き（[恋人]持ち→デート相手→知り合い→TARGET内ランダム）
+;映姫様の知り合いは9人,小町>久侘歌>さとり>ヘカーティア>阿求>幽々子>紫>瓔花>残無の順に(勝手に)設定
 ;-------------------------------------------------
 @K30_FIND_AROUND(ARG = 0)
 #FUNCTION
-#DIM 知り合い = 76, 129, 49, 113, 80, 66, 26, 127
+#DIM 知り合い = 76, 129, 49, 113, 80, 66, 26, 127, 157
 #DIM 総人数
 #DIM 抽選
-#LOCALSIZE 200
 VARSET LOCAL
 抽選 = 0
 総人数 = GET_TARGETNUM() 
@@ -124,11 +123,24 @@ VARSET LOCAL
 SIF 総人数 == 1
 	RETURNF 0
 IF !ARG
-	;[恋人]持ちがいたら優先してIDを返す
-	SIF K30_FIND_LOVER() == 2
-		RETURNF TALENT:MASTER:恋人
+	;[恋人]がいたら優先してIDを返す＠ポリアモリー対応
+	IF K30_FIND_LOVER() == 2
+		FOR COUNT,1, 総人数 + 1
+			SIF (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:MASTER:現在位置) || (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:30:現在位置)
+				CONTINUE
+			SIF !TALENT:(TARGET:COUNT):恋人 || TARGET:COUNT == 30
+				CONTINUE
+			LOCAL:抽選 = TARGET:COUNT
+			抽選 ++
+		NEXT
+		SIF 抽選
+			RETURNF LOCAL:(RAND(抽選))
+	ENDIF
+	;FromENから持ってきた
+	SIF FLAG:デート相手 && FLAG:デート相手 != 30
+		RETURNF FLAG:デート相手
 	;知り合い優先度順に現在位置を調べMASTERと同じならIDを返す
-	FOR COUNT, 0, 8
+	FOR COUNT, 0, VARSIZE("知り合い")
 		SIF CFLAG:(知り合い:COUNT):現在位置 == CFLAG:MASTER:現在位置
 			RETURNF 知り合い:COUNT
 	NEXT
@@ -145,8 +157,7 @@ FOR COUNT,1, 総人数 + 1
 	LOCAL:抽選 = TARGET:COUNT
 	抽選 ++
 NEXT
-;この条件でここまで来たのはなんでだろう
-;ともかくエラー出さないためにヨシ！
+;GET_TARGETNUM()>1なのに抽選==0の場合あり、原因不明
 SIF 抽選 < 1
 	RETURNF 0
 ;抽選してIDを決定
@@ -186,12 +197,6 @@ SELECTCASE ARG
 		;名有りキャラ周りにいない+恋慕時に設定で固有の呼び方
 		SIF GET_TARGETNUM() <= 1 && CSTR:30:80 != ""
 			RETURNF CSTR:30:80
-		;恋人は呼び捨て
-		SIF TALENT:30:恋人
-			RETURNF MASTERNAME:30
-		;うふふ中で人目が無い時も呼び捨て
-		SIF CFLAG:30:うふふ && K30_BE_SEEN() == 0
-			RETURNF MASTERNAME:30
 		;デート中は固有の呼び名
 		SIF CHK_DATENOW(CFLAG:デート中) && CSTR:30:80 != ""
 			RETURNF CSTR:30:80
@@ -199,7 +204,7 @@ SELECTCASE ARG
 		RETURNF MASTERNAME:30 + "さん"
 	;リリー姉妹
 	CASE 18, 19
-		RETURNF @"リリー%\@ ARG == 18 ? ホワイト # ブラック\@%"
+		RETURNF @"リリー%\@ ARG == 18 ? ホワイト # ブラック\@%さん"
 	;小町・久侘歌
 	CASE 76, 129
 		RETURNF CALLNAME:ARG
@@ -2327,7 +2332,7 @@ SELECTCASE LOCAL
 		PRINTFORML 
 		PRINTFORML 「人間に心があり、心に感情がある以上、だれにも好き嫌いの気持ちが働くのは当たり前です」
 		PRINTFORML 「それを叱ることはしません。桜や梅や竹、その百木千草の変化があって自然の風光が面白いように」
-		PRINTFORML 「人間に好き嫌いの気持ちの陰影があってこそ、むしろ人々の変化やリズムがあって面白く
+		PRINTFORML 「人間に好き嫌いの気持ちの陰影があってこそ、むしろ人々の変化やリズムがあって面白く」
 		PRINTFORMW 「世の中が単調に流れません。ですから好き嫌いは大いにあってよろしいのです」
 		PRINTFORML 
 		PRINTFORML 「ですがこういったあとで殊にも言い添えなければならないのは、くれぐれもその好き嫌いの気持ちに」

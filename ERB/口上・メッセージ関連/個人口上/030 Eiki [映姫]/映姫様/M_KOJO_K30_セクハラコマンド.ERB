@@ -15,6 +15,11 @@
 ;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
 TFLAG:192 = 0
 
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K30_310
+SIF SHIRAHU(30) && !CFLAG:うふふ && K30_CHECK_HEN_T() 
+	RETURN 1
+RETURN 0
+
 @M_KOJO_MESSAGE_COM_K30_310
 TCVAR:30:356 = (TFLAG:193 < 4)
 CALL K30_PRINT_BUTT_IMAGE(SELECTCOM)
@@ -30,8 +35,12 @@ IF LOCAL
 	IF FLAG:70
 	ELSEIF TCVAR:泥酔
 	ELSEIF CFLAG:睡眠
+	ELSEIF CFLAG:うふふ == 1
+		SIF TCVAR:30:385 || TCVAR:30:無理矢理
+			RETURN 1
+		GOTO NOMALSIRINADE
 	ELSEIF CFLAG:うふふ == 2
-		SIF TCVAR:30:385 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+		SIF TCVAR:30:385 || TCVAR:30:無理矢理
 			RETURN 1
 		SELECTCASE TCVAR:20
 			;クンニ強制
@@ -92,18 +101,49 @@ IF LOCAL
 				PRINTDATAW
 					DATAFORM 「…%K30_C_NAME(MASTER)%、今…すごく真剣な顔してますよ」\n「ほんと、お尻が大好きなんですね…♥」
 					DATAFORM 「ひっ！？」\n「今…なぞられたところ、すごく…くすぐったい感じ…」\n「あっ♥　待って…私、そこ…弱い……ああっ♥」
-					DATAFORM 「%K30_C_NAME(MASTER)%のことだから、すぐ変なところ触ってきそう…」\n「でも、こんなふうに…ドキドキする感じ…」\n「好き、ですよ…♥」
+					DATAFORM 「あっ……♥」\n「こんなふうに…じっくり、焦らされる…感じ…」\n「好き、ですよ…♥」
 				ENDDATA
+				RETURN 1
 		ENDSELECT
 	ELSEIF CFLAG:318 == 1
-		PRINTFORMW 「何するんですか！！」
-		PRINTFORMDW 映姫は悔悟棒で%CALLNAME:MASTER%の手を打ち据えた
+;		PRINTFORMW 「何するんですか！！」
+;		PRINTFORMDW 映姫は悔悟棒で%CALLNAME:MASTER%の手を打ち据えた
+	ELSEIF K30_CHECK_HEN_T() 
+		PRINTFORMDL %CALLNAME:MASTER%は\@ PREVCOM == 305 ? 膝に寝転んだまま # 背後から \@映姫の%HIP(TARGET)%に手を伸ばした
+		SELECTCASE TFLAG:193
+			CASE 1
+				PRINTFORMDL 触れるや否や映姫は%CALLNAME:MASTER%の手をはたき落とした
+				PRINTFORMW
+				PRINTFORMW 「…こんな日にまで、貴方には付き合ってられません」
+			CASE 2, 3
+				PRINTFORMDL 映姫は弱々しく%CALLNAME:MASTER%の手を払いのけた…
+				PRINTFORMW
+				PRINTDATAW
+					DATAFORM 「私がこんなふうでも、本当に%K30_C_NAME(MASTER)%はいつもどおりですね…」
+					DATAFORM 「…やめて、もらいたいんですが」
+					DATAFORM 「今日一日は…そっとしてもらえたら、助かります…」
+				ENDDATA
+			CASE 4
+				PRINTFORMDL 映姫は諦めきった表情を浮かべて、%CALLNAME:MASTER%にされるがままになっている…
+				PRINTFORMW
+				PRINTDATAW
+					DATAFORM 「ほんと、いつもと変わらないんですね」\n「一周回って、なんだか安心してきます…」
+					DATAFORM 「もう、好きにしてください…」
+					DATAFORM 「変に取り繕って、気を使われるくらいなら」\n「普段どおり、下心丸出しの%K30_C_NAME(MASTER)%ほうが、ずっとマシかもしれません…」
+				ENDDATA
+		ENDSELECT
 	ELSE
 		SELECTCASE TFLAG:193
 			CASE 1
-				PRINTFORMDL 「……気持ち悪いわ。今すぐ手を引っ込めて」
+				PRINTFORMW 「……気持ち悪いわ。今すぐ手を引っ込めて」
 				CALL K30_LECTURE_CHECK(27 + RAND:10, 1)
-			CASE 2, 3
+			CASE 2
+				PRINTDATAW
+					DATAFORM 「へ、変なイタズラしないでください！」
+					DATAFORM 「ちょっと！？　どこ触ってるんですか！」
+					DATAFORM 「いきなり何するんですか！？」
+				ENDDATA
+			CASE 3
 				IF TALENT:恋慕
 					PRINTFORM 「きゃっ！　……もう、
 					IF K30_BE_SEEN()
@@ -111,25 +151,7 @@ IF LOCAL
 					ELSE
 						PRINTFORMW いたずらばっかりして…」
 					ENDIF
-					PRINTFORMW 「ほんとしょうがない人……」
-				ELSE
-					PRINTFORMW 「へ、変なイタズラしないでください！」
-				ENDIF
-			CASE 4
-				IF TALENT:恋慕
-					IF K30_BE_SEEN()
-						PRINTDATAW
-							DATAFORM 「続きは場所を変えてからに……しましょ♥」
-							DATAFORM 「だめよ……こんな…人前で……」
-							DATAFORM 「ほっ、ほら…、%K30_C_NAME(K30_FIND_AROUND(),2)%もいるから…」
-						ENDDATA
-					ELSE
-						PRINTDATAW
-							DATAFORM 「…もっと、触ってもいいんですよ……♥」
-							DATAFORM 「撫でるだけで、満足ですか…？」
-							DATAFORM 「あんっ♥　……もう、しょうがない人ですね…♥」
-						ENDDATA
-					ENDIF
+					PRINTFORMW 「ほんと、しょうがない人……♥」
 				ELSE
 					SELECTCASE RAND:3
 						CASE 0
@@ -142,10 +164,26 @@ IF LOCAL
 							PRINTFORMW 「どこ触ってるの……もう…」
 					ENDSELECT
 				ENDIF
+			CASE 4
+				IF K30_BE_SEEN()
+					PRINTDATAL
+						DATAFORM 「ここだと、ちょっと…人目が…」
+						DATAFORM 「だめよ……こんな…人前で……」
+						DATAFORM 「ほっ、ほら…、%K30_C_NAME(K30_FIND_AROUND(),2)%もいるから…」
+					ENDDATA
+					PRINTFORMW 「続きは、%TEXTR("場所を変えてから/二人きりで")%……%TEXTR("ゆっくりと、/しましょう")%ね♥」
+				ELSE
+					PRINTDATAW
+						DATAFORM 「…もっと、触ってもいいんですよ……♥」
+						DATAFORM 「撫でるだけで、満足ですか…？」
+						DATAFORM 「あんっ♥　……もう、しょうがない人ですね…♥」
+					ENDDATA
+				ENDIF
 		ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
+
 ;==================================================
 ;311,抱き付く
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
@@ -178,8 +216,16 @@ IF LOCAL
 	ELSEIF TCVAR:泥酔
 		PRINTFORMW 「\@ DAY:2 == 4 ? う～ん、なによ～ # あ～つ～い～ \@……」
 	ELSEIF CFLAG:睡眠
+	ELSEIF CFLAG:うふふ == 1
+		SIF TCVAR:30:385 || TCVAR:30:無理矢理
+			RETURN 1
+		PRINTDATAW
+			DATAFORM 「身体だけ、じゃなくて」\n「心まで、%K30_C_NAME(MASTER)%と繋がるようで…」\n「すごく、幸せ…です♥」
+			DATAFORM 「もっと、力いっぱい…抱きしめて…♥」\n「もっと、もっと…%K30_C_NAME(MASTER)%を、感じさせて…♥」
+			DATAFORM 「お疲れ、ですか…？」\n「もし、これで%K30_C_NAME(MASTER)%が、癒されるなら」\n「このまま、ずっと…いいんですよ…♥」
+		ENDDATA
 	ELSEIF CFLAG:うふふ == 2
-		SIF TCVAR:30:385 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+		SIF TCVAR:30:385 || TCVAR:30:無理矢理
 			RETURN 1
 		SELECTCASE TCVAR:20
 			;前から抱きつく
@@ -359,13 +405,13 @@ IF LOCAL
 	;「嬉しそうに抱き返してきた…」
 		SELECTCASE RAND:3
 			CASE 0
-				PRINTFORMDW 映姫は何も言わず目を閉じている
+				PRINTFORMDL 映姫は何も言わず目を閉じている
 				PRINTFORMW 「しばらく…このままで……」
 			CASE 1
 				PRINTFORML 「…人の温もりって、こんなに……」
 				PRINTFORMW 「何だか…落ち着きます…」
 			CASE 2
-				PRINTFORMW 「甘えてこられて……嫌じゃないですよ……」
+				PRINTFORML 「甘えてこられて……嫌じゃないですよ……」
 				PRINTFORMW 「私も……こうしてあげたかったの……」
 		ENDSELECT
 	ELSEIF TALENT:思慕

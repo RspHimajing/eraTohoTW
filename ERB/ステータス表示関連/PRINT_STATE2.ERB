@@ -574,16 +574,34 @@ IF TALENT:選択中キャラID:2 & 1
 		PRINTFORML 
 	ENDIF
 	;PRINTFORML {EX:選択中キャラID:子宮内精液}
+
+	LOCAL = CFLAG:選択中キャラID:WithChildCount
 	IF TALENT:選択中キャラID:妊娠
 		IF CFLAG:選択中キャラID:妊娠経過日数 < 20
 			PRINTFORML 生理が止まっている
 		ELSE
-			PRINTFORML 子宮内では%CALLNAME:MASTER%との子供がすくすくと育っている
-			PRINTFORML 現在妊娠{CFLAG:選択中キャラID:妊娠経過日数}日目だ
+			IF GROUPMATCH(TALENT:選択中キャラID:PregnancyType,2,3)
+				PRINTFORML 子宮内では%CALLNAME:MASTER%との受精卵がすくすくと育っている
+			ELSE
+				PRINTFORML 子宮内では%CALLNAME:MASTER%との子供がすくすくと育っている
+			ENDIF
+				;Custom code, date range for hyperpregnancy.
+			IF CFLAG:選択中キャラID:妊娠経過日数 == PregnancyProgress:選択中キャラID:(LOCAL-1)
+				PRINTFORML 現在妊娠{CFLAG:選択中キャラID:妊娠経過日数}日目だ
+			ELSE
+				PRINTFORML 現在妊娠{PregnancyProgress:選択中キャラID:(LOCAL-1)}から{CFLAG:選択中キャラID:妊娠経過日数}日目だ
+			ENDIF
 			CALL LOOK_BELLY(選択中キャラID)
 			SIF INRANGE(CFLAG:選択中キャラID:妊娠経過日数,20,29)
-					PRINT まだ見た目に変化は見られない
+				PRINTL まだ見た目に変化は見られない
 			PRINTL
+		ENDIF
+	ELSEIF TALENT:選択中キャラID:Nesting
+		PRINTFORML 有精卵を育てている
+		IF TALENT:選択中キャラID:Nesting == PregnancyProgress:選択中キャラID:(LOCAL-1)
+			PRINTFORML 現在産卵から{TALENT:選択中キャラID:Nesting}日目だ
+		ELSE
+			PRINTFORML 現在産卵から{PregnancyProgress:選択中キャラID:(LOCAL-1)}から{TALENT:選択中キャラID:Nesting}日目だ
 		ENDIF
 	ENDIF
 ENDIF

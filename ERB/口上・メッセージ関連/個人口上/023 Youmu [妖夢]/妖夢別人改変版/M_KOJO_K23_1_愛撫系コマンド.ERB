@@ -683,7 +683,7 @@ IF LOCAL
 		IF NOWEX:PLAYER:11
 			IF TALENT:恋慕
 				;B感覚5以上、且つV挿入ならV感覚5以上、A挿入ならA感覚5以上
-				IF ABL:Ｂ感覚 > 4 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4))
+				IF ABL:Ｂ感覚 > 4 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4)) && RAND:2 == 0
 					SELECTCASE RAND:2
 						CASE 0
 							CALL HPH_PRINT,@"「ひいぃHPH 今さわったら、すぐイっちゃ……んぅんんんっ！」","L"
@@ -710,15 +710,25 @@ IF LOCAL
 			ENDIF
 		ELSE
 			IF TALENT:恋慕
-				SELECTCASE RAND:2
-					CASE 0
-						CALL HPH_PRINT,@"「ひん、ふあ、あっ……はっ、あぁHPH」","L"
-						PRINTFORML 腰の動きを緩めて暫し愛撫に没頭する
-						PRINTFORMW 先端を硬く勃たせた乳房を掌が撫でる度、媚肉が剛直を更に咥え込もうと蠕動した
-					CASE 1
-						CALL HPH_PRINT,@"「ああっ、ふぁああん！　胸も、おくも、感じてぇ……HPH」","L"
-						PRINTFORMW 妖夢は%CALLNAME:MASTER%の手付きと腰使いが生み出す快感に只管翻弄されている
-				ENDSELECT
+				IF ABL:Ｂ感覚 > 4 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4))
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"「ひん、ふあ、あっ……はっ、あぁHPH」","L"
+							PRINTFORML 腰の動きを緩めて暫し愛撫に没頭する
+							PRINTFORMW 先端を硬く勃たせた乳房を掌が撫でる度、媚肉が剛直を更に咥え込もうと蠕動した
+						CASE 1
+							CALL HPH_PRINT,@"「ああっ、ふぁああん！　胸も、おくも、感じてぇ……HPH」","L"
+							PRINTFORMW 妖夢は%CALLNAME:MASTER%の手付きと腰使いが生み出す快感に只管翻弄されている
+					ENDSELECT
+				ELSE
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"「ぅ、んんぁHPH 両方というのにも、慣れた方が……っHPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"「これ、は……うぁHPH あ、あまり動かれると……くっ、ひうぅHPH」","L"
+					ENDSELECT
+					PRINTFORMW 妖夢は胸と肉穴を同時に弄される怡悦に身を委ねようとしている
+				ENDIF
 			ELSE
 				PRINTFORML 「くぅ、はっ、せ、せめて……どちらかに……！」
 				PRINTFORMW 妖夢は力の入らない手で必死に%CALLNAME:MASTER%の手を止めようとしている……
@@ -1275,37 +1285,148 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_12_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW
+		RETURN 1
+	;泥酔
+	ELSEIF TCVAR:泥酔 == 1
+		IF TALENT:恋慕
+			CALL HPH_PRINT,@"「んっ……ふあ、あっHPH」","L"
+			CALL HPH_PRINT,@"「そんなに胸を……もう……HPH」","W"
+		ELSE
+			PRINTFORML 「ん、くっ……ちょっと、どこを揉んで……」
+			PRINTFORMW 「……ぁ、でも、意外と楽かも……」
+		ENDIF
+		RETURN 1
+	ENDIF
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
-		PRINTFORMW 
+		IF TALENT:恋慕
+			PRINTFORML 「ん……んぇ！？」
+			PRINTFORMW 指先が僅かに胸へと沈んだ刹那、飛び上がりそうな勢いで妖夢が肩を跳ねさせる
+			PRINTFORML
+			PRINTFORMW 「す、すみませんっ！　……自分で言うのもなんですけど、揉んでいて楽しい大きさでは……」
+			PRINTFORMW 「ですので、ええと……あっ、うあぁ！」
+			PRINTFORML 本人は自信が無さそうだが、宛がった掌は謙虚ながらも確かに存在する女性らしい柔らかさを感じている
+			PRINTFORMW %CALLNAME:MASTER%は伝わってくる早鐘ごと胸を解すよう少し強めに指を動かした
+		ELSE
+			PRINTFORMW 「っ……ん……？」
+			PRINTFORMW 「……ふん、これで興奮できるなら板切れにも欲情――うっ、ちょっ、つぅ……！」
+			PRINTFORMW 確かに些か物足りない感触ではあるが、揉める大きさがあるにも拘らず自虐が過ぎるのではないだろうか
+			PRINTFORMW %CALLNAME:MASTER%は絶壁ではこうはいくまいと強めに妖夢の胸を揉み込んだ
+		ENDIF
 		RETURN 1
 	ENDIF
+
+		;VA挿入
+	IF TEQUIP:50 == PLAYER || TEQUIP:51 == PLAYER
+		;射精した
+		IF NOWEX:PLAYER:11
+			IF TALENT:恋慕
+				;B感覚5以上、且つV挿入ならV感覚5以上、A挿入ならA感覚5以上
+				IF ABL:Ｂ感覚 > 4 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4)) && RAND:2 == 0
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"「ふっ、あぁ、ひぃいいHPH ど、どうにか、なっちゃうぅ……HPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"「うあ、くぁあHPH い、いったん、手をっ……いっ、は、んんんぅう！」","L"
+					ENDSELECT
+					PRINTFORML じっくりと慣らした妖夢の肉穴が胸への刺激に歓喜して怒張の表面に顫動を伝える
+					PRINTFORMW その心地好さに夢中になって胸を揉んでいると、昇り詰めた射精感がいつの間にか鈴口から噴き出そうとしていた
+				ELSE
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"「くう、んっ、ああHPH そんなにっ、胸ばかりは……んんぁあHPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"「んぃ、いいぃHPH うあ、すごっ……ナカまで……っHPH」","L"
+					ENDSELECT
+					PRINTFORML 締りの良い妖夢の肉穴は挿れているだけでも心地が好い
+					PRINTFORMW %CALLNAME:MASTER%は剛直への刺激を媚肉に任せ、絶頂へと至るまで妖夢の胸を揉み続けた
+				ENDIF
+			ELSE
+				PRINTDATAW
+					DATAFORM 「ぐう、ぅ……じ、自重という言葉は……なあッ……」
+					DATAFORM 「はなっ、このぉ……？　なにか、ビクビクして……」
+				ENDDATA
+			ENDIF
+		ELSE
+			IF TALENT:恋慕
+				IF ABL:Ｂ感覚 > 4 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4))
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"「ふぁあ……あっ、ひぃ！HPH こちらもっ、いじって、下さるなんてぇHPH」","L"
+							PRINTFORML 腰の動きを緩め暫し一心に胸をまさぐる
+							PRINTFORMW よく開発された乳房が快感を余す事無く伝え、媚肉が怒張を締め付けてくる……
+						CASE 1
+							CALL HPH_PRINT,@"「ぁ、あんっ、くぅうHPH そんなに強く、揉まれてはっ」","L"
+							CALL HPH_PRINT,@"「んん、ひゃうHPH し、下のほうまでぇ……はひっ、はあ、はぁあ……HPH」","L"
+							PRINTFORMW 悦楽に蕩け切った艶めかしい吐息の熱が、彼女は一匹の雌なのだと本能へささめく
+					ENDSELECT
+				ELSE
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"「ぁ、%CALLNAME:MASTER%さん、少し、激しっ……んんんぅHPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"「り、両方は、些かっ……く、うう、ひぃんHPH」","L"
+					ENDSELECT
+					PRINTFORMW 上下を同時に責められる刺激に翻弄される妖夢がビクビクと身を捩らせている
+				ENDIF
+			ELSE
+				PRINTFORML 「う、ぁ……そ、そんなっ、ついでの如く……ぅ！」
+				PRINTFORMW 手持無沙汰だった指を遊ばせるのに妖夢の胸は丁度良い揉み心地だ
+			ENDIF
+		ENDIF
+
 	;基本セット
-	;時姦中
-	IF FLAG:70
-		PRINTFORMW 
-		RETURN 1
 	;恋慕
 	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
+		;B感覚5以上
+		IF ABL:Ｂ感覚 > 4
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「はあぁHPH %CALLNAME:MASTER%さんのお気に召せたという点では、私の胸も捨てたものではありませんね……HPH」","L"
+					CALL HPH_PRINT,@"「ん……もう少し強くされても……はっ、あぁんHPH そ、それくらいがぁあHPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「んっ……ぇ、ひぃん！？　ち、乳首も一緒には、ぁ……くあ、ひゃああHPH」","L"
+					PRINTFORML 硬く勃った乳首を指の深くで挟み、そのまま胸を揉んでいく
+					PRINTFORMW 肉付きが薄い分直に伝わる指使いが眼前の少女を存分に乱れさせる
+				CASE 2
+					CALL HPH_PRINT,@"「ふう、んぅ……ゆっくりなのも、っ……はあ、あぁ……HPH」","L"
+					PRINTFORML 掌に収まった膨らみへ改めて指を沿わせ、吸い付くような手触りを堪能する
+					PRINTFORMW 指先が柔肉に沈む度に悦楽に慄く妖夢が恍惚と吐息を零す……
+			ENDSELECT
+		;B感覚3以上
+		ELSEIF ABL:Ｂ感覚 > 2
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「あっ、はあぁ、いぃHPH 私のでも、こんなに……HPH」","L"
+				CASE 1
+					PRINTFORML 「んんぅ、ふっ……この胸でよろしければ、%CALLNAME:MASTER%さんのお好きなように……HPH」
+			ENDSELECT
+			PRINTFORMW %CALLNAME:MASTER%の指使いに順応してきたからなのか、胸を揉まれる事への抵抗感が薄れているようだ
+		ELSE
+			PRINTDATAL
+				DATAFORM 「んぅ、く……つっ、強すぎるのでは……？」
+				DATAFORM 「ぅ、うぅ……そ、そこまでされると申し訳なさが……」
+			ENDDATA
+			PRINTFORMW 胸を揉むために力加減を強くしているからか、妖夢は%CALLNAME:MASTER%の指使いに戸惑っている
+		ENDIF
 	;それ以外
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		PRINTDATAW
+			DATAFORM 「揉もうだなんて馬鹿な事を……っ、いっ、痛いですって……！」
+			DATAFORM 「くぅ……惨めさを煽って悦に浸るなど……つっ、うあ……っ」
+		ENDDATA
 	ENDIF
 ENDIF
 RETURN 1

@@ -1,4 +1,12 @@
-﻿;※※※※※※※※※※※※※※※※※※※※※※※※※※
+﻿;### 口上色判定 ###################################
+@別人変身版_COLOR_K69
+
+;ここでSETCOLORすることで口上に色を付けられます
+;例：SETCOLOR 0xC07070
+;派生口上側に移行　存在しない場合のみここで設定
+	SETCOLOR 0xCF7C38
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"EVENT"系イベント
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
@@ -1063,9 +1071,60 @@ IF LOCAL
 				IF CFLAG:K69_CNUM:溜まってる度 < 200
 				ELSEIF CFLAG:K69_CNUM:溜まってる度 < 500
 				ELSE
+					CALL HPH_PRINT,@"「ふー……っHPH　フー……っHPH」","L"
+					CALL HPH_PRINT,@"興奮したままのマミゾウがこちらを睨みつけてくる…","W"
 				ENDIF
 			CASE 1 TO 30
+				SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「ん、……HPH","L"
+				CASE 1
+					CALL HPH_PRINT,@"「ふぅ……HPH","L"
+				CASEELSE
+					CALL HPH_PRINT,@"「ん、あ……HPH","L"
+				ENDSELECT
+				IF CFLAG:K69_CNUM:変化先
+					SELECTCASE RAND:3
+					CASE 0
+						CALL HPH_PRINT,@"　%CALLNAME:(CFLAG:K69_CNUM:変化先)%の姿で乱れてしまったなあ……HPH","L"
+					CASE 1
+						CALL HPH_PRINT,@"　%CALLNAME:(CFLAG:K69_CNUM:変化先)%の身体はどうじゃ……？HPH","L"
+					CASEELSE
+						CALL HPH_PRINT,@"　%CALLNAME:(CFLAG:K69_CNUM:変化先)%でイってしまったなあ……HPH","L"
+					ENDSELECT
+				ENDIF
+				SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"　ふふ……、気持ちよかったぞ、%MASTERNAME:K69_CNUM%……HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"　なあ……、%MASTERNAME:K69_CNUM%は気持ちよかったか……？HPH」","W"
+				CASEELSE
+				ENDSELECT
 			CASEELSE
+				SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「お……っHPH","L"
+				CASE 1
+					CALL HPH_PRINT,@"「ひ、はぁ……っHPH","L"
+				CASEELSE
+					CALL HPH_PRINT,@"「う…っHPH　ぁ……HPH","L"
+				ENDSELECT
+				IF CFLAG:K69_CNUM:変化先
+					SELECTCASE RAND:2
+					CASE 0
+						CALL HPH_PRINT,@"　このからだ、びんかんで、ぅあ……っHPH","L"
+					CASE 1
+						CALL HPH_PRINT,@"　%CALLNAME:(CFLAG:K69_CNUM:変化先)%の身体、めちゃくちゃにしてくれおって……っHPH","L"
+					CASEELSE
+					ENDSELECT
+				ENDIF
+				SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"　いきすぎて、おかしくなりそうじゃ……んう……っHPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"　はあ……っHPH　はげしすぎじゃ、%MASTERNAME:K69_CNUM%……HPH」","W"
+				CASEELSE
+				ENDSELECT
 		ENDSELECT
 		RETURN 1
 	ENDIF
@@ -1083,7 +1142,31 @@ IF LOCAL
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
-			PRINTFORML
+			IF CFLAG:K69_CNUM:生理周期 == 7
+				IF SOAKED_OR_NOT("V_SEMINAL")
+					IF TALENT:MASTER:濃厚精液
+						CALL HPH_PRINT,@"「ほれみろ……あふれてしまっとるぞ……HPH","L"
+						CALL HPH_PRINT,@"　まったく、しきゅうが%MASTERNAME:K69_CNUM%のこいせいえきでぱんぱんじゃぁHPH　これははらんでしまうかものぅ……HPH」","L"
+						PRINTFORMW マミゾウが\@ CFLAG:K69_CNUM:変化先 ? %CALLNAME:(CFLAG:K69_CNUM:変化先)%の#\@その膨らんだお腹を撫でながら、そこに入りきらなかった精液が垂れる様子を見せつけてきた…
+					ELSE
+						CALL HPH_PRINT,@"「ほれみろ……あふれてしまっとるぞ……HPH","L"
+						CALL HPH_PRINT,@"　まったく、しきゅうが%MASTERNAME:K69_CNUM%のせいえきでぱんぱんじゃぁHPH　ふふ、一滴もにがさんぞぅ……HPH」","L"
+						PRINTFORMW マミゾウが\@ CFLAG:K69_CNUM:変化先 ? %CALLNAME:(CFLAG:K69_CNUM:変化先)%の#\@その膨らんだお腹を撫でながら、そこに入りきらなかった精液が垂れる様子を見せつけてきた…
+					ENDIF
+				ELSE
+					CALL HPH_PRINT,@"「まったく、尻ばかりに射精しおって……HPH」","W"
+				ENDIF
+			;ＶＡ両穴の場合
+			ELSEIF SOAKED_OR_NOT("V_SEMINAL") && SOAKED_OR_NOT("A_SEMINAL")
+				CALL HPH_PRINT,@"「ほれみろ……せいえきがあふれてしまっとるぞ……HPH","L"
+				CALL HPH_PRINT,@"　まったく、しりもまんこもどろどろじゃ……HPH」","W"
+			ELSEIF SOAKED_OR_NOT("V_SEMINAL")
+				CALL HPH_PRINT,@"「ほれみろ……せいえきがあふれてしまっとるぞ……HPH","L"
+				CALL HPH_PRINT,@"　まったく、はらのなかで%MASTERNAME:K69_CNUM%のがおよいどる……HPH」","W"
+			ELSE
+				CALL HPH_PRINT,@"「ほれみろ……せいえきがあふれてしまっとるぞ……HPH","L"
+				CALL HPH_PRINT,@"　まったく、わしのしりをはらませる気か……HPH」","W"
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
@@ -1814,6 +1897,9 @@ IF LOCAL
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+		IF CFLAG:子供人数 == 0
+		ELSE
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -1897,10 +1983,31 @@ RETURN 1
 ;オナバレ
 ;==================================================
 @別人変身版_EVENT_K69_26(ARG,ARG:1)
-
+IF CFLAG:K69_CNUM:変化先
+	;口上色の設定
+	IF FLAG:口上色
+		CALL K69_CALLKOJO("別人変身版_COLOR_K69","")
+		IF !RESULT
+			SELECTCASE CFLAG:K69_CNUM:変化先
+			CASE 1	;霊夢
+				SETCOLOR 0xff4500
+			CASE 41	;ぬえ
+				SETCOLOR 0xf5f5f5
+			CASE 70	;小鈴
+				SETCOLOR 0xEE827C
+			CASE 55	;白蓮
+				SETCOLOR 0xC07070
+			CASE 43	;華扇
+				SETCOLOR 0xC07070
+			CASE 25	;藍
+				SETCOLOR 0x9883C9
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
 	SELECTCASE ARG
@@ -1908,62 +2015,185 @@ IF LOCAL
 		CASE 0
 		;見られた瞬間
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			IF CFLAG:K69_CNUM:変化先
+				IF FIRSTTIME("オナバレ変化")
+					IF TALENT:恋慕 || TALENT:愛欲
+						PRINTFORML 「っっ……！%MASTERNAME:K69_CNUM%……
+						CALL HPH_PRINT,@"　こ、これはじゃな……その……HPH」","W"
+						PRINTFORMDW どうやら目の前の%CALLNAME:(CFLAG:K69_CNUM:変化先)%の正体はマミゾウのようだ…
+					ELSE
+						PRINTFORML 「っっ……！%MASTERNAME:K69_CNUM%……
+						CALL HPH_PRINT,@"　な、なぜここに……HPH」","W"
+						PRINTFORMDW どうやら目の前の%CALLNAME:(CFLAG:K69_CNUM:変化先)%の正体はマミゾウのようだ…
+					ENDIF
+				ELSE
+					IF TALENT:恋慕 || TALENT:愛欲
+						CALL HPH_PRINT,@" 「っ……、なんじゃ、%MASTERNAME:K69_CNUM%か……HPH","W"
+						CALL HPH_PRINT,@"　まったく、こんな時に来おって……HPH　狙ってやっとるのか……？HPH」","W"
+						PRINTFORMDL どうやら目の前の%CALLNAME:(CFLAG:K69_CNUM:変化先)%の正体はマミゾウのようだ
+						PRINTFORMDW %CALLNAME:MASTER%を詰りつつもその手は%CALLNAME:(CFLAG:K69_CNUM:変化先)%の秘所を弄り続けている…
+					ELSE
+						PRINTFORML 「っっ……！%MASTERNAME:K69_CNUM%……
+						CALL HPH_PRINT,@"　ま、またきたのか……HPH」","W"
+						PRINTFORMDW どうやら目の前の%CALLNAME:(CFLAG:K69_CNUM:変化先)%の正体はマミゾウのようだ…
+					ENDIF
+				ENDIF
+			ELSE
+				IF FIRSTTIME("オナバレ")
+					IF TALENT:恋慕 || TALENT:愛欲
+						PRINTFORML 「っっ……！%MASTERNAME:K69_CNUM%……
+						CALL HPH_PRINT,@"　なぜ……その……HPH」","W"
+					ELSE
+						PRINTFORML 「っっ……！%MASTERNAME:K69_CNUM%……
+						CALL HPH_PRINT,@"　な、なぜここに……HPH」","W"
+					ENDIF
+				ELSE
+					IF TALENT:恋慕 || TALENT:愛欲
+						CALL HPH_PRINT,@" 「っ……、なんじゃ、%MASTERNAME:K69_CNUM%か……HPH","W"
+						CALL HPH_PRINT,@"　まったく、こんな時に来おって……HPH　狙ってやっとるのか……？HPH」","W"
+						PRINTFORMDW %CALLNAME:MASTER%を詰りつつもその手はマミゾウの秘所を弄り続けている…
+					ELSE
+						PRINTFORML 「っっ……！%MASTERNAME:K69_CNUM%……
+						CALL HPH_PRINT,@"　ま、またきたのか……HPH」","W"
+						PRINTFORMDW %CALLNAME:MASTER%を詰りつつもその手はマミゾウの秘所を弄り続けている…
+					ENDIF
+				ENDIF
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 1
 		;何もしない
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			IF CFLAG:K69_CNUM:変化先
+				IF TALENT:恋慕 || TALENT:愛欲
+					PRINTFORML 「あ、おい、またんか！……はあ、見られてしまったのう……」
+					PRINTFORMDW マミゾウは%CALLNAME:(CFLAG:K69_CNUM:変化先)%の姿で追いかけるわけにもいかず、気まずそうに%CALLNAME:MASTER%を見送るしかなかった…
+				ELSE
+					PRINTFORML 「あ、おい、またんか！……なんなんじゃ……」
+					PRINTFORMDW マミゾウは%CALLNAME:(CFLAG:K69_CNUM:変化先)%の姿で追いかけるわけにもいかず、気まずそうに%CALLNAME:MASTER%を見送るしかなかった…
+				ENDIF
+			ELSE
+				IF TALENT:恋慕 || TALENT:愛欲
+					PRINTFORML 「あ、おい、またんか！……まったく、なんなんじゃ……」
+					PRINTFORMDW マミゾウは少し残念そうに%CALLNAME:MASTER%を見送った…
+				ELSE
+					PRINTFORML 「……なんなんじゃ……」
+					PRINTFORMDW マミゾウはあっけにとられるように、気まずそうに%CALLNAME:MASTER%を見送るしかなかった…
+				ENDIF
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 2
 		;そのまま続行
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
-			RETURN 1
+			IF CFLAG:K69_CNUM:変化先
+				CALL HPH_PRINT,@"「このまま続けろと？","L"
+				CALL HPH_PRINT,@"　……まったく、仕方ないのう……HPH　そういわれてしまってはなあ……HPH","L"
+				CALL HPH_PRINT,@"　ふふ、ほれHPH　%CALLNAME:(CFLAG:K69_CNUM:変化先)%の痴態、よく目に焼き付けるんじゃよ……HPH」","W"
+				PRINTFORMDW 仕方ないといった風を装いながら、マミゾウは%CALLNAME:(CFLAG:K69_CNUM:変化先)%の身体に指を這わせ見せつけるように自慰を続ける
+			ELSE
+				CALL HPH_PRINT,@"「このまま続けろと？","L"
+				CALL HPH_PRINT,@"　……まったく、儂の痴態がそんなに見たいか？","L"
+				CALL HPH_PRINT,@"　……まあ、そういわれては仕方ないのう……HPH」","W"
+				PRINTFORMDW 仕方ないといった風を装いながら、マミゾウはその身体に指を這わせ見せつけるように自慰を続ける
+			ENDIF
 		ENDIF
 		;-------------------------------------------------
 		CASE 3
 		;追い出し
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			PRINTFORML 「ばかもの！出て行け！」
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 4
 		;やっちゃう
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			IF CFLAG:K69_CNUM:変化先
+				IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+					CALL HPH_PRINT,@"「……なんじゃ、我慢できなくなってしまったかHPH？","L"
+					CALL HPH_PRINT,@"　くく、それは悪いことをしたのう……HPH　ほれ、お詫びに%CALLNAME:(CFLAG:K69_CNUM:変化先)%の身体で鎮めてやろう……HPH」","W"
+					PRINTFORMDW 仕方ないといった風を装いながら、マミゾウは%CALLNAME:(CFLAG:K69_CNUM:変化先)%の姿で誘惑するように%CALLNAME:MASTER%に抱き着いた…
+				ELSE
+					CALL HPH_PRINT,@"「……なんじゃ、我慢できなくなってしまったか？","L"
+					CALL HPH_PRINT,@"　はあ、それは悪いことをしたのう……　ほれ、お詫びに%CALLNAME:(CFLAG:K69_CNUM:変化先)%の身体で鎮めてやろう……HPH」","W"
+					PRINTFORMDW 仕方ないといった風に、マミゾウは%CALLNAME:(CFLAG:K69_CNUM:変化先)%の姿で%CALLNAME:MASTER%に抱き着いた…
+				ENDIF
+			ELSE
+				IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+					CALL HPH_PRINT,@"「……なんじゃ、我慢できなくなってしまったかHPH？","L"
+					CALL HPH_PRINT,@"　くく、それは悪いことをしたのう……HPH　ほれ、お詫びに儂が鎮めてやろう……HPH」","W"
+					PRINTFORMDW 仕方ないといった風を装いながら、マミゾウは誘惑するように%CALLNAME:MASTER%に抱き着いた…
+				ELSE
+					CALL HPH_PRINT,@"「……なんじゃ、我慢できなくなってしまったか？","L"
+					CALL HPH_PRINT,@"　はあ、それは悪いことをしたのう……　ほれ、お詫びに儂が鎮めてやろう……HPH」","W"
+					PRINTFORMDW 仕方ないといった風に、マミゾウは%CALLNAME:MASTER%に抱き着いた…
+				ENDIF
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 5
 		;事後
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			IF CFLAG:K69_CNUM:変化先
+				IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+					CALL HPH_PRINT,@"「ふう……、今日は一段と激しかったのう、%MASTERNAME:K69_CNUM%？","L"
+					CALL HPH_PRINT,@"　どうじゃ、%CALLNAME:(CFLAG:K69_CNUM:変化先)%の身体は気持ちよかったじゃろう？","L"
+					CALL HPH_PRINT,@"　まあ、これでお前さんも共犯者じゃからな？　バレたら道連れじゃ♪」","W"
+					PRINTFORMDL マミゾウが%CALLNAME:(CFLAG:K69_CNUM:変化先)%の顔でくつくつと笑いながらそんなことを言う
+					PRINTFORMDW どうやらハメられてしまったらしい…
+				ELSE
+					CALL HPH_PRINT,@"「ふう……、ずいぶん激しかったのう、%MASTERNAME:K69_CNUM%？","L"
+					CALL HPH_PRINT,@"　どうじゃ、%CALLNAME:(CFLAG:K69_CNUM:変化先)%の身体は気持ちよかったじゃろう？","L"
+					CALL HPH_PRINT,@"　まあ、これでお前さんも共犯者じゃからな？　バレたら道連れじゃ♪」","W"
+					PRINTFORMDL マミゾウが%CALLNAME:(CFLAG:K69_CNUM:変化先)%の顔でくつくつと笑いながらそんなことを言う
+					PRINTFORMDW どうやらハメられてしまったらしい…
+				ENDIF
+			ELSE
+				IF TALENT:恋慕 || TALENT:愛欲 || TALENT:セフレ
+					CALL HPH_PRINT,@"「ふう……、今日は一段と激しかったのう、%MASTERNAME:K69_CNUM%？","L"
+					CALL HPH_PRINT,@"　ふふ、儂も気持ちよかったぞ……HPH」","W"
+					PRINTFORMDW 満足した様子のマミゾウの身体があなたにしな垂れかかる　その体温を感じながらしばらく幸せな時間を過ごした…
+				ELSE
+					CALL HPH_PRINT,@"「ふう……、ずいぶん激しかったのう、%MASTERNAME:K69_CNUM%？","L"
+					CALL HPH_PRINT,@"　まあ、満足したならよかったわい……HPH」","W"
+					PRINTFORMDW %CALLNAME:MASTER%の様子を満足そうに見つめながらマミゾウがそうつぶやいた…
+				ENDIF
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		CASE 6
 		;事後お泊り
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
+		IF LOCAL:1
+			PRINTFORMW 「せっかくじゃ、止まっていかぬか？」
+			CALL HPH_PRINT,@"「……そうか、では……HPH」","W"
+			RETURN 1
+		ENDIF
 	ENDSELECT
 ENDIF
 
@@ -2826,7 +3056,6 @@ ENDIF
 RETURN 1
 
 
-[SKIPSTART]
 ;-------------------------------------------------
 ;オナバレ遭遇時の地の文をデフォルトのものから変更したい場合用。
 ;その場合は上下のSKIPSTART~SKIPENDを外してください。
@@ -2834,19 +3063,99 @@ RETURN 1
 ;-------------------------------------------------
 @別人変身版_EVENT_K69_ONABARE_1(ARG)
 ;-------------------------------------------------
-:口上色を付けるならコメントアウトを外しXをキャラ番号に
-;CALL COLOR_K69
+;口上色を付けるならコメントアウトを外しXをキャラ番号に
+SIF FLAG:口上色
+	CALL M_KOJO_別人変身版_COLOR_K69
+LOCAL:2 = ARG
 
-IF ARG
-	PRINTFORML A弄ってる場合
+;確率で一部キャラに変化
+;候補キャラ:霊夢、ぬえ、小鈴、白蓮、華扇、低確率で藍など
+IF CFLAG:K69_CNUM:1004
+	SELECTCASE RAND:100
+	CASE 0 TO 8	;霊夢
+		CFLAG:K69_CNUM:変化元 = CFLAG:K69_CNUM:変化先
+		CFLAG:K69_CNUM:変化先 = 1
+		CFLAG:K69_CNUM:1100 = TALENT:K69_CNUM:体型
+		CFLAG:K69_CNUM:1105 = TALENT:K69_CNUM:バストサイズ
+		TALENT:K69_CNUM:体型 = TALENT:1:体型
+		TALENT:K69_CNUM:バストサイズ = TALENT:1:バストサイズ
+	CASE 9 TO 17	;ぬえ
+		CFLAG:K69_CNUM:変化元 = CFLAG:K69_CNUM:変化先
+		CFLAG:K69_CNUM:変化先 = 41
+		CFLAG:K69_CNUM:1100 = TALENT:K69_CNUM:体型
+		CFLAG:K69_CNUM:1105 = TALENT:K69_CNUM:バストサイズ
+		TALENT:K69_CNUM:体型 = TALENT:(CFLAG:K69_CNUM:変化先):体型
+		TALENT:K69_CNUM:バストサイズ = TALENT:(CFLAG:K69_CNUM:変化先):バストサイズ
+	CASE 18 TO 26	;小鈴
+		CFLAG:K69_CNUM:変化元 = CFLAG:K69_CNUM:変化先
+		CFLAG:K69_CNUM:変化先 = 70
+		CFLAG:K69_CNUM:1100 = TALENT:K69_CNUM:体型
+		CFLAG:K69_CNUM:1105 = TALENT:K69_CNUM:バストサイズ
+		TALENT:K69_CNUM:体型 = TALENT:(CFLAG:K69_CNUM:変化先):体型
+		TALENT:K69_CNUM:バストサイズ = TALENT:(CFLAG:K69_CNUM:変化先):バストサイズ
+	CASE 27 TO 35	;白蓮
+		CFLAG:K69_CNUM:変化元 = CFLAG:K69_CNUM:変化先
+		CFLAG:K69_CNUM:変化先 = 55
+		CFLAG:K69_CNUM:1100 = TALENT:K69_CNUM:体型
+		CFLAG:K69_CNUM:1105 = TALENT:K69_CNUM:バストサイズ
+		TALENT:K69_CNUM:体型 = TALENT:(CFLAG:K69_CNUM:変化先):体型
+		TALENT:K69_CNUM:バストサイズ = TALENT:(CFLAG:K69_CNUM:変化先):バストサイズ
+	CASE 36 TO 44	;華扇
+		CFLAG:K69_CNUM:変化元 = CFLAG:K69_CNUM:変化先
+		CFLAG:K69_CNUM:変化先 = 43
+		CFLAG:K69_CNUM:1100 = TALENT:K69_CNUM:体型
+		CFLAG:K69_CNUM:1105 = TALENT:K69_CNUM:バストサイズ
+		TALENT:K69_CNUM:体型 = TALENT:(CFLAG:K69_CNUM:変化先):体型
+		TALENT:K69_CNUM:バストサイズ = TALENT:(CFLAG:K69_CNUM:変化先):バストサイズ
+	CASE 45 TO 49	;藍
+		CFLAG:K69_CNUM:変化元 = CFLAG:K69_CNUM:変化先
+		CFLAG:K69_CNUM:変化先 = 25
+		CFLAG:K69_CNUM:1100 = TALENT:K69_CNUM:体型
+		CFLAG:K69_CNUM:1105 = TALENT:K69_CNUM:バストサイズ
+		TALENT:K69_CNUM:体型 = TALENT:(CFLAG:K69_CNUM:変化先):体型
+		TALENT:K69_CNUM:バストサイズ = TALENT:(CFLAG:K69_CNUM:変化先):バストサイズ
+	CASEELSE	;変化なし
+		RETURN 2
+	ENDSELECT
 ELSE
-	PRINTFORML V弄ってる場合
+	RETURN 2
 ENDIF
+ARG = CFLAG:K69_CNUM:変化先
+LOCAL = CFLAG:K69_CNUM:変化先
+
+CALL PrintOnanismImage(ARG)
+PRINTFORMW 気づかれないように部屋の中を覗くと、なぜか%CALLNAME:ARG%がオナニーに耽っていた
+PRINTFORM 服をはだけ下腹を晒した%CALLNAME:ARG%は、
+IF TALENT:LOCAL:恋慕
+	PRINTFORM %CALLNAME:MASTER%の名を呼び
+;気弱系,真面目系
+ELSEIF CFLAG:LOCAL:性格傾向 == 1 || CFLAG:LOCAL:性格傾向 == 4
+	PRINTFORM 声を押し殺し
+;強気系
+ELSEIF CFLAG:LOCAL:性格傾向 == 2 || CFLAG:LOCAL:性格傾向 == 3 || CFLAG:LOCAL:性格傾向 == 5
+	PRINTFORM 甘い声を上げ
+ENDIF
+PRINTFORMW ながら、ゆっくりと指を動かしている
+
+;デカパイ
+IF TALENT:K69_CNUM:バストサイズ > 0
+	PRINTFORM ぶるんと揺れる豊満な乳房
+;ちっぱい
+ELSEIF TALENT:K69_CNUM:バストサイズ < 0
+	PRINTFORM ふるふると震える薄い胸板
+;普通
+ELSE
+	PRINTFORM ぷるんと揺れるおっぱい
+ENDIF
+PRINTFORMW をなで回し、足を広げて秘処の方へと指を持って行く%CALLNAME:ARG%
+PRINTFORMW そのまま、つぷりと\@ !LOCAL:2 ? 秘処 # アヌス \@へ中指を差し込む姿に生唾を飲みこむ
+PRINTFORMW 同時、かつんと、ドアに額があたってしまった
+PRINTFORML 来訪者に気付いた%CALLNAME:ARG%は硬直し、体を隠すことすら忘れて%CALLNAME:MASTER%のほうを見つめている……
+
+RETURN 0
 ;-------------------------------------------------
-[SKIPEND]
 
 
-[SKIPSTART]
 ;-------------------------------------------------
 ;オナバレでそのまま続けてもらう場合の地の文をデフォルトのものから変更したい場合用。
 ;その場合は上下のSKIPSTART~SKIPENDを外してください。
@@ -2854,19 +3163,76 @@ ENDIF
 ;-------------------------------------------------
 @別人変身版_EVENT_K69_ONABARE_2(ARG)
 ;-------------------------------------------------
-:口上色を付けるならコメントアウトを外しXをキャラ番号に
-;CALL COLOR_K69
+;口上色を付けるならコメントアウトを外しXをキャラ番号に
+SIF FLAG:口上色
+	CALL M_KOJO_別人変身版_COLOR_K69
+ARG = CFLAG:K69_CNUM:変化先
+LOCAL = CFLAG:K69_CNUM:変化先
 
-IF ARG
-	PRINTFORML A弄ってる場合
+IF CFLAG:K69_CNUM:変化先
+	PRINTFORM しばし
+	IF TALENT:K69_CNUM:恋慕
+		PRINTFORM うれしさと戸惑いをうかべ
+	;気弱系,真面目系
+	ELSEIF CFLAG:K69_CNUM:性格傾向 == 1 || CFLAG:K69_CNUM:性格傾向 == 4
+		PRINTFORM もじもじと照れくさそうにし
+	;強気系,素直系,その他
+	ELSEIF CFLAG:K69_CNUM:性格傾向 == 2 || CFLAG:K69_CNUM:性格傾向 == 3 || CFLAG:K69_CNUM:性格傾向 == 5
+		PRINTFORM 呆れたような困ったような顔をし
+	ENDIF
+	PRINTFORML ていた%CALLNAME:K69_CNUM%が、%CALLNAME:ARG%の姿のまま小さくため息をついた
+	IF TALENT:K69_CNUM:恋人
+		PRINTFORML 諸肌に服を脱ぎ捨て、%CALLNAME:MASTER%に正対して大きく足を広げた
+	;気弱系,真面目系
+	ELSEIF CFLAG:K69_CNUM:性格傾向 == 1 || CFLAG:K69_CNUM:性格傾向 == 4
+		PRINTFORML 恥ずかしそうに少しだけ服をはだけただけで、足は閉ざしたままだ
+	;強気系,素直系,その他
+	ELSEIF CFLAG:K69_CNUM:性格傾向 == 2 || CFLAG:K69_CNUM:性格傾向 == 3 || CFLAG:K69_CNUM:性格傾向 == 5
+		PRINTFORML 服を脱ぎながら、それでも肝心な部分は手で隠している
+	ENDIF
+	PRINTFORML そんな、%CALLNAME:ARG%に、続きを促す%CALLNAME:MASTER%
+	PRINTFORMW 小さくため息をついた%CALLNAME:ARG%がゆっくりと、手を動かし始めた
+		PRINTFORML ぬちくちと音をたてて\@ !LOCAL:2 ? 膣口 # 菊座 \@へと埋まる中指
+	;デカパイ
+	IF TALENT:バストサイズ > 0
+		PRINTFORML ぐにむにと指が埋まりカタチを変える乳房
+	;ちっぱい
+	ELSEIF TALENT:バストサイズ < 0
+		PRINTFORML くりくりと指の先端がこすり立てる乳首
+	;普通
+	ELSE
+		PRINTFORML ふにふにと手で揺らされているおっぱい
+	ENDIF
+	PRINTFORMW その扇情的な光景をさらに卑猥にする甘い声が、響き始めた
+	IF TALENT:K69_CNUM:恋人
+		PRINTFORML 臆面もなく、%CALLNAME:MASTER%の名前を呼びながら、激しく指を動かし始めた
+		PRINTFORML とろとろと、上と下の口から涎を垂らし、うっとりとした表情を向けてくる%CALLNAME:ARG%
+		PRINTFORMW ゴクリとつばを飲み込む%CALLNAME:MASTER%
+		PRINTFORML 徐々に胸を揉みしだく手と、\@ !LOCAL:2 ? 膣口 # 菊座 \@に銜え込まれた指の動きが速くなっていく
+		PRINTFORMW そして、%CALLNAME:MASTER%の名を呼びながら、全身を震わせて絶頂した
+	;気弱系,真面目系
+	ELSEIF CFLAG:K69_CNUM:性格傾向 == 1 || CFLAG:K69_CNUM:性格傾向 == 4
+		PRINTFORML 恥ずかしそうに、胸と\@ !LOCAL:2 ? 秘処 # アヌス \@を弄る%CALLNAME:ARG%
+		PRINTFORML けれど、ほんのりと血色の良くなる肌に、目に見えてとがる乳首に、悦楽が垣間見える
+		PRINTFORMW 徐々に声が大きくなり、すこしづつ足が開いていく
+		PRINTFORML %CALLNAME:MASTER%の視線に気づいていないのか、控えめだが隠せない程度に足が開いた
+		PRINTFORML とろりと、愛蜜が垂れ、同時に、びくっと太ももが痙攣する
+		PRINTFORMW 余りにも唐突に潮を吹きながら、%CALLNAME:ARG%は頂に上り詰めた
+	;強気系,素直系,その他
+	ELSEIF CFLAG:K69_CNUM:性格傾向 == 2 || CFLAG:K69_CNUM:性格傾向 == 3 || CFLAG:K69_CNUM:性格傾向 == 5
+		PRINTFORML 手を出そうかと近寄る%CALLNAME:MASTER%に、見せるだけと釘を刺してくる%CALLNAME:ARG%
+		PRINTFORML 胸を弄りながら、ちゅくちゅくとやらしい音を立てて、\@ !LOCAL:2 ? 秘処 # アヌス \@を弄っている
+		PRINTFORMW こちらの、不満げな様子に気づいたのか、ため息をついた%CALLNAME:ARG%が大きく足を広げた
+		PRINTFORML たらたらと零れる愛液と、ぴんととがりきったクリトリスは扇情的で
+		PRINTFORML こちらの視線を感じているのか、%CALLNAME:ARG%の指の動きが早まっていく
+		PRINTFORMW 不意に、\@ !LOCAL:2 ? 膣腔 # 肛腔 \@深くに指を突き込んで、%CALLNAME:ARG%が達した
+	ENDIF
 ELSE
-	PRINTFORML V弄ってる場合
+	RETURN 2
 ENDIF
+RETURN 0
 ;-------------------------------------------------
-[SKIPEND]
 
-
-[SKIPSTART]
 ;-------------------------------------------------
 ;オナバレなし崩しックスの地の文をデフォルトのものから変更したい場合用。
 ;その場合は上下のSKIPSTART~SKIPENDを外してください。
@@ -2875,31 +3241,105 @@ ENDIF
 @別人変身版_EVENT_K69_ONABARE_3(前戯１,本番はどっちか,回数,注入量)
 ;-------------------------------------------------
 #DIM 前戯１
+#DIM 前戯２
 ;1=C 2=B 3=M
 #DIM 本番はどっちか
 ;0でＶ、1でＡ
 #DIM 注入量
 #DIM 回数
 
-:口上色を付けるならコメントアウトを外しXをキャラ番号に
-;CALL COLOR_K69
+;口上色を付けるならコメントアウトを外しXをキャラ番号に
+SIF FLAG:口上色
+	CALL M_KOJO_別人変身版_COLOR_K69
+LOCAL = CFLAG:K69_CNUM:変化先
 
-SELECTCASE 前戯１
-	CASE 1
-		PRINTFORML Ｃ責め
-	CASE 2
-		PRINTFORML Ｂ責め
-	CASE 3
-		PRINTFORML Ｍ責め
-ENDSELECT
+前戯２ = RAND:3
+SIF 本番はどっちか == 1
+	前戯２ += 10
 
-IF 本番はどっちか
-	PRINTFORML Aで本番
+IF CFLAG:K69_CNUM:変化先
+	;以下デフォルト地の文改変
+	PRINTFORML %CALLNAME:MASTER%は動揺するマミゾウをよそに後ろ手で扉を閉めてずかずかと上がり込むと、
+	PRINTFORMW %CALLNAME:LOCAL%の姿をしたマミゾウを抱き寄せて何を考えながらシていたのか訊いた
+	PRINTFORM そして彼女が望んだとおり、
+
+	SELECTCASE 前戯１
+		CASE 1
+			PRINTDATA
+				DATAFORM クリトリスを摘まみ
+				DATAFORM クリトリスを指先で弾き
+				DATAFORM 陰核を指先でこね回し
+				DATAFORM 陰核を舐めしゃぶり
+			ENDDATA
+		CASE 2
+			PRINTDATA
+				DATAFORM 乳首を指で摘まみ
+				DATAFORM 胸を愛撫し
+				DATAFORM 乳房を手で揉みしだき
+				DATAFORM 乳首を舌で転がし
+				DATAFORM 乳首を甘噛みし
+			ENDDATA
+		CASE 3
+			PRINTDATA
+				DATAFORM 髪を撫でてから
+				DATAFORM そっと
+				DATAFORM 情熱的に
+			ENDDATA
+	ENDSELECT
+	IF 前戯１ == 3
+		IF TALENT:LOCAL:キス未経験
+			PRINTFORM ファーストキスを奪い
+		ELSE
+			PRINTFORM 口づけ
+		ENDIF
+	ENDIF
+	PRINT 、
+
+	SELECTCASE 前戯２
+		CASE 0
+			PRINTFORM 陰唇のまわりを撫でまわし
+		CASE 1
+			PRINTFORM 膣口に浅く指を挿入し
+		CASE 2
+			PRINTFORM 膣口を舌でほじくり
+		CASE 10
+			PRINTFORM 尻をじっくりと揉みしだき
+		CASE 11
+			PRINTFORM 肛門のまわりを撫でまわし
+		CASE 12
+			PRINTFORM 肛門に浅く指を挿入し
+	ENDSELECT
+	PRINT 、
+
+	PRINTDATA
+		DATAFORM 散々焦らしてやった
+		DATAFORM 徹底的にイかせてやった
+		DATAFORM 卑猥な言葉で責め立てた
+	ENDDATA
+	PRINTW
+	PRINTFORM それから%TEXTR("四つん這いにさせ背後から獣のように覆いかぶさり/正面から抱き合って/まんぐり返しの姿勢を取らせ/正面から抱き合って")%
+	PRINTDATA
+		DATAFORM 甘い言葉を囁いて
+		DATAFORM 優しく
+		DATAFORM 荒々しく
+		DATAFORM ねっとりと
+	ENDDATA
+	RESULTS:1 '= @"マミゾウの%CALLNAME:LOCAL%変化オナニー現場に出くわして、"
+	IF TALENT:LOCAL:処女 && !本番はどっちか
+		PRINTFORM 純潔を奪い、
+		RESULTS:1 += "そこからなし崩しで処女を奪った"
+	ELSE
+		PRINTFORM {回数}度%TEXTR("犯し/交わり/貫き")%、
+		RESULTS:1 += @"そこからなし崩しで\@本番はどっちか ? アナルで# 膣\@{回数}発した"
+	ENDIF
+	PRINTFORMW \@本番はどっちか ? アナル# 膣\@に{注入量}の精液を注ぎ込んだ……
+
+	;以上デフォルト地の文
 ELSE
-	PRINTFORML Vで本番
+	RETURN 2
 ENDIF
+RETURN 0
 ;-------------------------------------------------
-[SKIPEND]
 
 
 ;-------------------------------------------------
@@ -3201,7 +3641,7 @@ SIF 0
 ;"衝突","結果"以外は半角26文字（全角13文字）までの文字数制限があります。はみ出ないように気をつけてください
 ;数パターンあると雰囲気が出ます（%TEXTR( / )%を使うと良い）
 ;==================================================
-@別人変身版_MESSAGE_COM_K69_SUIKA(ARGS)
+@別人変身版_MESSAGE_COM_K69_SUIKA(ARGS,ARG)
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL:1 = 0

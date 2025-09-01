@@ -13,13 +13,16 @@ IF CFLAG:ARG:妊娠経過日数 > 0
 		CALL PREG_DAY_ADJUSTER(ARG, LOCAL, D_BEFORE, CFLAG:ARG:妊娠経過日数)
 	NEXT
 ENDIF
-
+	;Custom code, egg laying.
+SIF TALENT:ARG:Nesting > 0
+	TALENT:ARG:Nesting += FLAG:妊娠日程倍率 + 1
 SIF CFLAG:ARG:育児人数 > 0 && CFLAG:ARG:出産経過日 == 0 ;failsafe
 	CFLAG:ARG:出産経過日 = 19 ;set to pre-recovery so it becomes 20
 
 SIF CFLAG:ARG:出産経過日 > 0
 	CFLAG:ARG:出産経過日 += FLAG:妊娠日程倍率 + 1
-
+	;Custom code, additional pregnancies or eggs.
+CALL PROGRESS_PREGNANCIES(ARG)
 ;potentially, even if these counters misbehave, because we check birthdays the events will popup properly anyway and process all children of a 2hu
 nCurrentChildCareCount = CFLAG:ARG:出産経過日
 nCurrentCareChild = TALENT:ARG:育児中
@@ -195,10 +198,10 @@ ELSE
 	CFLAG:ARG:出産経過日 = 0
 	TALENT:ARG:育児中 = 0
 ENDIF
-
-SIF CFLAG:ARG:妊娠経過日数 > 100
+;Moved to make child growth stage length settings accurate, added egg laying check.
+SIF CFLAG:ARG:妊娠経過日数 > 100 || TALENT:ARG:Nesting > 100
 	CALL BIRTH(ARG)
-SIF CFLAG:ARG:妊娠経過日数 > 1
+SIF CFLAG:ARG:妊娠経過日数 > 1 || TALENT:ARG:Nesting == 60
 	CALL PERCIEVE(ARG)
 
 ;bug fix

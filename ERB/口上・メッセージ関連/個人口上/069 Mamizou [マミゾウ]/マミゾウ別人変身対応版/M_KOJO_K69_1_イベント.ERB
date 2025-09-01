@@ -23,9 +23,15 @@
 ;TCVAR:360　なりきり等判定(1:なりきり 2:ロールプレイ１ 3:ロールプレイ２)
 ;
 ;CFLAG:1001　UPDATE用
-;CFLAG:1001　名前用
+;CFLAG:1002　名乗ったかどうか(あなたなら自動的に0)
+;CFLAG:1003　名前設定用
+;CFLAG:1004　一部イベント設定用
+;CFLAG:1005　一部イベントUPDATE用
+;CFLAG:1006　変化中に口上色を切り替えるかどうか
+
 ;CFLAG:1050　会話フラグ(bit管理 0,お茶１ 1,お茶2)
 ;CFLAG:1060　風呂場スキンシップ進行度
+
 ;CFLAG:1100
 ;CFLAG:1105　素質一時保存
 ;******************************************************************************
@@ -78,37 +84,106 @@ RETURN 1
 ;	CFLAG:69:来訪不能 = 0
 ;ENDIF
 
+;口上色判定中にRESULT系を書き換えると一部口上が正しく読み込まれなくなるらしい
 ;### 口上色判定 ###################################
-@M_KOJO_別人変身版_COLOR_K69
+@M_KOJO_別人変身版_COLOR_K69(ARG)
 
 ;ここでSETCOLORすることで口上に色を付けられます
 ;例：SETCOLOR 0xC07070
-SETCOLOR 0xF4A460
+SETCOLOR 0xCF7C38
+LOCAL:1 = RESULT
+LOCALS = %RESULTS%
+LOCALS:1 = %RESULTS:1%
+RESULT = 0
+LOCAL = CFLAG:K69_CNUM:変化先
+SIF ARG
+	LOCAL = ARG
+IF CFLAG:K69_CNUM:1006
+	;派生口上側に移行　存在しない場合のみここで設定
+	IF TCVAR:K69_CNUM:360 == 1
+		;CALL K69_CALLKOJO("別人変身版_COLOR_K69","")
+		TRYCCALLFORM 別人変身版_COLOR_K69_{LOCAL}
+			RESULT = 1
+		CATCH
+			RESULT = 0
+		ENDCATCH
+	ENDIF
+	IF !RESULT
+		SETCOLOR K69_COLORCODE(LOCAL)
+		;SETCOLOR MAX(0,GETRED()-8), MAX(0,GETGREEN()-8), MAX(0,GETBLUE()-8)
+	ENDIF
+ENDIF
+RESULT = LOCAL:1
+RESULTS = %LOCALS%
+RESULTS:1 = %LOCALS:1%
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"UPDATE判定"
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 @M_KOJO_別人変身版_UPDATE_K69
+#DIM TEMP
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
+TEMP = CURRENTREDRAW()
+REDRAW 0
+PRINTL
+$SET_LOOP
+PRINTFORM [0]素質：変化　　　
+SIF !TALENT:69:変化
+	SETCOLOR C_GRAY
+PRINTFORML \[\@ TALENT:69:変化 ? オン # オフ \@\]
 
-IF !CFLAG:69:1001
-	PRINTFORML 
-	PRINTFORML マミゾウに素質：変化を付けますか？(いいえですでについている場合も消します)
-	CALL ASK_M("はい",1,"いいえ",1,"もう変更しない",1)
-	SELECTCASE RESULT
-	CASE 0
-		TALENT:69:変化 = 1
-		PRINTFORMW マミゾウに素質：変化を付けました
-	CASE 1
-		TALENT:69:変化 = 0
-		PRINTFORMW マミゾウの素質：変化を消しました
-	CASE 2
-		CFLAG:69:1001 = 1
-		PRINTFORMW 今後表示しません
-	ENDSELECT
-ENDIF
+RESETCOLOR
+PRINTFORM [1]自主的な変化　　
+SIF !CFLAG:69:1004
+	SETCOLOR C_GRAY
+PRINTFORML \[\@ CFLAG:69:1004 ? オン # オフ \@\]
+
+RESETCOLOR
+PRINTFORM [2]変化中の口上色　
+SIF !CFLAG:69:1006
+	SETCOLOR C_GRAY
+PRINTFORML \[\@ CFLAG:69:1006 ? オン # オフ \@\]
+
+RESETCOLOR
+PRINTL
+PRINTFORML [3]説明　
+PRINTFORML [4]設定完了
+
+INPUT
+SELECTCASE RESULT
+CASE 0
+	TALENT:69:変化 = !TALENT:69:変化
+	GOTO SET_REF
+CASE 1
+	CFLAG:69:1004 = !CFLAG:69:1004
+	GOTO SET_REF
+CASE 2
+	CFLAG:69:1006 = !CFLAG:69:1006
+	GOTO SET_REF
+CASE 3
+	REDRAW TEMP
+	PRINTL
+	PRINTFORML 素質：変化　　　：マミゾウに素質:変化をつけるかどうか（オフですでについている場合も消します）
+	PRINTFORML 自主的な変化　　：一部イベントでマミゾウが自主的に変化している状態で出現します
+	PRINTFORMW 変化中の口上色　：変化中の口上色にそのキャラの口上色を使用します
+	PRINTL
+	REDRAW 0
+	GOTO SET_LOOP
+CASE 4
+	PRINTL
+CASEELSE
+	$SET_REF
+	CLEARLINE 7
+	GOTO SET_LOOP
+ENDSELECT
+REDRAW TEMP
+PRINTFORML 設定完了しました
+PRINTFORML マミゾウに素質：変化を付与しま\@ TALENT:69:変化 ?した #せん \@
+PRINTFORML マミゾウが一部イベントで自主的に変化しま\@ CFLAG:69:1004 ?す #せん \@
+PRINTFORMW マミゾウの口上色が変化先に応じて変わりま\@ CFLAG:69:1006 ?す #せん \@
+
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -150,7 +225,8 @@ PRINTFORML 「なるほど、するとお前さんが外から来たという…
 	ENDIF
 	PRINTFORML そう言いながら、じっと観察するようにこちらを見つめてくる
 	PRINTFORML 「……おっと、何も悪いようにはせんよ。まあ一つ、よろしく頼むぞい」
-	PRINTFORMW そう怪しく笑う彼女に、あなたは頷き返した
+	PRINTFORMW 怪しく笑う彼女に、%CALLNAME:MASTER%は頷き返した
+	CFLAG:1003 = 1
 RETURN 1
 
 @K69_BEFORETRAIN_別人変身版
@@ -1046,7 +1122,6 @@ ENDIF
 RETURN 1
 
 
-[SKIPSTART]
 ;-------------------------------------------------
 ;オナバレ遭遇時の地の文をデフォルトのものから変更したい場合用。
 ;その場合は上下のSKIPSTART~SKIPENDを外してください。
@@ -1054,19 +1129,20 @@ RETURN 1
 ;-------------------------------------------------
 @M_KOJO_別人変身版_EVENT_K69_ONABARE_1(ARG)
 ;-------------------------------------------------
-:口上色を付けるならコメントアウトを外しXをキャラ番号に
-;CALL M_KOJO_COLOR_K69
+;口上色を付けるならコメントアウトを外しXをキャラ番号に
+SIF FLAG:口上色
+	CALL M_KOJO_別人変身版_COLOR_K69
 
-IF ARG
-	PRINTFORML A弄ってる場合
+;2を返せばデフォルトの地の文を表示してくれるらしいので活用	
+CALL K69_CALLKOJO("別人変身版_EVENT_K69","_ONABARE_1",ARG)
+IF !RESULT
+	RESULT = 2
 ELSE
-	PRINTFORML V弄ってる場合
+	RESULT = RESULT:1
 ENDIF
+RETURN RESULT
 ;-------------------------------------------------
-[SKIPEND]
 
-
-[SKIPSTART]
 ;-------------------------------------------------
 ;オナバレでそのまま続けてもらう場合の地の文をデフォルトのものから変更したい場合用。
 ;その場合は上下のSKIPSTART~SKIPENDを外してください。
@@ -1074,19 +1150,20 @@ ENDIF
 ;-------------------------------------------------
 @M_KOJO_別人変身版_EVENT_K69_ONABARE_2(ARG)
 ;-------------------------------------------------
-:口上色を付けるならコメントアウトを外しXをキャラ番号に
-;CALL M_KOJO_COLOR_K69
+;口上色を付けるならコメントアウトを外しXをキャラ番号に
+SIF FLAG:口上色
+	CALL M_KOJO_別人変身版_COLOR_K69
 
-IF ARG
-	PRINTFORML A弄ってる場合
+;2を返せばデフォルトの地の文を表示してくれるらしいので活用	
+CALL K69_CALLKOJO("別人変身版_EVENT_K69","_ONABARE_2",ARG)
+IF !RESULT
+	RESULT = 2
 ELSE
-	PRINTFORML V弄ってる場合
+	RESULT = RESULT:1
 ENDIF
+RETURN RESULT
 ;-------------------------------------------------
-[SKIPEND]
 
-
-[SKIPSTART]
 ;-------------------------------------------------
 ;オナバレなし崩しックスの地の文をデフォルトのものから変更したい場合用。
 ;その場合は上下のSKIPSTART~SKIPENDを外してください。
@@ -1101,25 +1178,19 @@ ENDIF
 #DIM 注入量
 #DIM 回数
 
-:口上色を付けるならコメントアウトを外しXをキャラ番号に
-;CALL M_KOJO_COLOR_K69
+;口上色を付けるならコメントアウトを外しXをキャラ番号に
+SIF FLAG:口上色
+	CALL M_KOJO_別人変身版_COLOR_K69
 
-SELECTCASE 前戯１
-	CASE 1
-		PRINTFORML Ｃ責め
-	CASE 2
-		PRINTFORML Ｂ責め
-	CASE 3
-		PRINTFORML Ｍ責め
-ENDSELECT
-
-IF 本番はどっちか
-	PRINTFORML Aで本番
+;2を返せばデフォルトの地の文を表示してくれるらしいので活用	
+CALL K69_CALLKOJO("別人変身版_EVENT_K69","_ONABARE_3",前戯１,本番はどっちか,回数,注入量)
+IF !RESULT
+	RESULT = 2
 ELSE
-	PRINTFORML Vで本番
+	RESULT = RESULT:1
 ENDIF
+RETURN RESULT
 ;-------------------------------------------------
-[SKIPEND]
 
 
 ;-------------------------------------------------
@@ -1421,7 +1492,7 @@ SIF 0
 ;"衝突","結果"以外は半角26文字（全角13文字）までの文字数制限があります。はみ出ないように気をつけてください
 ;数パターンあると雰囲気が出ます（%TEXTR( / )%を使うと良い）
 ;==================================================
-@M_KOJO_別人変身版_MESSAGE_COM_K69_SUIKA(ARGS)
+@M_KOJO_別人変身版_MESSAGE_COM_K69_SUIKA(ARGS,ARG)
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL:1 = 0

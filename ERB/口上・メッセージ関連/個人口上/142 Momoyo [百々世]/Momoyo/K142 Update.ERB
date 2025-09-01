@@ -1,0 +1,817 @@
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;settings
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+
+@K142_CONFIGURE
+#DIM nLineCnt_Head
+LOADGLOBAL
+IF CFLAG:142:1145 == 1
+	RETURN 0
+ENDIF
+
+PRINTFORMDL Yesterday evening...
+PRINTFORMDW 「Himemushi-san?」
+CALL SET_KOJO_COLOR(142)
+PRINTFORMW 「Yep, that's me.」
+PRINTFORMDW %CALLNAME:142% grins at the nervous-looking tengu.
+PRINTFORMW 「Whaddya need?」
+RESETCOLOR
+PRINTFORMDW 「Iizunamaru-sama told me to give this to you.」
+PRINTFORMDW The tengu hands %CALLNAME:142% a piece of paper, bows, and flies off.
+PRINTFORMDW %CALLNAME:142% squints at the paper.
+CALL SET_KOJO_COLOR(142)
+PRINTFORMW 「Lessee... "complete this form"... "employee accommodations"... "deducted from your pay"...」
+PRINTFORMW 「"Failure to do so will result in termination of your work contract"?!」
+PRINTFORMDW %HE_SHE(TARGET,1)% sighs.
+PRINTFORMW %BREAKENG(@"「Man... I know we were in trouble for a while after Iizunamaru and Tenkyuu had their falling out, but %HES_SHES(141)% back on board with us now.」")%
+PRINTFORMW 「Didn't think we still needed to cut costs...」
+PRINTFORMW 「Ah, whatever. I trust Iizunamaru. If %HE_SHE([[百々世]])% says we need to cut costs, than I guess we gotta cut costs.」
+PRINTFORMW 「And it's not like I'm livin' paycheck to paycheck or anything.」
+
+
+nLineCnt_Head = LINECOUNT
+REDRAW 0
+DO
+	SIF LINECOUNT - nLineCnt_Head > 0
+		CLEARLINE LINECOUNT - nLineCnt_Head
+
+	CALL K142_CONFIGURE_STATE
+	SELECTCASE RESULT
+		CASE 9999
+			;Results
+			SAVEGLOBAL
+			PRINTFORMDL RELEASE OF INFORMATION
+			DRAWLINE
+			PRINTFORMDL I authorize my treatment provider(s) to release information to, and if necessary, speak with the Youkai Mountain Tengu Supervisors about my disability as listed above for the purpose of determining appropriate and reasonable employment accommodation(s).
+			PRINTFORMDL Do you want to submit this form to your supervisors? [Ends UPDATE]
+			CALL ASK_YN()
+			SIF RESULT
+				CONTINUE
+			CLEARLINE 4
+			PRINTFORMDL Employee Name: %NAME:142%
+			PRINTFORMDL Date: %PRINT_DATE_F_YOUKAI(DAY, 1)%
+			WAIT
+			DRAWLINE
+			;submission
+			PRINTFORMDL EAC Accommodation Request Form (To be completed by Medical Provider)
+			PRINTFORMDL Employee Name:  %NAME:142%   Date of Birth: [REDACTED]
+			PRINTFORMDL The Youkai Mountain Tengu employee named above has requested that the Organization provide him/her with a reasonable accommodation under the Season 137 Mountain Defense Force Emergency Accommodations Act (EAC).
+			PRINTFORMDL Under the EAC an individual with a disability is a person with a physical or mental impairment that substantially limits one or more major life activities, such as breathing, eating, sleeping, walking, talking, seeing etc.
+			PRINTFORMDL An employee making such a request must provide the Organization with current documentation of a disability.
+			PRINTFORMDL You are being asked by the employee to provide documentation by fully completing all sections of this form.
+			PRINTFORMDL These questions will help determine 1) whether the employee has a disability, 2) whether an accommodation is needed, and 3) what options may exist that would constitute an effective, reasonable accommodation.
+			PRINTFORMDW Also, please provide any supplemental material that you feel would be helpful in considering the employee's request for accommodation(s)
+			PRINTL
+			PRINTFORMDL Please identify this individual's physical or mental impairment(s):
+			CALL SET_KOJO_COLOR(72)
+
+			SELECTCASE K142_UPDATE:0
+				CASE 1
+					PRINTFORML ・No breasts
+					TALENT:[[百々世]]:105 = -2
+				CASE 2
+					TALENT:[[百々世]]:105 = -1
+				CASE 3
+					TALENT:[[百々世]]:105 = 0
+				CASE 4
+					TALENT:[[百々世]]:105 = 1
+				CASE 5
+					PRINTFORML ・"Huge" breasts
+					TALENT:[[百々世]]:105 = 2
+				; CASE 5
+				; 	PRINTFORML ・Abnormal breast size
+				; 	TALENT:[[百々世]]:105 = 3
+				; CASE 6
+				; 	PRINTFORML ・Extremely abnormal breast size
+				; 	TALENT:[[百々世]]:105 = 4
+			ENDSELECT
+	ENDSELECT
+	SELECTCASE K142_UPDATE:2
+		CASE 0
+			PRINTFORML ・Sensitivity to human saliva
+			CFLAG:[[百々世]]:K142ENC_SETTING_SALIVA = 1
+			TALENT:[[百々世]]:Ｍ感度 = 1
+			TALENT:[[百々世]]:Ｃ感度 = 1
+		CASE 1
+			PRINTFORML ・Sensitivity to saliva
+			CFLAG:[[百々世]]:K142ENC_SETTING_SALIVA = 2
+			TALENT:[[百々世]]:Ｍ感度 = 1
+			TALENT:[[百々世]]:Ｃ感度 = 1
+	ENDSELECT
+	SELECTCASE K142_UPDATE:3
+		CASE 0
+			PRINTFORML ・Abnormal pubic hair growth
+			CFLAG:[[百々世]]:K142ENC_SETTING_PUBIC_HAIR = 1
+		CASE 1
+	ENDSELECT
+	SELECTCASE K142_UPDATE:4
+		CASE 0
+			PRINTFORML ・Assisting with negotiations with the Keiga Family
+			RELATION:[[百々世]]:[[萃香]] = 130 ;Suika
+			RELATION:[[百々世]]:[[魔理沙]] = 150 ;Marisa
+			RELATION:[[百々世]]:[[リグル]] = 140 ;Wriggle
+			RELATION:[[百々世]]:[[妹紅]] = 50 ;Mokou
+			RELATION:[[百々世]]:[[勇儀]] = 120 ;Yuugi
+			RELATION:[[百々世]]:[[幽香]] = 120 ;Yuuka
+			RELATION:[[百々世]]:[[マミゾウ]] = 130 ;Mamizou
+			RELATION:[[百々世]]:[[ヤマメ]] = 120 ;Yamame
+			RELATION:[[百々世]]:[[ラルバ]] = 120 ;Eternity
+			RELATION:[[百々世]]:[[早鬼]] = 130 ;Saki
+			RELATION:[[百々世]]:[[たかね]] = 70 ;Takane
+			RELATION:[[百々世]]:[[魅須丸]] = 70 ;Misumaru
+			RELATION:[[百々世]]:[[典]] = 130 ;Tsukasa
+			RELATION:[[百々世]]:[[千亦]] = 90 ;Chimata
+		CASE 1
+			RELATION:[[百々世]]:[[萃香]] = 0 ;Suika
+			RELATION:[[百々世]]:[[魔理沙]] = 0 ;Marisa
+			RELATION:[[百々世]]:[[リグル]] = 0 ;Wriggle
+			RELATION:[[百々世]]:[[妹紅]] = 0 ;Mokou
+			RELATION:[[百々世]]:[[勇儀]] = 0 ;Yuugi
+			RELATION:[[百々世]]:[[幽香]] = 0 ;Yuuka
+			RELATION:[[百々世]]:[[マミゾウ]] = 0 ;Mamizou
+			RELATION:[[百々世]]:[[ヤマメ]] = 0 ;Yamame
+			RELATION:[[百々世]]:[[ラルバ]] = 0 ;Eternity
+			RELATION:[[百々世]]:[[早鬼]] = 0 ;Saki
+			RELATION:[[百々世]]:[[たかね]] = 0 ;Takane
+			RELATION:[[百々世]]:[[魅須丸]] = 0 ;Misumaru
+			RELATION:[[百々世]]:[[典]] = 0 ;Tsukasa
+			RELATION:[[百々世]]:[[千亦]] = 0 ;Chimata
+	ENDSELECT
+	SELECTCASE K142_UPDATE:5
+		CASE 0
+			PRINTFORML ・Dietary needs
+			TALENT:[[百々世]]:100 = 1
+			TALENT:[[百々世]]:121 = 2
+			TALENT:[[百々世]]:122 = 1
+		CASE 1
+	ENDSELECT
+	WAIT
+			;
+	PRINTFORMDL [Multiple sections of the document were redacted]
+	WAIT
+	PRINTFORMDL Please provide suggestions for possible accommodations that will enable the employee to perform their essential responsibilities.
+	SELECTCASE K142_UPDATE:0-3
+		CASE 2
+			PRINTFORML ・Plus-size bras will be provided at the company store
+		CASE 3, 4
+			PRINTFORML ・Plus-size bras will be provided at the company store
+			PRINTFORML ・Employee will be permitted unpaid leave to visit Dr. Yagokoro and receive breast reduction surgery
+			SETBIT TALENT:142:59, 1
+	ENDSELECT
+	SELECTCASE K142_UPDATE:2
+		CASE 0
+			PRINTFORML ・Employee will be permitted unpaid leave to visit Dr. Yagokoro and request a drug that can neutralize the adverse effects of saliva
+		CASE 1
+			PRINTFORML ・Employee will be permitted unpaid leave to visit Dr. Yagokoro and request a drug that can neutralize the adverse effects of human saliva
+	ENDSELECT
+	SELECTCASE K142_UPDATE:3
+		CASE 0
+			PRINTFORML ・Shaving razors will be provided at the company store
+		CASE 1
+	ENDSELECT
+	SELECTCASE K142_UPDATE:4
+		CASE 0
+			PRINTFORML ・Employee will assist Moriyama Tomoko with her negotiations with the Keiga Family
+		CASE 1
+	ENDSELECT
+	SELECTCASE K142_UPDATE:5
+		CASE 0
+			PRINTFORML ・Extra salty ramen will be provided at the cafeteria
+		CASE 1
+	ENDSELECT
+	WAIT
+	RESETCOLOR
+	DRAWLINE
+	PRINTFORMDL Provider name: %NAME:72%
+	PRINTFORMDL Date: %PRINT_DATE_F_YOUKAI(DAY, 1)%
+	PRINTFORMDL Provider Address: 401 迷いの竹林、永遠亭
+	WAIT
+	CALL SET_KOJO_COLOR(142)
+	RETURN
+	RETURN 1
+LOOP 1
+
+@K142_CONFIGURE_STATE
+#DIM     PAGE       ;表示中のページ
+#DIMS CONST DISP_NAME = "INTRO", "BUST_SIZE", "IN_HEAT", "PUBES", "AFFINITY", "TRAITS"
+;
+#DIM CREDRAW
+#DIM FIRST_LINE
+#DIM DISPLAYED
+FIRST_LINE = LINECOUNT
+$REPRINT
+CLEARLINE LINECOUNT - FIRST_LINE
+CREDRAW = CURRENTREDRAW()
+REDRAW 0
+CALL SET_KOJO_COLOR(142)
+IF !K142_UPDATE:9
+	K142_UPDATE:9 = 1
+	CALL K142_DEFAULTS
+ENDIF
+RESETCOLOR
+DRAWLINE
+;CALL SET_KOJO_COLOR(142)
+PRINTFORMDL Youkai Mountain Tengu
+PRINTFORMDL Reasonable Accommodation Request Form for Employees
+DRAWLINE
+
+TRYCALLFORM K142_SETTING_%DISP_NAME:PAGE%
+DRAWLINE
+FOR DISPLAYED, 0, VARSIZE("DISP_NAME")
+	SIF PAGE == DISPLAYED
+		SETCOLOR 0x00FFFF
+	PRINTBUTTON CAP_PROCESS(TOLOWER(REPLACE(DISP_NAME:DISPLAYED,"_"," ")),5), DISPLAYED + 8002
+	RESETCOLOR
+	PRINTFORM 　　
+NEXT
+PRINTFORML
+PRINTL
+PRINTBUTTON "[9999] Return ", 9999
+PRINTBUTTON "[9998] Default", 9998
+DO
+	INPUT
+	SELECTCASE RESULT
+		CASE 8002 TO VARSIZE("DISP_NAME")+8002
+			PAGE = RESULT-8002
+		CASE 9998
+			CALL K142_DEFAULTS
+		CASE 9999 ;custom code
+			RETURN 9999
+		CASEELSE
+			$RETRY
+			TRYCALLFORM K142_SETTING_RESULT(RESULT)
+	ENDSELECT
+	BREAK
+LOOP 1
+GOTO REPRINT
+
+
+
+@K142_SETTING_INTRO
+#DIM nHome
+IF CFLAG:142:311 == SUKIMA()
+	nHome = CSVCFLAG(142, 311)
+ELSE
+	nHome = CFLAG:142:311
+ENDIF
+PRINTFORMDL Instructions:
+PRINTFORMDL %BREAKENG(@"Individuals who are employed at Youkai Mountain Tengu are required to complete this form in its entirety under the Season {PRINT_DATE_F_YOUKAI_SEASON()} Mountain Defense Force Emergency Accommodations Act (EAC). These employee accommodations will be deducted from your pay.")%
+PRINTFORMDL %BREAKENG("Failure to do so will result in termination of your work contract.")%
+PRINTFORMDL %BREAKENG("Please list each disability on a separate page.")%
+PRINTDL
+PRINTFORMDL Name of applicant: Himemushi, %CALLNAME:[[百々世]]%
+PRINTFORMDL Job Title: Miner
+PRINTFORMDL Department: Youkai Mountain Defense Force
+PRINTFORMDL Date: %PRINT_DATE_F_YOUKAI(DAY, 1)%
+PRINTL
+PRINTFORMDL Work Address: {855} %GET_MAPNAME(855/100)% 虹龍洞
+PRINTFORMDL Home Address: {nHome} %GET_MAPNAME(nHome/100)% %STR:(nHome+8000)%
+PRINTL
+PRINTFORMDL Supervisor: Iizunamaru, %CALLNAME:140%
+
+
+@K142_SETTING_BUST_SIZE
+#DIM ACTIVITY
+#DIM BODY_FUNCTION
+#DIM INSERT_LINEBREAK
+#DIM SELECTED
+{
+	#DIMS CONST majorActivities =
+		"Caring For Self", "Walking", "Hearing", "Lifting", 
+		"Interacting With Others", "Standing", "Seeing", "Sleeping", 
+		"Performing Manual Tasks", "Reading", "Speaking", "Concentrating", 
+		"Breathing", "Thinking", "Learning", "Reproduction",
+		"Working", "Sitting"
+}
+{
+	#DIMS CONST majorBodyFunctions =
+		"Immune", "Hemic", "Circulatory",
+		"Normal Cell Growth", "Special Sense Organs and Skin", "Endocrine",
+		"Digestive", "Lymphatic", "Reproductive",
+		"Neurological", "Musculoskeletal",
+		"Brain", "Special Sense",
+		"Genitourinary", "Respiratory", "Cardiovascular"
+}
+#DIM nHome
+PRINTFORMDL Please describe the disability for which you are requesting an accommodation:
+CALL SET_KOJO_COLOR(142)
+SELECTCASE K142_UPDATE:0
+	CASE 1
+		PRINTFORML 「I'm flat as a board.」
+	CASE 2
+		PRINTFORML 「My tits are too small.」
+	CASE 3
+		PRINTFORML 「My tits are about average.」
+	CASE 4
+		PRINTFORML 「I've got big tits. About as big as my head.」
+	CASE 5
+		PRINTFORML 「I've got huge tits. Bigger than my head.」
+	CASE 6
+		PRINTFORML 「I've got gigantic tits. More than twice as big as my head.」
+	CASE 7
+		PRINTFORML 「I've got freakishly huge tits. They're almost as big as the rest of my body.」
+ENDSELECT
+RESETCOLOR
+PRINTL
+PRINTFORMDL Does this impairment substantially limit a major life activity?
+INSERT_LINEBREAK = 0
+FOR ACTIVITY,0, VARSIZE("majorActivities")
+	SELECTCASE K142_UPDATE:0
+		CASE 0, 1, 2
+			SELECTCASE ACTIVITY
+				CASE 4
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASE 4
+			SELECTCASE ACTIVITY
+				CASE 4, 12
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASE 5
+			SELECTCASE ACTIVITY
+				CASE 4, 11, 12
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASE 6,7
+			SELECTCASE ACTIVITY
+				CASE 4, 11, 12, 0, 1, 3, 5, 6, 8, 15, 16
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorActivities:ACTIVITY, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%4 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Does this impairment substantially limit the operation of a major body function?
+INSERT_LINEBREAK = 0
+FOR BODY_FUNCTION,0, VARSIZE("majorBodyFunctions")
+	SELECTCASE K142_UPDATE:0
+		CASE 5,6,7
+			SELECTCASE BODY_FUNCTION
+				CASE 10
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorBodyFunctions:BODY_FUNCTION, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%3 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Do you have any suggestions regarding possible accommodations?
+CALL SET_KOJO_COLOR(142)
+PRINTFORML 「I want a uniform that fits my bust size.」
+SIF K142_UPDATE:0 <= 2
+	PRINTFORML 「Can I also get a padded bra? I'm tomboyish enough as is. Don't want people thinkin' I'm a dude.」
+SIF K142_UPDATE:0 >= 4
+	PRINTFORML 「Can I also get a bra so that my tits aren't floppin' all over the place when I'm minin'?」
+SIF K142_UPDATE:0 >= 6
+	PRINTFORML 「Can I also get a breast reduction? I can barely even walk thanks to these freakin' things!」
+RESETCOLOR
+
+DRAWLINE
+PRINTFORMDL Click the buttons to determine %CALLNAME:142%'s breast size. The form will update accordingly.
+FOR SELECTED,0, 10
+	SIF K142_UPDATE:0 == SELECTED
+		SETCOLOR C_AQUA
+	SIF STRLENS(TOSTR_BUSTSIZE_ATW(SELECTED-3))
+		PRINTBUTTON @"[%TOSTR_BUSTSIZE_ATW(SELECTED-3)%] ", SELECTED
+	RESETCOLOR
+NEXT
+PRINTL
+
+@K142_SETTING_IN_HEAT
+#DIM ACTIVITY
+#DIM BODY_FUNCTION
+#DIM INSERT_LINEBREAK
+#DIM SELECTED
+{
+	#DIMS CONST majorActivities =
+		"Caring For Self", "Walking", "Hearing", "Lifting", 
+		"Interacting With Others", "Standing", "Seeing", "Sleeping", 
+		"Performing Manual Tasks", "Reading", "Speaking", "Concentrating", 
+		"Breathing", "Thinking", "Learning", "Reproduction",
+		"Working", "Sitting"
+}
+{
+	#DIMS CONST majorBodyFunctions =
+		"Immune", "Hemic", "Circulatory",
+		"Normal Cell Growth", "Special Sense Organs and Skin", "Endocrine",
+		"Digestive", "Lymphatic", "Reproductive",
+		"Neurological", "Musculoskeletal",
+		"Brain", "Special Sense",
+		"Genitourinary", "Respiratory", "Cardiovascular"
+}
+#DIM nHome
+PRINTFORMDL Please describe the disability for which you are requesting an accommodation:
+CALL SET_KOJO_COLOR(142)
+IF K142_UPDATE:2 == 0
+	PRINTFORML 「When I ingest human saliva, I go into heat and can't think straight for the rest of the day.」
+	PRINTFORMDL [%CALLNAME:142% will go into heat if you're a human and kiss or perform cunnilingus on %HIM_HER([[百々世]])%.]
+ELSEIF K142_UPDATE:2 == 1
+	PRINTFORML 「When I ingest saliva, I go into heat and can't think straight for the rest of the day.」
+	PRINTFORMDL [%CALLNAME:142% will go into heat if you kiss or perform cunnilingus on %HIM_HER([[百々世]])%.]
+ELSE
+	PRINTFORMDL [This page was left blank]
+	PRINTFORMDL [%CALLNAME:142% enjoys kissing and receiving cunnilingus, but will not go into heat from them.]
+ENDIF
+PRINTL
+RESETCOLOR
+PRINTFORMDL Does this impairment substantially limit a major life activity?
+INSERT_LINEBREAK = 0
+FOR ACTIVITY,0, VARSIZE("majorActivities")
+	SELECTCASE K142_UPDATE:2
+		CASE 0, 1
+			SELECTCASE ACTIVITY
+				CASE 0, 4, 7, 8, 9, 10, 11, 13, 14, 15, 16
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorActivities:ACTIVITY, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%4 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Does this impairment substantially limit the operation of a major body function?
+INSERT_LINEBREAK = 0
+FOR BODY_FUNCTION,0, VARSIZE("majorBodyFunctions")
+	SELECTCASE K142_UPDATE:2
+		CASE 0, 1
+			SELECTCASE BODY_FUNCTION
+				CASE 5, 8, 11, 13
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorBodyFunctions:BODY_FUNCTION, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%3 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Do you have any suggestions regarding possible accommodations?
+CALL SET_KOJO_COLOR(142)
+SIF K142_UPDATE:2 == 0
+	PRINTFORML 「I want Yagokoro to prescribe me some kinda drug that'll stop me from going into heat when I ingest human saliva.」
+SIF K142_UPDATE:2 == 1
+	PRINTFORML 「I want Yagokoro to prescribe me some kinda drug that'll stop me from going into heat when I ingest saliva.」
+RESETCOLOR
+
+
+DRAWLINE
+PRINTFORMDL Click the buttons to determine whether kissing %CALLNAME:142% sends %HIM_HER(142)% into heat or not. The form will update accordingly.
+FOR SELECTED,0, 10
+	SIF K142_UPDATE:2 == SELECTED
+		SETCOLOR C_AQUA
+	SELECTCASE SELECTED
+		CASE 0
+			PRINTBUTTON @"[Yes, but only if you're human] ", 200+SELECTED
+		CASE 1
+			PRINTBUTTON @"[Yes] ", 200+SELECTED
+		CASE 2
+			PRINTBUTTON @"[No. %HE_SHE(142,1)% should keep it cool] ", 200+SELECTED
+	ENDSELECT
+	RESETCOLOR
+NEXT
+PRINTL
+
+@K142_SETTING_PUBES
+#DIM ACTIVITY
+#DIM BODY_FUNCTION
+#DIM INSERT_LINEBREAK
+#DIM SELECTED
+{
+	#DIMS CONST majorActivities =
+		"Caring For Self", "Walking", "Hearing", "Lifting", 
+		"Interacting With Others", "Standing", "Seeing", "Sleeping", 
+		"Performing Manual Tasks", "Reading", "Speaking", "Concentrating", 
+		"Breathing", "Thinking", "Learning", "Reproduction",
+		"Working", "Sitting"
+}
+{
+	#DIMS CONST majorBodyFunctions =
+		"Immune", "Hemic", "Circulatory",
+		"Normal Cell Growth", "Special Sense Organs and Skin", "Endocrine",
+		"Digestive", "Lymphatic", "Reproductive",
+		"Neurological", "Musculoskeletal",
+		"Brain", "Special Sense",
+		"Genitourinary", "Respiratory", "Cardiovascular"
+}
+#DIM nHome
+PRINTFORMDL Please describe the disability for which you are requesting an accommodation:
+CALL SET_KOJO_COLOR(142)
+IF !K142_UPDATE:3
+	PRINTFORML 「My pubes are way too thick.」
+	PRINTFORMDL [Enables description of %CALLNAME:142%'s pubic hair]
+ELSE
+	PRINTFORMDL [This page was left blank]
+	PRINTFORMDL [No pubic hair will be shown]
+ENDIF
+PRINTL
+RESETCOLOR
+PRINTFORMDL Does this impairment substantially limit a major life activity?
+INSERT_LINEBREAK = 0
+FOR ACTIVITY,0, VARSIZE("majorActivities")
+	SELECTCASE K142_UPDATE:3
+		CASE 0
+			SELECTCASE ACTIVITY
+				CASE 11, 15
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorActivities:ACTIVITY, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%4 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Does this impairment substantially limit the operation of a major body function?
+INSERT_LINEBREAK = 0
+FOR BODY_FUNCTION,0, VARSIZE("majorBodyFunctions")
+	SELECTCASE K142_UPDATE:3
+		CASE 0
+			SELECTCASE BODY_FUNCTION
+				CASE 8
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorBodyFunctions:BODY_FUNCTION, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%3 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Do you have any suggestions regarding possible accommodations?
+CALL SET_KOJO_COLOR(142)
+SIF !K142_UPDATE:3
+	PRINTFORML 「I want a razor so I can shave my pubes off, or stylize 'em.」
+RESETCOLOR
+
+
+DRAWLINE
+PRINTFORMDL Click the buttons to determine whether pubic hair should be shown. The form will update accordingly.
+FOR SELECTED,0, 10
+	SIF K142_UPDATE:3 == SELECTED
+		SETCOLOR C_AQUA
+	SELECTCASE SELECTED
+		CASE 0
+			PRINTBUTTON @"[Yes] ", 300+SELECTED
+		CASE 1
+			PRINTBUTTON @"[No] ", 300+SELECTED
+	ENDSELECT
+	RESETCOLOR
+NEXT
+PRINTL
+
+@K142_SETTING_AFFINITY
+#DIM ACTIVITY
+#DIM BODY_FUNCTION
+#DIM INSERT_LINEBREAK
+#DIM SELECTED
+{
+	#DIMS CONST majorActivities =
+		"Caring For Self", "Walking", "Hearing", "Lifting", 
+		"Interacting With Others", "Standing", "Seeing", "Sleeping", 
+		"Performing Manual Tasks", "Reading", "Speaking", "Concentrating", 
+		"Breathing", "Thinking", "Learning", "Reproduction",
+		"Working", "Sitting"
+}
+{
+	#DIMS CONST majorBodyFunctions =
+		"Immune", "Hemic", "Circulatory",
+		"Normal Cell Growth", "Special Sense Organs and Skin", "Endocrine",
+		"Digestive", "Lymphatic", "Reproductive",
+		"Neurological", "Musculoskeletal",
+		"Brain", "Special Sense",
+		"Genitourinary", "Respiratory", "Cardiovascular"
+}
+#DIM nHome
+PRINTFORMDL Please describe the disability for which you are requesting an accommodation:
+CALL SET_KOJO_COLOR(142)
+IF !K142_UPDATE:4
+	PRINTFORML 「This ain't actually a disability, but I'm friends with Kurokoma, and I bet I could help with the Keiga Family negotiations.」
+	PRINTFORMDL [Alters %CALLNAME:[[百々世]]%'s affinities to match the dialogue better]
+ELSE
+	PRINTFORMDL [This page was left blank]
+	PRINTFORMDL [%CALLNAME:[[百々世]]%'s affinities will not change]
+ENDIF
+PRINTL
+RESETCOLOR
+PRINTFORMDL Does this impairment substantially limit a major life activity?
+INSERT_LINEBREAK = 0
+FOR ACTIVITY,0, VARSIZE("majorActivities")
+	PRINTFORM ☐
+	PRINTFORM  %majorActivities:ACTIVITY, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%4 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Does this impairment substantially limit the operation of a major body function?
+INSERT_LINEBREAK = 0
+FOR BODY_FUNCTION,0, VARSIZE("majorBodyFunctions")
+	PRINTFORM ☐
+	PRINTFORM  %majorBodyFunctions:BODY_FUNCTION, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%3 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Do you have any suggestions regarding possible accommodations?
+CALL SET_KOJO_COLOR(142)
+SIF !K142_UPDATE:4
+	PRINTFORML 「I wanna help negotiate with the Keiga Family.」
+RESETCOLOR
+
+
+DRAWLINE
+PRINTFORMDL Click the buttons to determine whether %CALLNAME:[[百々世]]%'s affinities should change. The form will update accordingly.
+FOR SELECTED,0, 10
+	SIF K142_UPDATE:4 == SELECTED
+		SETCOLOR C_AQUA
+	SELECTCASE SELECTED
+		CASE 0
+			PRINTBUTTON @"[Yes] ", 400+SELECTED
+		CASE 1
+			PRINTBUTTON @"[No] ", 400+SELECTED
+	ENDSELECT
+	RESETCOLOR
+NEXT
+PRINTL
+
+@K142_SETTING_TRAITS
+#DIM ACTIVITY
+#DIM BODY_FUNCTION
+#DIM INSERT_LINEBREAK
+#DIM SELECTED
+{
+	#DIMS CONST majorActivities =
+		"Caring For Self", "Walking", "Hearing", "Lifting", 
+		"Interacting With Others", "Standing", "Seeing", "Sleeping", 
+		"Performing Manual Tasks", "Reading", "Speaking", "Concentrating", 
+		"Breathing", "Thinking", "Learning", "Reproduction",
+		"Working", "Sitting"
+}
+{
+	#DIMS CONST majorBodyFunctions =
+		"Immune", "Hemic", "Circulatory",
+		"Normal Cell Growth", "Special Sense Organs and Skin", "Endocrine",
+		"Digestive", "Lymphatic", "Reproductive",
+		"Neurological", "Musculoskeletal",
+		"Brain", "Special Sense",
+		"Genitourinary", "Respiratory", "Cardiovascular"
+}
+#DIM nHome
+PRINTFORMDL Please describe the disability for which you are requesting an accommodation:
+CALL SET_KOJO_COLOR(142)
+IF !K142_UPDATE:5
+	PRINTFORML 「The food in the cafeteria is way too sweet.」
+	PRINTFORMDL [%CALLNAME:[[百々世]]% gains 【Loves Taste Of Semen】, 【Heavy Drinker】, and 【Tall】]
+ELSE
+	PRINTFORMDL [This page was left blank]
+	PRINTFORMDL [%CALLNAME:[[百々世]]%'s traits will not change]
+ENDIF
+PRINTL
+RESETCOLOR
+PRINTFORMDL Does this impairment substantially limit a major life activity?
+INSERT_LINEBREAK = 0
+FOR ACTIVITY,0, VARSIZE("majorActivities")
+	SELECTCASE K142_UPDATE:5
+		CASE 0
+			SELECTCASE ACTIVITY
+				CASE 0
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorActivities:ACTIVITY, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%4 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Does this impairment substantially limit the operation of a major body function?
+INSERT_LINEBREAK = 0
+FOR BODY_FUNCTION,0, VARSIZE("majorBodyFunctions")
+	SELECTCASE K142_UPDATE:5
+		CASE 0
+			SELECTCASE BODY_FUNCTION
+				CASE 6
+					PRINTFORM ☒
+				CASEELSE
+					PRINTFORM ☐
+			ENDSELECT
+		CASEELSE
+			PRINTFORM ☐
+	ENDSELECT
+	PRINTFORM  %majorBodyFunctions:BODY_FUNCTION, 30, LEFT%
+	INSERT_LINEBREAK++
+	IF INSERT_LINEBREAK%3 == 0
+		PRINTL
+		INSERT_LINEBREAK = 0
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+PRINTFORMDL Do you have any suggestions regarding possible accommodations?
+CALL SET_KOJO_COLOR(142)
+SIF !K142_UPDATE:5
+	PRINTFORML 「Can we get extra salty foods in the cafeteria?」
+RESETCOLOR
+
+
+DRAWLINE
+PRINTFORMDL Click the buttons to determine whether %CALLNAME:[[百々世]]%'s traits should change. The form will update accordingly.
+FOR SELECTED,0, 10
+	SIF K142_UPDATE:5 == SELECTED
+		SETCOLOR C_AQUA
+	SELECTCASE SELECTED
+		CASE 0
+			PRINTBUTTON @"[Yes] ", 500+SELECTED
+		CASE 1
+			PRINTBUTTON @"[No] ", 500+SELECTED
+	ENDSELECT
+	RESETCOLOR
+NEXT
+PRINTL
+
+
+
+@K142_SETTING_RESULT(nInput)
+#DIM nInput
+#DIM SETTING_ID
+#DIM SETTING_VALUE
+SETTING_ID = nInput/100
+SETTING_VALUE = nInput % 100
+K142_UPDATE:SETTING_ID = SETTING_VALUE
+
+
+
+@K142_DEFAULTS
+K142_UPDATE:0 = 3
+K142_UPDATE:2 = 0
+K142_UPDATE:3 = 0
+K142_UPDATE:4 = 0
+	K142_UPDATE:5 = 0

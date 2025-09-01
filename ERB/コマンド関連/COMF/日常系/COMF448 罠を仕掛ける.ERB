@@ -140,22 +140,41 @@ IF GROUPMATCH(CFLAG:MASTER:現在位置, TRAP_POINT:1, TRAP_POINT:2, TRAP_POINT:
 			CALL TRAP_V_RESET(TP_TO_PLACE())
 		ELSE
 			PRINTFORML この獲物を解体しますか？
-			CALL ASK_YN("解体する", "逃がしてやる")
-			IF !RESULT
+			CALL EGG_POSSIBLE_DATA(獲物)
+			LOCAL = RESULT
+			;飼育可能なら選択肢を追加
+			IF LOCAL && FLAG:70 == 0
+				CALL ASK_M("解体する",1, "逃がしてやる",1,"飼育する",1)
+			ELSE
+				CALL ASK_YN("解体する", "逃がしてやる")
+			ENDIF
+			IF RESULT == 0
+				$MEAT
 				CLEARLINE 4
+				IF FLAG:70
+					PRINTFORMW %CALLNAME:MASTER%は時間停止して獲物の止めさし・解体に勤しんだ…
+				ELSEIF CHARA
+					PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:CHARA%と協力して、獲物の止めさし・解体を進めた…
+				ELSE
+					PRINTFORMW %CALLNAME:MASTER%は獲物の止めさし・解体を進めた…
+				ENDIF
+				LOCALS = %ITEMNAME:(TRAP_TYPE:TP_TO_PLACE())%
+				CALL GET_ITEM(LOCALS, 1, 1)
+			ELSEIF RESULT == 2
+				;COMF499へ,
+				CALL EGGCAGE_CAPTURE(獲物)
+				SIF RESULT == 1
+					GOTO MEAT
+				SIF RESULT == 2
+					GOTO RELEASE
+				LOCALS = %ITEMNAME:(TRAP_TYPE:TP_TO_PLACE())%
+				CALL GET_ITEM(LOCALS, 1, 2)
+				獲物 = 0
+				;変数をリセット
+				CALL TRAP_V_RESET(TP_TO_PLACE())
 			ELSE
 				GOTO RELEASE
 			ENDIF
-			IF FLAG:70
-				PRINTFORMW %CALLNAME:MASTER%は時間停止して獲物の止めさし・解体に勤しんだ…
-			ELSEIF CHARA
-				PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:CHARA%と協力して、獲物の止めさし・解体を進めた…
-				
-			ELSE
-				PRINTFORMW %CALLNAME:MASTER%は獲物の止めさし・解体を進めた…
-			ENDIF
-			LOCALS = %ITEMNAME:(TRAP_TYPE:TP_TO_PLACE())%
-			CALL GET_ITEM(LOCALS, 1, 1)
 		ENDIF
 	;③まだ何もかかっていないよ
 	ELSE

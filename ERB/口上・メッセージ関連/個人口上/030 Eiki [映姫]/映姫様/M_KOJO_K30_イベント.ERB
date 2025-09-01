@@ -172,12 +172,13 @@ PREV_STR '= COM_STR
 COM_TIME = TIME:1
 
 ;無自覚孕ませの代償
-IF CFLAG:30:1805 > 1
-	TALENT:30:機嫌 = MIN(TALENT:30:機嫌, 0)
+IF CFLAG:30:1805
 	CFLAG:30:子宝補正 = 0
 	EX:30:膣内精液 = 0
 	SIF FLAG:子宝祈願 == 30
 		FLAG:子宝祈願 = 0
+	SIF CFLAG:30:1805 > 2
+		TALENT:30:機嫌 = MIN(TALENT:30:機嫌, 0)
 ENDIF
 
 ;ガーターベルト描画フラグ
@@ -215,6 +216,15 @@ SIF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置 && CFLAG:MASTER:現在位
 @M_KOJO_COLOR_K30
 SETCOLOR CFLAG:30:1501
 RETURN RESULT
+
+;### 一般依頼の抑制 ###############################
+;ARG is request number
+;If this function returns 1, that request will not occur for this character
+@M_KOJO_CHECK_K30_IRAI_BLOCKED(ARGS, ARG, ARG:1)
+;「あれ、なんだっけ」は映姫様には合わないので抑制
+SIF ARG == 17
+	RETURN 1
+RETURN 0
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"UPDATE判定"
@@ -694,7 +704,6 @@ RETURN 1
 @M_KOJO_SPEVENT_K30_3(ARG,ARG:1)
 ;口上主はTARGET
 ;地の文表示
-RESETCOLOR
 CALL M_KOJO_COLOR_K30
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
@@ -3612,7 +3621,7 @@ IF LOCAL && 連打防止 != TIME && CFLAG:30:職種 == 43
 			CASE 780 TO 1019
 				PRINTDATAL LOCAL
 					DATAFORM 「『東方花映塚、steamにて発売中！！』…」\n「……？？」\n「なんでしょう…これ？」
-					DATAFORM 「『四季様、人気投票2023第25位おめでとうございます！！』…」\n「……？？」\n「…投票？　順位？？　なんのことでしょう…？」
+					DATAFORM 「『四季様、人気投票2024第25位おめでとうございます！！』…」\n「……？？」\n「…投票？　順位？？　なんのことでしょう…？」
 					DATAFORM 「『地獄の沙汰も金次第！？　閻魔様に守銭奴疑惑！！』……」\n「なっ…！？　なんて巫山戯たことを…！！」
 					DATAFORM 「『是非曲直庁の平和な日常？　惰眠を貪る死神を大公開！』……」\n「…………」\n「…こ～ま～ち～～！！」
 					DATAFORM 「『命と金を天秤に！？」…」\n「『そう、幻想郷で最も腐敗しているのは閻魔達だ！』…」\n「…………！！」
@@ -3630,7 +3639,7 @@ IF LOCAL && 連打防止 != TIME && CFLAG:30:職種 == 43
 					DATAFORM 「冥界の幽霊たちもおとなしくしてますね…」\n「彼女に任せておけば、まあ問題ないでしょう」
 					DATAFORM 「畜生界に変わった動き、ね…」\n「なるべく干渉は避けたいですが…」
 					DATAFORM 「うわぁ…なによ…このいいかげんな報告書…」\n「……誰が書いたかは、丸わかりね」
-					DATAFORM 「うーん…これでは肝心の内容が…」\n「あの子も忘れっぽいところさえなければ、百点満点なのに…」
+					DATAFORM 「提出期限は厳守…字も丁寧…」\n「けど、肝心の内容が…歯抜けすぎですね…」\n「あの子も忘れっぽいところさえなければ、百点満点なのに…」
 					DATAFORM 「強い恨みを持った怨霊が冥界に…」\n「…もうしばらく、彼女たちに任せておきましょうか」
 					DATAFORM 「黒い水が旧地獄にも、ですか…」\n「少し調査が必要かしら…」
 					DATAFORM 「茨華仙の件も一件落着、と…」\n「あとは小町の報告書…大丈夫かしら…」
@@ -4665,7 +4674,7 @@ LOCAL = 1
 IF LOCAL
 	LOCALS = %CSTR:30:80%
 	SIF LOCALS == ""
-		LOCALS = %\@ TALENT:恋人 ? %MASTERNAME:30% # %MASTERNAME:30%さん \@%
+		LOCALS = %MASTERNAME:30%さん
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
@@ -5420,11 +5429,8 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1 && !GETBIT(CFLAG:1800, 3)
 		LOCALS = %CSTR:30:80%
-		IF LOCALS == ""
-			LOCALS = %MASTERNAME:30%
-			SIF !TALENT:恋人
-				LOCALS += "さん"
-		ENDIF
+		SIF LOCALS == ""
+			LOCALS = %MASTERNAME:30%さん
 		;子宝願掛け何回もやってる想定。映姫様に一発スナイプとか無いよね
 		IF !EXP:出産経験
 			;日記フラグ
@@ -5528,11 +5534,8 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1 && CFLAG:身に覚え_母 == 1
 		LOCALS = %CSTR:30:80%
-		IF LOCALS == ""
-			LOCALS = %MASTERNAME:30%
-			SIF !TALENT:恋人
-				LOCALS += "さん"
-		ENDIF
+		SIF LOCALS == ""
+			LOCALS = %MASTERNAME:30%さん
 		PRINTFORMW 「はあ…はあ…はあ……」
 		PRINTFORMW 「あぁ…元気な、泣き声……」
 		PRINTFORMW 「私の、赤ちゃん……私と、%LOCALS%の、可愛い赤ちゃん…」
@@ -6182,11 +6185,8 @@ IF LOCAL
 	ENDIF
 	;関数使うと呼び名安定しないので先に固定
 	LOCALS = %CSTR:30:80%
-	IF LOCALS == ""
-		LOCALS = %MASTERNAME:30%
-		SIF !TALENT:恋人
-			LOCALS += "さん"
-	ENDIF
+	SIF LOCALS == ""
+		LOCALS = %MASTERNAME:30%さん
 	;今日会っていなければおやすみ口上フラグ折っておく
 	SIF TCVAR:30:今日会ったか == 0
 		CFLAG:1605 = 0
@@ -6210,7 +6210,7 @@ IF LOCAL
 		CFLAG:1605 = 1
 	;無自覚妊娠関連口上
 	IF CFLAG:1805
-		IF GROUPMATCH(CFLAG:妊娠経過日数, 40, 61) || CFLAG:出産経過日 == 1
+		IF GROUPMATCH(CFLAG:妊娠経過日数, 40, 60) || (CFLAG:出産経過日 && CSTR:30:83 == "" )
 			CALL K30_INSENSIBLE_PREGNANCY
 			CFLAG:1805 ++
 			RESETCOLOR
@@ -6219,7 +6219,7 @@ IF LOCAL
 		ENDIF
 	ENDIF
 	;子供自立口上withoutあなた
-	IF CFLAG:出産経過日 >= 118
+	IF CFLAG:出産経過日 >= 115
 		CALL K30_CHILD_INDEPENDENCE
 		RESETCOLOR
 		SETANIMETIMER 32627
@@ -6590,7 +6590,7 @@ LOCAL = 1
 IF LOCAL
 	LOCALS = %CSTR:30:80%
 	SIF LOCALS == ""
-		LOCALS = %\@ TALENT:恋人 ? %MASTERNAME:30% # %MASTERNAME:30%さん \@%
+		LOCALS = %MASTERNAME:30%さん
 	PRINTFORMDL %CALLNAME:MASTER%が夢精で汚した下着を洗っていると通りがかった映姫に声をかけられた
 	PRINTFORMW 
 	IF TALENT:恋慕
@@ -7453,7 +7453,7 @@ SELECTCASE ARGS
 			PRINTFORMDL ……ふと映姫は不浄の穴に妙な疼きを感じた
 			PRINTFORML （なにかしら…これ…）
 			PRINTFORML （私…なにが、欲しくなってるの…？）
-			PRINTFORMDL 無意識に刻まれたアナルの快楽に映姫は惹かれている…
+			PRINTFORMDL 無意識に刻まれたアナルの快楽に映姫は揺れ動いている…
 			CALL COLORMESSAGE("【無自覚アナル開発】補正", C_YELLOW,1 ,1)
 			TFLAG:193 = 1
 			RETURN -100
@@ -7567,14 +7567,14 @@ ELSE
 			CASE 0
 				PRINTFORML 「…最近変な天気が増えてますけど」
 				PRINTFORML 「この風も貴方の悪い影響でも受けてるのかしら？」
-				PRINTFORMDW %CALLNAME:MASTER%は閻魔様に冤罪を押し付けらた
+				PRINTFORMDW %CALLNAME:MASTER%は閻魔様に冤罪を押し付けられた
 			CASE 1
 				PRINTFORML 「もう、本当にえっちな風…」
 				PRINTFORMW 「まるで目の前にいる誰かさんみたいです」
 			CASE 2
 				PRINTFORML 「%K30_C_NAME(MASTER)%の前だと、私も気が緩みがちですね…」
 				IF K30_BE_SEEN()
-					PRINTFORML 「%K30_C_NAME(K30_FIND_AROUND(1), 2)%もいるのに恥ずかしい…」
+					PRINTFORMW 「%K30_C_NAME(K30_FIND_AROUND(1), 2)%もいるのに恥ずかしい…」
 				ELSE
 					PRINTFORMW 「こんなところ部下には見せられません…」
 				ENDIF
@@ -7649,7 +7649,7 @@ ELSE
 	PRINTDATAL
 		DATAFORM 「ちょっと！？　%K30_C_NAME(MASTER)%！？　見えてますよ！」\n「早く！　隠して隠して！」
 		DATAFORM 「%K30_C_NAME(MASTER)%！　下！　し・た！」\n「スカート捲れてますよ！」
-		DATAFORM 「あっ、ええっと…」\n「ご、ごめんなさい、%K30_C_NAME(MASTER)%」\n「しっかり、見えちゃいました…」
+		DATAFORM 「%K30_C_NAME(MASTER)%！？」\n「ちょっと無防備すぎますよ！」
 	ENDDATA
 	PRINTFORMDW \@ !EQUIP:MASTER:下半身下着２ ? ノーパン姿 # 下着 \@を見られた%CALLNAME:MASTER%よりなぜか映姫の方が慌てている…
 ENDIF

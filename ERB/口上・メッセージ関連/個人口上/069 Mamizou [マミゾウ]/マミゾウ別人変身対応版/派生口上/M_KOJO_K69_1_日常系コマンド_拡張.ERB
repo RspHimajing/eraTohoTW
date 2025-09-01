@@ -33,6 +33,24 @@ IF LOCAL
 			VALUE = 身体
 		ENDIF
 	ENDIF
+	
+	IF !CFLAG:K69_CNUM:1003
+		MASTERNAME:K69_CNUM = お前さん
+		PRINTFORML 「……ところでお前さん、何て名前じゃったかのう……」
+		CALL ASK_YN("名乗る","名乗らない")
+		IF !RESULT
+			SIF NAME:MASTER != "あなた"
+				CFLAG:K69_CNUM:1002 = 1
+			PRINTFORML 「ふむ、そうじゃったそうじゃった……別にボケたわけじゃないぞい？」
+		ELSE
+			PRINTFORML 「ふむ、そうじゃったそうじゃった……別にボケたわけじゃないぞい？」
+		ENDIF
+		PRINTL
+		SIF (TALENT:K69_CNUM:恋慕 || TALENT:K69_CNUM:愛欲) && CFLAG:K69_CNUM:1002
+			MASTERNAME:K69_CNUM = %CALLNAME:MASTER%どの
+		CFLAG:K69_CNUM:1003 = 1
+	ENDIF
+	
 	IF CFLAG:K69_CNUM:ブチギレ > 0 || TALENT:K69_CNUM:機嫌 == -1 || MARK:K69_CNUM:反発刻印 >= 3
 		PRINTFORML 「…………」
 		PRINTFORMW マミゾウは%CALLNAME:MASTER%を一瞥するのみだった…
@@ -52,7 +70,7 @@ IF LOCAL
 			PRINTFORML マミゾウがそう返事をする
 			PRINTFORMW あまり興味がないようだ…
 		ENDIF
-		
+	
 	;デート時
 	[SKIPSTART]
 	ELSEIF TALENT:K69_CNUM:恋慕 && FLAG:デート相手 == K69_CNUM && DATENAME_SPOT() != "道中" && TCVAR:K69_CNUM:352 != (CFLAG:K69_CNUM:現在位置 / 10)
@@ -280,8 +298,8 @@ IF LOCAL
 						ELSE
 							SELECTCASE RAND:4
 							CASE 0
-								PRINTFORML 「儂の能力は化ける能力じゃないぞい？
-								PRINTFORMW 　正確には、化けさせる能力じゃ　%MASTERNAME:K69_CNUM%も化けさせてやろうか？」
+									PRINTFORML 「儂の能力は化ける能力じゃないぞい？
+									PRINTFORML 　正しくは、化けさせる能力じゃ　ほれ、%MASTERNAME:K69_CNUM%も化けさせてやろうか？……ほほ、冗談じゃよ」
 							CASE 1
 								PRINTFORML 「儂がわざわざ幻想郷に来たのはぬえ\@ CFLAG:41:面識 ? の#という\@やつに妖怪のピンチじゃと呼ばれたからなんじゃが
 								PRINTFORML 　儂が着いた頃にはすでに事は終わっておってのう……
@@ -860,8 +878,8 @@ IF LOCAL
 				ELSE
 					SELECTCASE RAND:3
 					CASE 0 
-						SIF TALENT:思慕 || TALENT:セフレ || TALENT:恋慕 || TALENT:愛欲
-							GOTO RETALK
+					SIF TALENT:思慕 || TALENT:セフレ || TALENT:恋慕 || TALENT:愛欲
+								GOTO RETALK
 						PRINTFORMW 「なんじゃ、儂の尻尾が気になるか？ほほほ、触らせんぞ？」
 					CASE 1 
 						PRINTFORMW 「暇じゃの～　お前さん、なんぞ事件でも起こさんか？」
@@ -1057,6 +1075,8 @@ IF LOCAL
 			;TALENT:MASTER:母乳体質 = 1
 			;CFLAG:K69_CNUM:1060 = 2
 			IF (TALENT:恋慕 || TALENT:愛欲) && ITEM:20 != 0 && (CFLAG:K69_CNUM:溜まってる度 >= 800 || TCVAR:K69_CNUM:発情 || PALAM:K69_CNUM:欲情 >= PALAMLV:5)
+			;なんかギミック仕込みたかったけど冷静になったら深夜テンションだし能力の誇大解釈な気もするのでスキップ
+			GOTO WASH_N
 			;一日一回のみ
 				IF !TCVAR:K69_CNUM:355
 					TCVAR:K69_CNUM:355 = 1
@@ -2091,7 +2111,7 @@ LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;デバッグ用
-	TALENT:K69_CNUM:母乳体質 = 1
+	;TALENT:K69_CNUM:母乳体質 = 1
 	IF TALENT:K69_CNUM:機嫌 == -1 || CFLAG:K69_CNUM:ブチギレ == 1
 		IF TALENT:恋慕 || TALENT:愛欲
 			PRINTFORML 「……はあ、好きにせい」
@@ -2683,25 +2703,25 @@ IF LOCAL
 					IF CFLAG:K69_CNUM:溜まってる度 >= 800 || TCVAR:K69_CNUM:発情 || PALAM:K69_CNUM:欲情 >= PALAMLV:5
 						SELECTCASE RAND:3
 						CASE 0
-							CALL HPH_PRINT,@"「ああ……待ちわびとったぞBPB」","L"
+							CALL HPH_PRINT,@"「ああ……待ちわびとったぞHPH」","L"
 							PRINTFORMW 
 						CASE 1
-							CALL HPH_PRINT,@"「儂のほうから襲ってやろうかと思っておったわい……BPB」","L"
+							CALL HPH_PRINT,@"「儂のほうから襲ってやろうかと思っておったわい……HPH」","L"
 							PRINTFORMW 
 						CASE 2
-							CALL HPH_PRINT,@"「この身体、思う存分犯しておくれ……BPB」","L"
+							CALL HPH_PRINT,@"「この身体、思う存分犯しておくれ……HPH」","L"
 							PRINTFORMW 
 						ENDSELECT
 					ELSE
 						SELECTCASE RAND:3
 						CASE 0
-							CALL HPH_PRINT,@"「この身体、味わいたいか？いいぞいBPB」","L"
-							PRINTFORMW 
+							CALL HPH_PRINT,@"「この身体、味わいたいか？いいぞいHPH」","L"
+								PRINTFORMW 
 						CASE 1
-							CALL HPH_PRINT,@"「いやーん、犯されるー♪……なんてなBPB」","L"
+							CALL HPH_PRINT,@"「いやーん、犯されるー♪……なんてなHPH」","L"
 							PRINTFORMW 
 						CASE 2
-							CALL HPH_PRINT,@"「なんじゃ、この身体に興奮してしまったか？ふふ、いいぞい……BPB」","L"
+							CALL HPH_PRINT,@"「なんじゃ、この身体に興奮してしまったか？ふふ、いいぞい……HPH」","L"
 							PRINTFORMW 
 						ENDSELECT
 					ENDIF
@@ -2710,25 +2730,25 @@ IF LOCAL
 					IF CFLAG:K69_CNUM:溜まってる度 >= 800 || TCVAR:K69_CNUM:発情 || PALAM:K69_CNUM:欲情 >= PALAMLV:5
 						SELECTCASE RAND:3
 						CASE 0
-							CALL HPH_PRINT,@"「ああ……待ちわびとったぞBPB」","L"
+							CALL HPH_PRINT,@"「ああ……待ちわびとったぞHPH」","L"
 							PRINTFORMW 
 						CASE 1
-							CALL HPH_PRINT,@"「儂のほうから襲ってやろうかと思っておったわい……BPB」","L"
+							CALL HPH_PRINT,@"「儂のほうから襲ってやろうかと思っておったわい……HPH」","L"
 							PRINTFORMW 
 						CASE 2
-							CALL HPH_PRINT,@"「儂のこと、思う存分犯しておくれ……BPB」","L"
+							CALL HPH_PRINT,@"「儂のこと、思う存分犯しておくれ……HPH」","L"
 							PRINTFORMW 
 						ENDSELECT
 					ELSE
 						SELECTCASE RAND:3
 						CASE 0
-							CALL HPH_PRINT,@"「儂とシたいか？ほほ、いいぞいBPB」","L"
+							CALL HPH_PRINT,@"「儂とシたいか？ほほ、いいぞいHPH」","L"
 							PRINTFORMW 
 						CASE 1
-							CALL HPH_PRINT,@"「ほほ、いやはや、退治されてしまうのう……BPB」","L"
+							CALL HPH_PRINT,@"「ほほ、いやはや、退治されてしまうのう……HPH」","L"
 							PRINTFORMW 
 						CASE 2
-							CALL HPH_PRINT,@"「なんじゃ、興奮してしまったか？ふふ、いいぞい……BPB」","L"
+							CALL HPH_PRINT,@"「なんじゃ、興奮してしまったか？ふふ、いいぞい……HPH」","L"
 							PRINTFORMW 
 						ENDSELECT
 					ENDIF
@@ -2737,24 +2757,24 @@ IF LOCAL
 				;変身中
 				IF CFLAG:K69_CNUM:変化先
 					IF CFLAG:K69_CNUM:溜まってる度 >= 800 || TCVAR:K69_CNUM:発情 || PALAM:K69_CNUM:欲情 >= PALAMLV:5
-						CALL HPH_PRINT,@"「ふふ、いいぞい、儂も期待していたぞい……BPB」","L"
+						CALL HPH_PRINT,@"「ふふ、いいぞい、儂も期待していたぞい……HPH」","L"
 						PRINTFORMW 
 					ELSE
-						CALL HPH_PRINT,@"「なんじゃ、この身体に興奮してしまったか？ふふ、いいぞい……BPB」","L"
+						CALL HPH_PRINT,@"「なんじゃ、この身体に興奮してしまったか？ふふ、いいぞい……HPH」","L"
 						PRINTFORMW 
 					ENDIF
 				;非変身中
 				ELSE
 					IF CFLAG:K69_CNUM:溜まってる度 >= 800 || TCVAR:K69_CNUM:発情 || PALAM:K69_CNUM:欲情 >= PALAMLV:5
-						CALL HPH_PRINT,@"「ふふ、いいぞい、儂も期待していたぞい……BPB」","L"
+						CALL HPH_PRINT,@"「ふふ、いいぞい、儂も期待していたぞい……HPH」","L"
 						PRINTFORMW 
 					ELSE
-						CALL HPH_PRINT,@"「なんじゃ、興奮してしまったか？ふふ、いいぞい……BPB」","L"
+						CALL HPH_PRINT,@"「なんじゃ、興奮してしまったか？ふふ、いいぞい……HPH」","L"
 						PRINTFORMW 
 					ENDIF
 				ENDIF
 			ELSE
-				CALL HPH_PRINT,@"「まったく、しかたないのう……BPB」","L"
+				CALL HPH_PRINT,@"「まったく、しかたないのう……HPH」","L"
 				PRINTFORMW 
 			ENDIF
 		CASE 1
@@ -2928,7 +2948,7 @@ RETURN 1
 ;陥落+欲求不満以外なら強制失敗
 ;誰かに見られた時用にデメリットも追加したい
 ;デバッグ
-TCVAR:K69_CNUM:発情 = 1
+;TCVAR:K69_CNUM:発情 = 1
 IF CFLAG:K69_CNUM:変化先 && (CFLAG:K69_CNUM:現在位置 / 100) == 2
 	IF (TALENT:K69_CNUM:恋慕 || TALENT:K69_CNUM:愛欲 || TALENT:K69_CNUM:セフレ) && (CFLAG:K69_CNUM:溜まってる度 >= 800 || TCVAR:K69_CNUM:発情 || PALAM:K69_CNUM:欲情 >= PALAMLV:5)
 		CALL PRINTCOLORL(COLOR("LIGHT-GRAY"),@"「…っ！　お、お前さん、正気か……？")

@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.576用 ○○口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -39,7 +39,9 @@
 ;複数の同キャラ口上が同時表示されないために必要です、必ずXXXを変更してください
 RESULTS = _ふらん
 ;初期口上とは違う事を明示するため、口上選択時に表示されます、必ずＸＸＸを変更してください
-RESULTS:1 = うふふらん
+;refers to jap meme of cute and affectionate flan, the original spelling doesn't convey it as author went with a pun
+RESULTS:1 = Flan Ufufu
+RESULTS:2 = Untranslated.<br>Affectionate and more mature portrayal of Flan.<br>Low line count.
 
 ;口上存在判定です、けしてコメントアウトしないでください
 ;他の処理は一切行わないように
@@ -97,35 +99,36 @@ SETCOLOR 0xB22222
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
-IF CFLAG:50:1500 == 0 && TALENT:50:幼稚 && TALENT:50:無知 == 1
-	PRINTFORML 本口上による素質の変更を許可しますか
-	PRINTFORML 許可した場合、【幼稚】【無知】を失います
-	PRINTFORML 許可しない場合、申し訳ありませんが素質と口上に齟齬が生じます。
-	PRINTFORML 
-	PRINTFORML [0]-許可する
-	PRINTFORML [1]-許可しない
-	INPUT
-	SELECTCASE RESULT
-	;許可
-	CASE 0
-		CFLAG:50:1500 = 1
-		PRINTFORML 変更しました
-		IF TALENT:50:幼稚 == 1
-			TALENT:50:幼稚 = 0
-		ENDIF
-			
-		IF TALENT:50:無知 == 1
-			TALENT:50:無知 = 0
-		ENDIF
-	PRINTFORMW
-	;不許可
-	CASEELSE
-		CFLAG:50:1500 = -1
-		PRINTFORML 変更しませんでした
-		PRINTFORMW
-	ENDSELECT
-ENDIF
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_ふらん_OPTION_K50
+CALL KOJO_OPTION_ITEM("Change traits to match the dialogue better", 1, "cond", TALENT:50:幼稚 && TALENT:50:無知 == 1)
+
+;process the input portion
+@KOJO_ふらん_OPTION_K50_RESULT_1
+PRINTFORML Lose [%GET_TALENTNAME(151, 1)%] and [%GET_TALENTNAME(27, 1)%].
+PRINTFORML Omitting these changes may cause discrepancies in the dialogue.
+PRINTFORML 
+CALL ASK_YN
+SELECTCASE RESULT
+;許可
+CASE 0
+	CFLAG:50:1500 = 1
+	PRINTFORML Changes have been applied.
+	TALENT:50:幼稚 = 0
+	TALENT:50:無知 = 0
+PRINTFORMW
+;不許可
+CASEELSE
+	CFLAG:50:1500 = -1
+	PRINTFORML No change.
+	PRINTFORMW
+ENDSELECT
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -147,6 +150,11 @@ PRINTFORML 「悪魔の妹、吸血鬼もどき、なんとでも呼んで」
 PRINTFORMW 「それで、あなたのお名前は？」
 PRINTFORML 「%CALLNAME:MASTER%。%CALLNAME:MASTER%、か」
 PRINTFORMW 「憶えとく。で、何か用？」
+;custom code
+PRINTFORML
+PRINTFORML
+PRINTFORML
+CALL KOJO_ふらん_OPTION_K50_RESULT_1
 ;経験の変更は齟齬が出る場合がありますので、CSVを修正し同梱する事を推奨します
 RETURN 1
 
@@ -315,8 +323,7 @@ IF LOCAL
 			PRINTL
 			PRINTFORML 「ねえ、%CALLNAME:MASTER%。キス……してほしいな」
 			PRINTFORMW あなたはフランの肩をつかみ、そっと振り向かせると、目を閉じたフランの唇に唇を重ねた。
-			EXP:キス経験 += 1
-			EXP:MASTER:キス経験 += 1
+			CALL MUTUAL_KISS
 		ENDIF
 	ENDIF
 	;HOLD ME TIGHT,HOLD ME TIGHT
@@ -367,7 +374,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;通常帰宅
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 0
 		IF TALENT:恋人

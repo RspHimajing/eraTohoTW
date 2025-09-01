@@ -148,7 +148,8 @@ FOR LOCAL,1,CHARANUM
 	ENDIF
 	RESETCOLOR
 	IF FLAG:妊娠スイッチ == 1
-		SIF CFLAG:LOCAL:妊娠経過日数 == 0 && !FLAG:避妊 && !TCVAR:LOCAL:ピル && TALENT:LOCAL:行きずり != 2
+			;Custom code, enable pregnancy check while pregnant if the character isn't using the normal or litters pregnancy type.
+		SIF (CFLAG:LOCAL:妊娠経過日数 == 0 || TALENT:LOCAL:PregnancyType > 1) && !FLAG:避妊 && !TCVAR:LOCAL:ピル && TALENT:LOCAL:行きずり != 2
 			CALL GET_CHILD(LOCAL)
 	ELSE
 	;
@@ -261,6 +262,8 @@ CALL MOENY_HENDOU
 CALL TRAP_PROGRESS
 ;虫トラップ
 CALL MUSHI_TRAP_PROGRESS
+;養鶏
+CALL EGG_PROGRESS
 
 MONEY:1 += MAXBASE:MASTER:TSP - BASE:MASTER:TSP
 IF MONEY:1 >= 30000 && MAXBASE:MASTER:TSP == 2500

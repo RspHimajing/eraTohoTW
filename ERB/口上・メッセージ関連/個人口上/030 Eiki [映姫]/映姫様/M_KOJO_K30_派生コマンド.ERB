@@ -167,39 +167,52 @@ RETURN 1
 @M_KOJO_MESSAGE_SCOM_K30_3_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	;-------------------------------------------------
-	;小分岐
-	;-------------------------------------------------
-	;初めて
-	;記入チェック
-	LOCAL:1 = 0
-	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
-		PRINTFORMW 
+	IF FLAG:70
+		RETURN 1
+	;マグロスイッチオン
+	ELSEIF TCVAR:30:385 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+		CALL K30_GASPING_MAGURO
+		RETURN 1
+	ELSEIF ABL:Ｖ感覚 >= 5
+		PRINTDATAL
+			DATAFORM 「あっ、ああんっ♥　そこっ、そこっ♥　そんなにっ！　だめぇぇっ♥」
+			DATAFORM 「ああっ♥　あっ♥　あっ♥　だめっ！　だめぇ♥」
+			DATAFORM 「いやっ♥　こすっちゃ、いやっ♥　そこ、ばっかりっ♥　だめえぇぇ♥」
+		ENDDATA
+		PRINTDATADW
+			DATAFORM \@ TEQUIP:バイブ ? バイブの振動 # %CALLNAME:MASTER%の指 \@でスイッチが入ったかのように、映姫の%SLIT(30)%から新たな蜜がどんどん吹き出してくる
+			DATAFORM \@ TEQUIP:バイブ ? %CALLNAME:MASTER%のバイブ操作 # 指の動き \@と連動して、映姫の腰は無意識にへこへこと動いている…
+			DATAFORM 映姫は否定混じりの喘ぎ声をあげながら、%CALLNAME:MASTER%\@ TEQUIP:バイブ ? が操るバイブ # の指技 \@にただただ翻弄されている
+		ENDDATA
+	ELSEIF ABL:Ｖ感覚 >= 2
+		PRINTDATAL
+			DATAFORM 「あっ♥　んっ…なんだか、むずむず…して、へん……ひあっ♥　ああっん♥」
+			DATAFORM 「そ、そこ…っ、押さないで…あっ♥　あっ♥　ああっ♥」
+			DATAFORM 「ああうぅ♥　だ、だめぇ……♥　もれ、ちゃい…そう……ひぃいいん♥」
+		ENDDATA
+		PRINTFORMDW 開発途中の性感帯を刺激され、映姫は戸惑いながらも確実に感じている
+		RETURN 1
+	ELSE
+		PRINTFORML 「んんっ…んっ♥　んっ、はぅう…」
+		PRINTFORML 「もう、すこし……そっと、お願い…」
+		PRINTFORMDW 自分でも未知の部分を\@ TEQUIP:バイブ ? 押し上げられる # なぞられる \@感覚に、映姫はすこし怯えているようにもみえる
 		RETURN 1
 	ENDIF
-	;基本セット
-	;時姦中
-	IF FLAG:70
-		PRINTFORMW 
-		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
-	ELSE
-		PRINTFORMW 
-		RETURN 1
+	IF ABL:Ａ感覚 >= 5 && NOWEX:Ａ絶頂 && (NOWEX:三重絶頂 || NOWEX:四重絶頂 || NOWEX:五重絶頂)
+		PRINTFORML
+		PRINTFORMDL …前の方へ意識が向いている映姫に不意打ちをかけるように、%CALLNAME:MASTER%は\@ TEQUIP:アナルバイブ ? アナルバイブも同時に動かしてみる # 腰の動きも再開する \@
+		PRINTFORMD とたんに両穴がきゅっと締まり映姫は
+		PRINTDATADL
+			DATAFORM 舌を突き出し声にならない嬌声をあげはじめた
+			DATAFORM 身体を硬直させ絞り出すような嬌声をあげはじめた
+		ENDDATA
+		CALL HPH_PRINT, @"「～～～～～～～～～～～っHPHHPH」", "W"
 	ENDIF
 ENDIF
+
 ;未記入
 ;CALLFORM M_KOJO_MESSAGE_COM_K30_{SELECTCOM}_1
 RETURN 1
@@ -794,6 +807,9 @@ IF LOCAL
 			TCVAR:30:375 = LOCAL
 			;小町専用
 			IF LOCAL == 76 && RAND:3 != 1
+			CALL SET_KOJO_COLOR([[小町]])
+			LOCAL:1 = GETCOLOR()
+			CALL M_KOJO_COLOR_K30
 				SELECTCASE RAND:3
 					CASE 0
 						PRINTFORML 「ちゅる、ちゅっ♥　ちゅぅう……ふふっ、もうすぐ、かしら♥」
@@ -809,7 +825,7 @@ IF LOCAL
 						PRINTFORMDW %CALLNAME:MASTER%は自分が冥界の支配者にでもなった気分を味わいながら、爆発寸前の欲望を解放した…
 					CASE 1
 						PRINTFORML 「ぐぽっ、ぐっぽ…じゅるっ…じゅるるるっ♥」
-						CALL COLORMESSAGE("「ちゅうう♥、れろぉっ、れろっ…あむっ」", 0xFF003C, 2, 0)
+						CALL COLORMESSAGE("「ちゅうう♥、れろぉっ、れろっ…あむっ」", LOCAL:1, 2, 0)
 						PRINTFORMDL 映姫が先端にむしゃぶりつき、小町は茎を横から舐め回してくる
 						PRINTFORMDW 上司と部下の完璧な連携に%CALLNAME:MASTER%はもうそろそろ限界だ…
 						PRINTFORML 「ぷはっ……独り占めはだめですよね」
@@ -818,12 +834,12 @@ IF LOCAL
 					;一度の射精で2回出せる絶倫(化け物)あなた
 					CASE 2
 						PRINTFORML 「んっ、ちゅ…れろっ、れろれろっ…♥」
-						CALL COLORMESSAGE("「ふっ、んふっ♥、れろぉっ、じゅるるっ…」", 0xFF003C, 2, 0)
+						CALL COLORMESSAGE("「ふっ、んふっ♥、れろぉっ、じゅるるっ…」", LOCAL:1, 2, 0)
 						PRINTFORMDL 映姫と小町、二人はペニスを挟み込む位置に顔を寄せ、競うように肉棒を舐め回している
 						PRINTFORMDW 何もかもが最高なこの状況で、%CALLNAME:MASTER%は気を抜くとすぐにでも果ててしまいそうだ
 						PRINTFORML 
 						PRINTFORML 「………………♥♥」
-						CALL COLORMESSAGE("「………………♥♥」", 0xFF003C, 2, 0)
+						CALL COLORMESSAGE("「………………♥♥」", LOCAL:1, 2, 0)
 						PRINTFORMDL 二人同時に上目遣いで射精をねだられるが、どちらかだけを選ぶなんてとても出来ない
 						PRINTFORMDW %CALLNAME:MASTER%は大量に出して二人共満足させようと考え、下半身に全神経を集中させた…
 				ENDSELECT
@@ -857,9 +873,7 @@ IF LOCAL
 		ELSEIF ABL:精液中毒 > 3 && (RAND:3 != 1 || GROUPMATCH(LOCAL, 76, 129))
 			;小町と久侘歌＠部下とすぐにちゅっちゅさせたがるのはたんなる趣味
 			IF GROUPMATCH(LOCAL, 76, 129) && ABL:LOCAL:精液中毒 > 3 && RAND:3 != 1 
-				RESETCOLOR
-				CALL KOJO_ACTIVE_INFO(LOCAL)
-				TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{LOCAL}
+				CALL SET_KOJO_COLOR(LOCAL)
 				LOCAL:1 = GETCOLOR()
 				CALL M_KOJO_COLOR_K30
 				SELECTCASE RAND:3
@@ -962,20 +976,23 @@ IF LOCAL
 			TCVAR:30:375 = LOCAL
 			;小町専用
 			IF LOCAL == 76 && RAND:3 != 1
+				CALL SET_KOJO_COLOR(LOCAL)
+				LOCAL:1 = GETCOLOR()
+				CALL M_KOJO_COLOR_K30
 				SELECTCASE RAND:5
 					CASE 0
-						CALL COLORMESSAGE("「じゅるっ、ちゅっ♥　ちゅぅう……じゅるるっ！」", 0xFF003C, 1, 0)
+						CALL COLORMESSAGE("「じゅるっ、ちゅっ♥　ちゅぅう……じゅるるっ！」", LOCAL:1, 1, 0)
 						PRINTFORML 「んちゅ…れろっ、れろっ……貴方は少しでも譲ろうという気持ちは無いのかしら、小町？」
 						PRINTFORMDW 小町が美味しそうにしゃぶりつく横で、舌先で突くことしか出来ない映姫は少々不満げだ
 						PRINTFORML 
 						PRINTFORML 「…それならしかたありません。せっかくですから、私も貴方を手伝ってあげますよ」
 						PRINTFORMDW 映姫は普段なら絶対見せない昏い笑みを浮かべる
 						PRINTFORMDL そのまま小町の頭をしっかり持つと、喉奥までペニスが届くように掴んだ頭を揺すり始めた…
-						CALL COLORMESSAGE("「んぐっ！？　んふーっ……んふっ！　んぐぐっ……」", 0xFF003C, 1, 0)
+						CALL COLORMESSAGE("「んぐっ！？　んふーっ……んふっ！　んぐぐっ……」", LOCAL:1, 1, 0)
 						PRINTFORMDW 小町は突然のことに驚くが抵抗もできず、目に涙を浮かべながらペニスをしゃぶっている
 						PRINTFORML 
-						CALL COLORMESSAGE("「んむっ………んふっ、んふーっ…………んふっ♥」", 0xFF003C, 1, 0)
-						CALL COLORMESSAGE("「あむっ♥　んむっ…ぐぷっ♥　かぽっ、かぽっ…ぢゅるるっ♥」", 0xFF003C, 1, 0)
+						CALL COLORMESSAGE("「んむっ………んふっ、んふーっ…………んふっ♥」", LOCAL:1, 1, 0)
+						CALL COLORMESSAGE("「あむっ♥　んむっ…ぐぷっ♥　かぽっ、かぽっ…ぢゅるるっ♥」", LOCAL:1, 1, 0)
 						PRINTFORMDW だがしばらくすると慣れてきたようで、むしろ強制される奉仕を楽しんでいるようだ…
 						PRINTFORML 「えっ！？　小町…これで貴方も、気持ち良いの…？」
 						PRINTFORML 「そ、そうなのね…じゃあ、このまま続けましょうか…」
@@ -984,7 +1001,7 @@ IF LOCAL
 						PRINTFORMDL 続けるうちに二人共どんどんコツを掴み、舐める位置や強さまでますます具合が良くなってくる
 						PRINTFORMDW 上司と部下の倒錯的な奉仕に、%CALLNAME:MASTER%は射精欲がもう抑えきれなくなってきた…
 					CASE 1, 2
-						CALL COLORMESSAGE("「ぐぽっ、ぐっぽ…じゅるっ…じゅるるるっ♥」", 0xFF003C, 1, 0)
+						CALL COLORMESSAGE("「ぐぽっ、ぐっぽ…じゅるっ…じゅるるるっ♥」", LOCAL:1, 1, 0)
 						PRINTFORMW 「ちゅうう♥、れろぉっ、れろっ…あむっ」
 						PRINTFORMDL 小町が先端にむしゃぶりつき、映姫は茎を横から舐め回してくる
 						PRINTFORMDW 部下と上司の完璧な連携で%CALLNAME:MASTER%はもう我慢できそうにない
@@ -995,11 +1012,11 @@ IF LOCAL
 					;一度の射精で2回出せる絶倫(化け物)あなた
 					CASE 3, 4
 						PRINTFORML 「んっ、ちゅ…れろっ、れろれろっ…♥」
-						CALL COLORMESSAGE("「ふっ、んふっ♥、れろぉっ、じゅるるっ…」", 0xFF003C, 2, 0)
+						CALL COLORMESSAGE("「ふっ、んふっ♥、れろぉっ、じゅるるっ…」", LOCAL:1, 2, 0)
 						PRINTFORMDL 映姫と小町、二人はペニスを挟み込む位置に顔を寄せ、動きを合わせるように肉棒を舐め回している
 						PRINTFORMDW 何もかもが最高なこの状況で、%CALLNAME:MASTER%は気を抜くとすぐにでも果ててしまいそうだ
 						PRINTFORML 「………………♥♥」
-						CALL COLORMESSAGE("「………………♥♥」", 0xFF003C, 2, 0)
+						CALL COLORMESSAGE("「………………♥♥」", LOCAL:1, 1, 0)
 						PRINTFORMDL 二人同時に上目遣いで射精をねだられるが、どちらかだけを選ぶなんてとても出来ない
 						PRINTFORMDW %CALLNAME:MASTER%は大量に出して二人共満足させようと考え、下半身に全神経を集中させた…
 				ENDSELECT
@@ -1033,9 +1050,7 @@ IF LOCAL
 		;精液中毒高め
 		ELSEIF ABL:精液中毒 > 3 && RAND:4 != 1
 			IF GROUPMATCH(LOCAL, 76, 129) && ABL:LOCAL:精液中毒 > 3 && RAND:3 != 1 
-				RESETCOLOR
-				CALL KOJO_ACTIVE_INFO(LOCAL)
-				TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{LOCAL}
+				CALL SET_KOJO_COLOR(LOCAL)
 				LOCAL:1 = GETCOLOR()
 				CALL M_KOJO_COLOR_K30
 				SELECTCASE RAND:3
@@ -1824,9 +1839,7 @@ ENDIF
 ;相方のキャラ番号取得
 TGT = MASTER_POSE(7, 1, 1)
 ;相方の口上色を数値で取得
-RESETCOLOR
-CALL KOJO_ACTIVE_INFO(TGT)
-TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{TGT}
+CALL SET_KOJO_COLOR(TGT)
 TGT_C = GETCOLOR()
 CALL M_KOJO_COLOR_K30
 IF TEQUIP:体位 == 2 && (TEQUIP:TGT:体位２ == 1 || TEQUIP:TGT:体位２ == 4)
@@ -1964,9 +1977,7 @@ ENDIF
 ;相方のキャラ番号取得
 TGT = MASTER_POSE(7, 1)
 ;相方の口上色を数値で取得
-RESETCOLOR
-CALL KOJO_ACTIVE_INFO(TGT)
-TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{TGT}
+CALL SET_KOJO_COLOR(TGT)
 TGT_C = GETCOLOR()
 CALL M_KOJO_COLOR_K30
 IF TEQUIP:TGT:体位 == 2 && (TEQUIP:体位２ == 1 || TEQUIP:体位２ == 4)
@@ -2001,6 +2012,7 @@ ELSE
 	SETCOLOR TGT_C
 	;相方の開発具合で分岐
 	IF ABL:TGT:Ａ感覚 < 5
+		SETCOLOR TGT_C
 		PRINTDATAL
 			DATAFORM 「ふー…っ、ふー…っ…♥　ふー…っ……」\n「…んんっ！」
 			DATAFORM 「んっ、んっ……んくっ！」\n「んっ…んんっ♥　んっ…」
@@ -2023,8 +2035,8 @@ ELSE
 		ENDDATA
 		LOCALS += "\n「あぁっHPHHPH　おっHPH　おしりっHPH　いいのっ！　気もち、いいのっHPH」"
 		CALL HPH_PRINT, LOCALS, "L"
-		PRINTFORMDL ……%CALLNAME:TGT%に良い手本を見せてやるため、不意打ち気味に映姫のアナルへ挿入したが
-		PRINTFORMDW 一瞬で蕩けてしまった映姫にレクチャーする余裕などなく、%CALLNAME:TGT%の目の前でただ快楽に酔い痴れている…
+		PRINTFORMDL ……%CALLNAME:TGT%への良い手本とさせるため、不意打ち気味に映姫のアナルへ挿入する
+		PRINTFORMDW だが、一瞬で蕩けてしまった映姫にレクチャーする余裕などなく、%CALLNAME:TGT%の目の前でただ快楽に酔い痴れている…
 		PRINTFORML
 		CALL HPH_PRINT, @"「～～～ッHPHHPH　～～～ッHPH　～～～～～～ッHPH」", "L"
 		SETCOLOR TGT_C
@@ -2046,6 +2058,7 @@ ELSE
 		CALL M_KOJO_COLOR_K30
 	;感度：高
 	ELSE
+		SETCOLOR TGT_C
 		;小町
 		IF TGT == 76
 			;喘ぎ声ジェネレーターで生成したやつがわりと解釈一致だったり

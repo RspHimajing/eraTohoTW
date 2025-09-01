@@ -190,21 +190,22 @@ RESETCOLOR
 
 ;@CYCLE_PRINT翌日()を表示崩れしないよう
 ;テキストを同じ幅で出力するようにしたもの
-@PRINT_CYCLE_翌日(キャラ登録番号)
-#DIM キャラ登録番号
+@PRINT_CYCLE_翌日(C_ID)
+#DIM C_ID
 #DIMS 表示文
-CALL NEW_CYCLE_PRINT(キャラ登録番号, 1, "「等幅」")
+CALL NEW_CYCLE_PRINT(C_ID, 1, "「等幅」")
 RETURN
 
 表示文 = 
-IF TALENT:キャラ登録番号:妊娠
+IF TALENT:C_ID:妊娠
 	SETCOLOR C_PINK
-	表示文 = %CLIP_HEART("妊娠")%
+	;表示文 = %CLIP_HEART("妊娠")%
+	表示文 '= CLIP_HEART(@"\@ GROUPMATCH(TALENT:C_ID:PregnancyType,2,3) ? 懐卵 # 妊娠 \@")
 ELSE
-	SELECTCASE CFLAG:キャラ登録番号:生理周期
+	SELECTCASE CFLAG:C_ID:生理周期
 	CASE 6
 		SETCOLOR C_PINK
-		IF TCVAR:キャラ登録番号:発情
+		IF TCVAR:C_ID:発情
 			表示文 = %CLIP_HEART("発情中")%
 		ELSE
 			表示文 = %CLIP_HEART("危険日")%
