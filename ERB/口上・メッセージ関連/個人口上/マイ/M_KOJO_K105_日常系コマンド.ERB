@@ -55,55 +55,8 @@ IF LOCAL
 			PRINTFORML 「……ふふっ」
 			PRINTFORMDW マイは珍しく微笑んでいる……
 		ENDIF
-	ELSEIF TALENT:恋人
-		SELECTCASE RAND:10
-		CASE 0
-			PRINTFORML 「ふーっ、無表情も疲れるわ」
-			PRINTFORMW 「やめたらって？ダメ、"こっち"は%CALLNAME:MASTER%の前だけ」
-		CASE 1
-			PRINTFORML 「幻想郷、魔法使い多くない？」
-			PRINTFORMW 「ほとんど、魔界みたいなもんだね」
-		CASE 2
-			PRINTFORML 「%CALLNAME:MASTER%、最近どんどん人間離れしてるよ……いろいろ」
-			PRINTFORMW 「本気でやめるなら、協力するけど」
-		CASE 3
-			PRINTFORML 「誰が、服が白くて腹が黒いほうよ！」
-			PRINTFORMW 「こんなに真っ白な心をしてるのに……」
-			PRINTFORMW 「……白々しいって？」
-		CASE 4
-			PRINTFORML 「……え？ちゃんと聞いてるよ」
-			PRINTFORMW 「すっごい面白い」
-		CASE 5
-			PRINTFORML 「わたしの羽が欲しいって？」
-			PRINTFORML 「いや、これは物理的なやつじゃないから」
-			PRINTFORMW 「……ほかのとこなら、好きにしていいよ%UNICODE(0x2665) *1%」
-		CASE 6
-			PRINTFORML 「えーと、この前%CALLNAME:MASTER%にこっそり仕掛けた魔法の調子は……」
-			PRINTFORMW 「大丈夫だって、無害だから」
-			PRINTDATAW
-				DATA 「寿命が延びるやつ」
-				DATA 「虫が寄り付かなくなるらしいわ」
-				DATA 「んー、防御力アップ」
-				DATA 「惚れ薬的な……眉唾だけど」
-				DATA 「……精力を増強するの」
-			ENDDATA
-		CASE 7
-			PRINTFORML 「%CALLNAME:MASTER%のまわり、やたら女が多いよね」
-			PRINTFORML 「立場上、優位なはずだけど……気が気じゃないわ」
-			PRINTFORML 「一体、%CALLNAME:MASTER%の何が良いんだか」
-			PRINTFORMW 「わたし？　ふふ……知らない%UNICODE(0x2665) *1%」
-		CASE 8
-			PRINTFORML 「……」
-			PRINTFORMW 「……%UNICODE(0x2665) *1%」
-			PRINTFORML 
-			PRINTFORMW 「……なんて、ね」
-		CASE 9 ;人里設定要素
-			PRINTFORML 「こっちは、宗教が盛んみたい」
-			PRINTFORMW 「魔界の神様は……そんなに、敬われてる感じじゃないね」
-			PRINTFORMW 「まぁわたしも、自分と……あと、%CALLNAME:MASTER%くらいしか信じてないわ」
-		ENDSELECT
-	ELSEIF TALENT:恋慕
-		SELECTCASE RAND:10
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:(TALENT:恋人 ? 21 # 11)
 		CASE 0
 			PRINTFORML 「%CALLNAME:MASTER%は、魔法の才能あると思うよ」
 			PRINTFORML 「試してみる？」
@@ -142,6 +95,102 @@ IF LOCAL
 			PRINTFORML 「昔のこととか……%CALLNAME:MASTER%を形作ってきたもののこと」
 			PRINTFORML 「なんでって？　え、面白そうじゃん……だって相当変わってるよ、%CALLNAME:MASTER%」
 			PRINTFORMW 「何か、どこかに理由があるはず――理屈っぽい？　職業柄、かな」
+		CASE 10
+			;天気の話をしてしまう
+			SELECTCASE TIME:5
+				;晴れ,快晴
+				CASE 0, 1
+					PRINTFORML 「はぁ、良い天気……一般的には、お出かけ日和ってやつなんじゃない？」
+					PRINTFORMW 「\@ CFLAG:105:デート中 ? さすが、しっかりしてる%UNICODE(0x2665) *1% # ま、だからって特別何かしなきゃいけないってこともないと思うけど \@」
+				;薄曇,曇り
+				CASE 2, 3 
+					PRINTFORML 「どの季節でも、このくらいの天気の方が過ごしやすいわ」
+					PRINTFORMW 「あんまり、面白みもないけど……そんなもんでいいでしょ」
+				;雨
+				CASE 4
+					PRINTFORML 「雨ね……雪の方が好きかなぁ、慣れてるし」
+					PRINTFORMW 「雨音とか、嫌いじゃないけど」
+				;大雨
+				CASE 5
+					IF OUTROOF(CFLAG:MASTER:現在位置)
+						PRINTFORML 「こんな日に、こんな所で何をのんきにしゃべってんの！」
+						PRINTFORMW 「ああっ、もう10分もいるし……まだかかる？」
+					ELSE
+						PRINTFORML 「ふぅ、ひどい天気……」
+						PRINTFORMW 「%CALLNAME:MASTER%、いつもやたらとウロウロしてるけど……さすがにこんな日くらい、ゆっくりしたら？」
+					ENDIF
+				;霧
+				CASE 7
+					PRINTFORML 「霧、濃いね……」
+					PRINTFORML 「%CALLNAME:MASTER%、色々やましい事してそうだし……視界が悪いほうが都合良いんじゃない」
+					PRINTFORMW 「ふふ、冗談……どっちかというと、わたしの方がそんな感じかな」
+				;ユ…雪
+				CASE 8
+					PRINTFORML 「あ、雪……」
+					PRINTFORML 「……わたし、マイね……当然、わかってると思うけど」
+					PRINTFORMW 「いや、なんか言わなきゃいけない気がして」
+				;吹雪
+				CASE 9
+					IF OUTROOF(CFLAG:MASTER:現在位置)
+						PRINTFORML 「こんな日に、こんな所で何をのんきにしゃべってんの！」
+						PRINTFORMW 「ああっ、もう10分もいるし……まだかかる？」
+					ELSE
+						PRINTFORML 「……なぜか、除雪も掃除のうちなんでしょ？」
+						PRINTFORML 「良かったじゃん、いっぱい仕事が溜まりそうでさ……」
+						PRINTFORMW 「あんまり大変そうだったら、手伝ってもいいけど」
+					ENDIF
+				;霧雨, 細雪, 霧雪, みぞれ, あられ
+				CASE 6, 10, 11, 12, 13
+					PRINTFORML 「半端な天気だね」
+					PRINTFORML 「物事、0か1ではっきり分かれてるほうが好きかな」
+					PRINTFORMW 「ふふ……わたし、その辺ちゃんと行動で示してると思わない？」
+				;ねんのため
+				CASEELSE
+					PRINTFORML 「服とか、もっと季節感みたいなの出したほうが良いかな」
+					PRINTFORMW 「うーん、でもキャラ的に色は……」
+			ENDSELECT
+		CASE 11
+			PRINTFORML 「ふーっ、無表情も疲れるわ」
+			PRINTFORMW 「やめたらって？ダメ、"こっち"は%CALLNAME:MASTER%の前だけ」
+		CASE 12
+			PRINTFORML 「幻想郷、魔法使い多くない？」
+			PRINTFORMW 「ほとんど、魔界みたいなもんだね」
+		CASE 13
+			PRINTFORML 「%CALLNAME:MASTER%、最近どんどん人間離れしてるよ……いろいろ」
+			PRINTFORMW 「本気でやめるなら、協力するけど」
+		CASE 14
+			PRINTFORML 「誰が、服が白くて腹が黒いほうよ！」
+			PRINTFORMW 「こんなに真っ白な心をしてるのに……」
+			PRINTFORMW 「……白々しいって？」
+		CASE 15
+			PRINTFORML 「……え？ちゃんと聞いてるよ」
+			PRINTFORMW 「すっごい面白い」
+		CASE 16
+			PRINTFORML 「わたしの羽が欲しいって？」
+			PRINTFORML 「いや、これは物理的なやつじゃないから」
+			PRINTFORMW 「……ほかのとこなら、好きにしていいよ%UNICODE(0x2665) *1%」
+		CASE 17
+			PRINTFORML 「えーと、この前%CALLNAME:MASTER%にこっそり仕掛けた魔法の調子は……」
+			PRINTFORMW 「大丈夫だって、無害だから」
+			PRINTDATAW
+				DATA 「寿命が延びるやつ」
+				DATA 「虫が寄り付かなくなるらしいわ」
+				DATA 「んー、防御力アップ」
+				DATA 「惚れ薬的な……眉唾だけど」
+				DATA 「……精力を増強するの」
+			ENDDATA
+		CASE 18
+			PRINTFORML 「%CALLNAME:MASTER%のまわり、やたら女が多いよね」
+			PRINTFORML 「立場上、優位なはずだけど……気が気じゃないわ」
+			PRINTFORML 「一体、%CALLNAME:MASTER%の何が良いんだか」
+			PRINTFORMW 「わたし？　ふふ……知らない%UNICODE(0x2665) *1%」
+		CASE 19
+			PRINTFORML 「ねえ、%CALLNAME:MASTER%が恋人に求めることって何かある？」
+			PRINTFORMW 「……いや、やっぱいいわ……聞くまでもない気がする」
+		CASE 20 ;人里設定要素
+			PRINTFORML 「こっちは、宗教が盛んみたい」
+			PRINTFORMW 「魔界の神様は……そんなに、敬われてる感じじゃないね」
+			PRINTFORMW 「まぁわたしも、自分と……あと、%CALLNAME:MASTER%くらいしか信じてないわ」
 		ENDSELECT
 	ELSEIF TALENT:思慕
 		SELECTCASE RAND:6
@@ -264,7 +313,7 @@ IF LOCAL
 			ENDSELECT
 		ELSE
 			PRINTFORML 「……んくっ……」
-			PRINTFORMW マイは黙ってお茶を飲んでいる。
+			PRINTFORMDW マイは黙ってお茶を飲んでいる。
 		ENDIF
 	ELSE
 		IF TALENT:恋人 || TALENT:恋慕

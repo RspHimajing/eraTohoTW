@@ -19,16 +19,33 @@ ELSE
 		BASE:ARG:理性 -= Lapse * (SQRT(TFLAG:仙香玉兎) / 2)
 		BASE:ARG:怒り -= Lapse * SQRT(TFLAG:仙香玉兎) / (CFLAG:ARG:ブチギレ + 1)
 	ENDIF
+	;ポイズンボディの媚毒付与による補正　理性↓ 発情付与・無差別だがそれなり注ぐ必要あり
+	;計算式が複雑すぎる
+	IF TCVAR:ARG:ポイズンゲージ
+		BASE:ARG:理性 -= Lapse * (MAX(SQRT(TCVAR:ARG:ポイズンゲージ) / 2, 1))
+		IF BASE:ARG:理性 <= 0 && PALAM:ARG:欲情 >= PALAMLV:7 && TCVAR:ARG:発情 == 0 && !TALENT:ARG:妊娠
+			;1000ほどゲージを稼ぐと3割程度で発情付与　欲求不満度が上がるほど確率向上
+			IF RAND:(TCVAR:ARG:ポイズンゲージ + SQRT(TCVAR:ARG:ポイズンゲージ * CFLAG:ARG:溜まってる度 / 2)) > SQRT(TCVAR:ARG:ポイズンゲージ) * 20
+				TCVAR:ARG:発情 = 1
+				IF Lapse && !CFLAG:ARG:睡眠
+					SETCOLOR C_PINK
+					PRINTFORML 身体に\@ TCVAR:ARG:ポイズンゲージ > 1000 ? 十分に #  \@浸み込んだ媚毒が%CALLNAME:ARG%の理性を融かしていく…
+					PRINTFORMW %CALLNAME:ARG%は発情してしまった
+					RESETCOLOR
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
 ENDIF
 ;ガシングガーデン　理性↓溜まってる度↑ 発情付与 薬毒耐性・非生物には効かない
 IF IsGardenValid(ARG)
 	BASE:ARG:理性 -= Lapse * MAX(RAND:(ABL:ARG:欲望 + 1), 4)
-	欲求不満 = 欲求不満素質補正(ARG, (3 * Lapse))
+	欲求不満 = 欲求不満素質補正(ARG, (2 * Lapse))
 	;自宅マップでないと上昇量が半減
 	SIF !IN_HOME(TFLAG:GG設置位置)
 		欲求不満 /= 2
 	CFLAG:ARG:溜まってる度 = LIMIT(CFLAG:ARG:溜まってる度 + 欲求不満, 0, 1000)
-	SIF BASE:ARG:理性 <= 0 && CFLAG:ARG:溜まってる度 >= 1000 && PALAM:ARG:欲情 >= PALAMLV:3
+	SIF BASE:ARG:理性 <= 0 && CFLAG:ARG:溜まってる度 >= 1000 && PALAM:ARG:欲情 >= PALAMLV:5 && !TALENT:ARG:妊娠
 		TCVAR:ARG:発情 = 1
 ENDIF
 BASE:ARG:理性 = LIMIT(BASE:ARG:理性, 0, MAXBASE:ARG:理性)
@@ -111,11 +128,13 @@ TCVAR:ARG:媚薬 = MAX(TCVAR:ARG:媚薬 - Lapse,0)
 TCVAR:ARG:利尿剤 = MAX(TCVAR:ARG:利尿剤 - Lapse,0)
 ;惚れ薬フラグ
 TCVAR:ARG:惚れ薬 = MAX(TCVAR:ARG:惚れ薬 - Lapse,0)
-;仙香玉兎
+;仙香玉兎,ポイズンボディ
 IF ARG == MASTER
-	SIF TFLAG:仙香玉兎
-		TFLAG:仙香玉兎 = MAX(TFLAG:仙香玉兎 - Lapse,0)
+	TFLAG:仙香玉兎 = MAX(TFLAG:仙香玉兎 - Lapse,0)
+	TFLAG:ポイズンボディ = MAX(TFLAG:ポイズンボディ - Lapse, 0)
 ENDIF
+;ポイズンゲージ
+TCVAR:ARG:ポイズンゲージ = MAX(TCVAR:ARG:ポイズンゲージ - (Lapse * MAX(TCVAR:ARG:ポイズンゲージ / 100, 1)), 0)
 
 欲求不満 = 0
 IF (TCVAR:ARG:媚薬 || TCVAR:ARG:発情 || IsInsenceValid(ARG)) && ARG != MASTER
@@ -310,3 +329,9 @@ SIF TALENT:ARG:非生物
 SIF TALENT:ARG:薬毒耐性
 	RETURNF 0
 RETURNF TFLAG:仙香玉兎
+
+@IsHeat(ARG)
+#FUNCTION
+SIF TCVAR:ARG:媚薬 || TCVAR:ARG:発情 || IsGardenValid(ARG)
+	RETURNF 1
+RETURNF 0

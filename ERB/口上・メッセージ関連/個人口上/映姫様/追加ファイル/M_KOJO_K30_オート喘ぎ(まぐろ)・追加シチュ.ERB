@@ -123,8 +123,8 @@ IF TEMP == 0
 	;無理矢理・薬時は語尾に一言だけ、後はどっちかに一言だけ CFLAG:1600 無理矢理口上反映フラグ
 	IF TCVAR:無理矢理
 		CFLAG:1600 = 1
-	;無理矢理時に避妊した
-		SIF GROUPMATCH(SELECTCOM, 50, 51) && TCVAR:30:待たぬ == 0
+	;無理矢理時に避妊
+		SIF (SELECTCOM == 51 || TEQUIP:PLAYER:コンドーム) && TCVAR:30:待たぬ == 1
 			PRINTFORM %TEXTR("何がしたいの…/意味がわからない…/ふざけてるの…/何考えてるの…")%
 		PRINTFORM %TEXTR("…もう…やめてっ/…ひどいっ/…もういいでしょっ/…信じてたのにっ/…いい加減にしてっ/…触らないでっ")%
 	ELSE
@@ -182,10 +182,10 @@ SELECTCASE TEMP2
 ;ノーマル時は肯定否定半々
 	CASE 0
 		PRINTFORM %TEXTR("あぁ/あん/ひん/やだ/いや/だめ")%
-		SIF PALAM:30:欲情 > PALAMLV:5 && RAND:2 == 1
-			PRINTFORM %UNICODE(0x2665)%
 		SIF PALAM:30:欲情 > PALAMLV:8 && RAND:2 == 1
 			PRINTFORM っ
+		SIF PALAM:30:欲情 > PALAMLV:5 && RAND:2 == 1
+			PRINTFORM %UNICODE(0x2665)%
 ;キス・フェラはちゅぱ音
 	CASE 1
 		PRINTFORM %TEXTR("ちゅっ/れろ/あむっ/ちゅ/んむ")%
@@ -603,7 +603,7 @@ PRINTFORML
 ;周囲は確実に反応する
 IF K30_BE_SEEN()
 	IF GET_TARGETNUM() > 1
-		PRINTFORM 近くにいた%K30_C_NAME(K30_FIND_AROUND())%
+		PRINTFORM 近くにいた%CALLNAME:K30_FIND_AROUND()%
 		PRINTDATAL
 			DATAFORM はなぜか気付いてない…
 			DATAFORM には上手くばれなかった…

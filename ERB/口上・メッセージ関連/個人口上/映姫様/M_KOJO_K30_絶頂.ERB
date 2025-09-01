@@ -544,12 +544,12 @@ IF LOCAL
 	;膣内 
 	ELSEIF GETBIT(TCVAR:30:50, 1)
 		;中出しOK時
-		IF TCVAR:30:ピル || CFLAG:生解禁 == 2 || (CFLAG:生解禁 == 1 && ESTRUS_CYCLE(30) != 150)
+		IF !K30_CREAMPIE()
 			IF ABL:膣射中毒
 				PRINTDATAW 
-					DATAFORM 「それ…中に欲しかったのに…」
-					DATAFORM 「なんで…おあずけなの？」
-					DATAFORM 「…今ならつけなくても、いいのよ？」
+					DATAFORM 「それ…中に欲しかったかも…」
+					DATAFORM 「…やっぱり、子どもは…困りますか？」
+					DATAFORM 「…つけなくても、別にいいのよ？」
 				ENDDATA
 			ELSE
 				PRINTDATAW 
@@ -572,18 +572,18 @@ IF LOCAL
 			ENDIF
 		ENDIF
 	ELSE
-		;ゴム精飲が5以上で変わるから
-		IF ABL:精液中毒 < 5
-			PRINTDATAW 
-				DATAFORM 「貴方が満足ならそれでいいけど…」
-				DATAFORM 「髪に飛ばないし…それもありなのかな…」
-				DATAFORM 「汚さないのはいいことかしら…？」
-			ENDDATA
-		ELSE
+		;ゴム精飲が6以上で変わるから
+		IF ABL:精液中毒 > 5 && RAND:2 == 1
 			PRINTDATAW 
 				DATAFORM 「そのまま出して……いいのよ？」
 				DATAFORM 「見せるんじゃなくて、そのまま欲しかったのに…」
 				DATAFORM 「そんなところに出して、もったいないかも…」
+			ENDDATA
+		ELSE
+			PRINTDATAW 
+				DATAFORM 「貴方が満足ならそれでいいけど…」
+				DATAFORM 「髪に飛ばないし…それもありなのかな…」
+				DATAFORM 「汚さないのはいいことかしら…？」
 			ENDDATA
 		ENDIF
 	ENDIF
@@ -635,7 +635,7 @@ IF LOCAL
 			CASE 0
 				PRINTFORMW 「んんっ…量が多くてこぼれちゃう…」
 			CASE 1
-				PRINTFORMW 「ん…、たくさん出たね……」
+				PRINTFORMW 「ん…、たくさん出たわね……」
 			CASE 2
 				PRINTFORMW 「けほっ、けほっ…ちょっとむせちゃった」
 		ENDSELECT
@@ -800,7 +800,7 @@ IF LOCAL
 		RETURN 1
 	ELSEIF 充填率(30, 1) >= 15 && RAND:2 == 1
 		PRINTFORMW 「やだっ…垂れてきたのと混ざって、もうぐちゃぐちゃ…」
-	ELSEIF !TCVAR:30:ピル && TEQUIP:PLAYER:コンドーム == 0 && ((CFLAG:生解禁 == 0 && ESTRUS_CYCLE(30) != 15) || (CFLAG:生解禁 == 1 && ESTRUS_CYCLE(30) == 150)) 
+	ELSEIF K30_CREAMPIE()
 		PRINTFORML 「やめてって言ってるのに……」
 		PRINTFORMW 「…ちょっと拭き取らせてもらうわよ」
 	ELSEIF NOWEX:MASTER:射精 < 2
@@ -842,21 +842,39 @@ TCVAR:30:394 ++
 TCVAR:30:395 ++
 ;-------------------------------------------------
 ;フェラチオ
+;小町口上で百合百合している映姫様がとても良かったのでもろに影響うけてます
+;おしゃぶり＆ごっくんで火がついて普段の恥じらいも忘れ…というイメージ
+;小町・久侘歌・阿求とはすぐにちゅっちゅしちゃって、蓬莱人と上位の神霊には遠慮があるように
+;フレーバーだしいろんなパラメーターと齟齬があっても気にしない
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:70
+	LOCAL = TCVAR:30:375
 	;マグロスイッチオン
-	ELSEIF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+	IF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔 || FLAG:70
+		TCVAR:30:375 = 0
 		RETURN 1
 	;映姫様が攻め
 	ELSEIF CFLAG:うふふ == 2
-		IF RAND:2 == 1
-			PRINTFORMW 「ほら…我慢しないで、全部出して…いいのよ」
+		IF (EXP_UP(15, TARGET) == NOWEX:PLAYER:射精 * 3)
+			IF RAND:2 == 1
+				PRINTFORMW 「心配しないで、全部飲んで上げるから…もっと、ちょうだい%UNICODE(0x2665)%」
+			ELSE
+				PRINTFORMW 「もっとお口に、ね。まだまだ…搾り取ってあげるから%UNICODE(0x2665)%」
+			ENDIF
+		ELSEIF NOWEX:PLAYER:射精 == 1
+			PRINTFORMW 「ほら…我慢しないで、もっと出して…いいのよ」
 		ELSE
-			PRINTFORMW 「まだまだ…搾り取ってあげるから%UNICODE(0x2665)%」
+			IF RAND:2 == 1
+				PRINTFORMW 「んっ、すごい量…でも、満足してませんよね%UNICODE(0x2665)%」
+			ELSE
+				PRINTFORML 「ふふっ…たくさん出ましたね」
+				PRINTFORMW 「でも、まだ元気そう…ええ、いいわよ…何回でも%UNICODE(0x2665)%」
+			ENDIF
 		ENDIF
+		TCVAR:30:375 = 0
+		RETURN 1
 	;精飲判定
 	ELSEIF (EXP_UP(15, TARGET) == NOWEX:PLAYER:射精 * 3)
 		;「喉を鳴らして飲み込んだ」
@@ -867,54 +885,144 @@ IF LOCAL
 					PRINTFORMW 「ほら…ちゃんと、ごくんって出来ました…%UNICODE(0x2665)%」
 				CASE 1
 					PRINTFORML 「んんっ…くちゅっ、ぐちゅっ…じゅぷ……」
-					PRINTFORMW 「もっと出しても……大丈夫よ…%UNICODE(0x2665)%
+					PRINTFORMW 「もっと出しても……大丈夫よ…%UNICODE(0x2665)%」
 			ENDSELECT
 		;咥えたまま飲み込む
 		ELSE
 			SELECTCASE RAND:3
 				CASE 0
 					PRINTFORML 「んふ、んく…こくっ…んくっ……んんっ」
-					PRINTFORMW 「すごい量……私のお口、そんなに良かったかしら……%UNICODE(0x2665)%」
+					PRINTFORMW 「すごい量……私のお口が、そんなに良かったのね……%UNICODE(0x2665)%」
 				CASE 1
 					PRINTFORML 「……ん、んく…じゅぷ…んっ……」
 					PRINTFORMW 「はい、全部飲みましたよ……%UNICODE(0x2665)%」
 					PRINTFORMDW 映姫は口を開けて精液が残ってない事を見せてくれた…
 				CASE 2
-					PRINTFORML 「ちゅっ、ちゅる、んく、んく…」
+					PRINTFORML 「ちゅっ、ちゅる、んくっ、んく…」
 					PRINTFORMW 「んっ…ごちそうさま%UNICODE(0x2665)%」
 			ENDSELECT
 		ENDIF
+		;精飲できるくらいだしこれぐらいやってしまえ
+		IF LOCAL && ABL:精液中毒 > 2
+			IF (EXP_UP(15, LOCAL) == NOWEX:PLAYER:射精 * 3)
+				PRINTFORML 
+				PRINTFORML 「%K30_C_NAME(LOCAL)%もきちんと飲めたかしら……」
+				PRINTFORMW 「んっ…まだ、少し残ってますよ……%UNICODE(0x2665)%ほら…」
+				PRINTFORMD 映姫は%CALLNAME:LOCAL%の唇から垂れた精液
+				IF GROUPMATCH(LOCAL, 76, 129, 80) || ((TALENT:LOCAL:神霊 && CFLAG:LOCAL:地位 < 900) || !TALENT:LOCAL:神霊) && !TALENT:LOCAL:蓬莱人 && PALAM:欲情 >= PALAMLV:8
+					PRINTFORMDL に唇を重ね直接舐め取った
+					IF PALAM:LOCAL:欲情 >= PALAMLV:10 || GROUPMATCH(LOCAL, 76, 129, 80)
+						PRINTFORMDW %CALLNAME:LOCAL%はうっとりとした表情で映姫のキスを受け入れている…
+					ELSE
+						PRINTFORMDW %CALLNAME:LOCAL%は映姫の行動にびっくりしている…
+					ENDIF
+				ELSE
+					PRINTFORMDL を指で拭い取り口に含んだ
+					PRINTFORMDW %CALLNAME:LOCAL%は映姫の行動にびっくりしている…
+				ENDIF
+			ELSEIF EXP:LOCAL:精飲経験 < 20 || (NOWEX:PLAYER:射精 != 1 && EXP:LOCAL:精飲経験 >= 20)
+				PRINTFORML 
+				PRINTFORML 「%K30_C_NAME(LOCAL)%はまだ%K30_C_NAME(MASTER)%の味、苦手かしら？」
+				PRINTFORMW 「ふふっ…手伝ってあげますよ……%UNICODE(0x2665)%」
+				PRINTFORMD 映姫は精液をこぼす%CALLNAME:LOCAL%
+				IF GROUPMATCH(LOCAL, 76, 129, 80) || ((TALENT:LOCAL:神霊 && CFLAG:LOCAL:地位 < 900) || !TALENT:LOCAL:神霊) && !TALENT:LOCAL:蓬莱人 && PALAM:欲情 >= PALAMLV:8
+					PRINTFORMDL にキスをして、%CALLNAME:LOCAL%の精液を口移しに吸い取りはじめた
+					IF PALAM:LOCAL:欲情 >= PALAMLV:10 || GROUPMATCH(LOCAL, 76, 129, 80)
+						PRINTFORMDW %CALLNAME:LOCAL%は映姫のキスと舌使いに陶然としている…
+					ELSE
+						PRINTFORMDW %CALLNAME:LOCAL%は映姫の行動にびっくりしている…
+					ENDIF
+				ELSE
+					PRINTFORMDL の口周りを手で拭うと、そのまま手指を舐め始めた
+					PRINTFORMDW %CALLNAME:LOCAL%は映姫の行動にびっくりしている…
+				ENDIF
+			ENDIF
+		ENDIF
 	ELSE
+		;飲めなかった
 		;精飲経験20未満で「精液の味に慣れないようだ…」
 		IF EXP:30:精飲経験 < 20
-			IF RAND:2 == 1
+			IF RAND:2 == 1 || TCVAR:30:精飲経験 == 0
 				PRINTFORML 「けほっ、けほ、…んっ……」
 				PRINTFORMW 「…これって飲めるものなの？…変な味がしてムリ……」
 			ELSE
 				PRINTFORML 「ん、んんっ……けほっ、けほっ……」
 				PRINTFORMW 「喉に引っかかって、ちょっと苦しいの……」
 			ENDIF
+			TCVAR:30:375 = 0
+			RETURN 1
 		;「手に吐き出し見せつける」
 		ELSEIF NOWEX:PLAYER:射精 == 1
 			IF RAND:2 == 1
 				PRINTFORMW 「ほら、貴方…こんなに出したのよ」
 			ELSE
-				PRINTFORMW 「こんなに出るから…飲めないのも分かるでしょ？」
+				PRINTFORMW 「こんなに出るから…飲めないのもわかるでしょ？」
+			ENDIF
+			IF PALAM:欲情 >= PALAMLV:5 && (EXP_UP(15, LOCAL) == NOWEX:PLAYER:射精 * 3) && LOCAL
+				IF GROUPMATCH(LOCAL, 76, 129, 80) || ((TALENT:LOCAL:神霊 && CFLAG:LOCAL:地位 < 900) || !TALENT:LOCAL:神霊) && !TALENT:LOCAL:蓬莱人 && PALAM:LOCAL:欲情 >= PALAMLV:8
+					PRINTFORML 
+					IF GROUPMATCH(LOCAL, 76, 129, 80)
+						IF PALAM:LOCAL:欲情 < PALAMLV:8
+							PRINTFORML 「%K30_C_NAME(LOCAL)%はきちんと飲めて偉いわね…おすそ分け、どうかしら？」
+							PRINTFORMDW 映姫は手にとった精液を指ですくい、%CALLNAME:LOCAL%の口元に持っていった
+							PRINTFORMDL %CALLNAME:LOCAL%は喜んで映姫の指をしゃぶり始め、そのまま手の上の精液も舐めとった…
+							PRINTFORMW 「ふふっ、%K30_C_NAME(LOCAL)%…満足できたようね」
+						ELSE
+							PRINTFORML 「%K30_C_NAME(LOCAL)%はきちんと飲めて偉いわね。だから私からもご褒美よ…」
+							PRINTFORMDW 映姫は手にとった精液をまた口に含むと、%CALLNAME:LOCAL%と唇を重ね合わせた
+							PRINTFORMDL %CALLNAME:LOCAL%はうっとりとした様子でキスを受け入れ、口移しに精液を飲み込む…
+							PRINTFORMW 「んく…んふっ、じゅぷ…じゅるっ……んっ……」
+						ENDIF
+					ELSE
+						PRINTFORML 「%K30_C_NAME(LOCAL)%はきちんと飲めてるのね………おすそ分け、どうかしら？」
+						PRINTFORMDL 映姫は手にとった精液を指ですくい、%CALLNAME:LOCAL%の口元に持っていった
+						PRINTFORMDW %CALLNAME:LOCAL%はおずおずと映姫の指を口に含み、映姫の味が混じる精液を味わった…
+					ENDIF
+				ENDIF
 			ENDIF
 		;「口からダラダラとこぼす」
 		ELSE
-			SELECTCASE RAND:3
-				CASE 0
-					PRINTFORMW 「すごい量ね、飲みきれないの……」
-				CASE 1
-					PRINTFORML 「……こぼしちゃいました」
-					PRINTFORMW 「次は頑張ってみますね」
-				CASE 2
-					PRINTFORMW 「ごめんなさい…いっぱい出たから飲みきれなかったの……」
-			ENDSELECT
+			IF PALAM:欲情 >= PALAMLV:5 && PALAM:LOCAL:欲情 >= PALAMLV:5 && (EXP_UP(15, LOCAL) == NOWEX:PLAYER:射精 * 3) && LOCAL
+				PRINTFORML 
+				PRINTFORMDL ……欲情した%CALLNAME:(LOCAL)%は%CALLNAME:(MASTER)%の精液を飲み干しても足りないようだ
+				IF GROUPMATCH(LOCAL, 76, 129, 80)
+					PRINTFORMDW 映姫の口から垂れる精液に顔を近づけると、うっとりとした表情で舐め取りはじめた
+					PRINTFORML 「んっ！？%K30_C_NAME(LOCAL)%……？」
+					PRINTFORMW 「……ふふっ、しょうがない子ね%UNICODE(0x2665)%」
+					PRINTFORMDW 同じく欲情した映姫はされるがままになり、最後には口に少し残った精液を口移しで分け与えていた…
+				ELSE
+					PRINTFORMDW 映姫の顔に張り付いた精液を指で拭うと、その指をしゃぶりはじめた
+					PRINTFORML 「まあ、%K30_C_NAME(LOCAL)%ったら……じゃあ、おすそ分けね」
+					PRINTFORMDW 映姫も満更でもない様子で、顔を拭った自分の指を%CALLNAME:(LOCAL)%の口に含ませた…
+				ENDIF
+			ELSEIF PALAM:欲情 >= PALAMLV:5 && (PALAM:LOCAL:欲情 >= PALAMLV:5 || GROUPMATCH(LOCAL, 76, 129, 80)) && EXP:LOCAL:精飲経験 >= 20 && (EXP_UP(15, LOCAL) != NOWEX:PLAYER:射精 * 3) && LOCAL
+				PRINTFORML 
+				PRINTFORMDL ……欲情した映姫は自分と同じように精液をこぼす%CALLNAME:(LOCAL)%に気づいた
+				IF GROUPMATCH(LOCAL, 76, 129, 80)
+					PRINTFORMW 「%K30_C_NAME(MASTER)%がくれたのに、これじゃあダメよ。%K30_C_NAME(LOCAL)%…」
+					PRINTFORMDL 映姫は%CALLNAME:(LOCAL)%の顎に手を添えながら、顔に散った精液を舐め取りはじめた
+					PRINTFORMDW %CALLNAME:(LOCAL)%も応えるように舌を突き出し映姫の頬を舐める。映姫の大胆な行為にあてられたようだ…
+					PRINTFORMW 「%K30_C_NAME(LOCAL)%、きれいになったわ。またいっぱい…もらいましょうね%UNICODE(0x2665)%」
+				ELSE
+					PRINTFORMW 「ふふふっ…%K30_C_NAME(LOCAL)%、お互いひどい顔になってますよ。少しきれいにしましょうか…」
+					PRINTFORMDL 映姫は%CALLNAME:(LOCAL)%の顎を指で拭うと、そのまま指を自分の口に運びしゃぶりはじめた
+					PRINTFORMDW %CALLNAME:(LOCAL)%も同じように映姫の頬を指で拭い、自分の口へ運ぶ。ぴちゃぴちゃと音を立てながら二人の後始末は続いた…
+				ENDIF
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「すごい量ね、飲みきれないの……」
+					CASE 1
+						PRINTFORML 「……こぼしちゃいました」
+						PRINTFORMW 「次は頑張ってみますね」
+					CASE 2
+						PRINTFORMW 「ごめんなさい…いっぱい出たから飲みきれなかったの……」
+				ENDSELECT
+			ENDIF
 		ENDIF
 	ENDIF
 ENDIF
+TCVAR:30:375 = 0
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K30_3(ARG)
@@ -1027,7 +1135,7 @@ IF LOCAL
 		IF NOWEX:MASTER:射精 < 2
 			PRINTDATAW
 				DATAFORM 「ふあぁっ…あなたの精えきが…きてるの…%UNICODE(0x2665)%」
-				DATAFORM 「んはぁ……%CALLNAME:MASTER%のが…なかに、感じるの…%UNICODE(0x2665)%」
+				DATAFORM 「んはぁ……%CALLNAME:MASTER%を…なかに、感じるの…%UNICODE(0x2665)%」
 			ENDDATA
 		ELSE
 			PRINTDATAW

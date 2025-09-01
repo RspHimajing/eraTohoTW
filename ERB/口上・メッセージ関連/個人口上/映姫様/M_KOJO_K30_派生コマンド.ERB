@@ -307,11 +307,13 @@ IF LOCAL
 					IF PALAM:潤滑 < PALAMLV:2
 						PRINTFORMW 「ふふっ…おおきくなった♪次は、私のも…舐めて…ください%UNICODE(0x2665)%」
 					ELSE
+						PRINTFORML 「……ふふっ、おおきくなりました」
 						PRINTFORMW 「ねえ、%K30_C_NAME(MASTER)%…私の\@ TCVAR:30:391 > TCVAR:30:393 ? ここ # おしり \@…準備できてますよ%UNICODE(0x2665)%」
 						SIF TCVAR:30:391 > TCVAR:30:393
 							PRINTFORMDW 映姫は少し恥ずかしそうに%SLIT(, 1)%を指差した
 					ENDIF
 				ELSE
+					PRINTFORML 「んむ…んぐっ、んちゅ、じゅぷっ…はあ…はあ…」
 					PRINTFORMW 「どうします？このまま続けます？それとも…」
 				ENDIF
 			CASE 2
@@ -478,6 +480,7 @@ LOCAL = MASTER_POSE(4,1,1)
 LOCAL:1 = RESULT
 LOCAL:2 = TARGET
 TARGET = LOCAL
+RESETCOLOR
 TRYCALLFORM M_KOJO_MESSAGE_SCOM_K{TARGET}_9_2
 TARGET = LOCAL:2
 RETURN LOCAL:1
@@ -517,7 +520,8 @@ IF LOCAL
 			PRINTFORML 「え？出るの…？」
 			PRINTFORMW 「このまま舐めれば…いいのかしら…？」
 		;精液中毒高め
-		ELSEIF ABL:精液中毒 > 4 && RAND:3 != 1
+		ELSEIF ABL:精液中毒 > 3 && RAND:3 != 1
+			TCVAR:30:375 = LOCAL
 			IF RAND:2 == 1
 				PRINTFORML 「れろっ…ちゅっ、れろ……出そうなの？」
 				PRINTFORMW 「いいわよ…%K30_C_NAME(LOCAL)%と二人分、たくさん…出して…%UNICODE(0x2665)%」
@@ -526,17 +530,18 @@ IF LOCAL
 				PRINTFORMW 「もう出したくてたまらないって……二人でもらいましょう%UNICODE(0x2665)%」
 			ENDIF
 		ELSE
+			TCVAR:30:375 = LOCAL
 			PRINTFORML 「二人を相手にして我慢なんていりませんよ…」
 			PRINTFORMW 「私たちにいっぱい、ください…」
 		ENDIF
 	ELSE
 		;何度も射精した
 		IF TCVAR:30:394 > 5 && RAND:2 ==1 && ABL:舌 > 2
-			PRINTFORML 「ふふっ、何度出しても本当に元気なんだから……
-			PRINTFORML 「もうこんなに、大きくして……」
-			PRINTFORMW 「二人でもっと気持ちよくしてあげますよ……」
+			PRINTFORML 「ふふっ、何度出しても本当に元気なんだから」
+			PRINTFORML 「%K30_C_NAME(LOCAL)%も、すごいって思うでしょ？」
+			PRINTFORMW 「二人で何度でも気持ちよくしてあげますよ……%UNICODE(0x2665)%」
 		;精液中毒高め
-		ELSEIF ABL:精液中毒 > 4 && RAND:3 != 1
+		ELSEIF ABL:精液中毒 > 3 && RAND:3 != 1
 			SELECTCASE RAND:2
 				CASE 0	
 					PRINTFORML 「二人分ですよ？%K30_C_NAME(MASTER)%。いっぱい出さなきゃ…いけませんね%UNICODE(0x2665)%」
@@ -545,7 +550,7 @@ IF LOCAL
 				CASE 1
 					PRINTFORML 「%K30_C_NAME(LOCAL)%は先っぽを咥えてあげて……」
 					PRINTFORML 「私はここの裏側を、舐めてあげたいの…%UNICODE(0x2665)%」
-					PRINTFORMW 「遠慮しなくていいんですよ？でないと…独り占めしちゃいますね%UNICODE(0x2665)%」
+					PRINTFORMW 「遠慮しなくていいんですよ？でないと…独り占めしちゃいますから%UNICODE(0x2665)%」
 			ENDSELECT
 		ELSE
 			PRINTFORML 「じゅ…ぷっ、れろっ…ちゅぅう…ちゅっ」
@@ -566,13 +571,12 @@ VARSET LOCAL
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	CALL M_KOJO_COLOR_K30
 	;一人目のID＠口で,MASTERのペニスを,このターンに占有中のキャラ
 	;行儀悪いけど楽なのでLOCALに代入
 	LOCAL = MASTER_POSE(4,1)
 	;時姦中
 	IF FLAG:70
-		PRINTFORMW 
-		RETURN 1
 	ELSEIF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
 	;初めて
 	ELSEIF FIRSTTIME(TFLAG:50 + 500)
@@ -580,15 +584,15 @@ IF LOCAL
 		PRINTFORMW 「……しないとは言ってませんよ」
 		PRINTFORMW 「%K30_C_NAME(LOCAL)%、いっしょにしましょうか…」
 		RETURN 1
-	ENDIF
 	;これでMASTERが射精する
-	IF NOWEX:MASTER:11
+	ELSEIF NOWEX:MASTER:11
 		;慣れてない
 		IF EXP:精飲経験 < 20
 			PRINTFORML 「え？出るって…？」
 			PRINTFORMW 「このまま舐めていれば…いいの…？」
 		;精液中毒高め
-		ELSEIF ABL:精液中毒 > 4 && RAND:3 != 1
+		ELSEIF ABL:精液中毒 > 3 && RAND:3 != 1
+			TCVAR:30:375 = LOCAL
 			IF RAND:2 == 1
 				PRINTFORML 「れろっ…ちゅっ、れろ……出そうなの？」
 				PRINTFORMW 「いいわよ…%K30_C_NAME(LOCAL)%と二人分、たくさん…出して…%UNICODE(0x2665)%」
@@ -597,6 +601,7 @@ IF LOCAL
 				PRINTFORMW 「もう出したくてたまらないって……二人でもらいましょう%UNICODE(0x2665)%」
 			ENDIF
 		ELSE
+			TCVAR:30:375 = LOCAL
 			PRINTFORML 「二人を相手にして我慢なんていりませんよ…」
 			PRINTFORMW 「私たちにいっぱい、ください…」
 		ENDIF
@@ -604,18 +609,18 @@ IF LOCAL
 		;何度も射精した
 		IF TCVAR:30:394 > 5 && RAND:2 ==1 && ABL:舌 > 2
 			PRINTFORML 「ふふっ、何度出しても本当に元気なんだから」
-			PRINTFORML 「もうこんなに大きくして……」
-			PRINTFORMW 「二人でもっと気持ちよくしてあげますよ……」
+			PRINTFORML 「%K30_C_NAME(LOCAL)%も、すごいって思うでしょ？」
+			PRINTFORMW 「二人で何度でも気持ちよくしてあげますよ……%UNICODE(0x2665)%」
 		;精液中毒高め
-		ELSEIF ABL:精液中毒 > 4 && RAND:3 != 1
+		ELSEIF ABL:精液中毒 > 3 && RAND:3 != 1
 			SELECTCASE RAND:2
 				CASE 0	
 					PRINTFORML 「二人分ですよ？%K30_C_NAME(MASTER)%。いっぱい出さなきゃ…いけませんね」
 					PRINTFORML 「だから、%K30_C_NAME(LOCAL)%…二人でここを舐めてあげれば……」
 					PRINTFORMW 「ほら♪とっても気持ちよさそう……たくさん、出してくれそうね%UNICODE(0x2665)%」
 				CASE 1
-					IF ABL:LOCAL:精液中毒 > 4
-						PRINTFORML 「あら、%K30_C_NAME(LOCAL)%も舐めてあげるのが好きなんですか……」
+					IF ABL:LOCAL:精液中毒 > 3
+						PRINTFORML 「あら、%K30_C_NAME(LOCAL)%も舐めてあげるのが大好きなんですか」
 						PRINTFORML 「良かったですね、%K30_C_NAME(MASTER)%」
 						PRINTFORMW 「二人でいっぱい、気持ちよくしてあげますよ……」
 					ELSE
@@ -741,6 +746,7 @@ LOCAL = MASTER_POSE(5,1,1)
 LOCAL:1 = RESULT
 LOCAL:2 = TARGET
 TARGET = LOCAL
+RESETCOLOR
 TRYCALLFORM M_KOJO_MESSAGE_SCOM_K{TARGET}_11_2
 TARGET = LOCAL:2
 RETURN LOCAL:1
@@ -748,7 +754,7 @@ RETURN LOCAL:1
 @M_KOJO_MESSAGE_SCOM_K30_11_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -756,29 +762,47 @@ IF LOCAL
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
-		PRINTFORMW 
-		RETURN 1
-	ENDIF
-	;基本セット
+	;二人目のID＠胸で,MASTERのペニスを,前ターンに占有したキャラ
+	;行儀悪いけど楽なのでLOCALに代入
+	LOCAL = MASTER_POSE(5,1,1)
 	;時姦中
 	IF FLAG:70
-		PRINTFORMW 
-		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	ELSEIF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+	ELSEIF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		IF TALENT:LOCAL:バストサイズ > 0 && TALENT:MASTER:形状 < 6
+			PRINTFORML 「もうしっかり、%K30_C_NAME(LOCAL)%ので挟まってるじゃないの…」
+			PRINTFORMW 「……私、いりますか？」
+		ELSEIF TALENT:LOCAL:バストサイズ < 0
+			PRINTFORMW 「また難しいことを言い出して…」
+		ELSE
+			PRINTFORMW 「上手く出来るかわかりませんけど…」
+		ENDIF
+	;小町専用＠出来が悪い
+	ELSEIF LOCAL == 76 && TALENT:MASTER:形状 < 6 && RAND:2 == 1 && PALAM:欲情 < PALAMLV:4
+		PRINTFORML 「なんだか腹が立ってきましたが…仕方ないわ。小町、少し体をずらしなさい」
+		PRINTFORMDW 小町の%OPPAI_DESCRIPTION(LOCAL)%から少しだけはみ出した亀頭に、映姫はいつもどおり乳首での奉仕をはじめた
+		PRINTFORML 
+		PRINTFORMW （顔、近いのね……やだ、すごい恥ずかしくなってきてる…）
+		PRINTFORMDL 小町と互いの吐息がかかる距離で、淫靡な奉仕をしていることを映姫は今さら意識しだす
+		PRINTFORMDW とたんに身体の火照り、乳首の尖り具合とそこから伝わる甘い痺れがいつも以上に増してくる…
+		PRINTFORMDL 「………………あっ%UNICODE(0x2665) *2%」
+		PRINTFORMDW 小町の方もいつもの冗舌さは鳴りを潜め、上目遣いに映姫と%CALLNAME:MASTER%を見つつ奉仕を続けている…
+	;おっぱいおっきい人と
+	ELSEIF TALENT:LOCAL:バストサイズ > 0 && TALENT:MASTER:形状 < 6
+		PRINTFORML 「%K30_C_NAME(LOCAL)%、ごめんなさい。ちょっと失礼するわ」
+		PRINTFORMDW %CALLNAME:LOCAL%の%OPPAI_DESCRIPTION(LOCAL)%に%TINKO(MASTER)%が埋もれている…
+		PRINTFORML 「………」
+		PRINTFORMDW 映姫は複雑な面持ちで%CALLNAME:MASTER%とパイズリを始めた
+	;おっぱいふつうの人と
+	ELSEIF TALENT:LOCAL:バストサイズ > -1 || TALENT:MASTER:形状 > 5
+		PRINTFORML 「%K30_C_NAME(LOCAL)%と二人でするとしたら……こうかしら？」
+		PRINTFORMDW %TINKO(MASTER)%を%CALLNAME:LOCAL%と映姫の片胸で押し潰すようにして奉仕を始めた
+	;ひんにゅー同士
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		PRINTFORML 「恥ずかしいけど%K30_C_NAME(LOCAL)%と私だと、こうするしかないじゃない……」
+		PRINTFORMDW 薄い胸がぴったりくっつくように二人は抱き合い、そこに%TINKO(MASTER)%を差し込むように促した
 	ENDIF
 ENDIF
 ;未記入
@@ -788,38 +812,59 @@ RETURN 1
 @M_KOJO_MESSAGE_SCOM_K30_11_2
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	CALL M_KOJO_COLOR_K30
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
-		PRINTFORMW 
-		RETURN 1
-	ENDIF
-	;基本セット
+	;一人目のID＠胸で,MASTERのペニスを,このターンに占有中のキャラ
+	;行儀悪いけど楽なのでLOCALに代入
+	LOCAL = MASTER_POSE(5,1)
 	;時姦中
 	IF FLAG:70
-		PRINTFORMW 
-		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	ELSEIF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+	ELSEIF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		IF TALENT:LOCAL:バストサイズ > 0 && TALENT:MASTER:形状 < 6
+			PRINTFORML 「……%K30_C_NAME(LOCAL)%と私を比べたいってことかしら」
+			PRINTFORMW 「ええ、いいでしょう。やればいいんですね。やれば」
+		ELSEIF TALENT:LOCAL:バストサイズ < 0
+			PRINTFORMW 「また難しいことを言い出して…」
+		ELSE
+			PRINTFORMW 「上手く出来るかわかりませんけど…」
+		ENDIF
+	;小町専用＠出来が悪い
+	ELSEIF LOCAL == 76 && TALENT:MASTER:形状 < 6 && PALAM:欲情 > PALAMLV:4
+		PRINTFORML 「これで私に何をしろって言うのよ…」
+		PRINTFORMDL 小町一人の%OPPAI_DESCRIPTION(LOCAL)%で隠れてしまった%TINKO_SIMPLE(MASTER)%を見て映姫はため息をつく
+		PRINTFORMW 「私だって%K30_C_NAME(MASTER)%にしてあげたいのに…小町、もう少し体をずらしなさい」
+		PRINTFORML 
+		PRINTFORML 「小町、もっとなぞるように動かしてあげて…そう、%K30_C_NAME(MASTER)%も気持ち良さそうよ…%UNICODE(0x2665)%」
+		PRINTFORMDW 欲情した映姫は小町を導くように二人でパイズリをしている。小町も普段の軽口を忘れ奉仕に没頭中だ
+		PRINTFORML 「ふふっ…やっぱり貴方はちゃんとやればできる子よ。ご褒美もあげなきゃね……んちゅっ」
+		PRINTFORMDW 突然映姫は小町の唇を奪った。唾液を受け渡すほどの熱い口づけを、小町はトロンとした目で受け入れている…
+		PRINTFORMW 「ぷはっ……小町、飲み込んじゃダメ。そのつばを、%K30_C_NAME(MASTER)%のに垂らしてあげて……%UNICODE(0x2665)%」
+	;おっぱいおっきい人と
+	ELSEIF TALENT:LOCAL:バストサイズ > 0 && TALENT:MASTER:形状 < 6
+		PRINTFORML 「%K30_C_NAME(LOCAL)%の胸って本当に柔らかいのね……」
+		PRINTFORMDW %CALLNAME:LOCAL%の%OPPAI_DESCRIPTION(LOCAL)%と自分の胸の間に%TINKO(MASTER)%を挟みながら映姫はつぶやいた
+		PRINTFORML 「……変な意味じゃありませんよ。柔らかくて気持ちいいって意味で……やだ、何言ってるのかしら私」
+		PRINTFORMDW 映姫の話を聞いて%CALLNAME:LOCAL%も映姫のツンと尖った乳首があたっていることを意識してしまう…
+	;おっぱいふつうの人と
+	ELSEIF TALENT:LOCAL:バストサイズ > -1 || TALENT:MASTER:形状 > 5
+		PRINTFORML 「%K30_C_NAME(LOCAL)%と二人でするとしたら……こうかしら？」
+		PRINTFORMDW %TINKO(MASTER)%を%CALLNAME:LOCAL%と映姫の片胸で押し潰すようにして奉仕を始めた
+	;ひんにゅー同士
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		PRINTFORML 「恥ずかしいけど%K30_C_NAME(LOCAL)%と私だと、こうするしかないじゃない……」
+		PRINTFORMDW 薄い胸がぴったりくっつくように二人は抱き合い、そこに%TINKO(MASTER)%を差し込むように促した
 	ENDIF
+	RESETCOLOR
 ENDIF
 RETURN 1
 

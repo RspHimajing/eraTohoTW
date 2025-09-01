@@ -458,10 +458,6 @@ PRINTFORMW
 #DIM PREV_DAY
 #DIM IRAI_ABLE
 #DIM CLIENT_ID
-IF PREV_DAY == DAY
-	PRINTFORMW 「今日はもう教えてやったろ？」
-	RETURN
-ENDIF
 PREV_DAY = DAY
 PRINTFORMW 「え？“困ってる女の子を知らないか”？」
 
@@ -481,11 +477,7 @@ CASE 0
 	PRINTFORML 「うーん」
 	PRINTFORMW 「私の知る限りではいないみたいだな」
 CASEELSE
-	PRINTDATAL
-		DATAFORM 「うーん」
-		DATAFORM 「えーと」
-		DATAFORM 「たしか……」
-	ENDDATA
+	PRINTFORML 「%TEXTR("うーん/えーと/たしか……")%」
 	PRINTDATAW
 		DATAFORM 「%CALLNAME:CLIENT_ID%がそんな話をしてたと思う」
 		DATAFORM 「%CALLNAME:CLIENT_ID%が何か言ってたっけな」
@@ -494,8 +486,6 @@ CASEELSE
 		DATAFORM 「%CALLNAME:CLIENT_ID%に会いに行くといいと思うぞ」
 	ENDDATA
 ENDSELECT
-
-
 
 @SEARCH_UNIQUE_COM_人助け
 #FUNCTION
@@ -510,8 +500,6 @@ NEXT
 SIF !CLIENT_CNT
 	RETURNF 0
 RETURNF CLIENT_ID:(RAND:CLIENT_CNT)
-
-
 
 ;-------------------------------------------------
 ;にとり用
@@ -579,8 +567,10 @@ RESTART
 ;何もせずに末尾に到達すると購入した扱いになります
 @TOOL_CUSTOM
 #DIM 番号_簡易プール
+#DIM 泡改造前提条件
 GETNUM ITEM, "簡易プール"
 番号_簡易プール = RESULT
+泡改造前提条件 = GETBIT (FLAG:プール, 0) && GETBIT (FLAG:プール, 1) && GETBIT (FLAG:プール, 2)
 
 PRINTFORML 改造するアイテムを選んでください 所持金:\\%TOSTR(MONEY,"#,###")%
 IF ITEM:簡易プール
@@ -628,11 +618,10 @@ CASE 番号_簡易プール
 		PRINTL [済] - シャワー：シャワーで洗える・水やりもできる
 		RESETCOLOR
 	ENDIF
-	SIF FLAG:プール < 7
+	IF 泡改造前提条件 == 0
 		PRINTFORML [4] - ３つとも改造（１つにつき\\5000）
-	IF FLAG:プール < 7
 		PRINTL [?] - ？？？？？
-	ELSEIF !GETBIT (FLAG:プール, 3) && FLAG:プール < 8
+	ELSEIF !GETBIT (FLAG:プール, 3)
 		PRINTL [5] - 不思議な泡（\5000）：わかさぎ姫が自由に移動できるようになる
 	ELSE
 		SETCOLOR 150,150,150
@@ -673,17 +662,19 @@ CASE 番号_簡易プール
 			RETURN
 		ENDIF
 	CASE 4
-		IF FLAG:プール < 7
-			PRINTL 色々機能が追加された！ && MONEY >= 5000 * (!GETBIT (FLAG:プール, 0) + !GETBIT (FLAG:プール, 1) + !GETBIT (FLAG:プール, 2))
+		IF 泡改造前提条件 == 0 && MONEY >= 5000 * (!GETBIT (FLAG:プール, 0) + !GETBIT (FLAG:プール, 1) + !GETBIT (FLAG:プール, 2))
+			PRINTL 色々機能が追加された！
 			MONEY -= 5000 * (!GETBIT (FLAG:プール, 0) + !GETBIT (FLAG:プール, 1) + !GETBIT (FLAG:プール, 2))
-			FLAG:プール = 7
+			SETBIT FLAG:プール, 0
+			SETBIT FLAG:プール, 1
+			SETBIT FLAG:プール, 2
 		ELSE
 			RETURN
 		ENDIF
 	CASE 5
-		IF !GETBIT (FLAG:プール, 3) && FLAG:プール < 8 && MONEY >= 5000
+		IF !GETBIT (FLAG:プール, 3) && 泡改造前提条件 && MONEY >= 5000
 			PRINTL わかさぎ姫に不思議な泡を買ってあげた！
-			FLAG:プール = 15
+			SETBIT FLAG:プール, 3
 			MONEY -= 5000
 		ELSE
 			RETURN
@@ -1140,5 +1131,4 @@ ENDSELECT
 @UNIQUE_COM_FISH_CHANGE_RATE
 #FUNCTION
 RETURNF 
-
 

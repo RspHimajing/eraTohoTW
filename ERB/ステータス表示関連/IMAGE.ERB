@@ -6,27 +6,22 @@
 #DIM Œ»Ýƒ^[ƒQƒbƒg
 #DIM ƒ^[ƒQƒbƒgl”
 #DIM •\Ž¦”Ô†
-#DIM iFont_Hei_mag
 #DIM iSpaceSize
 #DIMS sPrint_Text
-#DIM CONST kFontSize = 1000	;ƒtƒHƒ“ƒgƒTƒCƒY”{—¦
-#DIM Save_RESULT			;RESULT‚Ì•ÛŒì
+#DIM SAVE_RESULT			;RESULT‚Ì•ÛŒì
 #DIM iPrintStart = 1		;•`‰æ‚ðŠJŽn‚·‚éTARGET”z—ñ”Ô†
 #DIM CHARA
 #DIMS ƒŠƒ\[ƒX–¼
 #DIMS ƒŠƒ\[ƒX–¼_ƒ}ƒEƒXƒI[ƒo[
+#DIMS •\Ž¦Œ`Ž®, 1000
 #DIMS •ž‘•
-#DIMS •\Ž¦Œ`Ž®
 #DIMS “ÁŽê•ž‘•
-#DIMS “ÁŽê‰æ‘œ
-#DIMS BigBrests
-#DIMS BBtest
+#DIMS “ÁŽê‰æ‘œ, 1000
 #DIMS FaceType
 
-;ƒfƒtƒHƒ‹ƒg‰æ‘œƒTƒCƒY”äƒŠƒZƒbƒg
-ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä = 100
-
 SIF !ƒ^[ƒQƒbƒg
+	RETURN RESULT
+SIF !FLAG:‰æ‘œ•\Ž¦
 	RETURN RESULT
 
 SIF GETCONFIGS("•`‰æƒCƒ“ƒ^[ƒtƒF[ƒX") == "WINAPI"
@@ -39,17 +34,12 @@ SAVE_RESULT = RESULT
 ƒ^[ƒQƒbƒgl” = GET_TARGETNUM()
 Œ»Ýƒ^[ƒQƒbƒg = FINDELEMENT(ƒ^[ƒQƒbƒg,ƒ^[ƒQƒbƒg:0,1)
 
-;ƒtƒHƒ“ƒgƒTƒCƒY‚Æ‚‚³‚Æ‚Ì”{—¦·@ŽlŽÌŒÜ“ü
-iFont_Hei_mag = GETCONFIG("ˆês‚Ì‚‚³") * kFontSize*10 / GETCONFIG("ƒtƒHƒ“ƒgƒTƒCƒY")
-iFont_Hei_mag = (iFont_Hei_mag/10) + (iFont_Hei_mag%10 >= 5?1#0)
-
-
-
+;‰æ‘œƒTƒCƒY”äƒZƒbƒg
+ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä = 100 + isModifier
 ;‰æ‘œ•\Ž¦”‚É‡‚í‚¹‚ÄƒTƒCƒY”ä‚ð’²®
-IF FLAG:‰æ‘œ•\Ž¦ * ƒfƒtƒHƒ‹ƒgƒLƒƒƒ‰‰æ‘œ‰¡• > GETCONFIG("ƒEƒBƒ“ƒhƒE•") && FLAG:‰æ‘œ•\Ž¦ <= ƒ^[ƒQƒbƒgl”
-	ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä = GETCONFIG("ƒEƒBƒ“ƒhƒE•") / FLAG:‰æ‘œ•\Ž¦ * 100 / ƒfƒtƒHƒ‹ƒgƒLƒƒƒ‰‰æ‘œ‰¡•
-ENDIF
-ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä = ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä * (100 + isModifier) / 100
+SIF MIN(FLAG:‰æ‘œ•\Ž¦,ƒ^[ƒQƒbƒgl”) * (ƒfƒtƒHƒ‹ƒgƒLƒƒƒ‰‰æ‘œ‰¡• * ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä/100) > GETCONFIG("ƒEƒBƒ“ƒhƒE•")
+	;ØŽÌ‚Ä•ÛŒì‚Ì‚½‚ßæ‚ÉŠ|‚¯ŽZ
+	ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä =  100 * GETCONFIG("ƒEƒBƒ“ƒhƒE•") / MIN(FLAG:‰æ‘œ•\Ž¦,ƒ^[ƒQƒbƒgl”) / ƒfƒtƒHƒ‹ƒgƒLƒƒƒ‰‰æ‘œ‰¡•
 
 ;•`‰æŠJŽnˆÊ’u‚ÌŒˆ’è
 IF FLAG:‰æ‘œ•\Ž¦ != 1
@@ -76,22 +66,15 @@ sPrint_Text =  <p align='\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?left#center\@'><nobr>
 FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 	SIF !ƒ^[ƒQƒbƒg:LOCAL
 		BREAK
-	;¶‰E•‡‚í‚¹@[–¼‘O] -120‚Í[]•ª
+	
+	;¶‰E•‡‚í‚¹@[–¼‘O]
 	STRLENFORMU %CALLNAME:(ƒ^[ƒQƒbƒg:LOCAL)%
-	IF ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä <= 60
-		iSpaceSize	=	(iFont_Hei_mag-(RESULT*120)-120) / 2
-	ELSEIF ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä <= 70
-		iSpaceSize	=	(iFont_Hei_mag-(RESULT*100)-120) / 2
-	ELSEIF ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä <= 80
-		iSpaceSize	=	(iFont_Hei_mag-(RESULT*60)-120) / 2
-	ELSEIF ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä <= 90
-		iSpaceSize	=	(iFont_Hei_mag-(RESULT*40)-120) / 2
-	ELSEIF ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä <= 120
-		iSpaceSize	=	(iFont_Hei_mag-(RESULT*20)-120) / 2
-	ELSE
-		iSpaceSize	=	(iFont_Hei_mag-(RESULT*5)-120) / 2
-	ENDIF
-	sPrint_Text += @"<shape type = 'space' param = '{iSpaceSize * ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä / 100}'>"
+	;[]•ª‚ð‘«‚·
+	RESULT += 1
+	iSpaceSize = (ƒfƒtƒHƒ‹ƒgƒLƒƒƒ‰‰æ‘œ‰¡• * ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä/GETCONFIG("ƒtƒHƒ“ƒgƒTƒCƒY") - (RESULT*100)) / 2
+	iSpaceSize = MAX(iSpaceSize, 0)
+
+	sPrint_Text += @"<shape type = 'space' param = '{iSpaceSize}'>"
 	
 	IF ƒ^[ƒQƒbƒg:LOCAL == ƒ^[ƒQƒbƒg
 		sPrint_Text += @"<font color='#%CONVERT(C_AQUA,16)%'>"
@@ -104,7 +87,7 @@ FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 	SIF (ƒ^[ƒQƒbƒg:LOCAL == ƒ^[ƒQƒbƒg) || CFLAG:(ƒ^[ƒQƒbƒg:LOCAL):“¯s
 		sPrint_Text += @"</font>"
 	
-	sPrint_Text += @"<shape type = 'space' param = '{iSpaceSize * ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä / 100}'>"
+	sPrint_Text += @"<shape type = 'space' param = '{iSpaceSize}'>"
 	
 NEXT
 HTML_PRINT sPrint_Text
@@ -125,10 +108,10 @@ FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 		;Œ`Ž®‚ð‚Ð‚Æ‚Â‚¸‚ÂŒˆ‚ß‚Ä‚¢‚­,•\î•Ï‰»‚ÍŽ®“àŠÖ”‰»‚µAƒ}ƒEƒXƒI[ƒo[Žž‚ÍRESULTS:1‚ðŽg—p
 		IF FLAG:—§‚¿ŠGŽí—Þ
 			;•\Ž¦Œ`Ž® = ŠçŠG
-			•\Ž¦Œ`Ž® = %\@CFLAG:CHARA:·‚µ‘Ö‚¦“K—p && CFLAG:CHARA:•ÊŠç—L ? •ÊŠç # ŠçŠG\@%
+			•\Ž¦Œ`Ž®:LOCAL = %\@CFLAG:CHARA:·‚µ‘Ö‚¦“K—p && CFLAG:CHARA:•ÊŠç—L ? •ÊŠç # ŠçŠG\@%
 		ELSE
 			;•\Ž¦Œ`Ž® = —§‚¿ŠG
-			•\Ž¦Œ`Ž® = %\@CFLAG:CHARA:·‚µ‘Ö‚¦“K—p && CFLAG:CHARA:•Ê—§‚¿—L ? •Ê—§‚¿ # —§‚¿ŠG\@%
+			•\Ž¦Œ`Ž®:LOCAL = %\@CFLAG:CHARA:·‚µ‘Ö‚¦“K—p && CFLAG:CHARA:•Ê—§‚¿—L ? •Ê—§‚¿ # —§‚¿ŠG\@%
 		ENDIF
 		;DEBUGPRINTFORML %•\Ž¦Œ`Ž®%
 		IF —‡•\Ž¦(CHARA)
@@ -138,21 +121,26 @@ FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 			•ž‘• = •ž
 			“ÁŽê•ž‘• = %“ÁŽê•ž‘•(CHARA)%
 		ENDIF
-		“ÁŽê‰æ‘œ = %“ÁŽê‰æ‘œ(CHARA)%
 
-		;—‡‚Å‘O‰ñ“Á’èƒRƒ}ƒ“ƒhŽÀs’†‚Í’Ç‰ÁŠçƒOƒ‰‚ð•ÏX
-		FaceType = %GET_EX_FACETYPE(PREVCOM,CHARA, •ž‘•, •\Ž¦Œ`Ž®)%
+		•ž‘• '= •ž‘• + “ÁŽê•ž‘•
 
-		ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®%_%•ž‘•%%“ÁŽê•ž‘•%_%FaceType%_{CHARA}%“ÁŽê‰æ‘œ%
+		“ÁŽê‰æ‘œ:LOCAL = %“ÁŽê‰æ‘œ(CHARA,•ž‘•)%
+
+		FaceType = %GET_EX_FACETYPE(PREVCOM,CHARA, •ž‘•, •\Ž¦Œ`Ž®:LOCAL,“ÁŽê‰æ‘œ:LOCAL)%
+
+		ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_%•ž‘•%_%FaceType%_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%
 		ƒŠƒ\[ƒX–¼ = %ChkBBresource(ƒŠƒ\[ƒX–¼, CHARA)%
-		ƒŠƒ\[ƒX–¼_ƒ}ƒEƒXƒI[ƒo[ = %•\Ž¦Œ`Ž®%_%•ž‘•%%“ÁŽê•ž‘•%_%RESULTS:1%_{CHARA}%“ÁŽê‰æ‘œ%
+		ƒŠƒ\[ƒX–¼_ƒ}ƒEƒXƒI[ƒo[ = %•\Ž¦Œ`Ž®:LOCAL%_%•ž‘•%_%RESULTS:1%_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%
 		ƒŠƒ\[ƒX–¼_ƒ}ƒEƒXƒI[ƒo[ = %ChkBBresource(ƒŠƒ\[ƒX–¼_ƒ}ƒEƒXƒI[ƒo[, CHARA)%
+
 		;ƒŠƒ\[ƒX‚Ìƒ`ƒFƒbƒN Œ©‚Â‚©‚ç‚È‚¢ê‡‚Í’Êí•ž‘•Žž‚ÌƒŠƒ\[ƒX‚ÉØ‚è‘Ö‚¦
 		IF !SPRITECREATED(ƒŠƒ\[ƒX–¼)
-			ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®%_%•ž‘•%_%•\î•Ï‰»(CHARA)%_{CHARA}%“ÁŽê‰æ‘œ%
+			ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_%•ž‘•%_%•\î•Ï‰»(CHARA)%_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%
 			;‚»‚ê‚Å‚àŒ©‚Â‚©‚ç‚È‚¢ê‡‚Í’Êíó‘Ô‚Ì’ÊíŠç‚ÉØ‚è‘Ö‚¦
+			SIF !SPRITECREATED(ƒŠƒ\[ƒX–¼) && —‡•\Ž¦(CHARA)
+			  ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_—‡_’Êí_{CHARA}
 			SIF !SPRITECREATED(ƒŠƒ\[ƒX–¼)
-				ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®%_•ž_’Êí_{CHARA}
+			  ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_•ž_’Êí_{CHARA}
 		ENDIF
 		;ŽžŠÔ’âŽ~Žž‚Íƒ}ƒEƒXƒI[ƒo[•\Ž¦‚µ‚È‚¢
 		SIF FLAG:ŽžŠÔ’âŽ~
@@ -166,52 +154,56 @@ CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
 ;-----------------
 ;Æ‚ê•\Ž¦
 ;-----------------
-IF FLAG:—§‚¿ŠGŽí—Þ
-	FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
-		CHARA = ƒ^[ƒQƒbƒg:LOCAL
-		SIF !CHARA
-			BREAK
-		IF FLAG:‰æ‘œ•\Ž¦
-			RESULT = 0
-			;Œ»Ý‚Í•¶‚Æƒ}ƒ~ƒ]ƒE‚Ì5–‡•\îƒpƒ^[ƒ“—p
-			IF TARGET_BLUSH_EXCEPTION(CHARA)
-				;‚·‚Å‚ÉÆ‚êó‘Ô
-				CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
-			ELSEIF BLUSH(CHARA)
-				IF TALENT:CHARA:s‚«‚¸‚è
-					;ƒ‚ƒuŽq•\Ž¦—p ¡‚Í‚Ü‚¾‚È‚¢
-				ELSE
-					ƒŠƒ\[ƒX–¼ = ŠçŠG_%“ÁŽêÆ‚ê(CHARA, “ÁŽê•ž‘•)%Æ‚ê_{CHARA}%“ÁŽê‰æ‘œ%
-					CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
-				ENDIF
+FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
+	CHARA = ƒ^[ƒQƒbƒg:LOCAL
+	SIF !CHARA
+		BREAK
+	IF FLAG:‰æ‘œ•\Ž¦
+		RESULT = 0
+		;Œ»Ý‚Í•¶‚Æƒ}ƒ~ƒ]ƒE‚Ì5–‡•\îƒpƒ^[ƒ“—p
+		IF TARGET_BLUSH_EXCEPTION(CHARA)
+			;‚·‚Å‚ÉÆ‚êó‘Ô
+			CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
+		ELSEIF BLUSH(CHARA)
+			IF TALENT:CHARA:s‚«‚¸‚è
+				;ƒ‚ƒuŽq•\Ž¦—p ¡‚Í‚Ü‚¾‚È‚¢
+			ELSEIF SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_%“ÁŽêÆ‚ê(CHARA, “ÁŽê•ž‘•)%Æ‚ê_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%")
+				ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_%“ÁŽêÆ‚ê(CHARA, “ÁŽê•ž‘•)%Æ‚ê_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%
+				CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
 			ELSE
 				CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
 			ENDIF
+		ELSE
+			CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
 		ENDIF
-	NEXT
-	CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
-ENDIF
+	ENDIF
+NEXT
+CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
 
 ;-----------------
 ;’Ç‰ÁƒGƒtƒFƒNƒg(“f‘§AŠ¾)
 ;-----------------
-IF FLAG:—§‚¿ŠGŽí—Þ && FLAG:’Ç‰ÁƒGƒtƒFƒNƒg
+IF FLAG:’Ç‰ÁƒGƒtƒFƒNƒg
 	FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 		CHARA = ƒ^[ƒQƒbƒg:LOCAL
 		SIF !CHARA
 			BREAK
-		IF FLAG:‰æ‘œ•\Ž¦
-			RESULT = 0
-			IF EXHALATION(CHARA)
-				IF TALENT:CHARA:s‚«‚¸‚è
-					;ƒ‚ƒuŽq•\Ž¦—p ¡‚Í‚Ü‚¾‚È‚¢
-				ELSE
-					ƒŠƒ\[ƒX–¼ = ŠçŠG_—‡_“f‘§_{CHARA}
-					CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
-				ENDIF
+		RESULT = 0
+		IF EXHALATION(CHARA,•\Ž¦Œ`Ž®:LOCAL)
+			IF TALENT:CHARA:s‚«‚¸‚è
+				;ƒ‚ƒuŽq•\Ž¦—p ¡‚Í‚Ü‚¾‚È‚¢
 			ELSE
-				CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
+				IF SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_“f‘§_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%")
+				ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_“f‘§_{CHARA}
+				ELSEIF SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_—‡_“f‘§_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%")
+				ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_—‡_“f‘§_{CHARA}
+				ELSE
+				ƒŠƒ\[ƒX–¼ = ƒ_ƒ~[
+				ENDIF
+				CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
 			ENDIF
+		ELSE
+			CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
 		ENDIF
 	NEXT
 	CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
@@ -220,22 +212,66 @@ IF FLAG:—§‚¿ŠGŽí—Þ && FLAG:’Ç‰ÁƒGƒtƒFƒNƒg
 		CHARA = ƒ^[ƒQƒbƒg:LOCAL
 		SIF !CHARA
 			BREAK
-		IF FLAG:‰æ‘œ•\Ž¦
-			RESULT = 0
-			IF SWEAT(CHARA)
-				IF TALENT:CHARA:s‚«‚¸‚è
-					;ƒ‚ƒuŽq•\Ž¦—p ¡‚Í‚Ü‚¾‚È‚¢
-				ELSE
-					ƒŠƒ\[ƒX–¼ = ŠçŠG_—‡_Š¾_{CHARA}
-					CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
-				ENDIF
+		RESULT = 0
+		IF SWEAT(CHARA,•\Ž¦Œ`Ž®:LOCAL)
+			IF TALENT:CHARA:s‚«‚¸‚è
+				;ƒ‚ƒuŽq•\Ž¦—p ¡‚Í‚Ü‚¾‚È‚¢
 			ELSE
-				CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
+				IF SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_Š¾_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%")
+				ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_Š¾_{CHARA}
+				ELSEIF SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_—‡_Š¾_{CHARA}%“ÁŽê‰æ‘œ:LOCAL%")
+				ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_—‡_Š¾_{CHARA}
+				ELSE
+				ƒŠƒ\[ƒX–¼ = ƒ_ƒ~[
+				ENDIF
+				CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
 			ENDIF
+		ELSE
+			CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
 		ENDIF
 	NEXT
 	CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
+
+	FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
+		CHARA = ƒ^[ƒQƒbƒg:LOCAL
+		SIF !CHARA
+			BREAK
+		IF TALENT:CHARA:•ê“û‘ÌŽ¿ && —‡•\Ž¦(CHARA)
+			IF NOWEX:CHARA:•¬“û && SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_•ê“û_{CHARA}")
+			ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_•ê“û_{CHARA}
+			ELSE
+			ƒŠƒ\[ƒX–¼ = ƒ_ƒ~[
+			ENDIF
+			CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
+		ELSE
+		CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
+		ENDIF
+	NEXT
+	CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
+
+	FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
+		CHARA = ƒ^[ƒQƒbƒg:LOCAL
+		SIF !CHARA
+			BREAK
+		IF BASE:CHARA:ƒ€[ƒh >= MAXBASE:CHARA:ƒ€[ƒh*8/10 && SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_ƒn[ƒg_{CHARA}")
+		ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_ƒn[ƒg_{CHARA}
+
+		ELSEIF (MARK:CHARA:”½”­ˆó > 0 || CFLAG:CHARA:ƒuƒ`ƒMƒŒ) && SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_“{‚è_{CHARA}")
+			ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_“{‚è_{CHARA}
+
+		ELSEIF CFLAG:CHARA:‡–° && SPRITECREATED(@"%•\Ž¦Œ`Ž®:LOCAL%_‡–°_{CHARA}")
+			ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®:LOCAL%_‡–°_{CHARA}
+
+		ELSE
+			ƒŠƒ\[ƒX–¼ = ƒ_ƒ~[
+		ENDIF
+
+		CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä)
+
+	NEXT
+	CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
 ENDIF
+
 
 ;----------------------------------
 ;	ŽžŠÔ’âŽ~Žž‚Ìˆ—
@@ -243,6 +279,7 @@ ENDIF
 ;ƒLƒƒƒ‰‚Æ‚ÌƒuƒŒƒ“ƒh‚Ío—ˆ‚È‚¢‚Ì‚Å”wŒiF‚É‡‚í‚¹‚é
 ;----------------------------------
 IF FLAG:ŽžŠÔ’âŽ~
+
 	FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 		SIF !ƒ^[ƒQƒbƒg:LOCAL
 			BREAK
@@ -268,9 +305,10 @@ IF FLAG:‰æ‘œ˜g•\Ž¦
 	NEXT
 	CALL ‰æ‘œˆêÄ•\Ž¦(@"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0)
 ENDIF
-CALL ‰æ‘œ•\Ž¦("ƒ_ƒ~[", @"\@FLAG:‰æ‘œ•\Ž¦ˆÊ’u?¶#’†‰›\@", 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä, 1)
 
+CALL ƒsƒNƒZƒ‹Ž©“®‰üs(ƒfƒtƒHƒ‹ƒgƒLƒƒƒ‰‰æ‘œ‰¡• * ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä / 100)
 CALL ‰æ‘œ•`‰æI—¹
+
 IF FLAG:‰æ‘œ•\Ž¦Ý’è
 	;-----------------
 	;•\Ž¦Ý’èŠÖ˜A
@@ -313,13 +351,17 @@ RETURN RESULT
 
 ;•\î‚ÌÝ’è
 ;ƒ}ƒEƒXƒI[ƒo[Žž‚à“¯Žž‚É”»’è‚·‚é
-@•\î•Ï‰»(ARG, •ž‘•)
+@•\î•Ï‰»(CHARA, •ž‘•, •\Ž¦Œ`Ž®, “ÁŽê‰æ‘œ)
 #FUNCTIONS
+#DIM CHARA
 #DIMS •ž‘•
-IF TALENT:ARG:‹@Œ™ == -1 || CFLAG:ARG:ƒuƒ`ƒMƒŒ
+#DIMS •\Ž¦Œ`Ž®
+#DIMS “ÁŽê‰æ‘œ
+
+IF TALENT:CHARA:‹@Œ™ == -1 || CFLAG:CHARA:ƒuƒ`ƒMƒŒ
 	RESULTS:0 = “{‚è
 	LOCAL = -1
-ELSEIF TALENT:ARG:‹@Œ™ == 1 || BASE:ARG:ƒ€[ƒh == MAXBASE:ARG:ƒ€[ƒh || TCVAR:ARG:“DŒ
+ELSEIF TALENT:CHARA:‹@Œ™ == 1 || BASE:CHARA:ƒ€[ƒh == MAXBASE:CHARA:ƒ€[ƒh || TCVAR:CHARA:“DŒ
 	RESULTS:0 = ÎŠç
 	LOCAL = 1
 ELSE
@@ -327,9 +369,9 @@ ELSE
 	LOCAL = 0
 ENDIF
 ;5–‡•\îƒpƒ^[ƒ“—p
-IF TARGET_BLUSH_EXCEPTION(ARG)
+IF TARGET_BLUSH_EXCEPTION(CHARA)
 	RESULTS:1 = %RESULTS:0%
-	IF CFLAG:ARG:‚¤‚Ó‚Ó && !FLAG:ŽžŠÔ’âŽ~
+	IF CFLAG:CHARA:‚¤‚Ó‚Ó && !FLAG:ŽžŠÔ’âŽ~
 		RESULTS:0 = LOVE
 		RESULTS:1 = Ô–Ê
 	ELSE
@@ -337,24 +379,22 @@ IF TARGET_BLUSH_EXCEPTION(ARG)
 	ENDIF
 	RETURNF RESULTS:0
 ;‡–°—p
-ELSEIF CFLAG:ARG:‡–° && FLAG:—§‚¿ŠGŽí—Þ
-	SELECTCASE ARG
-	CASE [[‰f•P]], [[‚³‚Æ‚è]], [[–²Žq]], [[ƒhƒŒƒ~[]], [[”ü]], [[‹v˜Ì‰Ì]], [[”ªçŒd]], [[‘‹S]]
+ELSEIF CFLAG:CHARA:‡–° && SPRITECREATED(@"%•\Ž¦Œ`Ž®%_%•ž‘•%_‡–°_{CHARA}%“ÁŽê‰æ‘œ%")
 		RESULTS:0 = ‡–°
 		RESULTS:1 = ‡–°
-	ENDSELECT
+
 	RETURNF RESULTS:0
 ENDIF
 ;ƒ}ƒEƒXƒI[ƒo[Žž‚ÌRESULTS:1‚ðÝ’è
-SIF CHECK_CHARA(ARG, "Š×—Ž")
+SIF CHECK_CHARA(CHARA, "Š×—Ž")
 	LOCAL ++
-SIF BATHROOM(CFLAG:ARG:Œ»ÝˆÊ’u) && •—˜C’Ç‚¢o‚µðŒ(ARG)
+SIF BATHROOM(CFLAG:CHARA:Œ»ÝˆÊ’u) && •—˜C’Ç‚¢o‚µðŒ(CHARA)
 	LOCAL --
-SIF MARK:ARG:”½”­ˆó
+SIF MARK:CHARA:”½”­ˆó
 	LOCAL --
-SIF BASE:ARG:“{‚è >= 500
+SIF BASE:CHARA:“{‚è >= 500
 	LOCAL --
-SIF BASE:ARG:ƒ€[ƒh >= 650
+SIF BASE:CHARA:ƒ€[ƒh >= 650
 	LOCAL ++
 SELECTCASE RESULTS:0
 CASE "ÎŠç"
@@ -380,12 +420,12 @@ CASEELSE
 	ENDIF
 ENDSELECT
 ;”­î—p
-IF TCVAR:ARG:”­î && FLAG:—§‚¿ŠGŽí—Þ
+IF TCVAR:CHARA:”­î && SPRITECREATED(@"%•\Ž¦Œ`Ž®%_%•ž‘•%_”­î_{CHARA}%“ÁŽê‰æ‘œ%") 
 	RESULTS:0 = ”­î
 	RESULTS:1 = ”­î
 ENDIF
 ;ê—p‚Ì“ÁŽê•\î•Ï‰»
-IF ARG == [[‚³‚Æ‚è]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡"
+IF CHARA == [[‚³‚Æ‚è]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡"
 	;ƒ}ƒEƒXƒI[ƒo[‚Ì‚Ý•Ï‰»
 	SELECTCASE RESULTS:1
 	CASE "ÎŠç"
@@ -397,7 +437,7 @@ IF ARG == [[‚³‚Æ‚è]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡"
 	CASEELSE
 		RESULTS:1 = —‡’Êí
 	ENDSELECT
-ELSEIF ARG == [[ˆË•P]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡" && MARK:ARG:‰õŠyˆó < 3 && PALAM:ARG:—~î < 200000 && !FLAG:ŽžŠÔ’âŽ~
+ELSEIF CHARA == [[ˆË•P]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡" && MARK:CHARA:‰õŠyˆó < 3 && PALAM:CHARA:—~î < 200000 && !FLAG:ŽžŠÔ’âŽ~
 	SELECTCASE RESULTS:0
 	CASE "ÎŠç"
 		RESULTS:0 = ’pÎŠç
@@ -419,17 +459,22 @@ ELSEIF ARG == [[ˆË•P]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡" && MARK:ARG:‰õŠyˆó <
 		RESULTS:1 = ’p’Êí
 	ENDSELECT
 ENDIF
+
+SIF SPRITECREATED(@"%•\Ž¦Œ`Ž®%_%•ž‘•%_”½”­_{CHARA}%“ÁŽê‰æ‘œ%") && MARK:CHARA:3
+	RESULTS:1 = ”½”­
+
 RETURNF RESULTS:0
 
 
 ;Ô–Ê‚·‚éðŒ
 @BLUSH(ARG)
 #FUNCTION
-SELECTCASE NO:ARG
-	CASE 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133
+
+IF SPRITECREATED(@"ŠçŠG_—‡_”­î_{ARG}")
 	SIF TCVAR:ARG:”­î
 	RETURNF 0
-ENDSELECT
+ENDIF
+
 SIF TCVAR:ARG:“DŒ || TCVAR:ARG:›Z–ò || TCVAR:ARG:”­î
 	RETURNF 1
 SIF GETPALAMLV(PALAM:ARG:DˆÓ, 15) >= 10
@@ -439,6 +484,7 @@ SIF GETPALAMLV(PALAM:ARG:—~î, 15) + CFLAG:ARG:—­‚Ü‚Á‚Ä‚é“x / 200 >= 8
 SIF CFLAG:ARG:‚¤‚Ó‚Ó && (GETPALAMLV(PALAM:ARG:—~î, 15) + CFLAG:ARG:—­‚Ü‚Á‚Ä‚é“x / 200 >= 5)
 	RETURNF 1
 RETURNF 0
+
 ;5–‡•\îƒpƒ^[ƒ“—p
 @TARGET_BLUSH_EXCEPTION(ARG)
 #FUNCTION
@@ -457,33 +503,58 @@ RETURNF 0
 
 @—‡•\Ž¦(ARG)
 #FUNCTION
-SIF !TEQUIP:ARG:ã”¼g’…ˆßó‹µ
+SIF NUDITYCHECK(ARG) == 0 && SPRITECREATED(@"“Á•ÊŠg’£_{ARG}")
 	RETURNF 1
+
+SIF !TEQUIP:ARG:ã”¼g’…ˆßó‹µ&& !SPRITECREATED(@"“Á•ÊŠg’£_{ARG}")
+	RETURNF 1
+
 SIF BATHROOM(CFLAG:ARG:Œ»ÝˆÊ’u)
 	RETURNF 1
+
 RETURNF 0
 
 ;“f‘§‚ÌðŒ
-@EXHALATION(ARG)
+@EXHALATION(ARG,•\Ž¦Œ`Ž®)
 #FUNCTION
-SIF !SPRITECREATED(@"ŠçŠG_—‡_“f‘§_{ARG}") || !—‡•\Ž¦(ARG)
+#DIMS •\Ž¦Œ`Ž®
+SIF FLAG:ŽžŠÔ’âŽ~
 	RETURNF 0
+
+IF  !SPRITECREATED(@"%•\Ž¦Œ`Ž®%_—‡_“f‘§_{ARG}") &&  !SPRITECREATED(@"%•\Ž¦Œ`Ž®%_“f‘§_{ARG}")
+ 	RETURNF 0
+ELSEIF !—‡•\Ž¦(ARG)  &&   !SPRITECREATED(@"“Á•ÊŠg’£_{ARG}")
+	RETURNF 0
+ENDIF
+
 SIF PALAM:ARG:—~î > 500000
 	RETURNF 1
+	
 RETURNF 0
 
 ;Š¾‚ÌðŒ
-@SWEAT(ARG)
+@SWEAT(ARG,•\Ž¦Œ`Ž®)
 #FUNCTION
 #DIM SPENT_TIME
-SIF !SPRITECREATED(@"ŠçŠG_—‡_Š¾_{ARG}") || !—‡•\Ž¦(ARG)
+#DIMS •\Ž¦Œ`Ž®
+
+IF  !SPRITECREATED(@"%•\Ž¦Œ`Ž®%_—‡_Š¾_{ARG}") &&  !SPRITECREATED(@"%•\Ž¦Œ`Ž®%_Š¾_{ARG}")
+ 	RETURNF 0
+ELSEIF !—‡•\Ž¦(ARG) && !SPRITECREATED(@"“Á•ÊŠg’£_{ARG}")
 	RETURNF 0
+ENDIF
+
+SIF UFUFU_START_TIME < 1
+	RETURNF 0
+
 SPENT_TIME = (TIME-UFUFU_START_TIME) / 60 
 IF SPENT_TIME < 0
 	SPENT_TIME += 24
 ENDIF
+
 SIF SPENT_TIME > 0
 	RETURNF 1
+
 RETURNF 0
 
 ;ƒLƒƒƒ‰‚²‚Æ‚Ì“ÁŽê•Ï‰»
@@ -533,17 +604,58 @@ CASE [[—H]]
 	SIF EQUIP:ARG:ã”¼gã’…‚Q == 3
 		LOCALS = 1
 CASE [[‰f•P]]
+	IF CFLAG:ARG:·‚µ‘Ö‚¦“K—p
+		IF NUDITYCHECK(ARG) == 1
+				LOCALS = _ƒpƒ“ƒCƒ`
+			SIF FLAG:—§‚¿ŠGŽí—Þ
+				LOCALS = _”¼—‡
+		ELSEIF NUDITYCHECK(ARG) == 2
+			LOCALS = _ƒuƒ‰
+			SIF FLAG:—§‚¿ŠGŽí—Þ
+				LOCALS = _‰º’…
+		ELSEIF NUDITYCHECK(ARG) == 3
+			LOCALS = _‰º’…
+		ELSEIF (BETWEENTIME(CFLAG:ARG:AQŽžŠÔ - 180, CFLAG:ARG:‹N°ŽžŠÔ + 30) && CFLAG:Œ»ÝˆÊ’u ==  CFLAG:ARG:‰ŠúˆÊ’u) || CFLAG:ARG:‡–°
+			LOCALS = _ƒpƒWƒƒƒ}
+			;‘f“G‚È‚sƒVƒƒƒcƒZƒbƒg‚©‚ç‚ÍA‚¨‚Í‚æ‚¤‚©‚ç‚¨‚â‚·‚Ý‚Ü‚Å“¦‚°‚ç‚ê‚È‚¢
+			SIF (BETWEENTIME(CFLAG:ARG:AQŽžŠÔ, CFLAG:ARG:‹N°ŽžŠÔ) && CFLAG:Œ»ÝˆÊ’u ==  CFLAG:ARG:‰ŠúˆÊ’u) && !CFLAG:ARG:‡–° && CFLAG:ARG:ˆß‘•ˆêŽž•ÏX == 62
+				LOCALS = _•Ï‚s
+		ELSEIF CFLAG:ARG:ˆß‘•ˆêŽž•ÏX == 62
+			LOCALS = _•Ï‚s
+		ELSE
+			LOCALS =
+		ENDIF
 	;‘f“G‚È‚sƒVƒƒƒcƒZƒbƒg
-	SIF CFLAG:ARG:ˆß‘•ˆêŽž•ÏX == 62
+	ELSEIF CFLAG:ARG:ˆß‘•ˆêŽž•ÏX == 62
 		LOCALS = 1
+	ENDIF
 CASE [[‹¿Žq]]
 ;	SIF –¢’èH
 ;		LOCALS = 1
+CASE [[‘å—d¸]]
+IF CFLAG:ARG:·‚µ‘Ö‚¦“K—p
+	IF  NUDITYCHECK(ARG) == 1
+			LOCALS = _ƒpƒ“ƒCƒ`
+		SIF FLAG:—§‚¿ŠGŽí—Þ
+			LOCALS = _”¼—‡
+		ELSEIF NUDITYCHECK(ARG) == 2
+			LOCALS = _ƒuƒ‰
+		SIF FLAG:—§‚¿ŠGŽí—Þ
+			LOCALS = _‰º’…
+		ELSEIF NUDITYCHECK(ARG) == 3
+			LOCALS = _‰º’…
+		ELSEIF (BETWEENTIME(CFLAG:ARG:AQŽžŠÔ-180, CFLAG:ARG:‹N°ŽžŠÔ+30) && CFLAG:Œ»ÝˆÊ’u ==  CFLAG:ARG:‰ŠúˆÊ’u) || CFLAG:ARG:‡–°
+			LOCALS = _ƒpƒWƒƒƒ}
+		ELSE
+			LOCALS =
+	ENDIF
+ENDIF
 ENDSELECT
 RETURNF LOCALS
 
-@“ÁŽê‰æ‘œ(ARG)
+@“ÁŽê‰æ‘œ(ARG,•ž‘•)
 #FUNCTIONS
+#DIMS •ž‘•
 LOCALS = 
 ;·•ª‰æ‘œƒtƒ@ƒCƒ‹‚ÅŠg’£‚³‚ê‚Ä‚¢‚é‚à‚Ì‚Í‚±‚Á‚¿
 ;‚½‚¾‚µ5–‡•\îƒpƒ^[ƒ“‚Íœ‚­iŒ»Ý‚Í•¶‚Æƒ}ƒ~ƒ]ƒEj
@@ -564,10 +676,22 @@ CASE [[ƒAƒŠƒX]]
 	;Œ»Ý‚Í‰æ‘œ‚ª—pˆÓ‚³‚ê‚Ä‚é‚¾‚¯
 	SIF 0
 		LOCALS = _2
+CASE [[“VŽq]]
+	;‹ô”“ú
+	SIF DAY:0 % 2 && FLAG:—§‚¿ŠGŽí—Þ
+		LOCALS = _1
+CASE [[‚Ê‚¦]]
+	;‹ô”“ú
+	SIF DAY:0 % 2 && FLAG:—§‚¿ŠGŽí—Þ
+		LOCALS = _1
 CASE [[Œd‰¹]]
 	;–žŒŽ‚Ì“ú‚Ì–é
 	SIF DAY:3 == 15 && INRANGE(TIME:2, 5, 7)
 		LOCALS = _2
+CASE [[j–­ŠÛ]]
+	;¬’ÆŽg—pŽž
+	SIF (TALENT:71:‘ÌŒ^ == 0 || TALENT:MASTER:‘ÌŒ^ == -5) && FLAG:—§‚¿ŠGŽí—Þ
+		LOCALS = _‘å
 CASE [[ƒwƒJ[ƒeƒBƒA]]
 	;‰©,ŒŽ‚É‚¢‚é‚Æ‚«i–²‚Ì¢ŠE‚¨‚æ‚ÑŽ©Žº‚ÍÔj
 	IF INRANGE(CFLAG:ARG:Œ»ÝˆÊ’u, 1050, 1099)
@@ -577,6 +701,18 @@ CASE [[ƒwƒJ[ƒeƒBƒA]]
 		LOCALS = _1
 	;Žc‚è‚ÍÔ
 	ENDIF
+CASE [[‰f•P]]
+	IF TALENT:ARG:”DP && CFLAG:ARG:·‚µ‘Ö‚¦“K—p
+		LOCALS = _1
+	ELSE
+		LOCALS =
+	ENDIF
+CASE [[‘å—d¸]]
+	IF TALENT:ARG:”DP && •ž‘• !="•ž_ƒpƒWƒƒƒ}" && CFLAG:ARG:·‚µ‘Ö‚¦“K—p
+			LOCALS = _1
+	ELSE
+			LOCALS =
+	ENDIF 
 ENDSELECT
 RETURNF LOCALS
 
@@ -601,7 +737,7 @@ CASE [[ƒiƒY[ƒŠƒ“]], [[‚Ê‚¦]], [[ƒGƒŒƒ“]], [[—Žq]], [[–¾—…]], [[ƒ‹ƒCƒY]], [[‚
 CASE [[”’˜@]], [[_Žq]], [[–…g]], [[—E‹V]], [[—HXŽq]], [[Œd‰¹]], [[ƒŒƒeƒB]], [[ˆê—Ö]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
-CASE [[ƒ€ƒ‰ƒT]], [[¯]], [[Â›M]], [[ˆË•P]], [[–L•P]], [[_ãY]], [[–²Žq]]
+CASE [[ƒ€ƒ‰ƒT]], [[¯]], [[Â›M]], [[—‹ŒÛ]], [[ˆË•P]], [[–L•P]], [[_ãY]], [[–²Žq]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
 CASE [[ƒ†ƒL]], [[—éŒè]], [[ƒTƒOƒ]]
@@ -642,32 +778,30 @@ IF FLAG:‰æ‘œ•\Ž¦
 			ENDIF
 			;Œ`Ž®‚ð‚Ð‚Æ‚Â‚¸‚ÂŒˆ‚ß‚Ä‚¢‚­,”\—Í•\Ž¦‰æ–Ê‚Å‚Í’Êíó‘Ô‚Å•\Ž¦
 			IF FLAG:—§‚¿ŠGŽí—Þ
-				•\Ž¦Œ`Ž® = ŠçŠG
+				•\Ž¦Œ`Ž® = %\@CFLAG:iID:·‚µ‘Ö‚¦“K—p && CFLAG:iID:•ÊŠç—L ? •ÊŠç # ŠçŠG\@%
 				ŒÅ’è•\Ž¦ƒTƒCƒY = 90
 			ELSE
-				•\Ž¦Œ`Ž® = —§‚¿ŠG
+				;•\Ž¦Œ`Ž® = —§‚¿ŠG
+				•\Ž¦Œ`Ž® = %\@CFLAG:iID:·‚µ‘Ö‚¦“K—p && CFLAG:iID:•Ê—§‚¿—L ? •Ê—§‚¿ # —§‚¿ŠG\@%
 				ŒÅ’è•\Ž¦ƒTƒCƒY = 100
 			ENDIF
 			ƒŠƒ\[ƒX–¼ = %•\Ž¦Œ`Ž®%_•ž_’Êí_{iID}
 			;‰æ‘œƒZƒbƒg
-			CALL ‰æ‘œƒZƒbƒg(ƒŠƒ\[ƒX–¼, 0, 0, ŒÅ’è•\Ž¦ƒTƒCƒY)
+			CALL ‰æ‘œ•\Ž¦(ƒŠƒ\[ƒX–¼, 0, 0, 0, ŒÅ’è•\Ž¦ƒTƒCƒY)
 		CASEELSE
-			CALL ‰æ‘œƒZƒbƒg("ƒ_ƒ~[", 0, 0)
+			CALL ‰æ‘œ•\Ž¦("ƒ_ƒ~[", 0, 0, 0, ŒÅ’è•\Ž¦ƒTƒCƒY)
 	ENDSELECT
-	CALL ‰æ‘œˆêÄ•\Ž¦("¶", 0, 0)
 
 	IF FLAG:‰æ‘œ˜g•\Ž¦
-		IF TALENT:iID:‹@Œ™ == -1
-			CALL ‰æ‘œƒZƒbƒg("ƒtƒŒ[ƒ€_“{‚è", 0, 0, 100)
-		ELSEIF TALENT:iID:‹@Œ™ == 1
-			CALL ‰æ‘œƒZƒbƒg("ƒtƒŒ[ƒ€_ÎŠç", 0, 0, 100)
-		ELSE
-			CALL ‰æ‘œƒZƒbƒg("ƒtƒŒ[ƒ€_’Êí", 0, 0, 100)
-		ENDIF
+		;IF TALENT:iID:‹@Œ™ == -1
+		;	CALL ‰æ‘œƒZƒbƒg("ƒtƒŒ[ƒ€_“{‚è", 0, 0, 100)
+		;ELSEIF TALENT:iID:‹@Œ™ == 1
+		;	CALL ‰æ‘œƒZƒbƒg("ƒtƒŒ[ƒ€_ÎŠç", 0, 0, 100)
+		;ELSE
+			CALL ‰æ‘œ•\Ž¦("ƒtƒŒ[ƒ€_’Êí", 0, 0, 0, ŒÅ’è•\Ž¦ƒTƒCƒY)
+		;ENDIF
 	ENDIF
-	CALL ‰æ‘œˆêÄ•\Ž¦("¶", 0, 0)
-	
-	CALL ‰æ‘œ•\Ž¦("ƒ_ƒ~[", "¶", 0, 0, 100, 1)
+	CALL ƒsƒNƒZƒ‹Ž©“®‰üs(ƒfƒtƒHƒ‹ƒgƒLƒƒƒ‰‰æ‘œ‰¡• * ŒÅ’è•\Ž¦ƒTƒCƒY / 100)
 	CALL ‰æ‘œ•`‰æI—¹
 ENDIF
 RETURN RESULT
@@ -731,20 +865,22 @@ RETURN RESULT
 @PrintOnanismImage(C_ID)
 #DIM C_ID
 #DIMS ShownImage
-#DIMS BBtest
-#DIM CONST •¶ŽšƒTƒCƒY = 15
+#DIMS ShownImageBB
 
-ShownImage = ŠçŠG_—‡_ƒIƒiƒj[_{C_ID}
+SIF !FLAG:‰æ‘œ•\Ž¦
+	RETURN RESULT
+
+ShownImage = \@CFLAG:C_ID:·‚µ‘Ö‚¦“K—p && CFLAG:C_ID:•ÊŠç—L ? •ÊŠç # ŠçŠG\@_—‡_ƒIƒiƒj[_{C_ID}
 
 SIF !SPRITECREATED(ShownImage)
 	ShownImage = ŠçŠG_—‡_”­î_{C_ID}
 
-ShownImage = %ChkBBresource(ShownImage, C_ID)%
+ShownImageBB = %ChkBBresource(ShownImage, C_ID)%
+SIF SPRITECREATED(ShownImageBB)
+	ShownImage = %ShownImageBB%
 
-HTML_PRINT @"%‰æ‘œ•\Ž¦’P“ÆHTML(ShownImage)%"
-FOR LOCAL:1,0,SPRITEHEIGHT(ShownImage)/•¶ŽšƒTƒCƒY
-	PRINTFORML 
-NEXT
+CALL ‰æ‘œ•\Ž¦(ShownImage, 0, 0, 0, ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä, 1)
+
 ;=========================================================
 ;ƒŠƒ\[ƒX–¼‚ð"—‡‹""•ž‹"‚É’uŠ·‚µ‚ÄƒXƒvƒ‰ƒCƒg‚ð’T‚·
 ;•\Ž¦‚·‚é‘O‚É‚±‚¢‚Â‚ðŠš‚Ü‚¹‚é‚±‚Æ‚É‚æ‚Á‚Ä‹“û·•ª‚É‚Å‚«‚é‚È‚ç’uŠ·‚·‚é
@@ -774,33 +910,181 @@ RETURNF test
 ;=========================================================
 ;	ƒRƒ}ƒ“ƒh‚©‚ç’Ç‰Á•\î‚ð•Ô‹p‚·‚é
 ;=========================================================
-@GET_EX_FACETYPE(ARG,CHARA, •ž‘•, •\Ž¦Œ`Ž®)
+@GET_EX_FACETYPE(ARG,CHARA, •ž‘•, •\Ž¦Œ`Ž®,“ÁŽê‰æ‘œ)
 #FUNCTIONS
 #DIMS •ž‘•
+#DIMS “ÁŽê‰æ‘œ
 #DIMS •\Ž¦Œ`Ž®
+#DIMS TEMPS,2
 #DIMS Plain
 #DIM CHARA
 
-Plain = %•\î•Ï‰»(CHARA, •ž‘•)%
+VARSET TEMPS
 
-SIF !FLAG:’Ç‰ÁƒGƒtƒFƒNƒg || FLAG:ŽžŠÔ’âŽ~ || •ž‘• != "—‡"
+
+Plain = %•\î•Ï‰»(CHARA, •ž‘•, •\Ž¦Œ`Ž®,“ÁŽê‰æ‘œ)%
+
+IF !FLAG:’Ç‰ÁƒGƒtƒFƒNƒg || FLAG:ŽžŠÔ’âŽ~
 	RETURNF Plain
-IF •\Ž¦Œ`Ž® == "•ÊŠç"
-	SIF !SPRITECREATED(@"•ÊŠç_—‡_ˆ¤•_{CHARA}")
-		RETURNF Plain
-ELSE
-	SIF !SPRITECREATED(@"ŠçŠG_—‡_ˆ¤•_{CHARA}")
-		RETURNF Plain
+
+ELSEIF SPRITECREATED(@"%•\Ž¦Œ`Ž®%_%•ž‘•%_â’¸_{CHARA}%“ÁŽê‰æ‘œ%") && !CFLAG:CHARA:‚¤‚Ó‚Ó && !CFLAG:CHARA:ƒCƒ^ƒYƒ‰ && â’¸”»’è2(CHARA) 
+	RESULTS:1 = â’¸
+	RETURNF Plain
+
+ELSEIF  !CFLAG:CHARA:‚¤‚Ó‚Ó
+	RETURNF Plain
+
 ENDIF
+
+TEMPS:0 = %Plain%
+TEMPS:1 = %RESULTS:1%
+
+SIF IS_SEXING(CHARA) && !INRANGE(SELECTCOM,0,15)
+GOTO SEXING
 
 SELECTCASE ARG
 	;ˆ¤•Œn
 	CASE 0 TO 15
-		RETURNF "ˆ¤•"
+		IF â’¸”»’è(CHARA)  && SPRITECREATED(@"%•\Ž¦Œ`Ž®%_%•ž‘•%_â’¸_{CHARA}%“ÁŽê‰æ‘œ%")
+			TEMPS:0 = â’¸
+			TEMPS:1 = ˆ¤•
+			IF RAND:3 == 0
+			TEMPS:0 = ˆ¤•
+			TEMPS:1 = â’¸
+			ENDIF
+		ELSE
+			TEMPS:0 = ˆ¤•
+		ENDIF
 	;«sŒn
 	CASE 60 TO 79
-		RETURNF "«s"
+		$SEXING
+		IF â’¸”»’è(CHARA)  && SPRITECREATED(@"%•\Ž¦Œ`Ž®%_%•ž‘•%_â’¸_{CHARA}%“ÁŽê‰æ‘œ%")
+			TEMPS:0 = â’¸
+			TEMPS:1 = «s
+			IF RAND:3 == 0
+			TEMPS:0 = «s
+			TEMPS:1 = â’¸
+			ENDIF
+		ELSE
+			TEMPS:0 = «s
+		ENDIF
 	;‚»‚Ì‘¼
 	CASEELSE
-		RETURNF Plain
+		IF â’¸”»’è(CHARA)  && SPRITECREATED(@"%•\Ž¦Œ`Ž®%_%•ž‘•%_â’¸_{CHARA}%“ÁŽê‰æ‘œ%")
+			TEMPS:0 = â’¸
+			TEMPS:1 = %PLAIN%
+			IF RAND:3 == 0
+			TEMPS:0 = %PLAIN%
+			TEMPS:1 = â’¸
+			ENDIF
+		ELSE
+
+		ENDIF
 ENDSELECT
+
+RESULTS:1 = %TEMPS:1%
+
+DEBUGPRINTFORML COM{ARG},CHARA{CHARA},S1%•ž‘•%,S2%•\Ž¦Œ`Ž®%,•\î1%TEMPS:0%,•\î2%RESULTS:1%
+
+RETURNF TEMPS:0
+
+@NUDITYCHECK(ARG)
+#FUNCTION
+#DIM NUDITY
+SIF ARG == -1
+ARG = TARGET
+
+NUDITY = 0
+
+;‘Sg‰º’…
+IF EQUIP:(ARG):9 > 0
+NUDITY += 3
+
+ELSEIF EQUIP:(ARG):10 > 0
+NUDITY += 3
+
+ELSE
+
+    ;‰º”¼g‰º’…
+    IF EQUIP:(ARG):5 > 0
+    NUDITY += 1
+
+    ELSEIF EQUIP:(ARG):6 > 0
+    NUDITY += 1
+
+    ENDIF
+
+    ;ã”¼g‰º’…
+    IF EQUIP:(ARG):7 > 0
+    NUDITY += 2
+
+    ELSEIF EQUIP:(ARG):8 > 0
+    NUDITY += 2
+
+    ENDIF
+
+ENDIF
+
+;ŠOˆß
+SIF EQUIP:(ARG):18 > 0
+NUDITY += 20
+
+;‘Sgã’…
+IF EQUIP:(ARG):13 > 0
+NUDITY += 9
+
+ELSEIF EQUIP:(ARG):14 > 0
+NUDITY += 9
+
+ELSE
+
+    ;ã”¼gã’…
+    IF EQUIP:(ARG):16 > 0
+    NUDITY += 5
+
+    ELSEIF EQUIP:(ARG):17 > 0
+    NUDITY += 5
+
+    ENDIF
+
+    ;‰º”¼gã’…
+    IF EQUIP:(ARG):11 > 0
+    NUDITY += 4
+    ELSEIF EQUIP:(ARG):12 > 0
+    NUDITY += 4
+
+    ;ƒXƒJ[ƒg
+    ELSEIF EQUIP:(ARG):13 > 0
+    NUDITY += 4
+
+    ELSEIF EQUIP:(ARG):14 > 0
+    NUDITY += 4
+    ENDIF
+
+ENDIF
+
+RETURNF NUDITY
+
+@IS_SEXING(ARG)
+#FUNCTION
+SIF !ARG
+	ARG = TARGET
+
+SIF TEQUIP:ARG:‚uƒZƒbƒNƒX == MASTER || TEQUIP:ARG:‚`ƒZƒbƒNƒX == MASTER || TEQUIP:MASTER:‚uƒZƒbƒNƒX == ARG || TEQUIP:MASTER:‚`ƒZƒbƒNƒX == ARG
+	RETURNF 1
+
+RETURNF 0
+
+@â’¸”»’è(CHARA)
+#FUNCTION
+#DIM CHARA
+RETURNF (NOWEX:CHARA:‚`â’¸ + NOWEX:CHARA:‚aâ’¸ + NOWEX:CHARA:‚bâ’¸ + NOWEX:CHARA:‚uâ’¸ + NOWEX:CHARA:‚lâ’¸)
+
+
+@â’¸”»’è2(CHARA)
+#FUNCTION
+#DIM CHARA
+	SIF EX:CHARA:–³Ž©Šo‚bâ’¸ + EX:CHARA:–³Ž©Šo‚uâ’¸ + EX:CHARA:–³Ž©Šo‚`â’¸ + EX:CHARA:–³Ž©Šo‚aâ’¸ + EX:CHARA:–³Ž©Šo‚lâ’¸ >= 20
+		RETURNF 1
+
+RETURNF 0

@@ -1301,6 +1301,9 @@ DO
 		TFLAG:RESULT = !TFLAG:RESULT
 	CASE 画像切り替え
 		FLAG:画像表示 = !FLAG:画像表示
+	CASE 98
+		SIF CFLAG:(CHARA_LIST:C_VIEW):別顔有 && CFLAG:(CHARA_LIST:C_VIEW):別立ち有
+			CFLAG:(CHARA_LIST:C_VIEW):差し替え適用 = !CFLAG:(CHARA_LIST:C_VIEW):差し替え適用
 	CASEELSE
 		$RETRY
 		REUSELASTLINE 無効な入力です
@@ -1395,25 +1398,12 @@ CALL BASIC_STATE(C_ID, OP)
 SELECTCASE PAGE
 CASE 0
 	CALL SHOW_SIZE(C_ID)
-	PRINTL [99] 画像切り替え
-	IF FLAG:画像表示
+	PRINTLC [99] 画像切り替え
+	SIF (FLAG:立ち絵種類 == 1 && CFLAG:C_ID:別顔有) || (FLAG:立ち絵種類 == 0 && CFLAG:C_ID:別立ち有)
+		PRINTFORMLC [98] 差し替え画像\@ CFLAG:C_ID:差し替え適用? ON# OFF\@
+	PRINTL
+	SIF FLAG:画像表示
 		CALL PRINT_STATE_IMAGE(C_ID)
-		IF FLAG:立ち絵種類
-			IF キャラ画像表示サイズ比 <= 50
-				PRINTL 
-				PRINTL 
-			ELSEIF キャラ画像表示サイズ比 <= 60
-				PRINTL 
-			ELSEIF キャラ画像表示サイズ比 >= 120
-				CLEARLINE 1
-			ENDIF
-			SIF TALENT:C_ID:行きずり
-				PRINTL 
-		ELSE
-			SIF キャラ画像表示サイズ比 <= 60
-				PRINTL 
-		ENDIF
-	ENDIF
 	CALL PRINT_STATE_CLOTH(C_ID)
 	
 	;道具というかアイテムだけど他が2文字だしねぇ

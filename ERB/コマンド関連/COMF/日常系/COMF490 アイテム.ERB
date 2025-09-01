@@ -210,12 +210,12 @@ SELECTCASE 使用アイテム
 			CFLAG:対象:徹夜 = 1
 			TCVAR:対象:お薬 = 1
 			LOCAL:1 ++
-	CASE 506
+	CASE 506	;精力剤『天元凸破』
 			PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
 			PRINTL おまえの×××で天を衝け！
-			CALL RECOVER(対象,200, "体力", "精力剤『天元凸破』による回復")
-			CALL RECOVER(対象,200, "気力", "精力剤『天元凸破』による回復")
-			CALL RECOVER(対象,600, "精力", "精力剤『天元凸破』による回復")
+			CALL RECOVER(対象,400, "体力", "精力剤『天元凸破』による回復")
+			CALL RECOVER(対象,300, "気力", "精力剤『天元凸破』による回復")
+			CALL RECOVER(対象,800, "精力", "精力剤『天元凸破』による回復")
 			TCVAR:対象:お薬 = 1
 			LOCAL:1 ++
 	CASE 507
@@ -311,6 +311,21 @@ SELECTCASE 使用アイテム
 			PRINTFORML みるみるうちに魔法植物が花開き、周囲に情欲を掻き立てる芳香が満ちる……
 			TFLAG:GG設置位置 = CFLAG:MASTER:現在位置
 			LOCAL:1 ++
+		ENDIF
+	CASE 517	;ポイズンボディ
+		IF TFLAG:ポイズンボディ > 0
+			PRINTFORML これ以上摂取したら肝機能障害になる
+			GOTO LOOP
+		ELSEIF HAS_PENIS(対象)
+			PRINTFORML %ITEMNAME:使用アイテム%を服用した
+			PRINTFORML ぐるぐると体内に渦巻く何かの感覚とともに、アソコが熱くなってきた……
+			PRINTFORML （%CALLNAME:MASTER%の精液に発情作用が付与　効果発揮中は射精時の体力・気力消費増加）
+			PRINTFORML %CALLNAME:MASTER%は頭痛・眩暈・吐き気・関節痛に襲われたが、健康より大事なものもあると心を強く持って耐えた
+			TFLAG:ポイズンボディ = 240
+			LOCAL:1 ++
+		ELSE
+			PRINTFORML このお薬は男性専用のようだ
+			GOTO LOOP
 		ENDIF
 	CASE 520
 			IF !TFLAG:キスマーク
@@ -548,7 +563,7 @@ RETURN 1
 ;1だとMASTERのみ、2だとあなた以外にも使える
 #FUNCTION
 SELECTCASE ARG
-	CASE 120 TO 123, 215, 364, 500, 510, 514, 515, 516, 520, 521, 530
+	CASE 120 TO 123, 215, 364, 500, 510, 514, 515, 516, 517, 520, 521, 530
 		RETURNF 1
 	CASE 212, 213, 352, 501 TO 503, 505 TO 509, 511, 512, 550, 626, 628, 630
 		RETURNF 2

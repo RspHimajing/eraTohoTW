@@ -14,7 +14,8 @@
 ;-------------------------------------------------
 ;処女喪失のチェック
 ;-------------------------------------------------
-IF TALENT:ARG:処女 == 1 && EXP_UP(1,ARG) > 0 && !TFLAG:2
+IF TALENT:ARG:処女 == 1 && EXP_UP(1,ARG) > 0 && !TFLAG:2 && GETBIT(TALENT:ARG:性別,0) ;まずＶがないと！みんな有るけど…念の為。
+
 	修飾語 = ""
 	IF ARG == MASTER
 		CFLAG:ARG:処女喪失相手 = TARGET
@@ -390,12 +391,15 @@ ENDIF
 ;					 8:自発的に
 ;					16:無自覚
 ;					32:買春
+#DIM 無理矢理シチュ
 #DIM シチュエーション
 #DIMS 修飾語
 #DIM 自分で
 
 VARSET LOCALS
 自分で = 0
+無理矢理シチュ = (TCVAR:ARG:無理矢理 && !(TALENT:ARG:愛欲 || TALENT:ARG:セフレ || TALENT:ARG:恋慕 || TALENT:ARG:思慕))
+;無理矢理状態で、キス合意はつかない。無理矢理だから！！！唇を許すわけ無いでしょ！！　ただし、陥落素質があればギリギリセーフ。
 
 ;キス未経験が無ければ帰る
 SIF !TALENT:ARG:キス未経験
@@ -460,6 +464,9 @@ ENDIF
 SIF TALENT:ARG:無知 && シチュエーション & 4
 	LOCALS:2 = %LOCALS:2%その意味もわからぬまま
 
+SIF 無理矢理シチュ
+	LOCALS:2 = %LOCALS:2%無理矢理で
+
 ;場所決定
 IF シチュエーション & 1
 	CSTR:ARG:ファーストキス位置 = デートからの帰り道
@@ -501,10 +508,10 @@ ELSE
 	CSTR:ARG:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%CSTR:ARG:ファーストキス位置%で%LOCALS:2%%LOCALS:0%%CALLNAME:キス相手%%LOCALS:1%%修飾語%ファーストキスを%LOCALS:3%￥ＢＲ%CSTR:ARG:ファーストキス喪失履歴%
 ENDIF
 ;既成事実もつけておく
-SIF ARG != MASTER && !(シチュエーション & 16)
+SIF ARG != MASTER && !(シチュエーション & 16) && !無理矢理シチュ
 	SETBIT CFLAG:ARG:既成事実, 0
 ;愛情経験もここで入れることにする
-SIF ARG != MASTER && !(シチュエーション & 16)
+SIF ARG != MASTER && !(シチュエーション & 16) && !無理矢理シチュ
 	EXP:ARG:愛情経験 += 5
 
 ;===================================================================================

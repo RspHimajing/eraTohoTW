@@ -34,9 +34,13 @@ NOWEX:キャラ登録番号:射精量 =BASE:キャラ登録番号:射精 * 10 / (ABL:キャラ登録番号
 
 NOWEX:キャラ登録番号:射精量 = NOWEX:キャラ登録番号:射精量 * 10 / (ABL:キャラ登録番号:Ｃ感覚 / 2 + 10)
 
-SIF 過剰射精
-	DOWNBASE:キャラ登録番号:体力 += 過剰射精 * 3
-
+IF 過剰射精
+	IF TFLAG:ポイズンボディ
+		DOWNBASE:キャラ登録番号:体力 += 過剰射精 * 5
+	ELSE
+		DOWNBASE:キャラ登録番号:体力 += 過剰射精 * 3
+	ENDIF
+ENDIF
 
 BASE:キャラ登録番号:精力 = MAX(0, BASE:キャラ登録番号:精力 - NOWEX:キャラ登録番号:射精量)
 TCVAR:キャラ登録番号:イきそう = 0
@@ -63,9 +67,13 @@ TEQUIP:キャラ登録番号:焦らしモード = 0
 SIF AT_HOME(キャラ登録番号)
 	YOGORE:(CFLAG:キャラ登録番号:現在位置) += 射精回数 * 50
 
-
-DOWNBASE:キャラ登録番号:体力 += LIMIT(NOWEX:キャラ登録番号:射精量 / 8, 10, 100)
-DOWNBASE:キャラ登録番号:気力 += LIMIT(NOWEX:キャラ登録番号:射精量 / 4, 20, 200)
+IF TFLAG:ポイズンボディ
+	DOWNBASE:キャラ登録番号:体力 += LIMIT(NOWEX:キャラ登録番号:射精量 / 4, 30, 300)
+	DOWNBASE:キャラ登録番号:気力 += LIMIT(NOWEX:キャラ登録番号:射精量 / 2, 40, 400)
+ELSE
+	DOWNBASE:キャラ登録番号:体力 += LIMIT(NOWEX:キャラ登録番号:射精量 / 8, 10, 100)
+	DOWNBASE:キャラ登録番号:気力 += LIMIT(NOWEX:キャラ登録番号:射精量 / 4, 20, 200)
+ENDIF
 
 ;MASTERでなければBASEやSOURCE等の処理を入れる
 SIF キャラ登録番号 == MASTER
@@ -227,6 +235,7 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 		欲求不満解消係数 = 1000 / MIN(100 + ABL:RECEIVER:膣射中毒 * 10,200)
 		CFLAG:RECEIVER:溜まってる度 -= SQRT(NOWEX:RECEIVER:膣内精液) * 欲求不満解消係数
 		CFLAG:RECEIVER:累計膣内精液 += NOWEX:RECEIVER:膣内精液
+		CALL POISONBODY(RECEIVER, SENDER, 1)
 		;SIF !TCVAR:RECEIVER:ピル
 		;PRINTFORML %CALLNAME:SENDER%が%CALLNAME:RECEIVER%に{NOWEX:RECEIVER:膣内精液}出した
 		CALL SAMEN_SHOOT3(NOWEX:RECEIVER:膣内精液 , SENDER, RECEIVER)
@@ -317,7 +326,7 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 		欲求不満解消係数 = 1000 / MIN(100 + ABL:RECEIVER:肛射中毒 * 10,200)
 		CFLAG:RECEIVER:溜まってる度 -= SQRT(NOWEX:RECEIVER:アナル内精液) * 欲求不満解消係数
 		CFLAG:RECEIVER:累計アナル精液 += NOWEX:SENDER:射精量
-
+		CALL POISONBODY(RECEIVER, SENDER, 2)
 	;手淫
 	CASE 3
 		EXP:RECEIVER:精液経験 += 1 + NOWEX:SENDER:射精
@@ -331,6 +340,9 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 			EXP:RECEIVER:精飲経験 ++
 			CFLAG:RECEIVER:累計精飲 += NOWEX:SENDER:射精量 / 2
 			CFLAG:RECEIVER:溜まってる度 -= NOWEX:SENDER:射精量 * ABL:RECEIVER:精液中毒 / 10 * (TALENT:RECEIVER:精愛味覚 + 1)
+			CALL POISONBODY(RECEIVER, SENDER, 31)
+		ELSE
+			CALL POISONBODY(RECEIVER, SENDER, 3)
 		ENDIF
 		;接触のリセット
 		TEQUIP:SENDER:指接触部位 = 0
@@ -360,6 +372,7 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 			CFLAG:RECEIVER:累計精飲 += NOWEX:SENDER:射精量 / 3
 			欲求不満解消係数 /= 2
 		ENDIF
+		CALL POISONBODY(RECEIVER, SENDER, 4)
 		CFLAG:RECEIVER:溜まってる度 -= SQRT(NOWEX:SENDER:射精量) * 欲求不満解消係数 / 4
 
 		;接触のリセット
@@ -368,6 +381,7 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 	CASE 5
 		EXP:RECEIVER:精液経験 += NOWEX:SENDER:射精 * 3
 		CFLAG:RECEIVER:累計ぶっかけ += NOWEX:SENDER:射精量
+		CALL POISONBODY(RECEIVER, SENDER, 5)
 		STAIN:RECEIVER:5 |= 4
 		IF FLAG:時間停止 == 1
 			CFLAG:RECEIVER:顔に精液 = 2
@@ -386,6 +400,7 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 	CASE 6
 		EXP:RECEIVER:精液経験 += NOWEX:SENDER:射精
 		CFLAG:RECEIVER:累計ぶっかけ += NOWEX:SENDER:射精量
+		CALL POISONBODY(RECEIVER, SENDER, 6)
 		STAIN:RECEIVER:Ｖ |= 4
 		;接触のリセット
 		TEQUIP:SENDER:Ｃ接触部位 = 0
@@ -393,10 +408,12 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 	CASE 7
 		EXP:RECEIVER:精液経験 += NOWEX:SENDER:射精
 		CFLAG:RECEIVER:累計ぶっかけ += NOWEX:SENDER:射精量
+		CALL POISONBODY(RECEIVER, SENDER, 7)
 	;体表
 	CASE 8
 		EXP:RECEIVER:精液経験 += NOWEX:SENDER:射精 * 2
 		CFLAG:RECEIVER:累計ぶっかけ += NOWEX:SENDER:射精量
+		CALL POISONBODY(RECEIVER, SENDER, 8)
 ENDSELECT
 SIF SHIRAHU(RECEIVER)
 	CALL ADDICTION_SOURCE(RECEIVER, SENDER)
@@ -559,3 +576,50 @@ SIF TEQUIP:MASTER:コンドーム
 ITEM:コンドーム --
 TEQUIP:MASTER:コンドーム = 1
 PRINTFORML %CALLNAME:MASTER%はコンドームをつけた 残り{ITEM:コンドーム}枚
+
+;===========================================
+;ポイズンボディの効果を規定 MASTER限定
+;POINTは射精箇所
+;===========================================
+@POISONBODY(RECEIVER, SENDER, POINT)
+#DIM RECEIVER
+#DIM SENDER
+#DIM POINT
+#DIM ゲージ増加
+
+ゲージ増加 = 0
+IF TFLAG:ポイズンボディ && SENDER == MASTER
+	SELECTCASE POINT
+		;膣内。粘膜吸収1.5倍。一番効果が出る
+		CASE 1
+			ゲージ増加 += NOWEX:SENDER:射精量 * 3 / 2
+		;アナル。粘膜吸収1.0倍。
+		CASE 2
+			ゲージ増加 += NOWEX:SENDER:射精量
+		;手淫。経皮0.2倍。一応効果はある程度
+		CASE 3
+			ゲージ増加 += NOWEX:SENDER:射精量 / 5
+		;手淫→舐め取り。粘膜0.5倍
+		CASE 31
+			ゲージ増加 += NOWEX:SENDER:射精量 / 2
+		;口。粘膜吸収1.0倍。飲みこぼしなどで減免はしない
+		CASE 4
+			ゲージ増加 += NOWEX:SENDER:射精量
+		;胸。経皮0.5倍。手よりは多い
+		CASE 5
+			ゲージ増加 += NOWEX:SENDER:射精量 / 2
+		;素股。粘膜？0.75倍
+		CASE 6
+			ゲージ増加 += NOWEX:SENDER:射精量 * 3 / 4
+		;足。経皮0.2倍。一応効果はある程度
+		CASE 7
+			ゲージ増加 += NOWEX:SENDER:射精量 / 5
+		;体表。経皮0.1倍。
+		CASE 8
+			ゲージ増加 += NOWEX:SENDER:射精量 / 10
+	ENDSELECT
+	;濃厚精液の場合は２倍に補正
+	SIF TALENT:SENDER:濃厚精液
+		ゲージ増加 *= 2
+ENDIF
+TCVAR:RECEIVER:ポイズンゲージ += ゲージ増加

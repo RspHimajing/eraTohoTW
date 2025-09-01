@@ -1,0 +1,185 @@
+@M_KOJO_IRAI_K42(ROLE, SCENE, IRAI_ID)
+#DIMS ROLE     ;キャラの立場、依頼者かそうでないか
+#DIMS SCENE    ;セリフの表示されるタイミング
+#DIM  IRAI_ID  ;依頼自体のID
+#DIM  CLIENT_ID;依頼者IDだけ抜き出したもの
+#DIM  CHK_ID   ;依頼IDだけ抜き出したもの
+CHK_ID    = IRAI_ID % 1000
+CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
+SELECTCASE ROLE
+CASE "CLIENT"
+	;一般依頼
+	IF IS_COMMON_IRAI(IRAI_ID)
+		SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+		CASE "一般依頼名"
+			SELECTCASE SCENE
+			CASE "依頼提示時"
+			;依頼を持ちかけられる時
+				PRINTFORML 「ねね、ちょっとお願いしたいことがあるんだけどさー…」
+				PRINTW 
+			CASE "依頼非受託時"
+			;内容だけ見て受託しなかった時
+				PRINTFORML 「ちょっ、受けてくれないのー？　ケチー！」
+				PRINTW 
+			CASE "依頼受託時"
+			;依頼を受託した時
+				IF TALENT:恋慕 || TALENT:恋人
+					PRINTFORML 「さすが%MASTERNAME:42%%UNICODE(0x2665) *1%　だから大好きー%UNICODE(0x2665) *1%
+					PRINTW 
+				ELSEIF TALENT:思慕
+					PRINTFORML 「さっすが%MASTERNAME:42%。好きになっちゃうかもー♪」
+					PRINTW 
+				ELSE
+					PRINTFORML 「ふふん、人間も妖怪も素直が一番ねー♪」
+					PRINTW 
+				ENDIF
+			CASE "依頼確認時"
+			;[366]で依頼内容を依頼人に確認した時
+				IF TALENT:恋慕 || TALENT:恋人
+					PRINTFORML 「ん、ド忘れしちゃった？　今度はちゃんと聞いておいてね♪」
+					PRINTW 
+				ELSEIF TALENT:思慕
+					IF TALENT:MASTER:年齢 == 2
+						PRINTFORML 「ついにボケちゃったのね…え、違う？　ド忘れしただけ？」
+						PRINTW 
+					ELSE
+						PRINTFORML 「アンタ、その歳でだいじょーぶ？　若年性ナントカじゃないでしょーね？」
+						PRINTW 
+					ENDIF
+				ELSE
+					PRINTFORML 「アンタねー…受けるなら受けるでちゃんとメモとかしときなさいよねー」
+					PRINTW 
+				ENDIF
+			CASE "依頼破棄時"
+			;受託した依頼を破棄する時
+				IF TALENT:恋慕 || TALENT:恋人
+					PRINTFORML 「ごめんね、無理して頼んじゃって。だいじょぶだいじょぶ、何とかするから」
+					PRINTW 
+				ELSEIF TALENT:思慕
+					PRINTFORML 「えー、アンタならやってくれると思ったのにぃ。ちょっとショックー」
+					PRINTW 
+				ELSE
+					PRINTFORML 「アンタにはガッカリしたわー。ま、そこまで期待もしてなかったけど」
+					PRINTW 
+				ENDIF
+			CASE "依頼実行直前"
+			;[367]で依頼を実行する時、実行処理の前に呼び出される
+			CASE "依頼実行直後"
+			;[367]で依頼を実行する時、実行処理の後に呼び出される
+			CASE "成功報告時"
+			;報告時（成功）
+			CASE "失敗報告時"
+			;報告時（失敗）
+			;この他、報告忘れや期限切れで失敗扱いになり後日依頼人に遭遇した際にも表示
+			ENDSELECT
+		ENDSELECT
+		RETURN
+	ENDIF
+	
+	;固有依頼
+	SELECTCASE STR_DATA_IRAI(IRAI_ID, "グルメリポート", CLIENT_ID)
+	;個々の依頼名で分岐
+	;SCENEのWAITに関する仕様
+	;WAIT無しでよい　　　　："依頼提示時", "依頼非受託時", "依頼確認時", "依頼破棄時", "成功報告時", "失敗報告時"
+	;
+	;以下の2つは実際にはCARRYOUTでの地の文処理との比較検討が必要
+	;WAITを入れたほうが適切："依頼実行直前", "依頼実行直後"
+	CASE "グルメリポート"
+		SELECTCASE SCENE
+		CASE "依頼提示時"
+		;依頼を持ちかけられる時
+			;恋慕以上でないと条件は満たされないのでアンタ呼ばわりはない
+			PRINTFORML 「ねね、%MASTERNAME:42%、お願いがあるんだけどさー」
+			PRINTFORML 「ちょっと人里の料理店で、人間の食事のレポートをしてきてくれない？」
+			PRINTW 
+			PRINTFORML 「あなたに渡したカメラで料理の写真を撮って、実際に食べた感想をまとめてほしーの」
+			PRINTFORML 「ホントは私が自分でやりたいんだけど、人里でおおっぴらに歩き回るのもどうかなーってカンジだし」
+			PRINTW 
+			PRINTFORML 「あ、もちろんタダじゃないよ？　ちゃんとお礼ははずむから！」
+			PRINTFORML 「どう？　お願いできる？」
+			PRINTW 
+		CASE "依頼非受託時"
+		;内容だけ見て受託しなかった時
+			PRINTFORML 「そっかぁー、こんなこと頼めるの、%MASTERNAME:42%しかいなかったからさぁ」
+			PRINTFORML 「文ぁ？　駄目駄目！　ゼッタイ後でとんでもないこと手伝わされるから！」
+			PRINTW 
+		CASE "依頼受託時"
+		;依頼を受託した時
+			PRINTFORML 「ホントー！？　ありがとー%MASTERNAME:42%、大好きー%UNICODE(0x2665) *1%」
+			PRINTW 
+		CASE "依頼確認時"
+		;[366]で依頼内容を依頼人に確認した時
+			PRINTFORML 「ん？　内容忘れちゃった？　えーっとね…」
+			PRINTW 
+		CASE "依頼破棄時"
+		;受託した依頼を破棄する時
+			PRINTFORML 「そっかぁー、残念だなぁ」
+			PRINTFORML 「今回だけってわけじゃないから、またお願いした時はヨロシクね♪」
+			PRINTW 
+		CASE "依頼実行直前"
+		;[367]で依頼を実行する時、実行処理の前に呼び出される
+			PRINTFORML いざ、実・食！
+		CASE "依頼実行直後"
+		;[367]で依頼を実行する時、実行処理の後に呼び出される
+			PRINTFORML いやー、食べた食べた…
+		CASE "成功報告時"
+		;報告時（成功）
+			PRINTFORML 「ありがとー♪　どれどれー…おぉっ、いーカンジじゃーん♪」
+			PRINTFORML 「これでフィーチャー面が埋まるわ！　ちゃんと%MASTERNAME:42%の署名入れとくからね♪」
+			PRINTFORML 「はいこれが謝礼とー、もう一つおまけ。ちゅっ%UNICODE(0x2665) *1%」
+			PRINTW 
+		CASE "失敗報告時"
+		;報告時（失敗）
+		;この他、報告忘れや期限切れで失敗扱いになり後日依頼人に遭遇した際にも表示
+			PRINTFORML 「%MASTERNAME:42%、例の件、忘れちゃったのー？」
+			PRINTFORML 「ちゃんと書いてくれてたら、私の新聞に掲載する予定だったんだけどなぁ」
+			PRINTFORML 「まー一応私が書いた記事で穴埋めしといたから問題はなかったけど、次はしっかりしてよねー？」
+			PRINTW 
+		ENDSELECT
+	ENDSELECT
+CASE "TARGET"
+	;ここで表示されるSCENEは"依頼実行直前", "依頼実行直後"だけです
+	;一般依頼
+	IF IS_COMMON_IRAI(IRAI_ID)
+		SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+		;個々の依頼名で分岐してください
+		CASE "一般依頼名"
+		;人物が鍵になっていた・もしくは場所にたまたま居合わせた
+			SELECTCASE SCENE
+			;TARGETが呼ばれるのはこのタイミングだけ
+			CASE "依頼実行直前"
+			CASE "依頼実行直後"
+			ENDSELECT
+		ENDSELECT
+		RETURN
+	ENDIF
+	SELECTCASE CSVCALLNAME(CLIENT_ID)
+	;依頼者のCALLNAMEによる分岐（CSV準拠）
+	CASE "依頼者"
+		SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+		CASE "固有依頼名"
+			SELECTCASE SCENE
+			CASE "依頼実行直前"
+			CASE "依頼実行直後"
+			ENDSELECT
+		ENDSELECT
+	ENDSELECT
+CASE "NO_REPORT"
+	;日数経過時、報告不要依頼を達成していた場合に呼ばれる口上
+	;ここで表示されるSCENEは"依頼報告不要"だけです
+	;SCENEが一つしか無いので分岐は不要
+	;また、必ず依頼主の口上が呼ばれます
+	;一般依頼
+	IF IS_COMMON_IRAI(IRAI_ID)
+		SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+		;個々の依頼名で分岐してください
+		CASE "一般依頼名"
+		CASE "お花に水をあげて"
+		CASE "誰かの落とし物"
+		ENDSELECT
+		RETURN
+	ENDIF
+	SELECTCASE STR_DATA_IRAI(IRAI_ID, "依頼名", CLIENT_ID)
+	CASE "固有依頼名"
+	ENDSELECT
+ENDSELECT

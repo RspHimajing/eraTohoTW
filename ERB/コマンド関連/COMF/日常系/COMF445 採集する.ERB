@@ -6,7 +6,7 @@
 #DIM 採集パワーT
 #DIM 土地の恵み
 #DIM CHARA
-
+#DIM 採集位置
 ;あからさまな人の敷地での無断採集はやめる
 SELECTCASE CFLAG:MASTER:現在位置
 	CASE 太陽の畑, 438
@@ -45,7 +45,7 @@ SIF ITEM:三粒の天滴
 	土地の恵み += 5
 
 ;採集パワー設定
-採集パワーM = 10 + TALENT:MASTER:採集Lv * 10 + ABL:MASTER:教養 * 5 + TFLAG:幸運補正 * 3
+採集パワーM = 10 + TALENT:MASTER:採集Lv * 10 + ABL:MASTER:教養 * 5 + TFLAG:幸運補正 * 10
 SIF ITEM:108
 	採集パワーM += 10
 
@@ -57,66 +57,22 @@ IF 採集パワーM >= 採集パワーT
 ELSE
 	採集パワー = 採集パワーT + (採集パワーM / 2)
 ENDIF
-
+採集位置 = GATHERING_SPOT(CFLAG:MASTER:現在位置)
 REPEAT 5
 	REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%と一緒に #  \@採集中.%"." * COUNT%
 	TWAIT 150, 1
 REND
 ;デバッグ用
-;LOCAL:6 = GATHERING_SPOT(CFLAG:MASTER:現在位置)
-;PRINTFORML {LOCAL:6}
+;PRINTFORML 採集位置{採集位置}
+;PRINTFORML 採集パワー{採集パワー}
 
 $TREASURSARCH
 
-;採集物の選出（LOCAL:1開始値、LOCAL:2終了値、LOCAL:3 増やす値）
-;ランダムで検索スタート位置をずらしたり、検索の向きを変えたりする
-SELECTCASE RAND:5
-	CASE 0
-		LOCAL:1 = 600 + RAND:40
-		LOCAL:2 = 707
-		LOCAL:3 = 1
-	CASE 1
-		LOCAL:1 = 706
-		LOCAL:2 = 599
-		LOCAL:3 = -1
-	CASE 2
-		LOCAL:1 = 640 - RAND:40
-		LOCAL:2 = 599
-		LOCAL:3 = -1
-	CASEELSE
-		LOCAL:1 = 600 + (5 * (RAND:9))
-		LOCAL:2 = 707
-		LOCAL:3 = 1
-ENDSELECT
+CALL Gathering_Drawing(採集位置, 採集パワー, 土地の恵み)
 
-FOR LOCAL:0, LOCAL:1, LOCAL:2, LOCAL:3
-	;アイテムが無名でなく、出現条件を満たし、所有数上限でない
-	SIF ITEMNAME:(LOCAL:0) == ""
-		CONTINUE
-	SIF ITEM:(LOCAL:0) == 99
-		CONTINUE
-	IF  GATHERING_PRODUCT(LOCAL:0, GATHERING_SPOT(CFLAG:MASTER:現在位置)) >= 1 && GATHERING_SEASON(LOCAL:0)
-		LOCAL:5 = ITEMPRICE:(LOCAL:0) + 1000
-		;採集パワー＋補正値 が √アイテム費用+1000 を上回ったら入手
-		IF 採集パワー + 土地の恵み >= SQRT(LOCAL:5)
-			採集物 = LOCAL:0
-			;価格10000を超える希少アイテムは１つしか手に入らない、それ以下の価格帯は採集パワーに応じて複数入手が可能に
-			SELECTCASE LOCAL:5
-				CASE 0 TO 2000
-					TFLAG:194 = MAX((RAND:(SQRT(採集パワー)) - 1), 1)
-				CASE 2001 TO 4000
-					TFLAG:194 = MAX((RAND:(SQRT(採集パワー)) - 2), 1)
-				CASE 4001 TO 7000
-					TFLAG:194 = MAX((RAND:(SQRT(採集パワー)) - 3), 1)
-				CASE 7001 TO 10999
-					TFLAG:194 = MAX((RAND:(SQRT(採集パワー)) - 4), 1)
-				CASEELSE
-					TFLAG:194 = 1
-			ENDSELECT
-			BREAK
-		ENDIF
-	ENDIF
-NEXT
+採集物 = RESULT:0
+TFLAG:194 = RESULT:1
+VARSET RESULT
 ;試行回数を１回増やす
 LOCAL:4 ++
 ;採集物が気に入らない場合は引き直し
@@ -145,15 +101,14 @@ SIF LOCAL:4 <= 3 && 採集物 == 0
 
 ;アイテム入手処理 99個以上にならないようにする
 IF 採集物 != 0
-	IF ITEM:(採集物) + TFLAG:194 > 99
-		ITEM:(採集物) = 99
-	ELSE
-		ITEM:(採集物) += TFLAG:194
-	ENDIF
+	LOCALS = %ITEMNAME:採集物%
+	CALL GET_ITEM(LOCALS, TFLAG:194 , 2)
 ENDIF
 
 ;基本の経験
 EXP:MASTER:採集経験 ++
+SIF !採集物
+	EXP:MASTER:採集経験 += 2
 SIF CHARA
 	EXP:CHARA:採集経験 ++
 
@@ -355,10 +310,8 @@ IF !IN_HOME(ARG) && !ARG:1
 		CASE 古木の大樹		;530
 			SIF MAIN_MAP != 5
 				RETURNF 6
-		CASE 630	;三途の川～冥界におけるマヨヒガ メインマップ実装時には書き換える必要あるかも
-			RETURNF 7
-		CASE 740	;妖怪の山・山麓におけるマヨヒガ
-			SIF MAIN_MAP != 7
+		CASE 630	;三途の川～冥界におけるマヨヒガ
+			SIF MAIN_MAP != 6
 				RETURNF 7
 		CASE 彼岸
 			RETURNF 8
@@ -434,10 +387,12 @@ ELSE
 			RETURNF 5
 		CASE 540
 			RETURNF 6
-		;冥界：彼岸
+		;冥界：彼岸、八雲邸玄関
 		CASE 604
 			RETURNF 8
-		;妖怪の山山麓：沢へ続く道、玄武の沢、中腹、大蝦蟇の池
+		CASE 630
+			RETURNF 7
+		;妖怪の山山麓：沢へ続く道、玄武の沢、中腹、大蝦蟇の池、地下間欠泉センター
 		CASE 702
 			RETURNF 9
 		CASE 703
@@ -446,6 +401,8 @@ ELSE
 			RETURNF 10
 		CASE 708
 			RETURNF 34
+		CASE 712
+			RETURNF 64
 		;妖怪の山山頂：頂上、滝の裏、湖畔、桃園
 		CASE 805
 			RETURNF 12
@@ -762,7 +719,11 @@ NEXT
 #FUNCTIONS
 SELECTCASE ARG
 CASE 1
-	LOCALS = 鎮守の森・妖精の大樹
+	IF MAIN_MAP == 0
+		LOCALS = 鎮守の森
+	ELSE
+		LOCALS = 妖精の大樹
+	ENDIF
 CASE 2
 	LOCALS = 斜角の竹林
 CASE 3
@@ -774,7 +735,11 @@ CASE 5
 CASE 6
 	LOCALS = 古木の大樹
 CASE 7
-	LOCALS = マヨヒガ
+	IF MAIN_MAP == 6
+		LOCALS = 八雲邸玄関
+	ELSE
+		LOCALS = マヨヒガ
+	ENDIF
 CASE 8
 	LOCALS = 彼岸
 CASE 9
@@ -784,13 +749,25 @@ CASE 10
 CASE 11
 	LOCALS = 麓の樹海
 CASE 12
-	LOCALS = 絶景の丘、頂上
+	IF MAIN_MAP == 8
+		LOCALS = 頂上
+	ELSE
+		LOCALS = 絶景の丘
+	ENDIF
 CASE 13
-	LOCALS = 天界、桃園
+	IF MAIN_MAP == 8
+		LOCALS = 桃園
+	ELSE
+		LOCALS = 天界
+	ENDIF
 CASE 14
 	LOCALS = 桃林～砂浜
 CASE 31
-	LOCALS = 霧の湖、湖畔(紅魔館)
+	IF MAIN_MAP == 3
+		LOCALS = 湖畔(紅魔館)
+	ELSE
+		LOCALS = 霧の湖
+	ENDIF
 CASE 32
 	LOCALS = 三途の川
 CASE 33
@@ -798,11 +775,23 @@ CASE 33
 CASE 34
 	LOCALS = 大蝦蟇の池
 CASE 35
-	LOCALS = 九天の滝、滝の裏
+	IF MAIN_MAP == 8
+		LOCALS = 滝の裏
+	ELSE
+		LOCALS = 九天の滝
+	ENDIF
 CASE 36
-	LOCALS = 山の湖、湖畔（妖怪の山山頂）
+	IF MAIN_MAP == 8
+		LOCALS = 湖畔（妖怪の山山頂）
+	ELSE
+		LOCALS = 山の湖
+	ENDIF
 CASE 37
-	LOCALS = 地獄の深道、川岸
+	IF MAIN_MAP == 9
+		LOCALS = 川岸（地底）
+	ELSE
+		LOCALS = 地獄の深道
+	ENDIF
 CASE 61
 	LOCALS = 墓地
 CASE 62
@@ -814,7 +803,11 @@ CASE 64
 CASE 65
 	LOCALS = 灼熱地獄跡
 CASE 66
-	LOCALS = 幻想風穴、縦穴の底
+	IF MAIN_MAP == 9
+		LOCALS = 縦穴の底
+	ELSE
+		LOCALS = 幻想風穴
+	ENDIF
 CASE 67
 	LOCALS = 静かの海
 CASEELSE
@@ -822,3 +815,78 @@ CASEELSE
 ENDSELECT
 
 RETURNF LOCALS
+
+@Gathering_Drawing(採集位置, 採集パワー, Modification)
+;RESULT:0	採集アイテム
+;RESULT:1	採集量
+#DIM 採集位置
+#DIM 採集パワー
+#DIM Chosen
+#DIM QTY
+#DIM Modification
+#DIM start			;抽選開始値
+#DIM end			;抽選終了値
+#DIM difference		;加算or減算
+Chosen = 0
+QTY = 0
+;採集物の選出
+;ランダムで検索スタート位置をずらしたり、検索の向きを変えたりする
+SELECTCASE RAND:5
+	CASE 0
+		start = 600 + RAND:40
+		end = 707
+		difference = 1
+	CASE 1
+		start = 706
+		end = 599
+		difference = -1
+	CASE 2
+		start = 640 - RAND:40
+		end = 599
+		difference = -1
+	CASEELSE
+		start = 600 + (5 * (RAND:9))
+		end = 707
+		difference = 1
+ENDSELECT
+
+FOR LOCAL:0, start, end, difference
+	;アイテムが無名でなく、出現条件を満たし、所有数上限でない
+	SIF ITEMNAME:(LOCAL:0) == ""
+		CONTINUE
+	IF ITEM:(LOCAL:0) == 99
+		DEBUGPRINTFORML 所持上限のため%ITEMNAME:(LOCAL:0)%をスキップ
+		CONTINUE
+	ENDIF
+	IF !GATHERING_SEASON(LOCAL:0)
+		DEBUGPRINTFORML 季節外れのため%ITEMNAME:(LOCAL:0)%をスキップ
+		CONTINUE
+	ENDIF
+	IF  GATHERING_PRODUCT(LOCAL:0, 採集位置) < 1
+		DEBUGPRINTFORML 位置が不適切なため%ITEMNAME:(LOCAL:0)%をスキップ
+		CONTINUE
+	ENDIF
+	LOCAL:5 = ITEMPRICE:(LOCAL:0) + 1000
+	;採集パワー＋補正値 が √アイテム費用+1000 を上回ったら入手
+	IF 採集パワー + Modification < SQRT(LOCAL:5)
+		DEBUGPRINTFORML 採集パワー不足なため%ITEMNAME:(LOCAL:0)%をスキップ
+		CONTINUE
+	ENDIF
+	DEBUGPRINTFORML %ITEMNAME:(LOCAL:0)%に決定
+	Chosen = LOCAL:0
+	;価格10000を超える希少アイテムは１つしか手に入らない、それ以下の価格帯は採集パワーに応じて複数入手が可能に
+	SELECTCASE LOCAL:5
+		CASE 0 TO 2000
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 1), 1)
+		CASE 2001 TO 4000
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 2), 1)
+		CASE 4001 TO 7000
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 3), 1)
+		CASE 7001 TO 9999
+			QTY = MAX((RAND:(SQRT(採集パワー)) - 4), 1)
+		CASEELSE
+			QTY = 1
+	ENDSELECT
+	BREAK
+NEXT
+RETURN Chosen, QTY

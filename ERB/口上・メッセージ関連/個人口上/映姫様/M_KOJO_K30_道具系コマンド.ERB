@@ -1,3 +1,4 @@
+;雛、ナズの口上構文参考にしてます
 ;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;道具系コマンド
 ;※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -214,7 +215,6 @@ RETURN 1
 
 ;==================================================
 ;44,バイブ
-;破瓜キャンセル口上働かないのでここだけ追記
 ;==================================================
 @M_KOJO_MESSAGE_COM_K30_44
 CALL TRAIN_MESSAGE
@@ -238,9 +238,10 @@ IF LOCAL
 	IF CFLAG:MASTER:イタズラ == 2 || FLAG:70
 		RETURN 1
 	ENDIF
-	IF LOCAL:1 && TALENT:処女
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
 		IF CFLAG:1801 == 1
 			IF TCVAR:破瓜 != 0
+				PRINTFORMW 「なんですか、その道具は……えっ、まさか」
 				PRINTFORMW 「だめです！絶対にだめ！そんな道具でなんてふざけてるの！？」
 				PRINTFORMW 「……本気、なの？…待って……いや、お願い…いやっ！」
 				PRINTFORMW 「やめてっ！…あああぁっ！！……」
@@ -251,18 +252,23 @@ IF LOCAL
 					SETBIT CFLAG:1800, 2
 				RETURN 1
 			ELSE
-				PRINTFORMW 「何、その道具……ひっ！…中で……震える……」
+				PRINTFORMW 「なんですか、その道具は……ひっ！
+				PRINTFORMW 「やだぁ…中……震えてる……」
 				RETURN 1
 			ENDIF
 		ELSE
 			IF TCVAR:破瓜 != 0
+				PRINTFORML 「なんですか、その道具は……えっ、まさか」
+				PRINTFORMW 「ちょっと、ちょっと待ってください！……ひっ！」
 				PRINTFORMW 「私は…道具に初めてを………いえ、何でもないです……」
 				RETURN 1
 			ELSE
-				PRINTFORMW 「何、その道具……ひっ！…中で……震える……」
+				PRINTFORMW 「なんですか、その道具は……ひっ！」
+				PRINTFORMW 「やだぁ…中……震えてる……」
 				RETURN 1
 			ENDIF
 		ENDIF
+		RETURN 1
 	ENDIF
 	;マグロスイッチオン
 	IF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
@@ -270,33 +276,88 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;基本セット
-	;装着
-	IF TEQUIP:バイブ
-		;恋慕
-		IF TALENT:恋慕
-			PRINTFORMW 
-			RETURN 1
-		;屈服3
-		ELSEIF MARK:不埒刻印 == 3
-			PRINTFORMW 
-			RETURN 1
+	;バイブ解除時
+	IF !TEQUIP:バイブ
+		IF EXP:Ｖ経験 > 70
+			IF RAND:2 == 1
+				PRINTFORML 「あっ、抜いちゃうの……だったら、次は…」
+				PRINTFORMW 「%K30_C_NAME(MASTER)%に、愛してもらいたいの」
+			ELSE
+				PRINTFORML 「……抜かないでぇ」
+				PRINTFORMW 「もっと貴方に、いじめてほしいんです…%UNICODE(0x2665)%」
+			ENDIF
+		;Ｖ経験40以上
+		ELSEIF EXP:Ｖ経験 > 40
+			PRINTFORML 「はぁ、はぁ……」
+			PRINTFORMW 「あっ……終わっちゃう、の？」
+		;Ｖ経験20以上
+		ELSEIF EXP:Ｖ経験 > 20
+			PRINTFORMW 「うぅっ……やっぱり、慣れないわ…」
 		;それ以外
 		ELSE
-			PRINTFORMW 
-			RETURN 1
+			PRINTFORMW 「やだっ、まだ……あそこに、何かささってる感じが…」
 		ENDIF
-	;解除
+	;%TINKO%引き抜いてからすぐ入れた
+	ELSEIF TCVAR:100 == MASTER
+			IF EXP:Ｖ経験 > 100
+				IF RAND:2 == 1
+					PRINTFORML 「はぅ……んっ%UNICODE(0x2665)%…ちがうとこ、当たってるっ！」
+					PRINTFORMDW バイブで身体の奥から掻き回され、映姫の表情もすぐに蕩けだした…
+				ELSE
+					PRINTFORML 「あはああっ%UNICODE(0x2665)%すごいっ！こっちも、すごいっ%UNICODE(0x2665)%」
+					PRINTFORMDL %CALLNAME:MASTER%がバイブから手を離すと、映姫の身体と同様にバイブがひくひくと動いている
+					PRINTFORMDW 映姫の膣がバイブを呑み込もうと咀嚼しているようにも見える…
+				ENDIF
+			ELSEIF EXP:Ｖ経験 > 20
+				PRINTFORMW 「あぅ…%UNICODE(0x2665)%道具でなんて、そんなぁ……」
+			ELSE
+				PRINTFORMW 「や、だ…道具じゃなくて、貴方のが…いいのに…」
+			ENDIF
 	ELSE
-		PRINTFORMW
+		IF ABL:Ｖ感覚 > 2
+			IF RAND:2 == 1
+				PRINTFORML 「入って……奥、届いてる…%UNICODE(0x2665)%」
+				PRINTFORMW 「ああっ%UNICODE(0x2665)%だめっ、だめっ！これっ…だめっ%UNICODE(0x2665)%」
+				PRINTFORMDW バイブを膣奥まで飲み込み、映姫は悲鳴ともつかぬ悦びの声を上げている…
+			ELSE
+				PRINTFORML 「お願い、早く挿れて…ください……%UNICODE(0x2665)%」
+				PRINTFORMDW 馴染ませてるのを焦らしと勘違いし、映姫がおねだりをしてきた…
+				PRINTFORMDL %CALLNAME:MASTER%はリクエストに応えるべく映姫の濡れそぼった肉壺にバイブを押し込んだ
+				PRINTFORMW 「ふああああぁっ%UNICODE(0x2665)%おくぅ、きもちいいのっ」
+			ENDIF
+		ELSEIF PALAM:潤滑 <= PALAMLV:1
+			PRINTFORML 「ちょっと待って……待って！無茶なこと、しないで…」
+			PRINTFORMDW まだほとんど濡れてない映姫の割れ目にバイブがいかにもキツそうだ…
+		ELSEIF EXP:Ｖ経験 > 20
+			IF RAND:2 == 1
+				PRINTFORML 「ぁ……あ…、どんどん…奥まで……はあああんっ%UNICODE(0x2665)%」
+				PRINTFORMDW バイブを全部受け入れたところで、映姫は大きな吐息を吐いた
+			ELSE
+				PRINTFORML 「ああぁっ%UNICODE(0x2665)%やだっ、こんなの…入ってきたら……」
+				PRINTFORMDW 不安そうな口ぶりとは裏腹に、映姫の膣はバイブをすんなり受け入れた…
+			ENDIF
+		ELSE
+			IF RAND:2 == 1
+				PRINTFORMW 「その道具、ちょっと怖いのよ……痛くしないでね？」
+			ELSE
+				PRINTFORML 「動くだけならいいんですが、その…震えるのが、あまり…」
+				PRINTFORMDW 映姫はバイブの微妙な振動にまだ慣れないようだ…
+			ENDIF
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1
 
 ;==================================================
 ;45,アナルバイブ
+;ナズ口上構文参考にして二本差し分岐も追加
 ;==================================================
 @M_KOJO_MESSAGE_COM_K30_45
-CALL TRAIN_MESSAGE
+IF FLAG:70 || CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+	CALL TRAIN_MESSAGE
+ELSE
+	CALL K30_TRAIN_MESSAGE_45
+ENDIF
 CALL M_KOJO_MESSAGE_COM_K30_45_1
 RETURN RESULT
 
@@ -309,12 +370,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
-	;初めて
-	;記入チェック
-	LOCAL:1 = 0
-	;-------------------------------------------------
 	IF FLAG:70
-		PRINTFORMW 
 		RETURN 1
 	ENDIF
 	;マグロスイッチオン
@@ -322,32 +378,197 @@ IF LOCAL
 		CALL K30_GASPING_MAGURO
 		RETURN 1
 	ENDIF
-	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
-		PRINTFORMW 
-		RETURN 1
-	ENDIF
 	;基本セット
-	;装着
-	IF TEQUIP:アナルバイブ
-		;時姦中
-		;恋慕
-		IF TALENT:恋慕
-			PRINTFORMW 
-			RETURN 1
-		;屈服3
-		ELSEIF MARK:不埒刻印 == 3
-			PRINTFORMW 
-			RETURN 1
-		;それ以外
-		ELSE
-			PRINTFORMW 
-			RETURN 1
-		ENDIF
 	;解除
+	IF !TEQUIP:アナルバイブ
+		SELECTCASE ABL:Ａ感覚
+			CASE IS > 4
+				CALL HPH_PRINT("「あっHPHあっ、あああっHPH……はぁ、はぁ……」", "W")
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「……おしりぃ、抜いちゃ、いやです」
+						PRINTFORMW 「ねぇ……もっと……%UNICODE(0x2665)%」
+					CASE 1
+						PRINTFORML 「今、抜いてしまったら、その…切なくて」
+						PRINTFORMW 「貴方のが、欲しいんです……」
+					CASE 2
+						PRINTFORML 「はぁ、はぁ……すごかった、です……%UNICODE(0x2665)%」
+				ENDSELECT
+			CASE 2, 3, 4
+				CALL HPH_PRINT("「んっHPH抜け…る……あんっHPH」", "W")
+				IF RAND:2 == 1
+					PRINTFORMW 「んんっ…終わ、り？……なのね…」
+				ELSE
+					PRINTFORMW 「…ひっ、拡がったままとか、恥ずかしいこといわないでっ！」
+				ENDIF
+			CASE 1
+				PRINTFORML 「だめっ！だめっ！見ないでっ！出ちゃう！…あっ、ああっ%UNICODE(0x2665)%」
+				PRINTFORMW 「…本当に、恥ずかしいの、見ないで…お願い…」
+			CASE 0
+				PRINTFORMW 「う、ぐぐぅ…ううぅ…ああっ！！」
+				PRINTFORML 「はぁ、はぁ、はぁ………」
+				PRINTFORMDW 映姫は肩で息をしたまま、しばらく目をあわせてくれなかった…
+		ENDSELECT
+	;装着
 	ELSE
-		PRINTFORMW
+		;二本差し
+		IF TEQUIP:50 == PLAYER || TEQUIP:バイブ
+			SELECTCASE ABL:Ａ感覚
+				CASE IS > 4
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORML 「あぁ…\@ TEQUIP:バイブ ? 前 # 貴方 \@のだけでも\@ ABL:Ｖ感覚 > 2 ? すごい # いっぱいな \@のに…お尻、にも…%UNICODE(0x2665)%」
+							CALL HPH_PRINT("「ぁっ…あっ、あああっHPH入ってくるうぅHPH」", "W")
+						CASE 1
+							PRINTFORM 「ああぁっ
+							CALL HPH_PRINT(@"HPH")
+							PRINTFORM いやっ、いやっ
+							CALL HPH_PRINT(@"HPH")
+							PRINTFORM いっしょに、うご\@ TEQUIP:バイブ ? かし # い \@
+							CALL HPH_PRINT("ちゃ、だめぇHPH」", "L")
+							IF TEQUIP:50 == PLAYER
+								PRINTFORMDW アナルバイブを咥え込むと映姫の膣内はさらに熱さと蠢きを増していった…
+							ELSE
+								PRINTFORMDW 二穴バイブがもたらす無機質な快感に、映姫は翻弄されよがり声を上げ続ける
+							ENDIF
+						CASE 2
+							CALL HPH_PRINT("「あっ、ああっHPHだめっ、だめぇHPHこんなのっ、だめぇHPH」", "L")
+							PRINTFORMD %CALLNAME:MASTER%は何がダメなのかとわざと意地悪く囁き
+							IF TEQUIP:バイブ
+								PRINTFORMDW 両方のバイブを抜き差しした…
+							ELSE
+								PRINTFORMDW 腰を\@ TEQUIP:体位 < 3 ? ゆっくり前後させ # 軽く突き上げ \@た…
+							ENDIF
+							CALL HPH_PRINT("「やあぁHPHなか、あたってぇHPHこすれてるぅHPHだめぇHPH」", "W")
+					ENDSELECT
+				CASE 2, 3, 4
+					IF RAND:2 == 1
+						CALL HPH_PRINT("「あっ…両方、入っちゃってる…ん、んんっHPH」", "W")
+						CALL HPH_PRINT("「これ…だめっ、癖になったら…だめっHPH」", "W")
+					ELSE
+						PRINTFORML 「こんなに、簡単に入って、気持ち…良くなってる…」
+						PRINTFORM 「あっ
+						CALL HPH_PRINT(@"HPH")
+						PRINTFORM だめっ…今\@ TEQUIP:バイブ ? 動かし # 貴方が動い\@
+						CALL HPH_PRINT("たら…HPH」", "W")
+					ENDIF
+				CASE 1
+					PRINTFORML 「ぁ、あぅう、きつい、けど……ぅうう」
+					PRINTFORMW 「あっ、待って…動か\@ TEQUIP:バイブ ? さ # \@ないで、そのまま…」
+					PRINTFORMW 「あっ……%UNICODE(0x2665)%」
+				CASE 0
+					PRINTFORMW 「ううっ…苦し、い…の…さすがに、無理…」
+			ENDSELECT
+		ELSE
+			;アナルバイブのみ
+			SELECTCASE ABL:Ａ感覚
+				CASE IS > 4
+					SELECTCASE RAND:3
+						CASE 0
+							CALL HPH_PRINT("「あっHPHすごい、おしりの奥まで…んっHPHんっHPH」", "W")
+							CALL HPH_PRINT("「おくぅHPHおなか、おくまでHPHふるえてるのっHPH」", "W")
+						CASE 1
+							PRINTFORMW 「…早く、挿れて…ください…我慢出来ないんです、お尻に…早く…%UNICODE(0x2665)%」
+							PRINTFORMDL 尻を切なげに揺らし挿入をねだる映姫には、えもいわれぬ色香が漂っている
+							PRINTFORMDW %CALLNAME:MASTER%はすぼまりにあてがったバイブを映姫の奥深くまで押し込んだ…
+							CALL HPH_PRINT("「―――っ！っHPHHPHいいっ！これ、すごいいぃHPHHPH」", "W")
+						CASE 2
+							PRINTFORMW 「準備、出来てますよ…早く、それで…掻き回してください…%UNICODE(0x2665)%」
+							PRINTFORMDL バイブを押し込むと映姫の肛門は柔軟に口を開き、するりとバイブを飲み込んでいく…
+							CALL HPH_PRINT("「あっHPHあっHPH…はぁぁHPHおしりぃ、はいってきたぁHPH」", "W")
+					ENDSELECT
+				CASE 2, 3, 4
+					IF RAND:2 == 1
+						PRINTFORML 「こんな恥ずかしいこと…不浄の穴に物を入れるだなんて…」
+						PRINTFORMDW 恨みがましくつぶやく映姫だが、あてがったバイブの振動にはぴくぴくと反応している…
+						PRINTFORMDL %CALLNAME:MASTER%はすぼまりにあてがったバイブをゆっくりと押し込んだ…
+						CALL HPH_PRINT("「う…ぁ…あ…あっ、あっHPHおなか、押されてる…HPH」", "W")
+					ELSE
+						PRINTFORML 「………ぅ…ぁ、うぅっ…ああぁっ%UNICODE(0x2665)%」
+						PRINTFORMDW アナルバイブを挿れられた映姫はなんとか快感をこらえようとしていた
+						PRINTFORMDL だが弱点を的確に苛む振動は、その覚悟をあっさりと破ってしまった…
+						CALL HPH_PRINT("「いいのHPH…私……お尻が、気持ちいいのっ…HPH」", "W")
+					ENDIF
+				CASE 1
+					PRINTFORML 「恥ずかしい…見ないで、見ないでください…あっ！」
+					PRINTFORMW 「ぁ…ぅぅ…、やっぱり…苦しい…」
+				CASE 0
+					PRINTFORMW 「う…ううぅ、苦し…いの、お願い…抜いて…」
+			ENDSELECT
+		ENDIF
 	ENDIF
 ENDIF
+RETURN 1
+;-------------------------------------------------
+;アナルバイブ地の文＠淫乱がないと地の文分岐が半分も拾えないのはもったいないと思って
+@K30_TRAIN_MESSAGE_45
+DRAWLINE
+RESULT = 1
+;解除時
+IF !TEQUIP:アナルバイブ
+	PRINTFORML 映姫のアヌスからアナルバイブを抜いた
+	PRINTFORM 映姫は
+	SELECTCASE ABL:Ａ感覚
+		CASE IS > 4
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORM 秘唇と口から涎をたらしながら、%HIP(TARGET)%を広げ続け
+				CASE 1
+					PRINTFORM 潤んだ瞳で懇願するようにお尻を振っ
+				CASE 2
+					PRINTFORM 蕩けきった表情をうかべ脱力し
+			ENDSELECT
+		CASE 2, 3, 4
+			IF RAND:2 == 1
+				PRINTFORM 少し名残惜しそうに%HIP(TARGET)%を揺らし
+			ELSE
+				PRINTFORM お尻をもじもじさせつつも、どこかほっとした表情をうかべ
+			ENDIF
+		CASE 1
+			PRINT 強制的な排泄感に頬を染め
+		CASE 0
+			PRINT 刺激に辛そうな表情で耐え
+	ENDSELECT
+	PRINTFORML ている…
+ELSE
+	PRINTFORM 映姫の
+	SIF TEQUIP:0 & 2
+		PRINTFORM %SHOW_BOTTOM(TARGET,2)%をずらし、
+	PRINTFORML 菊穴にアナルバイブをあてがった…
+	PRINTFORM 映姫は
+	SELECTCASE ABL:Ａ感覚
+		CASE IS > 4
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORM とろけきった表情で、自らの%HIP(TARGET)%を広げ
+				CASE 1
+					PRINTFORM 挿入を待ち焦がれるように腰をくねらせ
+				CASE 2
+					PRINTFORM 頬を染め、%HIP(TARGET)%を期待に揺らめかせ
+			ENDSELECT
+		CASE 2, 3, 4
+			IF RAND:2 == 1
+				PRINTFORM すぼまりに与えられるバイブの刺激に身体を震わせ
+			ELSE
+				PRINTFORM 期待と否定の入り混じったような複雑な表情をし
+			ENDIF
+		CASE 1
+			PRINTFORM 恥じらいに染まった顔を伏せ
+		CASE 0
+			PRINTFORM 不浄の穴を犯される恥辱と屈辱感にまみれた表情をし
+	ENDSELECT
+	PRINTFORML ている…
+	SIF TEQUIP:バイブ
+		PRINTFORM 前の穴にもバイブを咥えこんだ
+	PRINTFORM 映姫の
+	SIF TEQUIP:50 == PLAYER
+		PRINTFORM 熱い膣内を味わいながら、
+	SIF PALAM:潤滑 >= PALAMLV:4
+		PRINT ぬかるんだ
+	PRINTFORML アヌスにバイブを挿し込んだ
+ENDIF
+PRINTFORMW 
+CALL K30_COMPENSATE_MESSAGE
 RETURN 1
 
 ;==================================================
@@ -570,34 +791,67 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	;-------------------------------------------------
-	;小分岐
-	;-------------------------------------------------
-	;初めて
-	;記入チェック
-	LOCAL:1 = 0
-	;-------------------------------------------------
+	PRINTFORML 
 	IF FLAG:70
-		PRINTFORMW 
 		RETURN 1
-	ENDIF
-	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
-		PRINTFORMW 
+	;マグロスイッチ
+	ELSEIF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+		SIF TEQUIP:PLAYER:コンドーム
+			CALL K30_GASPING_MAGURO
 		RETURN 1
-	ENDIF
-	;基本セット
-	;恋慕
-	IF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	;装着時
+	ELSEIF TEQUIP:PLAYER:コンドーム
+		;中出しOK時
+		IF !K30_CREAMPIE()
+			IF ABL:膣射中毒
+				PRINTDATAW
+					DATAFORM 「……無くても、大丈夫ですよ」
+					DATAFORM 「……やっぱり、迷ってます？」
+					DATAFORM 「……出される時の、あの感覚……私も、嫌いじゃないですが」
+					DATAFORM 「やっぱり、つけます……？」
+					DATAFORM 「そうですよね、つけた方が安心ですよね……」
+					DATAFORM 「……そうするべき、なんでしょうか……」
+				ENDDATA
+			ELSE
+				PRINTDATAW
+					DATAFORM 「その方がいいですね」
+					DATAFORM 「そうするべき、ですかね…」
+					DATAFORM 「そっちの方が、いいのでしょうか…」
+					DATAFORM 「そっちの方が安心できますね」
+				ENDDATA
+			ENDIF
+			;Ａ挿入慣れてるか見る
+			SIF !ABL:肛射中毒 && ABL:Ａ感覚 < 2
+				RETURN 1
+			PRINTFORML 
+			PRINTFORML 「………」
+			PRINTFORMW 「……もし、よかったら」
+			;0にも100にもならない適当な判定
+			IF MIN(ABL:肛射中毒, 7) < NOISE3(GETTIME(), 9)
+				PRINTFORMW 「…ごめんなさい。なんでもないの」
+			ELSE
+				PRINTDATAW
+					DATAFORM 「……おしり、なら、いくらでも…いいのよ」
+					DATAFORM 「…おしり、なら…大丈夫だから…」
+					DATAFORM 「……おしりに、そのまま、いれませんか」
+				ENDDATA
+				PRINTFORMDW おねだりしてから映姫は耳まで真っ赤にしている…
+			ENDIF
+		;中出しNG時
+		ELSE
+			PRINTDATAW
+				DATAFORM 「ありがとう。安心できるわ」
+				DATAFORM 「よかった。ちゃんとしてくれて」
+				DATAFORM 「そうね。出来てしまったら困りますから」
+			ENDDATA
+		ENDIF
+	;取り外し時
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		IF !K30_CREAMPIE()
+			PRINTFORMW 「…一枚無駄になったわね」
+		ELSE
+			PRINTFORMW 「…せっかく付けたのに、外してどうするんですか」
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1

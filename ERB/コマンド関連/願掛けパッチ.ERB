@@ -130,17 +130,13 @@ IF 総計 < 必要枚数
 	PRINTFORML 所望している枚数に{必要枚数 - 総計}枚足りない
 	RETURN -1
 ENDIF
+
+LOCALS = 捧げる
+SIF ダブり < 必要枚数
+	LOCALS = ダブってないのも使うことになるけど捧げる
 $LOOP
-PRINTL [0] 捧げない
-IF 総計 >= 必要枚数
-	IF ダブり >= 必要枚数
-		PRINTL [1] 捧げる
-	ELSE
-		PRINTL [1] ダブってないのも使うことになるけど捧げる
-	ENDIF
-ENDIF
-INPUT
-IF RESULT == 1 && 総計 >= 必要枚数
+CALL ASK_M("捧げない",1,@"LOCALS",総計 >= 必要枚数)
+IF RESULT == 1
 	FOR LOCAL, 0, MAXPANTS
 		IF CFLAG:ARG:(パンツ管理 + LOCAL) > 1
 			捧げる枚数 = MIN(CFLAG:ARG:(パンツ管理 + LOCAL) - 1,(必要枚数 - 捧げた枚数))
@@ -188,6 +184,8 @@ IF RESULT == 1 && 総計 >= 必要枚数
 				NEXT
 				CFLAG:子宝補正 ++
 			ENDIF
+			SIF TALENT:妊娠願望
+				CFLAG:子宝補正 ++
 			SIF TALENT:恋人
 				CFLAG:子宝補正 ++
 			FLAG:子宝祈願 = TARGET
@@ -197,6 +195,7 @@ IF RESULT == 1 && 総計 >= 必要枚数
 			EXP:ARG:嗜虐快楽経験 = MAX(EXP:ARG:嗜虐快楽経験 - 200, 0)
 	ENDSELECT
 	PRINTFORML %CALLNAME:MASTER%が秘蔵のコレクションを並べて祈ると、この世ならぬ炎が{必要枚数}枚のパンツを燃えカスひとつ残さず焼き尽くした！
+	FLAG:篤信 += 必要枚数
 	IF ARG:1 == 7
 		CALL COLORMESSAGE(@"%CALLNAME:ARG%のサドっ気が下がった",C_YELLOW,2,1)
 		CALL COLORMESSAGE(@"%CALLNAME:ARG%の嗜虐快楽経験が下がった",C_YELLOW,2,1)

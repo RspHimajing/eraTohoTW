@@ -162,7 +162,7 @@ IF LOCAL:1 && (CFLAG:(LOCAL:1):うふふ || CFLAG:(LOCAL:1):イタズラ)
 			CALL KOJO_MESSAGE_SEND("EVENT",6,ARG,LOCAL:1,4)
 			;見られた人（最も地位の高いTARGETで代表）
 			CALL KOJO_MESSAGE_SEND("EVENT",7,LOCAL:1,ARG,4)
-		ELSEIF TALENT:ARG:無知 && !CFLAG:ARG:既成事実 & 合意_うふふ
+		ELSEIF TALENT:ARG:無知 && !(CFLAG:ARG:既成事実 & 合意_うふふ)
 		;無知かつうふふ未経験
 			IF NOZOKI
 				PRINTFORMW %CALLNAME:ARG%は%NAME_FROM_PLACE(CFLAG:ARG:現在位置)%から%CALLNAME:MASTER%たちの行為を\@ TALENT:ARG:羞恥心 > 0 ? 顔を赤くしながらも、食い入るように# 興味深げに\@眺めている……
@@ -399,17 +399,19 @@ ENDIF
 
 自宅地域 = CFLAG:ARG:自宅位置 / 100
 現在地域 = GET_MAPID(CFLAG:MASTER:現在位置)
-
+;仕事がある日は誘わない
+SIF !CHARA_HOLIDAY(ARG)
+	RETURN
 SIF GROUPMATCH(TIME:5, 5, 9)
 	RETURN
 SIF !AT_HOME(MASTER)
 	RETURN
-IF (TALENT:ARG:恋慕 || TALENT:ARG:思慕) && CFLAG:ARG:宴会参加 && TFLAG:宴会場 / 100 != MAIN_MAP && TFLAG:宴会場 / 100 != 現在地域
+IF (TALENT:ARG:恋慕 || TALENT:ARG:思慕) && CFLAG:ARG:宴会参加 && TFLAG:宴会場 / 100 != MAIN_MAP && TFLAG:宴会場 / 100 != 現在地域 && (FLAG:開始日 - DAY) == 0
 	目的地 = TFLAG:宴会場 / 100
 	PRINTFORML %CALLNAME:ARG%から今日宴会のある%GET_MAPNAME(目的地)%に誘われた
 	GOTO INVITE_ENKAI
 ENDIF
-IF CHARA_HOLIDAY(ARG) && TALENT:ARG:恋慕 && !RAND:5 && !CFLAG:ARG:宴会参加
+IF TALENT:ARG:恋慕 && !RAND:5 && !CFLAG:ARG:宴会参加
 	IF CFLAG:ARG:溜まってる度 >= (700 + TALENT:ARG:羞恥心 * 150) && !CFLAG:ARG:神社在住 && !CFLAG:ARG:自宅位置
 		PRINTFORML %CALLNAME:ARG%から部屋に来ないかと誘われた
 		CALL KOJO_MESSAGE_SEND("EVENT",27,ARG,3,自宅地域)

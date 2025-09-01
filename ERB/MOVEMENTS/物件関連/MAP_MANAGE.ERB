@@ -34,7 +34,12 @@ TRYCALLFORM MAP_VIEWING_{MAIN_MAP}
 ;------------------------------------------
 @GETMAP(ARG)
 IF MAIN_MAP == GET_MAPID(ARG)
-	TRYCALLFORM GETMAP_{MAIN_MAP}(ARG)
+	IF TALENT:MASTER:居場所察知 && FLAG:察知モード == 1
+		SIF ROOMDATA:(ARG % 100) & 場所_モブ
+			SETCOLOR C_D_PINK
+		TRYCALLFORM GETMAP_{MAIN_MAP}(ARG)
+	ENDIF
+	CALL GETMAP_YOGORE(ARG)
 ELSE
 ENDIF
 ;------------------------------------------
@@ -136,8 +141,10 @@ RETURNF 0
 ;メンバーの起床時間再設定
 ;
 IF !引っ越し
-	SIF ゲーム開始処理中 || ゲーム引き継ぎ処理中
-		CALL ROOMSETTING_0
+	IF ゲーム開始処理中 || ゲーム引き継ぎ処理中
+		MAIN_MAP = 0
+		TRYCALLFORM ROOMSETTING_{MAIN_MAP}
+	ENDIF
 	設定前MAIN_MAP = MAIN_MAP
 	設定前酒虫 = 拠点_酒虫
 	設定前初期位置 = デフォルト初期位置

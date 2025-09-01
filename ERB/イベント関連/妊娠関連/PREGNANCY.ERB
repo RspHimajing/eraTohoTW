@@ -22,24 +22,24 @@ IF !TALENT:MASTER:万能孕ませ
 	IF (TALENT:ARG:鬼 || TALENT:ARG:吸血鬼)
 		妊娠必要値 = 10000 - 3000 * TALENT:MASTER:鬼孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
-			妊娠必要値 = 妊娠必要値 * MAX(60 - 2 * CFLAG:ARG:子宝補正, 10) / 50
+			妊娠必要値 = 妊娠必要値 * MAX(120 - 4 * CFLAG:ARG:子宝補正, 5) / 100
 	ELSEIF TALENT:ARG:天狗
 		妊娠必要値 = 5000 - 2000 * TALENT:MASTER:天狗孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
-			妊娠必要値 = 妊娠必要値 * MAX(30 - 2 * CFLAG:ARG:子宝補正, 10) / 20
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
 	ELSEIF TALENT:ARG:妖精
 		妊娠必要値 = 4000 - 1500 * TALENT:MASTER:妖精孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
-			妊娠必要値 = 妊娠必要値 * MAX(30 - 2 * CFLAG:ARG:子宝補正, 10) / 20
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
 	ELSEIF TALENT:ARG:神霊
 		妊娠必要値 = 20000 - 15000 * TALENT:MASTER:神霊孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
-			妊娠必要値 = 妊娠必要値 * MAX(50 - 2 * CFLAG:ARG:子宝補正, 10) / 50
+			妊娠必要値 = 妊娠必要値 * MAX(100 - 4 * CFLAG:ARG:子宝補正, 5) / 100
 	ELSEIF TALENT:ARG:付喪神
 	;基本必要値は妖精より高いが道具使用経験によって下がる
 		妊娠必要値 = MAX(5000 - EXP:MASTER:道具使用経験 * (1 + TALENT:MASTER:付喪神孕ませ), 2000)
 		SIF CFLAG:ARG:子宝補正 >= 5
-			妊娠必要値 = 妊娠必要値 * MAX(30 - 2 * CFLAG:ARG:子宝補正, 10) / 20
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
 	ELSEIF TALENT:ARG:蓬莱人
 	;願掛けによる影響が相対的にでかい
 		妊娠必要値 = 200000
@@ -53,15 +53,13 @@ IF !TALENT:MASTER:万能孕ませ
 			妊娠必要値 /= 10
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(60 - 2 * CFLAG:ARG:子宝補正, 1) / 100
-	ELSEIF TALENT:ARG:人間 == 3
-		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500) / 10 * (10 + TALENT:MASTER:巫女孕ませ)
 	ELSEIF TALENT:ARG:人間
 		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500)
 	ELSE
-		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500) / 10 * (10 + TALENT:MASTER:妖怪孕ませ)
+		妊娠必要値 = MAX(3000 - CFLAG:ARG:子宝補正 * 10, 500)
 	ENDIF
 ELSE
-	妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 12, 500)
+	妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 12, 100)
 ENDIF
 SIF FLAG:抱負 == 6
 	妊娠必要値 = 妊娠必要値 / 2
@@ -73,6 +71,8 @@ SIF TALENT:ARG:行きずり
 	妊娠必要値 /= 4
 SIF TALENT:MASTER:濃厚精液
 	妊娠必要値 /= 4
+SIF TALENT:ARG:妊娠願望
+	妊娠必要値 = 妊娠必要値 * 8 / 10
 
 IF 充填率(ARG,4) > 20
 	SETCOLOR C_CREAM
@@ -110,7 +110,7 @@ IF 充填率(ARG,4) > 20
 	ENDIF
 ENDIF
 SETFONT
-IF MIN(充填率(ARG,4),100) * ESTRUS_CYCLE(ARG) / 100 > RAND:妊娠必要値
+IF MIN(充填率(ARG,4),100) * REAL_ESTRUS_CYCLE(ARG) / 100 > RAND:妊娠必要値
 	CFLAG:ARG:妊娠経過日数 = 1
 	SIF FLAG:抱負 == 6
 		FLAG:抱負 = 9
@@ -268,6 +268,10 @@ ELSEIF CFLAG:ARG:妊娠経過日数 == 20
 	PRINTFORML %CALLNAME:ARG%は子供を身篭った様だ
 	PRINTFORMW %CALLNAME:ARG%は[妊娠]した様だ。
 	TALENT:ARG:妊娠 = 1
+	IF TALENT:ARG:妊娠願望
+		TALENT:ARG:妊娠願望 = 0
+		PRINTFORMW %CALLNAME:ARG%は[妊娠願望]を失った
+	ENDIF
 	CALL CHANGE_N_STATUS(ARG)
 
 	;自覚で分岐
