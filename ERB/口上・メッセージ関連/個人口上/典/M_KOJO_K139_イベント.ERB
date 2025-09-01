@@ -23,31 +23,33 @@
 
 ;### 口上存在判定 ###################################
 @M_KOJO_K139(ARG)
-;ここでRESULTSを設定すると他の同キャラ口上を突っ込まれても正常動作する。
+;別人版を作成する際はこのテンプレではなく別人版用口上テンプレをご利用ください
 
-;RESULTS = _TEST_
+;口上存在判定です、けしてコメントアウトしないでください
+;他の処理は一切行わないように
+RETURN 1
 
-;と設定すると、"EVENT"系イベントだと
-;M_KOJO_TEST_EVENT_K139_1() とかで呼ばれる…はず。（未テスト機能）
-
-;ここでCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
-
-;コメントアウトを外して眠姦口上有、時間停止口上有に1を入れると、それぞれ時間停止時、眠姦時、なりきり時にコマンド口上が読み込まれるように
-;入れないと時間停止時、眠姦時、なりきり時は一切喋りません
-
-;破瓜キャンセル口上有に1を入れると、@M_KOJO_EVENT_K139_LOST_VIRGIN_STOPでキャンセルの成否を操作できます
-;口上内抱き寄せ判定_初回と口上内抱き寄せ判定_通常に1を入れるとM_KOJO_EVENT_K139_PERMISSIONで押し倒しの成否を操作できます
-
+;### 口上基本フラグ設定 #############################
+@M_KOJO_FLAGSETTING_K139
+;基本フラグ設定はここで行ってください
+;共通の口上フラグは必要な箇所のコメントアウトを外してご利用ください
+;口上専用フラグはご自由に
 ;Xにはキャラ番号を入れてください
 
+;眠姦口上有、時間停止口上有、なりきりに1を入れると、それぞれ時間停止時、眠姦時、なりきり時にコマンド口上が読み込まれるように
+;入れないと時間停止時、眠姦時、なりきり時は一切喋りません
 ;CFLAG:X:眠姦口上有 = 0
 ;CFLAG:X:時間停止口上有 = 0
 ;CFLAG:X:なりきり口上有 = 0
+
+;破瓜キャンセル口上有に1を入れると、@M_KOJO_EVENT_KX_LOST_VIRGIN_STOPでキャンセルの成否を操作できます
 ;CFLAG:X:破瓜キャンセル口上有 = 0
+
+;口上内抱き寄せ判定_初回と口上内抱き寄せ判定_通常に1を入れると、M_KOJO_EVENT_KX_PERMISSIONで押し倒しの成否を操作できます
 ;CFLAG:X:口上内抱き寄せ判定_初回 = 0
 ;CFLAG:X:口上内抱き寄せ判定_通常 = 0
 
-;CFLAG:押し倒し禁止に1を入れると自分から押し倒してこなくなります
+;押し倒し禁止に1を入れると、自分から押し倒してこなくなります
 ;以下は恋慕かセフレがつくまで押し倒してこなくなる使用例
 ;IF !TALENT:X:恋慕 && !TALENT:X:セフレ
 ;	CFLAG:X:押し倒し禁止 = 1
@@ -55,8 +57,14 @@
 ;	CFLAG:X:押し倒し禁止 = 0
 ;ENDIF
 
-;口上存在判定です、けしてコメントアウトしないでください
-RETURN 1
+;来訪不能に1を入れると、来訪してこなくなります
+;以下は面識があるまで来訪してこなくなる使用例
+;IF !CFLAG:X:面識
+;	CFLAG:X:来訪不能 = 1
+;ELSE
+;	CFLAG:X:来訪不能 = 0
+;ENDIF
+
 ;### 口上色判定 ###################################
 @M_KOJO_COLOR_K139
 
@@ -118,28 +126,31 @@ IF !CFLAG:139:1999
 	ENDIF
 ENDIF
 
-	PRINTL 
-	PRINTFORML 実は典は過去につがいがいて出産したことが…
-	PRINTFORML （元つがいが本口上内で現れることはありません）
-	PRINTFORML （元夫が現れてＮＴＲ…なんて要素は一切ありません。数字で興奮できる方向け）
-	PRINTL 
-	CALL ASK_YN("管狐だしそりゃもうわんさと","んなわきゃないでしょ")
-	IF !RESULT
-		PRINTFORML 典の[処女]が失われます
-		PRINTFORML 典に[人妻]が付与されます
-		PRINTFORML 典の[出産経験]を73にします
-		PRINTFORML 典の他色々と経験がマシマシになります
-		EXP:139:出産経験 += 73
-		EXP:139:Ｖ経験 += 73
-		EXP:139:Ｖ性交経験 += 73
-		EXP:139:絶頂経験 += 30
-		EXP:139:精液経験 += 150
-		EXP:139:膣射経験 += 73
-		TALENT:139:処女 = 0
-		CFLAG:139:1998 = 1
-	ELSE
-		PRINTFORML 典は清い体のままです
-		PRINTFORML 典はあなたの手で孕ませてあげてください
+	IF CFLAG:139:1998 == 0
+		PRINTL 
+		PRINTFORML 実は典は過去につがいがいて出産したことが…
+		PRINTFORML （元つがいが本口上内で現れることはありません）
+		PRINTFORML （元夫が現れてＮＴＲ…なんて要素は一切ありません。数字で興奮できる方向け）
+		PRINTL 
+		CALL ASK_YN("管狐だしそりゃもうわんさと","んなわきゃないでしょ")
+		IF !RESULT
+			PRINTFORML 典の[処女]が失われます
+			PRINTFORML 典に[人妻]が付与されます
+			PRINTFORML 典の[出産経験]を73にします
+			PRINTFORML 典の他色々と経験がマシマシになります
+			EXP:139:出産経験 += 73
+			EXP:139:Ｖ経験 += 73
+			EXP:139:Ｖ性交経験 += 73
+			EXP:139:絶頂経験 += 30
+			EXP:139:精液経験 += 150
+			EXP:139:膣射経験 += 73
+			TALENT:139:処女 = 0
+			TALENT:139:人妻 = 1
+			CFLAG:139:1998 = 1
+		ELSE
+			PRINTFORML 典は清い体のままです
+			PRINTFORML 典はあなたの手で孕ませてあげてください
+		ENDIF
 	ENDIF
 
 RETURN 1
@@ -345,6 +356,27 @@ PRINTW
 CFLAG:1006 = EXP:MASTER:デート経験
 
 RETURN 1
+
+@K139_BEFORETRAIN
+;一日の開始時、正確には来訪判定時に読み込む関数,使うときはコメントアウトを外すこと
+;ここでCFLAG:XX:翌日来訪を設定して確実に来訪させたりTCVAR:XX:発情で朝っぱらからサカらせることもできる
+;ただし「毎朝例外なく読み込まれる」ため、条件を設定しておくことが望ましい
+	;冬の１～７日は典が必ず発情する
+	IF DAY:2 == 4 && GROUPMATCH(DAY:3,1,2,3,4,5,6,7) 
+		SIF TCVAR:139:発情 == 0
+			TCVAR:139:発情 = 1
+	ENDIF
+	
+	IF TALENT:妊娠願望
+		;妊娠周期が排卵未満なら排卵誘発剤を飲む
+		IF ESTRUS_CYCLE(TARGET) < 100
+			IF FLAG:生理周期可視化 == 1
+				PRINTFORML 典は、%CALLNAME:MASTER%と会う前に排卵誘発剤を飲んできたようだ…
+			ENDIF
+			PRINTW 
+			TCVAR:強制排卵 = 180
+		ENDIF
+	ENDIF
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"SP_EVENT"系イベント
@@ -2257,22 +2289,6 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 8
-	;冬の１～７日は典が必ず発情する
-	IF DAY:2 == 4 && GROUPMATCH(DAY:3,1,2,3,4,5,6,7) 
-		SIF TCVAR:139:発情 == 0
-			TCVAR:139:発情 = 1
-	ENDIF
-	
-	IF TALENT:妊娠願望
-		;妊娠周期が排卵未満なら排卵誘発剤を飲む
-		IF ESTRUS_CYCLE(TARGET) < 100
-			IF FLAG:生理周期可視化 == 1
-				PRINTFORML 典は、%CALLNAME:MASTER%と会う前に排卵誘発剤を飲んできたようだ…
-			ENDIF
-			PRINTW 
-			TCVAR:強制排卵 = 180
-		ENDIF
-	ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2283,22 +2299,6 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 9
-		;冬の１～７日は典が必ず発情する
-		IF DAY:2 == 4 && GROUPMATCH(DAY:3,1,2,3,4,5,6,7) 
-			SIF TCVAR:139:発情 == 0
-				TCVAR:139:発情 = 1
-		ENDIF
-		
-		IF TALENT:妊娠願望
-			;妊娠周期が排卵未満なら排卵誘発剤を飲む
-			IF ESTRUS_CYCLE(TARGET) < 100
-				IF FLAG:生理周期可視化 == 1
-					PRINTFORML 典は、%CALLNAME:MASTER%と会う前に排卵誘発剤を飲んできたようだ…
-				ENDIF
-				PRINTW 
-				TCVAR:強制排卵 = 180
-			ENDIF
-		ENDIF
 		;ARG:1とデート中
 		IF ARG:1
 		;一人で外出
@@ -3785,7 +3785,7 @@ IF LOCAL
 		;ARG:1=TARGETの欲求不満度（最高1000）
 		;必要ならばこれで分岐を作ってください
 		;
-		IF TCVAR:発情
+		IF TCVAR:発情 && !RAND:2
 			IF (TALENT:MASTER:年齢 == -1 || TALENT:MASTER:幼児／幼児退行)
 				SETCOLOR 0xFF69B4
 				CALL HPH_PRINT,@"「%CALLNAME:MASTER%どの…お姉ちゃん、シたくなってきちゃいました…HPH」","L"
@@ -6205,66 +6205,112 @@ IF LOCAL
 			ENDIF
 		;非処女
 		ELSE
-			IF TCVAR:発情
-				SETCOLOR 0xFF69B4
-				CALL HPH_PRINT,@"「ああっHPH　指、とまらないっHPHHPH」","L"
-				CALL HPH_PRINT,@"（きもちいいっHPH　きもちいいけどっHPHHPH）","L"
-				PRINTFORML 
-				CALL HPH_PRINT,@"「ふぅぅ～～～～HPH　うぅぅ～～～HPHHPH」","L"
-				CALL HPH_PRINT,@"（指じゃ、足りないっHPH　ちんぽ、ほしいっHPHHPH）","L"
-				SELECTCASE TALENT:MASTER:形状
-				CASE 6,10;巨根、馬並み
-					CALL HPH_PRINT,@"（%CALLNAME:MASTER%のぶっといちんぽっHPHHPH　あれでゴリゴリしてほしいっHPHHPH）","L"
-				CASE 1,2;粗チン
-					CALL HPH_PRINT,@"（%CALLNAME:MASTER%の粗チンでもいいからっHPH　ちんぽねじ込まれたいっHPHHPH）","L"
-				CASE 5;イボ付き
-					CALL HPH_PRINT,@"（%CALLNAME:MASTER%の凶悪ちんぽっHPH　膣内かき回されたいっHPHHPH）","L"
-				CASEELSE
-					CALL HPH_PRINT,@"（%CALLNAME:MASTER%のちんぽっHPH　あれで届かない所ズボズボしてほしいっHPHHPH）","L"
-				ENDSELECT
-				PRINTW 
-				CALL HPH_PRINT,@"「あぁ～～HPH　ちんぽっHPH　ちんぽほしいよぉっHPHHPH」","L"
-				CALL HPH_PRINT,@"（%CALLNAME:MASTER%のちんぽっHPH　膣内をかき回してっHPHHPH）","L"
-				PRINTFORML 
-				CALL HPH_PRINT,@"「くるっHPH　おおきいのくるっHPHHPH　イクっHPH　イクイクっ、イクぅっHPHHPH」","L"
-				CALL HPH_PRINT,@"（膣内に出してっHPH　典をっHPH　孕ませてっHPHHPH）","L"
-				PRINTW 
-				CALL HPH_PRINT,@"「あHPH　あ、ああぁ、あHPH　あHPH　ぁHPH　ぁHPH　ぁHPH」","L"
-				CALL HPH_PRINT,@"（キちゃうっHPH　キちゃうっっHPHHPH　変なのキちゃうっHPHHPHHPHHPH）","L"
-				PRINTW 
-				CALL HPH_PRINT,@"（くるっHPHHPHHPHHPH）","L"
-				CALL HPH_PRINT,@"「あ゛ぁぁぁあぁぁ～～～～～～～～っHPHHPHHPHHPHHPH」","L"
-				PRINTW 
-				CALL HPH_PRINT,@"「あ゛～～～～HPH　あ゛～～…HPH　あぁ～～…HPH　あっHPH　あっ…HPH」","L"
-				CALL HPH_PRINT,@"（イったぁ…HPH　すっごいイったぁ……HPHHPH）","L"
-				PRINTW 
-				PRINTFORML 「………………」
-				CALL HPH_PRINT,@"「ムラムラ、とまらない…HPH」","L"
-				CALL HPH_PRINT,@"「もう一回、もう一回、だけ…HPH　ふっHPH　ふぅぅぅっHPHHPH」","L"
-				RESETCOLOR
-				PRINTW 
-			ELSE
-				CALL HPH_PRINT,@"「ああっHPH　ここっHPH　擦るの気持ちいいっHPH」","L"
-				CALL HPH_PRINT,@"「んうぅぅぅっHPH　あっあああっHPH」","L"
-				PRINTFORML 
-				CALL HPH_PRINT,@"「わ…指、すごいドロドロ…HPH　糸引いちゃってる…HPH」","L"
-				CALL HPH_PRINT,@"「んむ…HPH　ん、んんんっHPHHPH」","L"
-				PRINTW 
-				CALL HPH_PRINT,@"「あは…HPH　指、三本も入った…HPH」","L"
-				CALL HPH_PRINT,@"「ふぅぅっHPH　わぁ…HPH　グチュグチュ音立ててる…HPH」","L"
-				PRINTFORML 
-				CALL HPH_PRINT,@"「あ、あぁぁっHPH　指、根元まで入ったぁHPHHPH」","L"
-				CALL HPH_PRINT,@"「おまんこHPH　かき回すの気持ちいいっHPHHPH」","L"
-				PRINTW 
-				CALL HPH_PRINT,@"「あHPH　もう少しっHPH　もう少しでいいところっHPH　届くのにぃっHPHHPH」","L"
-				CALL HPH_PRINT,@"「イクHPH　イクっHPH　あっイクっHPHHPH」","L"
-				CALL HPH_PRINT,@"「あっあぁぁああっっっHPHHPHHPHHPH」","L"
-				PRINTW 
-				PRINTFORML 
-				PRINTFORML 
-				CALL HPH_PRINT,@"「はぁ～～HPH　はぁ、はぁ、はぁ…HPH」","L"
-				CALL HPH_PRINT,@"「……気持ちよかったけど…やっぱり、%CALLNAME:MASTER%のちんぽの方がいいかも…HPH」","L"
-				PRINTW 
+			IF CFLAG:1019 == 1
+				IF TCVAR:発情
+					SETCOLOR 0xFF69B4
+					CALL HPH_PRINT,@"「ああっHPH　指、とまらないっHPHHPH」","L"
+					CALL HPH_PRINT,@"（きもちいいっHPH　きもちいいけどっHPHHPH）","L"
+					PRINTFORML 
+					CALL HPH_PRINT,@"「ふぅぅ～～～～HPH　うぅぅ～～～HPHHPH」","L"
+					CALL HPH_PRINT,@"（指じゃ、足りないっHPH　ちんぽ、ほしいっHPHHPH）","L"
+					SELECTCASE TALENT:MASTER:形状
+					CASE 6,10;巨根、馬並み
+						CALL HPH_PRINT,@"（%CALLNAME:MASTER%のぶっといちんぽっHPHHPH　あれでゴリゴリしてほしいっHPHHPH）","L"
+					CASE 1,2;粗チン
+						CALL HPH_PRINT,@"（%CALLNAME:MASTER%の粗チンでもいいからっHPH　ちんぽねじ込まれたいっHPHHPH）","L"
+					CASE 5;イボ付き
+						CALL HPH_PRINT,@"（%CALLNAME:MASTER%の凶悪ちんぽっHPH　膣内かき回されたいっHPHHPH）","L"
+					CASEELSE
+						CALL HPH_PRINT,@"（%CALLNAME:MASTER%のちんぽっHPH　あれで届かない所ズボズボしてほしいっHPHHPH）","L"
+					ENDSELECT
+					PRINTW 
+					CALL HPH_PRINT,@"「あぁ～～HPH　ちんぽっHPH　ちんぽほしいよぉっHPHHPH」","L"
+					CALL HPH_PRINT,@"（%CALLNAME:MASTER%のちんぽっHPH　膣内をかき回してっHPHHPH）","L"
+					PRINTFORML 
+					CALL HPH_PRINT,@"「くるっHPH　おおきいのくるっHPHHPH　イクっHPH　イクイクっ、イクぅっHPHHPH」","L"
+					CALL HPH_PRINT,@"（膣内に出してっHPH　典をっHPH　孕ませてっHPHHPH）","L"
+					PRINTW 
+					CALL HPH_PRINT,@"「あHPH　あ、ああぁ、あHPH　あHPH　ぁHPH　ぁHPH　ぁHPH」","L"
+					CALL HPH_PRINT,@"（キちゃうっHPH　キちゃうっっHPHHPH　変なのキちゃうっHPHHPHHPHHPH）","L"
+					PRINTW 
+					CALL HPH_PRINT,@"（くるっHPHHPHHPHHPH）","L"
+					CALL HPH_PRINT,@"「あ゛ぁぁぁあぁぁ～～～～～～～～っHPHHPHHPHHPHHPH」","L"
+					PRINTW 
+					CALL HPH_PRINT,@"「あ゛～～～～HPH　あ゛～～…HPH　あぁ～～…HPH　あっHPH　あっ…HPH」","L"
+					CALL HPH_PRINT,@"（イったぁ…HPH　すっごいイったぁ……HPHHPH）","L"
+					PRINTW 
+					PRINTFORML 「………………」
+					CALL HPH_PRINT,@"「ムラムラ、とまらない…HPH」","L"
+					CALL HPH_PRINT,@"「もう一回、もう一回、だけ…HPH　ふっHPH　ふぅぅぅっHPHHPH」","L"
+					RESETCOLOR
+					PRINTW 
+				ELSE
+					CALL HPH_PRINT,@"「ああっHPH　ここっHPH　擦るの気持ちいいっHPH」","L"
+					CALL HPH_PRINT,@"「んうぅぅぅっHPH　あっあああっHPH」","L"
+					PRINTFORML 
+					CALL HPH_PRINT,@"「わ…指、すごいドロドロ…HPH　糸引いちゃってる…HPH」","L"
+					CALL HPH_PRINT,@"「んむ…HPH　ん、んんんっHPHHPH」","L"
+					PRINTW 
+					CALL HPH_PRINT,@"「あは…HPH　指、三本も入った…HPH」","L"
+					CALL HPH_PRINT,@"「ふぅぅっHPH　わぁ…HPH　グチュグチュ音立ててる…HPH」","L"
+					PRINTFORML 
+					CALL HPH_PRINT,@"「あ、あぁぁっHPH　指、根元まで入ったぁHPHHPH」","L"
+					CALL HPH_PRINT,@"「おまんこHPH　かき回すの気持ちいいっHPHHPH」","L"
+					PRINTW 
+					CALL HPH_PRINT,@"「あHPH　もう少しっHPH　もう少しでいいところっHPH　届くのにぃっHPHHPH」","L"
+					CALL HPH_PRINT,@"「イクHPH　イクっHPH　あっイクっHPHHPH」","L"
+					CALL HPH_PRINT,@"「あっあぁぁああっっっHPHHPHHPHHPH」","L"
+					PRINTW 
+					PRINTFORML 
+					PRINTFORML 
+					CALL HPH_PRINT,@"「はぁ～～HPH　はぁ、はぁ、はぁ…HPH」","L"
+					CALL HPH_PRINT,@"「……気持ちよかったけど…やっぱり、%CALLNAME:MASTER%のちんぽの方がいいかも…HPH」","L"
+					PRINTW 
+				ENDIF
+			ELSEIF CFLAG:1019 == 0
+				IF TCVAR:発情
+					SETCOLOR 0xFF69B4
+					CALL HPH_PRINT,@"「ああっHPH　指、とまらないっHPHHPH」","L"
+					CALL HPH_PRINT,@"（きもちいいっHPH　きもちいいけどっHPHHPH）","L"
+					PRINTFORML 
+					CALL HPH_PRINT,@"「ふぅぅ～～～～HPH　うぅぅ～～～HPHHPH」","L"
+					CALL HPH_PRINT,@"（指じゃ、足りないっHPH　もっと、奥まで届くもの、ほしいっHPHHPH）","L"
+					PRINTW 
+					CALL HPH_PRINT,@"「あHPH　あ、ああぁ、あHPH　あHPH　ぁHPH　ぁHPH　ぁHPH」","L"
+					CALL HPH_PRINT,@"（あっHPH　イけそうっHPH　ここっHPH　ここ好きっHPHHPH　ここいいっHPHHPH）","L"
+					CALL HPH_PRINT,@"（キちゃうっHPH　キちゃうっっHPHHPH　変なのキちゃうっHPHHPHHPHHPH）","L"
+					PRINTW 
+					CALL HPH_PRINT,@"（くるっHPHHPHHPHHPH）","L"
+					CALL HPH_PRINT,@"「あ゛ぁぁぁあぁぁ～～～～～～～～っHPHHPHHPHHPHHPH」","L"
+					PRINTW 
+					CALL HPH_PRINT,@"「あ゛～～～～HPH　あ゛～～…HPH　あぁ～～…HPH　あっHPH　あっ…HPH」","L"
+					CALL HPH_PRINT,@"（イったぁ…HPH　すっごいイったぁ……HPHHPH）","L"
+					PRINTW 
+					PRINTFORML 「………………」
+					CALL HPH_PRINT,@"「ムラムラ、とまらない…HPH」","L"
+					CALL HPH_PRINT,@"「もう一回、もう一回、だけ…HPH　ふっHPH　ふぅぅぅっHPHHPH」","L"
+					RESETCOLOR
+					PRINTW 
+				ELSE
+					CALL HPH_PRINT,@"「ああっHPH　ここっHPH　擦るの気持ちいいっHPH」","L"
+					CALL HPH_PRINT,@"「んうぅぅぅっHPH　あっあああっHPH」","L"
+					PRINTFORML 
+					CALL HPH_PRINT,@"「わ…指、すごいドロドロ…HPH　糸引いちゃってる…HPH」","L"
+					CALL HPH_PRINT,@"「んむ…HPH　ん、んんんっHPHHPH」","L"
+					PRINTW 
+					CALL HPH_PRINT,@"「あは…HPH　指、二本も入った…HPH」","L"
+					CALL HPH_PRINT,@"「ふぅぅっHPH　わぁ…HPH　グチュグチュ音立ててる…HPH」","L"
+					PRINTFORML 
+					CALL HPH_PRINT,@"「あHPH　ここっHPH　カリカリするとイけそうっHPH　イクっHPH　あっイクっHPHHPH」","L"
+					CALL HPH_PRINT,@"「あっあぁぁああっっっHPHHPHHPHHPH」","L"
+					PRINTW 
+					PRINTFORML 
+					PRINTFORML 
+					CALL HPH_PRINT,@"「はぁ～～HPH　はぁ、はぁ、はぁ…HPH」","L"
+					CALL HPH_PRINT,@"「……オナニーも悪くないけど、久しぶりにちんぽでイきたいわね…HPH」","L"
+					PRINTFORML 「あ～あ、どこかにいい相手いないかなぁ」
+					PRINTW 
+				ENDIF
 			ENDIF
 		ENDIF
 		RETURN 1
@@ -8072,13 +8118,13 @@ ENDIF
 RETURN 1
 
 ;==================================================
-;デイリーイベント14,特訓
+;デイリーイベント12,特訓
 ;信頼100以上で発生（拠点キャラのみ）
 ;==================================================
-@M_KOJO_DAILY_EVENT_K139_14(ARG, ARG:1, ARG:2, ARG:3, ARG:4, ARGS:1, ARGS:2)
+@M_KOJO_DAILY_EVENT_K139_12(ARG, ARG:1, ARG:2, ARG:3, ARG:4, ARGS:1, ARGS:2)
 ;地の文を変えたければコメントアウト
 ;コメントアウトできるのはARG:1=1,2のみです
-CALL DAILY_MESSAGE_14(ARG, ARG:1, ARG:2, ARG:3, ARG:4, ARGS:1, ARGS:2)
+CALL DAILY_MESSAGE_12(ARG, ARG:1, ARG:2, ARG:3, ARG:4, ARGS:1, ARGS:2)
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
