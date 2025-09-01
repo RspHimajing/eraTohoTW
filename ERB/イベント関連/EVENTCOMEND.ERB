@@ -34,15 +34,18 @@ IF BASE:MASTER:酒気 >= MAXBASE:MASTER:酒気
 ENDIF
 IF (BASE:MASTER:体力 <= 500 && !TCVAR:TARGET:好きにして) || BASE:MASTER:体力 <= 0
 	PRINT （体力が限界に来ています）
-	;押し倒され中なら分岐
-	IF TFLAG:102 == 3 && BASE:MASTER:体力 > 0 && !TCVAR:TARGET:好きにして
-		PRINTL
-		PRINTL [0]好きにしてもらう [1]解放してもらう
-		INPUT
-		IF !RESULT
-			TCVAR:TARGET:好きにして = 1
-			BASE:MASTER:体力 -= 250
-			GOTO SUKINISITE
+	;発情なし崩しお部屋上がり込みの場合は選択肢を出さない
+	IF CFLAG:MASTER:現在位置 == OMANEKIBEYA() && !TALENT:TARGET:恋慕
+
+	ELSE
+		;押し倒され中なら分岐
+		IF TFLAG:102 == 3 && BASE:MASTER:体力 > 0 && !TCVAR:TARGET:好きにして
+			CALL ASK_YN("好きにしてもらう", "解放してもらう")
+			IF !RESULT
+				TCVAR:TARGET:好きにして = 1
+				BASE:MASTER:体力 -= 250
+				GOTO SUKINISITE
+			ENDIF
 		ENDIF
 	ENDIF
 	PRINTW 　一日を終了します
@@ -69,9 +72,30 @@ IF (BASE:MASTER:体力 <= 500 && !TCVAR:TARGET:好きにして) || BASE:MASTER:体力 <= 
 	CFLAG:MASTER:就寝時間 = DAY * 1440 + TIME
 	;外泊できる状態ならそのまま寝る（恋慕前提）
 	IF CFLAG:MASTER:現在位置 == OMANEKIBEYA() && !TCVAR:(CFLAG:MASTER:お招き):連泊禁止
-		IF CFLAG:(CFLAG:MASTER:お招き):デート中
+		IF CFLAG:(CFLAG:MASTER:お招き):デート中 && TALENT:TARGET:恋慕
 			PRINTFORMW 今日は%CALLNAME:(CFLAG:MASTER:お招き)%が泊めてくれるようだ
 			FLAG:気絶中断 = 0
+		;発情なし崩しお部屋上がり込みの場合
+		ELSE
+			PRINTFORML そろそろ%CALLNAME:(CFLAG:MASTER:お招き)%も正気に返る頃合いだろう、潮時のようだ…
+			IF TFLAG:102 >= 2
+				PRINTFORMW すがりついてくる%CALLNAME:(CFLAG:MASTER:お招き)%を何とか振り解き、%GET_MAPNAME(MAIN_MAP)%へ戻った…
+			ELSE
+				PRINTFORMW じっとり熱っぽい%CALLNAME:(CFLAG:MASTER:お招き)%の視線から逃れるように、%GET_MAPNAME(MAIN_MAP)%へ戻った…
+			ENDIF
+			;部屋の汚れを保存しておく
+			IF YOGORE:(OMANEKIBEYA()) > 0
+				TCVAR:(CFLAG:MASTER:お招き):お招き部屋の汚れ = YOGORE:(OMANEKIBEYA())
+			ELSE
+				;０以下にした場合は識別するために１残す
+				TCVAR:(CFLAG:MASTER:お招き):お招き部屋の汚れ = 1
+			ENDIF
+			;お招きフラグに0を代入
+			CFLAG:TARGET:お招き = 0
+			CFLAG:MASTER:お招き = 0
+			FLAG:気絶中断 = 0
+			CFLAG:MASTER:現在位置 = ENTRANCE
+			PRINTW 
 		ENDIF
 	ELSEIF TARGET > 0 && TALENT:TARGET:恋慕 && BASE:TARGET:体力 >= 500 && !CFLAG:TARGET:睡眠 && !CFLAG:MASTER:添い寝中 && ((CFLAG:TARGET:同行 && CHK_DATENOW(CFLAG:MASTER:デート中)) || !CHK_DATENOW(CFLAG:MASTER:デート中))
 		IF CHK_DATENOW(CFLAG:MASTER:デート中)
@@ -517,19 +541,15 @@ ELSEIF FLAG:宴会開催フラグ >= 98 && TIME:5 >= 4 && FLAG:36 > 0
 ;宴会開始
 ELSEIF FLAG:宴会開催フラグ != 98 && FLAG:宴会開催フラグ != 99 && DAY >= FLAG:開始日 && TIME >= FLAG:33
 	IF CFLAG:MASTER:現在位置 == TFLAG:宴会場
+		PRINTFORML 
 		IF FLAG:35 < 2
-			PRINTL  
 			PRINTW 静かな雰囲気の中、宴会が始まりました…
-			PRINTL  
 		ELSEIF FLAG:35 >= 8
-			PRINTL  
 			PRINTW 賑やかな雰囲気の中、宴会が始まりました…
-			PRINTL  
 		ELSE
-			PRINTL  
 			PRINTW 和やかな雰囲気の中、宴会が始まりました…
-			PRINTL  
 		ENDIF
+		PRINTFORML 
 		FLAG:宴会開催フラグ = 99
 	ELSE
 		FLAG:宴会開催フラグ = 98

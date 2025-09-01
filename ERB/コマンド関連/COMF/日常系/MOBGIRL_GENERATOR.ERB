@@ -3,6 +3,7 @@
 #DIM MOBNUM
 #DIM ENEMY
 
+CALL モブ子画像リセット(ARG)
 DELCHARA ARG
 ADDCHARA ARG
 
@@ -546,7 +547,8 @@ SELECTCASE ARGS
 		CALL SET_BIASED_TALENT(ARG, "性別嗜好",     -1, 100,  1,  50, 2,  50)
 		CALL SET_BIASED_TALENT(ARG, "体型",         -2, 80, -1, 150, 1, 100)
 		CALL SET_BIASED_TALENT(ARG, "バストサイズ", -2, 80, -1, 150, 1, 100)
-		
+		SIF !RAND:7
+			CFLAG:ARG:妖怪変化 = 1 + RAND:2
 		TALENT:ARG:人間 = 1
 		;服装ランダマイズ
 		;MOB子
@@ -673,6 +675,8 @@ IF !TALENT:ARG:処女
 		ELSE
 			CSTR:ARG:処女喪失履歴 = %TEXTR("彼氏/元カレ/同僚/さして親しくもない相手")%に捧げた
 		ENDIF
+		SIF TALENT:ARG:人妻
+			CSTR:ARG:処女喪失履歴 = %REPLACE(@"%CSTR:ARG:処女喪失履歴%","彼氏","元カレ")%
 	ENDIF
 	IF ARGS == "町娘"
 		CSTR:ARG:処女喪失履歴 = %REPLACE(@"%CSTR:ARG:処女喪失履歴%","同僚","学友")%
@@ -803,3 +807,35 @@ ELSE
 ENDIF
 [SKIPEND]
 
+@REVEAL_YOUKAI(ARG)
+#DIMS ACC_EAR
+#DIMS ACC_TAIL
+SIF !TALENT:ARG:人間
+	RETURN
+SELECTCASE CFLAG:ARG:妖怪変化
+	CASE 0
+		RETURN
+	CASE 1
+		CSTR:ARG:モブ子種族 = 化け狸
+		ACC_EAR = たぬき耳
+		ACC_TAIL = たぬきしっぽ
+		TALENT:ARG:動物耳 = 1
+	CASE 2
+		CSTR:ARG:モブ子種族 = 化け狐
+		ACC_EAR = 狐耳
+		ACC_TAIL = 狐しっぽ
+		TALENT:ARG:動物耳 = 1
+		TALENT:ARG:妖狐 = 1
+ENDSELECT
+TALENT:ARG:人間 = 0
+CALL COLORMESSAGE(@"外道照身霊波光線！汝の正体見たり！",C_YELLOW,2)
+PRINTFORML %CALLNAME:ARG%の頭からぴょこんと人外の耳が飛び出した！
+PRINTFORML なんと%CALLNAME:ARG%は人間に化けていた妖怪だった！
+
+FOR LOCAL,30,36
+	CSTR:ARG:LOCAL = %REPLACE(@"%CSTR:ARG:LOCAL%","[装飾1:装飾_なし][装飾2:装飾_なし]", @"[装飾1:装飾_%ACC_EAR%][装飾2:装飾_%ACC_TAIL%]")%
+NEXT
+
+CSTR:ARG:モブ子プロフィール１ = %REPLACE(@"%CSTR:ARG:モブ子プロフィール１%","で出会った町娘", @"で出会った町娘に化けていた%CSTR:ARG:モブ子種族%")%
+
+CALL モブ子画像リセット(ARG)

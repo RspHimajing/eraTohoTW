@@ -193,57 +193,63 @@ TCVAR:CHARA:疲労度 += VALUE
 ;----------------------------------
 ;デートフラグセット CFLAG:12SET
 ;呼び出し時の整合性を判定し渡された場所へのデートフラグをセットする
-;ARG=デート先 ARG:1=セット対象
+;ARG=デート先 
 ;デートでの行き先定義はちょっと特殊
 ;XXYZ	XX=デート先NO Y=デート先派生場所 Z=移動所要時間（X*10min)
 ;----------------------------------
-@SET_DATE(ARG,ARG:1)
+@SET_DATE(ARG, C_ID)
+#DIM C_ID
 ;FLAG_OFF
 IF ARG == 99 || ARG == 9999
 ;デート終了
 ;神社は派生場所が6までなので大丈夫なはず。これでだめならARG == 10000にする
 	;整合性チェック
-	IF CHK_DATENOW(CFLAG:(ARG:1):デート中)
-		CFLAG:(ARG:1):デート中 = MAIN_MAP
+	IF CHK_DATENOW(CFLAG:C_ID:デート中)
+		CFLAG:C_ID:デート中 = MAIN_MAP
 		CFLAG:MASTER:デート中 = MAIN_MAP
 		FLAG:デート相手 = 0
 		TFLAG:デート前好感度 = 0
-		SIF !AT_HOME(ARG:1)
-			CFLAG:(ARG:1):現在位置 = GET_ENTRANCE(MAIN_MAP)
+		SIF !AT_HOME(C_ID)
+			CFLAG:C_ID:現在位置 = GET_ENTRANCE(MAIN_MAP)
 		SIF !AT_HOME(MASTER)
 			CFLAG:MASTER:現在位置 = GET_ENTRANCE(MAIN_MAP)
 		IF ARG == 9999
 			CFLAG:MASTER:現在位置 = 台所
-			CFLAG:(ARG:1):現在位置 = 台所
+			CFLAG:C_ID:現在位置 = 台所
 		ENDIF
 	ENDIF
 ;FLAG_ON
 ELSE
 	;整合性チェック
-	;衰弱中、既にデート中なら処理を行わない
-	IF !CHK_DATENOW(CFLAG:(ARG:1):デート中) || !CFLAG:(ARG:1):衰弱
-		;気力が無いとデートは行けない
-		IF BASE:MASTER:気力 > 0 && BASE:(ARG:1):気力 > 0
-			CFLAG:(ARG:1):デート中 = ARG
-			CFLAG:MASTER:デート中 = ARG
-			FLAG:デート相手 = (ARG:1)
-			IF ARG:1 == 0
-				CFLAG:MASTER:現在位置 = GET_ENTRANCE(ARG)
-			ELSE
-				IF ARG == 2
-					CALL EX_COSTUME((ARG:1), "人里デート")
-					SIF RESULT
-						PRINTFORMW %CALLNAME:(ARG:1)%は人里向きの服に着替えました
-				ENDIF
-				CFLAG:(ARG:1):現在位置 = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:現在位置 / 100, ARG) / 10)
-				CFLAG:MASTER:現在位置 = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:現在位置 / 100, ARG) / 10)
-				IF !ARG
-					CFLAG:(ARG:1):現在位置 += 1100
-					CFLAG:MASTER:現在位置 += 1100
-				ENDIF
-			ENDIF
+	;衰弱中なら処理を行わない
+	;SIF CHK_DATENOW(CFLAG:C_ID:デート中) || CFLAG:C_ID:衰弱
+	SIF CFLAG:C_ID:衰弱
+		RETURN
+	;気力が無いとデートは行けない
+	SIF BASE:MASTER:気力 <= 0 || BASE:C_ID:気力 <= 0
+		RETURN
+
+	CFLAG:C_ID:デート中 = ARG
+	CFLAG:MASTER:デート中 = ARG
+	FLAG:デート相手 = C_ID
+	TFLAG:デート前好感度 = CFLAG:C_ID:好感度
+	IF C_ID == 0
+		CFLAG:MASTER:現在位置 = GET_ENTRANCE(ARG)
+	ELSE
+		IF ARG == 2
+			CALL EX_COSTUME(C_ID, "人里デート")
+			SIF RESULT
+				PRINTFORMW %CALLNAME:C_ID%は人里向きの服に着替えました
+		ENDIF
+		CFLAG:C_ID:現在位置 = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:現在位置 / 100, ARG) / 10)
+		CFLAG:MASTER:現在位置 = (ARG * 100) + (TIME_REQUIRED(CFLAG:MASTER:現在位置 / 100, ARG) / 10)
+		;神社マップが0番なので苦肉の策の例外処理
+		IF !ARG
+			CFLAG:C_ID:現在位置 += 1100
+			CFLAG:MASTER:現在位置 += 1100
 		ENDIF
 	ENDIF
+	CALL HappenToChild
 ENDIF
 
 ;----------------------------------

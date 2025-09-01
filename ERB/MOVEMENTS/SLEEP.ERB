@@ -6,73 +6,63 @@
 ;COMMENT	
 ;-----------------------------------------------------------
 @CHARA_SLEEP, ARG ,ARG:1
+#DIM 先客
 SIF TALENT:ARG:妄想の産物
 	RETURN 0
 SIF TCVAR:ARG:泥酔
 	RETURN 0
 
 VARSET LOCAL
-IF (CAN_MOVE(CFLAG:MASTER:現在位置, CFLAG:ARG:現在位置) == 2 || CFLAG:MASTER:現在位置 == CFLAG:ARG:現在位置) && !CFLAG:MASTER:睡眠 && !CFLAG:ARG:ブチギレ
+IF CAN_SEE(ARG) && !CFLAG:MASTER:睡眠 && !CFLAG:ARG:ブチギレ
 	IF (IN_HOME(CFLAG:MASTER:現在位置) && CFLAG:ARG:現在位置 == CFLAG:ARG:初期位置 && CFLAG:ARG:現在位置 != MAXROOM) || CFLAG:MASTER:現在位置 == OMANEKIBEYA()
-		IF TALENT:ARG:恋慕
-			IF CFLAG:ARG:添い寝中
-				IF CFLAG:ARG:睡眠
-					IF ARG:1
-						PRINTDATA
-							DATAFORM %CALLNAME:ARG%は幸せそうに微笑んでいる
-							DATAFORM %CALLNAME:ARG%は小さく%CALLNAME:MASTER%の名前を呟いた
-							DATAFORM %CALLNAME:ARG%はすやすやと眠っている
-							DATAFORM %CALLNAME:ARG%は無意識に%CALLNAME:MASTER%に抱きついた
-						ENDDATA
-					ENDIF
-					LOCAL = 3
-					PRINTW
-				ELSE
-					IF ARG:1
-						PRINTDATA
-							DATAFORM %CALLNAME:ARG%は幸せそうに微笑んでいる
-							DATAFORM %CALLNAME:ARG%は小さくあくびをした
-							DATAFORM %CALLNAME:ARG%は頬を染め%CALLNAME:MASTER%を見つめている
-							DATAFORM %CALLNAME:ARG%はそっと%CALLNAME:MASTER%に寄り添った
-						ENDDATA
-					ENDIF
-					LOCAL = 2
-					PRINTW
-				ENDIF
+		;寝てる場合
+		IF CFLAG:ARG:睡眠
+			IF TALENT:ARG:恋慕 && CFLAG:ARG:添い寝中 && ARG:1
+				PRINTDATA
+					DATAFORM %CALLNAME:ARG%は幸せそうに微笑んでいる
+					DATAFORM %CALLNAME:ARG%は小さく%CALLNAME:MASTER%の名前を呟いた
+					DATAFORM %CALLNAME:ARG%はすやすやと眠っている
+					DATAFORM %CALLNAME:ARG%は無意識に%CALLNAME:MASTER%に抱きついた
+				ENDDATA
 			ELSE
-				IF CFLAG:ARG:睡眠 
-					SIF ARG:1
-						PRINTFORMW %CALLNAME:ARG%は眠っている
-					LOCAL = 3
-				ELSEIF CFLAG:ARG:現在位置 == CFLAG:ARG:前ターン位置
-					IF ARG:1
-						IF CFLAG:ARG:ディレイ
-							PRINTFORMW %CALLNAME:ARG%は眠そうにしている
-						ELSE
-							PRINTFORMW %CALLNAME:ARG%は眠気に負け、眠りについた…
-							IF CFLAG:ARG:うふふ
-								LOCAL:3 = FINDCHARA(CFLAG:うふふ, CFLAG:ARG:うふふ, 1)
-								WHILE INRANGE(LOCAL:3, 1, CHARANUM - 1)
-									SIF LOCAL:3 != ARG
-										CALL ENDUFUFU(LOCAL:3)
-									SIF LOCAL:3 == CHARANUM - 1
-										BREAK
-									LOCAL:3 = FINDCHARA(CFLAG:うふふ, CFLAG:ARG:うふふ, LOCAL:3 + 1)
-								WEND
-								CALL ENDUFUFU(ARG)
-								TFLAG:106 = 0
-								CFLAG:MASTER:うふふ = 0
-							ENDIF
-						ENDIF
+				SIF ARG:1
+					PRINTFORMW %CALLNAME:ARG%は眠っている
+			ENDIF
+			LOCAL = 3
+		ELSEIF TALENT:ARG:恋慕 && CFLAG:ARG:添い寝中
+			IF ARG:1
+				PRINTDATA
+					DATAFORM %CALLNAME:ARG%は幸せそうに微笑んでいる
+					DATAFORM %CALLNAME:ARG%は小さくあくびをした
+					DATAFORM %CALLNAME:ARG%は頬を染め%CALLNAME:MASTER%を見つめている
+					DATAFORM %CALLNAME:ARG%はそっと%CALLNAME:MASTER%に寄り添った
+				ENDDATA
+			ENDIF
+			LOCAL = 2
+			PRINTW
+		ELSEIF CFLAG:ARG:現在位置 == CFLAG:ARG:前ターン位置
+			IF ARG:1
+				IF CFLAG:ARG:ディレイ
+					PRINTFORMW %CALLNAME:ARG%は眠そうにしている
+				ELSE
+					PRINTFORMW %CALLNAME:ARG%は眠気に負け、眠りについた…
+					IF CFLAG:ARG:うふふ
+						LOCAL:3 = FINDCHARA(CFLAG:うふふ, CFLAG:ARG:うふふ, 1)
+						WHILE INRANGE(LOCAL:3, 1, CHARANUM - 1)
+							SIF LOCAL:3 != ARG
+								CALL ENDUFUFU(LOCAL:3)
+							SIF LOCAL:3 == CHARANUM - 1
+								BREAK
+							LOCAL:3 = FINDCHARA(CFLAG:うふふ, CFLAG:ARG:うふふ, LOCAL:3 + 1)
+						WEND
+						CALL ENDUFUFU(ARG)
+						TFLAG:106 = 0
+						CFLAG:MASTER:うふふ = 0
 					ENDIF
-					SIF !CFLAG:ARG:ディレイ
-						LOCAL = 9
 				ENDIF
 			ENDIF
-		ELSEIF CFLAG:ARG:睡眠 == 1
-			SIF ARG:1
-				PRINTFORMW %CALLNAME:ARG%は眠っている
-			LOCAL = 3
+			SIF !CFLAG:ARG:ディレイ
+				LOCAL = 9
 		ELSE
 			SIF ARG:1
 				PRINTFORMW %CALLNAME:ARG%は眠そうにしている

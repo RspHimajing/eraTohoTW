@@ -19,7 +19,7 @@ PRINTFORMW \@CFLAG:MASTER:311 == CFLAG:ARG:311? 部屋の外から様子を窺った# 鍵が開
 PRINTFORMW 奥からくぐもった声が聞こえる……
 
 ;口上チェック
-TRYCCALLFORM M_KOJO_EVENT_K{ARG}_ONABARE_1(LOCAL:2)
+TRYCCALLFORM M_KOJO_EVENT_K{ARG}_ONABARE_1(ARG)
 	
 CATCH
 	PRINTFORMW 気づかれないように部屋の中を覗くと、%CALLNAME:ARG%がオナニーに耽っていた
@@ -423,15 +423,22 @@ DOWNBASE:MASTER:体力 = 回数 * 100
 DOWNBASE:MASTER:気力 = 回数 * 150
 好感度上昇量 = 回数 * ABL:ARG:親密 * 5
 信頼低下量 = 好感度上昇量 / 5
-SIF TALENT:ARG:思慕
+SIF TALENT:MASTER:謎の魅力 || TALENT:MASTER:魅惑
 	信頼低下量 /= 2
-SIF TALENT:ARG:セフレ
+IF TALENT:ARG:思慕 || TALENT:ARG:セフレ
 	信頼低下量 /= 2
-SIF TALENT:ARG:恋慕
+	SIF TALENT:ARG:快感応答 == 1
+		信頼低下量 /= 2
+ENDIF
+IF TALENT:ARG:恋慕 || TALENT:ARG:愛欲
 	信頼低下量 /= 4
+	SIF TALENT:ARG:快感応答 == 1
+		信頼低下量 = 0
+ENDIF
 
 CALL CHANGE_CFLAG(2,ARG,好感度上昇量)
-CALL CHANGE_CFLAG(4,ARG,信頼低下量 * -1)
+SIF 信頼低下量 > 0
+	CALL CHANGE_CFLAG(4,ARG,信頼低下量 * -1)
 CFLAG:ARG:溜まってる度 = 0
 TCVAR:ARG:破瓜 = 0
 
@@ -495,6 +502,10 @@ IF TALENT:ARG:恋慕 && CFLAG:MASTER:デート中 != MAIN_MAP
 			好感度上昇量 = ABL:ARG:親密 * 5
 		ENDIF
 		CALL CHANGE_CFLAG(2,ARG,好感度上昇量)
+
+		SIF GETBIT(TALENT:MASTER:性別, 1)
+			DOWNBASE:MASTER:精力 = 注入量
+
 		CFLAG:MASTER:就寝時間 = DAY * 1440 + TIME
 		BEGIN AFTERTRAIN
 		RETURN 1
@@ -503,11 +514,15 @@ ENDIF
 
 ;TWあなたは片づけせずにはいられない
 $BYEBYE
-PRINTFORM 後始末をした%CALLNAME:MASTER%は、\@ 本番はどっちか? 尻穴# 秘裂\@から\@TCVAR:ARG:破瓜 ? 破瓜血混じりの# \@白濁を溢れさせて呆ける%CALLNAME:ARG%に、
+
+SIF GETBIT(TALENT:MASTER:性別, 1)
+	DOWNBASE:MASTER:精力 = 注入量
+PRINTFORM 後始末をした%CALLNAME:MASTER%は、\@ 本番はどっちか? 尻穴# 秘裂\@から\@TCVAR:ARG:破瓜 ? 破瓜血混じりの# \@白濁を溢れさせて
+PRINTFORML \@ TALENT:ARG:回復速度? こちらを上気した表情で見つめている#呆ける \@%CALLNAME:ARG%に、
 
 IF ABL:ARG:精液中毒 >= (3 + 本番はどっちか * 2)
 	PRINTFORML 掃除してあげたから代わりにこっちを綺麗にしてよと言って口元に\@TCVAR:ARG:破瓜 ?彼女の純潔を散らしたばかりの#汁まみれの \@ペニスを突き付けた
-	PRINTFORMW %CALLNAME:ARG%はぼんやりした表情で精液を舐めとっている……
+	PRINTFORMW %CALLNAME:ARG%は\@ TALENT:ARG:回復速度 > 0 ? 蕩けた表情で丹念に#ぼんやりした表情で \@精液を舐めとっている……
 	SETCOLOR C_YELLOW
 	PRINTFORML 精液経験 ＋{ABL:ARG:精液中毒}
 	EXP:ARG:精液経験 += ABL:ARG:精液中毒

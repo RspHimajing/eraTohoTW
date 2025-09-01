@@ -321,7 +321,7 @@ SETCOLOR 0xEE827C
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
-VERSION = 110
+VERSION = 111
 SIF TALENT:70:恋慕 || TALENT:70:愛欲 || TALENT:70:セフレ >= 2
 	CFLAG:70:1006 = 1
 CALL M_KOJO_COLOR_K70
@@ -658,7 +658,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 1
+	IF LOCAL:1 && ARG == 0
 		IF MAIN_MAP == 2 || FLAG:住み込みキャラ == 70
 			PRINTFORML 「ふぅ、ただいまっと」
 		ELSE
@@ -1763,7 +1763,7 @@ IF LOCAL
 			PRINTFORMW 「あら阿求！ もう、今いいところだったんだから邪魔しないでよっ！」
 		CASE 7, 6
 			;阿求と恋人なのにあるのか……？
-			PRINTFORML 「あら阿求！ ご、ごめんね……あはは」
+			PRINTFORMW 「あら阿求！ ご、ごめんね……あはは」
 		CASE 4, 3
 			PRINTFORMW 「あら阿求！ もう、今いいところだったんだからあんたはどっか行ってなさいよっ！」
 		CASE 2, 1
@@ -2575,16 +2575,16 @@ IF LOCAL && TCVAR:70:357 != TIME && GROUPMATCH(CFLAG:70:職種, 40, 41)
 		IF CFLAG:70:職種 == 41
 			SELECTCASE RAND:10
 			CASE 1
-				PRINTFORMW 「%M_KOJO_K70_AISATSU()%～」
+				PRINTFORML 「%M_KOJO_K70_AISATSU()%～」
 			CASE 2
-				PRINTFORMW 「えーと、こちらの本はですね――」
+				PRINTFORML 「えーと、こちらの本はですね――」
 			CASE 3
-				PRINTFORMW 「いらっしゃいませー！」
+				PRINTFORML 「いらっしゃいませー！」
 			CASE 4
-				PRINTFORMW 「ご返却ありがとうございます～」
+				PRINTFORML 「ご返却ありがとうございます～」
 			;半分はまったり
 			CASEELSE
-				PRINTFORMW 「♪～～」
+				PRINTFORML 「♪～～」
 			ENDSELECT
 		;蔵書整理
 		ELSEIF CFLAG:70:職種 == 40
@@ -3208,22 +3208,11 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		;自室うふふ中
 		IF M_KOJO_K70_SUZUNAAN(CFLAG:70:現在位置) == 2
-			IF CFLAG:70:うふふ
-				PRINTFORML 「いけない！ こんな時間だわ！」
-				PRINTFORMW 「ごめんなさい%CALLNAME:MASTER%さんっ！ 私帰らなくちゃ！」
-				RETURN 1
-			ELSE
-				PRINTFORMW 「ふわぁ……眠くなってきました……」
-				PRINTFORMW 「%CALLNAME:MASTER%さん、おやすみなさい……」
-				;泊まれる,ん？デート中だからお招き部屋だけか？
-				IF CFLAG:70:現在位置 == OMANEKIBEYA()
-					SIF !TCVAR:(CFLAG:MASTER:お招き):連泊禁止 && NEMUKE() < 720
-						PRINTFORMW 「……それとも、朝まで隣に居てくれますか……？」
-				ELSEIF TALENT:70:恋慕
-					PRINTFORMW 「……それとも、朝まで隣に居てくれますか……？」
-				ENDIF
-			ENDIF
+			PRINTFORML 「いけない！ こんな時間だわ！」
+			PRINTFORMW 「ごめんなさい%CALLNAME:MASTER%さんっ！ 私帰らなくちゃ！」
+			RETURN 1
 		ELSE
 			PRINTFORML 「いけない！ もうこんな時間です！ 私帰りますね」
 			PRINTFORMW 「今日は楽しかったです♪ さようなら%CALLNAME:MASTER%さん、\@ TCVAR:70:354 ? またお誘いしますね # また誘ってくださいね \@」
@@ -3235,9 +3224,20 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 3 && CFLAG:70:現在位置 != OMANEKIBEYA()
-		PRINTFORML 「あ、門限ですので、私はこのへんで失礼しますね」
-		PRINTFORMW 「今日は楽しかったです♪ さようなら%CALLNAME:MASTER%さん、\@ TCVAR:70:354 ? またお誘いしますね # また誘ってくださいね \@」
+	IF LOCAL:1 && ARG == 3
+		;自室
+		IF CFLAG:70:現在位置 == OMANEKIBEYA()
+			PRINTFORMW 「ふわぁ……眠くなってきました……」
+			PRINTFORMW 「%CALLNAME:MASTER%さん、おやすみなさい……」
+			IF !TCVAR:(CFLAG:MASTER:お招き):連泊禁止 && NEMUKE() < 720
+				PRINTFORMW 「……それとも、朝まで隣に居てくれますか……？」
+			ELSEIF TALENT:70:恋慕
+				PRINTFORMW 「……それとも、朝まで隣に居てくれますか……？」
+			ENDIF
+		ELSE
+			PRINTFORML 「あ、門限ですので、私はこのへんで失礼しますね」
+			PRINTFORMW 「今日は楽しかったです♪ さようなら%CALLNAME:MASTER%さん、\@ TCVAR:70:354 ? またお誘いしますね # また誘ってくださいね \@」
+		ENDIF
 		RETURN 1
 	ENDIF
 ENDIF
@@ -3668,14 +3668,22 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		$OMEDETA
-		PRINTFORMW 「んっ！ こ、これってひょっとして……！」
-		PRINTFORML 
-		PRINTFORMDL 小鈴は身体の異変に気づき
-		PRINTFORMDL 急いで%CALLNAME:MASTER%の下へ向かおうとしたが、はっとしてその歩みを緩めた
-		PRINTFORMW 
-		PRINTFORMW 「%CALLNAME:MASTER%さん……あの……で、できちゃいました……\/\/\/」
-		IF TALENT:70:恋慕
+		IF CFLAG:70:子供人数
+			PRINTFORMW 「んっ！ こ、これってきっと……！」
+			PRINTFORML 
+			PRINTFORMDL 小鈴は身体の異変に気づき、%CALLNAME:MASTER%の下へ向かった
+			PRINTFORMW 
+			PRINTFORMW 「%CALLNAME:MASTER%さん……あの……ま、またできちゃいました……\/\/\/」
+			PRINTFORMW 「きゃー！ そんな私、もう子沢山なんて……%UNICODE(0x2764)%」
+			PRINTFORML 「それもこれも%CALLNAME:MASTER%さんのおかげですね！」
+			PRINTFORMW 「また一緒に子育てしましょう！」
+		ELSE
+			PRINTFORMW 「んっ！ こ、これってひょっとして……！」
+			PRINTFORML 
+			PRINTFORMDL 小鈴は身体の異変に気づき
+			PRINTFORMDL 急いで%CALLNAME:MASTER%の下へ向かおうとしたが、はっとしてその歩みを緩めた
+			PRINTFORMW 
+			PRINTFORMW 「%CALLNAME:MASTER%さん……あの……で、できちゃいました……\/\/\/」
 			PRINTFORMW 「%CALLNAME:MASTER%さんがたくさん愛を注いでくれたおかげです……%UNICODE(0x2764)%」
 			PRINTFORML 「私、お母さんになるんですね……！」
 			PRINTFORMW 「ぜったいこの子、幸せにしてみせます……！」
@@ -3688,8 +3696,12 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		;同じ
-		GOTO OMEDETA
+		PRINTFORMW 「んっ！ こ、これってひょっとして……！」
+		PRINTFORML 
+		PRINTFORMDL 小鈴は身体の異変に気づき
+		PRINTFORMDL 急いで%CALLNAME:MASTER%の下へ向かおうとしたが、はっとしてその歩みを緩めた
+		PRINTFORMW 
+		PRINTFORMW 「%CALLNAME:MASTER%さん……あの……で、できちゃいました……\/\/\/」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------

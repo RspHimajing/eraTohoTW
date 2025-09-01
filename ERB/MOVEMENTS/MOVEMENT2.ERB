@@ -19,18 +19,22 @@ RETURNF TIME + DAY * 1440 - ARG
 ;COMMENT	
 ;-----------------------------------------------------------
 @KITAKU(ARG)
+#DIMS 帰宅理由
+IF TIME < 420 && TIME > 180
+	帰宅理由 = 夜が明けてきたので、
+ELSEIF TIME < 1140 && TIME > 900
+	帰宅理由 = 日も落ちてきたので、
+ELSE
+	帰宅理由 = 夜ももう更けてきたので、
+ENDIF
+
+
 IF CFLAG:(ARG):現在位置 == CFLAG:MASTER:現在位置 && !CFLAG:MASTER:睡眠
 	IF 睡眠時間(ARG)
 		PRINTFORMW %CALLNAME:ARG%は寝床につきました。
 	;デート中
 	ELSEIF CHK_DATENOW(CFLAG:(ARG):デート中)
-		IF TIME < 420 && TIME > 180
-			PRINTFORMW 夜が明けてきたので、%CALLNAME:ARG%とのデートはここまでだ。
-		ELSEIF TIME < 1140 && TIME > 900
-			PRINTFORMW 日も落ちてきたので、%CALLNAME:ARG%とのデートはここまでだ。
-		ELSE
-			PRINTFORMW 夜ももう更けてきたので、%CALLNAME:ARG%とのデートはここまでだ。
-		ENDIF
+		PRINTFORMW %帰宅理由%%CALLNAME:ARG%とのデートはここまでだ。
 		;自宅にいる時,お招き部屋にいる時はうふふしていない時
 		IF (CFLAG:(ARG):現在位置 == CFLAG:(ARG):自宅位置 || (CFLAG:(ARG):現在位置 == OMANEKIBEYA() && !CFLAG:(ARG):うふふ))
 			CALL KOJO_MESSAGE_SEND("EVENT",20,ARG,3,0)
@@ -38,18 +42,12 @@ IF CFLAG:(ARG):現在位置 == CFLAG:MASTER:現在位置 && !CFLAG:MASTER:睡眠
 		ELSE
 			CALL KOJO_MESSAGE_SEND("EVENT",20,ARG,2,0)
 			SIF (CFLAG:MASTER:現在位置 % 100) % 10 && CHK_DATENOW(CFLAG:MASTER:デート中) && FLAG:デート相手 == ARG && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
-			CFLAG:MASTER:現在位置 = CFLAG:MASTER:デート中 * 100
+				CFLAG:MASTER:現在位置 = CFLAG:MASTER:デート中 * 100
 		ENDIF
 	;神社内にいるか自宅でもお招き部屋でもない場所
 	ELSEIF AT_HOME(ARG) || (CFLAG:(ARG):現在位置 != CFLAG:(ARG):自宅位置 && CFLAG:(ARG):現在位置 != OMANEKIBEYA()) && CFLAG:ARG:行動 != 5
 		CALL KOJO_MESSAGE_SEND("EVENT",20,ARG,1,0)
-		IF TIME < 420 && TIME > 180
-			PRINTFORMW 夜が明けてきたので、%CALLNAME:ARG%は帰って行きました。
-		ELSEIF TIME < 1140 && TIME > 900
-			PRINTFORMW 日も落ちてきたので、%CALLNAME:ARG%は帰って行きました。
-		ELSE
-			PRINTFORMW 夜ももう更けてきたので、%CALLNAME:ARG%は帰って行きました。
-		ENDIF
+		PRINTFORMW %帰宅理由%%CALLNAME:ARG%は帰って行きました。
 		CALL SET_TOGETHER(0,ARG,1)
 		SIF (CFLAG:MASTER:現在位置 % 100) % 10 && CHK_DATENOW(CFLAG:MASTER:デート中) && FLAG:デート相手 == ARG && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
 			CFLAG:MASTER:現在位置 = CFLAG:MASTER:デート中 * 100

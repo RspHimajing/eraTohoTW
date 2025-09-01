@@ -55,8 +55,11 @@ FOR LOCAL,1,CHARANUM
 	ELSEIF TCVAR:LOCAL:惚れ薬 || TCVAR:LOCAL:媚薬
 		LOCAL:1 += 30
 	ENDIF
-	SIF TFLAG:仙香玉兎
+	IF IsGardenValid(LOCAL)
+		LOCAL:1 += 40
+	ELSEIF TFLAG:仙香玉兎
 		LOCAL:1 += 30
+	ENDIF
 
 	;男嫌い
 	SIF OTOKOGIRAI(LOCAL)
@@ -177,12 +180,17 @@ ELSE
 	ENDIF
 	SIF TCVAR:ARG:惚れ薬 || TCVAR:LOCAL:媚薬 || TCVAR:ARG:発情
 		CALL SHOW_REASONWALL(理性判定値,50)
-	IF TFLAG:仙香玉兎
-		理性判定値  -= 30
-		CALL COLORMESSAGE(@"蠱惑的な香りが、%CALLNAME:ARG%のを本能をくすぐる……",C_YELLOW,2)
+
+	IF IsGardenValid(ARG)
+		理性判定値  -= 50
+		CALL COLORMESSAGE(@"蠱惑的な香りが、%CALLNAME:ARG%の本能をくすぐる……",C_YELLOW,2)
 		CALL SHOW_REASONWALL(理性判定値,50)
 	ENDIF
-
+	IF TFLAG:仙香玉兎
+		理性判定値  -= 30
+		CALL COLORMESSAGE(@"妖しくゆらめくようにくゆる燻煙が%CALLNAME:ARG%に甘い幻覚を催す……",C_YELLOW,2)
+		CALL SHOW_REASONWALL(理性判定値,50)
+	ENDIF
 
 	IF 好意判定値 >= 理性判定値
 		TCVAR:ARG:抱き寄せ初回 = 3

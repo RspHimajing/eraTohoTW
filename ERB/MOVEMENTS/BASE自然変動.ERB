@@ -3,62 +3,69 @@
 #DIM ‹C—Í‰ñ•œ—Ê
 #DIM —~‹•s–ž
 #DIM ŽPƒ_ƒ[ƒW
+#DIM Lapse
+Lapse = TIME_PROGRESS(TIME:1)
+
 ;MASTER‚Æ“¯‚¶êŠ‚É‚¢‚È‚¢‚Æ‚«
 IF CFLAG:ARG:Œ»ÝˆÊ’u != CFLAG:MASTER:Œ»ÝˆÊ’u
-	BASE:ARG:ƒ€[ƒh = BASE:ARG:ƒ€[ƒh - TIME_PROGRESS(TIME:1) * 4 * (BASE:ARG:ƒ€[ƒh + 500) / 500
+	BASE:ARG:ƒ€[ƒh = BASE:ARG:ƒ€[ƒh - Lapse * 4 * (BASE:ARG:ƒ€[ƒh + 500) / 500
 	BASE:ARG:ƒ€[ƒh = MAX(0,BASE:ARG:ƒ€[ƒh)
-	BASE:ARG:—« = BASE:ARG:—« + TIME_PROGRESS(TIME:1) * (MAXBASE:ARG:—« + 500) / (BASE:ARG:—« + 500)
-	BASE:ARG:—« = MIN(MAXBASE:ARG:—«,BASE:ARG:—«)
+	BASE:ARG:—« = BASE:ARG:—« + Lapse * (MAXBASE:ARG:—« + 500) / (BASE:ARG:—« + 500)
 ELSE
 	;å‹Ê“e‚É‚æ‚é•â³@ƒ€[ƒhª—««“{‚è«
 	IF TFLAG:å‹Ê“e
-		BASE:ARG:ƒ€[ƒh += TIME_PROGRESS(TIME:1) * (SQRT(TFLAG:å‹Ê“e) / 2)
+		BASE:ARG:ƒ€[ƒh += Lapse * (SQRT(TFLAG:å‹Ê“e) / 2)
 		BASE:ARG:ƒ€[ƒh = MIN(BASE:ARG:ƒ€[ƒh , MAXBASE:ARG:ƒ€[ƒh)
-		BASE:ARG:—« -= TIME_PROGRESS(TIME:1) * (SQRT(TFLAG:å‹Ê“e) / 2)
-		BASE:ARG:—« = MAX(BASE:ARG:—«, 0 )
-		BASE:ARG:“{‚è -= TIME_PROGRESS(TIME:1) * SQRT(TFLAG:å‹Ê“e) / (CFLAG:ARG:ƒuƒ`ƒMƒŒ + 1)
+		BASE:ARG:—« -= Lapse * (SQRT(TFLAG:å‹Ê“e) / 2)
+		BASE:ARG:“{‚è -= Lapse * SQRT(TFLAG:å‹Ê“e) / (CFLAG:ARG:ƒuƒ`ƒMƒŒ + 1)
 	ENDIF
 ENDIF
+;ƒKƒVƒ“ƒOƒK[ƒfƒ“@—««—­‚Ü‚Á‚Ä‚é“xª ”­î•t—^ –ò“Å‘Ï«E”ñ¶•¨‚É‚ÍŒø‚©‚È‚¢
+IF IsGardenValid(ARG)
+	BASE:ARG:—« -= Lapse * MAX(RAND:(ABL:ARG:—~–] + 1), 4)
+	—~‹•s–ž = —~‹•s–ž‘fŽ¿•â³(ARG, (3 * Lapse))
+	;Ž©‘îƒ}ƒbƒv‚Å‚È‚¢‚Æã¸—Ê‚ª”¼Œ¸
+	SIF !IN_HOME(TFLAG:GGÝ’uˆÊ’u)
+		—~‹•s–ž /= 2
+	CFLAG:ARG:—­‚Ü‚Á‚Ä‚é“x = LIMIT(CFLAG:ARG:—­‚Ü‚Á‚Ä‚é“x + —~‹•s–ž, 0, 1000)
+	SIF BASE:ARG:—« <= 0 && CFLAG:ARG:—­‚Ü‚Á‚Ä‚é“x >= 1000 && PALAM:ARG:—~î >= PALAMLV:3
+		TCVAR:ARG:”­î = 1
+ENDIF
+BASE:ARG:—« = LIMIT(BASE:ARG:—«, 0, MAXBASE:ARG:—«)
+
 ;ŽdŽ–’†‚Ìê‡AŽdŽ–—Ê‚ªŒ¸­‚·‚é
 IF CFLAG:ARG:s“® == 5
-	BASE:ARG:ŽdŽ–—Ê = BASE:ARG:ŽdŽ–—Ê - TIME_PROGRESS(TIME:1) * 10
-	SIF BASE:ARG:ŽdŽ–—Ê < 0
-		BASE:ARG:ŽdŽ–—Ê = 0
+	BASE:ARG:ŽdŽ–—Ê = MAX(BASE:ARG:ŽdŽ–—Ê - Lapse * 10, 0)
 	;‰ƒ‰ï‚Å“Û‚ñ‚Å‚éê‡Žð‹C‚ªã¸
 	SIF CFLAG:ARG:EŽí == 49 && !(TALENT:ARG:Žð‘Ï« == -2 || CFLAG:ARG:”DPŽ©Šoó‘Ô == 1)
-		BASE:ARG:Žð‹C += TIME_PROGRESS(TIME:1) * (RAND:3 * (4 - TALENT:ARG:Žð‘Ï«))
+		BASE:ARG:Žð‹C += Lapse * (RAND:3 * (4 - TALENT:ARG:Žð‘Ï«))
 ENDIF
 ;“{‚è‚Íí‚ÉŒ¸­‚·‚é
-BASE:ARG:“{‚è = BASE:ARG:“{‚è - TIME_PROGRESS(TIME:1) * 5 / (CFLAG:ARG:ƒuƒ`ƒMƒŒ + 1)
+BASE:ARG:“{‚è = BASE:ARG:“{‚è - Lapse * 5 / (CFLAG:ARG:ƒuƒ`ƒMƒŒ + 1)
 ;‰ƒ‰ï‚ÌÈ‚È‚ç‚³‚ç‚ÉŒ¸­‚·‚é
 SIF CFLAG:ARG:EŽí == 49 && CFLAG:ARG:ƒuƒ`ƒMƒŒ > 0
-	BASE:ARG:“{‚è -= TIME_PROGRESS(TIME:1) * 5 / (CFLAG:ARG:ƒuƒ`ƒMƒŒ + 1)
+	BASE:ARG:“{‚è -= Lapse * 5 / (CFLAG:ARG:ƒuƒ`ƒMƒŒ + 1)
 SIF BASE:ARG:“{‚è <= 0
 	CFLAG:ARG:ƒuƒ`ƒMƒŒ = 0
 BASE:ARG:“{‚è = MAX(0,BASE:ARG:“{‚è)
 ;Žð‹C‚Íí‚ÉŒ¸­‚·‚é
-BASE:ARG:Žð‹C = BASE:ARG:Žð‹C - TIME_PROGRESS(TIME:1)
+BASE:ARG:Žð‹C = BASE:ARG:Žð‹C - Lapse
 ;“DŒŽž‚ÍŒ¸­—Ê‚ª‘‚¦‚é
 SIF TCVAR:ARG:“DŒ
-	BASE:ARG:Žð‹C -= TIME_PROGRESS(TIME:1) * (RAND:4) 
+	BASE:ARG:Žð‹C -= Lapse * (RAND:4) 
 BASE:ARG:Žð‹C = MAX(0,BASE:ARG:Žð‹C)
 ;‡–°[“x‚Ì•Ï“®
 IF CFLAG:ARG:‡–°
 	;Q‚Ä‚éê‡
-	IF !TCVAR:ARG:‡–°–ò‹­“x
-		TCVAR:ARG:‡–°[“x += TIME_PROGRESS(TIME:1) * 10
-	ELSE
-		TCVAR:ARG:‡–°[“x += TIME_PROGRESS(TIME:1) * 10 * TCVAR:ARG:‡–°–ò‹­“x
-	ENDIF
-	TCVAR:ARG:‡–°[“x += BASE:ARG:Žð‹C    / 5
-	TCVAR:ARG:‡–°[“x += TCVAR:ARG:”æ˜J“x / 3
+	TCVAR:ARG:‡–°[“x += Lapse * 10 * MAX(TCVAR:ARG:‡–°–ò‹­“x, 1)
+	TCVAR:ARG:‡–°[“x += (BASE:ARG:Žð‹C / 5 + TCVAR:ARG:”æ˜J“x / 3)
 	TCVAR:ARG:”æ˜J“x    = TCVAR:ARG:”æ˜J“x * 2 / 3
 	SIF TCVAR:ARG:”æ˜J“x < 100
 		TCVAR:ARG:”æ˜J“x = 0
 ELSE
 	;Q‚Ä‚È‚¢
 	IF TCVAR:ARG:‡–°[“x > 0
-		TCVAR:ARG:‡–°[“x -= TIME_PROGRESS(TIME:1) * 10
+		TCVAR:ARG:‡–°[“x -= Lapse * 10
 	ELSE
 		TCVAR:ARG:‡–°[“x = 0
 	ENDIF
@@ -72,13 +79,13 @@ SIF CFLAG:ARG:•s‹@Œ™
 ;–u‹N“x‚ÌŽ©‘R‘Œ¸
 IF CFLAG:ARG:‚¤‚Ó‚Ó
 	IF BASE:ARG:–u‹N <= 900 && (BASE:ARG:¸—Í >= 500 || TCVAR:ARG:‘Žm–³‘o‚Ì–ò)
-		BASE:ARG:–u‹N += TIME_PROGRESS(TIME:1) * 2
+		BASE:ARG:–u‹N += Lapse * 2
 		SIF BASE:ARG:¸—Í >= 1000 || TCVAR:ARG:‘Žm–³‘o‚Ì–ò
-			BASE:ARG:–u‹N += TIME_PROGRESS(TIME:1) * 5
+			BASE:ARG:–u‹N += Lapse * 5
 	ENDIF
 ELSE
 	SIF CFLAG:ARG:–u‹N“x‚Q <= CFLAG:ARG:–u‹N“x && !TCVAR:ARG:ƒC‚«‚»‚¤
-		BASE:ARG:–u‹N = MAX(0,BASE:ARG:–u‹N - TIME_PROGRESS(TIME:1) * 20)
+		BASE:ARG:–u‹N = MAX(0,BASE:ARG:–u‹N - Lapse * 20)
 ENDIF
 IF ARG == MASTER
 	IF BASE:ARG:–u‹N <= 900 && (BASE:ARG:¸—Í >= 500 || TCVAR:ARG:‘Žm–³‘o‚Ì–ò)
@@ -90,7 +97,7 @@ IF ARG == MASTER
 			BREAK
 		NEXT
 		SIF TARGET
-			BASE:MASTER:–u‹N += MIN(10, 1 + ABL:TARGET:—~–] / 5) * TIME_PROGRESS(TIME:1)
+			BASE:MASTER:–u‹N += MIN(10, 1 + ABL:TARGET:—~–] / 5) * Lapse
 	ENDIF
 	;Žd—l‚ª³‚µ‚¢‚Ì‚©‚í‚©‚ç‚È‚¢‚ª‡–°Š­ƒ{[ƒiƒX
 	SIF CFLAG:MASTER:ƒCƒ^ƒYƒ‰ == 2 || FLAG:70
@@ -99,28 +106,24 @@ ENDIF
 BASE:ARG:–u‹N = MIN(BASE:ARG:–u‹N, MAXBASE:ARG:–u‹N)
 
 ;›Z–òƒtƒ‰ƒO
-SIF TCVAR:ARG:›Z–ò
-	TCVAR:ARG:›Z–ò = MAX(TCVAR:ARG:›Z–ò - TIME_PROGRESS(TIME:1),0)
+TCVAR:ARG:›Z–ò = MAX(TCVAR:ARG:›Z–ò - Lapse,0)
 ;—˜”AÜ
-SIF TCVAR:ARG:—˜”AÜ
-	TCVAR:ARG:—˜”AÜ = MAX(TCVAR:ARG:—˜”AÜ - TIME_PROGRESS(TIME:1),0)
+TCVAR:ARG:—˜”AÜ = MAX(TCVAR:ARG:—˜”AÜ - Lapse,0)
 ;›‚ê–òƒtƒ‰ƒO
-SIF TCVAR:ARG:›‚ê–ò
-	TCVAR:ARG:›‚ê–ò = MAX(TCVAR:ARG:›‚ê–ò - TIME_PROGRESS(TIME:1),0)
+TCVAR:ARG:›‚ê–ò = MAX(TCVAR:ARG:›‚ê–ò - Lapse,0)
 ;å‹Ê“e
 IF ARG == MASTER
 	SIF TFLAG:å‹Ê“e
-		TFLAG:å‹Ê“e = MAX(TFLAG:å‹Ê“e - TIME_PROGRESS(TIME:1),0)
+		TFLAG:å‹Ê“e = MAX(TFLAG:å‹Ê“e - Lapse,0)
 ENDIF
 
 —~‹•s–ž = 0
 IF (TCVAR:ARG:›Z–ò || TCVAR:ARG:”­î || TFLAG:å‹Ê“e) && ARG != MASTER
-	—~‹•s–ž = —~‹•s–ž‘fŽ¿•â³(ARG,TIME_PROGRESS(TIME:1))
+	—~‹•s–ž = —~‹•s–ž‘fŽ¿•â³(ARG,Lapse)
 	CFLAG:ARG:—­‚Ü‚Á‚Ä‚é“x = LIMIT(CFLAG:ARG:—­‚Ü‚Á‚Ä‚é“x + —~‹•s–ž, 0, 1000)
 ENDIF
 ;ƒfƒBƒŒƒCŒ¸ŽZˆ—
-SIF CFLAG:ARG:ƒfƒBƒŒƒC > 0
-	CFLAG:ARG:ƒfƒBƒŒƒC = MAX(CFLAG:ARG:ƒfƒBƒŒƒC - TIME_PROGRESS(TIME:1),0)
+CFLAG:ARG:ƒfƒBƒŒƒC = MAX(CFLAG:ARG:ƒfƒBƒŒƒC - Lapse,0)
 ;‰˜‚ê‚ð•t‚¯‚é
 TCVAR:ARG:‰˜‚·—Ê = 0
 IF AT_HOME(ARG) || CFLAG:ARG:Œ»ÝˆÊ’u == OMANEKIBEYA()
@@ -138,12 +141,12 @@ IF AT_HOME(ARG) || CFLAG:ARG:Œ»ÝˆÊ’u == OMANEKIBEYA()
 	ELSEIF TALENT:ARG:‘|œŒW && CFLAG:ARG:_ŽÐÝZ && BETWEENTIME(720,1080)
 		TCVAR:ARG:‰˜‚·—Ê = -1 * MAX(ABL:ARG:´‘|‹Z”\ + 2 - ABL:MASTER:´‘|‹Z”\, 1)
 	ENDIF
-	YOGORE:(CFLAG:ARG:Œ»ÝˆÊ’u) += TCVAR:ARG:‰˜‚·—Ê * TIME_PROGRESS(TIME:1) / 5
+	YOGORE:(CFLAG:ARG:Œ»ÝˆÊ’u) += TCVAR:ARG:‰˜‚·—Ê * Lapse / 5
 	YOGORE:(CFLAG:ARG:Œ»ÝˆÊ’u) = LIMIT(YOGORE:(CFLAG:ARG:Œ»ÝˆÊ’u), 0, 6000)
 ENDIF
-IF !CFLAG:ARG:‚¤‚Ó‚Ó && CFLAG:ARG:s“® != 5 && TIME_PROGRESS(TIME:1) >= 10 && ARG
-	‘Ì—Í‰ñ•œ—Ê = (10 + TALENT:ARG:‰ñ•œ‘¬“x) * TIME_PROGRESS(TIME:1) / 20
-	‹C—Í‰ñ•œ—Ê = (10 + TALENT:ARG:‰ñ•œ‘¬“x) * TIME_PROGRESS(TIME:1) / 20
+IF !CFLAG:ARG:‚¤‚Ó‚Ó && CFLAG:ARG:s“® != 5 && Lapse >= 10 && ARG
+	‘Ì—Í‰ñ•œ—Ê = (10 + TALENT:ARG:‰ñ•œ‘¬“x) * Lapse / 20
+	‹C—Í‰ñ•œ—Ê = (10 + TALENT:ARG:‰ñ•œ‘¬“x) * Lapse / 20
 	CALL RECOVER(ARG,‘Ì—Í‰ñ•œ—Ê,"‘Ì—Í", "ŽžŠÔŒo‰ß‚É‚æ‚éŽ©‘R‰ñ•œ")
 	CALL RECOVER(ARG,‹C—Í‰ñ•œ—Ê,"‹C—Í", "ŽžŠÔŒo‰ß‚É‚æ‚éŽ©‘R‰ñ•œ")
 ENDIF
@@ -156,9 +159,9 @@ IF CFLAG:ARG:ŠŽã
 		‘Ì—Í‰ñ•œ—Ê *= 2
 		‹C—Í‰ñ•œ—Ê *= 2
 	ENDIF
-	CALL RECOVER(ARG,TIME_PROGRESS(TIME:1) * ‘Ì—Í‰ñ•œ—Ê,"‘Ì—Í")
-	CALL RECOVER(ARG,TIME_PROGRESS(TIME:1) * ‹C—Í‰ñ•œ—Ê,"‹C—Í")
-	CFLAG:ARG:ŠŽã = MAX(CFLAG:ARG:ŠŽã - TIME_PROGRESS(TIME:1),0)
+	CALL RECOVER(ARG,Lapse * ‘Ì—Í‰ñ•œ—Ê,"‘Ì—Í")
+	CALL RECOVER(ARG,Lapse * ‹C—Í‰ñ•œ—Ê,"‹C—Í")
+	CFLAG:ARG:ŠŽã = MAX(CFLAG:ARG:ŠŽã - Lapse,0)
 	IF BASE:ARG:‘Ì—Í > MAXBASE:ARG:‘Ì—Í / 2
 		CFLAG:ARG:ŠŽã = 0
 		TCVAR:ARG:‹xŒe’† = 0
@@ -174,19 +177,19 @@ IF OUTROOF(CFLAG:ARG:Œ»ÝˆÊ’u) && (AT_HOME(ARG) || ARG == MASTER || FLAG:ƒf[ƒg‘
 			;‰JE–¶‰J
 			CASE 4, 6
 				;—]Œv‚Èƒ^ƒCƒ~ƒ“ƒO‚ÅƒƒbƒZ[ƒW‚ªo‚È‚¢‚æ‚¤‚É
-				SIF TIME_PROGRESS(TIME:1) && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
 					PRINTW ‰J‚É‚¤‚½‚ê‚Ä”§Š¦‚¢
 			;‘å‰J
 			CASE 5
-				SIF TIME_PROGRESS(TIME:1) && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
 					PRINTW —â‚½‚¢‰J‚ª”§‚ðŽh‚·
 			;áE×áE–¶áE‚Ý‚¼‚ê
 			CASE 8, 10, 12, 13
-				SIF TIME_PROGRESS(TIME:1) && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
 					PRINTW á‚É•ï‚Ü‚ê‚Ä”§Š¦‚¢
 			;á
 			CASE 9
-				SIF TIME_PROGRESS(TIME:1) && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
 					PRINTW á‚Åg‘Ì‚ª“€‚Ä‚Â‚­‚æ‚¤‚¾
 		ENDSELECT
 	;‚ ‚È‚½‚ªÜ‚è‚½‚½‚ÝŽP‚ðŽ‚Á‚Ä‚¢‚é‚Æ‘Ì—Í‚Ì‘ã‚í‚è‚ÉŽP‘Ï‹v“x‚ªŒ¸‚é
@@ -207,7 +210,7 @@ IF OUTROOF(CFLAG:ARG:Œ»ÝˆÊ’u) && (AT_HOME(ARG) || ARG == MASTER || FLAG:ƒf[ƒg‘
 			CASEELSE
 				ŽPƒ_ƒ[ƒW = 0
 		ENDSELECT
-			FLAG:ŽP‘Ï‹v“x += ŽPƒ_ƒ[ƒW * TIME_PROGRESS(TIME:1)
+			FLAG:ŽP‘Ï‹v“x += ŽPƒ_ƒ[ƒW * Lapse
 			IF FLAG:ŽP‘Ï‹v“x > 10000
 				ITEM:Ü‚èô‚ÝŽP = 0
 				ITEMSALES:36 ++
@@ -217,11 +220,11 @@ IF OUTROOF(CFLAG:ARG:Œ»ÝˆÊ’u) && (AT_HOME(ARG) || ARG == MASTER || FLAG:ƒf[ƒg‘
 					TEQUIP:TARGET:‘Š‡‚¢ŽP = 0
 				PRINTW ŽP‚ª‰ó‚ê‚½I
 			ELSEIF FLAG:ŽP‘Ï‹v“x > 8000 && ŽPƒ_ƒ[ƒW
-				SIF TIME_PROGRESS(TIME:1) && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:‚¤‚Ó‚Ó && !CFLAG:ARG:‡–°
 					PRINTW ŽP‚ª‰ó‚ê‚»‚¤‚¾c
 			ENDIF
 	ENDIF
-	BASE:ARG:‘Ì—Í = MAX(BASE:ARG:‘Ì—Í + “VŒó‚É‚æ‚é‰e‹¿(ARG, CFLAG:ARG:Œ»ÝˆÊ’u) * TIME_PROGRESS(TIME:1), 500)
+	BASE:ARG:‘Ì—Í = MAX(BASE:ARG:‘Ì—Í + “VŒó‚É‚æ‚é‰e‹¿(ARG, CFLAG:ARG:Œ»ÝˆÊ’u) * Lapse, 500)
 ENDIF
 
 ;------------------------------------------
@@ -279,3 +282,16 @@ ENDIF
 SIF LOCAL < 0 && (TALENT:ARG:‹zŒŒ‹S || TALENT:ARG:•X¸ || ARG == MASTER)
 	TIMES LOCAL, 2.0
 RETURNF LOCAL
+
+@IsGardenValid(ARG)
+#FUNCTION
+SIF CFLAG:ARG:Œ»ÝˆÊ’u != TFLAG:GGÝ’uˆÊ’u
+	RETURNF 0
+SIF ARG == MASTER
+	RETURNF 0
+SIF TALENT:ARG:”ñ¶•¨
+	RETURNF 0
+SIF TALENT:ARG:–ò“Å‘Ï«
+	RETURNF 0
+
+RETURNF 1

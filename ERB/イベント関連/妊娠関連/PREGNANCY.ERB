@@ -49,10 +49,16 @@ IF !TALENT:MASTER:万能孕ませ
 			妊娠必要値 = 妊娠必要値 * MAX(50 - 2 * CFLAG:ARG:子宝補正, 1) / 100
 	ELSEIF TALENT:ARG:非生物
 		妊娠必要値 = 150000
+		SIF TALENT:MASTER:妖怪孕ませ
+			妊娠必要値 /= 10
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(60 - 2 * CFLAG:ARG:子宝補正, 1) / 100
-	ELSE
+	ELSEIF TALENT:ARG:人間 == 3
+		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500) / 10 * (10 + TALENT:MASTER:巫女孕ませ)
+	ELSEIF TALENT:ARG:人間
 		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500)
+	ELSE
+		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500) / 10 * (10 + TALENT:MASTER:妖怪孕ませ)
 	ENDIF
 ELSE
 	妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 12, 500)
@@ -155,8 +161,8 @@ IF MIN(充填率(ARG,4),100) * ESTRUS_CYCLE(ARG) / 100 > RAND:妊娠必要値
 			FLAG:行きずり孕ませ数 ++
 		ENDIF
 	ENDIF
-	IF TCVAR:(ARG):自覚
-		CFLAG:ARG:自覚射精 = 1
+	IF TCVAR:(ARG):種付けられ自覚
+		CFLAG:ARG:身に覚え_母 = 1
 		;PRINTFORML Succeed2
 	ELSE
 		CFLAG:ARG:無自覚妊娠 = 1
@@ -265,7 +271,7 @@ ELSEIF CFLAG:ARG:妊娠経過日数 == 20
 	CALL CHANGE_N_STATUS(ARG)
 
 	;自覚で分岐
-	IF CFLAG:ARG:自覚射精 == 1 && !CFLAG:ARG:無自覚妊娠
+	IF CFLAG:ARG:身に覚え_母 == 1 && !CFLAG:ARG:無自覚妊娠
 		PRINTFORML %CALLNAME:ARG%の体が不安になって来た。
 		PRINTFORML 安定期まで無理な行為は避けた方が良さそうだ…
 		IF TALENT:ARG:恋慕
@@ -312,6 +318,7 @@ FOR LOCAL , 0 , CHARANUM - 1
 	SIF TALENT:C_ID:行きずり
 		CONTINUE
 	;ここで妊娠判定、つくってないからコメントアウトしとく。
+	;TCVAR:種付け自覚があったらCFLAG:身に覚え_父 = 1しておいてね。
 	;CALL あなた妊娠判定(C_ID)
 	;↑ので妊娠したらループ中断
 	SIF CFLAG:MASTER:妊娠経過日数

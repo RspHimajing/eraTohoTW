@@ -108,7 +108,9 @@ RESETCOLOR
 #DIM B_Min
 #DIM B_Max
 #DIM 持ち込みアイテム
-
+#DIM DamageThreshold
+#DIM Pichun
+#DIM Charge
 プレイヤー残機 = 3
 相手残機 = 3
 相手強さ = ABL:OPPONENT:戦闘能力
@@ -117,6 +119,8 @@ RESETCOLOR
 ターン数 = 1
 霊力充填フラグ = 0
 慢心フラグ = 0
+Pichun = 0
+Charge = 0
 B_min = ABL:MASTER:戦闘能力 * 7 * (ABL:MASTER:戦闘能力 / 2 + 1)
 B_Max = ABL:MASTER:戦闘能力 * 11 * (ABL:MASTER:戦闘能力 / 2 + 1) + 6
 SIF TALENT:OPPONENT:プライド > 0 && ABL:MASTER:戦闘能力 < 相手強さ && 相手強さ > 2 && TALENT:OPPONENT:行きずり == 1
@@ -190,11 +194,21 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 		
 	;【霊力充填】の効果
 	IF 霊力充填フラグ
-		プレイヤーダイス数 += 相手強さ / 2 + 1
-		プレイヤーダイス面 += (相手強さ / 2 + 1) * 4
-		プレイヤー修正値 += 相手強さ * (RAND:5 + 4)
+		Charge = 相手強さ / 2 + 1
+		プレイヤーダイス数 += Charge
+		CALL COLORMESSAGE(@"【霊力充填】により、ダイス数が{Charge}アップ！",C_RED,1)
+		Charge = (相手強さ / 2 + 1) * 2
+		プレイヤーダイス面 += Charge
+		CALL COLORMESSAGE(@"【霊力充填】により、ダイス面が{Charge}アップ！",C_RED,1)
+		Charge = 相手強さ * (RAND:3 + 2)
+		プレイヤー修正値 += Charge
+		CALL COLORMESSAGE(@"【霊力充填】により、修正値が{Charge}アップ！",C_RED,1)
 		霊力充填フラグ = 0
 	ENDIF
+
+	;【国士無双の薬】使用中　残りHP増大・ダイス面に補正
+	SIF TCVAR:MASTER:国士無双の薬
+		プレイヤーダイス面 += MAX(RAND:((TCVAR:MASTER:国士無双の薬) ^ 2), 1)
 
 	;弾幕勝負補助アイテムの効果
 	CALL DANMAKU_ITEM_EFFECT(持ち込みアイテム)
@@ -234,12 +248,20 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 		TIMES LOCAL, 0.8
 	
 	CALL DICE_PRINT(プレイヤーダイス値, 0, 0, 相手ダイス数, 相手ダイス面, 相手修正値, "確定後")
+	$BEFORE_BATTLE
 	PRINTL 
 	PRINTFORML 残りHP: {残りHP}   残りボム使用回数: {残りボム回数}   ボム威力: Min:{B_Min}, Max:{B_Max}   残り残機: {プレイヤー残機}
 	
 	IF 持ち込みアイテム
 		SETCOLOR 0x666666
 		PRINTFORML   （持ち込みアイテム: %ITEMNAME:持ち込みアイテム% …%DANMAKU_ITEM_EXPLANATION(持ち込みアイテム)%）
+		RESETCOLOR
+	ENDIF
+
+	IF TCVAR:MASTER:国士無双の薬
+		SETCOLOR 0x666666
+		SIF TCVAR:MASTER:国士無双の薬
+			PRINTFORML   （効果発揮中: 国士無双の薬　　…ダイス面がほんのり良くなる）
 		RESETCOLOR
 	ENDIF
 	
@@ -256,77 +278,38 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 			PRINTL 
 			CALL DICE_PRINT(プレイヤーダイス値, 相手ダイス値, 0, 0, 0, 0, "勝負")
 			PRINTW 
-			;【グレイズ上手】の効果
-			IF TALENT:MASTER:グレイズ上手 == 1
-				IF ABL:MASTER:戦闘能力 == 0
-					LOCAL = LOCAL * 2 / 3
-				ELSEIF ABL:MASTER:戦闘能力 < 3
-					LOCAL = (LOCAL * 2) / (ABL:MASTER:戦闘能力 + 2)
-				ELSE
-					LOCAL = (LOCAL * 3) / (ABL:MASTER:戦闘能力 + 3)
-				ENDIF
-			ENDIF
 			;【バレットゴーレム】の効果  回避選択時はさらに0.9倍（トータル0.72倍程度に）
 			IF LOCAL && 持ち込みアイテム == 855
 				TIMES LOCAL, 0.9
 				PRINTFORML ゴーレムが盾になって弾幕を防ぐ…！
 			ENDIF
-			IF ABL:MASTER:戦闘能力 < 4
-				IF LOCAL <= 20
-					PRINTFORML ほとんどダメージを受けなかった
-					SIF LOCAL > 0
-						残りHP -= LOCAL * 4
-				ELSEIF LOCAL <= 50
-					PRINTFORML 少しダメージを受けた
-					残りHP -= LOCAL * 5
-				ELSEIF LOCAL <= 150
-					PRINTFORML 結構ダメージを受けた
-					残りHP -= LOCAL * 6
+			$UseEpitaph
+			;【グレイズ上手】の効果
+			IF TALENT:MASTER:グレイズ上手 == 1
+				IF ABL:MASTER:戦闘能力 < 3
+					LOCAL = (LOCAL * 2) / (ABL:MASTER:戦闘能力 + 2)
 				ELSE
-					PRINTFORML かなりのダメージを受けた
-					残りHP = 残りHP - MAXBASE:MASTER:体力 / 2 + 1
+					LOCAL = (LOCAL * 3) / (ABL:MASTER:戦闘能力 + 3)
 				ENDIF
+			ENDIF
+			DamageThreshold = MAX(ABL:MASTER:戦闘能力 / 2, 1)
+			IF LOCAL <= 20 * DamageThreshold
+				PRINTFORML ほとんどダメージを受けなかった
+				SIF LOCAL > 0
+					残りHP -= LOCAL * 4
+			ELSEIF LOCAL <= 50 * DamageThreshold
+				PRINTFORML 少しダメージを受けた
+				残りHP -= LOCAL * 5
+			ELSEIF LOCAL <= 150 * DamageThreshold
+				PRINTFORML 結構ダメージを受けた
+				残りHP -= LOCAL * 6
 			ELSE
-				IF LOCAL <= 20 * ABL:MASTER:戦闘能力 / 2
-					PRINTFORML ほとんどダメージを受けなかった
-					SIF LOCAL > 0
-						残りHP -= LOCAL * 4
-				ELSEIF LOCAL <= 50 * ABL:MASTER:戦闘能力 / 2
-					PRINTFORML 少しダメージを受けた
-					残りHP -= LOCAL * 5
-				ELSEIF LOCAL <= 150 * ABL:MASTER:戦闘能力 / 2
-					PRINTFORML 結構ダメージを受けた
-					残りHP -= LOCAL * 6
-				ELSE
-					PRINTFORML かなりのダメージを受けた
-					残りHP = 残りHP - MAXBASE:MASTER:体力 / 2 + 1
-				ENDIF
+				PRINTFORML かなりのダメージを受けた
+				残りHP = 残りHP - MAXBASE:MASTER:体力 / 2 + 1
 			ENDIF
 			PRINTFORMW 残りHP: {残りHP}
 			IF 残りHP <= 0
-				PRINTFORML ＼ピチューン／
-				PRINTFORML 被弾してしまった……
-				プレイヤー残機 --
-				残りHP = MAXBASE:MASTER:体力
-				残りボム回数 = 2
-				PRINTFORMW プレイヤー残機: {プレイヤー残機}
-				;【ルナシューター】の効果
-				SIF TALENT:MASTER:ルナシューター == 1
-					残りボム回数 ++
-				;【残忍酷薄】の効果
-				IF GETBIT(CFLAG:OPPONENT:弾幕特能, 6) && プレイヤー残機 > 0
-					SETCOLOR C_RED
-						PRINTFORMW %CALLNAME:OPPONENT%の【残忍酷薄】発動！
-					RESETCOLOR
-					;【三粒の天滴】の効果
-					IF ITEM:三粒の天滴 && !RAND:2
-						PRINTFORMW 蛙の神様の加護により【残忍酷薄】を無効化した！
-					ELSE
-						;口上呼び出し
-						TRYCALLFORM M_KOJO_MESSAGE_COM_K{OPPONENT}_DANMAKU("残忍酷薄", 相手残機)
-						残りボム回数 --
-					ENDIF
-				ENDIF
+				Pichun = 1
 			ENDIF
 		CASE 1
 			;【乾坤一擲】の効果
@@ -362,6 +345,44 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 			PRINTFORMW ・・・
 			PRINTL 
 			CALL DICE_PRINT(プレイヤーダイス値, 相手ダイス値, 0, 0, 0, 0, "勝負")
+			IF (持ち込みアイテム == 870 ||持ち込みアイテム == 871) && LOCAL > 0 && BASE:MASTER:TSP >= 500
+				SETBGCOLOR 1, 24, 60
+				{
+				CALL COLORMESSAGE(@"%TEXTR("見えるッ！　こいつの動きが！　何をしようとしているのか、完全にッ！ 
+				/『読める』………動きの『軌跡』が読める……『未来への動きの軌跡』が…！")%", 0xFF1493, 2, 1)
+				}
+				PRINTFORML %CALLNAME:MASTER%は『エピタフ』により己の被弾を予見した！
+				CALL RECOVER(MASTER, -500, "TSP")
+				CALL COLORMESSAGE(@"残りTSP：{BASE:MASTER:TSP}", C_RED, 2)
+				CALL ASK_M("回避に専念",1,"『キング・クリムゾン』！(TSP1500)",持ち込みアイテム == 871 && BASE:MASTER:TSP >= 1500)
+				SELECTCASE RESULT
+					CASE 0
+						PRINTFORML %CALLNAME:MASTER%は咄嗟に回避に切り替えた！
+						RESETBGCOLOR
+						GOTO UseEpitaph
+					CASE 1
+						CLEARLINE 1
+						PRINTL 
+						SETCOLOR 0xFF1493
+						{
+						PRINTFORML %TEXTR("『キング・クリムゾン』の能力の中ではこの世の時間は消し飛び……そして全ての人間はこの時間の中で動いた足跡を覚えていないッ！
+						/『空の雲はちぎれ飛んだ事に気づかず！』『消えた炎は消えた瞬間を炎自身さえ認識しない！』/『結果』だけだ！！この世には『結果』だけが残る！！
+						/時間の消し飛んだ世界では『動き』は全て無意味となるのだッ！！")%
+						}
+						PRINTFORMW これが我が『キング・クリムゾン』の能力！『時間を消し去って』飛び越えさせた……！！
+						RESETCOLOR
+						RESETBGCOLOR
+						CALL RECOVER(MASTER, -1500, "TSP")
+						PRINTFORML %CALLNAME:MASTER%の後方へ、弾幕が飛び去っていく――
+						IF RAND:3 + 4 < 相手強さ
+							PRINTFORMW 続く%CALLNAME:MASTER%のあり得ない角度からの反撃を、%CALLNAME:OPPONENT%は垂らした血の滴の数で察知して回避した！
+							LOCAL = 0
+						ELSE
+							PRINTFORMW 驚愕に目を見開く間もなく、%CALLNAME:OPPONENT%は死角から不可解な反撃を受けた！
+							LOCAL = 1
+						ENDIF
+				ENDSELECT
+			ENDIF
 			PRINTW 
 			IF LOCAL > 0
 				IF 残りボム回数 >= 1
@@ -402,32 +423,35 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 			ELSEIF LOCAL == 0
 				PRINTFORMW お互い決定打を与えられなかったので、仕切り直しだ
 			ELSE
-				PRINTFORML ＼ピチューン／
-				PRINTFORML 被弾してしまった……
-				プレイヤー残機 --
-				残りHP = MAXBASE:MASTER:体力
-				残りボム回数 = 2
-				PRINTFORMW プレイヤー残機: {プレイヤー残機}
-				;【ルナシューター】の効果
-				SIF TALENT:MASTER:ルナシューター == 1
-					残りボム回数 ++
-				;【残忍酷薄】の効果
-				IF GETBIT(CFLAG:OPPONENT:弾幕特能, 6) && プレイヤー残機 > 0
-					SETCOLOR C_RED
-						PRINTFORMW %CALLNAME:OPPONENT%の【残忍酷薄】発動！
-					RESETCOLOR
-					;【三粒の天滴】の効果
-					IF ITEM:三粒の天滴 && !RAND:2
-						PRINTFORMW 蛙の神様の加護により【残忍酷薄】を無効化した！
-					ELSE
-						;口上呼び出し
-						TRYCALLFORM M_KOJO_MESSAGE_COM_K{OPPONENT}_DANMAKU("残忍酷薄", 相手残機)
-						残りボム回数 --
-					ENDIF
-				ENDIF
+				Pichun = 1
 			ENDIF
+		CASE 2
+
 	ENDSELECT
-	
+	IF Pichun
+		PRINTFORML ＼ピチューン／
+		PRINTFORML 被弾してしまった……
+		プレイヤー残機 --
+		残りHP = MAXBASE:MASTER:体力
+		残りボム回数 = 2
+		PRINTFORMW プレイヤー残機: {プレイヤー残機}
+		;【ルナシューター】の効果
+		SIF TALENT:MASTER:ルナシューター == 1
+			残りボム回数 ++
+		;【残忍酷薄】の効果
+		IF GETBIT(CFLAG:OPPONENT:弾幕特能, 6) && プレイヤー残機 > 0
+			CALL COLORMESSAGE(@"%CALLNAME:OPPONENT%の【残忍酷薄】発動！",C_RED,2)
+			;【三粒の天滴】の効果
+			IF ITEM:三粒の天滴 && !RAND:2
+				PRINTFORMW 蛙の神様の加護により【残忍酷薄】を無効化した！
+			ELSE
+				;口上呼び出し
+				TRYCALLFORM M_KOJO_MESSAGE_COM_K{OPPONENT}_DANMAKU("残忍酷薄", 相手残機)
+				残りボム回数 --
+			ENDIF
+		ENDIF
+	ENDIF
+	Pichun = 0
 	ターン数 ++
 WEND
 
@@ -560,17 +584,22 @@ RETURN BombPower
 #DIM 持ち込みアイテム
 #DIMS 効果テキスト
 持ち込みアイテム = 0
-SIF !ITEM:850 && !ITEM:851 && !ITEM:852 && !ITEM:853 && !ITEM:854 && !ITEM:855
-	RETURN 0
 DRAWLINE
 PRINTFORML 弾幕勝負補助アイテムを使用しますか？
 DRAWLINE
-CALL ASK_M("パワフルドラッグ", ITEM:850, "アイシクルボム", ITEM:851, "太乙の火種", ITEM:852, "魅惑のエサ", ITEM:853, "賢者の石", ITEM:854, "バレットゴーレム", ITEM:855, "使用しない",1)
-IF RESULT == 6
+FOR LOCAL,850, 900
+	SIF !DANMAKU_ITEM_AVAILABLE(LOCAL)
+		CONTINUE
+	PRINTFORML [{LOCAL}] - %ITEMNAME:LOCAL% 
+NEXT
+DRAWLINE
+PRINTFORML [999] - 使用しない
+INPUT
+IF !DANMAKU_ITEM_AVAILABLE(RESULT)
 	RETURN 0
 ENDIF
 
-持ち込みアイテム = RESULT + 850
+持ち込みアイテム = RESULT
 PRINTFORML %ITEMNAME:持ち込みアイテム%を持ち込みますか？
 PRINTFORML %DANMAKU_ITEM_EXPLANATION(持ち込みアイテム)%
 CALL ASK_YN
@@ -598,6 +627,10 @@ SELECTCASE ARG
 		効果テキスト = ダイス面が少し良くなり、ダイス数が少し増える
 	CASE 855
 		効果テキスト = 受けるダメージを少し軽減する
+	CASE 870
+		効果テキスト = ダイスで負けても回避行動を選んだことになる　発動ごとにTSP500消費
+	CASE 871
+		効果テキスト = エピタフ上位互換　被弾を無効化して相手の残機を減らすチート能力だがTSP消費がべらぼうに激しい
 	CASEELSE
 		効果テキスト = 
 ENDSELECT
@@ -621,6 +654,17 @@ SELECTCASE ARG
 		Dface = MAX(RAND:((ABL:MASTER:戦闘能力) * 2), 4)
 		Dnum = MAX(RAND:((ABL:MASTER:戦闘能力) * 2), 3)
 	CASE 855	;バレットゴーレム
-		
+	CASE 870	;エピタフ
+	CASE 871	;キンクリ
 ENDSELECT
 RETURN Dface, Dnum
+
+@DANMAKU_ITEM_AVAILABLE(ARG)
+#FUNCTION
+SIF !INRANGE(ARG, 850, 900)
+	RETURNF 0
+SIF DANMAKU_ITEM_EXPLANATION(ARG) == ""
+	RETURNF 0
+SIF !ITEM:ARG
+	RETURNF 0
+RETURNF 1

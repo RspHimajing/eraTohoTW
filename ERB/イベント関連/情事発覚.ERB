@@ -272,7 +272,7 @@ IF FORCE_STOP
 ENDIF
 ;通常遭遇
 ;こちらからも見える位置にいる、もしくは同室
-IF !CFLAG:ARG:睡眠 && (!NOZOKI || CAN_MOVE(CFLAG:MASTER:現在位置, CFLAG:ARG:現在位置) == 2) && !FLAG:70 && !CHK_DATENOW(CFLAG:ARG:デート中) && TIME != TIME:3
+IF !CFLAG:ARG:睡眠 && (!NOZOKI || CAN_SEE(ARG)) && !FLAG:70 && !CHK_DATENOW(CFLAG:ARG:デート中) && TIME != TIME:3
 	;デート中に偶然遭遇
 	IF CHK_DATENOW(CFLAG:MASTER:デート中)
 		IF !CFLAG:(NO:ARG):面識 && TALENT:ARG:行きずり
@@ -525,12 +525,25 @@ CFLAG:ARG:最後に会った日 = DAY
 SIF TCVAR:ARG:アナザー普段着
 	PRINTFORMW 今日の%CALLNAME:ARG%はいつもと違う格好をしている
 IF CFLAG:ARG:オナバレ
+	;陥落素質あり、【快感に素直】の時、わりと素直な反応に
 	IF CFLAG:ARG:オナバレ == 1
-		PRINTFORMW 先日オナニー現場を目撃された%CALLNAME:ARG%は気まずそうだ…
+		IF (TALENT:ARG:恋慕 || TALENT:ARG:愛欲 || TALENT:ARG:セフレ) && TALENT:ARG:快感応答 == 1
+			PRINTFORMW 先日オナニー現場を目撃された%CALLNAME:ARG%は、%TEXTR("すまし顔だ…/何か言いたげな顔でこちらを見ている…/つとめて平然としている…")%
+		ELSE
+			PRINTFORMW 先日オナニー現場を目撃された%CALLNAME:ARG%は気まずそうだ…
+		ENDIF
 	ELSEIF CFLAG:ARG:オナバレ == 2
-		PRINTFORMW 先日オナニー現場を目撃され、図らずも体まで許してしまった%CALLNAME:ARG%は気まずそうだ…
+		IF (TALENT:ARG:恋慕 || TALENT:ARG:愛欲 || TALENT:ARG:セフレ) && TALENT:ARG:快感応答 == 1
+			PRINTFORMW 先日オナニー現場を直撃したとき、ついでヤらせてくれた%CALLNAME:ARG%が%TEXTR("艶っぽい流し目をくれてきた…/こちらを見てニヤニヤしている…/イイ笑顔を浮かべている…")%
+		ELSE
+			PRINTFORMW 先日オナニー現場を目撃され、図らずも体まで許してしまった%CALLNAME:ARG%は気まずそうだ…
+		ENDIF
 	ELSEIF CFLAG:ARG:オナバレ == 3
-		PRINTFORMW 先日オナニー現場を目撃されたばかりか、目の前で盛大にイくところまで見せてしまった%CALLNAME:ARG%は気まずそうだ…
+		IF (TALENT:ARG:恋慕 || TALENT:ARG:愛欲 || TALENT:ARG:セフレ) && TALENT:ARG:快感応答 == 1
+			PRINTFORMW 先日オナニー現場を直撃したとき、盛大なアクメを披露してくれた%CALLNAME:ARG%は%TEXTR("こちらにウインクをしてみせた…/こちらをチラチラ見ている…/ちょっと照れくさそうだ…")%
+		ELSE
+			PRINTFORMW 先日オナニー現場を目撃されたばかりか、目の前で盛大にイくところまで見せてしまった%CALLNAME:ARG%は気まずそうだ…
+		ENDIF
 	ENDIF
 	CFLAG:ARG:オナバレ = 0
 ELSEIF TALENT:ARG:機嫌 == 1
