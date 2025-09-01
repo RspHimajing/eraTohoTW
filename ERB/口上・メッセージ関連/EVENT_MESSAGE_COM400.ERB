@@ -412,7 +412,8 @@ ELSEIF TFLAG:193 == -1
 	PRINTFORML …どうやら%CALLNAME:TARGET%の口に合わなかったようだ
 ELSE
 	IF CHARA == MASTER
-		PRINTFORML %CALLNAME:TARGET%と%CALLNAME:PLAYER%は＜%EX_DISH_NAME%＞を食べながら楽しいひとときを過ごした…
+		SIF TARGET != MASTER
+			PRINTFORML %CALLNAME:TARGET%と%CALLNAME:PLAYER%は＜%EX_DISH_NAME%＞を食べながら楽しいひとときを過ごした…
 	ELSE
 		PRINTFORML %CALLNAME:TARGET%は＜%EX_DISH_NAME%＞を食べながら楽しいひとときを過ごした…
 	ENDIF
@@ -641,6 +642,12 @@ ELSEIF TFLAG:194 == 1
 	IF CFLAG:TARGET:添い寝中
 		PRINTFORML %CALLNAME:TARGET%は%CALLNAME:PLAYER%の隣で安らかな寝息を立てている…
 	ELSE
+		;合意未取得の場合は5に入らないように
+		SIF TFLAG:193 == 5 && !(CFLAG:TARGET:既成事実 & 合意_うふふ)
+			TFLAG:193 = 2
+		;キス未経験時は2に入らないように
+		SIF TFLAG:193 == 2 && TALENT:TARGET:キス未経験
+			TFLAG:193 = 3
 		SELECTCASE TFLAG:193
 			CASE 0
 				PRINTFORML なんだか体が重たい……
@@ -656,26 +663,72 @@ ELSEIF TFLAG:194 == 1
 				PRINTFORML 目を覚ました%CALLNAME:PLAYER%は太ももに重みを感じた
 				PRINTFORML %CALLNAME:TARGET%が%CALLNAME:PLAYER%の体を枕代わりに眠っていた
 				PRINTFORML %CALLNAME:PLAYER%が頭の下から体を引き抜くと
-				PRINTFORML 枕の使い主は不満の声を漏らして目を覚ました
+				SELECTCASE CFLAG:TARGET:性格傾向
+					CASE 1, 4;弱気、真面目
+						PRINTFORML %CALLNAME:TARGET%はすこぶるびっくりしたように、身体を跳ね起こした
+					CASE 2, 3;強気、素直
+						PRINTFORML %CALLNAME:TARGET%は%TEXTR("不満/うーん、と伸び")%の声を漏らして目を覚ました
+					CASEELSE
+						PRINTFORML %CALLNAME:TARGET%は唐突な目覚めに目をぱちくりさせていた
+				ENDSELECT
 			CASE 2
 				PRINTFORML 目を覚ますと隣に%CALLNAME:TARGET%が座っていた
 				PRINTFORM 何故か口元を押さえ
 				IF TARGET == 57 && !TALENT:恋慕
 					PRINTFORML 猿の面で顔を隠した
 				ELSE
-					PRINTFORML 顔を赤らめている
+					SELECTCASE CFLAG:TARGET:性格傾向
+						CASE 2;強気
+							IF TALENT:TARGET:恋慕 || TALENT:TARGET:愛欲
+								PRINTFORML 細めた目でこちらを見下ろしている…顔がほのかに赤い
+							ELSE
+								PRINTFORML そっぽを向いている…顔がほのかに赤い
+							ENDIF
+						CASE 1, 4;弱気、真面目
+							PRINTFORM 顔を赤らめ
+							IF TALENT:TARGET:恋慕 || TALENT:TARGET:愛欲
+								PRINTFORML ながら、こちらをちらちら見やっている
+							ELSE
+								PRINTFORML ている
+							ENDIF
+						CASEELSE
+							PRINTFORML 少し恥ずかしげな表情を浮かべている
+					ENDSELECT
 				ENDIF
-				PRINTFORML %CALLNAME:PLAYER%が挨拶すると%CALLNAME:TARGET%はぎこちなく返事した
+				PRINTFORM %CALLNAME:PLAYER%が挨拶すると%CALLNAME:TARGET%は
+				SELECTCASE CFLAG:TARGET:性格傾向
+					CASE 1, 4;弱気、真面目
+						PRINTFORML ぎこちなく返事した
+					CASE 2;強気
+						PRINTFORML なんでもないように返事をした……が、ちょっとどもっていた
+					CASEELSE
+						PRINTFORML ちょっと言葉に詰まってから、返事をした
+				ENDSELECT
+				EXP:TARGET:キス経験 ++
+				;EXP:MASTER:キス経験 ++
 			CASE 3
 				PRINTFORML %CALLNAME:PLAYER%が目を覚ますと目の前には%CALLNAME:TARGET%の顔がある
-				PRINTFORML 顔を覗き込まれていたのだと気づくのと%CALLNAME:TARGET%が飛びのくは同時だった
-				PRINTFORM %CALLNAME:TARGET%は何事もなかったように振舞おうとしていたが
-				IF TARGET == 57 && !TALENT:恋慕
-					PRINTFORML 猿と獅子口の面が乱舞している
+				IF TALENT:TARGET:恋慕 || TALENT:TARGET:愛欲
+					PRINTFORM %CALLNAME:TARGET%は
+					SELECTCASE CFLAG:TARGET:性格傾向
+						CASE 1, 4;弱気、真面目
+							PRINTFORML どこか満足げな、穏やかな表情を浮かべている
+						CASE 2;強気
+							PRINTFORML どこか愉しげな表情でこちらを見つめていた
+						CASEELSE
+							PRINTFORML ふわり、と柔らかな笑みをこぼした
+					ENDSELECT
+					PRINTFORML どうやら、寝顔をばっちり見られていたらしい…
 				ELSE
-					PRINTFORML 耳が真っ赤だ
+					PRINTFORML 顔を覗き込まれていたのだと気づくのと%CALLNAME:TARGET%が飛びのくは同時だった
+					PRINTFORM %CALLNAME:TARGET%は何事もなかったように振舞おうとしていたが
+					IF TARGET == 57 && !TALENT:恋慕
+						PRINTFORML 猿と獅子口の面が乱舞している
+					ELSE
+						PRINTFORML 耳が真っ赤だ
+					ENDIF
+					PRINTFORML %CALLNAME:PLAYER%は思わずにやけてしまった
 				ENDIF
-				PRINTFORML %CALLNAME:PLAYER%は思わずにやけてしまった
 			CASE 4
 				PRINTFORML 目を覚ました%CALLNAME:PLAYER%は%CALLNAME:TARGET%に膝枕されていることに気がついた
 				PRINTFORML 目覚めた%CALLNAME:PLAYER%に気づいた%CALLNAME:TARGET%は微笑み %CALLNAME:PLAYER%の頭を撫でた
@@ -1053,6 +1106,45 @@ SELECTCASE TFLAG:193
 
 	CASEELSE
 		PRINTFORML 所持金 %金額表示(MONEY - TFLAG:194)% → %金額表示(MONEY)%
+ENDSELECT
+
+;-------------------------------------------------
+;448,罠を仕掛ける
+;FLAG:194 はCRITTER_DATAを参照
+;-------------------------------------------------
+@MESSAGE_COM448
+
+SELECTCASE TFLAG:193
+	;罠を仕掛けた
+	CASE 0
+		IF !TRAP_POINT:1 && !TRAP_POINT:2 && !TRAP_POINT:3
+			
+		ELSE
+			PRINTFORML ◇今設置している罠の一覧◇
+			FOR LOCAL, 1, 4
+				IF TRAP_POINT:LOCAL
+					PRINTFORML 　罠{LOCAL}の設置場所：%猟場名(TRAP_POINT:LOCAL)%
+					PRINTFORML 　　 　　設置日：%PRINT_DATE_F(TRAP_SETUPDATA:LOCAL)%
+				ENDIF
+			NEXT
+		ENDIF
+	;獲物が得られた
+	CASE 1
+		SELECTCASE TFLAG:194
+			;いわゆるまともな肉
+			CASE 1 TO 12, 14, 18, 21, 22, 24
+				PRINTFORML 今夜は焼肉だ！　と盛り上がる%CALLNAME:MASTER%だった
+			;兎と大物
+			CASE 13, 15, 16, 17, 19, 27, 28
+				PRINTFORML 鍋がいいかな、それとも焼きかな…と楽しみが増えた%CALLNAME:MASTER%だった
+			CASE 20, 23, 25
+				PRINTFORML 曰く形容しがたい風合いの肉？を、どう捌いたものか悩む%CALLNAME:MASTER%だった
+			CASE 26;マタンゴ
+				PRINTFORML やばそうなので、このキノコは食べないことにしよう…
+		ENDSELECT
+	;罠が壊れていた
+	CASEELSE
+		PRINTFORML %CALLNAME:MASTER%は散らばった罠の部品を回収した…
 ENDSELECT
 
 ;-------------------------------------------------

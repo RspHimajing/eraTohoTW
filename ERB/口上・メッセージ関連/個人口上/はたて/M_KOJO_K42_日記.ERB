@@ -209,8 +209,18 @@ SIF DIARY:42:33 == 0 && CFLAG:42:1003 == 3
 ;初めての絶頂
 SIF DIARY:42:34 == 0 && EXP:[[はたて]]:絶頂経験 > 5 && EXP:[[はたて]]:無自覚絶頂経験 == 0
 	DIARY:42:34 = 2
-
-
+;セフレ
+SIF DIARY:42:35 == 0 && TALENT:[[はたて]]:セフレ
+	DIARY:42:35 = 2
+;愛人
+SIF DIARY:42:36 == 0 && TALENT:[[はたて]]:セフレ == 2
+	DIARY:42:36 = 2
+;愛欲
+SIF DIARY:42:37 == 0 && TALENT:[[はたて]]:愛欲
+	DIARY:42:37 = 2
+;愛欲の果ての叶わぬ恋慕
+SIF DIARY:42:37 == 0 && CFLAG:42:1412 == 1
+	DIARY:42:38 = 2
 ;=============================
 @DIARY_TEXT_K42, PAGENUM, MODE, PAGECOUNT
 ;日記の内容
@@ -234,7 +244,7 @@ CALL M_KOJO_COLOR_K42
 IF MODE == "デイリー"
 	IF GROUPMATCH(PAGENUM, 13, 14, 15, 16, 17) 
 		CALL PRINT_FACE, 42, "笑顔", "裸", "_1"
-	ELSEIF GROUPMATCH(PAGENUM, 11, 34) 
+	ELSEIF GROUPMATCH(PAGENUM, 11, 34, 35, 36) 
 		CALL PRINT_FACE, 42, "性交", "裸", "_1"
 	ELSEIF GROUPMATCH(PAGENUM, 1, 2, 3, 4, 5, 6, 7, 12, 16, 17, 30)
 		CALL PRINT_FACE, 42, "笑顔", "服"
@@ -355,10 +365,10 @@ SELECTCASE PAGENUM
 		ELSEIF CFLAG:1091 == 4
 			PRINTFORML こわい　どうしよう
 			PRINTFORML どうしていいか分からない。誰に相談すればいいか分からない
-			IF TALENT:恋慕 || TALENT:恋人
+			IF TALENT:42:恋慕 || TALENT:42:恋人
 				PRINTFORML %MASTERNAME:42%はどう思うだろう。股の緩い女だと侮蔑するのだろうか
 				PRINTFORML %MASTERNAME:42%に嫌われるのだけは、辛い
-			ELSEIF TALENT:思慕
+			ELSEIF TALENT:42:思慕
 				PRINTFORML %MASTERNAME:42%なら、何か手助けしてくれるだろうか
 				PRINTFORML なんだかんだいって、%MASTERNAME:42%を頼りにしてしまっている自分がいる
 			ELSE
@@ -368,12 +378,25 @@ SELECTCASE PAGENUM
 		ENDIF
 	CASE 15
 		PRINTFORML もうすぐ産まれる
-		IF TALENT:恋慕 || TALENT:恋人
+		IF TALENT:42:恋慕 || TALENT:42:恋人
 			PRINTFORML 正直体は重いしだるいしで碌なことがない
 			PRINTFORML それにも関わらず、私の心は期待と喜びで膨らんでいる
 			PRINTFORML 待ちに待った私たちの子どもだ
 			PRINTFORML 元気に産まれてきてね
-		ELSEIF TALENT:思慕
+		ELSEIF TALENT:愛欲 || TALENT:セフレ
+			PRINTFORML やってしまった…
+			IF CFLAG:42:生解禁 == 2
+				PRINTFORML まあ、危険日だろうとなんだろうと膣内に何度も出されればそうなるだろう
+				PRINTFORML 出すときは外に出すように言ってはいたものの、そんなもの、避妊になるはずがない
+				PRINTFORML 安定するまでは%MASTERNAME:42%とのセックスも控えないといけないだろう
+				PRINTFORML 今の私がそれに耐えられるといいが。もう%MASTERNAME:42%なしでは生きていけないカラダになってしまった
+			ELSEIF CFLAG:42:生解禁 == 1
+				PRINTFORML 危険日じゃなければ生でも大丈夫だろうという私の考えが浅はかだった
+				PRINTFORML 彼の種がそれだけ強かったということか
+				PRINTFORML 次からはしっかり避妊するようもっと強く言わなければならない
+				PRINTFORML だが、生の気持ちよさを知ってしまった私にそれができるだろうか
+			ENDIF
+		ELSEIF TALENT:42:思慕
 			PRINTFORML 正直体は重いしだるいしで碌なことがない
 			PRINTFORML 妊娠なんてするものではない
 			PRINTFORML その一方で、出産を今か今かと待ちわびている私もいる
@@ -416,64 +439,64 @@ SELECTCASE PAGENUM
 		PRINTFORML 半分は私の血を引いているのだ
 		PRINTFORML 強く、生きてほしいと願う
 	CASE 20
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%が乳離れした
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%が乳離れした
 		PRINTFORML 一抹の寂しさはあるものの、昼夜問わず起こされるのは辛かったので助かる
 		PRINTFORML だが、今度は離乳食を考えねばならない
 		PRINTFORML なんでも、外の世界には店で売られているとか
 		PRINTFORML まったくもって羨ましい。幻想郷にも入り込んでこないだろうか
 	CASE 21;おもちゃ
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%の手にかかってはありとあらゆるものがおもちゃだ
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%の手にかかってはありとあらゆるものがおもちゃだ
 		PRINTFORML 気づいたら、私のカメラに訳の分からないものがいっぱい写っているときがあった
 		PRINTFORML まったく油断も隙もあったものではない
 		PRINTFORML 大きさにも気を払わないといけない
 		PRINTFORML うっかり口に入れてしまったら大変だ
 	CASE 22;つかまり
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%が立った！
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%が立った！
 		PRINTFORML ぷるぷると震えながら一生懸命立っている姿がなんとも愛らしい
 		PRINTFORML すぐにぺたんと座り込んでしまったが、しっかりと成長している
 		PRINTFORML これからも、成長が楽しみだ
 		PRINTFORML 
 	CASE 23;よちよち
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%が歩き出すようになった
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%が歩き出すようになった
 		PRINTFORML 頭が重たいのか、よったよったと見ていて非常にあぶなっかしい
 		PRINTFORML 歩くなんて当たり前だと思っていたのに
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%を見ていると、いかにすごいことかが分かる
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%を見ていると、いかにすごいことかが分かる
 		PRINTFORML 
 	CASE 24;喋る
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%が喋った！
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%が喋った！
 		PRINTFORML まだせいぜい数語程度だが、ちゃんと意味を持って言葉を発している
 		PRINTFORML 最初に発した言葉は「まんま」
 		PRINTFORML やっぱり私の子だ
 		PRINTFORML 
 	CASE 25;語彙
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%の語彙が増えてきた
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%の語彙が増えてきた
 		PRINTFORML 「わんわん、いた」とか「おはな、きえー」とか、単語と単語をつなげて話すようになった
 		PRINTFORML 私もこうやって少しずつ言葉を覚えていったのだろうか
 		PRINTFORML とりあえず、椛を見て「わんわん、いた」というのはやめようね
 		PRINTFORML お母さん、思わず吹き出しちゃうから
 	CASE 26;しつけ
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%もすっかり大きくなって、できることが増えてきた
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%もすっかり大きくなって、できることが増えてきた
 		PRINTFORML その分、いたずらすることも増えてきた
 		PRINTFORML 他愛のないいたずらなら笑って許してやるが、命にかかわることはしっかり躾けておかねば
 		PRINTFORML 火や刃物、口にしてはいけないもの、家の外の怖いもの…数え上げたらキリがない
 		PRINTFORML この幻想郷で、成人まで育て上げた親は大したものだと思う
 	CASE 27;就学
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%が学校に通うようになった
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%が学校に通うようになった
 		PRINTFORML 純粋な妖怪ならずっと妖怪の山で暮らすのもいいだろうが、人間社会のことも知っておかねばならない
-		PRINTFORML %CHILDNAME:42:(TALENT:TARGET:育児中)%がどちらの世界で生きていくかは分からないが、知識は多いに越したことはない
-		PRINTFORML 確か、魔法の森付近に住む香霖堂の店主は%CHILDNAME:42:(TALENT:TARGET:育児中)%と同じだったはずだ
+		PRINTFORML %CHILDNAME:42:(TALENT:42:育児中)%がどちらの世界で生きていくかは分からないが、知識は多いに越したことはない
+		PRINTFORML 確か、魔法の森付近に住む香霖堂の店主は%CHILDNAME:42:(TALENT:42:育児中)%と同じだったはずだ
 		PRINTFORML 彼と会って、色々聞いてみるのも悪くないかもしれない
 	CASE 28;自立前
-		PRINTFORML もうすぐ%CHILDNAME:42:(TALENT:TARGET:育児中)%がここを巣立つ
+		PRINTFORML もうすぐ%CHILDNAME:42:(TALENT:42:育児中)%がここを巣立つ
 		PRINTFORML 色々と苦労もしたが、よくここまで無事に育ってくれたと思う
-		PRINTFORML どう生きようと%CHILDNAME:42:(TALENT:TARGET:育児中)%の自由だが、時々でいいから顔を見せてほしい
+		PRINTFORML どう生きようと%CHILDNAME:42:(TALENT:42:育児中)%の自由だが、時々でいいから顔を見せてほしい
 		PRINTFORML なぜなら、あなたはいつまでも私の子なのだから
 		PRINTFORML 
 	CASE 29;自立
 		PRINTFORML 子どもが独り立ちした
 		PRINTFORML とはいえ同じ幻想郷で生きるのだから、どこかでひょっこり出会うに違いない
 		PRINTFORML 我が子にはどんな人生が待ち受けているのだろう
-		IF TALENT:恋慕 || TALENT:恋人 || TALENT:思慕
+		IF TALENT:42:恋慕 || TALENT:42:恋人 || TALENT:42:思慕
 			PRINTFORML 私たちの子どもだ。きっと、なんだかんだでうまくやるに違いない
 		ELSE
 			PRINTFORML 私の子どもだ。なんだかんだでしぶとく生きるだろう
@@ -482,12 +505,22 @@ SELECTCASE PAGENUM
 	CASE 30;贈り物
 		PRINTFORML %MASTERNAME:42%から贈り物をもらった
 		IF CFLAG:1020 == 1;質に入れる
-			IF TALENT:恋慕 || TALENT:恋人
+			IF TALENT:42:恋慕 || TALENT:42:恋人
 				PRINTFORML もらっておいてなんだが、%MASTERNAME:42%の趣味はあまりよくない
 				PRINTFORML 付き合いも長いのだから、私の好みくらい把握してほしいとは思う
 				PRINTFORML %MASTERNAME:42%には申し訳ないが、売ってお金にしよう
 				PRINTFORML 売ったお金で%MASTERNAME:42%に何か買ってあげるとしよう
-			ELSEIF TALENT:思慕
+			ELSEIF TALENT:42:セフレ == 2
+				PRINTFORML %MASTERNAME:42%からもらったとはいえ、さすがに趣味がよろしくない
+				PRINTFORML 付き合いも長いのだから、私の好みくらい把握してほしいとは思う
+				PRINTFORML まあ、そういうだらしない所も含めて好いてしまったのだが
+				PRINTFORML 次はしっかりとおねだりすることにしよう
+			ELSEIF TALENT:42:セフレ
+				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
+				PRINTFORML 趣味が悪すぎる
+				PRINTFORML 大体恋人でも何でもないんだから、別にこんなものはいらないというのに
+				PRINTFORML 売れば少しは足しになるだろうか
+			ELSEIF TALENT:42:思慕
 				PRINTFORML 正直言って%MASTERNAME:42%の趣味は悪い
 				PRINTFORML 種族が違えば価値観も多少は異なるだろうとは思っていたがこれほどとは
 				PRINTFORML 人と妖怪が分かり合うには大きな隔たりがある
@@ -499,12 +532,22 @@ SELECTCASE PAGENUM
 				PRINTFORML 
 			ENDIF
 		ELSEIF CFLAG:1020 == 2;家で保管する
-			IF TALENT:恋慕 || TALENT:恋人
+			IF TALENT:42:恋慕 || TALENT:42:恋人
 				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
 				PRINTFORML 私の好みを覚えていてくれたらしい
 				PRINTFORML 大事に使わせてもらうとしよう
 				PRINTFORML %MASTERNAME:42%大好き%UNICODE(0x2665) *1%
-			ELSEIF TALENT:思慕
+			ELSEIF TALENT:42:セフレ == 2
+				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
+				PRINTFORML 私が何気なく言ったことを覚えていたのだろうか
+				PRINTFORML だとしたら、少し、いや、とても嬉しい
+				PRINTFORML ひょっとして私に気があるのでは？　というのは、私の自惚れだろうか
+			ELSEIF TALENT:42:セフレ
+				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
+				PRINTFORML 身体だけが目当てと思ってたのに、意外とこういう気配りをしてくれる
+				PRINTFORML 恋愛感情はなくても嬉しいものは嬉しい
+				PRINTFORML たまにはこういうのもいいだろう
+			ELSEIF TALENT:42:思慕
 				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
 				PRINTFORML 私が何気なく言ったことを覚えていたのだろうか
 				PRINTFORML だとしたら、少し、いや、とても嬉しい
@@ -516,12 +559,22 @@ SELECTCASE PAGENUM
 				PRINTFORML 
 			ENDIF
 		ELSEIF CFLAG:1020 == 3;肌身離さず
-			IF TALENT:恋慕 || TALENT:恋人
+			IF TALENT:42:恋慕 || TALENT:42:恋人
 				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
 				PRINTFORML 正直、ちょっと泣きそうになった。むしろ泣いた
 				PRINTFORML 私は、なんて幸せ者なんだろう
 				PRINTFORML %MASTERNAME:42%、チョー好き%UNICODE(0x2665) *1%　大好き%UNICODE(0x2665) *1%　一生愛してる%UNICODE(0x2665) *1%
-			ELSEIF TALENT:思慕
+			ELSEIF TALENT:42:セフレ == 2
+				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
+				PRINTFORML 大したものじゃないのに大げさな、とあの人は笑っていたけど
+				PRINTFORML そういうことではないのだ。%MASTERNAME:42%との目に見えるつながりが、私は欲しかったのだ
+				PRINTFORML あの人にとって、私が一番でない時は来る。だからこそ、%MASTERNAME:42%が私を愛してくれている証を
+			ELSEIF TALENT:42:セフレ
+				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
+				PRINTFORML 恋人でもあるまいし…でも、ちょっと嬉しかった
+				PRINTFORML せめて、%MASTERNAME:42%がいい相手を見つけるまでは恋人のフリでもしてやるとしよう
+				PRINTFORML それとも、私はまだ%MASTERNAME:42%とそういう仲になりたいんだろうか？
+			ELSEIF TALENT:42:思慕
 				PRINTFORML %MASTERNAME:42%が私にプレゼントをくれた
 				PRINTFORML 正直グラっときた
 				PRINTFORML 私はなんてチョロいのだろう
@@ -551,12 +604,65 @@ SELECTCASE PAGENUM
 		PRINTFORML 駆け出しのころを知っている私としては感慨深い
 		PRINTFORML そのことで、私が多少優越感を感じたとしてもそれは仕方がないことだろう
 		PRINTFORML 誰よりも、%MASTERNAME:42%の成長を見てきたのは私だけなのだから
-	CASE 34
+	CASE 34;初めての絶頂
 		PRINTFORML 今思い返しても恥ずかしい
 		PRINTFORML 体がフワフワして、高く昇り詰めていくような感覚
 		PRINTFORML その後にさざ波のように訪れる心地よさ
 		PRINTFORML 他人の手で絶頂するのが、こんなに気持ちいいことだったなんて
 		PRINTFORML 
+	CASE 35;セフレ取得
+		PRINTFORML %MASTERNAME:42%とカラダの関係になった
+		PRINTFORML まあ、こういう男女の関係というのもありなのかもしれない
+		PRINTFORML お互い合意の下なので、後腐れもないだろう
+		PRINTFORML どうやら私は心よりも体を優先する方だったようだ
+		PRINTFORML 
+	CASE 36;愛人取得
+		PRINTFORML %MASTERNAME:42%の愛人になった
+			IF TALENT:MASTER:恋人 && !TALENT:42:恋人
+				PRINTFORML 恋人だけでなく私のことも大事にしてくれるらしい
+			ELSE
+				PRINTFORML 恋人とはまた違う関係だが、私のことを大事にしてくれる
+			ENDIF
+		PRINTFORML 本来とは異なる形かもしれないが、私は満足だ
+		PRINTFORML だって、心も体もあの人は満たしてくれるのだから
+		PRINTFORML 
+	CASE 37;愛欲取得
+		PRINTFORML %MASTERNAME:42%と何度しても飽き足りない
+		PRINTFORML 今こうして日記を書いてる間も、%MASTERNAME:42%とすることばかり考えている
+		IF TALENT:MASTER:性別 == 2 || TALENT:MASTER:性別 == 3
+			PRINTFORML %MASTERNAME:42%のもので私の身体を貫いてほしい。膣内に溢れるほど注いでほしい
+		ELSE
+			PRINTFORML 互いのアソコを貪りあいたい。一日中絡み合っていたい
+		ENDIF
+		PRINTFORML そんなことを想像しているだけで濡れてきた。%MASTERNAME:42%も今同じ気持ちだろうか？
+		PRINTFORML 明日が待ち遠しい。子宮が疼いて眠れそうにない
+	CASE 38;愛欲の果ての叶わぬ恋慕
+		PRINTFORML もう、認めるしかない
+		PRINTFORML 私は%MASTERNAME:42%のことを愛してしまった
+		PRINTFORML 最初はカラダだけの関係だった。相性は悪くなかったと思う
+		PRINTFORML だが、いつからだろう。あの人との情事だけでなく、何気ないしぐさや表情、言葉まで気になりだしたのは
+		PRINTW 
+		PRINTFORML 思い切って伝えてしまおうか？　いやいや、何を今更
+		PRINTFORML そもそも、身体以上の関係を求めたところで、向こうもそう思ってくれているかどうか
+		PRINTFORML 以前なら、気軽に絡める相手の一人がいなくなっただけということで、さほど気にしていなかっただろう
+		PRINTFORML 今は、違う。私は、%MASTERNAME:42%を失うことを恐れている
+		IF TALENT:MASTER:恋人 == 1 && !TALENT:42:恋人
+			PRINTW 
+			PRINTFORML それに、%MASTERNAME:42%にはちゃんとした恋人だっている
+			PRINTFORML ただでさえ危ない橋を渡っているというのに、これ以上自分で厄介ごとを増やしてどうしようというのか
+			PRINTFORML これも、以前の私だったら考えられないことだ
+			PRINTFORML 
+		ENDIF
+		PRINTW 
+		PRINTFORML こ※思いは、私の胸とこの日記だ※に秘めてお※う
+		PRINTFORML 臆病になっ※しま※た私※は、今の関※が分相応だ
+		PRINTFORML %MASTERNAME:42%
+		PRINTFORML ※※。あ※たのことを※してい※※
+		PRINTW 
+		PRINTFORML ================================================================
+		PRINTFORML 一部の文字がにじんで判読不能となってしまっている…
+		PRINTFORML ================================================================
+		CFLAG:1412 = 2
 ENDSELECT
 
 RESETCOLOR

@@ -257,10 +257,10 @@ RETURN 1
 ;実際に料理を食べる処理
 ;-------------------------------------------------
 @食事(ARG)
-#DIM 精力回復量
-#DIM 気力回復量
-#DIM 体力回復量
-#DIM TSP回復量
+;#DIM 精力回復量
+;#DIM 気力回復量
+;#DIM 体力回復量
+;#DIM TSP回復量
 #DIM 精力回復率
 #DIM 気力回復率
 #DIM 体力回復率
@@ -268,7 +268,7 @@ RETURN 1
 #DIM 満腹度
 ;回復率は0.1%単位
 
-TSP回復量 = 0
+;TSP回復量 = 0
 TSP回復率 = 0
 
 ;基本回復率と満腹度
@@ -305,19 +305,27 @@ SIF STRCOUNT(DISH_TASTE, "仙術/")
 	TSP回復率 += 200
 SIF STRCOUNT(DISH_TASTE, "秘術/")
 	TSP回復率 += 200
+IF STRCOUNT(DISH_TASTE, "薬効/")
+	気力回復率 = 1000
+	CALL BUFF_BASE(ARG, BASE_気力, MIN(MAXBASE:ARG:気力 * 10 / 100, 300))
+ENDIF
 IF STRCOUNT(DISH_TASTE, "鬼の魔力/")
 	精力回復率 = 1000
-	;精力最大値バフ（未実装）
+	CALL BUFF_BASE(ARG, BASE_精力, MIN(MAXBASE:ARG:精力 * 50 / 100, 500))
 ENDIF
-IF STRCOUNT(DISH_TASTE, "血の魔力/")
+IF STRCOUNT(DISH_TASTE, "血の魔力/") && ARG == MASTER
 	TSP回復率 = 1000
-	;TSP最大値バフ（未実装）
+	CALL BUFF_BASE(ARG, BASE_TSP, MIN(MAXBASE:ARG:TSP * 50 / 100, 500))
 ENDIF
 IF STRCOUNT(DISH_TASTE, "精力/")
 	精力回復率 += 500
 	SIF ARG == MASTER
 		TALENT:MASTER:濃厚精液 = 1
 ENDIF
+SIF STRCOUNT(DISH_TASTE, "奇跡/")
+	CFLAG:ARG:今日の運勢 = MIN(CFLAG:ARG:今日の運勢 + 500, 999)
+SIF STRCOUNT(DISH_TASTE, "幸運/")
+	CFLAG:ARG:今日の運勢 = MIN(CFLAG:ARG:今日の運勢 + 300, 999)
 ;添加物
 SELECTCASE DISH_DRG_2
 CASE GETNUM(ITEM, "栄養強化剤")
@@ -325,23 +333,19 @@ CASE GETNUM(ITEM, "栄養強化剤")
 	TIMES 体力回復率, 1.2
 	TIMES 精力回復率, 1.2
 ENDSELECT
-;バフ系,未実装
-[SKIPSTART]
-SIF STRCOUNT(DISH_TASTE, "薬効/") && ARG == MASTER
-	;未定
-SIF STRCOUNT(DISH_TASTE, "祝福/") && ARG == MASTER
-	;未定
-SIF STRCOUNT(DISH_TASTE, "エンチャント/") && ARG == MASTER
-	;戦闘力強化１
-SIF STRCOUNT(DISH_TASTE, "加護/") && ARG == MASTER
-	;戦闘力強化２
-SIF STRCOUNT(DISH_TASTE, "奇跡/") && ARG == MASTER
-	;ラックアップ１
-SIF STRCOUNT(DISH_TASTE, "幸運/") && ARG == MASTER
-	;ラックアップ２
-SIF STRCOUNT(DISH_TASTE, "豊穣/") && ARG == MASTER
-	;未定
-[SKIPEND]
+;特殊バフ系
+;祝福：妊娠率がほんの少し上昇,妊娠対象に付与されていないと効果なし（種側は効果なし）
+SIF STRCOUNT(DISH_TASTE, "祝福/")
+	TCVAR:ARG:祝福 = 1
+;エンチャント：弾幕勝負で自分のダイス目がアップ,対戦相手に付与されてると対戦相手もアップ
+SIF STRCOUNT(DISH_TASTE, "エンチャント/")
+	TCVAR:ARG:エンチャント = 1
+;加護：弾幕勝負で相手のダイス目がダウン,対戦相手に付与されてると自分もダウン
+SIF STRCOUNT(DISH_TASTE, "加護/")
+	TCVAR:ARG:加護 = 1
+;豊穣：野菜収穫時の収穫量アップ
+SIF STRCOUNT(DISH_TASTE, "豊穣/")
+	TCVAR:ARG:豊穣 = 1
 
 ;MASTER以外の処理
 IF ARG != MASTER
@@ -380,10 +384,10 @@ IF ARG != MASTER
 ENDIF
 
 ;回復量精算
-体力回復量 = MAXBASE:ARG:体力 * 体力回復率 / 1000
-気力回復量 = MAXBASE:ARG:気力 * 気力回復率 / 1000
-精力回復量 = MAXBASE:ARG:精力 * 精力回復率 / 1000
-TSP回復量 = MAXBASE:ARG:TSP * TSP回復率 / 1000
+;体力回復量 = MAXBASE:ARG:体力 * 体力回復率 / 1000
+;気力回復量 = MAXBASE:ARG:気力 * 気力回復率 / 1000
+;精力回復量 = MAXBASE:ARG:精力 * 精力回復率 / 1000
+;TSP回復量 = MAXBASE:ARG:TSP * TSP回復率 / 1000
 
 ;ローター料理
 SIF STRCOUNT(DISH_TASTE, "ローター/")
@@ -399,11 +403,15 @@ ELSE
 ENDIF
 
 ;回復処理
-CALL RECOVER(ARG, 体力回復量, "体力", "食事による回復")
-CALL RECOVER(ARG, 気力回復量, "気力", "食事による回復")
+;CALL RECOVER(ARG, 体力回復量, "体力", "食事による回復")
+;CALL RECOVER(ARG, 気力回復量, "気力", "食事による回復")
+CALL RECOVER_PERMIL(ARG, 体力回復率, "体力", 0, "食事による回復")
+CALL RECOVER_PERMIL(ARG, 気力回復率, "気力", 0, "食事による回復")
+CALL RECOVER_PERMIL(ARG, 精力回復率, "精力", 0, "食事による回復")
 IF ARG == MASTER
-	CALL RECOVER(ARG, 精力回復量, "精力", "食事による回復")
-	CALL RECOVER(ARG, TSP回復量, "TSP", "食事による回復")
+;	CALL RECOVER(ARG, 精力回復量, "精力", "食事による回復")
+;	CALL RECOVER(ARG, TSP回復量, "TSP", "食事による回復")
+	CALL RECOVER_PERMIL(ARG, TSP回復率, "TSP", 0, "食事による回復")
 ELSE
 	PRINTFORML %CALLNAME:ARG + "の評価…………", 40, LEFT%{TCVAR:ARG:料理評価値 / 10, 3}点
 ENDIF
@@ -460,6 +468,9 @@ SIF CHARA == DISH_ASSI
 ;BASEPOINTが500以上なら隠し味は好き（ボーナス）
 SIF DISH_BASEPOINT >= 500
 	TASTE_CHARA_GOOD += "隠し味/" * 2
+;[動物耳]はまんまが好き
+SIF TALENT:CHARA:動物耳
+	TASTE_CHARA_GOOD += "まんま/" * 3
 ;夏は冷たいものが、冬は温かいものが好き（嫌いじゃなければ）
 IF GET_MONTH() == "夏の月" && !STRCOUNT(TASTE_CHARA_BAD, "冷たい/")
 	TASTE_CHARA_GOOD += "冷たい/"
@@ -527,16 +538,20 @@ SIF STRCOUNT(DISH_TASTE, ARGS + "/") >= 5
 ;-------------------------------------------------
 ;満腹度上昇
 ;-------------------------------------------------
-@満腹度上昇(ARG, ARGS)
+@満腹度上昇(ARG, ARGS, ARG:1 = 0)
 #DIM 満腹度
-SELECTCASE ARGS
-	CASE "軽食"
-		満腹度 = 180
-	CASE "主食"
-		満腹度 = 360
-	CASE "デザート"
-		満腹度 = 180
-ENDSELECT
+IF ARG:1 == 0
+	SELECTCASE ARGS
+		CASE "軽食"
+			満腹度 = 180
+		CASE "主食"
+			満腹度 = 360
+		CASE "デザート"
+			満腹度 = 180
+	ENDSELECT
+ELSE
+	満腹度 = ARG:1
+ENDIF
 
 SIF TALENT:ARG:健啖
 	TIMES 満腹度, 0.7

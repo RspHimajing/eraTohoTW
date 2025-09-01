@@ -20,6 +20,28 @@
 ;-------------------------------------------------
 @M_KOJO_MESSAGE_PALAMCNG_B_K63
 #DIM TotalEX
+IF TCVAR:MASTER:イきそう
+	IF FIRSTTIME("射精前兆")
+		PRINTFORMW （なんかビクビクしてる……これって、もしかして……）
+	ELSEIF (TEQUIP:50 == MASTER || TEQUIP:51 == MASTER)
+	;挿入中
+		IF TALENT:63:自己愛 >= 0 && NOWEX:TotalEX > 0 && ABL:欲望 >= 10 && ABL:親密 >= 12
+			IF !RAND:2 && NOWEX:TotalEX >= 5
+				CALL HPH_PRINT,@"「つけてッHPH 　%CALLNAME:MASTER%の種、いっぱいつけてぇHPH」","W"
+			ELSE
+				CALL HPH_PRINT,@"「%TEXTR("んっ/あっ/あんっ")%HPH　%CALLNAME:MASTER%もイきそう？　一緒にイこっHPH」","W"
+			ENDIF
+		ELSEIF RAND:2
+			CALL HPH_PRINT,@"「%TEXTR("んっ/あっ")%…中で%TEXTR("おっきく/ビクビクって/膨らんで")%……HPH」","W"
+		ELSE
+			CALL HPH_PRINT,@"（%TEXTR("んっ……HPH　動き速くっ……HPH/すごい必死な感じで腰振ってる……　私に夢中なんだ……HPH")%）","W"
+		ENDIF
+	ELSEIF TALENT:63:自己愛 < 0
+		PRINTFORMW （うう、また出すのね……）
+	ELSE
+		CALL HPH_PRINT,@"（%TEXTR("イキそうなの我慢してる…可愛い……HPH/もうちょっとかしら？イッちゃえHPH　イッちゃえHPH")%）","W"
+	ENDIF
+ENDIF
 CALL PALAM_MESSAGE_B
 ;-------------------------------------------------
 ;噴乳
@@ -55,14 +77,41 @@ LOCAL = 1
 IF LOCAL
 	SELECTCASE NOWEX:TotalEX
 		;強
-		CASE 5 TO 15
-			PRINTFORMW 
+		;潜伏中と抑圧が取れるまでは堪える
+		CASE IS >= 6
+			IF GETBIT(FLAG:潜伏,0) || TALENT:自己愛 < 0
+				CALL HPH_PRINT,@"「%TEXTR("ン゛ッHPH　ン゛ッHPH　ン゛ッHPH　ン゛ッHPH/う゛ッHPH　ふッHPH　ぐぅっHPH　ふぐっHPH")%」","L"
+				CALL HPH_PRINT,@"「%TEXTR("ン゛ン゛ン゛/ン゛ン゛ッHPH　フゥヴ/んグッ……")%～～～～～～～～～～～～～～ッHPH」","W"
+				CALL HPH_PRINT,@"「フーーッ……HPH　フーーッ……HPH　フーーッ……HPH」","W"
+			ELSE
+				CALL HPH_PRINT,@"「%TEXTR("おほぉッHPH　んおッHPH　おおッHPH/　んおッHPH　あおッHPH　おおッHPH")%HPH」","W"
+				CALL HPH_PRINT,@"「%TEXTR("オ゛ッ…HPH　オ゛オ゛～～～～～～～～ッHPH/ア゛オ゛オ～～～～～～～～～ッHP")% 」","W"
+			ENDIF
+			TCVAR:360 += 5
 		;中
-		CASE 2 TO 4
-			PRINTFORMW 
+		CASE 3 TO 5
+			IF GETBIT(FLAG:潜伏,0) || TALENT:自己愛 < 0
+				CALL HPH_PRINT,@"「%TEXTR("ん゛～～～っ/フ～～～～ッ゛")%HPH」","W"
+			ELSE
+				CALL HPH_PRINT,@"「%TEXTR("あっHPH　あっHPH　ひあっHPH　ああっHPH/ひんっHPH　ああっHPH　あはあっHPH")%」","W"
+				CALL HPH_PRINT,@"「%TEXTR("あぁ～～～～HPH　あ～～～～～っHPH/あ゛っHPH　あ゛っHPH　あ゛ああ゛～～～～～～～～っHPH　")%」","W"
+			ENDIF
+			TCVAR:360 += 1
+		CASE 2
+			IF GETBIT(FLAG:潜伏,0) || TALENT:自己愛 < 0
+				CALL HPH_PRINT,@"「………%TEXTR("んんんっ/はぐっ/フーッ フーッ")%HPH」","W"
+			ELSE
+				CALL HPH_PRINT,@"「%TEXTR("んっ/あっ/あんっ")%HPH　%TEXTR("んっ/あっ/あんっ/あぉん/きゃぅ")%HPH　%TEXTR("んっ/あぉん/きゃぅ/あんっ/くぅん")%HPH」","L"
+				CALL HPH_PRINT,@"「～～～～～～～～～ッHPH」","W"
+			ENDIF
 		;弱
 		CASE 1
-			PRINTFORMW 
+			IF GETBIT(FLAG:潜伏,0) || TALENT:自己愛 < 0
+				CALL HPH_PRINT,@"「………%TEXTR("んっ/あっ/あんっ")%HPH」","W"
+			ELSE
+				CALL HPH_PRINT,@"「%TEXTR("んんっ/ああっ/あんっ/んあぁっ")%HPHH」","W"
+				CALL HPH_PRINT,@"「気持ちいい……HPH」","W"
+			ENDIF
 	ENDSELECT
 ENDIF
 IF TALENT:Ｂ感度 < 0 && NOWEX:Ｂ絶頂 >= 2
@@ -201,6 +250,7 @@ IF LOCAL
 		ENDIF
 	ENDIF
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_26(ARG)
@@ -227,6 +277,7 @@ IF LOCAL
 	PRINTFORMW 
 	RETURN 1
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_20(ARG)
@@ -240,6 +291,7 @@ IF LOCAL
 	PRINTFORMW 
 	RETURN 1
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_9(ARG)
@@ -291,6 +343,7 @@ IF LOCAL
 		ENDIF
 	ENDIF
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_7(ARG)
@@ -304,6 +357,7 @@ IF LOCAL
 	PRINTFORMW 
 	RETURN 1
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_6(ARG)
@@ -317,6 +371,7 @@ IF LOCAL
 	PRINTFORMW 
 	RETURN 1
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_5(ARG)
@@ -330,6 +385,7 @@ IF LOCAL
 	PRINTFORMW 
 	RETURN 1
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_4(ARG)
@@ -343,6 +399,7 @@ IF LOCAL
 	PRINTFORMW 
 	RETURN 1
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_3(ARG)
@@ -356,6 +413,7 @@ IF LOCAL
 	PRINTFORMW 
 	RETURN 1
 ENDIF
+CALL K63_抑圧削除
 RETURN 1
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_2(ARG)
@@ -376,11 +434,55 @@ CALL PALAM_MESSAGE_A
 ;-------------------------------------------------
 ;膣内
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
-IF LOCAL
-	PRINTFORMW 
+IF FIRSTTIME("初膣内射精")
+	PRINTFORML （あ……中であったかいのが……)
+	CALL HPH_PRINT,@"（%CALLNAME:MASTER%の子種、出されてるのね…%CALLNAME:MASTER%と赤ちゃん、作ってるのね……HPH）","W"
 	RETURN 1
+ENDIF
+IF !NOWEX:Ｖ絶頂
+	IF TALENT:63:自己愛 >= 0
+		PRINTFORML 「あっ…出てる？」
+		PRINTFORML 「もう、そんなにガッチリ腰を掴まなくても逃げないわよ」
+	ELSE
+		PRINTFORML 「んっ…また中で……」
+	ENDIF
+	RETURN 1
+ENDIF
+EXP:Ｖ性交経験 ++
+SIF NOWEX:Ｖ絶頂 > 2
+	EXP:Ｖ性交経験 ++
+IF ABL:膣射中毒 < 3
+	IF !RAND:4
+		PRINTFORML 「ああっ… せーしでマーキングされてる……」
+		CALL HPH_PRINT,@"「%CALLNAME:MASTER%のメスだって印、つけられちゃってるぅ……HPH」」","L"
+	ELSE
+		CALL HPH_PRINT,@"「%TEXTR("ああ……ナカ、熱い……HPH/はーっHPH はーっHPH 中出しでイキ癖、つけられちゃうよお…HPH")%」","L"
+	ENDIF
+ELSE
+	EXP:Ｖ性交経験 ++
+	SELECTCASE RAND:3
+		CASE 0
+			CALL HPH_PRINT,@"「ひい゛ぃっHPH　%TEXTR("あついの/ねばっこいの/せーし")%はいってくるぅHPH 」","L"
+		CASE 1
+			CALL HPH_PRINT,@"「はああ゛～～HPH　ナカで%TEXTR("あついの/ねばっこいの/せーし")%広がってるぅ……HPH」","L"
+		CASE 2
+			CALL HPH_PRINT,@"「%TEXTR("ああ゛/ほお゛お/あ゛～/はへえ")%～～～～HPH %TEXTR("満たされるぅ/きもちよすぎぃ/せーえき熱い/しあわせぇ")%……HPH 」","L"
+	ENDSELECT
+	{
+	PRINTFORML %TEXTR(@"%CALLNAME:TARGET%は美貌を蕩けさせ、%CALLNAME:MASTER%の子種を受け入れている……
+	/普段からはかけ離れた姿で嬌声を上げて乱れるさまには堪らないものがある
+	/幸せそのものといった表情で射精を受け止めてる%CALLNAME:TARGET%の姿に、つい抱く手に力がこもる")%
+	}
+ENDIF
+IF NOWEX:MASTER:射精 > 1
+	EXP:Ｖ性交経験 ++
+	IF ABL:膣射中毒 < 2
+		PRINTFORML 「まだ出てる……」
+	ELSE
+		CALL HPH_PRINT,@"「%TEXTR(@"まだ脈打ってる……射精ながぁい………HPH/もう、こんなに出して……HPH/ふふ、%CALLNAME:MASTER%も気持ちよかった？")%」」","L"
+	ENDIF
 ENDIF
 RETURN 1
 
@@ -507,3 +609,20 @@ IF LOCAL
 	RETURN 1
 ENDIF
 RETURN 1
+
+@K63_抑圧削除
+;あなたが大量射精した場合
+SIF NOWEX:MASTER:射精 <= 1
+	RETURN
+;抑圧削除
+IF TALENT:63:自己愛 < 0 && ABL:63:欲望 >= 5
+	PRINTFORMW （のけ反りながらいっぱい出して、だらしない顔して……そんなに気持ちよかったんだ……）
+	PRINTFORMW （やっぱり悦んでくれると嬉しい……私も声とか我慢しない方が、%CALLNAME:MASTER%も嬉しいのかしら？）
+	CALL COLORMESSAGE(@"影狼は【抑圧】を失った",C_YELLOW,2)
+	TALENT:63:自己愛 = 0
+	RETURN
+ENDIF
+IF NOWEX:TotalEX == 0 && TALENT:63:自己愛 >= 0
+	PRINTFORMW 「ふふ、%CALLNAME:MASTER%、すっごく気持ちよさそうな顔してる」
+	CALL HPH_PRINT,@"「次は私も気持ちよくしてね……HPH」","W"
+ENDIF

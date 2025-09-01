@@ -55,6 +55,7 @@ NEXT
 PRINTL
 PRINTL □ 個人情報 □-----------------------------------------------------------------------
 PRINTL  
+PRINTFORML 性格：%PERSONALITY_TYPE(選択中キャラID)%
 IF 選択中キャラID == MASTER
 	IF CFLAG:MASTER:睡眠
 		PRINTFORML 昨日の就寝時刻：%時刻表示(CFLAG:MASTER:就寝時間 - DAY * 1440)%
@@ -65,6 +66,16 @@ IF 選択中キャラID == MASTER
 	IF FLAG:地主
 		PRINTFORML 
 		CALL SHOW_NOUMIN
+	ENDIF
+	IF TRAP_POINT:1 || TRAP_POINT:2 || TRAP_POINT:3
+		PRINTL 
+		PRINTFORML 罠の設置状況
+		FOR LOCAL, 1, 4
+			IF TRAP_POINT:LOCAL
+				PRINTFORML 　罠{LOCAL}の設置場所：%猟場名(TRAP_POINT:LOCAL)%
+				PRINTFORML 　　 　　設置日：%PRINT_DATE_F(TRAP_SETUPDATA:LOCAL)%
+			ENDIF
+		NEXT
 	ENDIF
 ELSE
 	PRINT 活動時間帯:
@@ -568,6 +579,7 @@ IF TALENT:選択中キャラID:2 & 1
 			CALL LOOK_BELLY(選択中キャラID)
 			SIF INRANGE(CFLAG:選択中キャラID:妊娠経過日数,20,29)
 					PRINT まだ見た目に変化は見られない
+			PRINTL
 		ENDIF
 	ENDIF
 ENDIF
@@ -961,3 +973,18 @@ IF CFLAG:ARG:バレンタイン
 	ENDSELECT
 	PRINTFORML バレンタインに%LOCALS%をくれた\@ CFLAG:ARG:バレンタイン > 100? （返礼済）# \@
 ENDIF
+
+@PERSONALITY_TYPE(ARG)
+#FUNCTIONS
+SELECTCASE CFLAG:ARG:性格傾向
+	CASE 1
+		RETURNF "気弱系"
+	CASE 2
+		RETURNF "強気系"
+	CASE 3
+		RETURNF "素直系"
+	CASE 4
+		RETURNF "真面目系"
+	CASE 5
+		RETURNF "その他"
+ENDSELECT

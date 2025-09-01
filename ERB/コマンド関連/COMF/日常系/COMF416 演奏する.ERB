@@ -14,7 +14,21 @@
 #DIM CHOSEN_OMAKE
 
 TFLAG:使用楽器 = 0
-PRINTL 何を使おうか……
+;IF 宴会開催中判定() && CFLAG:MASTER:現在位置 == TFLAG:宴会場 && MASTER != TARGET
+IF CFLAG:MASTER:現在位置 == TFLAG:宴会場 && MASTER != TARGET && DAY >= FLAG:開始日 && TIME >= FLAG:33 && FLAG:参加人数
+	IF ABL:MASTER:音楽技能 < 3
+		PRINTL 今の音楽技能では宴会に相応しい演奏をする自信がない……
+		RETURN -1
+	ELSEIF ABL:MASTER:音楽技能 <= ABL:TARGET:戦闘能力 - TALENT:TARGET:機嫌
+		PRINTFORML 上手く演奏しなければ%CALLNAME:TARGET%は石を投げてきそう\@ TALENT:TARGET:機嫌 < 0 ? な機嫌の悪さだ # だ \@
+	ELSEIF ABL:MASTER:音楽技能 < 5
+		PRINTL 下手な演奏をしようものなら石が飛んでくるかもしれない
+	ELSE
+		PRINTL 宴会をどの楽器で盛り上げようか
+	ENDIF
+ELSE
+	PRINTL 何を使おうか……
+ENDIF
 {
 	CALL ASK_M(
 		"戻る", 1,
@@ -48,7 +62,7 @@ FOR LOCAL,1,CHARANUM
 			OHINERI = MAX(RAND:(ABL:LOCAL:戦闘能力 + 1), 1)
 			MONEY:2 += OHINERI
 			PRINTPLAIN *ﾁｬﾘﾝ*
-			CALL COLORMESSAGE(@"{ABL:LOCAL:戦闘能力}カリスマのおひねりが飛んできた！",C_YELLOW,1)
+			CALL COLORMESSAGE(@"{OHINERI}カリスマのおひねりが飛んできた！",C_YELLOW,1)
 			IF !RAND:7
 				IF !RAND:2
 					;はずれくじ
@@ -319,8 +333,8 @@ SIF CFLAG:うふふ == 2
 ;いっそ無理やり起床させるという案もあったり
 SIF CFLAG:睡眠 && !CFLAG:添い寝中 || CFLAG:添い寝中
 	RETURN 0
-;仕事中
-SIF CFLAG:行動 == 5
+;仕事中、かつ、宴会参加者ではない
+SIF CFLAG:行動 == 5 && CFLAG:職種 != ENKAI_SANKA
 	RETURN 0
 ;停止中は不可
 SIF FLAG:70

@@ -496,7 +496,7 @@ ENDSELECT
 #DIM  L_ID       ;REF対策、渡すだけ
 #DIM  SWAP_ID    ;現在のTARGET指定処理用の一時変数
 ;うふふ中はTARGETを逃がす（情事発覚とかでズレちゃうので）
-SIF !TFLAG:現在のTARGET && (CFLAG:TARGET:うふふ || CFLAG:MASTER:お招き)
+SIF !TFLAG:現在のTARGET
 	TFLAG:現在のTARGET = TARGET
 
 CALL MAKE_CHARA_LIST("TARGETリスト", L_ID, TARGET, TARGET_CNT)
@@ -556,49 +556,77 @@ RETURNF 1 + (ABL:PLAYER:ARG - 2) / 10
 ;-------------------------------------------------
 ;関数名:RECOVER
 ;概　要:BASE回復処理
-;引　数:ARGS
-;		ARG:0…参照するキャラ番号
-;       ARGS…ベース
-;		ARGS:1	表示付き
+;		表示文字列が空の場合かつ回復量が100未満非表示
+;		表示文字列がある場合は表示
+;引　数:ARG:0	参照するキャラ番号
+;		回復量	ARGSに対応するBASEに加算する値（負数の場合は減らす）
+;       ARGS	ベース名
+;		ARGS:1	表示文字列
 ;-------------------------------------------------
 @RECOVER(ARG,回復量,ARGS,ARGS:1)
-#DIM  BASE_ID
+#DIM BASE_ID
 #DIM 回復量
-;精力の場合竿なしならスキップ
-SIF !HAS_PENIS(ARG) && ARGS == "精力"
+SIF 回復量 == 0 || !CHECKE_BASE(ARG, ARGS)
 	RETURN
-;あなた以外TSPスキップ
-SIF ARG != MASTER && ARGS == "TSP"
-	RETURN
-BASE_ID = FINDELEMENT(BASENAME, ARGS)
+;回復処理
 BASE:ARG:(ARGS) = LIMIT(BASE:ARG:(ARGS) + 回復量, 0, MAXBASE:ARG:(ARGS))
-SIF 回復量 > 0 && 回復量 < 100
+;表示処理
+SIF 回復量 > 0 && 回復量 < 100 && ARGS:1 == ""
 	RETURN
-IF ARGS != "" && CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置
+IF CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置
+	BASE_ID = FINDELEMENT(BASENAME, ARGS)
+	LOCALS = \@ ARGS:1 != "" ? （%ARGS:1%） # \@
 	IF 回復量 > 0
-		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%＋{回復量} （%CALLNAME:ARG%）(%ARGS:1%)",C_GREEN,1)
+		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%＋{回復量} （%CALLNAME:ARG%）%LOCALS%",C_GREEN,1)
 	ELSEIF 回復量 < 0
-		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%－{回復量 * -1} （%CALLNAME:ARG%）(%ARGS:1%)",C_RED,1)
+		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%－{ABS(回復量)} （%CALLNAME:ARG%）%LOCALS%",C_RED,1)
 	ENDIF
 ENDIF
 
 ;-------------------------------------------------
 ;関数名:RECOVER_PERMIL
 ;概　要:BASE割合回復処理
-;引　数:ARGS
-;		ARG:0…参照するキャラ番号
-;       ARGS…ベース
-;回復量は0.1%単位
+;引　数:ARG:0		参照するキャラ番号
+;		回復割合	MAXBASE対して算出する値（負数の場合は減らす）
+;       ARGS		ベース名
+;       回復速度の影響	
+;		ARGS:1		表示文字列
+;回復割合は0.1%単位
 ;-------------------------------------------------
-@RECOVER_PERMIL(ARG,回復量,ARGS,回復速度の影響)
-#DIM 回復量
+@RECOVER_PERMIL(ARG,回復割合,ARGS,回復速度の影響,ARGS:1="")
+#DIM 回復割合
 #DIM 回復速度の影響
-SIF !HAS_PENIS(ARG) && ARGS == "精力"
-	回復量 = 0
-LOCAL = MAXBASE:ARG:(ARGS) * 回復量 / 1000
+#DIM 回復量
+SIF !CHECKE_BASE(ARG, ARGS)
+	RETURN
+回復量 = MAXBASE:ARG:(ARGS) * 回復割合 / 1000
 SIF 回復速度の影響
-	LOCAL = LOCAL * (TALENT:ARG:回復速度 + 4) / 4
-BASE:ARG:(ARGS) = LIMIT(BASE:ARG:(ARGS) + LOCAL, 0, MAXBASE:ARG:(ARGS))
+	回復量 = 回復量 * (TALENT:ARG:回復速度 + 4) / 4
+CALL RECOVER(ARG, 回復量, ARGS, ARGS:1)
+
+;-------------------------------------------------
+;関数名:CHECKE_BASE
+;概　要:ARGが使えるBASEか判定
+;戻り値:0：使用不可
+;		1：使用可能
+;-------------------------------------------------
+@CHECKE_BASE(ARG, ARGS)
+#FUNCTION
+SELECTCASE ARGS
+	CASE "体力", "気力"
+	;竿なしならスキップ
+	CASE "精力", "勃起", "射精"
+		SIF !HAS_PENIS(ARG)
+			RETURNF 0
+	;あなた以外TSPスキップ
+	CASE "TSP"
+		SIF ARG != MASTER
+			RETURNF 0
+	CASE "母乳"
+		SIF !TALENT:ARG:母乳体質
+			RETURNF 0
+ENDSELECT
+RETURNF 1
 
 ;-------------------------------------------------
 ;関数名:BUFF_BASE
@@ -608,8 +636,8 @@ BASE:ARG:(ARGS) = LIMIT(BASE:ARG:(ARGS) + LOCAL, 0, MAXBASE:ARG:(ARGS))
 #DIM 変動値
 #DIM 強化能力
 #DIM メッセージ
-SIF !HAS_PENIS(ARG) && 強化能力 == 6
-	変動値 = 0
+SIF !CHECKE_BASE(ARG, BASENAME:強化能力)
+	RETURN
 SIF 変動値 < 0 && ABS(変動値) > MAXBASE:ARG:強化能力
 	変動値 = (MAXBASE:ARG:強化能力 -1) * -1
 
@@ -1005,8 +1033,8 @@ RESETCOLOR
 ;-------------------------------------------------
 @FISHER_YATES_SHAFFLE(ARG:0)
 ;シャッフル配列の初期化
-SIF !INRANGE(ARG:0 , 1 , 499)
-	THROW 引数({ARG:0})が異常です。1～499の範囲で指定してください。
+SIF !INRANGE(ARG:0 , 1 , 999)
+	THROW 引数({ARG:0})が異常です。1～999の範囲で指定してください。
 VARSET SHAFFLE_ARRAY , 0
 ;SHAFFLE_ARRAYの初期化
 FOR LOCAL:0 , 0 , ARG:0
@@ -2346,3 +2374,152 @@ SIF TALENT:ARG:恋慕
 SIF TALENT:ARG:愛欲
 	RETURNF 1
 RETURNF 0
+
+@CHARASORT_EX
+VARSET RESULT
+RESULT:0 = MASTER
+RESULT:1 = [[霊夢]]
+RESULT:2 = [[魔理沙]]
+RESULT:3 = [[ルーミア]]
+RESULT:4 = [[大妖精]]
+RESULT:5 = [[チルノ]]
+RESULT:6 = [[美鈴]]
+RESULT:7 = [[小悪魔]]
+RESULT:8 = [[パチュリー]]
+RESULT:9 = [[咲夜]]
+RESULT:10 = [[レミリア]]
+RESULT:11 = [[フラン]]
+RESULT:12 = [[レティ]]
+RESULT:13 = [[橙]]
+RESULT:14 = [[アリス]]
+RESULT:15 = [[リリーＷ]]
+RESULT:16 = [[リリーＢ]]
+RESULT:17 = [[リリカ]]
+RESULT:18 = [[メルラン]]
+RESULT:19 = [[ルナサ]]
+RESULT:20 = [[妖夢]]
+RESULT:21 = [[幽々子]]
+RESULT:22 = [[藍]]
+RESULT:23 = [[紫]]
+RESULT:24 = [[萃香]]
+RESULT:25 = [[リグル]]
+RESULT:26 = [[ミスティア]]
+RESULT:27 = [[慧音]]
+RESULT:28 = [[てゐ]]
+RESULT:29 = [[鈴仙]]
+RESULT:30 = [[永琳]]
+RESULT:31 = [[輝夜]]
+RESULT:32 = [[妹紅]]
+RESULT:33 = [[文]]
+RESULT:34 = [[メディスン]]
+RESULT:35 = [[幽香]]
+RESULT:36 = [[小町]]
+RESULT:37 = [[映姫]]
+RESULT:38 = [[静葉]]
+RESULT:39 = [[穣子]]
+RESULT:40 = [[雛]]
+RESULT:41 = [[にとり]]
+RESULT:42 = [[椛]]
+RESULT:43 = [[早苗]]
+RESULT:44 = [[神奈子]]
+RESULT:45 = [[諏訪子]]
+RESULT:46 = [[サニー]]
+RESULT:47 = [[ルナ]]
+RESULT:48 = [[スター]]
+RESULT:49 = [[阿求]]
+RESULT:50 = [[蓮子]]
+RESULT:51 = [[メリー]]
+RESULT:52 = [[衣玖]]
+RESULT:53 = [[天子]]
+RESULT:54 = [[豊姫]]
+RESULT:55 = [[依姫]]
+RESULT:56 = [[レイセン]]
+RESULT:57 = [[キスメ]]
+RESULT:58 = [[ヤマメ]]
+RESULT:59 = [[パルスィ]]
+RESULT:60 = [[勇儀]]
+RESULT:61 = [[さとり]]
+RESULT:62 = [[お燐]]
+RESULT:63 = [[お空]]
+RESULT:64 = [[こいし]]
+RESULT:65 = [[朱鷺子]]
+RESULT:66 = [[ナズーリン]]
+RESULT:67 = [[小傘]]
+RESULT:68 = [[一輪]]
+RESULT:69 = [[ムラサ]]
+RESULT:70 = [[星]]
+RESULT:71 = [[白蓮]]
+RESULT:72 = [[ぬえ]]
+RESULT:73 = [[はたて]]
+RESULT:74 = [[華扇]]
+RESULT:75 = [[響子]]
+RESULT:76 = [[芳香]]
+RESULT:77 = [[青娥]]
+RESULT:78 = [[屠自古]]
+RESULT:79 = [[布都]]
+RESULT:80 = [[神子]]
+RESULT:81 = [[マミゾウ]]
+RESULT:82 = [[小鈴]]
+RESULT:83 = [[こころ]]
+RESULT:84 = [[わかさぎ姫]]
+RESULT:85 = [[蛮奇]]
+RESULT:86 = [[影狼]]
+RESULT:87 = [[弁々]]
+RESULT:88 = [[八橋]]
+RESULT:89 = [[正邪]]
+RESULT:90 = [[針妙丸]]
+RESULT:91 = [[雷鼓]]
+RESULT:92 = [[菫子]]
+RESULT:93 = [[清蘭]]
+RESULT:94 = [[鈴瑚]]
+RESULT:95 = [[ドレミー]]
+RESULT:96 = [[サグメ]]
+RESULT:97 = [[クラウンピース]]
+RESULT:98 = [[純狐]]
+RESULT:99 = [[ヘカーティア]]
+RESULT:100 = [[ラルバ]]
+RESULT:101 = [[ネムノ]]
+RESULT:102 = [[あうん]]
+RESULT:103 = [[成美]]
+RESULT:104 = [[舞]]
+RESULT:105 = [[里乃]]
+RESULT:106 = [[隠岐奈]]
+RESULT:107 = [[女苑]]
+RESULT:108 = [[紫苑]]
+RESULT:109 = [[瓔花]]
+RESULT:110 = [[潤美]]
+RESULT:111 = [[久侘歌]]
+RESULT:112 = [[八千慧]]
+RESULT:113 = [[磨弓]]
+RESULT:114 = [[袿姫]]
+RESULT:115 = [[早鬼]]
+RESULT:116 = [[美宵]]
+RESULT:117 = [[ミケ]]
+RESULT:118 = [[たかね]]
+RESULT:119 = [[駒草]]
+RESULT:120 = [[魅須丸]]
+RESULT:121 = [[典]]
+RESULT:122 = [[龍]]
+RESULT:123 = [[千亦]]
+RESULT:124 = [[百々世]]
+
+RESULT:201 = [[魅魔]]
+RESULT:202 = [[里香]]
+RESULT:203 = [[明羅]]
+RESULT:204 = [[エレン]]
+RESULT:205 = [[カナ]]
+RESULT:206 = [[理香子]]
+RESULT:207 = [[ちゆり]]
+RESULT:208 = [[夢美]]
+RESULT:209 = [[る～こと]]
+RESULT:210 = [[くるみ]]
+RESULT:211 = [[エリー]]
+RESULT:212 = [[夢月]]
+RESULT:213 = [[幻月]]
+RESULT:214 = [[ルイズ]]
+RESULT:215 = [[ユキ]]
+RESULT:216 = [[マイ]]
+RESULT:217 = [[夢子]]
+RESULT:218 = [[神綺]]
+
+RESULT:300 = [[モブ子]]

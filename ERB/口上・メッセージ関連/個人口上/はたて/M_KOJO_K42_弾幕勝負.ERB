@@ -1,526 +1,526 @@
-;==================================================
-;�e������
+﻿;==================================================
+;弾幕勝負
 ;==================================================
 ;
-@M_KOJO_MESSAGE_COM_K42_DANMAKU(ARGS, ����c�@)
-#DIM ����c�@
-;�S�̗̂���
-;�@�y�퓬�O�z���A�_�C�X���[���ƃv���C���[�I�����A�n���f�������ꍇ�́y�n���f����z���B�Ή��X�L�������������ꍇ�y�X�L������z���C��e����A�L��������e�����Ȃ�y��e����z��
-;�ǂ��炩�̎c�@��0�ɂȂ��Ă��Ȃ���·A�ɖ߂遨�D�y�퓬�����z
+@M_KOJO_MESSAGE_COM_K42_DANMAKU(ARGS, 相手残機)
+#DIM 相手残機
+;全体の流れ
+;①【戦闘前】→②ダイスロールとプレイヤー選択肢、ハンデをつけた場合は【ハンデ口上】→③対応スキルが発動した場合【スキル口上】→④被弾判定、キャラが被弾したなら【被弾口上】→
+;どちらかの残機が0になっていなければ②に戻る→⑤【戦闘後口上】
 
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
-SIF FLAG:����F
+SIF FLAG:口上色
 	TRYCALLFORM M_KOJO_COLOR_K{NO:TARGET}
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;����l -= (HANDICAP_FIXED + RAND:(HANDICAP_RAND))
-	;�퓬�O
-	IF ABL:MASTER:�퓬�\�� == 6
+	;判定値 -= (HANDICAP_FIXED + RAND:(HANDICAP_RAND))
+	;戦闘前
+	IF ABL:MASTER:戦闘能力 == 6
 		HANDICAP_FIXED = 150
-	ELSEIF ABL:MASTER:�퓬�\�� == 5
+	ELSEIF ABL:MASTER:戦闘能力 == 5
 		HANDICAP_FIXED = 100
-	ELSEIF ABL:MASTER:�퓬�\�� == 4
+	ELSEIF ABL:MASTER:戦闘能力 == 4
 		HANDICAP_FIXED = 50
-	ELSEIF ABL:MASTER:�퓬�\�� == 2
+	ELSEIF ABL:MASTER:戦闘能力 == 2
 		HANDICAP_FIXED = -50
-	ELSEIF ABL:MASTER:�퓬�\�� == 1
+	ELSEIF ABL:MASTER:戦闘能力 == 1
 		HANDICAP_FIXED = -100
-	ELSEIF ABL:MASTER:�퓬�\�� == 0
+	ELSEIF ABL:MASTER:戦闘能力 == 0
 		HANDICAP_FIXED = -200
 	ENDIF
 	HANDICAP_RAND = 0
-	;�n���f�����邱�Ƃ��ł��A���l���傫���قǂ��Ȃ����s���ɂȂ�@���l�����Ȃ炠�Ȃ����L����
-	;�L�����̔\�͂Ɋւ�炸�N�b�\����������キ������ł���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデをつけることができ、数値が大きいほどあなたが不利になる　数値が負ならあなたが有利に
+	;キャラの能力に関わらずクッソ強くしたり弱くしたりできる
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬�O"
-		PRINTFORML �u�Ӂ[��A���ƒe�������������񂾁v
-		PRINTFORML �u���A���⊑�݂����ɍr���ɂ͊���ĂȂ��񂾂��ǂȂ��v
-		PRINTFORML �u�܁[�ł��A�e����ނ̗��K�ɂ͂��������ˁv
+	IF LOCAL:1 && ARGS == "戦闘前"
+		PRINTFORML 「ふーん、私と弾幕勝負したいんだ」
+		PRINTFORML 「私、文や椛みたいに荒事には慣れてないんだけどなぁ」
+		PRINTFORML 「まーでも、弾幕取材の練習にはいいかもね」
 		PRINTW 
-		PRINTFORML �u���[���ȁ[�A������邾������܂�Ȃ����[�v
-		PRINTFORML �u�悵�A���ɏ������炿����Ƃ��[���Ƃ��Ă������v
-		PRINTFORML �u���̑���[�A�����������猾�����ƈ�����Ăˁ�v
+		PRINTFORML 「そーだなー、ただやるだけじゃつまんないしー」
+		PRINTFORML 「よし、私に勝ったらちょっといーことしてあげる♪」
+		PRINTFORML 「その代わりー、私が勝ったら言うこと一つ聞いてね♪」
 		PRINTW 
-		IF ABL:MASTER:�퓬�\�� > 3
-			PRINTFORM �u���傢�҂��B�t�c�[�ɂ�����瑽��
-			IF TALENT:���� || TALENT:���l || TALENT:�v�� || CFLAG:�D���x >= 500
+		IF ABL:MASTER:戦闘能力 > 3
+			PRINTFORM 「ちょい待ち。フツーにやったら多分
+			IF TALENT:恋慕 || TALENT:恋人 || TALENT:思慕 || CFLAG:好感度 >= 500
 				PRINTFORM %MASTERNAME:42%
 			ELSE
-				PRINTFORM ����
+				PRINTFORM あんた
 			ENDIF
-			PRINTFORML ���������Ⴄ�Ǝv���̂�v
-			PRINTFORML �u���ꂶ��[�q���ɂȂ�Ȃ�����ˁ[�B�Ƃ�[�킯�ŁB����[��I�v
+			PRINTFORML が勝っちゃうと思うのよ」
+			PRINTFORML 「それじゃー賭けになんないもんねー。とゆーわけで。じゃーん！」
 			PRINTW 
-			PRINTFORML �͂��Ă͍S����̂悤�Ȃ��̂����o�����B�ǂ��ɉB�������Ă����̂��낤
-			PRINTFORML �u����H�@������؂肽�񂾂��ǁw�V���[�^�[�����M�v�X�x���Ă����񂾂��āv
-			PRINTFORML ����A�w�V���[�^�[�X���M�v�X�x�������H�@�܁[���[��Ȃ�ł��v
+			PRINTFORML はたては拘束具のようなものを取り出した。どこに隠し持っていたのだろう
+			PRINTFORML 「これ？　椛から借りたんだけど『シューター矯正ギプス』っていうんだって」
+			PRINTFORML あれ、『シューター更生ギプス』だっけ？　まーいーやなんでも」
 			PRINTW 
-			PRINTFORML �u���ꒅ���Đ키�ƁA�������l�̗͂𐧌��ł��邩��A���͍��𖄂߂邱�Ƃ��ł���񂾂��āv
-			PRINTFORML �u�Ȃ̂ŁA���ꒅ�ď������Ă���[�����v
+			PRINTFORML 「これ着けて戦うと、着けた人の力を制限できるから、実力差を埋めることができるんだって」
+			PRINTFORML 「なので、これ着て勝負してちょーだい」
 			PRINTW 
-			PRINTFORML �u���A�ꉞ�����������������Ƃ��邩�炾������Ԃ�������ԁv
-			PRINTFORML �u�����A�����̃c�}�~�񂵂�����ƃ��o�����ƂɂȂ邩��C��t����Ƃ͌����Ă邯�ǁv
-			PRINTFORML �u�ڐ���́c����A���ꂭ�炢���ȁ[�B�ǂ��H�@������H�@�������[��v
+			PRINTFORML 「あ、一応私も椛も着けたことあるからだいじょぶだいじょぶ」
+			PRINTFORML 「ただ、そこのツマミ回しすぎるとヤバいことになるから気を付けろとは言われてるけど」
+			PRINTFORML 「目盛りは…うん、これくらいかなー。どう？　動ける？　おっけー♪」
 			PRINTW 
-		ELSEIF ABL:MASTER:�퓬�\�� < 3
-			PRINTFORM �u���傢�҂��B�t�c�[�ɂ�����瑽��
-			IF TALENT:���� || TALENT:���l || TALENT:�v�� || CFLAG:�D���x >= 500
+		ELSEIF ABL:MASTER:戦闘能力 < 3
+			PRINTFORM 「ちょい待ち。フツーにやったら多分
+			IF TALENT:恋慕 || TALENT:恋人 || TALENT:思慕 || CFLAG:好感度 >= 500
 				PRINTFORM %MASTERNAME:42%
 			ELSE
-				PRINTFORM ����
+				PRINTFORM あんた
 			ENDIF
-			PRINTFORML �������Ⴄ�Ǝv���̂�v
-			PRINTFORML �u���ꂶ��[�q���ɂȂ�Ȃ�����ˁ[�B�Ƃ�[�킯�ŁB����[��I�v
+			PRINTFORML 負けちゃうと思うのよ」
+			PRINTFORML 「それじゃー賭けになんないもんねー。とゆーわけで。じゃーん！」
 			PRINTW 
-			PRINTFORML �͂��Ă͍S����̂悤�Ȃ��̂����o�����B�ǂ��ɉB�������Ă����̂��낤
-			PRINTFORML �u����H�@������؂肽�񂾂��ǁw�V���[�^�[�����M�v�X�x���Ă����񂾂��āv
-			PRINTFORML ����A�w�V���[�^�[�X���M�v�X�x�������H�@�܁[���[��Ȃ�ł��v
+			PRINTFORML はたては拘束具のようなものを取り出した。どこに隠し持っていたのだろう
+			PRINTFORML 「これ？　椛から借りたんだけど『シューター矯正ギプス』っていうんだって」
+			PRINTFORML あれ、『シューター更生ギプス』だっけ？　まーいーやなんでも」
 			PRINTW 
-			PRINTFORML �u���ꒅ���Đ키�ƁA�������l�̗͂𐧌��ł��邩��A���͍��𖄂߂邱�Ƃ��ł���񂾂��āv
-			PRINTFORML �u�Ȃ̂ŁA��������𒅂ď��������v
+			PRINTFORML 「これ着けて戦うと、着けた人の力を制限できるから、実力差を埋めることができるんだって」
+			PRINTFORML 「なので、私がこれを着て勝負するわ」
 			PRINTW 
-			PRINTFORML �u���A�ꉞ�����������������Ƃ��邩�炾������Ԃ�������ԁv
-			PRINTFORML �u�����A�����̃c�}�~�񂵂�����ƃ��o�����ƂɂȂ邩��C��t����Ƃ͌����Ă邯�ǁv
-			PRINTFORML �u�ڐ���́c����A���ꂭ�炢���ȁ[�B�悵�A��������v
+			PRINTFORML 「あ、一応私も椛も着けたことあるからだいじょぶだいじょぶ」
+			PRINTFORML 「ただ、そこのツマミ回しすぎるとヤバいことになるから気を付けろとは言われてるけど」
+			PRINTFORML 「目盛りは…うん、これくらいかなー。よし、やろっか♪」
 			PRINTW 
 		ENDIF
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;�n���f
-	;�^���̃_�C�X���[���I����
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデ
+	;運命のダイスロール！部分
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�n���f"
-		;�n���f���Ȃ�������\������Ȃ��̂Ŗ��L���ł悢
+	IF LOCAL:1 && ARGS == "ハンデ"
+		;ハンデつけなかったら表示されないので無記入でよい
 		IF HANDICAP_FIXED > 0
-			PRINTFORML �ǂ�����������������Ȃ����A�͂��Ă������ʂ�A���̃M�v�X�͑����҂̔\�͂ɐ�����������悤��
-			PRINTFORML �l���ɏd������Ă���悤�ȁA����Ȋ�����
+			PRINTFORML どういう原理か分からないが、はたてが言う通り、このギプスは装着者の能力に制限をかけるようだ
+			PRINTFORML 四肢に重りをつけているような、そんな感じだ
 			PRINTW 
-			PRINTFORML �Ƃ͂����A�͂��ĂɎ�������o�Ȃ��悤�Ȑ�����������킯�ł��Ȃ�
-			PRINTFORML �Ȃ�قǁA�ޏ������������Ƃ͖{���̂悤��
+			PRINTFORML とはいえ、はたてに手も足も出ないような制限がかかるわけでもない
+			PRINTFORML なるほど、彼女が言ったことは本当のようだ
 			PRINTW 
 		ELSEIF HANDICAP_FIXED < 0
-			PRINTFORML ���i�Ȃ�ڂŒǂ��Ȃ��悤�Ȃ͂��Ă̓������A���Ȃ�Ȃ�Ƃ��ǂ����Ƃ��ł���
-			PRINTFORML �ǂ����ޏ������������Ƃ͖{���̂悤��
+			PRINTFORML 普段なら目で追えないようなはたての動きも、今ならなんとか追うことができる
+			PRINTFORML どうやら彼女が言ったことは本当のようだ
 			PRINTW 
-			PRINTFORML �������A���̋C�ɂȂ�ΉR�������x�����Ƃ����Ăł������낤��
-			PRINTFORML �ӊO�ƔM�����^�C�v�Ȃ񂾂낤���B�{���ɔޏ��͉G�V��Ƃ��Ă͕ς��҂̂悤��
+			PRINTFORML しかし、その気になれば嘘をついて騙すことだってできただろうに
+			PRINTFORML 意外と熱血漢タイプなんだろうか。本当に彼女は烏天狗としては変わり者のようだ
 			PRINTW 
 		ENDIF
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��TARGET��e������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中TARGET被弾時口上
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "��e" 
-		;�ʂɈꗥ�Łu���ꂽ�[�v�����ł�������
-		SELECTCASE ����c�@
-			;�c��c�@3���\�������̂́y�����[���z�����̂�
+	IF LOCAL:1 && ARGS == "被弾" 
+		;別に一律で「やられたー」だけでもいいよ
+		SELECTCASE 相手残機
+			;残り残機3が表示されるのは【洽覧深識】持ちのみ
 			CASE 3
 			CASE 2
 				SELECTCASE RAND:3
 				CASE 0
-					PRINTFORML �u�ނނ��A����ˁ[�B�ł��܂��܂������ẮI�v
+					PRINTFORML 「むむっ、やるわねー。でもまだまだだっての！」
 					PRINTW 
 				CASE 1
-					PRINTFORML �u�܂��܂�����@���ꂭ�炢����Q���Ă������Ȃ���ˁ[�v
+					PRINTFORML 「まだまだっ♪　これくらいじゃ参ってあげられないわねー」
 					PRINTW 
 				CASE 2
-					PRINTFORML �u�킨�A��邶���B�ł��������Ȃ��񂾂�����I�v
+					PRINTFORML 「わお、やるじゃん。でも負けられないんだからっ！」
 					PRINTW 
 				ENDSELECT
 			CASE 1
 				SELECTCASE RAND:3
 				CASE 0
-					PRINTFORML �u������A������Ă�΂���H�v
+					PRINTFORML 「わわわっ、これってやばたん？」
 					PRINTW 
 				CASE 1
-					PRINTFORML �u��c��΂��ɂ���c�v
-					PRINTFORML �͂��Ă̕\���]�T���Ȃ��Ȃ��Ă���B���ƈꉟ���̂悤��
+					PRINTFORML 「や…やばたにえん…」
+					PRINTFORML はたての表情から余裕がなくなっている。あと一押しのようだ
 					PRINTW 
 				CASE 2
-					PRINTFORML �u���[�ނ�I�@�ނ肿��Â����I�v
+					PRINTFORML 「もーむり！　むりちゃづけっ！」
 					PRINTW 
 				ENDSELECT
 			CASE 0
 				SELECTCASE RAND:2
 				CASE 0
-					IF TALENT:���� || TALENT:���l || TALENT:�v��
-						PRINTFORML �u���[��A��������%MASTERNAME:42%�ˁ�@����グ���I�v
-						PRINTFORML �͂��Ă͖��΂��A�~�Q�̈ӎu��������
+					IF TALENT:恋慕 || TALENT:恋人 || TALENT:思慕
+						PRINTFORML 「うーん、さすがは%MASTERNAME:42%ね♪　お手上げ侍！」
+						PRINTFORML はたては万歳し、降参の意志を示した
 						PRINTW 
 					ELSE
-						PRINTFORML �u�������[�I�@���񂽂��āA�����̂ˁ[�v
-						PRINTFORML �͂��Ă͖ڂ��ۂ����Ă���
+						PRINTFORML 「うっそー！　あんたって、強いのねー」
+						PRINTFORML はたては目を丸くしている
 						PRINTW 
 					ENDIF
 				CASE 1
-					PRINTFORML �u������A������������[�v
-					PRINTFORML �͂��Ă͂؂���Ƃ��K��n�ʂɕt���Č��𗎂Ƃ��Ă���
+					PRINTFORML 「あぁん、負けちゃったー」
+					PRINTFORML はたてはぺたんとお尻を地面に付けて肩を落としている
 					PRINTW 
 				ENDSELECT
 		ENDSELECT
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�c�E�����z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【残忍酷薄】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�c�E����"
+	IF LOCAL:1 && ARGS == "残忍酷薄"
 		
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�����ꝱ�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【乾坤一擲】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�����ꝱ"
+	IF LOCAL:1 && ARGS == "乾坤一擲"
 		
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y���͗��_�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【怪力乱神】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "���͗��_"
+	IF LOCAL:1 && ARGS == "怪力乱神"
 		
 	ENDIF
 	
 	;-------------------------------------------------
-	;�퓬��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘後
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬��" 
+	IF LOCAL:1 && ARGS == "戦闘後" 
 		PRINTFORML 
-		;�c��c�@4���\�����ꂤ��̂́y�����[���z�����̂�
-		;�c�@��1�ȏ�Ȃ炠�Ȃ��̕����A0�̏ꍇ�͂��Ȃ��̏���
-		SELECTCASE ����c�@
+		;残り残機4が表示されうるのは【洽覧深識】持ちのみ
+		;残機が1以上ならあなたの負け、0の場合はあなたの勝利
+		SELECTCASE 相手残機
 			CASE 4
 				PRINTFORML 
 			CASE 3
-				PRINTFORML �u���[��˂��@�͂��Ă����̈����Ł[����v
-				PRINTFORML �n�ʂɑ�̎��ŐQ�Ă��鎩�����A�h����̂͂��Ă��ォ��`������ł���
+				PRINTFORML 「ざーんねん♪　はたてちゃんの圧勝でーす♪」
+				PRINTFORML 地面に大の字で寝ている自分を、ドヤ顔のはたてが上から覗き込んできた
 				PRINTW 
-				PRINTFORML �c�c%PANTSNAME(EQUIP:TARGET:�����g�����Q, TARGET)%��
-				PRINTFORML �����炩��ی����Ȃ��Ƃ͂����Ėق��Ă���
+				PRINTFORML ……%PANTSNAME(EQUIP:TARGET:下半身下着２, TARGET)%か
+				PRINTFORML こちらから丸見えなことはあえて黙っておく
 				PRINTW 
 				IF MONEY > 1000
-					PRINTFORML �u���ւց[�A���Ⴀ�l�Ԃ̗��ł������[���̂����ς��������Ă�I�v
-					PRINTFORML �u�����^���ɂ��Ȃ������A��������H�ׂ���[��v
+					PRINTFORML 「えへへー、じゃあ人間の里でおいしーものいっぱいおごってよ！」
+					PRINTFORML 「いい運動にもなったし、たくさん食べるわよー♪」
 					PRINTW 
-					PRINTFORML ���̂��ƁA�߂��Ⴍ������炳�ꂽ�c
-					PRINTFORML ���z�͒ɂ��������̂́A�͂��Ă̍K�������ȕ\�����ꂽ�̂Ńg���g���Ƃ������Ƃɂ��Ă�����
+					PRINTFORML このあと、めちゃくちゃ奢らされた…
+					PRINTFORML 財布は痛かったものの、はたての幸せそうな表情が見られたのでトントンということにしておこう
 					PRINTW 
-					PRINTFORML ��������\\500�������c
+					PRINTFORML 所持金が\\500減った…
 					MONEY -= 500
 				ELSE
-					PRINTFORML �u%MASTERNAME:42%�����Ȃ񂾁[�c�������Ɉ������ȁ[�v
-					PRINTFORML �u����[���x��������Ƃ��ɂ������ĂˁB�񑩁�v
+					PRINTFORML 「%MASTERNAME:42%金欠なんだー…さすがに悪いかなー」
+					PRINTFORML 「じゃー今度お金あるときにおごってね。約束♪」
 					PRINTW 
 				ENDIF
 			CASE 2
-				PRINTFORML �u�Ȃ��Ȃ����������������񂶂�Ȃ��H�v
+				PRINTFORML 「なかなかいい勝負だったんじゃない？」
 				PRINTW 
 				IF MONEY > 1000
-					PRINTFORML �u���ւց[�A���Ⴀ�l�Ԃ̗��ł������[���̂����ς��������Ă�I�v
-					PRINTFORML �u�����^���ɂ��Ȃ������A��������H�ׂ���[��v
+					PRINTFORML 「えへへー、じゃあ人間の里でおいしーものいっぱいおごってよ！」
+					PRINTFORML 「いい運動にもなったし、たくさん食べるわよー♪」
 					PRINTW 
-					PRINTFORML ���̂��ƁA�߂��Ⴍ������炳�ꂽ�c
-					PRINTFORML ���z�͒ɂ��������̂́A�͂��Ă̍K�������ȕ\�����ꂽ�̂Ńg���g���Ƃ������Ƃɂ��Ă�����
+					PRINTFORML このあと、めちゃくちゃ奢らされた…
+					PRINTFORML 財布は痛かったものの、はたての幸せそうな表情が見られたのでトントンということにしておこう
 					PRINTW 
-					PRINTFORML ��������\\500�������c
+					PRINTFORML 所持金が\\500減った…
 					MONEY -= 500
 				ELSE
-					PRINTFORML �u%MASTERNAME:42%�����Ȃ񂾁[�c�������Ɉ������ȁ[�v
-					PRINTFORML �u����[���x��������Ƃ��ɂ������ĂˁB�񑩁�v
+					PRINTFORML 「%MASTERNAME:42%金欠なんだー…さすがに悪いかなー」
+					PRINTFORML 「じゃー今度お金あるときにおごってね。約束♪」
 					PRINTW 
 				ENDIF
 			CASE 1
-				IF TALENT:���� || TALENT:���l || TALENT:�v��
+				IF TALENT:恋慕 || TALENT:恋人 || TALENT:思慕
 					SELECTCASE RAND:2
 					CASE 0
-						PRINTFORML �u����͎��̏������������ǂ��B���͕�����Ȃ������ˁ[�v
+						PRINTFORML 「今回は私の勝ちだったけどさ。次は分かんないかもねー」
 						PRINTW 
 					CASE 1
-						PRINTFORML �u%MASTERNAME:42%�A�����ȁ[�B�ȒP�ɂ͏������Ă���Ȃ�����ˁv
+						PRINTFORML 「%MASTERNAME:42%、強いなー。簡単には勝たせてくれないもんね」
 						PRINTW 
 					ENDSELECT
 				ELSE
-					PRINTFORML �u�����ԂȂ������[�c�v����������ˁA���񂽁B������������v
+					PRINTFORML 「あっぶなかったー…思ったよりやるわね、あんた。見直したわよ♪」
 					PRINTW 
 				ENDIF
 				
 					IF MONEY > 1000
-						PRINTFORML �u���ւց[�A���Ⴀ�l�Ԃ̗��ł������[���̂����ς��������Ă�I�v
-						PRINTFORML �u�����^���ɂ��Ȃ������A��������H�ׂ���[��v
+						PRINTFORML 「えへへー、じゃあ人間の里でおいしーものいっぱいおごってよ！」
+						PRINTFORML 「いい運動にもなったし、たくさん食べるわよー♪」
 						PRINTW 
-						PRINTFORML ���̂��ƁA�߂��Ⴍ������炳�ꂽ�c
-						PRINTFORML ���z�͒ɂ��������̂́A�͂��Ă̍K�������ȕ\�����ꂽ�̂Ńg���g���Ƃ������Ƃɂ��Ă�����
+						PRINTFORML このあと、めちゃくちゃ奢らされた…
+						PRINTFORML 財布は痛かったものの、はたての幸せそうな表情が見られたのでトントンということにしておこう
 						PRINTW 
-						PRINTFORML ��������\\500�������c
+						PRINTFORML 所持金が\\500減った…
 						MONEY -= 500
 					ELSE
-						PRINTFORML �u�����Ȃ񂾁[�c�������Ɉ������ȁ[�v
-						PRINTFORML �u����[���x��������Ƃ��ɂ������ĂˁB�񑩁�v
+						PRINTFORML 「金欠なんだー…さすがに悪いかなー」
+						PRINTFORML 「じゃー今度お金あるときにおごってね。約束♪」
 						PRINTW 
 					ENDIF
 				
 			CASE 0
-				PRINTFORML �u���[��A��������������[�v
-				PRINTFORML �͂��Ă͂؂���ƒn�ʂɍ��荞��
+				PRINTFORML 「あーん、負けちゃったかー」
+				PRINTFORML はたてはぺたんと地面に座り込んだ
 				PRINTW 
-				PRINTFORML �u���c�񑩂���������ˁB���[�����Ė񑩂͎��^�C�v�Ȃ񂾂���v
-				PRINTFORML �u�܂��A���Ȃ��񑩂͂����������Ȃ����ǁv
+				PRINTFORML 「う…約束だったもんね。こー見えて約束は守るタイプなんだから」
+				PRINTFORML 「まあ、守れない約束はそもそもしないけど」
 				PRINTW 
-				PRINTFORML �u���Ⴀ�����Ƃ��ĂĂˁB��������_���v
-				PRINTFORML �͂��Ă͂�����ɋ߂Â��A����ɉ��Ɩj�ɂ����ƌ��Â����Ă���
+				PRINTFORML 「じゃあじっとしててね。動いちゃダメ」
+				PRINTFORML はたてはこちらに近づき、横手に回ると頬にそっと口づけしてきた
 				PRINTW 
-				PRINTFORML �u���ւց[�B�͂��Ă���񂩂珟�҂ɏj���̃L�X�Ł[����v
-				PRINTFORML �͂��Ă̖j�͐Ԃ��B�ӊO�ɂ��Ƃ�Ă���悤��
+				PRINTFORML 「えへへー。はたてちゃんから勝者に祝福のキスでーす♪」
+				PRINTFORML はたての頬は赤い。意外にも照れているようだ
 				PRINTW 
-				CALL ASK_M("���ɂ͂��Ă���Ȃ��́H", 1,"�����Ƃ������̂��ق���" , 1,"���ӂ̓L�X�ł͂Ȃ����z" , 1)
+				CALL ASK_M("口にはしてくれないの？", 1,"もっといいものがほしい" , 1,"誠意はキスではなく金額" , 1)
 				SELECTCASE RESULT
 				CASE 0
-					IF TALENT:�L�X���o��
-						IF TALENT:���� || TALENT:���l
-							PRINTFORML �u�������I�H�@���A���A�����ă��P����Ȃ��񂾂��ǁA�������v
-							PRINTFORML �u�Ȃ�Ƃ������A�S�̏������c�Ƃ�[���A����������D���Ă��ꂽ���Ă��[�񂾂��ǁc�v
+					IF TALENT:キス未経験
+						IF TALENT:恋慕 || TALENT:恋人
+							PRINTFORML 「えぇっ！？　あ、い、嫌ってワケじゃないんだけど、もちろん」
+							PRINTFORML 「なんというか、心の準備が…とゆーか、そっちから奪ってくれたっていーんだけど…」
 							PRINTW 
-							PRINTFORML �u���[�c�p�������[�ȁ[�c���A�����Ƃ��ĂĂˁH�v
-							PRINTFORML �͂��Ă͉��x���������j�����Ă������̂́A�ӂ��������̂��A����������߂Ă���
+							PRINTFORML 「うー…恥ずかしーなー…じ、じっとしててね？」
+							PRINTFORML はたては何度か視線を泳がせていたものの、意を決したのか、こちらを見つめてきた
 							PRINTW 
-							PRINTFORML �u�ځA�ڂ͕��Ă��B���̂܂܂���H�@�c�c�c�c����v
-							PRINTFORML �͂��Ă̌��t�ɏ]���ڂ��Ԃ�ƁA�O�ɏ_�炩�����G����������
+							PRINTFORML 「目、目は閉じてっ。そのままだよ？　…………んっ」
+							PRINTFORML はたての言葉に従い目をつぶると、唇に柔らかい感触が当たった
 							PRINTW 
-							PRINTFORML �ڂ��J����ƁA���^���Ԃɂ����͂��Ă��A�������悤�ȓ{�����悤�ȁA���Ƃ������Ȃ��\��ł���������߂Ă���
-							PRINTFORML �u�c�c�ǁ[�������H�@���̃t�@�[�X�g�L�X�v
+							PRINTFORML 目を開けると、顔を真っ赤にしたはたてが、困ったような怒ったような、何ともいえない表情でこちらを見つめていた
+							PRINTFORML 「……どーだった？　私のファーストキス」
 							PRINTW 
-						ELSEIF TALENT:�v��
-							PRINTFORML �u�������I�H�@���t�����āc���A�j�ɃL�X���珉�߂Ă�������ł����ǁI�v
-							PRINTFORML �u���A����Ɏ��������l���m�Ƃ�����Ȃ��񂾂��ǁc�v
+						ELSEIF TALENT:思慕
+							PRINTFORML 「うぇっ！？　口付けって…私、頬にキスすら初めてだったんですけど！」
+							PRINTFORML 「そ、それに私たち恋人同士とかじゃないんだけど…」
 							PRINTW 
-							PRINTFORML ���ł͋��₵�Ă���悤�ɂ݂��邪�A�n�b�L���Ƃ��Ȃ��Ƃ�����݂�ƁA���X�ł��Ȃ��悤��
-							PRINTFORML �v���Ă������͂��Ă͎������D�ӓI�Ɍ��Ă���Ă����悤��
+							PRINTFORML 口では拒絶しているようにみえるが、ハッキリとしないところをみると、満更でもないようだ
+							PRINTFORML 思っていたよりはたては自分を好意的に見てくれていたようだ
 							PRINTW 
-							IF BASE:42:���[�h == MAXBASE:42:���[�h
-								PRINTFORML �u����A���Ⴀ�A���߂āA�ڂ͕��āB�p������������c�v
-								PRINTFORML �u�J������_��������ˁH�@�c�c�c�c����v
+							IF BASE:42:ムード == MAXBASE:42:ムード
+								PRINTFORML 「じゃ、じゃあ、せめて、目は閉じて。恥ずかしいから…」
+								PRINTFORML 「開けちゃダメだからね？　…………んっ」
 								PRINTW 
-								PRINTFORML �͂��Ă̌��t�ɏ]���ڂ��Ԃ�ƁA�O�ɏ_�炩�����G����������
-								PRINTFORML �Ԃ������Ėڂ��J����ƁA���^���Ԃɂ����͂��Ă��A�������悤�ȓ{�����悤�ȁA���Ƃ������Ȃ��\��ł���������߂Ă���
+								PRINTFORML はたての言葉に従い目をつぶると、唇に柔らかい感触が当たった
+								PRINTFORML 間をおいて目を開けると、顔を真っ赤にしたはたてが、困ったような怒ったような、何ともいえない表情でこちらを見つめていた
 								PRINTW 
-								PRINTFORML �u�c�c���A���h�Ɏv���Ȃ�����ˁB���̏��߂Ă������񂾂���c�v
-								PRINTFORML �����̐O�̊��G�͖Y��Ȃ��Ɠ`����ƁA�͂��Ă͂���Ɋ���ΏƂ点�Ę낢�Ă��܂����c
+								PRINTFORML 「……こ、光栄に思いなさいよね。私の初めてだったんだから…」
+								PRINTFORML 今日の唇の感触は忘れないと伝えると、はたてはさらに顔を火照らせて俯いてしまった…
 								PRINTW 
-								PRINTFORML �i���l�ł��Ȃ��̂ɁA%MASTERNAME:42%�Ɏ��̃t�@�[�X�g�L�X�A������������c�j
-								PRINTFORML �i�ł��Ȃ�ł���A����܂茙����Ȃ��A�����c�j
+								PRINTFORML （恋人でもないのに、%MASTERNAME:42%に私のファーストキス、あげちゃった…）
+								PRINTFORML （でもなんでだろ、あんまり嫌じゃない、かも…）
 								PRINTW 
 							ELSE
-								PRINTFORML �u�`�`�`�`�`�`�A�ʖځA����ϑʖځI�v
-								PRINTFORML �u���̈ꐶ�Ɉ�x�̂��̂Ȃ񂾂���A����Ȍ`�łȂ����̂̓C���v
+								PRINTFORML 「～～～～～～、駄目、やっぱ駄目！」
+								PRINTFORML 「私の一生に一度のものなんだから、こんな形でなくすのはイヤ」
 								PRINTW 
-								PRINTFORML �u�ǁ[���Ă��A���Ă����Ȃ�A�����ƃL�X�������Ȃ�悤�ȕ��͋C�ɂ��Ă�ˁv
-								PRINTFORML �u���[�����킯�ŁA���͂����Ȃ����v
+								PRINTFORML 「どーしても、っていうなら、もっとキスしたくなるような雰囲気にしてよね」
+								PRINTFORML 「そーいうわけで、今はあげないっ」
 								PRINTW 
 							ENDIF
 						ELSE
-							PRINTFORML �u�_�����I�@���ꂾ���̓_�����I�@�j�܂łŉ䖝���I�v
-							PRINTFORML �u���[�����̂́A�D�����m�łȂ���_���Ȃ񂾂���c�v
+							PRINTFORML 「ダメっ！　それだけはダメっ！　頬までで我慢っ！」
+							PRINTFORML 「そーいうのは、好き同士でなきゃダメなんだから…」
 							PRINTW 
-							PRINTFORML �y���悤�ŁA�ӊO�Ƃ��������i�������悤��
-							PRINTFORML �����������Ċ֌W���������̂��ʓ|�Ȃ̂ŁA�����͈����Ă�����
+							PRINTFORML 軽いようで、意外とお堅い性格だったようだ
+							PRINTFORML 無理強いして関係がこじれるのも面倒なので、ここは引いておこう
 							PRINTW 
-							PRINTFORML �u���A���̂��A�ǁ[���Ă����Ƃ��[�������Ƃ����������Ă�����Ȃ炳�v
-							PRINTFORML �u�����ƃf�[�g�ɗU���Ƃ��A�A���^�̂��ƐF�X�����Ă�ˁc�v
+							PRINTFORML 「あ、あのさ、どーしても私とそーいうことがしたいっていうんならさ」
+							PRINTFORML 「もっとデートに誘うとか、アンタのこと色々教えてよね…」
 							PRINTW 
 						ENDIF
 					ELSE
-						IF TALENT:���� || TALENT:���l
-							PRINTFORML �u�����H�@���A����ȂɃL�X���Ă����ĂȂ����������c�v
-							PRINTFORML �u���Ⴀ�A��񂾂�����Ȃ��āA�������񂵂Ă������ق������[���ȁc��v
+						IF TALENT:恋慕 || TALENT:恋人
+							PRINTFORML 「えっ？　私、そんなにキスしてあげてなかったっけ…」
+							PRINTFORML 「じゃあ、一回だけじゃなくて、たくさんしてあげたほうがいーかな…♪」
 							PRINTW 
-							PRINTFORML �u����c����A����c%UNICODE(0x2665) *1%�@�������A������c�v
-							PRINTFORML �u�͂�%UNICODE(0x2665) *1%�@�ӂ�%UNICODE(0x2665) *1%�@�ӂ�%UNICODE(0x2665) *1%�@�͂��A�ӂ�%UNICODE(0x2665) *1%�v
-							PRINTFORML �u��`�`%UNICODE(0x2665) *1%�@����A����A����`�`�`�`%UNICODE(0x2665) *1%�v
+							PRINTFORML 「んっ…ちゅ、ちゅ…%UNICODE(0x2665) *1%　ちゅるっ、ちゅっ…」
+							PRINTFORML 「はっ%UNICODE(0x2665) *1%　ふっ%UNICODE(0x2665) *1%　ふっ%UNICODE(0x2665) *1%　はっ、ふぁ%UNICODE(0x2665) *1%」
+							PRINTFORML 「ん～～%UNICODE(0x2665) *1%　ちゅ、ちゅ、ちゅ～～～～%UNICODE(0x2665) *1%」
 							PRINTW 
-							PRINTFORML ���߂͑�l���߂ȃL�X�������̂��A�r���ŃX�C�b�`�������Ă��܂����̂��A�����ɂȂ��Ă�����̐O�����΂ނ͂���
-							PRINTFORML ���̊Ԃɂ�������̗���Ɏw�𗍂߁A���}��Ă���
+							PRINTFORML 初めは大人しめなキスだったのが、途中でスイッチが入ってしまったのか、夢中になってこちらの唇をついばむはたて
+							PRINTFORML いつの間にかこちらの両手に指を絡め、舌を挿れてきた
 							PRINTW 
-							PRINTFORML �u��낧��%UNICODE(0x2665) *1%�@�������A�ʂ���c%UNICODE(0x2665) *1%�@�������%UNICODE(0x2665) *1%�@��낧��%UNICODE(0x2665) *1%�v
-							PRINTFORML �u�c���͂��A�L�X�A�����ɂȂ���������c%UNICODE(0x2665) *1%�v
+							PRINTFORML 「れろぉっ%UNICODE(0x2665) *1%　ちゅるっ、ぬるっ…%UNICODE(0x2665) *1%　くちゅっ%UNICODE(0x2665) *1%　れろぉっ%UNICODE(0x2665) *1%」
+							PRINTFORML 「…っはぁ、キス、夢中になっちゃった…%UNICODE(0x2665) *1%」
 							PRINTW 
-							PRINTFORML �O�𗣂��ƁA��l�̊Ԃ���F�̎����q����
-							PRINTFORML �����Ɩj�𕏂łĂ��ƁA�͂��Ă͎����̎���d�˂Ċ��������ɖj���肵��
+							PRINTFORML 唇を離すと、二人の間を銀色の糸が繋いだ
+							PRINTFORML そっと頬を撫でてやると、はたては自分の手を重ねて嬉しそうに頬ずりした
 							PRINTW 
-							PRINTFORML �u�����������̂ɁA���̕������ف[�т������������݂����c%UNICODE(0x2665) *1%�v
-							PRINTFORML �u%MASTERNAME:42%�́A�L�X�A�C�����悩�����c�H�@�c%UNICODE(0x2665) *1%�@���������A����Ȃ����ˁc%UNICODE(0x2665) *1%�v
+							PRINTFORML 「私が負けたのに、私の方がごほーびもらっちゃったみたい…%UNICODE(0x2665) *1%」
+							PRINTFORML 「%MASTERNAME:42%は、キス、気持ちよかった…？　…%UNICODE(0x2665) *1%　そっかぁ、おんなじだね…%UNICODE(0x2665) *1%」
 							PRINTW 
-						ELSEIF TALENT:�v��
-							PRINTFORML �u���A�L�X�����������́H�v
-							PRINTFORML �u����ł���̂ƈ���āA�������܂��Ă���̂��āA�Ȃ񂩒p�������[�Ȃ��v
+						ELSEIF TALENT:思慕
+							PRINTFORML 「え、キスしたかったの？」
+							PRINTFORML 「流れでするのと違って、こう改まってするのって、なんか恥ずかしーなぁ」
 							PRINTW 
 							SELECTCASE RAND:2
 							CASE 0
-								PRINTFORML �u���[�Ɓc���Ⴀ�c���%UNICODE(0x2665) *1%�v
-								PRINTFORML �͂��Ă͖ڂ���ĐO���Ƃ��点��ƁA������Ɋ���߂Â��Ă���
+								PRINTFORML 「えーと…じゃあ…んっ%UNICODE(0x2665) *1%」
+								PRINTFORML はたては目を閉じて唇をとがらせると、こちらに顔を近づけてきた
 								PRINTW 
-								PRINTFORML �����炪�L�X�������鑤�ɂȂ��Ă��܂������A���������`�������Ȃ�
-								PRINTFORML �͂��Ă̌���͂ނƁA�O��ޏ��̂���Əd�ˍ�����
+								PRINTFORML こちらがキスをあげる側になってしまったが、こういう形も悪くない
+								PRINTFORML はたての肩を掴むと、唇を彼女のそれと重ね合った
 								PRINTW 
-								PRINTFORML �u�c���ւց[�A����ς艽�񂵂Ă��Ƃ��ȁ[�v
-								PRINTFORML �u�ł��ˁA%MASTERNAME:42%�Ƃ̃L�X�A��������Ȃ���c�H�@�ނ���D���A�����c�v
+								PRINTFORML 「…えへへー、やっぱり何回しても照れるなー」
+								PRINTFORML 「でもね、%MASTERNAME:42%とのキス、嫌いじゃないよ…？　むしろ好き、かも…」
 								PRINTW 
-								PRINTFORML �u�₾���[�I�@�i�j���킹��̂�[�I�@����[\/\/\/�v
-								PRINTFORML �͂��ĂɏƂ�B���Ńo�V�o�V�ƌ���@���ꂽ�B�ɂ�
+								PRINTFORML 「やだもー！　ナニ言わせんのよー！　きゃー\/\/\/」
+								PRINTFORML はたてに照れ隠しでバシバシと肩を叩かれた。痛い
 								PRINTW 
 							CASEELSE
-								PRINTFORML �u���Ⴀ�ڂ��Ԃ��Ăˁc�c�c�c�c�c���%UNICODE(0x2665) *1%�v
-								PRINTFORML �u�����A�т����肵���炵�Ă��@���ւց[�A�O�A�r�߂��������v
+								PRINTFORML 「じゃあ目をつぶってね………………んっ%UNICODE(0x2665) *1%」
+								PRINTFORML 「あっ、びっくりした顔してる♪　えへへー、唇、舐めちゃった♪」
 								PRINTW 
-								PRINTFORML �͂��Ă͂��ǂ��Ă݂�����̂́A���̊�͐^���Ԃɐ��܂��Ă���
-								PRINTFORML �u���Ɓc���A�������H�@������Ȃ��H�@�������A���ւցc\/\/\/�v
+								PRINTFORML はたてはおどけてみせるものの、その顔は真っ赤に染まっていた
+								PRINTFORML 「えと…嫌、だった？　嫌じゃない？　そっか、えへへ…\/\/\/」
 								PRINTW 
 							ENDSELECT
 						ELSE
-							PRINTFORML �u���`�c��񋖂�����`���[�V�ɏ��񂾂���c�v
-							PRINTFORML �u����c�i�S�c�b�j�ق�A����ł��[�ł���H�@�e�L�g�[�����邵�ɂ��H�@���[�̂悱��Łv
+							PRINTFORML 「う～…一回許したらチョーシに乗るんだから…」
+							PRINTFORML 「んっ…（ゴツッ）ほら、これでいーでしょ？　テキトーすぎるし痛い？　いーのよこれで」
 							PRINTW 
 						ENDIF
 					ENDIF
 				CASE 1
-					IF TALENT:���� || TALENT:���l
-						PRINTFORML �u���[���́H�@�����ق��[�́H�v
-						PRINTFORML �͂��Ăɂ����Ǝ��ł�����ƁA�ޏ��̊�݂͂�݂�^���Ԃɐ��܂��Ă�����
+					IF TALENT:恋慕 || TALENT:恋人
+						PRINTFORML 「いーもの？　何がほしーの？」
+						PRINTFORML はたてにそっと耳打ちすると、彼女の顔はみるみる真っ赤に染まっていった
 						PRINTW 
-						IF EQUIP:TARGET:�����g�����P || EQUIP:TARGET:�����g�����Q
-							PRINTFORML �u%MASTERNAME:42%���ǁ[���Ă����Ă����Ȃ�c�v
-							PRINTFORML �u����A���Ⴀ�A���߂Č����������ĂĂˁv
+						IF EQUIP:TARGET:下半身下着１ || EQUIP:TARGET:下半身下着２
+							PRINTFORML 「%MASTERNAME:42%がどーしてもっていうなら…」
+							PRINTFORML 「じゃ、じゃあ、せめて向こう向いててね」
 							PRINTW 
-							PRINTFORML ����ꂽ�ʂ�͂��Ăɔw��������ƁA�����Ԃ������ĈߎC��̉����������Ă���
-							PRINTFORML ���Ȃ����āA�u�����������Ă��[��v�Ƃ͂��Ă��琺���|����ꂽ�̂Ō���������
+							PRINTFORML 言われた通りはたてに背を向けると、少し間をおいて衣擦れの音が聞こえてきた
+							PRINTFORML 程なくして、「こっち向いていーよ」とはたてから声を掛けられたので向き直した
 							PRINTW 
-							PRINTFORML �u���A���ꂪ�ق��[�񂾂�ˁc�H�v
-							PRINTFORML �͂��Ă͒E�����Ẳ������w�Ɋ|���čL���Ă���
+							PRINTFORML 「こ、これがほしーんだよね…？」
+							PRINTFORML はたては脱ぎたての下着を指に掛けて広げている
 							PRINTW 
-							IF PALAM:���� >= PALAMLV:3
-								PRINTFORML �悭����΁A�ҊԂ𕢂��������O�`���O�`���ɔG��Ă���
-							ELSEIF PALAM:���� >= PALAMLV:1
-								PRINTFORML �悭����΁A�ҊԂ𕢂������������Ă���
+							IF PALAM:潤滑 >= PALAMLV:3
+								PRINTFORML よく見れば、股間を覆う部分がグチャグチャに濡れていた
+							ELSEIF PALAM:潤滑 >= PALAMLV:1
+								PRINTFORML よく見れば、股間を覆う部分が湿っていた
 							ELSE
 							ENDIF
-							PRINTFORML �u�I�H�@������A����Ȃ܂��܂����Ȃ��ŁI�H�v
-							PRINTFORML �u�����[�c����Ȃ��́A���Ɏg���̂�[�c�v
+							PRINTFORML 「！？　いやっ、そんなまじまじ見ないで！？」
+							PRINTFORML 「ううー…そんなもの、何に使うのよー…」
 							PRINTW 
-							PRINTFORML %CALLNAME:MASTER%�́A�͂��Ă�%PANTSNAME(EQUIP:TARGET:�����g�����Q, TARGET)%����ɓ��ꂽ
-							CALL PANTS_GET(TARGET,"���炤")
+							PRINTFORML %CALLNAME:MASTER%は、はたての%PANTSNAME(EQUIP:TARGET:下半身下着２, TARGET)%を手に入れた
+							CALL PANTS_GET(TARGET,"もらう")
 							PRINTW 
 						ELSE
-							PRINTFORML �u���A���[���ƁA�ˁc���A���́c�v
-							PRINTFORML �͂��Ă͊��^���Ԃɂ��Ă����������Ă���
+							PRINTFORML 「え、えーっと、ね…今、その…」
+							PRINTFORML はたては顔を真っ赤にしてもじもじしている
 							PRINTW 
-							PRINTFORML �u��ł���c�_���H�v
-							PRINTFORML �u���A������˂��A�c�c���́v
+							PRINTFORML 「後でじゃ…ダメ？」
+							PRINTFORML 「だ、だからねっ、……いの」
 							PRINTW 
-							PRINTFORML �悭�������Ȃ��c
-							PRINTFORML �u�c�c�ĂȂ��́v
+							PRINTFORML よく聞こえない…
+							PRINTFORML 「……てないの」
 							PRINTW 
-							PRINTFORML ����ς�悭�������Ȃ������̂ł͂��ĂɎ����߂Â���
-							PRINTFORML �u�`�`�`�`�A��������A�������ĂȂ����Č����Ă�̂��I�I�v
+							PRINTFORML やっぱりよく聞こえなかったのではたてに耳を近づけた
+							PRINTFORML 「～～～～、だからっ、今履いてないって言ってるのっ！！」
 							PRINTW 
-							PRINTFORML �u�c�c�c�c�c�c�c�c�v
-							PRINTFORML ��l�̊Ԃ��A��w�̕������蔲����
+							PRINTFORML 「……………………」
+							PRINTFORML 二人の間を、一陣の風が走り抜けた
 							PRINTW 
-							IF EQUIP:TARGET:�X�J�[�g
-								PRINTFORML �w�����x
-								PRINTFORML ���̏u�ԁA�͂��ẴX�J�[�g���|��A������g�ɒ����Ă��Ȃ������g�����炯�o����Ă��܂���
+							IF EQUIP:TARGET:スカート
+								PRINTFORML 『あっ』
+								PRINTFORML その瞬間、はたてのスカートが翻り、下着を身に着けていない下半身がさらけ出されてしまった
 								PRINTW 
-								PRINTFORML �u���₟�`�`�`�`�`�`�I�@�����₾���`�`�`�`�`�`�`�`�I�v
-								PRINTFORML �͂��Ă������N���������ɐ�����΂��ꂽ�B�Ȃ�ė��s�s�ȁI
+								PRINTFORML 「いやぁ～～～～～～！　もぉやだぁ～～～～～～～～！」
+								PRINTFORML はたてが巻き起こした風に吹き飛ばされた。なんて理不尽な！
 								PRINTW 
 							ELSE
-								PRINTFORML �͂��Ă���̂����m�炸�A���݂܂���ł����c
-								PRINTFORML �u����A������Ƃ��I�@���ꂶ�ᎄ���w���^�C�݂�������Ȃ��I�@���A�Ⴄ�񂾂��Ă΂��I�v
+								PRINTFORML はたてさんのご趣味を知らず、すみませんでした…
+								PRINTFORML 「ちょ、ちょっとぉ！　それじゃ私がヘンタイみたいじゃない！　ち、違うんだってばぁ！」
 								PRINTW 
 							ENDIF
 						ENDIF
-					ELSEIF TALENT:�v��
-						PRINTFORML �u���[���́H�@�����ق��[�́H�v
-						PRINTFORML �͂��Ăɂ����Ǝ��ł�����ƁA�ޏ��̊�݂͂�݂�^���Ԃɐ��܂��Ă�����
+					ELSEIF TALENT:思慕
+						PRINTFORML 「いーもの？　何がほしーの？」
+						PRINTFORML はたてにそっと耳打ちすると、彼女の顔はみるみる真っ赤に染まっていった
 						PRINTW 
-						PRINTFORML �u���₢�₢�₢��B�Ȃ��Ȃ��Ȃ��Ȃ��I�v
-						PRINTFORML �u��A���̐����Ă�p�A�p���A�c�Ƃ��c�v
+						PRINTFORML 「いやいやいやいや。ないないないない！」
+						PRINTFORML 「わ、私の穿いてるパ、パン、ツとか…」
 						PRINTW 
-						PRINTFORML �u��̂����ŒE������A���ǁ[����ĉƂ܂ŋA��̂�I�v
-						PRINTFORML �u���̒p���炤�p�����������āc�؋�����̃w���^�C�ˁv
+						PRINTFORML 「大体ここで脱いだら、私どーやって家まで帰るのよ！」
+						PRINTFORML 「私の恥じらう姿を見たいって…筋金入りのヘンタイね」
 						PRINTW 
-						PRINTFORML �u���[�Ɓc���́c�݁A�����邾���A�Ȃ�c�v
-						PRINTFORML �u���A�N�ɂł��������肵�Ȃ��񂾂���I�@�����������l�Ɍ�����̂Ȃ�ď��߂Ă����I�v
+						PRINTFORML 「えーと…その…み、見せるだけ、なら…」
+						PRINTFORML 「だ、誰にでも見せたりしないんだから！　そもそも他人に見せるのなんて初めてだし！」
 						PRINTW 
-						PRINTFORML �u����A����[��������c��񂾂�������ˁv
-						PRINTFORML �͂��Ă͈ӂ������A�X�J�[�g�̐����܂�
+						PRINTFORML 「じゃ、じゃー見せるわよ…一回だけだからね」
+						PRINTFORML はたては意を決し、スカートの裾をつまんだ
 						PRINTW 
-						PRINTFORML �͂��ẴX�J�[�g���オ���Ă����ɂ�A�����������X�ɘI�ɂȂ��Ă���
-						PRINTFORML �u�����A���Ȃ��Łc�v�Ɨܖڂ̂͂��Ă��X�p�C�X�ɂȂ�A�����������Ă���
+						PRINTFORML はたてのスカートが上がっていくにつれ、太ももが徐々に露になっていく
+						PRINTFORML 「うぅ、見ないで…」と涙目のはたてがスパイスになり、興奮が増していく
 						PRINTW 
-						PRINTFORML �u�����A���_���c\/\/\/�v
-						PRINTFORML ���ɁA�͂��Ẳ����g���I�ɂȂ���
+						PRINTFORML 「ああ、ヤダぁ…\/\/\/」
+						PRINTFORML ついに、はたての下半身が露になった
 						PRINTW 
-						PRINTFORML �u���A����ȂɊԋ߂Ō��Ȃ��ł悧�c�p�����������炟�c\/\/\/�v
-						IF PALAM:���� >= PALAMLV:1
-							PRINTFORML �悭����΁A�N���b�`�̕����������Ă���
-							PRINTFORML �Ђ���Ƃ��āA���Ƃ�̒��ŗ~��Ă��܂����̂��낤���B����Ƃ��A�����ȑO����c
+						PRINTFORML 「そ、そんなに間近で見ないでよぉ…恥ずかしいからぁ…\/\/\/」
+						IF PALAM:潤滑 >= PALAMLV:1
+							PRINTFORML よく見れば、クロッチの部分が湿っている
+							PRINTFORML ひょっとして、やりとりの中で欲情してしまったのだろうか。それとも、勝負以前から…
 							PRINTW 
 						ENDIF
-						PRINTFORML �u�́A�͂��I�@�����܂��I�@����������_���I�v
-						PRINTFORML �͂��Ă̓X�J�[�g�����𗣂��A�O����������Ƃ�������ɂ�݂��Ă���
+						PRINTFORML 「は、はい！　おしまい！　もう見ちゃダメ！」
+						PRINTFORML はたてはスカートから手を離し、前を押さえるとこちらをにらみつけてきた
 						PRINTW 
-						PRINTFORML �u�����`�`�A���͕����Ȃ��񂾂��炟�c���ĂȂ�����I�v
-						PRINTFORML �������Џ����˂΁A�ƌ��ӂ���
+						PRINTFORML 「うぅ～～、次は負けないんだからぁ…見てなさいよ！」
+						PRINTFORML 次もぜひ勝たねば、と決意した
 						PRINTW 
 					ELSE
-						PRINTFORML �u�́H�@�������̂��āA����v
-						PRINTFORML �͂��Ăɂ����Ǝ��ł�����ƁA�ޏ��̊�݂͂�݂�^���Ԃɐ��܂��Ă�����
+						PRINTFORML 「は？　いいものって、何よ」
+						PRINTFORML はたてにそっと耳打ちすると、彼女の顔はみるみる真っ赤に染まっていった
 						PRINTW 
-						PRINTFORML �u�͂��I�H�@�ρA�p���c�Ȃ�ł���Ȃ��̗~������̂�I�v
-						PRINTFORML �u�_���Ɍ��܂��Ă�ł���I�@�`���[�V�ɂ̂�ȁI�v
+						PRINTFORML 「はぁ！？　ぱ、パン…なんでそんなもの欲しがるのよ！」
+						PRINTFORML 「ダメに決まってんでしょ！　チョーシにのんな！」
 						PRINTW 
-						PRINTFORML �͂��Ă�{�点�Ă��܂����B�������q�ɏ�肷�����悤��
+						PRINTFORML はたてを怒らせてしまった。少し調子に乗りすぎたようだ
 						PRINTW 
 					ENDIF
 				CASE 2
-					IF TALENT:���� || TALENT:���l
-						PRINTFORML �u�i�j%MASTERNAME:42%�A���������ꂵ�������́H�v
-						PRINTFORML �u����Ȃ��ƂȂ珟������Ȃ��Ă������Ă����΂悩�����̂Ɂc�v
+					IF TALENT:恋慕 || TALENT:恋人
+						PRINTFORML 「ナニ%MASTERNAME:42%、今月生活苦しかったの？」
+						PRINTFORML 「そんなことなら勝負じゃなくても言ってくれればよかったのに…」
 						PRINTW 
-						PRINTFORML �u�c���Ă����Ă��A���d�������l�Ԃ̂����Ȃ�Ă���ȂɎ����ĂȂ��̂�˂��v
-						PRINTFORML �u���̂��炢�ł������H�@����܂薳�ʌ���������ʖڂ���H�v
+						PRINTFORML 「…っていっても、私妖怪だし人間のお金なんてそんなに持ってないのよねぇ」
+						PRINTFORML 「このくらいでもいい？　あんまり無駄遣いしちゃ駄目だよ？」
 						PRINTW 
 					ELSE
-						PRINTFORML �u���킠�[�B�܂���������������Ȃ�Ďv��Ȃ�������[�v
-						PRINTFORML �u�c���Ă����Ă��A���d�������l�Ԃ̂����Ȃ�Ă���ȂɎ����ĂȂ���H�v
+						PRINTFORML 「うわあー。まさかお金たかられるなんて思わなかったわー」
+						PRINTFORML 「…っていっても、私妖怪だし人間のお金なんてそんなに持ってないよ？」
 						PRINTW 
-						PRINTFORML �u����[�A����ȂƂ���łǂ��H�@���[���A�l�Ԃ̗��ŊÂ����H�ׂ悤�Ǝv���Ă��̂ɂȂ��c�v
+						PRINTFORML 「じゃー、こんなところでどう？　あーあ、人間の里で甘い物食べようと思ってたのになぁ…」
 						PRINTW 
 					ENDIF
-					PRINTFORML �͂��Ă��� \\500�������߂�
+					PRINTFORML はたてから \\500をせしめた
 					MONEY += 500
 				ENDSELECT
 		ENDSELECT
