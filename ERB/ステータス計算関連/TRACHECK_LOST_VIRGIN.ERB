@@ -311,7 +311,7 @@ IF CFLAG:ARG:アナル処女喪失対象 & 喪失_時間停止 || !CFLAG:ARG:アナル処女喪失記念
 			ELSE
 				TCVAR:ARG:Ａ破瓜 = -2
 			ENDIF
-			IF ARG == TARGET
+			IF ARG == TARGET || (CFLAG:MASTER:うふふ == 2 && ARG != TARGET && ARG != MASTER)
 				CALL SET_HISTORY_LOST_A(ARG, PLAYER, @"%LOCALS%")
 			ELSE
 				CALL SET_HISTORY_LOST_A(ARG, TARGET, @"%LOCALS%")
@@ -557,7 +557,7 @@ CSTR:ARG:処女喪失履歴 = %HISTORY_LOST_TEXT(ARG,相手,対象,場所,修飾語,"処女")%
 
 VARSET LOCALS
 自分で = 0
-IF (ARG != MASTER && ARG != TARGET) || ARG == MASTER
+IF ARG == MASTER || (CFLAG:MASTER:うふふ != 2 && ARG != MASTER && ARG != TARGET)
 	LOCALS:0 = 
 ELSEIF TALENT:ARG:思慕
 	自分で = 1
@@ -582,7 +582,7 @@ ELSEIF TCVAR:ARG:泥酔
 	状況 = 酔いつぶれているときに
 ELSEIF CFLAG:ARG:睡眠
 	状況 = 眠っている間に
-ELSEIF ARG != MASTER && ARG != TARGET
+ELSEIF ARG != MASTER && ARG != TARGET && CFLAG:MASTER:うふふ != 2
 	状況 = %CALLNAME:MASTER%の望みのままに
 ELSE
 	状況 =
@@ -592,7 +592,7 @@ SIF ARG == MASTER && TALENT:相手:無知
 	状況 += "何もわかっていない"
 
 IF 対象 == "ペニス"
-	IF TALENT:相手:2 & 2
+	IF GETBIT(TALENT:相手:2,1)
 		LOCALS:1 = %CALLNAME:相手%の%TINKO_SIMPLE(相手)%に
 	ELSE
 		LOCALS:1 = %CALLNAME:相手%にペニスバンドで
@@ -614,7 +614,7 @@ IF 修飾語 == ""  && SHIRAHU(ARG)
 	ELSEIF TALENT:ARG:無知
 		修飾語 = 何もわからないまま
 		自分で = 0
-	ELSEIF ARG != MASTER && ARG != TARGET
+	ELSEIF ARG != MASTER && ARG != TARGET && CFLAG:MASTER:うふふ != 2
 		修飾語 = 不満を感じつつ
 	ELSEIF TALENT:ARG:恋人
 		修飾語 = 幸福感の中で

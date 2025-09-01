@@ -1106,3 +1106,37 @@ RESTART
 
 
 
+;-------------------------------------------------
+;潤美用
+;-------------------------------------------------
+@UNIQUE_COM_魚の交換
+#DIM PREV_DAY
+#DIM CNG_NUM
+
+IF PREV_DAY == DAY
+	PRINTFORMW 「なんだい？今日はもう交換してやっただろ？」
+	RETURN
+ENDIF
+CNG_NUM = GET_INT(0, "キャラデータ", TARGET, "固有コマンド：魚の交換レート")
+
+PRINTFORML 「うまい魚が欲しい？」
+PRINTFORML 「そうだねぇ。普通の魚{CNG_NUM}尾となら交換してやってもいいよ」
+PRINTFORML 「どうする？」
+CALL ASK_M("やめておく", 1, "交換してもらう", ITEM:魚 >= CNG_NUM)
+SELECTCASE RESULT
+CASE 0
+	PRINTFORML 「そうかい」
+CASE 1
+	PRINTFORML 「まいどあり。ひぃ、ふぅ、みぃ……と、確かに数は揃ってるね」
+	PRINTFORML 「ほら、持っていきな！」
+	PREV_DAY = DAY
+	CALL LOST_ITEM("魚", CNG_NUM, 1)
+	CALL GET_ITEM("うまい魚", 1, 2)
+ENDSELECT
+
+
+@UNIQUE_COM_FISH_CHANGE_RATE
+#FUNCTION
+RETURNF 
+
+

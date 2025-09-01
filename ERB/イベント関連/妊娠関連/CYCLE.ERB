@@ -50,6 +50,8 @@ CASE 7
 	RETURNF "危険日"
 CASE 8
 	RETURNF "排卵"
+CASEELSE
+	RETURNF "非危険日"
 ENDSELECT
 
 
@@ -71,19 +73,33 @@ ELSEIF CFLAG:C_ID:妊娠経過日数
 ELSEIF !ADD_DAY && TCVAR:C_ID:発情
 	SETCOLOR C_PINK
 	表示文 '= CLIP_HEART("発情中")
+ELSEIF 妊娠可否(C_ID)
+	表示文 '= ESTRUS_CATEGORY(C_ID, ADD_DAY)
+	SIF !STRLENS(表示文)
+		RETURN
+	SELECTCASE 表示文
+		CASE "危険日"
+			SETCOLOR C_PINK
+			表示文 '= CLIP_HEART(表示文)
+		CASE "排卵", "危険日前日", "排卵誘発剤効果発揮中"
+			SETCOLOR 0xEE60EE
+		CASE "安全日"
+			SETCOLOR C_AQUA
+	ENDSELECT
 ELSE
 	表示文 '= ESTRUS_CATEGORY(C_ID, ADD_DAY)
 	SIF !STRLENS(表示文)
 		RETURN
 	SELECTCASE 表示文
-	CASE "危険日"
-		SETCOLOR C_PINK
-		表示文 '= CLIP_HEART(表示文)
-	CASE "排卵", "危険日前日", "排卵誘発剤効果発揮中"
-		SETCOLOR 0xEE60EE
-	CASE "安全日"
-		SETCOLOR C_AQUA
+		CASE "危険日"
+			SETCOLOR 0xc099a0
+			表示文 '= CLIP_HEART(表示文)
+		CASE "排卵", "危険日前日", "排卵誘発剤効果発揮中"
+			SETCOLOR 0xe4d2d8
+		CASE "安全日"
+			SETCOLOR 0xe0ffff
 	ENDSELECT
+	表示文 = ？？？
 ENDIF
 IF STRCOUNT(OP, "「等幅」")
 	PRINTFORM %表示文, 10, LEFT%

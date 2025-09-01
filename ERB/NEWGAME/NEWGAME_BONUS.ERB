@@ -1,0 +1,83 @@
+;-----------------------------------------------------------
+;【ニューゲーム特典】
+;-----------------------------------------------------------
+@NEWGAME_BONUS_SELECT
+#DIMS buttonText, 10
+SETCOLOR 103,228,126
+PRINTFORML 【ニューゲーム特典】
+RESETCOLOR
+PRINTFORML お好きなものを選んでください
+buttonText:0 '= "￥10000"
+buttonText:1 '= "初期好感度・信頼度アップ"
+buttonText:2 '= "初期TSP500"
+buttonText:3 '= "愛欲を独占するミラダの石ミレニアム"
+CALL ASK_BUTTONS(buttonText)
+SELECTCASE RESULT
+	CASE 0
+		ニューゲーム特典 '= "￥10000"
+	CASE 1
+		CALL NEWGAME_BONUS_CHARA
+		IF !RESULT
+			RESTART
+		ENDIF
+	CASE 2
+		ニューゲーム特典 '= "初期TSP500"
+	CASE 3
+		ニューゲーム特典 '= "愛欲を独占するミラダの石ミレニアム"
+ENDSELECT
+PRINTFORMW %ニューゲーム特典%を選択します
+RETURN
+
+;-----------------------------------------------------------
+;初期好感度
+;-----------------------------------------------------------
+@NEWGAME_BONUS_CHARA
+PRINTFORML キャラ一人の初期好感度を500、信頼度を50にします
+PRINTFORML 対象を選んでください
+CALL ASK_CALLNAME
+IF RESULT == 999
+	RETURN 0
+ELSE
+	ニューゲーム特典 '= TOSTR(RESULT)
+	RETURN 1
+ENDIF
+
+;-----------------------------------------------------------
+;特典適用
+;未指定の場合は所持金
+;-----------------------------------------------------------
+@NEWGAME_BONUS_APPLY
+SELECTCASE ニューゲーム特典
+	CASE "なし"
+	CASE ""
+		MONEY += 10000
+	CASE "￥10000"
+		MONEY += 10000
+	CASE "初期TSP500"
+		MAXBASE:MASTER:TSP = 500
+		BASE:MASTER:TSP = MAXBASE:MASTER:TSP
+		MONEY:1 = 1800
+	CASE "愛欲を独占するミラダの石ミレニアム"
+		ITEM:ミラダの石 += 1
+	CASEELSE
+		CFLAG:TOINT(ニューゲーム特典):好感度 = 500
+		CFLAG:TOINT(ニューゲーム特典):信頼度 = 50
+ENDSELECT
+
+;-----------------------------------------------------------
+;設定表示用テキスト化
+;-----------------------------------------------------------
+@NEWGAMEBONUS_TEXT
+#FUNCTIONS
+SELECTCASE ニューゲーム特典
+	CASE ""
+		RETURNF "<font color='#67e47e'>" + "ニューゲーム特典を選択できます" + "</font>"
+	CASE "￥10000"
+		RETURNF "\\10000持って開始します"
+	CASE "初期TSP500"
+		RETURNF "初めからある程度時間停止能力が成長した状態で開始します"
+	CASE "愛欲を独占するミラダの石ミレニアム"
+		RETURNF "対象のキャラと肉体関係を持ちやすくする貴重なアイテム、ミラダの石を持って開始します"
+	CASEELSE
+		RETURNF @"%CALLNAME:TOINT(ニューゲーム特典)%の好感度と信頼度が上がった状態で開始します"
+ENDSELECT

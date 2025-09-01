@@ -18,7 +18,7 @@ CASE 101
 		CALLF MAKE_STR(V_NAME, "手紙を渡す")
 		
 	CASE "依頼内容"
-		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(76, "伝令（人物）"))
+		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA([[小町]], "伝令（人物）"))
 	CASE "依頼サブ"
 	CASE "依頼期限"
 	;発生時ではなく受託時に確定します
@@ -26,16 +26,16 @@ CASE 101
 	;これは他の固有依頼との相対確率なんで10％ではありません
 		CALLF MAKE_INT(V_NAME, 10)
 	CASE "依頼発生条件"
-		SIF CAN_MEET(76)
+		SIF CAN_MEET([[小町]])
 			CALLF MAKE_INT(V_NAME, 1)
 	CASE "依頼受託可能条件"
 	;受託可能は@COM_ABLE366も確認のこと
 		;仕事の曜日でない
-		IF !GROUPMATCH(GET_DAY(), "月", "水", "金")
+		IF !YOUBI_MATCH(DAY, "月水金")
 		;仕事の時間帯でない
-		ELSEIF !INRANGE(TIME / 60, 10, 15)
+		ELSEIF !INRANGE(TIME / 60, 11, 15)
 		;小町が三途の川にいる
-		ELSEIF CFLAG:76:現在位置 == 三途の川
+		ELSEIF CFLAG:[[小町]]:現在位置 == 三途の川
 		;上記の条件を抜けた場合、サボり認定とする
 		ELSE
 			CALLF MAKE_INT(V_NAME, 1)
@@ -82,10 +82,10 @@ CASE "お説教たいむ"
 	;依頼実行時のRESULTにはIRAI_CONST_RESULT()を使用してください
 	;可能な引数は"キャンセル", "実行して成功", "実行して失敗", "実行して未解決"です
 	;独自処理を仕込みたい時は"実行して未解決"で先延ばしするなりしてください
-		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:76%に預かっていた手紙を手渡した
-		SOURCE:76:恐怖 = 100
-		SOURCE:76:屈従 = 500
-		CALL CHANGE_CFLAG(4, 76, 3)
+		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%に預かっていた手紙を手渡した
+		SOURCE:恐怖 = 100
+		SOURCE:屈従 = 500
+		CALL CHANGE_CFLAG(4, TARGET, 3)
 		RETURN IRAI_CONST_RESULT("実行して成功")
 	CASE "依頼成功時"
 	;成功報告時の報酬など

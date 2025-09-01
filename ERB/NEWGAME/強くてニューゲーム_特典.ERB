@@ -1,0 +1,173 @@
+;-----------------------------------------------------------
+;陥落キャラの素質変更
+;-----------------------------------------------------------
+@周回特典
+PRINTL
+PRINTL
+PRINTL ＊周回特典＊
+PRINTL 以前恋人にしたことのあるキャラの素質を変更することが出来ます
+PRINTL 以前恋慕を取得したことのあるキャラの一部の素質を変更することが出来ます
+PRINTL
+PRINTL
+CALL 周回特典_キャラ選択
+SELECTCASE RESULT
+	CASE 999
+		RETURN
+	CASE 997
+		CALL SaveTalentSet
+	CASE 998
+		CALL LoadTalentSet
+	CASEELSE
+		IF GETBIT(CFLAG:RESULT:引き継ぎ, 1)
+			CALL CUSTOM_TERMINAL(RESULT)
+		ELSEIF GETBIT(CFLAG:RESULT:引き継ぎ, 0)
+			CALL LIMITED_CUSTOM(RESULT)
+		ENDIF
+ENDSELECT
+RESTART
+
+;-----------------------------------------------------------
+;-----------------------------------------------------------
+@周回特典_キャラ選択
+;生成
+LOCAL:1 = 0
+FOR LOCAL, 0, CHARANUM
+	IF !IS_NAMED(LOCAL)
+		CONTINUE
+	ENDIF
+	IF GETBIT(CFLAG:LOCAL:引き継ぎ, 1)
+		SETCOLOR C_PINK
+		PRINTFORMLC [{LOCAL, 3}] %CALLNAME:LOCAL%
+		LOCAL:1 ++
+	ELSEIF GETBIT(CFLAG:LOCAL:引き継ぎ, 0)
+		SETCOLOR C_D_PINK
+		PRINTFORMLC [{LOCAL, 3}] %CALLNAME:LOCAL%
+		LOCAL:1 ++
+	ENDIF
+NEXT
+RESETCOLOR
+;その他の選択肢
+PRINTL
+DRAWLINE
+PRINTL [997] 引き継ぎ設定をセーブ
+SIF FLAG:引継ぎ設定保存済み
+	PRINTL [998] 引き継ぎ設定をロード
+DRAWLINE
+PRINTL [999] 設定完了
+PRINTL
+;入力受付
+DO
+	INPUT
+	SELECTCASE RESULT
+	CASE 997
+		RETURN RESULT
+	CASE 998
+		SIF FLAG:引継ぎ設定保存済み
+			RETURN RESULT
+	CASE 999
+		RETURN RESULT
+	CASEELSE
+		SIF IS_NAMED(RESULT) && (GETBIT(CFLAG:RESULT:引き継ぎ, 1) || GETBIT(CFLAG:RESULT:引き継ぎ, 0))
+			RETURN RESULT
+	ENDSELECT
+	CLEARLINE 1
+LOOP 1
+
+;-----------------------------------------------------------
+;-----------------------------------------------------------
+@周回特典_適用
+FOR LOCAL,1,CHARANUM
+	SIF TCVAR:LOCAL:感度上昇部位
+		TALENT:LOCAL:(TCVAR:LOCAL:感度上昇部位) ++
+NEXT
+
+;-----------------------------------------------------------
+;表示名
+;-----------------------------------------------------------
+@周回特典_表示
+#FUNCTIONS
+FOR LOCAL, 1, CHARANUM
+	IF IS_NAMED(LOCAL) && (GETBIT(CFLAG:LOCAL:引き継ぎ, 1) || GETBIT(CFLAG:LOCAL:引き継ぎ, 0))
+		RETURNF "<font color='#FFCCFF'>" + "周回特典：素質変更が行えるキャラがいます" + "</font>"
+	ENDIF
+NEXT
+RETURNF ""
+
+;-----------------------------------------------------------
+;保存
+;-----------------------------------------------------------
+@SaveTalentSet
+#DIM C_ID
+FOR C_ID,1,CHARANUM
+	FOR LOCAL, 0, 160
+		TalentSet:C_ID:LOCAL = TALENT:C_ID:LOCAL
+	NEXT
+NEXT
+FLAG:引継ぎ設定保存済み = CHARANUM - 1
+PRINTFORMW 引継ぎ設定をセーブしました
+;-----------------------------------------------------------
+@LoadTalentSet
+#DIM C_ID
+IF !FLAG:引継ぎ設定保存済み
+	THROW 引き継ぎ設定がありません。
+ENDIF
+FOR C_ID, 1, FLAG:引継ぎ設定保存済み + 1
+	FOR LOCAL,0,160
+		TALENT:C_ID:LOCAL = TalentSet:C_ID:LOCAL
+	NEXT
+NEXT
+PRINTFORMW 引継ぎ設定をロードしました
+
+;-----------------------------------------------------------
+;周回時恋慕特典によるカスタマイズ用
+;-----------------------------------------------------------
+@LIMITED_CUSTOM(ARG)
+#DIMS choices, 10
+;表示
+PRINTL
+PRINTL
+PRINTFORML %NAME:ARG%
+PRINTFORML 現在の体型: %GET_TALENTNAME(100,TALENT:ARG:100)%\@ TALENT:ARG:100 == 0? 普通# \@
+PRINTFORML 現在のバストサイズ: %GET_TALENTNAME(105,TALENT:ARG:105)%\@ TALENT:ARG:105 == 0? 普乳# \@
+SIF TCVAR:ARG:感度上昇部位
+	PRINTFORML %TALENTNAME:(TCVAR:ARG:感度上昇部位)%選択中
+DRAWLINE
+;選択肢
+VARSET choices
+choices:0 '= "体型変更", "バストサイズ変更", "感度上昇"
+CALL ASK_CHOICES(choices, 100, "終了")
+SELECTCASE RESULT
+	CASE 100
+		RETURN
+	CASE 0
+		VARSET choices
+		choices:0 '= "小人", "", "", "幼児体型", "小柄体型", "普通", "長身", "巨躯"
+		CALL ASK_CHOICES(choices, 100, "戻る")
+		SELECTCASE RESULT
+			CASE 0, 3 TO 7
+				TALENT:ARG:体型 = RESULT - 5
+		ENDSELECT
+	CASE 1
+		VARSET choices
+		choices:0 '= "絶壁", "貧乳", "普乳", "巨乳", "爆乳"
+		CALL ASK_CHOICES(choices, 100, "戻る")
+		SELECTCASE RESULT
+			CASE 0 TO 4
+				TALENT:ARG:バストサイズ = RESULT - 2
+		ENDSELECT
+	CASE 2
+		PRINTL 一部位だけ感度を上げることが出来ます
+		VARSET choices
+		FOR LOCAL, 1, 7
+			IF LOCAL == 5
+				CONTINUE
+			ENDIF
+			choices:LOCAL '= TALENTNAME:(LOCAL + 100)
+		NEXT
+		CALL ASK_CHOICES(choices, 100, "戻る")
+		SELECTCASE TALENTNAME:(RESULT + 100)
+			CASE "Ｃ感度", "Ｖ感度", "Ａ感度", "Ｂ感度", "Ｍ感度"
+				TCVAR:ARG:感度上昇部位 = RESULT + 100
+		ENDSELECT
+ENDSELECT
+RESTART

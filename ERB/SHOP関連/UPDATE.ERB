@@ -99,6 +99,10 @@ FOR C_ID, 1, CHARANUM
 	TALENT:C_ID:調合Lv = MAX(TALENT:C_ID:調合Lv, 技能素質更新用)
 	CALL SET_MINIMUM_EXP(C_ID, GETNUM(EXP, "調合経験"), TALENT:C_ID:調合Lv)
 
+	技能素質更新用 = CSVTALENT(C_ID, 46)
+	TALENT:C_ID:伐採Lv = MAX(TALENT:C_ID:伐採Lv, 技能素質更新用)
+	CALL SET_MINIMUM_EXP(C_ID, GETNUM(EXP, "伐採経験"), TALENT:C_ID:伐採Lv)
+
 	TALENT:C_ID:痛覚 = CSVTALENT(C_ID, GETNUM(TALENT, "痛覚"))
 	TALENT:C_ID:動物耳 = CSVTALENT(C_ID, GETNUM(TALENT, "動物耳"))
 	SIF TALENT:C_ID:回復速度 < CSVTALENT(C_ID, GETNUM(TALENT, "回復速度")) && !TALENT:C_ID:妊娠 && CFLAG:C_ID:出産経過日 > 20
@@ -479,9 +483,23 @@ CFLAG:[[針妙丸]]:基本服装セット = 171
 
 ;あなた関連処理
 
+;本来つかない筈の不機嫌がMASTERについてる場合の削除処理
+SIF CFLAG:MASTER:不機嫌 == 1
+	CFLAG:MASTER:不機嫌 = 0
+SIF CFLAG:MASTER:ブチギレ == 1
+	CFLAG:MASTER:ブチギレ = 0
+SIF TALENT:MASTER:機嫌 == -1
+	TALENT:MASTER:機嫌 = 0
+
+
 MAXBASE:MASTER:酒気 = 1500
 ;MASTERが女、ふたなり時
 IF GETBIT(TALENT:MASTER:性別, 0)
+	IF FLAG:周回数 && TALENT:MASTER:処女 == 1 && CSTR:MASTER:処女喪失履歴 != ""
+		CSTR:MASTER:処女喪失履歴 = 
+		CFLAG:MASTER:処女喪失記念日 = 0
+		CFLAG:MASTER:処女喪失対象 = 0
+	ENDIF
 ;MASTERが男
 ELSE
 	TALENT:MASTER:バストサイズ = -2
@@ -737,6 +755,8 @@ CFLAG:ARG:面識 = 0
 CFLAG:ARG:ダメ出し = 0
 CFLAG:ARG:オナバレ = 0
 CFLAG:ARG:眠姦発覚 = 0
+CFLAG:ARG:睡眠姦 = 0
+CFLAG:ARG:泥酔姦 = 0
 CFLAG:ARG:バレンタイン = 0
 CFLAG:ARG:最後に会った日 = 0
 CFLAG:ARG:無自覚妊娠 = 0
@@ -768,6 +788,10 @@ MARK:ARG:不埒刻印 = 0
 
 ;CSTR:ARG:浮気バレ =
 ;CSTR:ARG:浮気公認 =
+CSTR:ARG:処女喪失履歴 =
+CSTR:ARG:アナル処女喪失履歴 =
+CSTR:ARG:ファーストキス喪失履歴 =
+
 UWAKI_KNOWN:ARG:0 =
 UWAKI_ACCEPTED:ARG:0 =
 

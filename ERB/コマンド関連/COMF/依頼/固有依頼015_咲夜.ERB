@@ -20,19 +20,23 @@ CASE 101
 		CALLF MAKE_STR(V_NAME, "差し入れを渡す")
 		
 	CASE "依頼内容"
-		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(58, "伝令（人物）"))
+		CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA([[美鈴]], "伝令（人物）"))
 	CASE "依頼サブ"
 	CASE "依頼期限"
 	CASE "依頼発生率"
 	;これは他の固有依頼との相対確率なんで10％ではありません
 		CALLF MAKE_INT(V_NAME, 10)
 	CASE "依頼発生条件"
-		SIF CAN_MEET(58)
+		SIF CAN_MEET([[美鈴]])
 			CALLF MAKE_INT(V_NAME, 1)
 	CASE "依頼受託可能条件"
 	;受託可能は@COM_ABLE366も確認のこと
 	;ここを参照するのは依頼人をTARGETにしてる時なので素通しでよし
-		CALLF MAKE_INT(V_NAME, 1)
+		IF !IS_WEEKDAY(DAY)
+		ELSEIF !INRANGE(TIME / 60, 7, 11)
+		ELSE
+			CALLF MAKE_INT(V_NAME, 1)
+		ENDIF
 	CASE "依頼実行可能条件"
 	;実行可能は@COM_ABLE367も確認のこと
 		CALLF MAKE_INT(V_NAME, 1)
