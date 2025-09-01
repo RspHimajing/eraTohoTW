@@ -1,5 +1,5 @@
 ﻿;-------------------------------------------------
-; eraTheWorld 4.781用 ドレミー口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
+; eraTheWorld 4.782用 ドレミー口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
 ;
@@ -43,7 +43,7 @@
 ;CFLAG:X:眠姦口上有 = 0
 
 ;一部書いてありますが未完成なのでオミット
-;CFLAG:109:時間停止口上有 = 0
+CFLAG:109:時間停止口上有 = 0
 
 ;CFLAG:X:なりきり口上有 = 0
 ;CFLAG:X:破瓜キャンセル口上有 = 0
@@ -91,7 +91,7 @@ IF CFLAG:109:1000 == 0
 		CASE 3
 			PRINTFORMW おっぱいおっぱい
 			TALENT:109:バストサイズ = 1
-			TALENT:109:母乳体質 = 1
+			TALENT:109:母乳体質 = 2
 			RETURN 1
 	ENDSELECT
 ENDIF
@@ -105,7 +105,7 @@ RETURN 1
 ;TALENTの変更はここでどうぞ。
 ;経験の変更は齟齬が出る場合がありますので、CSVを修正し同梱する事を推奨します
 ;バイツァ・ダスト
-IF FLAG:周回数 > 1
+IF FLAG:周回数
 	PRINTFORMW 「良い夢は見れましたか？」
 	PRINTFORMDW ビクリとして振り向くとそこには%CALLNAME:MASTER%が良く知る…夢の支配者が居た
 	PRINTFORMW 「それとも貴方はまだベッドの上、未だ夢の中なのか……」
@@ -666,10 +666,10 @@ IF LOCAL
 			PRINTFORML 「今はちょっと話す気になれませんね」
 			PRINTFORMDW ドレミーはムスっとしている
 		;同棲してる
-		ELSEIF CFLAG:MASTER:初期位置 == CFLAG:109:初期位置 && CFLAG:MASTER:現在位置 == CFLAG:109:初期位置
+		ELSEIF CFLAG:MASTER:初期位置 == CFLAG:109:初期位置
 			PRINTFORML 「%MASTERNAME:109%、どこに行っていたのですか？」
 			PRINTFORML 「どこでもいいだろって？ふふ、まあ確かにそうなのですが……」
-			PRINTFORML 「貴方が怪我でもしてないか、心配だったもので」
+			PRINTFORML 「貴方が怪我でもしていないか、心配だったもので」
 			PRINTFORMDW ドレミーはそれだけ言うと%CALLNAME:MASTER%の傍に寄り添った
 		ELSEIF TALENT:恋慕
 			CALL DOREMY_ENCOUNTER
@@ -707,7 +707,7 @@ IF LOCAL
 			PRINTFORML 「%CALLNAME:MASTER%…」
 			PRINTFORMDW ドレミーはムスっとしている
 		;同棲してる
-		ELSEIF CFLAG:MASTER:初期位置 == CFLAG:109:初期位置 && CFLAG:MASTER:現在位置 == CFLAG:109:初期位置
+		ELSEIF CFLAG:MASTER:初期位置 == CFLAG:109:初期位置
 			PRINTFORML 「おや、ここに居たのですか」
 			PRINTFORML 「突然どこかに行ってしまうから、探していたのですよ？」
 			PRINTFORMDW ドレミーはそれだけ言うと%CALLNAME:MASTER%の傍に寄り添った
@@ -1187,8 +1187,8 @@ IF LOCAL
 					PRINTFORML 「………」
 					PRINTFORMDW 珍しくドレミーは寝ぼけた様子だ
 					PRINTFORML 「…まあ、こういった日もありますよ」
-					PRINTFORMDL 疲れた様子のドレミーの頭を撫でる
-					PRINTFORMDW するとドレミーは%CALLNAME:MASTER%の胸に無言で頭を預けてきた
+					PRINTFORMDL 疲れた様子のドレミーの頭を優しく撫でる
+					PRINTFORMDW すると彼女は%CALLNAME:MASTER%の胸に無言で頭を預けてきた
 			ENDSELECT
 			PRINTFORML 
 			RETURN 1
@@ -2083,6 +2083,9 @@ IF LOCAL
 		IF FLAG:時間停止
 			PRINTFORMDL ドレミーを犯し抜いた%CALLNAME:MASTER%は服を着る
 			PRINTFORMDW この便利な能力をもっと有効活用してやろう
+		ELSEIF CFLAG:睡眠
+			PRINTFORML
+			RETURN 1
 		ELSEIF TALENT:恋慕
 			TCVAR:109:発情 = 0
 			SELECTCASE RAND:3
@@ -3801,7 +3804,7 @@ IF LOCAL
 			ELSEIF TALENT:恋慕
 				PRINTFORMDL しゅるしゅると衣擦れの音が静かな空間に響く
 				PRINTFORMDL ドレミーはストリップをするかのように%CALLNAME:MASTER%を焦らしながら、ついに産まれたままの姿になった
-				CALL HPH_PRINT,@"「…ふふ、もう我慢できませんよね。…ほら、いいですよHPH」","W"
+				CALL HPH_PRINT,@"「ほら……貴方も脱いで……HPH」","W"
 			ELSEIF TALENT:愛欲 || TALENT:セフレ || TALENT:ヤリマン
 				PRINTFORMDL 息を荒げながら衣服を脱いでいくドレミーの肢体を視姦する
 				CALL HPH_PRINT,@"「さあ、続きを…きゃっHPH」","L"
@@ -4029,9 +4032,9 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
 	;壊れるまでしてあげる
-		PRINTFORML 「おや、貴方がそんなことを言うとは意外でした」
-		PRINTFORML 「まあそう言うのなら……壊してあげましょう。徹底的に」
-		PRINTFORMDW ドレミーは舌なめずりをしながら愛撫を再開した
+		PRINTFORML 「貴方がそんなことを言うとは意外でした」
+		PRINTFORML 「そう言うのなら……壊してあげましょう。徹底的に♪」
+		PRINTFORMDW ドレミーは舌なめずりをしながらまぐわいを再開した……
 	RETURN 1
 	ENDIF
 ENDIF
@@ -4048,26 +4051,37 @@ RETURN 1
 ;CFLAG:オナバレで分岐入れてもよさそう
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
-	;-------------------------------------------------
-	;小分岐
-	;-------------------------------------------------
-	;今日会っていない
-	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
-	;-------------------------------------------------
-	IF LOCAL:1 && ARG
-		RETURN 1
-	ENDIF
-	;-------------------------------------------------
-	;今日会っている
-	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
-	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 0
-		RETURN 1
+	IF BASE:MASTER:体力 <= 500 && !RAND:5
+		PRINTFORML ――夢の世界――
+		CALL PRINT_FACE, [[ドレミー]], "通常", "服", "", ""
+		IF TALENT:恋慕
+			SELECTCASE RAND:5
+				CASE 4
+					PRINTFORML 「さて、%MASTERNAME:109%の夢は……ん？」
+					PRINTFORMDL 夢の中の%MASTERNAME:109%は女性と楽しそうにデートをしている……
+					PRINTFORML 「女性とデートをする夢……ここまでは良いのです」
+					CALL PRINT_FACE, [[ドレミー]], "怒り", "服", "", ""
+					PRINTFORML 「なのに、なぜ相手が私ではないのです？？？」
+					PRINTFORML 「………」
+					PRINTFORMW 「少しだけ、弄っておきましょう」
+				CASEELSE
+					PRINTFORML 「この夢の主は随分とうなされ……って、%MASTERNAME:109%じゃない」
+					CALL PRINT_FACE, [[ドレミー]], "笑顔", "服", "", ""
+					PRINTFORML 「必死に私の名前を叫んで……クスッ、可愛いですねぇ」
+					PRINTFORMW 「……少しだけ、観察してみましょうか♪」
+			ENDSELECT
+		ELSE
+			PRINTFORML 「さて、次の夢は……あら？」
+			PRINTFORML 「この夢の主は、随分とうなされているようね」
+			PRINTFORML 「安らかに眠れるよう、私が手助けしましょう」
+		ENDIF
+		CALL COLORMESSAGE(@"ドレミーが悪夢を食べてくれたことで体力と気力が大幅に回復した",C_YELLOW,1,1)
+		BASE:MASTER:体力 += 5000
+		BASE:MASTER:気力 += 5000
+		CFLAG:MASTER:徹夜 = 0
 	ENDIF
 ENDIF
 RETURN 1

@@ -23,7 +23,13 @@ IF LOCAL
 		PRINTFORMW 
 		RETURN 1
 	ELSEIF TCVAR:泥酔 == 1
-		PRINTFORMW 
+		IF TALENT:恋人 || TALENT:恋慕
+			PRINTFORML 「んー……かたいね……」
+			PRINTFORMW 「……あったかい%UNICODE(0x2665) *1%」
+		ELSE
+			PRINTFORML 「にぎる……はい……」
+			PRINTFORMW 「ん、このあとは……？」
+		ENDIF
 		RETURN 1
 	;通常
 	ELSE
@@ -78,7 +84,13 @@ IF LOCAL
 		PRINTFORMW 
 		RETURN 1
 	ELSEIF TCVAR:泥酔 == 1
-		PRINTFORMW 
+		IF TALENT:恋人 || TALENT:恋慕
+			PRINTFORML 「ふぇ、口で……？　はい、あーん……ぁむ」
+			PRINTFORMW 「んー……くちゅっ……んぐっ、んんー……」
+		ELSE
+			PRINTFORML 「ん、なに……わぶ！？　むーっ、むー……」
+			PRINTFORMW 「もごもご」
+		ENDIF
 		RETURN 1
 	;通常
 	ELSE
@@ -151,7 +163,13 @@ IF LOCAL
 		PRINTFORMW 
 		RETURN 1
 	ELSEIF TCVAR:泥酔 == 1
-		PRINTFORMW 
+		IF TALENT:恋人 || TALENT:恋慕
+			PRINTFORML 「あはは、ぬるぬる……%UNICODE(0x2665) *1%」
+			PRINTFORMW 「んっ、と……よいしょ……」
+		ELSE
+			PRINTFORML 「？？　ここに、手……こうして……？」
+			PRINTFORMW 「え……わかんない……なんだっけ」
+		ENDIF
 		RETURN 1
 	;通常
 	ELSE
@@ -214,7 +232,13 @@ IF LOCAL
 		PRINTFORMW 
 		RETURN 1
 	ELSEIF TCVAR:泥酔 == 1
-		PRINTFORMW 
+		IF TALENT:恋人 || TALENT:恋慕
+			PRINTFORML 「えへ、クリ、すれて……んっ%UNICODE(0x2665) *1%」
+			PRINTFORMW 「はっ、はぁっ……ん、あぁ……%UNICODE(0x2665) *1%」
+		ELSE
+			PRINTFORML 「んん……？　こう……？」
+			PRINTFORMW 「ぁ、これ……きもちいい……」
+		ENDIF
 		RETURN 1
 	;通常
 	ELSE
@@ -309,7 +333,7 @@ IF LOCAL
 		PRINTFORMW 
 		RETURN 1
 	ELSEIF TCVAR:泥酔 == 1
-		PRINTFORMW 
+		PRINTFORML 
 		RETURN 1
 	;通常
 	ELSE
@@ -339,37 +363,42 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K105_88_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	;-------------------------------------------------
-	;小分岐
-	;-------------------------------------------------
-	;初めて
-	;記入チェック
-	LOCAL:1 = 0
-	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+	;特殊状況
+	IF FLAG:70 ;時姦
 		PRINTFORMW 
 		RETURN 1
-	ENDIF
-	;基本セット
-	;時姦中
-	IF FLAG:70
+	ELSEIF CFLAG:MASTER:イタズラ == 2
 		PRINTFORMW 
 		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
+	ELSEIF TCVAR:泥酔 == 1
+		IF TALENT:恋人 || TALENT:恋慕
+			PRINTFORML 「ふぇ、口で……？　はい、あーん……ぁむ」
+			PRINTFORMW 「んー……くちゅっ……んぐっ、んんー……」
+		ELSE
+			PRINTFORML 「ん、なに……わぶ！？　むーっ、むー……」
+			PRINTFORMW 「もごもご」
+		ENDIF
 		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	;通常
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		IF TALENT:恋人 || TALENT:恋慕
+			SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「少し、激しめにいこっか……%UNICODE(0x2665) *1%　ん、ん……」
+				PRINTFORMW 「じゅるるっ……ずっ、じゅぶっ！　……ん、ぐぷ……」
+			CASE 1
+				PRINTFORML 「んー……ずずっ！　じゅっ……ずるっ……」
+				PRINTFORMW 「んぇ……？　ちょっと……できれば、吸ってるとこ見ないで欲しいかな」
+			ENDSELECT
+		ELSE
+			PRINTFORML 「激しく、吸うの？　……分かったわ」
+			PRINTFORMW 「じゅっ！　ずずっ……ぐぷ、じゅぼっ……」
+			SIF TALENT:思慕
+				PRINTFORMW （……ちょっと、楽しい……あんまり、見ないで欲しいけど）
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1

@@ -549,7 +549,12 @@ RETURN 1
 ;手淫
 ;==================================================
 @M_KOJO_MESSAGE_COUNTER_K30_50
-CALL EVENT_COUNTER_MESSAGE
+;CALL EVENT_COUNTER_MESSAGE
+IF NOWEX:PLAYER:射精
+	PRINTFORMDL %CALLNAME:TARGET%は溢れ出る先走りを%TINKO(PLAYER)%全体に広げると一気に速度を上げて%TINKO(PLAYER)%をしごきあげた…
+ELSE
+	PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%の%TINKO(PLAYER)%を握りゆっくりと上下させている…
+ENDIF
 CALL M_KOJO_MESSAGE_COUNTER_K30_50_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K30_50_1
@@ -561,7 +566,7 @@ RETURN 1
 ;口淫＠朝からうふふ口上誘導込み
 ;==================================================
 @M_KOJO_MESSAGE_COUNTER_K30_51
-IF TCVAR:30:363 == -2
+IF TCVAR:30:363 == -2 || TCVAR:30:362
 	CALL M_KOJO_COLOR_K30
 ELSE
 	CALL EVENT_COUNTER_MESSAGE
@@ -599,9 +604,19 @@ IF TCVAR:30:363 == -2
 	IF !NOWEX:4
 		PRINTFORML 
 		PRINTFORMDL 映姫が名残り惜しげに口を離す頃には%CALLNAME:MASTER%の%TEXTR("ペニス/陰茎/肉棒/イチモツ/剛直/男根/怒張")%は痛いほどに勃っていた
-		PRINTFORML 「舐めてあげるのも好きだけどど…やっぱり、貴方のが…\@ TCVAR:30:次回カウンター == 87 ? おしり # ここ \@に、欲しいの…♥」
+		PRINTFORML 「舐めてあげるのも好きだけど…やっぱり、貴方のが…\@ TCVAR:30:次回カウンター == 87 ? おしり # ここ \@に、欲しいの…♥」
 		PRINTFORMW 「いっぱい、しましょうね…♥♥」
 		TCVAR:30:363 = -3
+	ENDIF
+	RETURN 1
+ELSEIF TCVAR:30:362
+	PRINTFORMD %CALLNAME:TARGET%は\@ TCVAR:30:362 == 3 ? フィニッシュ間近 # さっき射精したばかり \@のペニス
+	IF TCVAR:30:362 == 3
+		PRINTFORMDL に目の色を変えてしゃぶりついている…
+		PRINTFORML 「ちゅるっ……ちゅるっ、じゅるるっ！　じゅっぽ、じゅぽっ……♥」
+	ELSE
+		PRINTFORMDL を柔らかく口へ含み、残った精液を吸い出している…
+		PRINTFORML 「ちゅっ………んむっ♥　れろっ……」
 	ENDIF
 	RETURN 1
 ENDIF
@@ -982,13 +997,16 @@ ENDIF
 @K30_COUNTER_WISH_PREGNANCY
 #DIM WISH_VAL
 ;-------------------------------------------------
-WISH_VAL = 20
+WISH_VAL = 10
+;素股フラグ時
+SIF TCVAR:30:362 == 1
+	WISH_VAL += 999
 ;妊活に励む日
 SIF ESTRUS_CYCLE(30) >= 70
-	WISH_VAL += 20
+	WISH_VAL += 15
 ;溜め込んでたらそりゃ狙われる
 SIF TALENT:MASTER:濃厚精液
-	WISH_VAL += 20
+	WISH_VAL += 15
 SIF WISH_VAL < RAND:100
 	RETURN 1
 ;もうしてたら腰振りorだいしゅきホールド
@@ -1007,7 +1025,7 @@ ELSEIF CFLAG:好きな体位 && RAND:2 == 1
 			TCVAR:次回カウンター = 85
 	ENDSELECT
 ;やる気まんまんの時はズブリといっちゃう
-ELSEIF WISH_VAL + RAND:50 > 45 && RAND:2 == 1
+ELSEIF WISH_VAL + RAND:50 > 50
 	TCVAR:次回カウンター = 85
 ;ここからはもう適当
 ELSE

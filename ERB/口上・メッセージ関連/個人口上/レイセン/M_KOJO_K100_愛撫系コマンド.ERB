@@ -33,19 +33,22 @@ IF LOCAL
 	;-------------------------------------------------
 	;挿入中分岐
 	IF LOCAL:1 && (TEQUIP:50 == PLAYER || TEQUIP:51 == PLAYER)
-		IF ABL:Ｖ感覚 >= 5 || ABL:Ａ感覚 >= 5
+		;Ｃ＆Ｂ感覚が一定以上かつＶ挿入中ならＶ感覚５以上Ａ挿入中ならＡ感覚５以上
+		IF ABL:Ｃ感覚 >= 5 && ABL:Ｂ感覚 >= 5 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 >= 5) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 >= 5))
 			SELECTCASE RAND:3
 				CASE 0
-					CALL HPH_PRINT,@"「あんっHPH…んんっHPH…%MASTERNAME:100%の手、優しくて…HPH」","L"
+					CALL HPH_PRINT,@"「あんっHPH…んんっHPH…%MASTERNAME:100%の手、優しくて好き\@ !TALENT:恋慕 ? です #  \@…HPH」","L"
 					PRINTFORMDL %CALLNAME:TARGET%と一つになりながら彼女の全身を丹念に愛撫する
 					PRINTFORMDW 収縮する粘膜は愛し気に肉棒を締め付け、肉体の快楽を訴えてくる……
 				CASE 1
-					CALL HPH_PRINT,@"「ふぁっHPHこれ、あたま、真っ白に…っHPH」","L"
-					PRINTFORMDL %CALLNAME:TARGET%の胸を手で支えながら%CALLNAME:MASTER%は腰を打ち付けていく
-					CALL HPH_PRINT,@"「きもちよくて…なにも、考えられなっHPHあっHPH」","W"
+					CALL HPH_PRINT,@"「ぁ、うぅっHPH おく、きたぁ……っHPH」","L"
+					PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%の奥深くまで肉棒を挿入すると、左右に腰を動かし焦らすように責め立てた
+					PRINTFORMDL 溢れ出す蜜でぬかるんだ肉穴は、貪欲に竿に絡み付き愛する%CALLNAME:MASTER%から子種を恵んでもらおうと蠢いている
+					PRINTFORMDL そうしてただでさえ敏感になっている身体を優しく愛撫されれば、%CALLNAME:TARGET%は狂ったように悶えるしかなかった
+					CALL HPH_PRINT,@"「いいっHPH きもち、いいっHPH んぁあっHPH」","W"
 				CASE 2
 					CALL HPH_PRINT,@"「\@ TALENT:恋慕 ? ひゃんっHPH…ん、んんっHPH…胸も、触って…HPH # お願いします…ここも、触ってください…HPH \@」","L"
-					PRINTFORMDL %CALLNAME:TARGET%に望まれ、%CALLNAME:MASTER%は彼女の性感帯を愛撫してやる
+					PRINTFORMDL %CALLNAME:TARGET%に望まれ、%CALLNAME:MASTER%は彼女の敏感な箇所を重点的に愛撫してあげた
 					PRINTFORMDW 繋がったままの愛撫に%CALLNAME:TARGET%は蕩けた嬌声を漏らし、快楽を貪っている……
 			ENDSELECT
 			RETURN 1
@@ -91,7 +94,7 @@ IF LOCAL
 			CASE 1
 				CALL HPH_PRINT,@"「ちゅっHPH…ぢゅるっHPH…ふっHPH…んむっHPH」","L"
 				PRINTFORMDL 硬くしこった乳首を指で摘みながらゆっくりと秘所を撫で回す
-				PRINTFORMDW そのまま濃厚なキスをし小さな舌を吸い上げてやると、%CALLNAME:TARGET%の喉奥から抑えきれない女の喘ぎが漏れてきた
+				PRINTFORMDW そのまま濃厚なキスをし小さな舌を吸い上げてやると、%CALLNAME:TARGET%の喉奥から堪え切れない女の喘ぎが漏れてきた
 			CASE 2
 				PRINTFORMDL じっとりと汗ばむ首筋を舐め上げながら耳元で痴態を囁いてやる
 				CALL HPH_PRINT,@"「や、ぁっHPH…いじわる、しないで…HPH」","L"
@@ -218,7 +221,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K100_2_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -226,10 +229,13 @@ IF LOCAL
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
-		PRINTFORMW 
+		CALL HPH_PRINT,@"「そこ、汚っ……あぁっHPH」","L"
+		PRINTFORMDL 普段は皮を被っているであろう%CALLNAME:TARGET%のペニスの先端は初々しいピンク色をしていて見るからに刺激に弱そうだ
+		PRINTFORMDL %CALLNAME:MASTER%は優しく微笑むと、%CALLNAME:TARGET%に目を離さないよう命令してからゆっくりと竿を口に含んでいった
+		CALL HPH_PRINT,@"（ぁぁぁ……私のおちんちん……%MASTERNAME:100%に食べられちゃってる……っHPH）","W"
 		RETURN 1
 	ENDIF
 	;基本セット
@@ -237,18 +243,86 @@ IF LOCAL
 	IF FLAG:70
 		PRINTFORMW 
 		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
+	;Ｃ感覚５以上
+	ELSEIF ABL:Ｃ感覚 >= 5
+		IF NOWEX:100:射精
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「%MASTERNAME:100%……私、そろそろ……っHPH」","L"
+					PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%のペニスをしゃぶりながら、上目遣いで彼女を見る
+					CALL HPH_PRINT,@"「ん……分かって\@ TALENT:恋慕 ? る # ます \@……HPH」","L"
+					CALL HPH_PRINT,@"「このままお口の中に……\@ TALENT:恋慕 ? だよね # ですよね \@HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「も、いい、よね……っHPH」","L"
+					CALL HPH_PRINT,@"「このまま……ぁ、あぁぁあぁあっHPH HPH HPH」","L"
+					PRINTFORMDW %CALLNAME:MASTER%が頷く間もなく、喉奥に濃厚な%CALLNAME:TARGET%の子種が叩き付けられた……
+				CASE 2
+					CALL HPH_PRINT,@"「んんっHPH も、イッちゃいそう……っHPH」","L"
+					PRINTFORMDL オーガズムに達し、射精の瞬間までの麻薬のような快楽
+					PRINTFORMDL %CALLNAME:TARGET%はだらしなく頬を緩ませ、それにすっかり溺れてしまっているようだ……
+					CALL HPH_PRINT,@"「ぁ、でるっHPH あかちゃんのもと、でるっHPH HPH HPH」","W"
+			ENDSELECT
+			RETURN 1
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「%MASTERNAME:100%のベロが、ゾリゾリってっHPH あっHPH」","L"
+					PRINTFORMDL %CALLNAME:MASTER%は竿全体を磨くように、丁寧に舌を這わせていく……
+					PRINTFORMDL %CALLNAME:TARGET%は気持ち良くてたまらないのか、先程から喘ぎっぱなしになっている
+					CALL HPH_PRINT,@"「もっと、それっHPH ひぁうっHPH あ、くぅうっHPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「ひんっHPH そ、そこは……っHPH」","L"
+					PRINTFORMDL どうやら%CALLNAME:TARGET%は裏筋を舐められるのが好きなようだ
+					PRINTFORMDL %CALLNAME:MASTER%は竿を手で支えると、敏感なそこを下から上へとねっとりと舐め上げた……
+					CALL HPH_PRINT,@"「ぁ、ぁぁぁああぁっHPH はっHPH はぁぁっHHP」","L"
+				CASE 2
+					CALL HPH_PRINT,@"「ん、くぅっHPH 先っぽ、ほじほじしちゃっHPH あぅっHPH」","L"
+					PRINTFORMDL どうやら%CALLNAME:TARGET%は鈴口を穿られるのがとても好きなようだ
+					PRINTFORMDW %CALLNAME:MASTER%が重点的に責め立ててやると、%CALLNAME:TARGET%はガクガクと腰を振り快楽に髪を振り乱した……
+			ENDSELECT
+			RETURN 1
+		ENDIF
 	;それ以外
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		IF NOWEX:100:射精
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「ひっHPH こ、これっHPH きちゃうっHPH」","L"
+					PRINTFORMDL 射精寸前の肉棒は%CALLNAME:MASTER%の口内で限界まで膨張し、不随意的に痙攣している
+					PRINTFORMDL 考える余裕も無くなった%CALLNAME:TARGET%は%CALLNAME:MASTER%の頭を無意識に掴むと、本能のままに吐精した
+					CALL HPH_PRINT,@"「ぁ……はぁぁ……っHPH きもち…よかった……HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「%MASTERNAME:100%っ……このままじゃ……っHPH」","L"
+					PRINTFORMDL 射精寸前の痺れるような、むず痒いような感覚
+					PRINTFORMDL その先にあるものを想像して、%CALLNAME:TARGET%は呼吸が少しずつ早くなっていく
+					PRINTFORMDL それを察知した%CALLNAME:MASTER%は、アイコンタクトでこのまま射精すように促した……
+					CALL HPH_PRINT,@"「我慢できな…っHPH あっHPH い、くっHPH でちゃうっHPH」","W"
+				CASE 2
+					CALL HPH_PRINT,@"「や、イッちゃうっHPH ダメ、もうっHPH」","L"
+					PRINTFORMDL %CALLNAME:MASTER%から逃れようとする%CALLNAME:TARGET%の腰をガッシリと抱き竦め、喉奥まで竿を咥え込む
+					PRINTFORMDL まるで飢えた獣が獲物を喰らうような行為。ただの兎である%CALLNAME:TARGET%が捕食者に敵う筈などなかった
+					CALL HPH_PRINT,@"「ぁ、あ、ぁぁぁ―――ッHPH」","W"
+			ENDSELECT
+			RETURN 1
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「あ、あぁ……っHPH 先っぽばかり虐めないで\@ !TALENT:恋慕 ? ください #  \@……っHPH」","L"
+					PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%の股に顔を埋め、ヒクヒクと痙攣するペニスを舐め回している
+					PRINTFORMDL 感度を高めるように亀頭を集中的に責めてやると、%CALLNAME:TARGET%は強すぎる刺激に思わず口を抑えた
+					CALL HPH_PRINT,@"「んくぅっHPH ふぅー……ふぅぅー……っHPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「あ、くぅ……んんっHPH おちんちんが、変になっちゃい\@ TALENT:恋慕 ? そう # ます \@……っHPH」","L"
+					PRINTFORMDL こういった行為にまだ慣れていない%CALLNAME:TARGET%のペニスは些細な刺激にも敏感に反応しトロリとした蜜を先端から溢れさせる
+					PRINTFORMDW %CALLNAME:MASTER%は%CALLNAME:TARGET%がすぐにイッてしまわないよう、舌の動きを緩めながらねっとりと竿をしゃぶっていった
+				CASE 2
+					CALL HPH_PRINT,@"「%MASTERNAME:100%のお口の中……ぬるってしてて、温かい\@ !TALENT:恋慕 ? です #  \@……HPH」","L"
+					PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%を上目遣いで見つめながらゆっくりと顔を揺らし竿を舐めしゃぶっている
+					PRINTFORMDL そうしていると、不意に%CALLNAME:TARGET%に頭を撫でられた
+					CALL HPH_PRINT,@"「苦しかったら……無理はしないでくださいね……？HPH」","W"
+			ENDSELECT
+			RETURN 1
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1
@@ -291,8 +365,8 @@ IF LOCAL
 				PRINTFORMW 「気持ち良いかって…？…\@ TALENT:恋慕 ? どうなんだろう…よく分からない… # よく、分からないです… \@」
 			CASE 1
 				PRINTFORML 「…ん、んんっ…ちょっと、苦し…っ」
-				PRINTFORMDL 指一本すら入るかどうかという狭さに、%CALLNAME:MASTER%は自分の一物が入るか不安になってくる
-				PRINTFORMW 「…するときって、これより太いモノが挿入るん\@ TALENT:恋慕 ? だよね……できるかな… # ですよね……本当にできるんでしょうか… \@」
+				PRINTFORMDL %CALLNAME:MASTER%はゆっくりと指を抜き差ししながら、%CALLNAME:TARGET%の蜜穴を丹念にほぐしている
+				PRINTFORMW 「…するときって、これより太いモノが挿入るん\@ TALENT:恋慕 ? だよね……できるかな # ですよね……本当にできるんでしょうか \@…」
 			CASE 2
 				PRINTFORML 「痛ッ……」
 				PRINTFORMDL ゆっくりと処女膜をなぞると、%CALLNAME:TARGET%の身体が痛みに強張った
@@ -314,7 +388,7 @@ IF LOCAL
 				CASE 2
 					CALL HPH_PRINT,@"「ナカで、震えてっHPHぁふっHPHいいよぉ…っHPH」","L"
 					PRINTFORMDL %CALLNAME:MASTER%がバイブを前後に抜き差しする度に愛液の飛沫が飛び散っていく
-					PRINTFORMDW もしかしたら普通にセックスするよりも反応が良いかもしれない。そう思うと少し複雑な気持ちになった
+					PRINTFORMDW ヒクヒクとわななく蜜壺は男根を模したそれをしっかりと咥え込み、子種を欲し絡み付いている……
 			ENDSELECT
 			RETURN 1
 		ELSE
@@ -324,6 +398,7 @@ IF LOCAL
 					PRINTFORMDL %CALLNAME:MASTER%はゆっくりと指を挿入し、膣の浅い所を重点的に擦り上げた
 					PRINTFORMDW %CALLNAME:TARGET%はカクンカクンと腰を揺らし、恍惚の表情で快楽を貪っている……
 				CASE 1
+					;セックスor貝合わせを求めてる感じに
 					CALL HPH_PRINT,@"「んっHPH…っ、はぁ…すごい、濡れちゃってる…っHPH」","L"
 					PRINTFORMDL %CALLNAME:TARGET%は蕩けた表情で膣内を弄る%CALLNAME:MASTER%の手をじっと見つめている
 					CALL HPH_PRINT,@"「\@ TALENT:恋慕 ? 準備はできてるから…ね、シよ…？ # 準備はできてますから…私は、いつでも… \@HPH」","W"
@@ -359,7 +434,7 @@ IF LOCAL
 					PRINTFORMDL ゆっくりと侵入してくる指の感触に%CALLNAME:TARGET%は熱い吐息を漏らしている
 					CALL HPH_PRINT,@"「ぁ、んっHPH…くちゅくちゅって…音、させない\@ TALENT:恋慕 ? で # でください \@…っHPH」","W"
 				CASE 1
-					CALL HPH_PRINT,@"「ん、んん…っHPH……\@ TALENT:恋慕 ? %MASTERNAME:100%の指、大きい # すみません…まだ、慣れてなくて \@…HPH」","L"
+					CALL HPH_PRINT,@"「ん、んん…っHPH……\@ TALENT:恋慕 ? %MASTERNAME:100%の指、挿入って # すみません…まだ、慣れてなくて \@…HPH」","L"
 					PRINTFORMDL %CALLNAME:TARGET%の膣内はとても熱く、挿入された指を拒絶するようにぎゅうぎゅうと締め付けてくる
 					PRINTFORMDW %CALLNAME:MASTER%はナカが馴染むまで待ってから、ゆっくりと指を抜き差ししていった……
 				CASE 2
@@ -408,7 +483,7 @@ IF LOCAL
 		SELECTCASE RAND:3
 			CASE 0
 				CALL HPH_PRINT,@"「私のお尻の穴…\@ TALENT:恋慕 ? 美味しい # 美味しいですか \@…？HPH」","L"
-				PRINTFORMDL 散々尻穴を弄られたからか、%CALLNAME:TARGET%は諦めたように肩の力を抜いている
+				PRINTFORMDL 散々尻穴を弄られた%CALLNAME:TARGET%は、もはや諦めたように身体の力を抜いている
 				CALL HPH_PRINT,@"「ちょっと苦いって……もう…HPH」","W"
 			CASE 1
 				CALL HPH_PRINT,@"「く、ぅっHPH…%MASTERNAME:100%の舌が、挿入って…っHPH」","L"
@@ -416,7 +491,7 @@ IF LOCAL
 				CALL HPH_PRINT,@"「はぁ…ふぅ…HPH…綺麗に…して\@ TALENT:恋慕 ? ね # ください \@…HPH」","W"
 			CASE 2
 				CALL HPH_PRINT,@"「こういうことされるのも…なんだか当たり前になって\@ TALENT:恋慕 ? きたよね # きましたよね \@…HPH」","L"
-				PRINTFORMDL 尻臀を開き待機する%CALLNAME:TARGET%の菊門にゆっくりと顔を近付けていく
+				PRINTFORMDL 尻臀を開き待機する%CALLNAME:TARGET%の菊門に%CALLNAME:MASTER%はゆっくりと顔を近付けていく……
 				CALL HPH_PRINT,@"「ちゃんと綺麗に洗って\@ TALENT:恋慕 ? あるから # ありますから \@…んっHPH」","W"
 		ENDSELECT
 		RETURN 1
@@ -429,8 +504,9 @@ IF LOCAL
 				PRINTFORMW （はやく…終わって……っ）
 			CASE 1
 				PRINTFORML 「病気になっても\@ TALENT:恋慕 ? 知らないからね # 知りませんからね \@…」
-				PRINTFORMDL そうならないように舌で綺麗にするんだ
-				PRINTFORMDW %CALLNAME:MASTER%のジョークに%CALLNAME:TARGET%は顔を引きつらせた……
+				PRINTFORMDL %CALLNAME:MASTER%が顔が近付くにつれ、%CALLNAME:TARGET%の窄まりが拒絶を示すかのようにヒクヒクと収縮する
+				PRINTFORMDL その様子をしっかりと目に焼き付けながら、%CALLNAME:MASTER%は焦らすようにフチの辺りを舐め上げてやった……
+				PRINTFORMW 「あ、くぅっ……ぅ、あぁ……っ」
 			CASE 2
 				PRINTFORML 「ひゃうっ！？…ッ…そこ、ちが…ッ」
 				PRINTFORMDL 不浄の穴を舐められているという事実を%CALLNAME:TARGET%はまだ受け入れられないようだ
@@ -533,7 +609,7 @@ IF LOCAL
 				CASE 1
 					PRINTFORML 「こんなこと…もう…ぁ、くう…っ」
 					PRINTFORMDL 嫌がる%CALLNAME:TARGET%の腰をガッシリと掴み、逃げられないようにしてから尻穴を弄んでいく
-					PRINTFORMW 「じきに気持ち良くなるって…絶対嘘…っ」
+					PRINTFORMW 「すぐに気持ち良くなるって…絶対嘘…っ」
 				CASE 2
 					PRINTFORML 「ぅ、は…っ…もう、イヤ…っ」
 					PRINTFORMDL %CALLNAME:TARGET%はあまりの不快感に顔を顰めている
@@ -719,7 +795,7 @@ IF LOCAL
 			PRINTFORMW 「…\@ TALENT:恋慕 ? やっぱり、恥ずかしいよ… # もう、いいですか…？ \@」
 		ELSE
 			PRINTFORML 「\@ TALENT:恋慕 ? そんなに見たかったの # これで…いいですか \@…？」
-			PRINTFORMDL 初々しいピンク色の粘膜はぬらぬらとテカり、まるで雄を誘っているように見える……
+			PRINTFORMDL 初々しいピンク色の粘膜はぬらぬらとテカり、%CALLNAME:MASTER%の視線を釘付けにする……
 			PRINTFORMW \@ TALENT:恋慕 ? 「も、もういいよね…恥ずかしいし…」 # （ぁぁ…私のナカ…全部見られてる…っ） \@
 		ENDIF
 	ELSEIF ABL:露出癖 <= 4
@@ -729,9 +805,8 @@ IF LOCAL
 			PRINTFORMW （…私のカラダで、気持ち良くなってくれたんだ……）
 		ELSE
 			PRINTFORML 「見え\@ TALENT:恋慕 ? る # ますか \@…？」
-			PRINTFORMDL 愛液に濡れた粘膜が空気にさらけ出され、それに反応して膣口がヒクヒクと戦慄く
-			PRINTFORMDL この穴に挿入れたらどれほど気持ち良いのだろうか……
-			PRINTFORMDL 想像するだけで%CALLNAME:MASTER%の肉棒は飢えた獣のように先端から先走りの涎を垂れ流してしまう
+			PRINTFORMDL %CALLNAME:TARGET%の生殖器、雄を受け入れ、子を産むための器官
+			PRINTFORMDL 惜し気もなく曝け出されたそこは、%CALLNAME:MASTER%を誘うようにヒクヒクと戦慄きトロリとした蜜を溢れさせている
 			PRINTFORMW 「…んん…そんなに見ちゃ…ダメ…っ」
 		ENDIF
 	ELSE
@@ -743,7 +818,7 @@ IF LOCAL
 		ELSE
 			CALL HPH_PRINT,@"「もっと…見て良いん\@ TALENT:恋慕 ? だよ # ですよ \@…HPH」","L"
 			PRINTFORMDL 自ら膣の奥の奥まで曝け出す%CALLNAME:TARGET%の表情は見られる興奮に蕩け切っている……
-			CALL HPH_PRINT,@"（はやく…はやく挿入れてほしいよぉ……HPH）","W"
+			CALL HPH_PRINT,@"（%MASTERNAME:100%…すごく興奮してる……HPH はやく気持ち良くして欲しいよぉ……HPH）","L"
 		ENDIF
 	ENDIF
 ENDIF
@@ -801,10 +876,10 @@ IF LOCAL
 	;バイブ
 	ELSEIF TEQUIP:バイブ
 		IF ABL:Ｖ感覚 >= 5
-			IF ABL:自慰中毒 >= 10 && EXP:調教自慰経験 >= 50
+			IF ABL:自慰中毒 >= 10 && EXP:調教自慰経験 >= 100
 				CALL HPH_PRINT,@"「ひぁんっHPHん、ぅっHPHナカ、ゴリゴリって…気持ち、いい…っHPH」","L"
 				PRINTFORMDL 蜜壺に挿入されたバイブは、溢れ出した愛液で持ち手の部分までびしょびしょに濡れてしまっている
-				CALL HPH_PRINT,@"「でも、%MASTERNAME:100%の方が…ぁっHPHもっと、気持ち\@ TALENT:恋慕 ? いい # いい、です \@…っHPH」","W"
+				CALL HPH_PRINT,@"「でも、%MASTERNAME:100%にシてもらった方が…ぁっHPHもっと、気持ち\@ TALENT:恋慕 ? いい # いい、です \@…っHPH」","W"
 			ELSE
 				CALL HPH_PRINT,@"「くぅ、ん…っHPH…っ、はぁ…ふぁぁ…っHPH」","L"
 				PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%とのセックスを想像しながらゆっくりとバイブを抜き差ししている
@@ -824,7 +899,7 @@ IF LOCAL
 	;アナルバイブ
 	ELSEIF TEQUIP:アナルバイブ
 		IF ABL:Ａ感覚 >= 5
-			IF ABL:自慰中毒 >= 10 && EXP:調教自慰経験 >= 50
+			IF ABL:自慰中毒 >= 10 && EXP:調教自慰経験 >= 100
 				CALL HPH_PRINT,@"「ひぁあっHPHおしり、ぁっHPH…っ、いぃっHPH」","L"
 				PRINTFORMDL %CALLNAME:TARGET%は夢中になってバイブを動かし尻穴から与えられる快楽を貪っている……
 				CALL HPH_PRINT,@"「%MASTERNAME:100%のせいでっHPHわたしのおしり、こんな…ぁっHPH」","W"
@@ -951,7 +1026,7 @@ IF LOCAL
 		SELECTCASE RAND:3
 			CASE 0
 				CALL HPH_PRINT,@"「私のおっぱい、\@ TALENT:恋慕 ? 美味しい # 美味しいですか \@…？…ぁんっHPH」","L"
-				PRINTFORMDL 母親のように頭を撫でてくる%CALLNAME:TARGET%に、%CALLNAME:MASTER%は返答代わりとして乳首を甘噛みしてやる
+				PRINTFORMDL 母親のように頭を撫でてくる%CALLNAME:TARGET%に、%CALLNAME:MASTER%は返答代わりとして乳首を甘噛みしてやった
 				CALL HPH_PRINT,@"「ひぁんっHPH…もう…跡が残っちゃう…っHPH」","W"
 			CASE 1
 				CALL HPH_PRINT,@"「ん…ぁっHPH…よしよし…HPH」","L"
@@ -1094,7 +1169,7 @@ IF LOCAL
 		IF TCVAR:104
 			PRINTFORML 「…ぅぅ…恥ずかしいよぉ……」
 			PRINTFORMDL ブピッと音を立て漏れ出す様はまるで便失禁のようだ
-			PRINTFORMDW それを口にしてしまえば二度としてくれなくなりそうなので、%CALLNAME:MASTER%は黙って広げられた肛門を観察した
+			PRINTFORMDW それを言ってしまえば二度としてくれなくなりそうなので、%CALLNAME:MASTER%は黙って広げられた肛門を観察した
 		ELSE
 			PRINTFORML 「…どうしてもって…ぅぅ…」
 			PRINTFORMDL 当然といえば当然だが、%CALLNAME:TARGET%は自ら肛門を晒すことに強い抵抗を感じているようだ
@@ -1230,7 +1305,7 @@ IF TALENT:恋慕
 				PRINTFORMDL 甘えるように縋り付いてくる%CALLNAME:TARGET%をしっかりと抱き締め唇を重ねる
 				PRINTFORMDW 舌を絡めながら唾液を流し込むと、静かな空間にゴクンと嚥下する音が響いた
 			CASE 2
-				CALL HPH_PRINT,@"「キス…気持ち良くて…ん、ちゅっHPH」","L"
+				CALL HPH_PRINT,@"「もっと、キス……HPH ちゅ……ん、ちゅぷ……っHPH」","L"
 				PRINTFORMDL 積極的にキスをせがんでくる%CALLNAME:TARGET%を%CALLNAME:MASTER%はしっかりと抱き竦める
 				PRINTFORMDW 溶け合うような感覚を味わいながら、互いにキスに夢中になっていた
 		ENDSELECT

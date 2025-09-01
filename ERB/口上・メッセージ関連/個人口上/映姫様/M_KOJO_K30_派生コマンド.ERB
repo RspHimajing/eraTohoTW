@@ -72,7 +72,7 @@ IF LOCAL
 			ENDDATA
 			PRINTDATADW 
 				DATAFORM 『待て』を許されたペットのように、映姫は必死になってペニスにむしゃぶりついてくる…
-				DATAFORM 映姫はクンニの快感で昂ぶったらしく、ペニスにしゃぶりつく音がいつもより大きく響いている…
+				DATAFORM 映姫はクンニの快感で昂ぶったらしく、ペニスにしゃぶりつく音がいつもより大きく響いている
 				DATAFORM 映姫がペニスをしゃぶり始めると、蜜壺からさらに大量の愛蜜が溢れ出してきた…
 			ENDDATA
 		ELSE
@@ -97,6 +97,9 @@ IF LOCAL
 			DATAFORM 「あっ…だめっ♥　今見られると…恥ずかしい…」
 			DATAFORM 「待って…私が、してあげたいのに……ああっ♥　そこっ、だめっ♥　だめぇ…♥」
 		ENDDATA
+		PRINTFORML 
+		RESETCOLOR
+		CALL K30_COMPENSATE_MESSAGE
 	ENDIF
 ENDIF
 RETURN 1
@@ -856,7 +859,7 @@ IF LOCAL
 						PRINTFORMDW %CALLNAME:MASTER%が悩んでる間にも、二人の奉仕は互いを意識してどんどん濃密になっていく…
 				ENDSELECT
 			ELSE
-				SELECTCASE RAND:2
+				SELECTCASE RAND:3
 					CASE 0	
 						PRINTFORML 「二人分ですよ？　%K30_C_NAME(MASTER)%。いっぱい出さなきゃ…いけませんね」
 						PRINTFORML 「だから、%K30_C_NAME(LOCAL)%…二人でここを舐めてあげれば……」
@@ -1399,7 +1402,7 @@ IF LOCAL
 		ENDIF
 	ENDIF
 	;絶頂に応じて一言
-	SIF ABL:Ａ感覚 > 1 && PALAM:欲情 > PALAMLV:4 && NOWEX:Ａ絶頂
+	SIF ABL:Ａ感覚 > 2 && PALAM:欲情 > PALAMLV:4 && NOWEX:Ａ絶頂
 		CALL K30_PRE_ORG_MES_A(4)
 ENDIF
 ;未記入
@@ -1481,7 +1484,7 @@ IF LOCAL
 		ENDIF
 	ENDIF
 	;絶頂に応じて一言
-	SIF ABL:Ａ感覚 > 1 && PALAM:欲情 > PALAMLV:4 && NOWEX:Ａ絶頂
+	SIF ABL:Ａ感覚 > 2 && PALAM:欲情 > PALAMLV:4 && NOWEX:Ａ絶頂
 		CALL K30_PRE_ORG_MES_A(4)
 ENDIF
 ;未記入
@@ -1531,7 +1534,7 @@ ELSEIF ABL:Ａ感覚 > 2
 		CALL HPH_PRINT, @"「わたしにっ、してっHPH　わたしの、おしりっHPH　もっと、ついてぇHPHHPH」", "W"
 	ENDIF
 ENDIF
-SIF ABL:Ａ感覚 > 1 && PALAM:欲情 > PALAMLV:4 && NOWEX:Ａ絶頂
+SIF ABL:Ａ感覚 > 2 && PALAM:欲情 > PALAMLV:4 && NOWEX:Ａ絶頂
 	CALL K30_PRE_ORG_MES_A(5)
 RETURN 1
 
@@ -1548,34 +1551,90 @@ RETURN 1
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	;-------------------------------------------------
-	;小分岐
-	;-------------------------------------------------
-	;初めて
-	;記入チェック
-	LOCAL:1 = 0
-	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
-		PRINTFORMW 
-		RETURN 1
-	ENDIF
-	;基本セット
 	;時姦中
 	IF FLAG:70
-		PRINTFORMW 
 		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
+	;マグロスイッチオン
+	ELSEIF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+		CALL K30_GASPING_MAGURO
 		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
+	ENDIF
+	SIF NOWEX:噴乳 && !STRCOUNT(CSTR:30:0, "噴乳")
 		RETURN 1
-	;それ以外
+	IF NOWEX:噴乳 && CFLAG:1802
+		LOCALS= %\@ TALENT:妊娠 ? こ # あ \@%の子
+		PRINTDATAL
+			DATAFORM 「%K30_C_NAME(MASTER)%…%LOCALS%もいるのに欲張りすぎませんか…？」
+			DATAFORM 「嬉しいし、気もちいいんですけど、でも…%LOCALS%に悪いような…」
+			DATAFORM 「おっぱい吸われるの、嫌じゃないけど…でも、いまは……」
+		ENDDATA
+		PRINTFORMDL 両乳首にむしゃぶりつく%CALLNAME:MASTER%を映姫は複雑な表情で眺めている
+		PRINTFORMDW なおも%CALLNAME:MASTER%が乳首を舐り続けると、はっきり母乳が溢れてきた…
+		SELECTCASE NOWEX:TARGET:Ｂ絶頂 
+			CASE 0,1
+				PRINTFORMW 「あっ、あうぅ……おっぱい、出ちゃう…」
+			CASE 2
+				PRINTFORMW 「あんっ♥　そんな、吸ったら…気もち…よくて、おっぱいが…」
+			CASEELSE
+				PRINTFORML 「…ひんっ♥　だめっ、だめよ…%K30_C_NAME(MASTER)%、がまんして……はひっ♥♥」
+				PRINTFORMW 「だめっ♥　だめえぇ…♥　そんな…すったら、おっぱい、おっぱいがあ♥」
+		ENDSELECT
+		RETURN 1
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		SELECTCASE ABL:TARGET:Ｂ感覚 
+			CASE 0,1
+				PRINTDATAL
+					DATAFORM 「もう…ほんと甘えん坊ね、%K30_C_NAME(MASTER)%ったら…」
+					DATAFORM 「%K30_C_NAME(MASTER)%はどんだけおっぱい好きなのかしら…」
+				ENDDATA
+				PRINTFORMDW ちょっとくすぐったそうにしながら、映姫は%CALLNAME:MASTER%の好きなようにさせてくれた
+			CASE 2 TO 5
+				PRINTDATAL
+					DATAFORM 「あっ、んっ…♥　乳首…伸びちゃいそう…」
+					DATAFORM 「あっふ…♥　や、やだ…先っぽだけ、大きくなったり…しないかしら」
+				ENDDATA
+				PRINTFORMDW %CALLNAME:MASTER%の乳首責めを映姫は困惑しつつも受け入れている
+			CASEELSE
+				IF NOWEX:Ｂ絶頂 < 2
+					IF RAND:2 == 1
+						PRINTFORML 「んっ♥　もっと強く吸っても…大丈夫、よ……ひいぃんっ♥」
+						PRINTFORML 「いまのっ、すごい…♥　おっぱい、もっと…吸って♥　もっとぉ…♥」
+					ELSE
+						PRINTFORML 「あふ、んっ♥　……その…吸いかた、気もちいい…♥」
+						PRINTFORML 「おっぱいから、えっちな…音、してる……ふぁっ♥　はぁぁぁぁっ…♥」
+					ENDIF
+					PRINTFORMDW 交互に湧き上がる乳首からの快楽に映姫はすっかり陶酔している
+				ELSE
+					IF RAND:2 == 1
+						PRINTFORML 「はぁ…♥　はぁ…♥　あううぅ、だめっ…だめよ、止めてっ♥」
+						PRINTFORMW 「ひぃいん♥　おっぱい、とけちゃう…♥　吸われて、とけちゃうぅ…♥」
+					ELSE
+						PRINTFORML 「だめっ、だめっ♥　そんな、吸いかたしちゃ、いやあ」
+						PRINTFORMW 「ひゃぁあん…♥　だめっ、そこばっかり、なめないでぇ…♥」
+					ENDIF
+					PRINTFORMDL 開発されきった乳首を執拗に責められて、映姫は否定の言葉をあげつつ身悶えている
+					PRINTFORMDW だが、しがみ付いた腕は決して離そうとせず、むしろ身体ごと胸を強く押し付けてきた…
+				ENDIF
+		ENDSELECT
+	ENDIF
+	IF NOWEX:噴乳
+		PRINTFORMDL %CALLNAME:MASTER%がなおも映姫の乳首を嬲り続けると
+		PRINTFORMDL ぴんと勃った乳首から母乳が雫となって滴ってきた… 
+		IF ABL:TARGET:Ｂ感覚 < 3 && NOWEX:Ｂ絶頂 < 2
+			PRINTFORMW 「んっ…おっぱい、出ちゃいそう…」
+		ELSEIF NOWEX:Ｂ絶頂 < 2
+			PRINTFORML 「…んふっ♥　こんなえっちな吸いかたされたら…ね？」
+			PRINTFORMW 「%K30_C_NAME(MASTER)%…そのまま、つづけて…♥」
+		ELSE
+			PRINTDATAL
+				DATAFORM 「…あふっ♥　おっぱい…ちくびが、熱くて…せつないのっ！」
+				DATAFORM 「だめっ…♥　お乳、でちゃう…あふれちゃうぅ♥」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「%K30_C_NAME(MASTER)%っ、してっ♥　おっぱい、ちゅっーって、してっ♥」
+				DATAFORM 「飲んでっ、%K30_C_NAME(MASTER)%っ♥　このまま。おっぱいのんでぇ…♥」
+			ENDDATA
+		ENDIF
 	ENDIF
 ENDIF
 ;未記入
@@ -1584,15 +1643,17 @@ RETURN 1
 
 ;==================================================
 ;19,授乳プレイ
+;やりすぎな気もするけど頻発するコマンドでもないからヨシ
 ;==================================================
 @M_KOJO_MESSAGE_SCOM_K30_19
 CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_SCOM_K30_19_1
 RETURN 1
 @M_KOJO_MESSAGE_SCOM_K30_19_1
+#DIM PLAY
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -1600,25 +1661,164 @@ IF LOCAL
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
-		PRINTFORMW 
+	;時姦中
+	IF FLAG:70
+		RETURN 1
+	;マグロスイッチオン
+	ELSEIF CFLAG:1501 || TCVAR:30:無理矢理 || TCVAR:30:泥酔
+		CALL K30_GASPING_MAGURO
 		RETURN 1
 	ENDIF
-	;基本セット
-	;恋慕
-	IF TALENT:恋慕
-		PRINTFORMW 
+	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		IF TALENT:母乳体質
+			PRINTFORML 「おっぱいが欲しいまではまだわかりますが」
+		ELSE
+			PRINTFORML 「貴方に甘えてもらえるのはいいんですけど」
+		ENDIF
+		PRINTFORMW 「なんでこんな\@ TALENT:母乳体質 ? 飲み # おっぱいの吸い \@方するのかしら…？」
+		PRINTFORML 
+		PRINTFORML 「ええっと、授乳…手コキ…？　私が%K30_C_NAME(MASTER)%のお母さん代わりに…」
+		PRINTFORMW 「……………」
+		PRINTFORMW 「…なんだか、すごく…ドキドキします…♥」
 		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
+	ENDIF
+	SIF NOWEX:噴乳 && !STRCOUNT(CSTR:30:0, "噴乳")
 		RETURN 1
-	;それ以外
+	PLAY = (NOWEX:MASTER:射精 && PALAM:欲情 >= PALAMLV:7 && ABL:精液中毒 >= 5 && ABL:技巧 > 3 && NOWEX:TotalEX < 2 && GET_TARGETNUM() == 1)
+	IF  CFLAG:1802
+		LOCALS= %\@ TALENT:妊娠 ? この子 # %SHOW_CHILDNAME(30)% \@%
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「%LOCALS%\@ TALENT:妊娠 ? もこんな甘えん坊さんになるのかしら？ # よりもずっと甘えん坊さん…♥ \@」
+				PRINTFORML 「ほんと、しょうがないですね…お父さん♥」
+				PRINTFORML 「今のうち、いっぱい、いーっぱい…お母さんに甘えてください♥」
+			CASE 1
+				PRINTFORML 「赤ちゃんは%LOCALS%一人で精一杯ですけど…」
+				PRINTFORML 「貴方に甘えられるのは…とっても、幸せ…♥」
+				PRINTFORML 「だから…今だけは、%K30_C_NAME(MASTER)%が…私の可愛い赤ちゃんよ…♥」
+			CASE 2
+				PRINTFORML 「おちんちん気もちよくして、%LOCALS%の為のおっぱいまで欲しがって」
+				PRINTFORML 「%K30_C_NAME(MASTER)%ってほんとうに欲張りなんだから…♥」
+				PRINTFORMW 「でもね、今は…私があなたのお母さん…わがままだって、聞いてあげたいな♥」
+		ENDSELECT
+		PRINTFORMDL %CALLNAME:MASTER%を甘えさせながら映姫の指はペニスを這い回り快楽を引き出していく
+		PRINTFORMDW 映姫の母性とぞくぞくするような快感に包まれ、%CALLNAME:MASTER%は天上の心地よさを味わった
+		IF NOWEX:噴乳
+			PRINTFORML 
+			PRINTFORMDL %CALLNAME:MASTER%がさらに乳首を吸い続けると口の中に甘い味が広がってくる…
+			LOCAL = PLAY ? 0 # NOWEX:TARGET:Ｂ絶頂
+			SELECTCASE LOCAL
+				CASE 0 TO 3
+					IF !PLAY
+						PRINTDATAW
+							DATAFORM 「あっ、だめよ……そんな、吸ったら…♥」
+							DATAFORM 「やんっ♥　赤ちゃんは…そんなえっちな吸い方…しないわよ♥」
+						ENDDATA
+					ENDIF
+				CASEELSE
+					PRINTFORML 「あっ♥　そんな…吸ったら、%LOCALS%の分まで……ひゃんっ♥」
+					PRINTFORMW 「だめっ、だめっ♥　おっぱい、からっぽに、なっちゃうぅ♥」
+					RETURN 1
+			ENDSELECT
+		ENDIF
+	ELSEIF TALENT:母乳体質
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「おっぱいちゅーちゅーして、おちんちんしこしこされて…」
+				PRINTFORML 「ほんと%K30_C_NAME(MASTER)%は甘えんぼさん♥」
+				PRINTFORMW 「でもね…そんな甘えんぼさんが…私は大好きよ…♥」
+			CASE 1 
+				PRINTFORML 「よしよし♥　おっぱいたくさん飲んで…大きくなあれ♥」
+				PRINTFORML 「おっぱい飲んで…いっぱい甘えて、元気になあれ…♥」
+				PRINTFORMW 「……あらあら、%K30_C_NAME(MASTER)%のここ…どんどん大きくなってますよ♥」
+			CASE 2
+				PRINTFORML 「%K30_C_NAME(MASTER)%、おっぱい上手にできますか…♥」
+				PRINTFORML 「んっ…♥　んふふっ、そうそう♥　じょうず♥　じょうず♥」
+				PRINTFORMW 「上手にできたご褒美…もっとしこしこしてあげます♥」
+		ENDSELECT
+		PRINTFORMDL %CALLNAME:MASTER%が少し気恥ずかしくなるほど、映姫はだだ甘に甘やかしてくれる
+		PRINTFORMDW 甘い言葉と丁寧な愛撫で%CALLNAME:MASTER%は全身から力が抜けるような快楽に包まれた
+		IF NOWEX:噴乳
+			PRINTFORML 
+			PRINTFORMDL %CALLNAME:MASTER%がさらに乳首を吸い続けるとじんわり母乳が滲み出してくる…
+			LOCAL = PLAY ? 0 # NOWEX:TARGET:Ｂ絶頂
+			SELECTCASE LOCAL 
+				CASE 0 TO 3
+					IF !PLAY
+						PRINTDATAL
+							DATAFORM 「んっ…♥　%K30_C_NAME(MASTER)%…いっぱい飲んでね…♥」
+							DATAFORM 「んふっ♥　%K30_C_NAME(MASTER)%、はいどうぞ…♥」
+						ENDDATA
+					ENDIF
+				CASEELSE
+					IF RAND:2 == 1
+						PRINTFORML 「…あふっ♥　そう、%K30_C_NAME(MASTER)%…もっと、吸って…強く、吸って♥」
+						PRINTFORMW 「私のおっぱい…ぜんぶ、ぜんぶっ♥　吸ってぇ♥」
+					ELSE
+						PRINTFORML 「…そう、そうよ、舌で…転がしながら、吸って……ひゃあんっ♥」
+						PRINTFORMW 「%K30_C_NAME(MASTER)%…おっぱい、飲んで…♥　好きなだけ、飲んでっ♥　いいのっ♥」
+					ENDIF
+					RETURN 1
+			ENDSELECT
+		ENDIF
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ふふっ、慌てないで…おっぱいは逃げてかないわよ」
+				PRINTFORML 「あっ、んっ♥　%K30_C_NAME(MASTER)%…とってもおっぱい上手♥」
+				PRINTFORMW 「んっ…♥　んふふっ…よしよし、いい子♥　いい子…♥」
+			CASE 1
+				PRINTFORML 「あ、っん♡…♥　ほんと、えっちな赤ちゃんですね♥」
+				PRINTFORML 「でもね、私も今は…えっちなお母さん、%K30_C_NAME(MASTER)%におっぱいあげたいの…♥」
+				PRINTFORMW 「いいのよ…好きなだけ、おっぱいちゅーちゅーしてください♥」
+			CASE 2
+				PRINTFORML 「んぅっ…んんっ♥　%K30_C_NAME(MASTER)%は…私のおっぱい、好き？」
+				PRINTFORML 「んふふっ♥　いいですよ、このおっぱいは…貴方のもの♥」
+				PRINTFORMW 「私にもっと甘えて…二人でもっとえっちになりましょ♥」
+		ENDSELECT
+		PRINTFORMDL 映姫は慈母の笑みを浮かべながら%CALLNAME:MASTER%に乳首を吸わせている
+		PRINTFORMDW 対照的に映姫の指は妖しくペニスに絡みつき、ぬちゃぬちゃと卑猥な音を立てている…
+	ENDIF
+	IF PLAY
+		IF NOWEX:噴乳
+			TCVAR:30:375 = 1
+			PRINTFORML 「あふっ…♥　%MASTERNAME:30%ちゃん…ほんとうにおっぱいじょうず…♥」
+			PRINTFORMDL 映姫は%CALLNAME:MASTER%に乳を吸われて悶えているが、なんだか口調がおかしい…
+			PRINTFORMDW どうやら本格的に%CALLNAME:MASTER%相手に赤ちゃんプレイを始めるようだ
+			PRINTFORML 
+			PRINTFORML 「ふふっ…♥　おっぱいじょうずにのめて、%MASTERNAME:30%ちゃんは、えらい♥　えらい♥」
+			PRINTFORML 「おっぱいのんだら、しーしーのおじかんですよ♥」
+			PRINTFORMDL ……気丈な閻魔様が口にする言葉のギャップに%CALLNAME:MASTER%は頭がクラクラしてくる
+			PRINTFORMDW 映姫の方はすっかりプレイに夢中のようで、手扱きのスピードもだんだんと上がっていく
+			PRINTFORML 
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「%MASTERNAME:30%ちゃん、おちんちんムズムズするでしょ？」
+					PRINTFORML 「しろいおしっこ、しーしーしたらなおりますよ♥」
+				CASE 1
+					PRINTFORML 「わたしのおててで、もっと、もーっと♥　しこしこしてあげるから♥」
+					PRINTFORML 「%MASTERNAME:30%ちゃんは、いーっぱいぴゅっぴゅしましょうね♥」
+				CASE 2
+					PRINTFORML 「%MASTERNAME:30%ちゃんは、おっぱいちゅーってしたままでいいのよ♥」
+					PRINTFORML 「わたしのおててで、きもちよーくなって、しーしーしてね♥」
+			ENDSELECT
+			PRINTFORMW 「ほらっ♥　ほらっ♥　%TEXTR("しろいおしっこ/おちんちん/")%、%TEXTR("ぴゅっぴゅ/しーしー/")%しちゃいましょ♥」
+		ELSE
+			TCVAR:30:375 = 2
+			PRINTFORML 
+			IF RAND:2 == 1
+				PRINTFORML 「%K30_C_NAME(MASTER)%…かわいい子♥　我慢もできるとってもえらい子♥」
+				PRINTFORML 「我慢したぶんたくさん出して…私のお手々いっぱいに、ね♥」
+			ELSE
+				PRINTFORML 「……あらあら♥　%K30_C_NAME(MASTER)%のおちんちん、もうパンパン…♥」
+				PRINTFORML 「このまま私のお手々に出しちゃいましょ♥　気もちいいですよ…♥」
+			ENDIF
+			PRINTFORMDW 興が乗った映姫は射精間近の%CALLNAME:MASTER%をまるで幼児のように扱いだした…
+			PRINTFORML 「もっと、もっと♥　おちんちん、しこしこしてあげますから…♥」
+			PRINTFORMW 「ほらっ♥　ほらっ♥　いっぱい出していいんですよ♥」
+		ENDIF
 	ENDIF
 ENDIF
 ;未記入

@@ -24,6 +24,7 @@ IF CAN_SEE(ARG) && !CFLAG:MASTER:睡眠 && !CFLAG:ARG:ブチギレ
 					DATAFORM %CALLNAME:ARG%はすやすやと眠っている
 					DATAFORM %CALLNAME:ARG%は無意識に%CALLNAME:MASTER%に抱きついた
 				ENDDATA
+				PRINTW
 			ELSE
 				SIF ARG:1
 					PRINTFORMW %CALLNAME:ARG%は眠っている
@@ -131,7 +132,7 @@ ENDIF
 IF CFLAG:ARG:現在位置 != CFLAG:ARG:初期位置 && !CFLAG:ARG:睡眠 && !CFLAG:ARG:出禁
 	IF CFLAG:MASTER:現在位置 == CFLAG:ARG:初期位置
 		PRINTFORML %CALLNAME:ARG%が部屋に戻ってきた
-		IF TALENT:ARG:恋慕 || (CFLAG:ARG:初期位置 == 15 && (TALENT:1:恋慕 || TALENT:57:恋慕 || TALENT:71:恋慕))
+		IF TALENT:ARG:恋慕 || (CFLAG:ARG:初期位置 == 15 && CAN_ENTRY_REIMUROOM())
 			LOCAL:4 = 0
 			LOCAL:5 = 0
 			IF CFLAG:MASTER:うふふ
@@ -218,7 +219,7 @@ IF CFLAG:ARG:睡眠 && CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置 && CF
 	TCVAR:ARG:睡眠深度 = 0
 	;睡眠姦からの起床ならスルー
 	IF !ARG:2
-		IF !TALENT:ARG:恋慕
+		IF !IS_LOVER(ARG)
 			PRINTFORML %CALLNAME:MASTER%は、%CALLNAME:ARG%の着替えが済むまでの間、一旦、外に追い出された
 			;おはよう口上
 			IF !CFLAG:ARG:面識
@@ -359,3 +360,9 @@ ELSE
 	ENDIF
 	CFLAG:ARG:現在位置 = CFLAG:ARG:初期位置
 ENDIF
+
+@CAN_ENTRY_REIMUROOM(ARG)
+#FUNCTION
+SIF TALENT:1:恋慕 || TALENT:57:恋慕 || TALENT:71:恋慕 || TALENT:1:愛欲 || TALENT:57:愛欲 || TALENT:71:愛欲
+	RETURNF 1
+RETURNF 0

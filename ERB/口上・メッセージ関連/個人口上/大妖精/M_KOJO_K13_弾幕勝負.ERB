@@ -1,46 +1,46 @@
-﻿;==================================================
-;弾幕勝負
+;==================================================
+;�e������
 ;==================================================
 ;
-@M_KOJO_MESSAGE_COM_K13_DANMAKU(ARGS, 相手残機)
-#DIM 相手残機
+@M_KOJO_MESSAGE_COM_K13_DANMAKU(ARGS, ����c�@)
+#DIM ����c�@
 #DIM LCOUNT
-;全体の流れ
-;①【戦闘前】→②ダイスロールとプレイヤー選択肢、ハンデをつけた場合は【ハンデ口上】→③対応スキルが発動した場合【スキル口上】→④被弾判定、キャラが被弾したなら【被弾口上】→
-;どちらかの残機が0になっていなければ②に戻る→⑤【戦闘後口上】
+;�S�̗̂���
+;�@�y�퓬�O�z���A�_�C�X���[���ƃv���C���[�I�����A�n���f�������ꍇ�́y�n���f����z���B�Ή��X�L�������������ꍇ�y�X�L������z���C��e����A�L��������e�����Ȃ�y��e����z��
+;�ǂ��炩�̎c�@��0�ɂȂ��Ă��Ȃ���·A�ɖ߂遨�D�y�퓬�����z
 
 ;--------------------------------------------------
-;記入チェック（=0, 非表示、1, 表示）
+;�L���`�F�b�N�i=0, ��\���A1, �\���j
 LOCAL = 1
 ;-------------
 IF LOCAL
-SIF FLAG:口上色
+SIF FLAG:����F
 	TRYCALLFORM M_KOJO_COLOR_K{NO:TARGET}
 	;-------------------------------------------------
-	;小分岐
+	;������
 	;-------------------------------------------------
-	;戦闘前
+	;�퓬�O
 	;HANDICAP_FIXED = 0
 	;HANDICAP_RAND = 0
-	IF CFLAG:TARGET:溜まってる度 > 500 && TALENT:MASTER:性別 != 1 && CFLAG:2 > 1500 && ARGS == "戦闘前"
+	IF CFLAG:TARGET:���܂��Ă�x > 500 && TALENT:MASTER:���� != 1 && CFLAG:2 > 1500 && ARGS == "�퓬�O"
 		PRINTFORML
 		PRINTFORML
-		PRINTFORML 大妖精の様子がどこかおかしい…
-		PRINTFORML 呼吸が荒く頬が紅潮している。
+		PRINTFORML ��d���̗l�q���ǂ������������c
+		PRINTFORML �ċz���r���j���g�����Ă���B
 		PRINTFORMW
 		PRINTFORML
-		PRINTFORML [0] 心配だから手加減しよう
-		PRINTFORML [1] 手加減はしない
+		PRINTFORML [0] �S�z�������������悤
+		PRINTFORML [1] ������͂��Ȃ�
 		LCOUNT ++
 		$INPUT_LOOP_K13_ENCOUNTER
 		INPUT 
 		IF RESULT == 0
-			PRINTFORMW %CALLNAME:MASTER%は気付かれないようハンデをつけることにした。
+			PRINTFORMW %CALLNAME:MASTER%�͋C�t����Ȃ��悤�n���f�����邱�Ƃɂ����B
 			LCOUNT ++
 			HANDICAP_FIXED = 3000
 			HANDICAP_RAND = 3000
 		ELSEIF RESULT == 1
-			PRINTFORMW どこに行って何をしようが、%CALLNAME:MASTER%の自由だー！
+			PRINTFORMW �ǂ��ɍs���ĉ������悤���A%CALLNAME:MASTER%�̎��R���[�I
 			LCOUNT ++
 			HANDICAP_FIXED = 0
 			HANDICAP_RAND = 0
@@ -48,278 +48,278 @@ SIF FLAG:口上色
 			PRINTFORML
 		ELSE
 			IF LCOUNT >5
-				PRINTFORML 設定されてねぇつってんだろ！
+				PRINTFORML �ݒ肳��Ă˂����Ă񂾂�I
 			ELSE
-				PRINTFORML 設定されていません。
+				PRINTFORML �ݒ肳��Ă��܂���B
 				LCOUNT ++
 			ENDIF
 			GOTO INPUT_LOOP_K13_ENCOUNTER
 		ENDIF
 	LCOUNT = 0
 	ENDIF
-	;ハンデをつけることができ、数値が大きいほどあなたが不利になる　数値が負ならあなたが有利に
-	;キャラの能力に関わらずクッソ強くしたり弱くしたりできる
-	;記入チェック（=0, 非表示、1, 表示）
+	;�n���f�����邱�Ƃ��ł��A���l���傫���قǂ��Ȃ����s���ɂȂ�@���l�����Ȃ炠�Ȃ����L����
+	;�L�����̔\�͂Ɋւ�炸�N�b�\����������キ������ł���
+	;�L���`�F�b�N�i=0, ��\���A1, �\���j
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "戦闘前"
-		;怒り
+	IF LOCAL:1 && ARGS == "�퓬�O"
+		;�{��
 		IF CFLAG:318 == 1
-			PRINTFORMW 「…イタズラじゃすまないかもしれません」
+			PRINTFORMW �u�c�C�^�Y�����Ⴗ�܂Ȃ���������܂���v
 		ELSEIF RAND:4 == 0
-			PRINTFORMW 「スペルカードがなくたって…！」
+			PRINTFORMW �u�X�y���J�[�h���Ȃ������āc�I�v
 		ELSEIF RAND:3 == 0
-			PRINTFORMW 「私だってチルノちゃんと弾幕ごっこしてるんですから！」
+			PRINTFORMW �u�������ă`���m�����ƒe�����������Ă��ł�����I�v
 		ELSEIF RAND:2 == 0
-			PRINTFORMW 「妖精だからって手加減しないでくださいね」
+			PRINTFORMW �u�d����������Ď�������Ȃ��ł��������ˁv
 		ELSE
-			PRINTFORMW 「異変の時の妖精は悪霊より凶暴なんですよ！」
+			PRINTFORMW �u�ٕς̎��̗d���͈����若�\�Ȃ�ł���I�v
 		ENDIF
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;ハンデ
-	;記入チェック（=0, 非表示、1, 表示）
+	;�n���f
+	;�L���`�F�b�N�i=0, ��\���A1, �\���j
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "ハンデ"
-		;ハンデつけなかったら表示されないので無記入でよい
+	IF LOCAL:1 && ARGS == "�n���f"
+		;�n���f���Ȃ�������\������Ȃ��̂Ŗ��L���ł悢
 		IF RAND:3 == 0
-			PRINTFORMW %CALLNAME:MASTER%は両手をあげ片足をあげてポーズをとった。
+			PRINTFORMW %CALLNAME:MASTER%�͗���������Б��������ă|�[�Y���Ƃ����B
 		ELSEIF RAND:2 == 0
-			PRINTFORMW %CALLNAME:MASTER%は頭を抱えてカリスマポーズをとった。
+			PRINTFORMW %CALLNAME:MASTER%�͓�������ăJ���X�}�|�[�Y���Ƃ����B
 		ELSE
-			PRINTFORMW %CALLNAME:MASTER%は夜雀の鳴き真似をした。
+			PRINTFORMW %CALLNAME:MASTER%�͖鐝�̖��^���������B
 		ENDIF
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;戦闘中TARGET被弾時口上
-	;記入チェック（=0, 非表示、1, 表示）
+	;�퓬��TARGET��e������
+	;�L���`�F�b�N�i=0, ��\���A1, �\���j
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "被弾" 
-		;別に一律で「やられたー」だけでもいいよ
-		SELECTCASE 相手残機
-			;残り残機3が表示されるのは【洽覧深識】持ちのみ
+	IF LOCAL:1 && ARGS == "��e" 
+		;�ʂɈꗥ�Łu���ꂽ�[�v�����ł�������
+		SELECTCASE ����c�@
+			;�c��c�@3���\�������̂́y�����[���z�����̂�
 			CASE 3
 				PRINTFORML 
 			CASE 2
-				;怒り
+				;�{��
 				IF CFLAG:318 == 1
-					PRINTFORMW 「ふえぇ…」
+					PRINTFORMW �u�ӂ����c�v
 				ELSEIF RAND:4 == 0
-					PRINTFORMW 「イタッ…」
+					PRINTFORMW �u�C�^�b�c�v
 				ELSEIF RAND:3 == 0
-					PRINTFORMW 「ま、まだ負けてないです」
+					PRINTFORMW �u�܁A�܂������ĂȂ��ł��v
 				ELSEIF RAND:2 == 0
-					PRINTFORMW 「キャッ！」
+					PRINTFORMW �u�L���b�I�v
 				ELSE
-					PRINTFORMW 「まだガンバれます！」
+					PRINTFORMW �u�܂��K���o��܂��I�v
 				ENDIF
 			CASE 1
-				;怒り
+				;�{��
 				IF CFLAG:318 == 1
-					PRINTFORMW 「グスッ…」
+					PRINTFORMW �u�O�X�b�c�v
 				ELSEIF RAND:4 == 0
-					PRINTFORMW 「今度は火炎弾をいっぱいに…」
+					PRINTFORMW �u���x�͉Ή��e�������ς��Ɂc�v
 				ELSEIF RAND:3 == 0
-					PRINTFORMW 「このままじゃ…」
+					PRINTFORMW �u���̂܂܂���c�v
 				ELSEIF RAND:2 == 0
-					PRINTFORMW 「チルノちゃんとがんばってるのに…」
+					PRINTFORMW �u�`���m�����Ƃ���΂��Ă�̂Ɂc�v
 				ELSE
-					PRINTFORMW 「しょ、勝負はこれからです！」
+					PRINTFORMW �u����A�����͂��ꂩ��ł��I�v
 				ENDIF
 			CASE 0
-				;怒り
+				;�{��
 				IF CFLAG:318 == 1
-					PRINTFORMW 「いたいよぉ…」
+					PRINTFORMW �u�������悧�c�v
 				ELSEIF RAND:4 == 0
-					PRINTFORMW 「やられたー」
+					PRINTFORMW �u���ꂽ�[�v
 				ELSEIF RAND:3 == 0
-					PRINTFORMW 「やられちゃいました…」
+					PRINTFORMW �u���ꂿ�Ⴂ�܂����c�v
 				ELSEIF RAND:2 == 0
-					PRINTFORMW 「ヤラレチャッタ…」
+					PRINTFORMW �u�������`���b�^�c�v
 				ELSE
-					PRINTFORMW  [負け犬]
+					PRINTFORMW  [������]
 				ENDIF
 		ENDSELECT
 	ENDIF
 	;-------------------------------------------------
-	;戦闘中
-	;TARGETの【残忍酷薄】発動時
-	;ARGはTARGETの残機
-	;記入チェック（=0, 非表示、1, 表示）
+	;�퓬��
+	;TARGET�́y�c�E�����z������
+	;ARG��TARGET�̎c�@
+	;�L���`�F�b�N�i=0, ��\���A1, �\���j
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "残忍酷薄"
+	IF LOCAL:1 && ARGS == "�c�E����"
 		
 	ENDIF
 	;-------------------------------------------------
-	;戦闘中
-	;TARGETの【乾坤一擲】発動時
-	;ARGはTARGETの残機
-	;記入チェック（=0, 非表示、1, 表示）
+	;�퓬��
+	;TARGET�́y�����ꝱ�z������
+	;ARG��TARGET�̎c�@
+	;�L���`�F�b�N�i=0, ��\���A1, �\���j
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "乾坤一擲"
+	IF LOCAL:1 && ARGS == "�����ꝱ"
 		
 	ENDIF
 	;-------------------------------------------------
-	;戦闘中
-	;TARGETの【怪力乱神】発動時
-	;ARGはTARGETの残機
-	;記入チェック（=0, 非表示、1, 表示）
+	;�퓬��
+	;TARGET�́y���͗��_�z������
+	;ARG��TARGET�̎c�@
+	;�L���`�F�b�N�i=0, ��\���A1, �\���j
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "怪力乱神"
+	IF LOCAL:1 && ARGS == "���͗��_"
 		
 	ENDIF
 	
 	;-------------------------------------------------
-	;戦闘後
-	;記入チェック（=0, 非表示、1, 表示）
+	;�퓬��
+	;�L���`�F�b�N�i=0, ��\���A1, �\���j
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "戦闘後" 
+	IF LOCAL:1 && ARGS == "�퓬��" 
 		PRINTFORML 
-		;残り残機4が表示されうるのは【洽覧深識】持ちのみ
-		;残機が1以上ならあなたの負け、0の場合はあなたの勝利
-		SELECTCASE 相手残機
+		;�c��c�@4���\�����ꂤ��̂́y�����[���z�����̂�
+		;�c�@��1�ȏ�Ȃ炠�Ȃ��̕����A0�̏ꍇ�͂��Ȃ��̏���
+		SELECTCASE ����c�@
 			CASE 4
 				PRINTFORML 
 			CASE 3
-				;怒り
+				;�{��
 				IF CFLAG:318 == 1
-					PRINTFORMW 「私がとっても怒ってるの、わかってくれました？」
+					PRINTFORMW �u�����Ƃ��Ă��{���Ă�́A�킩���Ă���܂����H�v
 				ELSEIF RAND:4 == 0
-					PRINTFORMW 「あの、おケガはないですか？」
+					PRINTFORMW �u���́A���P�K�͂Ȃ��ł����H�v
 				ELSEIF RAND:3 == 0
-					PRINTFORMW 「良かったら一緒に訓練しませんか？」
+					PRINTFORMW �u�ǂ�������ꏏ�ɌP�����܂��񂩁H�v
 				ELSEIF RAND:2 == 0
-					PRINTFORMW 「や、やりすぎちゃったかな…」
+					PRINTFORMW �u��A��肷������������ȁc�v
 				ELSE
-					PRINTFORMW 「妖精の私が勝てるなんて、とってもうれしい…」
+					PRINTFORMW �u�d���̎������Ă�Ȃ�āA�Ƃ��Ă����ꂵ���c�v
 				ENDIF
 			CASE 2
-				;怒り
+				;�{��
 				IF CFLAG:318 == 1
-					PRINTFORMW 「怒ってる分強くなった気がします」
+					PRINTFORMW �u�{���Ă镪�����Ȃ����C�����܂��v
 				ELSEIF RAND:4 == 0
-					PRINTFORMW 「妖精だからって油断しないでください」
+					PRINTFORMW �u�d����������Ė��f���Ȃ��ł��������v
 				ELSEIF RAND:3 == 0
-					PRINTFORMW 「少し休みませんか？」
+					PRINTFORMW �u�����x�݂܂��񂩁H�v
 				ELSEIF RAND:2 == 0
-					PRINTFORMW 「チルノちゃんと弾幕ごっこしたおかげですね」
+					PRINTFORMW �u�`���m�����ƒe�������������������ł��ˁv
 				ELSE
-					PRINTFORMW 「瞬間移動をもっと使った方がいいのかな？」」
+					PRINTFORMW �u�u�Ԉړ��������Ǝg�������������̂��ȁH�v�v
 				ENDIF
 			CASE 1
-				;怒り
+				;�{��
 				IF CFLAG:318 == 1
-					PRINTFORMW 「ハァ…ハァ…」
+					PRINTFORMW �u�n�@�c�n�@�c�v
 				ELSEIF RAND:4 == 0
-					PRINTFORMW 「や、やった…勝っちゃいました！」
+					PRINTFORMW �u��A������c�������Ⴂ�܂����I�v
 				ELSEIF RAND:3 == 0
-					PRINTFORMW 「あの弾幕をかわしてなかったら逆に私がやられてたかも…」
+					PRINTFORMW �u���̒e�������킵�ĂȂ�������t�Ɏ�������Ă������c�v
 				ELSEIF RAND:2 == 0
-					PRINTFORMW 「私でもこれぐらい…！」
+					PRINTFORMW �u���ł����ꂮ�炢�c�I�v
 				ELSE
-					PRINTFORMW 「良かった、勝てて」
+					PRINTFORMW �u�ǂ������A���Ăāv
 				ENDIF
 			CASE 0
-				;怒り
+				;�{��
 				IF CFLAG:318 == 1
-					PRINTFORMW 「うええぇぇん･･･」
+					PRINTFORMW �u�����������񥥥�v
 				ELSEIF RAND:4 == 0
-					PRINTFORMW 「やっぱり私じゃムリなのかな…」
+					PRINTFORMW �u����ς莄���Ⴠ���Ȃ̂��ȁc�v
 				ELSEIF RAND:3 == 0
-					PRINTFORMW 「強いんですね…見習わなくちゃ」
+					PRINTFORMW �u������ł��ˁc���K��Ȃ�����v
 				ELSEIF RAND:2 == 0
-					PRINTFORMW 「よかったら、今度弾幕ごっこの訓練教えてください」
+					PRINTFORMW �u�悩������A���x�e���������̌P�������Ă��������v
 				ELSE
-					PRINTFORMW 「チルノちゃんより強いかも…」
+					PRINTFORMW �u�`���m������苭�������c�v
 				ENDIF
 		ENDSELECT
-		IF 相手残機 != 0 && CFLAG:TARGET:溜まってる度 > 700 && TALENT:MASTER:性別 != 1 && CFLAG:2 > 1500
-			SETCOLOR COLOR("桃")
+		IF ����c�@ != 0 && CFLAG:TARGET:���܂��Ă�x > 700 && TALENT:MASTER:���� != 1 && CFLAG:2 > 1500
+			SETCOLOR COLOR("��")
 			PRINTFORMW 
 			PRINTFORMW 
 			PRINTFORMW 
 			PRINTFORMW 
-			PRINTFORMW 「大丈夫…ですか？」
-			PRINTFORMW 起き上がろうとする%CALLNAME:MASTER%へと、大妖精は顔を俯かせながら手を差し出す。
-			PRINTFORMW その表情が赤く火照っていることに気付いた時には、差し出された手を握ってしまった後だった。
-			PRINTFORMW 瞬間、グラリと視界が揺れて風景が一瞬の内に変わっていく。
-			PRINTFORMW 数秒もしない内に柔らかな布団の感触を背に受け、%CALLNAME:MASTER%は弾幕勝負で疲れ果てた身体を起こそうとする。
+			PRINTFORMW �u���v�c�ł����H�v
+			PRINTFORMW �N���オ�낤�Ƃ���%CALLNAME:MASTER%�ւƁA��d���͊��납���Ȃ����������o���B
+			PRINTFORMW ���̕\��Ԃ��ΏƂ��Ă��邱�ƂɋC�t�������ɂ́A�����o���ꂽ��������Ă��܂����ゾ�����B
+			PRINTFORMW �u�ԁA�O�����Ǝ��E���h��ĕ��i����u�̓��ɕς���Ă����B
+			PRINTFORMW ���b�����Ȃ����ɏ_�炩�ȕz�c�̊��G��w�Ɏ󂯁A%CALLNAME:MASTER%�͒e�������Ŕ��ʂĂ��g�̂��N�������Ƃ���B
 			PRINTFORMW 
-			PRINTFORMW 「ごめんなさい、こんな乱暴なことしちゃって…」
-			PRINTFORMW 「まだカラダがちゃんと動かせないのに…」
+			PRINTFORMW �u���߂�Ȃ����A����ȗ��\�Ȃ��Ƃ�������āc�v
+			PRINTFORMW �u�܂��J���_�������Ɠ������Ȃ��̂Ɂc�v
 			PRINTFORMW 
-			PRINTFORMW 大妖精は情欲で潤んだ瞳で見つめたまま、スカートをめくり上げる。
-			PRINTFORMW あらわになった蜜穴からただよう甘ったるい雌の香り。可愛らしいパンツは蜜で濡れ、もはや下着の意味をなしていなかった。
+			PRINTFORMW ��d���͏�~�ŏ��񂾓��Ō��߂��܂܁A�X�J�[�g���߂���グ��B
+			PRINTFORMW �����ɂȂ����������炽���悤�Â����邢���̍���B���炵���p���c�͖��ŔG��A���͂≺���̈Ӗ����Ȃ��Ă��Ȃ������B
 			PRINTFORMW 
-			PRINTFORMW 「もう…ガマンできないんです…」
-			PRINTFORMW 「弾幕ごっこで気持ちが高ぶっちゃって…っ%UNICODE(0x2665) *1%…くんッ%UNICODE(0x2665) *1%」
+			PRINTFORMW �u�����c�K�}���ł��Ȃ���ł��c�v
+			PRINTFORMW �u�e���������ŋC���������Ԃ�������āc��%UNICODE(0x2665) *1%�c����b%UNICODE(0x2665) *1%�v
 			PRINTFORMW 
-			PRINTFORMW 大妖精は下着をズラし愛液まみれになったワレメをか細い指で弄くり慰める。
-			PRINTFORMW とめどなくワレメから蜜が垂れ流させ、ふとももに幾つもの滴が垂れ落ちていた。 
+			PRINTFORMW ��d���͉������Y�������t�܂݂�ɂȂ��������������ׂ��w�ŘM����Ԃ߂�B
+			PRINTFORMW �Ƃ߂ǂȂ����������疨�����ꗬ�����A�ӂƂ����Ɋ���̓H�����ꗎ���Ă����B 
 			PRINTFORMW 
-			PRINTFORMW 「あぁぁっ…%UNICODE(0x2665) *1%あぁあっ%UNICODE(0x2665) *1%」
-			PRINTFORMW 「やぁ…%UNICODE(0x2665) *1%足りない…指だけじゃ、もう…」
+			PRINTFORMW �u���������c%UNICODE(0x2665) *1%��������%UNICODE(0x2665) *1%�v
+			PRINTFORMW �u�₟�c%UNICODE(0x2665) *1%����Ȃ��c�w��������A�����c�v
 			PRINTFORMW 
-			PRINTFORMW 声を震わせる大妖精は、%CALLNAME:MASTER%の目の前で濡れた衣服を脱ぎ捨て生まれたままの姿になる。
-			PRINTFORMW 荒い吐息と共にピンとピンク色の乳首が立たせ、体中が火照って幼い体ながらも言いようのない色気を醸し出している。
-			PRINTFORMW その艶かしい肢体を%CALLNAME:MASTER%へと倒れこんだと思うと無我夢中で%CALLNAME:MASTER%の衣服へと手を潜らせ、欲望のままに男根を探し当てた。
-			PRINTFORMW 大妖精の自慰と甘い匂いに魅入られた%CALLNAME:MASTER%の男根は、大妖精の手で剛直を外気へとそそり立たせた。
+			PRINTFORMW ����k�킹���d���́A%CALLNAME:MASTER%�̖ڂ̑O�ŔG�ꂽ�ߕ���E���̂Đ��܂ꂽ�܂܂̎p�ɂȂ�B
+			PRINTFORMW �r���f���Ƌ��Ƀs���ƃs���N�F�̓��񂪗������A�̒����ΏƂ��ėc���̂Ȃ���������悤�̂Ȃ��F�C�������o���Ă���B
+			PRINTFORMW ���̉����������̂�%CALLNAME:MASTER%�ւƓ|�ꂱ�񂾂Ǝv���Ɩ��䖲����%CALLNAME:MASTER%�̈ߕ��ւƎ����点�A�~�]�̂܂܂ɒj����T�����Ă��B
+			PRINTFORMW ��d���̎��ԂƊÂ������ɖ�����ꂽ%CALLNAME:MASTER%�̒j���́A��d���̎�ō������O�C�ւƂ����藧�������B
 			PRINTFORMW 
-			PRINTFORMW 「あっ…こんなにおっきい…%UNICODE(0x2665) *1%」
-			PRINTFORMW 「ダメ…もう…カラダがカッテに……」
-				IF TALENT:処女 == 1
-					PRINTFORMW 大妖精は%CALLNAME:MASTER%にまたがると、はち切れそうな男根にワレメを擦りつけひたすらに快楽を貪り始めた。
+			PRINTFORMW �u�����c����Ȃɂ��������c%UNICODE(0x2665) *1%�v
+			PRINTFORMW �u�_���c�����c�J���_���J�b�e�Ɂc�c�v
+				IF TALENT:���� == 1
+					PRINTFORMW ��d����%CALLNAME:MASTER%�ɂ܂�����ƁA�͂��؂ꂻ���Ȓj���Ƀ��������C����Ђ�����ɉ��y���Â�n�߂��B
 					PRINTFORMW 
-					PRINTFORMW 「はぁ…あ%UNICODE(0x2665) *1%…んっ%UNICODE(0x2665) *1%あぁぁ%UNICODE(0x2665) *1%」
-					PRINTFORMW 「ふぅん…%UNICODE(0x2665) *1%かたくてっ…ビクビクして…やっ%UNICODE(0x2665) *1%キモチいいよぉ%UNICODE(0x2665) *1%」
+					PRINTFORMW �u�͂��c��%UNICODE(0x2665) *1%�c���%UNICODE(0x2665) *1%������%UNICODE(0x2665) *1%�v
+					PRINTFORMW �u�ӂ���c%UNICODE(0x2665) *1%�������Ă��c�r�N�r�N���āc���%UNICODE(0x2665) *1%�L���`�����悧%UNICODE(0x2665) *1%�v
 					PRINTFORMW 
-					PRINTFORMW 自らの小さな豆とワレメを刺激させて、大妖精は熱心に男根を恥丘に擦り付ける。
-					PRINTFORMW 快楽に負け%CALLNAME:MASTER%が精液を吐き出すも、大妖精をさらに興奮させいっそう腰を激しく動かす。
+					PRINTFORMW ����̏����ȓ��ƃ��������h�������āA��d���͔M�S�ɒj����p�u�ɎC��t����B
+					PRINTFORMW ���y�ɕ���%CALLNAME:MASTER%�����t��f���o�����A��d��������ɋ��������������������������������B
 					PRINTFORMW 
-					PRINTFORMW 「ごめんなさいっ%UNICODE(0x2665) *1%ごめんなさい%UNICODE(0x2665) *1%…あぁぁっ%UNICODE(0x2665) *1%」
+					PRINTFORMW �u���߂�Ȃ�����%UNICODE(0x2665) *1%���߂�Ȃ���%UNICODE(0x2665) *1%�c��������%UNICODE(0x2665) *1%�v
 					PRINTFORMW 
-					PRINTFORMW 大妖精の切なげな謝罪の声と共に卑猥な水音が部屋に響く。
-					EXP:13:Ｃ経験 += 3
+					PRINTFORMW ��d���̐؂Ȃ��ȎӍ߂̐��Ƌ��ɔ��΂Ȑ����������ɋ����B
+					EXP:13:�b�o�� += 3
 				ELSE
-					PRINTFORMW 大妖精%CALLNAME:MASTER%にまたがると、ガマン汁で濡れた男根をワレメへと誘う。
+					PRINTFORMW ��d��%CALLNAME:MASTER%�ɂ܂�����ƁA�K�}���`�ŔG�ꂽ�j�����������ւƗU���B
 					PRINTFORMW 
-					PRINTFORMW 「こんなの悪い事なのに…%UNICODE(0x2665) *1%あっ…%UNICODE(0x2665) *1%」
+					PRINTFORMW �u����Ȃ̈������Ȃ̂Ɂc%UNICODE(0x2665) *1%�����c%UNICODE(0x2665) *1%�v
 					PRINTFORMW 
-					PRINTFORMW 大妖精は破廉恥と罪悪感を吐露しながらも、腰を落とし一気に蜜穴へと男根をめり込ませる。
+					PRINTFORMW ��d���͔j���p�ƍ߈�����f�I���Ȃ�����A���𗎂Ƃ���C�ɖ����ւƒj�����߂荞�܂���B
 					PRINTFORMW 
-					PRINTFORMW 「ああぁぁぁっ…%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
+					PRINTFORMW �u�������������c%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%�v
 					PRINTFORMW 
-					PRINTFORMW うっとりとした表情でうち震える大妖精。やがて、欲望のままに腰をふり、%CALLNAME:MASTER%の上で小さな肢体を跳ねさせる。
-					PRINTFORMW %CALLNAME:MASTER%のことを案じようともしない、一方的に蜜穴で男根にむしゃぶりつき、蜜を飛散させながらひたすらしごく。
+					PRINTFORMW �����Ƃ�Ƃ����\��ł����k�����d���B�₪�āA�~�]�̂܂܂ɍ����ӂ�A%CALLNAME:MASTER%�̏�ŏ����Ȏ��̂𒵂˂�����B
+					PRINTFORMW %CALLNAME:MASTER%�̂��Ƃ��Ă��悤�Ƃ����Ȃ��A����I�ɖ����Œj���ɂނ���Ԃ���A�����U�����Ȃ���Ђ����炵�����B
 					PRINTFORMW 
-					PRINTFORMW 「はッ、ひッ、%UNICODE(0x2665) *1%キモチいいよぉ%UNICODE(0x2665) *1%」
+					PRINTFORMW �u�̓b�A�Ѓb�A%UNICODE(0x2665) *1%�L���`�����悧%UNICODE(0x2665) *1%�v
 					PRINTFORMW 
-					PRINTFORMW やがて肉棒がビクビクと脈うち精液を吐き出そうともやめることはない。白濁液を結合部から溢れさせながらも腰を動かし続ける。
-					PRINTFORMW 大妖精は泣き出しそうな切ない表情のまま肉棒を下の口でくわえ込み、決して放そうとはしない。
+					PRINTFORMW �₪�ē��_���r�N�r�N�Ɩ��������t��f���o�����Ƃ���߂邱�Ƃ͂Ȃ��B�����t�������������ꂳ���Ȃ�������𓮂���������B
+					PRINTFORMW ��d���͋����o�������Ȑ؂Ȃ��\��̂܂ܓ��_�����̌��ł��킦���݁A�����ĕ������Ƃ͂��Ȃ��B
 					PRINTFORMW 
-					PRINTFORMW 「ごめんなさいっ%UNICODE(0x2665) *1%ごめんなさい%UNICODE(0x2665) *1%…あぁぁっ%UNICODE(0x2665) *1%」
+					PRINTFORMW �u���߂�Ȃ�����%UNICODE(0x2665) *1%���߂�Ȃ���%UNICODE(0x2665) *1%�c��������%UNICODE(0x2665) *1%�v
 					PRINTFORMW 
-					PRINTFORMW パチュンパチュンと肉と肉がぶつかり合う音に混じって大妖精の謝罪が部屋に響く。
-					EXP:13:膣射経験 += 3
-					EXP:13:Ｖ性交経験 += 3
-					EXP:MASTER:挿入経験 += 3
-					CALL ADD_SAMEN_V(13, BASE:MASTER:精力)
+					PRINTFORMW �p�`�����p�`�����Ɠ��Ɠ����Ԃ��荇�����ɍ������đ�d���̎Ӎ߂������ɋ����B
+					EXP:13:�S�ˌo�� += 3
+					EXP:13:�u�����o�� += 3
+					EXP:MASTER:�}���o�� += 3
+					CALL ADD_SAMEN_V(13, BASE:MASTER:����)
 				ENDIF
-			PRINTFORMW はち切れてしまった性欲に狂う妖精の悪戯は、大妖精の体力が続くまで繰り返される…。
-			EXP:13:精液経験 += 3
-			EXP:13:絶頂経験 += 3
-			EXP:MASTER:絶頂経験 += 3
-			EXP:MASTER:射精経験 += 3
-			BASE:MASTER:精力 = 0
-			BASE:MASTER:勃起 = 0
+			PRINTFORMW �͂��؂�Ă��܂������~�ɋ����d���̈��Y�́A��d���̗̑͂������܂ŌJ��Ԃ����c�B
+			EXP:13:���t�o�� += 3
+			EXP:13:�Ⓒ�o�� += 3
+			EXP:MASTER:�Ⓒ�o�� += 3
+			EXP:MASTER:�ː��o�� += 3
+			BASE:MASTER:���� = 0
+			BASE:MASTER:�u�N = 0
 			RESETCOLOR
 		ELSE
 		ENDIF

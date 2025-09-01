@@ -93,6 +93,17 @@ SELECTCASE RAND:10
 		LOCALS = %TEXTR("たけのこ/高麗人参/山菜/苦い根っこ")%
 		CALL GET_ITEM(LOCALS, 3, 1)
 ENDSELECT
+IF CFLAG:[[影狼]]:1006
+	PRINTFORMW 「それとこれは姫からね」
+	IF !RAND:10
+		LOCALS = 龍の爪
+		CALL GET_ITEM(LOCALS, 1, 1)
+	ELSE
+		LOCALS = %TEXTR("上薬草/魚粕/薬草/魚/うまい魚/滑石")%
+		CALL GET_ITEM(LOCALS, 5, 1)
+	ENDIF
+	CFLAG:[[影狼]]:1006 = 0
+ENDIF
 
 PRINTFORMW 
 PRINTFORML 「何をしましょうか」
@@ -133,6 +144,14 @@ PRINTFORMW …
 CALL BUFF_BASE(MASTER,BASE_気力,変動値,1)
 CALL CHANGE_CFLAG(2,[[影狼]], 変動値)
 CALL CHANGE_CFLAG(4,[[影狼]], 変動値/2)
+IF TALENT:[[影狼]]:恋慕 && RESULT == 1 && !RAND:2
+	IF !RAND:2
+		CALL DAILY_EV28_2
+	ELSE
+		CALL DAILY_EV28_3
+	ENDIF
+	RETURN 1
+ENDIF
 PRINTFORMW 「そろそろお暇するわね」
 PRINTFORMW 「それじゃ、おやすみなさい」
 RETURN 1
@@ -348,3 +367,95 @@ CALL BUFF_BASE(MASTER,BASE_精力,ARG,1)
 CALL BUFF_BASE([[影狼]],BASE_体力,ARG,1)
 CALL BUFF_BASE([[影狼]],BASE_気力,ARG,1)
 EXP:MASTER:料理経験 ++
+
+@DAILY_EV28_2
+PRINTFORML 「なんだかいい気分……」
+PRINTFORML 「ね、踊りましょう？」
+LOCALS = %TEXTR("ぐるぐる/ゆらゆら/ふらふら/バタバタ/ピョコピョコ")%
+$choice
+CALL ASK_M("踊る",1,"どうやって？",1,"音楽を奏でる",1)
+SELECTCASE RESULT
+	CASE 0
+	CASE 1
+		PRINTFORMW 「私もよく知らないけど……なんか%LOCALS%動けばいいと思うわ！」 
+	CASE 2
+		PRINTFORML 「音楽とかいいから、私は%CALLNAME:MASTER%と踊りたいの！」
+		PRINTFORMW 怒られた
+		GOTO choice
+ENDSELECT
+PRINTFORMW 夜更けまで二人で%LOCALS%と踊った
+TALENT:[[影狼]]:機嫌 = 1
+CALL CHANGE_CFLAG(2,[[影狼]], 300)
+
+@DAILY_EV28_3
+#DIM 周回数
+#DIM cost
+#DIM finish
+finish = 0
+周回数 = 1
+PRINTFORML 「ふふ、酔ってきちゃった」
+PRINTFORML 「ね、抱っこして」
+CALL ASK_M("抱っこ",1,"お姫様抱っこ",1,"ブライダルお姫様抱っこ",1)
+PRINTFORML %CALLNAME:MASTER%は影狼を抱え上げた
+PRINTFORML 結構重い……
+PRINTFORML 「それじゃこのままこの辺りを一周して」
+$LOOP
+cost = 周回数 * 100
+CALL COLORMESSAGE(@"残り体力{BASE:MASTER:体力}",C_YELLOW,1)
+CALL ASK_M("一周する", BASE:MASTER:体力 > cost ,"時間停止でサボりながらやる", BASE:MASTER:体力 > cost/ 2 && BASE:MASTER:TSP > cost, "疲れた", 周回数 > 1)
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW ………
+		PRINTFORMW ……
+		PRINTFORMW …
+		PRINTFORMW 「んふー♪」
+		CALL RECOVER(MASTER,cost * -1,"体力")
+		CALL BUFF_BASE([[影狼]],BASE_気力,50,1)
+		CALL CHANGE_CFLAG(2,[[影狼]], 100)
+		周回数 ++
+	CASE 1
+		PRINTFORMW ………
+		PRINTFORMW ……
+		PRINTFORMW …
+		PRINTFORMW 「なんか短くない？　酔ってるせいかしら……」
+		CALL RECOVER(MASTER,cost * -1 / 2,"体力")
+		CALL RECOVER(MASTER,cost * -1,"TSP")
+		CALL BUFF_BASE([[影狼]],BASE_気力,30,1)
+		CALL CHANGE_CFLAG(2,[[影狼]], 30)
+		周回数 ++
+	CASE 2
+		finish = 1
+ENDSELECT
+IF !finish
+	SIF RAND:周回数 > RAND:5 || 周回数 >= 5
+		finish = 2
+ENDIF
+IF finish == 1
+	IF 周回数 < 3
+		PRINTFORML 「もう？　しょうがないわね……」
+		PRINTFORML 「あふ……　それじゃあ、おやすみなさい」
+	ELSE
+		PRINTFORML 「お疲れ様！楽しかったわ」
+		PRINTFORML 「おやすみなさい、また来るわね」
+		PRINTFORMW 影狼は機嫌よさげに帰っていった
+		CALL CHANGE_CFLAG(2,[[影狼]], 300)
+		TALENT:[[影狼]]:機嫌 = 1
+		CFLAG:[[影狼]]:翌日来訪 = 1
+	ENDIF
+	RETURN
+ELSEIF finish == 2
+	PRINTFORML 「………ぐぅ」
+	PRINTFORML 寝落ちしたようだ
+	CALL CHANGE_CFLAG(2,[[影狼]], 300)
+	;竹林以外が拠点なら泊まっていく
+	TALENT:[[影狼]]:機嫌 = 1
+	IF MAIN_MAP != 4
+		FLAG:一時滞在 = [[影狼]]
+		CFLAG:[[影狼]]:本来の初期位置 = CFLAG:[[影狼]]:初期位置
+		CFLAG:[[影狼]]:初期位置 = CFLAG:MASTER:初期位置
+		CFLAG:[[影狼]]:神社在住 = CFLAG:[[影狼]]:初期位置
+	ENDIF
+	RETURN
+ENDIF
+PRINTFORMW 「もう一周して」
+GOTO LOOP

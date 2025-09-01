@@ -8,7 +8,6 @@
 #DIM SCORE
 #DIM 生成済み
 #DIM リロード数
-#DIM 好感度係数
 #DIM 貰った回数
 #DIM 渡した回数
 #DIM 店員
@@ -20,23 +19,6 @@
 
 ;店員の見た目を決める。@GIFTSHOP_NAMEを変更すると香霖堂の店主も変わる
 店員 = GET_MAPID(CFLAG:MASTER:現在位置) + ((GET_MAPID(CFLAG:MASTER:現在位置) == 5 && GIFTSHOP_NAME(5) == "香霖堂") * 15)
-
-;ソース用の設定
-IF CFLAG:TARGET:好感度 < 100
-	好感度係数 = 0
-ELSEIF CFLAG:TARGET:好感度 < 500
-	好感度係数 = 1
-ELSEIF CFLAG:TARGET:好感度 < 1000
-	好感度係数 = 2
-ELSEIF CFLAG:TARGET:好感度 < 5000
-	好感度係数 = 3
-ELSEIF CFLAG:TARGET:好感度 < 10000
-	好感度係数 = 4
-ELSEIF CFLAG:TARGET:好感度 < 30000
-	好感度係数 = 5
-ELSE
-	好感度係数 = 6
-ENDIF
 
 PRINTL 
 DRAWLINE
@@ -82,7 +64,7 @@ INPUT
 IF RESULT == 0
 	TFLAG:194 = -1
 	;ウィンドウショッピングとして少量のソースを獲得
-	SOURCE:歓楽 = 500 + 300 * 好感度係数
+	SOURCE:歓楽 = 500 + 300 * 好感度係数(TARGET)
 	重複防止:(GET_MAPID(CFLAG:MASTER:現在位置)) = 0
 ;商品リロード
 ELSEIF RESULT == 99
@@ -144,7 +126,7 @@ ELSEIF INRANGE(RESULT, 1, 品揃え上限 + 1)
 		TFLAG:193 = SCORE / 100
 		
 		;ソースの獲得,一日一回限定でコストもかかるのでかなり大きめ（これでも時間効率はスキンシップと同等）
-		SOURCE:歓楽 = 800 + 1500 * TFLAG:193 + 800 * 好感度係数
+		SOURCE:歓楽 = 800 + 1500 * TFLAG:193 + 800 * 好感度係数(TARGET)
 		SOURCE:受動 = 600 + 1500 * TFLAG:193 + 800 * ABL:従順
 		SOURCE:征服 = 600 + 800 * TFLAG:193 + 1500 * ABL:サドっ気
 		;恋人補正
@@ -245,3 +227,22 @@ SIF ARG == GET_MAP_REPLACEMENT(931)
 SIF ARG == GET_MAP_REPLACEMENT(1070)
 	RETURNF 1
 RETURNF 0
+
+@好感度係数(ARG)
+#FUNCTION
+IF CFLAG:ARG:好感度 < 100
+	LOCAL = 0
+ELSEIF CFLAG:ARG:好感度 < 500
+	LOCAL = 1
+ELSEIF CFLAG:ARG:好感度 < 1000
+	LOCAL = 2
+ELSEIF CFLAG:ARG:好感度 < 5000
+	LOCAL = 3
+ELSEIF CFLAG:ARG:好感度 < 10000
+	LOCAL = 4
+ELSEIF CFLAG:ARG:好感度 < 30000
+	LOCAL = 5
+ELSE
+	LOCAL = 6
+ENDIF
+RETURNF LOCAL

@@ -1,5 +1,5 @@
 ﻿;-------------------------------------------------
-; eraTheWorld 4.780 映姫様口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
+; eraTheWorld 4.782 映姫様口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;
 ;「四季様の愛のあるお説教……イイ……！」
@@ -9,14 +9,14 @@
 ;TCVAR:30:358 デートのお誘い(=1 相手から)
 ;TCVAR:30:359 一日一回の会話＠来訪理由
 ;TCVAR:30:360 
-;TCVAR:30:361 
-;TCVAR:30:362 
+;TCVAR:30:361 強制攻守交代口上フラグ１
+;TCVAR:30:362 強制攻守交代口上フラグ２
 ;TCVAR:30:363 朝うふふフラグ(=TIME 朝フェラした時間 =-1 妊活の為我慢した -1以下 朝うふふ実行)
 ;TCVAR:30:371 映姫様折檻フラグ(=1 怒ってる =2 オオイカリ =3 マジイカリ)
 ;TCVAR:30:372 虫の居所フラグ(=1 @KIGEN_CHANGEで不機嫌になった。MASTERが悪くない)
-;TCVAR:30:373 おはよう口上フラグ(=1 おはよう口上通した =2 映姫様起きてなかった )
+;TCVAR:30:373 おはよう口上フラグ(=1 おはよう口上通した =2 映姫様起きてなかった =3 部屋に乱入された)
 ;TCVAR:30:374 スカートめくりコンボフラグ(口上分岐用)
-;TCVAR:30:375 ダブルフェラ口上制御フラグ(口上分岐用)
+;TCVAR:30:375 射精口上分岐フラグ(ダブルフェラ/授乳プレイ)
 ;TCVAR:30:376 押し倒し口上制御フラグ (=1 押し倒し中 =2 押し倒され中)
 ;TCVAR:30:377 お料理フラグ (=1 映姫様と料理作った)
 ;TCVAR:30:378 私室でうふふしたフラグ(=1 部屋でした)
@@ -39,7 +39,7 @@
 ;CFLAG:1601 恋人同衾フラグ
 ;CFLAG:1602 キス制御フラグ
 ;CFLAG:1603 翌日行動予約フラグ（=1 願掛けで来訪 =2 同居時自慰して朝襲う予定 =3,4 自慰我慢して来訪 ）
-;CFLAG:1605 就寝フラグ (=1 同棲時、おやすみ口上通したo初期位置で寝た)
+;CFLAG:1605 就寝フラグ (=1 同棲時、おやすみ口上通したor初期位置で寝た)
 ;CFLAG:1607 潮吹きカウントフラグ
 ;CFLAG:1698 情事ばれモニタリング
 ;CFLAG:1699 弱み関連管理
@@ -47,8 +47,8 @@
 ;CFLAG:1700 ぱんつ密輸モニタリング
 ;CFLAG:1701 良いお話の累計
 ;CFLAG:1801 映姫様ガードアップフラグ(=1 ガード力アップ)
-;CFLAG:1802 
-;CFLAG:1803 メッセージ抑制フラグ(Bit =0 ガード力アップUPDATE =1 弱み握り =2 呼び名変更 =3 日記UPDATE )
+;CFLAG:1802 母乳口上分岐フラグ(=1 授乳期間中)
+;CFLAG:1803 メッセージ抑制フラグ(Bit =0 ガード力アップUPDATE =1 弱み握り =2 呼び名変更 =3 日記UPDATE =4 母乳体質UPDATE)
 ;CFLAG:1900 日記フラグ(初回遭遇パターン)
 ;CFLAG:1901 日記フラグ(初回遭遇時大家ID)
 ;CFLAG:1910 日記分岐管理
@@ -98,6 +98,17 @@ SETCOLOR 0x337D5C
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 VARSET LOCALS
+IF !GETBIT(CFLAG:30:1803, 4)
+	PRINTFORMDL 
+	PRINTFORMDL 一度限りの質問です
+	PRINTFORMDL 映姫様を恒常的な母乳体質にしますか？
+	CALL ASK_YN
+	IF !RESULT
+		TALENT:30:母乳体質 = 2
+		PRINTFORMDW 変更されました
+	ENDIF
+	SETBIT CFLAG:30:1803, 4
+ENDIF
 IF CFLAG:30:面識 && MASTERNAME:30 == ""
 	PRINTFORML
 	PRINTFORML アップデートで映姫様からの呼び名を変更出来るようになりました
@@ -157,7 +168,6 @@ IF GETBIT(CFLAG:30:1803, 0)
 			RETURN 1
 	ENDSELECT
 ENDIF
-
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -535,15 +545,13 @@ RETURN 1
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
+;PRINTFORMW 「部屋で遭遇」きてる ARGは{ARG}
 ;-------------
 IF LOCAL
 	;口上外うふふ強制中断のフォローをここに
 	CFLAG:1501 = 0
 	CFLAG:1600 = 0
 	CFLAG:1601 = 0
-	;初回遭遇→通常挨拶コンボを防ぐフラグ
-	SIF TFLAG:192 == 10
-		RETURN
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
@@ -552,8 +560,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		IF !STRCOUNT(CSTR:30:1, "最初の挨拶")
-			CALL K30_FIRST_CONTACT
+		IF TFLAG:192 == 10 
+			TFLAG:192 = 0
 		ELSEIF 仕事中チェック(30) && GET_JOBNAME(30) == "裁判"
 			PRINTFORMDL 映姫は裁判に集中している…
 		ELSEIF CFLAG:30:衣装一時変更 == 62
@@ -596,8 +604,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		IF !STRCOUNT(CSTR:30:1, "最初の挨拶")
-			CALL K30_FIRST_CONTACT
+		IF TFLAG:192 == 10 
+			TFLAG:192 = 0
 		ELSEIF CFLAG:30:衣装一時変更 == 62
 			IF TALENT:機嫌 > -1
 				SELECTCASE RAND:3
@@ -670,8 +678,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 6
-		IF !STRCOUNT(CSTR:30:1, "最初の挨拶")
-			CALL K30_FIRST_CONTACT
+		IF TFLAG:192 == 10 
+			TFLAG:192 = 0
 		ELSEIF 仕事中チェック(30) && GET_JOBNAME(30) == "裁判"
 			PRINTFORMDL 映姫は裁判に集中している…
 		ELSEIF CFLAG:30:衣装一時変更 == 62
@@ -764,226 +772,251 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;MAIN_MAP上で一日最初の挨拶
+	;一日最初の挨拶
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 8
-		CALL K30_FIRST_CONTACT
-		RETURN 1
-	ENDIF
-	;-------------------------------------------------
-	;外出先で一日最初の挨拶
-	;ARG:1にデート相手
-	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 1
-	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 9
-		CALL K30_FIRST_CONTACT
-		RETURN 1
-	ENDIF
-ENDIF
-RETURN 1
-;--------------------------------------------------
-;初回遭遇口上＠仕様変更、変Ｔ対応に書き直し
-;--------------------------------------------------
-@K30_FIRST_CONTACT
-CALLF ONCE("最初の挨拶")
-;ファッションブームの日記フラグ
-SIF DIARY:30:7 == 0 && FLAG:ファッション == 62
-	CALL K30_WRITE_DIARY(7)
-;通常のおはよう口上通している場合は反応のみ
-IF TCVAR:30:373 == 1
-	IF TALENT:機嫌 == -1
-	ELSEIF TALENT:恋慕
-		PRINTFORMDL 映姫は%CALLNAME:MASTER%を見つけて%TEXTR("満足/嬉し/幸せ")%そうだ
-	;恋慕無しでおはよう口上通しているならお泊りで朝チュン…のはず
-	ELSE
-		PRINTFORMDL 映姫は%CALLNAME:MASTER%を見つけて気恥ずかしそうだ
-		CFLAG:1605 = 0
-	ENDIF
-	RETURN
-ENDIF
-;ここで不機嫌なら「朝から虫の居所が悪い」反発刻印なければMASTERのせいじゃない
-SIF TALENT:機嫌 == -1 && MARK:反発刻印 == 0
-	TCVAR:30:372 = 1
-IF FLAG:70 || CFLAG:睡眠
-;変なＴシャツ
-ELSEIF CFLAG:30:衣装一時変更 == 62
-	IF YOUBI_MATCH(DAY, "金")
-		IF FIRSTTIME("変Ｔお披露目")
-			PRINTFORMDW …%CALLNAME:MASTER%はその少女が誰だか一瞬わからなかった
-			PRINTFORMDL 大胆な肩出しシャツと鮮やかな色のスカートに度肝を抜かれたが
-			PRINTFORMDW トレードマークの帽子で気づくことができた。……映姫だ
-			PRINTFORMDW にしてもなぜ閻魔様がこんな格好をしているのだろう
-			IF TALENT:機嫌 > -1
-				PRINTFORMDW %CALLNAME:MASTER%に気付いた映姫は遠い目をしたまま理由を話してくれた
-			ELSE
-				PRINTFORMDW %CALLNAME:MASTER%に気付いた映姫は憤懣やる方ないといった様子で話し始めた
-			ENDIF
-			PRINTFORML 「……ヘカーティア様が外の世界をご覧になったとき、気になる制度を見つけたそうです」
-			PRINTFORMW 「なんでも『かじゅあるふらいでー』といって、くつろいだ服装で仕事をすると能率が上がるとか…」
-			PRINTFORML 「なので早速導入されました。ご覧のとおりヘカーティア様一押しのくつろいだ服装と一緒に…」
-			PRINTFORMW 「これから毎週金曜日はこれが閻魔の制服です……」
-			IF TALENT:機嫌 > -1
-				PRINTFORMDW 虚ろな目をしたまま映姫は力なく笑っている……
-			ELSE
-				PRINTFORML 「……どんな規則であっても決められたことは守る。それも…私の務めです」
-				PRINTFORMDW 映姫は色々な感情がないまぜになった苦悶の表情を浮かべている…
-			ENDIF
-		ELSEIF 仕事中チェック(30) && GET_JOBNAME(30) == "裁判"
-			PRINTDATADL
-				DATAFORM 今日は金曜日、是非曲直庁のカジュアルフライデーだ
-				DATAFORM 映姫はあのＴシャツを着て裁判を進めている
-				DATAFORM 厳かな法廷にひときわ目立つ格好の映姫が居た
-			ENDDATA
-			PRINTDATAL
-				DATAFORM 「…嘘おっしゃい。閻魔の目をごまかせるとでも？　……」
-				DATAFORM 「…ええ、そうです。貴方は生前これほどまでの悪行を……」
-				DATAFORM 「…今更悔やんでも遅いんですよ？　残念ことに貴方は……」
-				DATAFORM 「…隠しても無駄です。貴方の行動はこの鏡で全て……」
-				DATAFORM 「…残念ですが、これは善行とは言えません。むしろ……」
-				DATAFORM 「…呆れて物も言えません。この期に及んでまだわかりませんか……」
-				DATAFORM 「…他の人もやっていた？　だとしてもこの悪行の責任は全て貴方に……」
-			ENDDATA
-			PRINTFORMDL 映姫は\@ TALENT:機嫌 == -1 ? 怒りを滲ませながら # 死んだ目のまま \@死者に説教をしている
-		ELSE
-			IF TALENT:機嫌 > -1
-				SELECTCASE RAND:3
-					CASE 0
-						PRINTFORMDL 今日は金曜日、是非曲直庁のカジュアルフライデーだ
-						PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%…」
-						PRINTFORMDW 服装こそカジュアルだが、映姫の心境は大変なことになっているようだ
-					CASE 1
-						PRINTFORMDL 金曜日なので映姫はあのＴシャツを着ている
-						PRINTFORML 「あっ……%K30_C_NAME(MASTER)%……%K30_GREETING_EIKI()%……」
-						PRINTFORML 「あまり、こちらを……見ないでください…」
-					CASE 2
-						PRINTFORMDL ぼんやりとしている映姫にこちらから先に声をかけてみた
-						PRINTFORMW 「ひゃっ！！？」
-						PRINTFORML 「…あっ、その…ごめんなさい……」
-						PRINTFORMW 「ああ…違うわね…%K30_GREETING_EIKI()%…」
-				ENDSELECT
-			ELSE
-				PRINTFORMDL 今日は金曜日、是非曲直庁のカジュアルフライデーだ
-				PRINTFORML 「……………………」
-				IF RAND:2 == 1
-					PRINTFORMDL …『話しかけるな』というオーラが映姫の周りに渦巻いているようだ
+	IF LOCAL:1 && GROUPMATCH(ARG, 8, 9)
+		;おはよう口上から連続
+		IF TFLAG:192 == 10
+			IF TCVAR:30:373 == 1 || TCVAR:30:363 != 0
+				;機嫌悪いor非同棲時に部屋乱入は無言
+				IF TALENT:機嫌 == -1 || CFLAG:1605 == 0 || CFLAG:30:衣装一時変更 == 62
 				ELSE
-					PRINTFORMDL …説教をする時でもここまで険しい顔はしていないだろう
+					;普通に挨拶した
+					IF TCVAR:30:363 == 0
+						;一晩限り
+						IF FLAG:一時滞在 == 30 || TCVAR:30:連泊禁止
+							LOCAL = 1
+							WAIT
+							PRINTFORML 「%K30_C_NAME(MASTER)%、昨日は\@ TCVAR:30:連泊禁止 ? 泊まって # 泊めて \@くれてありがとう」
+							PRINTFORMW 「ちょっと待ってね。お礼を渡したいの…」
+						;同棲中
+						ELSE
+							LOCAL = 0
+							PRINTFORMW 「………………」
+							PRINTDATAL
+								DATAFORM 「……%K30_C_NAME(MASTER)%が、ちゃんと気づいてくれて良かった」
+								DATAFORM 「……ええ、そうですよ…%K30_C_NAME(MASTER)%。まだ済んでいませんね」
+								DATAFORM 「……良かった。%K30_C_NAME(MASTER)%が思いだしてくれて…ほっとしました」
+							ENDDATA
+							PRINTFORMW 「朝の挨拶…%TEXTR("大事/大切/とっても重要な/肝心な")%こと、%TEXTR("終わってません/抜けてます/忘れてます/")%よ」
+						ENDIF
+						PRINTFORML 「………ちゅっ♥」
+						PRINTDATAD
+							DATAFORM 映姫は%CALLNAME:MASTER%の口唇に
+							DATAFORM 映姫は%CALLNAME:MASTER%の頬に手を添えて
+							DATAFORM 映姫は甘えるように抱きつきくと
+						ENDDATA
+						PRINTFORMDW おはようのキスをしてくれた
+						IF LOCAL && RAND:5 < 3
+							PRINTDATAL
+								DATAFORM 「貴方は目を離すとすぐいなくなるから…」
+								DATAFORM 「ずっといっしょにはいられないけど…」
+							ENDDATA
+							PRINTFORMW 「こうすれば、離れてる間も我慢できるの…♥」
+						ELSE
+							PRINTDATAW
+								DATAFORM 「んっ……今日も一日これで頑張れますね♥」
+								DATAFORM 「ふふっ…これでしっかり目が覚めたかしら♥」
+								DATAFORM 「…好きな人に喜んでもらうこと。これも立派な善行ですから♥」
+							ENDDATA
+						ENDIF
+					;朝から致した
+					ELSE
+						PRINTFORML 「……どうしたのかしら？　私は…まだちょっと用意が…終わらなくて」
+						PRINTFORMDL 朝からいろいろと汚したので、映姫の身支度は大変そうだ…
+					ENDIF
+					CFLAG:1605 = 0
 				ENDIF
 			ENDIF
-		ENDIF
-	ELSE
-		IF STRCOUNT(CSTR:30:0, "変Ｔお披露目")
-			PRINTFORMDL 金曜日でもないのに映姫は例のＴシャツを着ている…
-		ELSE
-			PRINTFORMDL 映姫がなぜか\@ CFLAG:113:面識 ? ヘカーティアと同じ # ものすごくカジュアルな \@服装をしている…
-		ENDIF
-		IF 仕事中チェック(30) && GET_JOBNAME(30) == "裁判"
-			PRINTDATAL
-				DATAFORM 「…嘘おっしゃい。閻魔の目をごまかせるとでも？　……」
-				DATAFORM 「…ええ、そうです。貴方は生前これほどまでの悪行を……」
-				DATAFORM 「…今更悔やんでも遅いんですよ？　残念ことに貴方は……」
-				DATAFORM 「…隠しても無駄です。貴方の行動はこの鏡で全て……」
-				DATAFORM 「…残念ですが、これは善行とは言えません。むしろ……」
-				DATAFORM 「…呆れて物も言えません。この期に及んでまだわかりませんか……」
-				DATAFORM 「…他の人もやっていた？　だとしてもこの悪行の責任は全て貴方に……」
-			ENDDATA
-			PRINTFORMDL 映姫は\@ TALENT:機嫌 == -1 ? 怒りを滲ませながら # 死んだ目のまま \@死者に説教をしている最中だ
+			RETURN
+		ELSEIF FLAG:70 || CFLAG:睡眠
 			RETURN
 		ENDIF
-		IF TALENT:機嫌 > -1
-			PRINTFORMDW %CALLNAME:MASTER%の視線に気付いた映姫は遠い目をしたまま理由を話してくれた
-		ELSE
-			PRINTFORMDW %CALLNAME:MASTER%の視線に気付いた映姫は憤懣やる方ないといった様子で話し始めた
-		ENDIF
-		PRINTFORML 「今朝方ヘカーティア様がお見えになってこの服を渡されまして……」
-		PRINTFORMW 「何でも幻想郷でこの素敵…？　な服装を流行らせるそうで」
-		PRINTFORML 「今日一日はどこの皆さんもこの服を着ているはずです……」
-		IF TALENT:機嫌 > -1
-			PRINTFORMW 「ふふふっ、私一人じゃないんですよ……ふふふ……」
-			PRINTFORMDW 虚ろな目をしたまま映姫は力なく笑っている……
-		ELSE
-			PRINTFORML 「……拒否したらとでも言いたいのですか？　それが出来るなら…そうしていますとも」
-			PRINTFORMDW 閻魔様でも逆らえないものはあるようだ…
-		ENDIF
-	ENDIF
-;同棲中=初期位置が一緒なのにおはよう口上を通してない場合
-ELSEIF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置
-	;おやすみ口上通している(=自室に帰っていた)時は生活リズムの違い
-	IF CFLAG:1605 == 1
-		CFLAG:1605 = 0
-		LOCAL = TIME:3 / 60
-		IF TCVAR:30:373 == 2
-			PRINTFORML 「ええと…おはようございます…？」
-			PRINTFORMW 「\@ LOCAL < 4 ? …いったい何時に起きてるんですか？ # 私より早起きなんてどうしたんですか？ \@」
-		ELSE
-			SELECTCASE LOCAL
-				CASE 7 TO 10
-					PRINTFORML 「おはようございます、お寝坊さん」
-					PRINTFORMW 「早起きのほうが気持ちいいですよ？」
-				CASE 11 TO 15
-					PRINTFORML 「おはよう…っていう時間でもないですね」
-					PRINTFORMW 「生活の習慣、乱れてませんか？」
-				CASEELSE
-					PRINTFORML 「えっと…なんて挨拶すればいいのかしら…」
-					PRINTFORMW 「まさか夜にお出かけですか？」
-			ENDSELECT
-		ENDIF
-	;外泊朝帰り
-	ELSE
-		LOCAL =  DAY - CFLAG:最後に会った日
-		IF TIME:2 < 4 && LOCAL == 1
-			PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%……」
-		ELSE
-			PRINTFORML 「%K30_C_NAME(MASTER)%……やっと見つけた…」
-		ENDIF
-		;朝帰りして本命を連れてきた
-		IF K30_FIND_LOVER() == 2
-			PRINTFORML 「あっ……」
-			PRINTFORMDW %CALLNAME:MASTER%と%CALLNAME:(TALENT:MASTER:恋人)%を見て映姫は複雑な表情をしている…
+		;ファッションブームの日記フラグ
+		SIF DIARY:30:7 == 0 && FLAG:ファッション == 62
+			CALL K30_WRITE_DIARY(7)
+		;ここで不機嫌なら「朝から虫の居所が悪い」反発刻印なければMASTERのせいじゃない
+		SIF TALENT:機嫌 == -1 && MARK:反発刻印 == 0
+			TCVAR:30:372 = 1
+		TFLAG:192 = 10
+		;変なＴシャツ
+		IF CFLAG:30:衣装一時変更 == 62
+			IF YOUBI_MATCH(DAY, "金")
+				IF FIRSTTIME("変Ｔお披露目")
+					PRINTFORMDW …%CALLNAME:MASTER%はその少女が誰だか一瞬わからなかった
+					PRINTFORMDL 大胆な肩出しシャツと鮮やかな色のスカートに度肝を抜かれたが
+					PRINTFORMDW トレードマークの帽子で気づくことができた。……映姫だ
+					PRINTFORMDW にしてもなぜ閻魔様がこんな格好をしているのだろう
+					IF TALENT:機嫌 > -1
+						PRINTFORMDW %CALLNAME:MASTER%に気付いた映姫は遠い目をしたまま理由を話してくれた
+					ELSE
+						PRINTFORMDW %CALLNAME:MASTER%に気付いた映姫は憤懣やる方ないといった様子で話し始めた
+					ENDIF
+					PRINTFORML 「……ヘカーティア様が外の世界をご覧になったとき、気になる制度を見つけたそうです」
+					PRINTFORMW 「なんでも『かじゅあるふらいでー』といって、くつろいだ服装で仕事をすると能率が上がるとか…」
+					PRINTFORML 「なので早速導入されました。ご覧のとおりヘカーティア様一押しのくつろいだ服装と一緒に…」
+					PRINTFORMW 「これから毎週金曜日はこれが閻魔の制服です……」
+					IF TALENT:機嫌 > -1
+						PRINTFORMDW 虚ろな目をしたまま映姫は力なく笑っている……
+					ELSE
+						PRINTFORML 「……どんな規則であっても決められたことは守る。それも…私の務めです」
+						PRINTFORMDW 映姫は色々な感情がないまぜになった苦悶の表情を浮かべている…
+					ENDIF
+				ELSEIF 仕事中チェック(30) && GET_JOBNAME(30) == "裁判"
+					PRINTDATADL
+						DATAFORM 今日は金曜日、是非曲直庁のカジュアルフライデーだ
+						DATAFORM 映姫はあのＴシャツを着て裁判を進めている
+						DATAFORM 厳かな法廷にひときわ目立つ格好の映姫が居た
+					ENDDATA
+					PRINTDATAL
+						DATAFORM 「…嘘おっしゃい。閻魔の目をごまかせるとでも？　……」
+						DATAFORM 「…ええ、そうです。貴方は生前これほどまでの悪行を……」
+						DATAFORM 「…今更悔やんでも遅いんですよ？　残念ことに貴方は……」
+						DATAFORM 「…隠しても無駄です。貴方の行動はこの鏡で全て……」
+						DATAFORM 「…残念ですが、これは善行とは言えません。むしろ……」
+						DATAFORM 「…呆れて物も言えません。この期に及んでまだわかりませんか……」
+						DATAFORM 「…他の人もやっていた？　だとしてもこの悪行の責任は全て貴方に……」
+					ENDDATA
+					PRINTFORMDL 映姫は\@ TALENT:機嫌 == -1 ? 怒りを滲ませながら # 死んだ目のまま \@死者に説教をしている
+				ELSE
+					IF TALENT:機嫌 > -1
+						SELECTCASE RAND:3
+							CASE 0
+								PRINTFORMDL 今日は金曜日、是非曲直庁のカジュアルフライデーだ
+								PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%…」
+								PRINTFORMDW 服装こそカジュアルだが、映姫の心境は大変なことになっているようだ
+							CASE 1
+								PRINTFORMDL 金曜日なので映姫はあのＴシャツを着ている
+								PRINTFORML 「あっ……%K30_C_NAME(MASTER)%……%K30_GREETING_EIKI()%……」
+								PRINTFORML 「あまり、こちらを……見ないでください…」
+							CASE 2
+								PRINTFORMDL ぼんやりとしている映姫にこちらから先に声をかけてみた
+								PRINTFORMW 「ひゃっ！！？」
+								PRINTFORML 「…あっ、その…ごめんなさい……」
+								PRINTFORMW 「ああ…違うわね…%K30_GREETING_EIKI()%…」
+						ENDSELECT
+					ELSE
+						PRINTFORMDL 今日は金曜日、是非曲直庁のカジュアルフライデーだ
+						PRINTFORML 「……………………」
+						IF RAND:2 == 1
+							PRINTFORMDL …『話しかけるな』というオーラが映姫の周りに渦巻いているようだ
+						ELSE
+							PRINTFORMDL …説教をする時でもここまで険しい顔はしていないだろう
+						ENDIF
+					ENDIF
+				ENDIF
+			ELSE
+				IF STRCOUNT(CSTR:30:0, "変Ｔお披露目")
+					PRINTFORMDL 金曜日でもないのに映姫は例のＴシャツを着ている…
+				ELSE
+					PRINTFORMDL 映姫がなぜか\@ CFLAG:113:面識 ? ヘカーティアと同じ # ものすごくカジュアルな \@服装をしている…
+				ENDIF
+				IF 仕事中チェック(30) && GET_JOBNAME(30) == "裁判"
+					PRINTDATAL
+						DATAFORM 「…嘘おっしゃい。閻魔の目をごまかせるとでも？　……」
+						DATAFORM 「…ええ、そうです。貴方は生前これほどまでの悪行を……」
+						DATAFORM 「…今更悔やんでも遅いんですよ？　残念ことに貴方は……」
+						DATAFORM 「…隠しても無駄です。貴方の行動はこの鏡で全て……」
+						DATAFORM 「…残念ですが、これは善行とは言えません。むしろ……」
+						DATAFORM 「…呆れて物も言えません。この期に及んでまだわかりませんか……」
+						DATAFORM 「…他の人もやっていた？　だとしてもこの悪行の責任は全て貴方に……」
+					ENDDATA
+					PRINTFORMDL 映姫は\@ TALENT:機嫌 == -1 ? 怒りを滲ませながら # 死んだ目のまま \@死者に説教をしている最中だ
+					RETURN
+				ENDIF
+				IF TALENT:機嫌 > -1
+					PRINTFORMDW %CALLNAME:MASTER%の視線に気付いた映姫は遠い目をしたまま理由を話してくれた
+				ELSE
+					PRINTFORMDW %CALLNAME:MASTER%の視線に気付いた映姫は憤懣やる方ないといった様子で話し始めた
+				ENDIF
+				PRINTFORML 「今朝方ヘカーティア様がお見えになってこの服を渡されまして……」
+				PRINTFORMW 「何でも幻想郷でこの素敵…？　な服装を流行らせるそうで」
+				PRINTFORML 「今日一日はどこの皆さんもこの服を着ているはずです……」
+				IF TALENT:機嫌 > -1
+					PRINTFORMW 「ふふふっ、私一人じゃないんですよ……ふふふ……」
+					PRINTFORMDW 虚ろな目をしたまま映姫は力なく笑っている……
+				ELSE
+					PRINTFORML 「……拒否したらとでも言いたいのですか？　それが出来るなら…そうしていますとも」
+					PRINTFORMDW 閻魔様でも逆らえないものはあるようだ…
+				ENDIF
+			ENDIF
+		;同棲中=初期位置が一緒なのにおはよう口上を通してない場合
+		ELSEIF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置
+			;おやすみ口上通している(=自室に帰っていた)時は生活リズムの違い
+			IF CFLAG:1605 == 1
+				CFLAG:1605 = 0
+				LOCAL = TIME:3 / 60
+				IF TCVAR:30:373 == 2
+					PRINTFORML 「ええと…おはようございます…？」
+					PRINTFORMW 「\@ LOCAL < 4 ? …いったい何時に起きてるんですか？ # 私より早起きなんてどうしたんですか？ \@」
+				ELSE
+					SELECTCASE LOCAL
+						CASE 7 TO 10
+							PRINTFORML 「おはようございます、お寝坊さん」
+							PRINTFORMW 「早起きのほうが気持ちいいですよ？」
+						CASE 11 TO 15
+							PRINTFORML 「おはよう…っていう時間でもないですね」
+							PRINTFORMW 「生活の習慣、乱れてませんか？」
+						CASEELSE
+							PRINTFORML 「えっと…なんて挨拶すればいいのかしら…」
+							PRINTFORMW 「まさか夜にお出かけですか？」
+					ENDSELECT
+				ENDIF
+			;外泊朝帰り
+			ELSE
+				LOCAL =  DAY - CFLAG:最後に会った日
+				IF TIME:2 < 4 && LOCAL == 1
+					PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%……」
+				ELSE
+					PRINTFORML 「%K30_C_NAME(MASTER)%……やっと見つけた…」
+				ENDIF
+				;朝帰りして本命を連れてきた
+				IF K30_FIND_LOVER() == 2
+					PRINTFORML 「あっ……」
+					PRINTFORMDW %CALLNAME:MASTER%と%CALLNAME:(TALENT:MASTER:恋人)%を見て映姫は複雑な表情をしている…
+				ELSE
+					IF TALENT:恋人
+						IF LOCAL == 1
+							PRINTFORML 「…昨日の夜…貴方が居なかったのは」
+						ELSE
+							PRINTFORML 「%TOKANJIT(LOCAL)%日も帰ってきてくれなかったのは」
+						ENDIF
+						PRINTFORMW 「やっぱり、そういうことなの……？」
+						PRINTFORML 「ねぇ、%K30_C_NAME(MASTER)%」
+						PRINTFORMW 「ちゃんと私だけ見ていて欲しいの……」
+					ELSE
+						IF K30_FIND_LOVER() == 0
+							PRINTFORMW 「…私たちってどういう関係なの…？」
+							PRINTFORMW 「貴方がすごくモテるのは知ってます、けど…」
+							PRINTFORMW 「私じゃ、だめですか……？」
+						ELSE
+							PRINTFORMW 「…%K30_C_NAME(MASTER)%\@ LOCAL == 1 ? 、昨日は # はもう、 \@やっぱり…」
+							PRINTFORMW 「………」
+							PRINTFORML 「……いえ、なんでもないわ」
+							PRINTFORMW 「私の方こそ間違っているものね…」
+						ENDIF
+					ENDIF
+				ENDIF
+			ENDIF
+		;通常の挨拶
 		ELSE
 			IF TALENT:恋人
-				IF LOCAL == 1
-					PRINTFORML 「…昨日の夜…貴方が居なかったのは」
-				ELSE
-					PRINTFORML 「%TOKANJIT(LOCAL)%日も帰ってきてくれなかったのは」
-				ENDIF
-				PRINTFORMW 「やっぱり、そういうことなの……？」
-				PRINTFORML 「ねぇ、%K30_C_NAME(MASTER)%」
-				PRINTFORMW 「ちゃんと私だけ見ていて欲しいの……」
+				PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
+				PRINTFORMDL 映姫は%CALLNAME:MASTER%\@ TALENT:機嫌 > -1 ? を見つけてとても嬉しそうだ # に挨拶はしてくれた \@
+			ELSEIF TALENT:恋慕
+				PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
+				PRINTFORMDL 映姫は%CALLNAME:MASTER%に\@ TALENT:機嫌 > -1 ? 微笑んで # \@挨拶した
+			ELSEIF TALENT:思慕
+				PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
+				PRINTFORMDL 映姫はこちらに気付くと一礼をした
 			ELSE
-				IF K30_FIND_LOVER() == 0
-					PRINTFORMW 「…私たちってどういう関係なの…？」
-					PRINTFORMW 「貴方がすごくモテるのは知ってます、けど…」
-					PRINTFORMW 「私じゃ、だめですか……？」
-				ELSE
-					PRINTFORMW 「…%K30_C_NAME(MASTER)%\@ LOCAL == 1 ? 、昨日は # はもう、 \@やっぱり…」
-					PRINTFORMW 「………」
-					PRINTFORML 「……いえ、なんでもないわ」
-					PRINTFORMW 「私の方こそ間違っているものね…」
-				ENDIF
+				PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
 			ENDIF
 		ENDIF
 	ENDIF
-;通常の挨拶
-ELSE
-	IF TALENT:恋人
-		PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
-		PRINTFORMDL 映姫は%CALLNAME:MASTER%\@ TALENT:機嫌 > -1 ? を見つけてとても嬉しそうだ # に挨拶はしてくれた \@
-	ELSEIF TALENT:恋慕
-		PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
-		PRINTFORMDL 映姫は%CALLNAME:MASTER%に\@ TALENT:機嫌 > -1 ? 微笑んで # \@挨拶した
-	ELSEIF TALENT:思慕
-		PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
-		PRINTFORMDL 映姫はこちらに気付くと一礼をした
-	ELSE
-		PRINTFORML 「%K30_GREETING_EIKI()%、%K30_C_NAME(MASTER)%」
-	ENDIF
 ENDIF
-;初回遭遇→通常挨拶コンボを防ぐフラグ
-TFLAG:192 = 10
 RETURN 1
 
 ;==================================================
@@ -1017,7 +1050,7 @@ IF LOCAL
 		IF LOCAL:1 && !ARG:1
 			IF YOUBI_MATCH(DAY, "金") || FLAG:ファッション == 62
 				CALL K30_MORNING_STRANGE_TSHIRT
-				RETURN 1
+				GOTO SKIP
 			ENDIF
 			CALL K30_CHECK_MORNING_UFUFU
 			IF TCVAR:30:363 == 0
@@ -1044,16 +1077,17 @@ IF LOCAL
 					ENDSELECT
 				ENDIF
 			ENDIF
-			RETURN 1
+			GOTO SKIP
 		ENDIF
 		;-------------------------------------------------
 		;MASTER私室にTARGETが入ってきてる(恋慕無しでも入ってくる可能性有り
 		;記入チェック（=0, 非表示、1, 表示）
 		LOCAL:1 = 1
 		;-------------------------------------------------
+		TCVAR:30:373 = 3
 		IF YOUBI_MATCH(DAY, "金") || FLAG:ファッション == 62
 			CALL K30_MORNING_STRANGE_TSHIRT
-			RETURN 1
+			GOTO SKIP
 		ENDIF
 		CALL K30_CHECK_MORNING_UFUFU
 		IF TCVAR:30:363 == 0
@@ -1077,7 +1111,7 @@ IF LOCAL
 				ENDIF
 			ENDIF
 		ENDIF
-		RETURN 1
+		GOTO SKIP
 	ENDIF
 	;-------------------------------------------------
 	;同棲かつ相手が起きている
@@ -1087,7 +1121,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		IF YOUBI_MATCH(DAY, "金") || FLAG:ファッション == 62
 			CALL K30_MORNING_STRANGE_TSHIRT
-			RETURN 1
+			GOTO SKIP
 		ENDIF
 		CALL K30_CHECK_MORNING_UFUFU
 		IF TCVAR:30:363 == 0
@@ -1114,7 +1148,7 @@ IF LOCAL
 				ENDSELECT
 			ENDIF
 		ENDIF
-		RETURN 1
+		GOTO SKIP
 	ENDIF
 	;-------------------------------------------------
 	;同棲かつ相手が寝ている
@@ -1212,8 +1246,9 @@ IF LOCAL
 				PRINTFORML 「ふわぁっ……、あ、%K30_C_NAME(MASTER)%、あの……、その…」
 				PRINTFORMW 「私には、あれはちょっと…激しすぎたよう…で…」
 				PRINTFORMDW 消え入りそうな声でつぶやく映姫の頭を、%CALLNAME:MASTER%は優しく撫でてやった
+				RETURN 1
 			ENDIF
-		RETURN 1
+			GOTO SKIP
 		ENDIF
 		;-------------------------------------------------
 		;同棲中
@@ -1283,11 +1318,18 @@ IF LOCAL
 				PRINTFORML 「ふわぁっ……、あ、%K30_C_NAME(MASTER)%、あの……」
 				PRINTFORMW 「私には、あれはちょっと…激しすぎたよう…で…」
 				PRINTFORMDW 消え入りそうな声でつぶやく映姫の頭を、%CALLNAME:MASTER%は優しく撫でてやった
+				RETURN 1
 			ENDIF
 		ENDIF
-		RETURN 1
 	ENDIF
 ENDIF
+$SKIP
+;おはようと言ってから「まだ挨拶を～」とか言い出す違和感をなんとか減らしたい
+;情事発覚.ERBの改良は自分にはハードル高すぎなのでフラグ乱立してごまかす
+TIME += 5
+RESETCOLOR
+TFLAG:192 = 10
+CALL AFFAIR_DISCLOSURE(30, 0)
 RETURN 1
 
 ;-------------------------------------------------
@@ -1574,7 +1616,7 @@ RETURN 1
 LOCAL = 1
 ;-------------
 
-IF LOCAL
+IF LOCAL && SHIRAHU(30)
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
@@ -1874,7 +1916,7 @@ IF LOCAL
 				PRINTFORML 「！！」
 				PRINTFORML 「%CALLNAME:ARG%…これは、その…」
 				PRINTFORML 「私が、全て私が悪いのです…」
-				PRINTFORMW 「貴方たちの事を知っていながら、\@ TFLAG:102 == 3 ? ふしだらな行為に走る # 誘惑に負ける \@私が…」
+				PRINTFORMW 「貴方たちの事を知っていながら、\@ TFLAG:COMABLE管理 == 3 ? ふしだらな行為に走る # 誘惑に負ける \@私が…」
 				PRINTFORML 
 				IF TALENT:76:恋慕 && TALENT:恋慕 && ARG == 76 
 					PRINTFORML 「えっ…？　混ざる…？　……え？」
@@ -2396,7 +2438,7 @@ IF LOCAL
 							PRINTFORML 「貴方のせい、それとも…貴方のおかげ？　……どっちだと思います♥」
 					ENDSELECT
 				ELSE
-					SELECTCASE RAND:2
+					SELECTCASE RAND:3
 						CASE 0
 							PRINTFORML 「ふふふっ…私をここまで堕とすなんて本当に%K30_C_NAME(MASTER)%は罪深い人…」
 							PRINTFORML 「きちんと裁いてあげないといけませんね」
@@ -2408,9 +2450,9 @@ IF LOCAL
 							PRINTFORMW 「ただ…私を変えてしまった責任はしっかりとってもらいますから♥」
 						CASE 2
 							PRINTFORML 「…欲望は誰にだってあるもの。閻魔様だってそれは同じよ」
-							PRINTFORML 「けど、もしかしたら…」
-							PRINTFORML 「今まで抑えつけてた分…誰よりすごいのかもしれないわね」
-							PRINTFORMW 「……覚悟は、いいかしら♥」
+							PRINTFORML 「それでね…いまさら気づいたんだけど、私の欲望は…」
+							PRINTFORML 「今まで抑えつけてた分…誰よりすごいのかもしれないわ」
+							PRINTFORMW 「……覚悟は、いいかしら、%K30_C_NAME(MASTER)%♥」
 					ENDSELECT
 				ENDIF
 			ELSE
@@ -2473,8 +2515,9 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-	;うふふフラグ消す
-	TCVAR:30:376 = 0
+		;うふふフラグ消す
+		SIF ARG < 3
+			TCVAR:30:376 = 0
 		;-------------------------------------------------
 		;抜け出した
 		;記入チェック（=0, 非表示、1, 表示）
@@ -2741,7 +2784,7 @@ IF LOCAL && 連打防止 != TIME && CFLAG:30:職種 == 43
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		;うふふ中断
-		IF TFLAG:102 > 1
+		IF TFLAG:COMABLE管理 > 1
 			IF TALENT:恋慕 && CFLAG:1600 == 0
 				;押し倒され確率で適当に満足かどうか判断
 				LOCAL = (K30_PUSH_DOWN() > 100)
@@ -2872,63 +2915,71 @@ IF LOCAL && 連打防止 != TIME && CFLAG:30:職種 == 43
 				PRINTFORMW
 			;事務処理
 			CASE 780 TO 1019
-				PRINTDATAL
-					DATAFORM 「こちらは裁決済み…と。こちらは…」
-					DATAFORM 「よし、こっちが終わったから次は…」
-					DATAFORM 「この数字…何かおかしいわね…」
-					DATAFORM 「ん？　前にも似た報告があったような…」
-					DATAFORM 「さて、次はと…」
-					DATAFORM 「今日中に、ここまではやっておかないと…」
-					DATAFORM 「地底の怨霊は特に問題なし、と…」
-					DATAFORM 「旧都の方は任せて問題なし、と…」
-					DATAFORM 「地獄の妖精もあれ以降は問題なし、と…」
-					DATAFORM 「外の世界の影響…？　これ…ちょっと変ね…」
-					DATALIST
-						DATAFORM 「御阿礼の子…こんなことが…」
-						DATAFORM 「そろそろ受け入れる準備も考えないと…」
-					ENDLIST
-					DATALIST
-						DATAFORM 「中有の道…ちょっとこの売上はまずいわね…」
-						DATAFORM 「本格的にテコ入れ、必要かしら…」
-					ENDLIST
-					DATALIST
-						DATAFORM 「冥界の幽霊たちもおとなしくしてますね…」
-						DATAFORM 「彼女に任せておけば、まあ問題ないでしょう」
-					ENDLIST
-					DATALIST
-						DATAFORM 「畜生界に変わった動き、ね…」
-						DATAFORM 「なるべく干渉は避けたいですが…」
-					ENDLIST
-					DATALIST
-						DATAFORM 「うわぁ…なによ…このいいかげんな報告書…」
-						DATAFORM 「……誰が書いたかは、丸わかりね」
-					ENDLIST
-					DATALIST
-						DATAFORM 「うーん…これでは肝心の内容が…」
-						DATAFORM 「あの子も忘れっぽいところさえなければ、百点満点なのに…」
-					ENDLIST
-					DATALIST
-						DATAFORM 「強い恨みを持った怨霊が冥界に…」
-						DATAFORM 「…もうしばらく、彼女たちに任せておきましょうか」
-					ENDLIST
-					DATALIST
-						DATAFORM 「黒い水が旧地獄にも、ですか…」
-						DATAFORM 「少し調査が必要かしら…」
-					ENDLIST
-					DATALIST
-						DATAFORM 「茨華仙の件も一件落着、と…」
-						DATAFORM 「あとは小町の報告書…大丈夫かしら…」
-					ENDLIST
-					DATALIST
-						DATAFORM 「えぇ…申請書類、後いくついるのよこれ…」
-						DATAFORM 「死神の人助け…後始末も大変ね…」
-					ENDLIST
-					DATALIST
-						DATAFORM 「鯨呑亭から例の亡霊を無事連れ戻せた、と…」
-						DATAFORM 「結局は小町のサボりのせいじゃない…」
-					ENDLIST
-				ENDDATA
-				PRINTFORMDL 映姫は\@ CFLAG:30:衣装一時変更 == 62 ? 心を無にして # \@大量の事務仕事を片付けている
+				IF CFLAG:30:衣装一時変更 != 62 && !RAND:22
+					PRINTFORML 「中有の道にも何か名物があればテコ入れになるかしら…」
+					PRINTFORML 「中有の道…屋台……彼岸、三途の川……地獄…」
+					PRINTFORMW 「名物………地獄名物……」
+					PRINTFORML 「…………！！　これ、いけるかしら…」
+					PRINTFORMDL どうやら閻魔様は何か思いついたらしい…
+				ELSE
+					PRINTDATAL
+						DATAFORM 「こちらは裁決済み…と。こちらは…」
+						DATAFORM 「よし、こっちが終わったから次は…」
+						DATAFORM 「この数字…何かおかしいわね…」
+						DATAFORM 「ん？　前にも似た報告があったような…」
+						DATAFORM 「さて、次はと…」
+						DATAFORM 「今日中に、ここまではやっておかないと…」
+						DATAFORM 「地底の怨霊は特に問題なし、と…」
+						DATAFORM 「旧都の方は任せて問題なし、と…」
+						DATAFORM 「地獄の妖精もあれ以降は問題なし、と…」
+						DATAFORM 「外の世界の影響…？　これ…ちょっと変ね…」
+						DATALIST
+							DATAFORM 「御阿礼の子…こんなことが…」
+							DATAFORM 「そろそろ受け入れる準備も考えないと…」
+						ENDLIST
+						DATALIST
+							DATAFORM 「中有の道…ちょっとこの売上はまずいわね…」
+							DATAFORM 「本格的にテコ入れ、必要かしら…」
+						ENDLIST
+						DATALIST
+							DATAFORM 「冥界の幽霊たちもおとなしくしてますね…」
+							DATAFORM 「彼女に任せておけば、まあ問題ないでしょう」
+						ENDLIST
+						DATALIST
+							DATAFORM 「畜生界に変わった動き、ね…」
+							DATAFORM 「なるべく干渉は避けたいですが…」
+						ENDLIST
+						DATALIST
+							DATAFORM 「うわぁ…なによ…このいいかげんな報告書…」
+							DATAFORM 「……誰が書いたかは、丸わかりね」
+						ENDLIST
+						DATALIST
+							DATAFORM 「うーん…これでは肝心の内容が…」
+							DATAFORM 「あの子も忘れっぽいところさえなければ、百点満点なのに…」
+						ENDLIST
+						DATALIST
+							DATAFORM 「強い恨みを持った怨霊が冥界に…」
+							DATAFORM 「…もうしばらく、彼女たちに任せておきましょうか」
+						ENDLIST
+						DATALIST
+							DATAFORM 「黒い水が旧地獄にも、ですか…」
+							DATAFORM 「少し調査が必要かしら…」
+						ENDLIST
+						DATALIST
+							DATAFORM 「茨華仙の件も一件落着、と…」
+							DATAFORM 「あとは小町の報告書…大丈夫かしら…」
+						ENDLIST
+						DATALIST
+							DATAFORM 「えぇ…申請書類、後いくついるのよこれ…」
+							DATAFORM 「死神の人助け…後始末も大変ね…」
+						ENDLIST
+						DATALIST
+							DATAFORM 「鯨呑亭から例の亡霊を無事連れ戻せた、と…」
+							DATAFORM 「結局は小町のサボりのせいじゃない…」
+						ENDLIST
+					ENDDATA
+					PRINTFORMDL 映姫は\@ CFLAG:30:衣装一時変更 == 62 ? 心を無にして # \@大量の事務仕事を片付けている
+				ENDIF
 				PRINTFORMW
 			;書類整理
 			CASE 1020 TO 1139
@@ -3098,6 +3149,11 @@ IF LOCAL
 			PRINTFORMDW 凄まじい快感に晒され楽園の閻魔も肉欲に咽び泣く一匹の雌に堕ちてしまったようだ…
 			CALL HPH_PRINT("「――――っっHPHHPH……――っHPH」", "L")
 			PRINTFORMDW 心配して%CALLNAME:MASTER%が身体に触れるとそれだけで映姫は軽くイってしまった…
+		;攻守交代後即終了
+		ELSEIF TCVAR:30:362
+			TCVAR:30:362 = 0
+			CALL KIGEN_CHANGE(30, 100, -1)
+			PRINTFORMW 「……いじわる」
 		;今回絶頂無し＠射精回数で変化
 		ELSEIF TCVAR:30:390 + TCVAR:30:391 + TCVAR:30:392 + TCVAR:30:393 == 0
 			IF TCVAR:30:394 == 0
@@ -3374,7 +3430,7 @@ IF LOCAL
 			PRINTFORMW 「………！！」
 			SELECTCASE RAND:3
 				CASE 0
-					PRINTFORML 「ごほっ！ごほ、ごほっ…！」
+					PRINTFORML 「ごほっ！　ごほ、ごほっ…！」
 					PRINTFORML 「…おほん。失礼……続けますよ」
 					PRINTFORMDL 無理やり咳き込むことでなんとかごまかそうとしている
 					PRINTFORMDL 事情を知りながら見ていると笑ってしまう光景だ
@@ -5125,10 +5181,12 @@ IF LOCAL
 			LOCALS += "さん"
 	ENDIF
 	;同棲中におはよう口上通してるなら最後に会った日をリセット
+	[SKIPSTART]
 	IF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置 && TCVAR:30:373
 		TCVAR:30:今日会ったか = 1
 		CFLAG:30:最後に会った日 = DAY
 	ENDIF
+	[SKIPEND]
 	;今日会っていなければおやすみ口上フラグ折っておく
 	SIF TCVAR:30:今日会ったか == 0
 		CFLAG:1605 = 0

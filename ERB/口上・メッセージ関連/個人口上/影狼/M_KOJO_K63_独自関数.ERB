@@ -1725,7 +1725,45 @@ CASE 3
 ENDSELECT
 RETURN 1
 ;━━━━━━━━━━━━━━━━━━━━━━━━━
+;デイリーイベントの発生
 ;━━━━━━━━━━━━━━━━━━━━━━━━━
+@K63_職場見学
+;通い狼発生済み
+SIF !GETBIT(FLAG_DAILY_EV28, 0)
+	RETURN
+;前回から10日以上経ってないと駄目
+SIF DAY - FLAG_DAILY_EV29_LASTTIME < 10
+	RETURN
+SIF MARK:[[影狼]]:反発刻印
+	RETURN
+SIF ABL:[[わかさぎ姫]]:親密 < 3 || ABL:[[蛮奇]]:親密 < 3
+	RETURN
+TCVAR:354 = 1
+;初回
+IF !GETBIT(FLAG_DAILY_EV29, 0)
+	PRINTFORML 「蛮奇は人里の料理屋で人間のふりして働いてるらしいのよね」
+	PRINTFORML 「姫と行ってみたいんだけど、やっぱりちょっと怖くって……%CALLNAME:MASTER%がエスコートしてくれない？」
+	CALL ASK_YN("喜んで","ちょっと無理")
+	IF !RESULT
+		CALL SPTALK, [[影狼]], "笑顔", 0, @"「本当？じゃあ今夜、人里からちょっと離れたところで待ち合わせね！」", 1 
+		CALL COLORMESSAGE(@"一日の終了時にイベントが発生します（実際に移動する必要はありません）",C_YELLOW,2)
+		CFLAG:[[影狼]]:1005 = 1
+		CALL KIGEN_CHANGE(TARGET,100,1)
+	ELSE
+		PRINTFORML 「そう…気が変わったら教えてね」
+	ENDIF
+ELSE
+	PRINTFORML 「そうそう、また例の店に行きたいんだけど、今夜都合つく？」
+	CALL ASK_YN("大丈夫","今夜は無理")
+	IF !RESULT
+		CALL SPTALK, [[影狼]], "笑顔", 0, @"「じゃあ今夜、いつもの場所でね」", 1 
+		CALL COLORMESSAGE(@"一日の終了時にイベントが発生します（実際に移動する必要はありません）",C_YELLOW,2)
+		CFLAG:[[影狼]]:1005 = 1
+		CALL KIGEN_CHANGE(TARGET,100,1)
+	ELSE
+		PRINTFORML 「じゃあまた日を改めて、ね」
+	ENDIF
+ENDIF
 ;━━━━━━━━━━━━━━━━━━━━━━━━━
 ;━━━━━━━━━━━━━━━━━━━━━━━━━
 ;━━━━━━━━━━━━━━━━━━━━━━━━━

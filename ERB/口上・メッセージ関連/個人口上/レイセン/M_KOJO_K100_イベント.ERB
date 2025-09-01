@@ -19,6 +19,7 @@
 ;日常系;CFLAG:100:1001 コーヒーを飲ませた回数
 ;日常系;CFLAG:100:1002 押し倒し論外
 ;日常系;CFLAG:100:1003 初回川の字で寝る
+;日常系;CFLAG:100:1004 一周で一回だけ表示される会話
 ;
 ;日常系;TCVAR:100:350 一日一回お茶淹れ口上
 ;日常系;TCVAR:100:351 一日一回休憩時に桃くれる
@@ -54,10 +55,12 @@
 
 ;CFLAG:押し倒し禁止に1を入れると自分から押し倒してこなくなります
 ;以下は恋慕かセフレがつくまで押し倒してこなくなる使用例
-IF !TALENT:100:恋慕
-	CFLAG:100:押し倒し禁止 = 1
-ELSE
+
+;恋慕かつ欲求不満度８０％以上じゃないと押し倒してこない
+IF TALENT:100:恋慕 && CFLAG:100:溜まってる度 >= 800
 	CFLAG:100:押し倒し禁止 = 0
+ELSE
+	CFLAG:100:押し倒し禁止 = 1
 ENDIF
 
 ;日記用。KOJO_DAIRY_K100.ERBを使うならコメントアウトを外すこと。
@@ -114,7 +117,7 @@ IF GET_MAPID(CFLAG:MASTER:現在位置) == MAIN_MAP && MAIN_MAP == 10
 	PRINTFORMW 「……あっ！貴方が綿月様の仰っていた方ですね。すっかり忘れてました」
 	PRINTFORMW 「確かお名前は……」
 	CALL NAME_SET_K100
-	PRINTFORMW 「そう、%MASTERNAME:100%でしたね。私はレイセンといいます 月の防衛隊に所属する兎です」
+	PRINTFORMW 「そう、%MASTERNAME:100%でしたね。私は%CALLNAME:TARGET%といいます 月の防衛隊に所属する兎です」
 	PRINTFORMW 「%MASTERNAME:100%が月に滞在している間は身の回りのお世話をするよう、綿月様から指示されているので…」
 	PRINTFORMW 「なにかあれば、私に仰せ付けください」
 	PRINTFORMDW ペコリとお辞儀をする%CALLNAME:TARGET%に、%CALLNAME:MASTER%は『そんなに畏まらなくてもいい』と声を掛ける
@@ -123,31 +126,55 @@ IF GET_MAPID(CFLAG:MASTER:現在位置) == MAIN_MAP && MAIN_MAP == 10
 	PRINTFORMDW なんとも調子の良いことだ……%CALLNAME:MASTER%はそんなことを思いながら、この少女とどう接していくかの算段を立て始めた……
 ;それ以外
 ELSE
-	PRINTFORMDW 道を歩いていた%CALLNAME:MASTER%が不意に空を見上げると、光る何かが動いているのが見えた
-	PRINTFORMDW 流れ星か何かだろうか…いや、こっちに近付いてきてないか…？…そう呑気に観察していると…
-	PRINTL
-	SETCOLOR 0xFF0000
-	PRINTFORML ゴッ
-	RESETCOLOR
-	PRINTW
-	PRINTFORMDW ………
-	PRINTFORMDW ……
-	PRINTFORMDW …
-	SETCOLOR 0xCCDFFF
-	PRINTFORMW 「……ぁ…気が付きましたか？」
-	PRINTFORMDW %CALLNAME:MASTER%が目を覚ますと、兎の妖怪？に膝枕をされていた
-	PRINTFORMDW なにが起きたのだろうか…記憶が曖昧で思い出せない
-	PRINTFORMW 「すみません…着地する時に、貴方を踏ん付けてしまったみたいで…」
-	PRINTFORMW 「ええっと、貴方のお名前は…」
-	CALL NAME_SET_K100
-	PRINTFORMW 「%MASTERNAME:100%ですね。私はレイセンといいます。月に住んでいる兎です」
-	PRINTFORMDW 月に住む兎…ということは、空から降って来たのはこの少女なのだろう
-	PRINTFORMDW よく見れば可愛らしい顔をしている。こんな出会い方でなければきっと……
-	PRINTFORMDW ………
-	PRINTFORMW 「あっ………また気絶しちゃった…どうしよう」
-	PRINTFORMDW %CALLNAME:TARGET%は途方に暮れながらも、%CALLNAME:MASTER%が再び意識を取り戻すまで介抱を続けた……
-	RESETCOLOR
-	BASE:MASTER:体力 -= 500
+	;あなたが女
+	IF TALENT:MASTER:性別 != 2
+		PRINTFORMDW %CALLNAME:MASTER%が道を歩いていると、誰かが行き倒れているのを発見した
+		PRINTFORMDW まさか死体だろうか……恐る恐る近付いてみる。どうやら生きているようだ
+		PRINTFORMDW 外の世界の学生を思わせる制服、そして兎の耳と尻尾
+		PRINTFORMDW 似たような子を見たことがある。この子もそれと同類なのだろうか
+		PRINTFORMDW もしそうだとしたら人喰い妖怪ではなさそうなので、%CALLNAME:MASTER%は暫く看病してあげることにした
+		PRINTFORMDW ………
+		PRINTFORMW 「……うーん……あれ、ここは……」
+		PRINTFORMDW 数十分経った頃だろうか、ようやく妖怪の少女が目を覚ました
+		PRINTFORMW 「あ、え、私、膝枕されてる……？」
+		PRINTFORMDW %CALLNAME:MASTER%が事情を説明すると、彼女は『あー』と間の抜けた声を上げた
+		PRINTFORMW 「はぁ……またスペースデブリに当たっちゃったのかなぁ……」
+		PRINTFORMW 「えっと、ありがとうございます。……看病、してくれたんですよね？」
+		PRINTFORMW 「貴女のお名前は……」
+		CALL NAME_SET_K100
+		PRINTFORMW 「%MASTERNAME:100%ですね。私の名前は%CALLNAME:TARGET%といいます」
+		PRINTFORMDW それはそうと、いつまで膝枕すればいいのだろうか
+		PRINTFORMW 「……っあ、す、すみませんっ！」
+		PRINTFORMDW ようやく状況に気付いたらしい%CALLNAME:TARGET%がガバッと飛び起きる
+		PRINTFORMDW 顔を真っ赤にして恥ずかしがる姿を、%CALLNAME:MASTER%はとても可愛らしく思った
+	;あなたが男
+	ELSE
+		PRINTFORMDW 道を歩いていた%CALLNAME:MASTER%が不意に空を見上げると、光る何かが動いているのが見えた
+		PRINTFORMDW 流れ星か何かだろうか…いや、こっちに近付いてきてないか…？…そう呑気に観察していると…
+		PRINTL
+		SETCOLOR 0xFF0000
+		PRINTFORML ゴッ
+		RESETCOLOR
+		PRINTW
+		PRINTFORMDW ………
+		PRINTFORMDW ……
+		PRINTFORMDW …
+		SETCOLOR 0xCCDFFF
+		PRINTFORMW 「……ぁ…気が付きましたか？」
+		PRINTFORMDW %CALLNAME:MASTER%が目を覚ますと、兎の妖怪？に膝枕をされていた
+		PRINTFORMDW なにが起きたのだろうか…記憶が曖昧で思い出せない
+		PRINTFORMW 「すみません…着地する時に、貴方を踏ん付けてしまったみたいで…」
+		PRINTFORMW 「ええっと、貴方のお名前は…」
+		CALL NAME_SET_K100
+		PRINTFORMW 「%MASTERNAME:100%ですね。私は%CALLNAME:TARGET%といいます。月に住んでいる兎です」
+		PRINTFORMDW 月に住む兎…ということは、空から降って来たのはこの少女なのだろう
+		PRINTFORMDW よく見れば可愛らしい顔をしている。こんな出会い方でなければきっと……
+		PRINTFORMDW ………
+		PRINTFORMW 「あっ………また気絶しちゃった…どうしよう」
+		PRINTFORMDW %CALLNAME:TARGET%は途方に暮れながらも、%CALLNAME:MASTER%が再び意識を取り戻すまで介抱を続けた……
+		RESETCOLOR
+		BASE:MASTER:体力 -= 500
+	ENDIF
 ENDIF
 RETURN 1
 
@@ -174,7 +201,7 @@ IF LOCAL
 		PRINTFORMW 「ふぅ…今日も楽しかったなぁ」
 		PRINTFORMDW 『そう思ったならお礼にキスの一つでも欲しい』%CALLNAME:MASTER%は冗談を言ってみる
 		PRINTFORMW 「…%MASTERNAME:100%」
-		PRINTFORMDW 『冗談だ』%CALLNAME:MASTER%がそう言おうとすると……
+		PRINTFORMDW 『冗談』%CALLNAME:MASTER%がそう言おうとすると……
 		PRINTFORMW 「……ん…ちゅ…」
 		PRINTFORMDW %CALLNAME:TARGET%が唇を重ねてきた
 		PRINTFORMW 「…ふぁ…えへへ、キス…しちゃった」
@@ -202,7 +229,7 @@ IF LOCAL
 		PRINTFORMW 「あ、あの、その、えっと…きょ、今日はその…た、たた、楽ッ」
 		PRINTFORMDW %CALLNAME:MASTER%は%CALLNAME:TARGET%の言葉を黙って聞いている
 		PRINTFORMW 「……う、受け取ってください！」
-		PRINTFORMDW %CALLNAME:TARGET%は精一杯背伸びをすると、%CALLNAME:MASTER%の唇に自らのものを重ねた
+		PRINTFORMDW %CALLNAME:TARGET%はギュッと目を瞑ると、%CALLNAME:MASTER%の唇に自らのものを重ねた
 		PRINTFORMW 「～～～っ」
 		PRINTFORMDW 『ちゅっ』というより『ぶちゅっ』といった感じのロマンチックとは程遠いキス
 		PRINTFORMDW それでも、%CALLNAME:TARGET%が自ら唇を捧げてくれたことが%CALLNAME:MASTER%は嬉しかった
@@ -211,7 +238,7 @@ IF LOCAL
 		PRINTFORMW 「…キス、しちゃいましたね…私達」
 		PRINTFORMDW 『うん』%CALLNAME:MASTER%はただ頷く
 		PRINTFORMW 「……その、どうしましょう」
-		PRINTFORMDW 『帰ろう』
+		PRINTFORMDW 『帰ろうか』
 		PRINTFORMW 「……そうですね」
 		PRINTFORMDW %CALLNAME:MASTER%が手を差し出すと、%CALLNAME:TARGET%は頬を染めながらそれを握り返す
 		PRINTFORMDW 何はともあれ、関係は進展したようだ……
@@ -339,7 +366,7 @@ IF LOCAL
 		IF TALENT:恋慕
 			PRINTFORML 「……もう、いいよね」
 			PRINTFORML 「私、%MASTERNAME:100%と喧嘩してるの…辛くなってきちゃった」
-			PRINTFORMDL 『自分もだ』%CALLNAME:MASTER%がそう言うと%CALLNAME:TARGET%はクスリと笑みを浮かべた
+			PRINTFORMDL 『同じく』%CALLNAME:MASTER%がそう言うと%CALLNAME:TARGET%はクスリと笑みを浮かべた
 			PRINTFORML 「もう、それならあんなことしなければよかったのに…でも、そういう所が%MASTERNAME:100%らしいよね」
 			PRINTFORMDW 二人で笑い合いながら、帰路についた……
 		ELSE
@@ -357,7 +384,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		IF TALENT:恋慕
 			PRINTFORML 「…ねえ、どうしてあんなことしたの？」
-			PRINTFORMDL 『どうかしていたのかもしれない』%CALLNAME:MASTER%がそう言うしかなかった
+			PRINTFORMDL 『どうかしていたのかもしれない』%CALLNAME:MASTER%はそう言うしかなかった
 			PRINTFORMW 「あの時の%MASTERNAME:100%、凄く怖かったから……でも…そっか。うん、わかった」
 		ELSE
 			PRINTFORML （…%MASTERNAME:100%、今日は優しかったなぁ…）
@@ -373,7 +400,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 3
 		IF TALENT:恋慕
 			PRINTFORML 「…今日は、ありがとう」
-			PRINTFORMDL %CALLNAME:MASTER%は『楽しかったか？』と%CALLNAME:TARGET%に聞いてみた
+			PRINTFORMDL %CALLNAME:MASTER%は『楽しかった？』と%CALLNAME:TARGET%に聞いてみた
 			PRINTFORMW 「………うん」
 		ELSE
 			PRINTFORML 「……えっと、それじゃあ…また」
@@ -393,15 +420,29 @@ RETURN 1
 ;==================================================
 @REISEN_ENCOUNTER
 IF TALENT:恋慕
-	PRINTFORML 「あ、%MASTERNAME:100%！」
-	PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%に気付くと、頬を染め嬉しそうに駆け寄ってきた
-	PRINTFORMDL その様があまりにも可愛らしかったので、%CALLNAME:MASTER%はペットにするように優しく頭を撫でてやった
-	PRINTFORMW 「あぅ…くすぐったいよぉ…」 
+	IF !RAND:5
+		PRINTFORMDL どうやら%CALLNAME:TARGET%はまだこちらに気付いていないようだ
+		PRINTFORMDL %CALLNAME:MASTER%は背後からそっと近付くと、%TEXTR("ギュッとレイセンを抱き締めた/うなじに息を吹きかけた/『ワッ』と大きな声で驚かした/")%
+		PRINTFORML 「ひゃああっ？！！ あ、%MASTERNAME:100%…？」 
+		PRINTFORML 「もう、急に驚かすなんて酷いよっ」 
+		PRINTFORMDW %CALLNAME:MASTER%は『ごめんごめん』と謝りながら、次はいつやろうかと考えを巡らせていた
+	ELSE
+		PRINTFORML 「あ、%MASTERNAME:100%！」
+		PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%に気付くと、頬を染め嬉しそうに駆け寄ってきた
+		PRINTFORMDL その様があまりにも可愛らしかったので、%CALLNAME:MASTER%はペットにするように優しく頭を撫でてやった
+		PRINTFORMW 「あぅ…くすぐったいよぉ…」 
+	ENDIF
 ELSEIF TALENT:思慕
-	PRINTFORML 「%MASTERNAME:100%、来てくれたんですか？」
-	PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%を視止めると、パッと顔を輝かせた
-	PRINTFORMDL %CALLNAME:MASTER%は、『そんなに会いたかったのか？』と彼女を揶揄った……
-	PRINTFORMW 「そ、そういうわけじゃあないですけど……でも、嬉しいです」 
+	SELECTCASE RAND:2
+		CASE 0
+			PRINTFORML 「あ、%MASTERNAME:100%。元気してます？」
+			PRINTFORMDW %CALLNAME:MASTER%を見かけた%CALLNAME:TARGET%が気さくに挨拶してきた
+		CASE 1
+			PRINTFORML 「%MASTERNAME:100%、来てくれたんですか？」
+			PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%を視止めると、パッと顔を輝かせた
+			PRINTFORMDL %CALLNAME:MASTER%は、『そんなに会いたかった？』と彼女を揶揄った……
+			PRINTFORMW 「そ、そういうわけじゃあないですけど……でも、嬉しいです」 
+	ENDSELECT
 ELSE
 	PRINTFORM 「あ、%MASTERNAME:100% 
 	;TIME:2で朝昼晩を選択
@@ -459,7 +500,7 @@ IF LOCAL
 			IF TALENT:恋慕
 				PRINTFORML 「あ、%MASTERNAME:100%。お風呂入ってたの？」
 				PRINTFORMDL %CALLNAME:MASTER%が湯舟でくつろいでいると、%CALLNAME:TARGET%が入ってきた
-				PRINTFORMDL 『すぐに上がる』%CALLNAME:MASTER%はそう言い立ち上がろうとするが……
+				PRINTFORMDL 『すぐに上がるから』%CALLNAME:MASTER%はそう言い立ち上がろうとするが……
 				PRINTFORML 「背中流してあげるね♪」
 				PRINTFORMDW 結局、二人で入ることになってしまった
 			ELSE
@@ -593,8 +634,8 @@ IF LOCAL
 					PRINTFORMDW 甲斐甲斐しく世話を焼いてくれる彼女を%CALLNAME:MASTER%は有難いなぁと思った
 				ELSE
 					PRINTFORMDL ……なぜ彼女が自分の部屋にいるのだろうか 
-					PRINTFORML 「…えっとね、その…%MASTERNAME:100%に会いたくなって、きちゃった」
-					PRINTFORMDW 可愛いやつめ……
+					PRINTFORML 「えっとね、その…%MASTERNAME:100%に会いたくなって、きちゃった」
+					PRINTFORMW 「……迷惑…だったかな…？」
 				ENDIF
 			ELSE
 				PRINTFORML 「あ、おはようございます」
@@ -1744,12 +1785,12 @@ IF LOCAL
 		PRINTFORMDW 宙には、青々とした地球が浮かんでいる
 		PRINTFORMW 「最近、%MASTERNAME:100%のことばかり考えてる気がするなぁ…」
 		PRINTFORMW 「……今、何してるのかな」
-		PRINTFORMDW 彼も、私を想って地上から月を見てくれているのだろうか
+		PRINTFORMDW あの人も、私を想って地上から月を見てくれているのだろうか
 		PRINTFORMDW だとしたら、それはとても素敵なことだと思う
 		PRINTFORMW 「…そういえば、地上では月が綺麗ですねって言葉があるんだっけ」
 		PRINTFORMW 「……確か意味は…」
 		PRINTL 
-		CALL COLORMESSAGE(@"――貴方のことが好きです――",C_PINK,1,1)
+		CALL COLORMESSAGE(@"――あなたのことが好きです――",C_PINK,1,1)
 		PRINTW
 		PRINTFORML 「………」
 		PRINTW
@@ -1819,25 +1860,49 @@ RETURN 1
 ;ARG:1に自慰種類
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
 	;通常自慰
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML  
+		;恋慕
+		IF TALENT:恋慕
+			CALL HPH_PRINT,@"「ぁ…んん…っHPH %MASTERNAME:100%…HPH」","L"
+			PRINTFORMDL 膣の浅い所を指で掻き回しながら、想い人の名を呼び続ける%CALLNAME:TARGET%
+			CALL HPH_PRINT,@"「イッちゃう…っHPH あ、ぁあ……っHPH」","L"
+			PRINTFORMDL いくら自身を慰めても、%CALLNAME:MASTER%のことを思うだけで身体が疼く
+			PRINTFORMDW 気が付けば、絶頂の余韻も抜けきらない内に%CALLNAME:TARGET%は再び自慰を始めていた……
+		;思慕
+		ELSEIF TALENT:思慕
+			CALL HPH_PRINT,@"「ん…ん、ん……っHPH」","L"
+			PRINTFORMDL %CALLNAME:TARGET%は好きな人に抱かれる妄想をしながら、敏感なクリトリスを指の腹で捏ね回している
+			CALL HPH_PRINT,@"「こんなこと、いけないのに……HPH」","L"
+			CALL HPH_PRINT,@"「ひぁ、ん…っHPH %MASTERNAME:100%、すき……HPH」","W"
+			PRINTFORMDW 達するまでの十数分、静かな空間に%CALLNAME:MASTER%を呼ぶ声と蜜音が響き続けた……
+		;それ以外
+		ELSE
+			CALL HPH_PRINT,@"「……っ…ん……ふぅ……HPH」","L"
+			PRINTFORMDL %CALLNAME:TARGET%は誰にも聞かれないよう声を押し殺しながら一人遊びをしている
+			PRINTFORML （鍵も掛けたし……誰にも聞かれないよね……）
+			CALL HPH_PRINT,@"「ん、ぅ……っHPH ふぁ、ぁぁ……っHPH」","W"
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;同室時自慰
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORML  
+		CALL HPH_PRINT,@"「ん……んぅ……っHPH ふぅ……ぅう……っHPH」","L"
+		PRINTFORMDL 最愛の人が目の前に居るにも拘わらず抱いて貰えないもどかしさを感じながら、%CALLNAME:TARGET%は一人自らを慰める
+		CALL HPH_PRINT,@"（ぁぁ…起きちゃうかもしれないのに……ダメ、止まらない……っHPH）","L"
+		PRINTFORMDL %CALLNAME:MASTER%を起こさないように声を押し殺しながら、しかし心のどこかで起きるのを期待しながら
+		PRINTFORMDW %CALLNAME:TARGET%はクチュクチュと音を立てて蜜穴を指で掻き回していった……
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2043,7 +2108,7 @@ IF LOCAL
 		PRINTFORMDW まだ膨らんでもいないが、確かに二人の子がここにいるのだ
 		PRINTFORMW 「私、良いお母さんになれるように頑張るね」
 		PRINTFORMW 「もちろん、%MASTERNAME:100%も頑張らないとダメだよ？」
-		PRINTFORMDW 『当然だ』%CALLNAME:MASTER%は任せろとばかり胸を張る
+		PRINTFORMDW 『当然』%CALLNAME:MASTER%は任せろとばかり胸を張る
 		PRINTFORMW 「だって、よかったね♪」
 		PRINTFORMDW 優しくお腹の子に語り掛ける%CALLNAME:TARGET%の表情は、母親のそれだった
 		;エンディング風
@@ -2196,8 +2261,8 @@ IF LOCAL
 		PRINTFORMDW 我が子は%CALLNAME:MASTER%のことなど気にした様子もなく、夢中になって母乳を飲んでいる
 		PRINTFORMW 「良い母親になれるかはまだ分かりませんけど…でも、精一杯頑張ります」
 		PRINTFORMW 「この子の為にも……」
-		PRINTFORMDW 『自分も出来るだけ協力する』%CALLNAME:MASTER%がそう言うと%CALLNAME:TARGET%は笑みを浮かべた
-		PRINTFORMW 「はい、よろしくお願いしますね …お父さん♪」
+		PRINTFORMDW 『出来るだけ協力する』%CALLNAME:MASTER%がそう言うと%CALLNAME:TARGET%は笑みを浮かべた
+		PRINTFORMW 「はい、よろしくお願いしますね …あなた♪」
 		PRINTFORMDW その言葉が、%CALLNAME:MASTER%は少しだけ気恥ずかしかった……
 		RETURN 1
 	ENDIF
@@ -2213,8 +2278,8 @@ IF LOCAL
 		PRINTFORMDW 我が子は%CALLNAME:MASTER%のことなど気にした様子もなく、夢中になって母乳を飲んでいる
 		PRINTFORMW 「良い母親になれるかはまだ分かりませんけど…でも、精一杯頑張ります」
 		PRINTFORMW 「この子の為にも……」
-		PRINTFORMDW 『自分も出来るだけ協力する』%CALLNAME:MASTER%がそう言うと%CALLNAME:TARGET%は笑みを浮かべた
-		PRINTFORMW 「はい、よろしくお願いしますね …お父さん♪」
+		PRINTFORMDW 『出来るだけ協力する』%CALLNAME:MASTER%がそう言うと%CALLNAME:TARGET%は笑みを浮かべた
+		PRINTFORMW 「はい、よろしくお願いしますね …あなた♪」
 		PRINTFORMDW その言葉が、%CALLNAME:MASTER%は少しだけ気恥ずかしかった……
 		RETURN 1
 	ENDIF
