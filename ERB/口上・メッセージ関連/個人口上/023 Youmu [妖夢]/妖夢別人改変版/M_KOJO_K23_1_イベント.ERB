@@ -1902,7 +1902,7 @@ IF LOCAL
 				ENDIF
 				PRINTFORML 、ありがとうございました！」
 			ELSE
-				PRINTFORML 「%TEXTR("手伝って/お力添え/")%いただき、ありがとうございました！」
+				PRINTFORML 「%TEXTR("手伝って/お力添え/")%いただき、ありがとうございました」
 			ENDIF
 			PRINTFORMW 妖夢は深々と%CALLNAME:MASTER%にお辞儀をした
 		;手伝ってない
@@ -1967,7 +1967,7 @@ RETURN 1
 ;口上主はTARGET
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 
 IF LOCAL
@@ -1986,10 +1986,46 @@ IF LOCAL
 	;-------------------------------------------------
 	;逢瀬終了（ウフフ終了時）
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORML
+		IF TALENT:恋慕
+			IF FLAG:時間停止
+			
+			ELSEIF BASE:MASTER:体力 <= (MAXBASE:MASTER:体力 / 2) && RAND:2 == 0
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「%CALLNAME:MASTER%さん、あまりご無理はなさらないで下さい……」
+						PRINTFORML 「求めていただける事自体は嬉しいですけど、体調が優れない時はどうかご自愛を」
+					CASE 1
+						PRINTFORML 「おや？　%CALLNAME:MASTER%さん、些か顔色が……」
+						PRINTFORML 「配慮に欠けていました、申し訳ありません……私でしたら時間の限りお供しますので、少し休まれて下さい」
+				ENDSELECT
+				PRINTFORMW 妖夢が心配そうに%CALLNAME:MASTER%の顔を覗き込んでいる……
+			ELSEIF CFLAG:23:溜まってる度 > 750
+				PRINTDATAL
+					DATAFORM 「……って、あれ！？　お、終わり……？　ぃ、いえ、特に不満は……」
+					DATAFORM （……ま、まだ身体が、疼く……でもはしたない女と思われたくは……）
+					DATAFORM 「え～っと……もしかしてこの後急ぎのご用事が……？」
+				ENDDATA
+				PRINTFORMW 妖夢は顔を赤らめて自らの肩を抱いている……
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						CALL HPH_PRINT,@"「ふう……ありがとうございました、%CALLNAME:MASTER%さん。すごく、良かったです……HPH」","L"
+					CASE 1
+						CALL HPH_PRINT,@"「稚拙な言ではありますが……とても満ち足りた気分です。是非、また……HPH」","L"
+					CASE 2
+						PRINTFORML 「少しだけ、こうして寄り添っていても――ぁ……えへへ……」
+				ENDSELECT
+				PRINTFORMW 照れくさそうに%CALLNAME:MASTER%へと向けられた微笑が、事後の倦怠感をより心地よい物へと変えてくれた
+			ENDIF
+		ELSE
+			PRINTDATAW
+				DATAFORM 「……どうしてこの場で貴方を叩き斬る事ができないんでしょうね？」
+				DATAFORM （やっと終わった……）
+			ENDDATA
+		ENDIF
 		RETURN 1
 	ENDIF
 	;その他
@@ -1997,7 +2033,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;事後描写
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		;-------------------------------------------------
@@ -2030,10 +2066,19 @@ IF LOCAL
 		;-------------------------------------------------
 		;服を着る
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 4
-			PRINTFORML
+			IF TALENT:恋慕
+				PRINTDATAL
+					DATAFORM 「あっ……少々お待ちください、ここが皴に――」
+					DATAFORM 「ここをこうして――はい、最近は殿方の召し物についても学んでいまして」
+				ENDDATA
+				PRINTFORMW 手早く自身の身形を整えた妖夢が%CALLNAME:MASTER%の身支度を手伝ってくれた
+			ELSE
+				PRINTFORML 「…………」
+				PRINTFORMW 妖夢は%CALLNAME:MASTER%の方を警戒しながら身形を整えている……
+			ENDIF
 			RETURN 1
 		ENDIF
 	ENDIF
@@ -2690,7 +2735,7 @@ RETURN 1
 ;ARG:1に自慰種類
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
@@ -2699,44 +2744,88 @@ IF LOCAL
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML  
+		IF TALENT:恋慕
+			IF CFLAG:1 > 0 && RAND:2 == 0
+				PRINTFORML 「くぅ……っ……こんな、私の、指じゃ……っ」
+				CALL HPH_PRINT,@"（でももう限界だし……これで、妥協するしかっ……うぁあHPH）","W"
+			ELSE
+				CALL HPH_PRINT,@"「……んうっ……%CALLNAME:MASTER%さん、ごめんなさいぃ……HPH」","L"
+				CALL HPH_PRINT,@"（%CALLNAME:MASTER%さんですると、すごく……ぅ、あ……ああぁHPH）","W"
+			ENDIF
+		ELSEIF TALENT:思慕
+			PRINTFORML 「……ん……くっ……ぁ……」
+			PRINTFORMW （どうして、%CALLNAME:MASTER%さんの事を……ざ、罪悪感が……）
+		ELSE
+			PRINTFORMW 「……っ……ぅ……こんな、浅ましい事……っ」
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;同室時自慰
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORML  
+		IF TALENT:恋慕
+			CALL HPH_PRINT,@"「……ん、ぅう……！　%CALLNAME:MASTER%さんが、お休みになっているのにぃ……HPH」","L"
+			CALL HPH_PRINT,@"「ご本人を前に我慢なんて……無理ぃいHPH イっ……くううぅHPH」","W"
+		ELSE
+			PRINTFORML 「……はあ、はっ……私はこんな状況で……何を……」
+			PRINTFORMW （もし起こしてしまったら、どう言い訳すれば……っ……）
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;中だし精液自慰
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-		PRINTFORML  
+		IF TALENT:恋慕 && CFLAG:1 > 0
+			CALL HPH_PRINT,@"「はあぁ……HPH 私のナカに、まだこんなに……HPH」","L"
+			CALL HPH_PRINT,@"（次に%CALLNAME:MASTER%さんとする時は、もっと射精していただけるようにしないと……っHPH）","W"
+		ELSE
+			PRINTFORML 「くうぅ……っ……どうして私が、こんな……っ」
+			PRINTFORMW （さっさと掻き出さないと、いけないのに……あっ……！）
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;無知持ち（自慰経験(調教自慰経験は差し引き)による分岐あり
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
 		LOCAL:2 = EXP:自慰経験 - EXP:調教自慰経験
 		;無知消去イベントあり（表示は一度だけ
 		IF LOCAL:1 >= 25
+			PRINTFORML （っ……こ、この行為が何なのか知らずにいるままなのは明らかに不健全……）
+			PRINTFORMW （聞くは一時の恥と言うし……かくなる上は……！）
+			PRINTFORML
+			PRINTFORML 「……し、失礼します幽々子様。夜分に申し訳ありません、どうしても伺いたい事がありまして……」
+			PRINTFORMW 「ええと、実は――」
+			PRINTFORML
+			PRINTFORMW 「……うぅ、そこまで笑われなくても……」
+			PRINTFORML
+			PRINTFORMW 「はい、はい……ん？」
+			PRINTFORMW 「――え。……えぇ！？　ぁ、あ～……そういう……」
+				IF TALENT:恋慕 && CFLAG:1 > 0
+					PRINTFORMW （こ、これはもしや……%CALLNAME:MASTER%さんとそういうコトをする前にはっきりさせておくべきだったのでは……！？）
+				ELSE
+					PRINTFORMW （と、兎も角……この件に関してはこれ以上の羞恥は無い筈。幽々子様には感謝しなければ……）
+				ENDIF
+
 		;地の文分岐。書きたい場合は[SKIPSTART][SKIPEND]を削除してください
-		[SKIPSTART]
 		ELSEIF LOCAL:1 >= 20
+			PRINTFORMW 「はぁ……はあ……指がっ、とまらない……っ……絶対、変なのにぃい……！」
 		ELSEIF LOCAL:1 >= 15
+			PRINTFORMW （もうこれくらいじゃないと……っ……ぁ、そろそろ、クる……ぅあ……！）
 		ELSEIF LOCAL:1 >= 10
+			PRINTFORMW （こんな事してたら、本が駄目に……けど……んっ、くぅう……！）
 		ELSEIF LOCAL:1 >= 5
-		[SKIPEND]
+			PRINTFORMW （こ、こんな所に使うべきではないのに……目が、チカチカする……っ）
 		ELSE
+			PRINTFORMW （なんだか、お腹の下の方が……変な感じ……）
 		ENDIF
 		PRINTFORML  
 		RETURN 1
@@ -2744,52 +2833,146 @@ IF LOCAL
 	;-------------------------------------------------
 	;陥落素質あり自慰中毒高め
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
 		;-------------------------------------------------
 		;Ｃ敏感orＣ感覚10以上
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
-			PRINTFORML  
+			IF TALENT:恋慕
+				IF CFLAG:1 > 0 && RAND:2 == 0
+					CALL HPH_PRINT,@"「んぃ、ああっHPH そこはっ、敏感ですからぁ」","L"
+					CALL HPH_PRINT,@"「そんなに激しく、摘まんだら――ぁ、くっ、うああああぁHPH」","L"
+				ELSE
+					PRINTFORML （んん、すうぅ……%CALLNAME:MASTER%さんがすぐ近くにいるようで、歯止めが……っ）
+					CALL HPH_PRINT,@"「ぁ、イっ……指が、つよっ……んん、くううううぅHPH」","L"
+				ENDIF
+				PRINTFORML
+				CALL HPH_PRINT,@"「はぁ、はあ……はぁー……HPH ……あっ！？　こっ、これは……！」","L"
+				PRINTFORMW （うわぁ……すごい濡れ方……ここまで没頭してしまうなんて……）
+			ELSE
+				PRINTFORML （……これを使うのはどうかと思うけど、こっちの方が気分は……）
+				PRINTFORML 「っ……もう、ちょっとで……っ…………っ！」
+				PRINTFORML
+				PRINTFORML 「はぁ、はぁ……あっ。あ～……」
+				PRINTFORMW （こんなに濡らしてしまうとは……とりあえず代えの敷布を……）
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		;Ｖ敏感orＶ感覚10以上
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 2
-			PRINTFORML  
+			IF TALENT:恋慕
+				IF CFLAG:1 > 0 && RAND:2 == 0
+					CALL HPH_PRINT,@"（この匂いが……どうしても%CALLNAME:MASTER%さんとのコトを、思い出させて……っHPH）","L"
+					CALL HPH_PRINT,@"「ひうっHPH　そのまま、根元まで……奥がっ、ぁ……～～～～ッHPH」","L"
+				ELSE
+					CALL HPH_PRINT,@"「くぅ……ふううぅ……指がどんどん、沈んで……うあっHPH」","L"
+					CALL HPH_PRINT,@"「掻き回すの、止まら、な……いっ、ああああぁあHPH」","L"
+				ENDIF
+				PRINTFORML
+				CALL HPH_PRINT,@"「はっ、ひっ……はあぁ……HPH …………？　……なぁっ！？」","L"
+				PRINTFORMW （汗やら何やらで布団がすごい事に……道理で喉が渇く訳ね……）
+			ELSE
+				PRINTFORML （……劣情を抱えたままでは仕事にも鍛錬にも支障が出る。だから、これは仕方のない事……）
+				PRINTFORML 「くうぅ……！　こんなに深くまで、指が……ぅ……っ！」
+				PRINTFORML
+				PRINTFORML 「はぁ、ふぅ……あっ。あ～……」
+				PRINTFORMW （雨漏り……じゃ誤魔化せないわよね、これ……）
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		;Ａ敏感orＡ感覚10以上
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 3
-			PRINTFORML  
+			IF TALENT:恋慕
+				IF CFLAG:1 > 0 && ABL:Ａ感覚 > 4 && EXP:Ａ性交経験 > 0
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"（%CALLNAME:MASTER%さんがどちらを使われても良いように、しっかり解しておかないと……HPH）","L"
+							CALL HPH_PRINT,@"「あっ、ああぁHPH 指が二本も、入ってるぅ……ンぐ、おおおぉおﾞHPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"（……どっちも一緒になんて、どうかしちゃいそうだけど……やばっ……HPH）","L"
+							CALL HPH_PRINT,@"「ん、ぎぃ……こんなの、無理ぃHPH 無理無理むりぃいいいﾞHPH」","L"
+					ENDSELECT
+					PRINTFORML
+					CALL HPH_PRINT,@"「はひっ……はっ、はっ……HPH ちょっと激しすぎた、か……もぉ！？」","L"
+					PRINTFORMW （……これは流石に……すぐ洗濯した方が良さそう……）
+				ELSE
+					PRINTFORML （ぁ……なっ、なんで……指が勝手に、後ろへ……っ）
+					CALL HPH_PRINT,@"「ダメっ……そっちは、そんな所はっ……ダメぇえええHPH」","L"
+					PRINTFORML
+					PRINTFORML 「はぁ、はぁ……はあ……」
+					PRINTFORMW （お尻を弄ってイっちゃうなんて、絶対変よね……）
+				ENDIF
+			ELSE
+				PRINTFORML （……さっさと達してしまえば、こんな惨めな時間も終わる……っ）
+				PRINTFORML 「だからっ、これは……仕方のない、ことぉ……ッ……！」
+				PRINTFORML
+				PRINTFORML 「はあ、くっ……はぁ、はっ……」
+				PRINTFORMW （……そんな場所じゃない筈なのに……どうして……）
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		;Ｂ敏感orＢ感覚10以上
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 4
-			PRINTFORML  
+			IF TALENT:恋慕
+				IF CFLAG:1 > 0 && RAND:2 == 0
+					PRINTFORML （%CALLNAME:MASTER%さんの手つきを再現するなんて、とても私には無理だけど……っ）
+					CALL HPH_PRINT,@"「く、ぁ……これ、でもっ……もう少しで……ぃ、クっ、ぅあああああぁHPH」","L"
+				ELSE
+					CALL HPH_PRINT,@"（……ち、乳首も、こっちも……痛いくらいに勃って……っHPH）","L"
+					CALL HPH_PRINT,@"「んんぅうHPH そ、んなに、強いと……潰れちゃうっ、からぁぁあああHPH」","L"
+				ENDIF
+				PRINTFORML
+				CALL HPH_PRINT,@"「はぁー、はぁー……HPH ん、んぅ……ふぅ……」","L"
+				PRINTFORMW （それなりに汚しちゃったけど……これくらいなら明日でいいかぁ……）
+			ELSE
+				PRINTFORML （っ……やだ……乳首、こんなに勃ってる……）
+				PRINTFORML 「つぅ……擦れて、じれったい……早く、はやく……ぁ……！」
+				PRINTFORML
+				PRINTFORML 「はあ、ふぅ……ふうぅ……」
+				PRINTFORMW （……胸を弄る分には片手は汚れないし、案外悪くないかも……）
+			ENDIF
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
 		;部位指定無し
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 5
-			PRINTFORML  
+			IF TALENT:恋慕
+				IF CFLAG:1 > 0 && RAND:2 == 0
+					PRINTFORML （%CALLNAME:MASTER%さんの匂いでならと思ったのに……よ、余計に身体が……）
+					CALL HPH_PRINT,@"「いぃ、いいですぅHPH そこっ、もっと……触ってぇえええHPH」","L"
+				ELSE
+					PRINTFORML （このままじゃとても眠れないし……とりあえず、これで……っ）
+					CALL HPH_PRINT,@"「ん、いぃ……HPH 身体が擦れて、もうっ……～～～～HPH」","L"
+				ENDIF
+				PRINTFORML
+				CALL HPH_PRINT,@"「ふう、ふぅ……んっ……ふう……HPH」","L"
+				PRINTFORMW （よかったけど……ちょっと激しくしすぎたかな……）
+			ELSE
+				PRINTFORML （身体が、熱い……どうにか一回……っ）
+				PRINTFORML 「……どこでもいいから　とにかく……ぁ、うぅ……っ！」
+				PRINTFORML
+				PRINTFORML 「はぁ、はぁ……っ……あ……」
+				PRINTFORMW （……我慢しすぎるのも良くないのかしら……？）
+			ENDIF
 			RETURN 1
 		ENDIF
 		;その他
@@ -2800,7 +2983,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;自慰中毒高め
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 6
 		;-------------------------------------------------
@@ -2823,16 +3006,32 @@ IF LOCAL
 		ENDIF
 		;その他
 		;上の分岐を一切書かずに、ここに書くことで自慰中毒高め自慰の共通口上を表示することが出来ます
-		PRINTFORML  
+		IF TALENT:恋慕
+			IF CFLAG:1 > 0 && RAND:2 == 0
+				CALL HPH_PRINT,@"（%CALLNAME:MASTER%さんには及ばないけど、なかなか……HPH ……ぁ、そういえば）","L"
+				PRINTFORMW （これを買った時、確か他にもエグい形の物があったわね……あんなの誰が買うのかしら……？）
+			ELSE
+				PRINTFORML （河童に押し売られて、つい手を出してしまったけど……）
+				CALL HPH_PRINT,@"（しまっておくのにも苦労するし、もう少し考えて買うべきだったわ……っ、また、キそう……HPH）","W"
+			ENDIF
+		ELSE
+			PRINTFORML （ん、くっ……半ば押し付けられたとはいえ、こんな物を買ってしまうとは不覚も不覚……ッ）
+			PRINTFORMW 「絶対に、ぃ……誰かに見付からないように、しないと……うあ……！」
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;我慢
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 7
-		PRINTFORML 
+		IF TALENT:恋慕
+			PRINTFORML （……ぅ、疼く……自分で済ませてしまってもいいけれど）
+			CALL HPH_PRINT,@"（今耐えておけば、明日もっと気持ちよくしていただけるかもしれない……HPH）","W"
+		ELSE
+			PRINTFORMW （っ……修練と思えばこれしきの疼きなど……！）
+		ENDIF
 		RETURN 1
 	ENDIF
 	;その他
@@ -3243,7 +3442,7 @@ RETURN 1
 ;ARG:1（ARG=3の場合のみあり）地の文の反応
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
 	SELECTCASE ARG
@@ -3251,13 +3450,33 @@ IF LOCAL
 		CASE 0
 		;全裸にする
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			;時間停止時
 			IF FLAG:70
 			;通常
+			ELSEIF TALENT:恋慕
+				IF TALENT:処女
+					PRINTFORMW 「――は、はい。暫しお待ち下さい」
+					PRINTFORMW （信じられないほど恥ずかしいけど、%CALLNAME:MASTER%さんになら……）
+					PRINTFORMW ぎこちない動作で妖夢が脱衣を終えると、仄かに紅潮した白い肢体が%CALLNAME:MASTER%の前に晒された
+				ELSEIF OUTROOF(CFLAG:現在位置)
+					PRINTFORML 「えぇ！？　た、確かに汗その他諸々を気にする必要は無くなりますけど……」
+					PRINTFORMW （それとはまた別の懸念が……誰か来たらどうしよう……！？）
+				ELSE
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML 「躊躇いなく殿方に肌を許す私を昔の自分が見れば、紛い物と断じて斬ってかかられるかもしれませんね」
+							CALL HPH_PRINT,@"「ですが、こういう時は何も着ていない方が都合が良いですから……HPH」","W"
+						CASE 1
+							PRINTFORML %CALLNAME:MASTER%の意に沿い妖夢が身に付けた布地を手際よく脱いでいく
+							PRINTFORMW 目の前に晒された白磁の肌へ思わず伸ばした指が触れると、小さく声を上げた妖夢が恥ずかしそうに身を捩った
+					ENDSELECT
+				ENDIF
 			ELSE
+				PRINTFORML 「…………脱ぎますから、その視線をどうにかしてくれませんか」
+				PRINTFORMW （何を考えていればそんな眼ができるのか……知りたくもないわ）
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -3265,13 +3484,36 @@ IF LOCAL
 		CASE 1
 		;下着姿にする
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			;時間停止時
 			IF FLAG:70
 			;通常
+			ELSEIF TALENT:恋慕
+				IF TALENT:処女
+					PRINTFORMW 「――へ？　下着はそのままで？　わ、分かりました」
+					PRINTFORMW （これはこれで恥ずかしいけど、全裸ではない分まだ辛うじて安心できる……）
+				ELSEIF OUTROOF(CFLAG:現在位置)
+					PRINTFORML 「え！？　ぁ……そ、そうですよね、ここで全裸はまずいですもんね」
+					PRINTFORMW （下着があればまだ誰か来ても取り繕え……いや無謀では……？）
+				ELSE
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML 「あー……下着には特に拘りが無くて。お目汚しにならなければ良いのですが……」
+							PRINTFORMW （どうしても動きやすさ重視になってしまう……周りはどうしてるのかしら？）
+						CASE 1
+							PRINTFORML 「…………」
+							PRINTFORML %CALLNAME:MASTER%の要望通り下着だけの姿になった妖夢は、自らの身体を無言で見下ろしている……
+							PRINTDATAW
+								DATAFORM （自分で言うのもどうかと思うけど…………色気が足りない……！）
+								DATAFORM （何故、今……幽々子様がお持ちの凄まじい下着の数々を思い出してしまったんだろう……）
+							ENDDATA
+					ENDSELECT
+				ENDIF
 			ELSE
+				PRINTFORML 「……大層なご趣味ですね？　ふん……」
+				PRINTFORMW （温情のつもり？　……ありえないか）
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -3279,13 +3521,32 @@ IF LOCAL
 		CASE 2
 		;半脱ぎ
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			;時間停止時
 			IF FLAG:70
 			;通常
+			ELSEIF TALENT:恋慕
+				IF TALENT:処女
+					PRINTFORMW 「――少しはだける程度で？　えっと……こ、これくらいでいかがでしょう？」
+					PRINTFORMW （気を遣って下さったのかな……？　ならこの機会に私も少しは落ち着かないと……）
+				ELSEIF OUTROOF(CFLAG:現在位置)
+					PRINTFORML 「ぅ……まあ、この程度ならほぼ着ていると言えなくもありませんか……」
+					PRINTFORMW （乱れている部分は縺れて転んだ事にすれば……見付かっても誤魔化せるかも）
+				ELSE
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML 「少しやり辛い感は否めませんが……手早く身形を戻せるのは良い点ですよね」
+							CALL HPH_PRINT,@"「ただあまり激しくされるのでしたら、ナニをしていたかバレちゃうかも……HPH」","W"
+						CASE 1
+							PRINTFORML 「むぅ……どの程度はだけるべきか、自分では中々に悩ましいところ」
+							PRINTFORMW 「――こ、これでは三分の%TEXTR("一/二/")%脱ぎ？　やはり難しいですねこれ……」
+					ENDSELECT
+				ENDIF
 			ELSE
+				PRINTFORML 「……皴にしないで下さいよ」
+				PRINTFORMW （汚されるくらいなら全裸の方がまだマシね……）
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -3293,7 +3554,7 @@ IF LOCAL
 		CASE 3
 		;パンツちょうだい
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			SELECTCASE ARG:1
@@ -3301,36 +3562,77 @@ IF LOCAL
 				CASE 0
 				;交換です
 				;記入チェック（=0, 非表示、1, 表示）
-				LOCAL:1 = 0
+				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
+					IF TALENT:恋慕
+						PRINTFORML 「……そのぉ……もしよろしければ、私も%CALLNAME:MASTER%さんの下着が欲しかったり……」
+						PRINTFORML 「あ、いや！　特にいただいた後の事は考えていないのですがっ、折角なので……」
+						PRINTFORMW 「――そ、そうです！　こういう秘密は共有している方がより親密になれると思いませんか！？」
+					ELSE
+						PRINTFORML 「…………ふむ」
+						PRINTFORML 「構いませんよ。そちらの下着と交換なら、ですが」
+						PRINTFORMW （……少しは私の屈辱を味わってみればいい）
+					ENDIF
 					RETURN 1
 				ENDIF
 				;-------------------------------------------------
 				CASE 1
 				;OK（嬉々
 				;記入チェック（=0, 非表示、1, 表示）
-				LOCAL:1 = 0
+				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
+					IF TALENT:恋慕
+						SELECTCASE RAND:2
+							CASE 0
+								PRINTFORML 「はい、承知しました。……あ、ですけど」
+								PRINTFORML 「どうせお渡しするのなら、やはり綺麗に洗濯してある下着の方が良いですよね。次は……」
+								PRINTFORMW 「――へ、履いた物でないと？　は、はあ……そういう事でしたら……」
+							CASE 1
+								PRINTFORML 「お譲りする事に異論はないのですが……私の下着など一体何に使われるんですか？」
+								PRINTFORML 「人目に触れないよう保管するのは大変でしょうし、手直しして他の物にするとしても……」
+								PRINTFORMW 本当の用途を教えてもそれはそれで混乱されそうだ……
+						ENDSELECT
+					ELSE
+						PRINTFORML 「…………はぁ」
+						PRINTFORML 「引き下がる気が無いのは知ってますよ、ならこの問答はさっさと終わらせましょう。お好きにどうぞ」
+						PRINTFORMW （狂人の思考を理解しようとするだけ無駄ね）
+					ENDIF
 					RETURN 1
 				ENDIF
 				;-------------------------------------------------
 				CASE 2
 				;OK（渋々
 				;記入チェック（=0, 非表示、1, 表示）
-				LOCAL:1 = 0
+				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
+					IF TALENT:恋慕
+						PRINTFORML 「……え？　ぇ、えっと……」
+						PRINTFORML 「……%CALLNAME:MASTER%さんがご所望でしたら……ど、どうぞ」
+						PRINTFORMW （つい渡しちゃったけど、この後どうしよう……）
+					ELSE
+						PRINTFORML 「…………は？」
+						PRINTFORML 「…………引く気もなさそうですね、何が良いんだか……」
+						PRINTFORMW （今すぐこの時間が終わってくれるなら、喜んで譲ってあげるけど）
+					ENDIF
 					RETURN 1
 				ENDIF
 				;-------------------------------------------------
 				CASE 3
 				;嫌です
 				;記入チェック（=0, 非表示、1, 表示）
-				LOCAL:1 = 0
+				LOCAL:1 = 1
 				;-------------------------------------------------
 				IF LOCAL:1
+					IF TALENT:恋慕
+						PRINTFORML 「……？　……えﾞっ」
+						PRINTFORMW 「いえ、それはちょっと……履く物が無くなっちゃいますし、そこは見逃していただけると……」
+					ELSE
+						PRINTFORML 「……はぁ？」
+						PRINTFORMW 「自制と言う単語を覚えてはいかがでしょう。それとも恥に塗れすぎて何が恥かも分からなくなりましたか？」
+					ENDIF
 					RETURN 1
 				ENDIF
 				RETURN 1
