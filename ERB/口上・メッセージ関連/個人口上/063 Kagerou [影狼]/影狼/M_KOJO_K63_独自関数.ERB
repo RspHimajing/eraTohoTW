@@ -80,6 +80,8 @@ RETURN 1
 ;影狼は特殊なので、関数化
 ;━━━━━━━━━━━━━━━━━━━━━━━━━
 @影狼起床
+SIF TCVAR:63:372
+	RETURN
 ;満月の日
 SELECTCASE DAY:3
 CASE 15
@@ -157,11 +159,31 @@ CASE 15
 	ENDIF
 ;それ以外の日
 CASEELSE
+	IF TCVAR:63:371 == 1
+		PRINTFORMW 「おはよう、%K63_SAILOR_CALLNAME%」
+		TCVAR:350 = 1
+		RETURN 1
+	ELSEIF TCVAR:63:370
+		PRINTFORMW 「おはよう、%CALLNAME:MASTER%」
+		PRINTFORML 今日の影狼は、なんだかひときわ魅力的というか特別感がある
+		CALL ASK_M("髪を褒める",1,"香りを褒める",1,"ネイルを褒める",1)
+		LOCAL = RESULT + 1
+		IF LOCAL == TCVAR:63:370
+			PRINTFORML 「あ、やっぱりわかる？」
+			PRINTFORML 「そうやって気が付くところ、素敵よ」
+			CALL KIGEN_CHANGE(TARGET,100,1)
+		ELSE
+			PRINTFORML 「ん、ありがと」
+		ENDIF
+		TCVAR:63:370 = 0
+		TCVAR:350 = 1
+		RETURN 1
+	ENDIF
 	SELECTCASE TIME:2
 	;朝は寝てるんで死に分岐ですが
 	CASE 1,2
-		PRINTFORMW 「おはよ～…」
-		PRINTFORMW 「朝から元気ねえ……」
+		PRINTFORML 「おはよ～…」
+		PRINTFORML 「朝から元気ねえ……」
 		PRINTFORMW 「私朝って苦手……」
 	;昼
 	CASE 3,4
@@ -450,7 +472,7 @@ ENDIF
 
 PRINTFORMW 影狼は草の根の仲間と雑談している
 
-CALL 画像セット(@"顔絵_服_通常_{[[影狼]]}", 0, 0, 100, 0, 0, "", "デフォルト顔絵")
+CALL 画像セット(@"別顔_服_通常_{[[影狼]]}", 0, 0, 100, 0, 0, "", "デフォルト顔絵")
 CALL 画像セット(@"顔絵_服_通常_{LOCAL}", 0, 0, 100, 0, 0, "", "デフォルト顔絵")
 CALL 画像一斉表示("左", 0, 1)
 PRINTFORML 
@@ -1892,7 +1914,7 @@ IF !GETBIT(FLAG_DAILY_EV29, 0)
 	PRINTFORML 「姫と行ってみたいんだけど、やっぱりちょっと怖くって……%CALLNAME:MASTER%がエスコートしてくれない？」
 	CALL ASK_YN("喜んで","ちょっと無理")
 	IF !RESULT
-		CALL SPTALK, [[影狼]], "笑顔", 0, @"「本当？じゃあ今夜、人里からちょっと離れたところで待ち合わせね！」", 1 
+		PRINTFORML 「本当？じゃあ今夜、人里からちょっと離れたところで待ち合わせね！」
 		CALL COLORMESSAGE(@"一日の終了時にイベントが発生します（実際に移動する必要はありません）",C_YELLOW,2)
 		K63_KENGAKU = 1
 		CALL KIGEN_CHANGE(TARGET,100,1)
@@ -1903,7 +1925,7 @@ ELSE
 	PRINTFORML 「そうそう、また例の店に行きたいんだけど、今夜都合つく？」
 	CALL ASK_YN("大丈夫","今夜は無理")
 	IF !RESULT
-		CALL SPTALK, [[影狼]], "笑顔", 0, @"「じゃあ今夜、いつもの場所でね」", 1 
+		PRINTFORML 「じゃあ今夜、いつもの場所でね」
 		CALL COLORMESSAGE(@"一日の終了時にイベントが発生します（実際に移動する必要はありません）",C_YELLOW,2)
 		K63_KENGAKU = 1
 		CALL KIGEN_CHANGE(TARGET,100,1)
@@ -2222,16 +2244,28 @@ SELECTCASE RAND:5
 		
 ENDSELECT
 
-@K63_WEAR_SAILOR(ARG)
-#FUNCTION
-;恋慕限定
-SIF !TALENT:63:恋慕
-	RETURNF -1
-;満月近くは着ない
-SIF INRANGE(DAY:3, 13, 17)
-	RETURNF -1
-;春夏のみ
-SIF DAY:2 == 3 || DAY:2 == 4
-	RETURNF -1
-RETURNF 1
+@K63_PRINT_IMG(基本画像, エフェクト, MESSAGE)
+#DIMS 基本画像
+#DIMS エフェクト
+#DIMS MESSAGE
+#DIMS MESSAGE_PRINT,50
+#DIMS FONTCOLOR
 
+;画像表示フラグ
+SIF !CFLAG:63:1008
+	RETURN
+;口上色
+FONTCOLOR = 0xe35858
+CALL 画像セット(基本画像, 0, 0, 100, 0)
+SIF エフェクト != ""
+	CALL 画像セット(エフェクト, 0, 0, 100, 1)
+IF MESSAGE != ""
+	MESSAGE = %SPTALK整形(MESSAGE)%
+	SPLIT MESSAGE,"/",MESSAGE_PRINT
+	FOR LOCAL,0,RESULT
+		SIF LOCAL > 1 ||  (LOCAL == 1 && エフェクト == "")
+			CALL ダミーセット(0, 0, キャラ画像表示サイズ比, LOCAL)
+		TEMP_HTML:LOCAL += @"<font color='#%FONTCOLOR%'>%MESSAGE_PRINT:LOCAL%</font>"
+	NEXT
+ENDIF
+CALL 画像一斉表示(0, 0, 1, -1)

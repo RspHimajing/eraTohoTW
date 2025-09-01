@@ -34,6 +34,10 @@
 ;TCVAR:362,前ターン絶頂確認
 ;TCVAR:363,特殊服装
 
+;TCVAR:370,朝の身支度
+;TCVAR:371,特殊服装	=1セーラー =2バニー
+;TCVAR:372,朝チュン
+
 ;　2018/12/19　morph
 ;　FLAG:20が古い仕様になったのでDISHNAMEとDISHTASTE準拠の分岐に変更しました
 ;　従来どおり、TCVAR:353自体は料理を手伝ったかどうかの判定で使用していますが
@@ -45,6 +49,7 @@
 ;CFLAG:1004,餌付けフラグ　通い狼イベント発生率に影響
 ;CFLAG:1005,職場見学イベント用	発生管理(廃止、K63_KENGAKUに移行)
 ;CFLAG:1006,職場見学イベント用	通い狼でお土産効果アップ
+;CFLAG:1007,お泊りフラグ　同一マップで発動
 
 ;CFLAG:1100,射精口上管理用
 
@@ -104,7 +109,7 @@ ENDIF
 
 ;ここでSETCOLORすることで口上に色を付けられます
 ;例：SETCOLOR 0xC07070
-
+SETCOLOR 0xe35858
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"UPDATE判定"
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -114,33 +119,8 @@ ENDIF
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
 ;画像表示テスト
-CALL PRINT_FACE, [[影狼]], "通常", "裸", "", ""
-CALL PRINT_FACE, [[影狼]], "通常", "服", "", ""
-CALL PRINT_FACE, [[影狼]], "通常", "服_下着A", "", ""
-PRINTFORMW 
-CALL PRINT_FACE, [[影狼]], "通常", "服_下着B", "", ""
-CALL PRINT_FACE, [[影狼]], "通常", "服_白ワンピ", "", ""
-CALL PRINT_FACE, [[影狼]], "通常", "服_赤ずきん", "",""
-PRINTFORMW 
-CALL PRINT_FACE, [[影狼]], "通常", "服_バニー", "", ""
-CALL PRINT_FACE, [[影狼]], "通常", "服_冬服", "", ""
-PRINTFORMW 
-CALL PRINT_FACE, [[影狼]], "通常", "服_ボテ", "",""
-CALL PRINT_FACE, [[影狼]], "通常", "服_キス顔","", ""
-PRINTFORMW 
-CALL PRINT_FACE, [[影狼]], "笑顔",  "服", ""
-CALL PRINT_FACE, [[影狼]], "怒り",  "服", ""
-CALL PRINT_FACE, [[影狼]], "微笑",  "服", ""
-PRINTFORMW 
-CALL PRINT_FACE, [[影狼]], "ウィンク","服", "", ""
-CALL PRINT_FACE, [[影狼]], "誘惑", "服", ""
-CALL PRINT_FACE, [[影狼]], "発情","服", ""
-CALL PRINT_FACE, [[影狼]], "デレデレ","服", "", ""
-PRINTFORMW 
-CALL PRINT_FACE, [[影狼]], "トロ顔", "裸",  ""
-CALL PRINT_FACE, [[影狼]], "トロ笑い","裸", "", ""
-CALL PRINT_FACE, [[影狼]], "性交","裸", ""
-CALL PRINT_FACE, [[影狼]], "絶頂","裸", ""
+;CALL PRINT_FACE, [[影狼]], "通常", "裸", "", ""
+
 
 CFLAG:63:性格傾向 = 4
 IF !CFLAG:63:1003
@@ -171,6 +151,17 @@ IF !CFLAG:63:1003
 			PRINTFORMW 保留します
 	ENDSELECT
 ENDIF
+
+PRINTFORML 一部イベントで画像を表示しますか？
+CALL ASK_YN
+IF !RESULT
+	PRINTFORML 画像表示します
+	CFLAG:63:1008 = 1
+ELSE
+	PRINTFORML 画像表示しません
+	CFLAG:63:1008 = 0
+ENDIF
+
 RETURN 1
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -193,13 +184,61 @@ RETURN 1
 ;一日の開始時、正確には来訪判定時に読み込む関数,使うときはコメントアウトを外すこと
 ;ここでCFLAG:XX:翌日来訪を設定して確実に来訪させたりTCVAR:XX:発情で朝っぱらからサカらせることもできる
 ;ただし「毎朝例外なく読み込まれる」ため、条件を設定しておくことが望ましい
-IF DAY:3 == 28
-;バニー
+IF CFLAG:63:1007
+	;品のある狼なので勝手にキスしたりましてやしゃぶったりはしない
+	CALL K63_PRINT_IMG(@"63_pic_headrest")
+	PRINTFORML 目を開けると、隣で影狼が顔を覗き込んでいた
+	PRINTFORML 「おはよう！」
+	PRINTFORMW 「ねえ、キスしていい？」
+	PRINTFORMW 「んっ……こら、それは駄目だってば」
+	PRINTFORMW 「昨日はあんなにしたのに元気ねえ……ほら、起きましょ」
+	CALL AddEXP("キス経験", 63, 1)
+	CALL AddEXP("キス経験", MASTER, 1)
+	CFLAG:63:現在位置 = CFLAG:MASTER:初期位置
+	CFLAG:63:同行 = 600
+	TCVAR:63:350 = 1
+	TCVAR:63:372 = 1
+ELSEIF DAY:3 == 28
+	;バニー
 	TALENT:63:機嫌 = -1
-	TCVAR:63:363 = 1
-ELSEIF DAY:2 == 4 && !RAND:6
-	TCVAR:63:363 = 2
+	PRINTFORML 「今月もこの日かあ……」
+	PRINTFORML 影狼はバニー服を前に嫌そうな顔をした
+	TCVAR:63:371 = 2
+;ELSEIF TALENT:63:恋慕
+ELSEIF TALENT:63:恋慕 && !RAND:6
+	CALL K63_PRINT_IMG(@"63_pic_awake")
+	PRINTFORML 「くぁ～～……」
+	SIF K63_CHICKENNAME != ""
+		PRINTFORM %K63_CHICKENNAME%の鳴き声で目を覚ました
+	PRINTFORML 影狼はベッドから身を起こして大あくびした
+	PRINTFORML 朝食を済ませ、身支度を整える
+	PRINTFORML 
+	SIF CFLAG:63:溜まってる度 >= 500
+		PRINTFORML 「下着はお洒落なやつにして…」
+	IF K63_WEAR_SAILOR() && !RAND:2 && K63_SAILOR_CALLNAME != ""
+		PRINTFORML 「またこれ着ようっと」
+		PRINTFORML 影狼はセーラー服を手に取った
+		TCVAR:63:371 = 1
+	ENDIF
+	TCVAR:63:370 = RAND:3 + 1
+	SELECTCASE TCVAR:63:370
+		CASE 1
+			PRINTFORML 「うん、いいヘアオイル使うと違うわね」
+			PRINTFORML 毛先の感触を確かめる
+		CASE 2
+			PRINTFORML 「うーん……今日はこれ！」
+			PRINTFORML 自家製香り袋をひとつ手に取り、服や髪をパタパタと叩いた
+		CASE 3
+			PRINTFORML 「%CALLNAME:MASTER%は気づいてくれるかな～」
+			PRINTFORML ネイルオイルを塗り直した
+	ENDSELECT
+	PRINTFORML 
+	PRINTFORML 「よし！行きましょ！」
+	CFLAG:63:翌日来訪 = 1
+	PRINTFORML 
 ENDIF
+CFLAG:[[影狼]]:1007 = 0
+
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"SP_EVENT"系イベント
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -1506,6 +1545,12 @@ IF LOCAL
 			IF !TALENT:妊娠 && 充填率(TARGET,4) >= 10 && EXP:Ｖ性交経験 > 15
 				IF !EXP:出産経験
 					PRINTFORMW 「ふふ、赤ちゃん、できるかしら」
+					SIF !RAND:4
+						PRINTFORMW 「私は普通の狼よりヒトに近いから、%CALLNAME:MASTER%の赤ちゃん、産めると思うんだけど」
+				ELSEIF !RAND:4
+					PRINTFORMW 影狼は下腹部に手をやる
+					PRINTFORMW 「んっ、%CALLNAME:MASTER%の種、感じる……」
+					PRINTFORMW 「がんばって赤ちゃんになってね」
 				ELSEIF !RAND:4
 					PRINTFORMW 「この分だとすぐもう一人できちゃいそうね」
 					PRINTFORMW 「%TEXTR("今からでも名前、考えておきましょうか/お金の準備は任せたわよ？")%」
@@ -1736,12 +1781,15 @@ IF LOCAL && !FLAG:70
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORMW 「ほ、本当！？」
-		PRINTFORMW 「ありがとう%CALLNAME:MASTER%！嬉しいわ！」
-		PRINTFORMW 「おっかない巫女にもお礼をしなきゃね」
-		PRINTFORMW 「明日なんか買ってこなきゃ～」
-		PRINTFORMW 「ひとまず雑用ならまかせて頂戴♪」
-		PRINTFORMW 「あ、では、ふ…ふつつかものですが…よろしくお願いします……」
+		PRINTFORMW 「そうよねー、やっぱりつがいなら同じところに住むべきよね」
+		PRINTFORMW 「とりあえず必要なものだけ持ってくるけど、私と%CALLNAME:MASTER%にとって、理想的な住処に変えたいわね」
+		PRINTFORMW 「ふふふ。愛の巣」
+		;PRINTFORMW 「ほ、本当！？」
+		;PRINTFORMW 「ありがとう%CALLNAME:MASTER%！嬉しいわ！」
+		;PRINTFORMW 「おっかない巫女にもお礼をしなきゃね」
+		;PRINTFORMW 「明日なんか買ってこなきゃ～」
+		;PRINTFORMW 「ひとまず雑用ならまかせて頂戴♪」
+		;PRINTFORMW 「あ、では、ふ…ふつつかものですが…よろしくお願いします……」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -1889,6 +1937,10 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		;IF FIRSTTIME("浴場連れだし")
+		;	PRINTFORMW 「お風呂？…まあ、いいけど」
+		;	PRINTFORMW 「髪が長いから時間かかるわよ」
+		;ENDIF
 		RETURN 1
 	ENDIF
 	;その他
@@ -2170,6 +2222,12 @@ IF LOCAL
 			IF FLAG:70
 			;通常
 			ELSE
+				PRINTFORML ブローチとスカーフを外して前をはだける
+				PRINTFORML ブラのホックを外すと、厚手の布地から解放された弾けるような果実があらわになった
+				IF FIRSTTIME("初脱衣")
+					PRINTFORML 「どうかしら……」
+					PRINTFORML 「人間のメスとは多少違うかもしれないけど、ちゃんと交尾できそう？」
+				ENDIF
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -2522,7 +2580,45 @@ IF CFLAG:ブチギレ || MARK:反発刻印
 	PRINTFORMW 「がるるるる……」
 	RETURN -1
 ENDIF
-RETURN 0
+IF !TALENT:恋慕
+	PRINTFORMW 「え、ちょっと、そういうのは勘弁っていうか……」
+	RETURN -1
+ENDIF
+IF TCVAR:発情 || TCVAR:泥酔 || TCVAR:媚薬
+	PRINTFORMW 「やっ、ちょっと待って……！」
+	PRINTFORMW 「%CALLNAME:MASTER%から求められるのは嫌じゃないし、私も%CALLNAME:MASTER%のこと欲しいと思ってたけど…」
+	PRINTFORMW 「でも、今は駄目」
+	PRINTFORMW 「今の私、普通じゃないから…するなら、普通の時にしたいの」
+	PRINTFORMW 「本気、だから」
+	RETURN -1
+ENDIF
+IF ABL:親密 < 12 || BASE:ムード < 1200
+	PRINTFORMW 「えっと、%CALLNAME:MASTER%から求められるのは嫌じゃないんだけど、まだちょっと早いっていうか……」
+	PRINTFORMW （親密とムードが必要）
+	RETURN -1
+ENDIF
+
+PRINTFORMW 「まっ、待って！」
+PRINTFORMW 押し倒そうとしたら凄い力で腕を掴まれた
+PRINTFORMW そのまま顔を見合わせ、しばし沈黙する
+PRINTFORMW 「えーっと……大事なことだから、私から言わせて」
+PRINTFORMW 「すー……はー……」
+PRINTFORMW 「私も、%CALLNAME:MASTER%のことが、欲しかったの。けっこう前から」
+PRINTFORMW 「私と%CALLNAME:MASTER%は妖怪と人間で、生まれも、生き方も、ぜんぜん違うけど」
+PRINTFORMW 「%CALLNAME:MASTER%と一緒だと楽しいし、新しいことを知れるし、よく生きられるようになれると思ってるわ」
+PRINTFORMW 「でも%CALLNAME:MASTER%はあと何十年かしか生きられないでしょ？」
+PRINTFORMW 「まあ、獣で木っ端妖怪の私もどれだけ生きられるのかわからないけど……それは置いておいて」
+PRINTFORMW 「その貴重な時間を、なるべく長く、私と過ごして欲しい」
+PRINTFORMW 「だから、私とつがって、家族になって、子供をつくって、お互いの時間を、かけがえのないものにして欲しい」
+PRINTFORMW 「%CALLNAME:MASTER%の残りの時間、私と一緒に使って？」
+CALL COLORMESSAGE("影狼の合意を得た",C_YELLOW,2)
+SETBIT CFLAG:既成事実 , 1
+CALL COLORMESSAGE("影狼の子作りの許可を得た",C_YELLOW,2)
+CFLAG:63:生解禁 = 2
+CALL COLORMESSAGE("影狼は【妊娠願望】を得た",C_YELLOW,2)
+TALENT:63:妊娠願望 = 1
+RETURN 1
+
 ;-------------------------------------------------
 
 
