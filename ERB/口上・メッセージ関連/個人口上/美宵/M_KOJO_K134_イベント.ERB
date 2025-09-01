@@ -266,11 +266,6 @@ IF LOCAL
 		PRINTFORMW 「思い出したわ！確かお店に来てくれた人ですよね？」
 		PRINTFORMW 「私は奥野田美宵、「鯢呑亭」の看板娘です」
 		PRINTFORMW 「できたら覚えておいてね、約束ですよ？」
-	;仕事中、今日会ってない。
-	ELSEIF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか && CFLAG:好感度 >= 1500
-		PRINTFORMW 「いらっしゃいませー！あっ%CALLNAME:MASTER%さん！今日も来てくれたんですね♪」
-	ELSEIF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか
-		PRINTFORMW 「いらっしゃいませー！ご注文はお決まりでしょうかー？」
 	;今日会ってない。
 	ELSEIF !TCVAR:134:今日会ったか
 		;-------------------------------------------------
@@ -281,52 +276,59 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 1
-			;正月、バレンタイン、ハロウィン、クリスマスの場合
-			IF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 25)
-				CALL SPECIALDAY_EVENT_K134
-			ELSEIF CFLAG:318 == 1
-				PRINTFORMW 「……近づかないでもらえますか？」
-			;屋外かつ満月
-			ELSEIF NAME_MOON(DAY:3) == "十五夜 -中秋の名月- " && OPENPLACE(CFLAG:MASTER:現在位置) >= 2
-				PRINTFORMW 「月が奇麗な夜ですね……」
-				IF TALENT:恋人
-					PRINTFORMW 「%CALLNAME:MASTER%さん、私の事、忘れないでね……」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「……今の話、忘れてください」
-				ENDIF
-			;台風
-			ELSEIF FLAG:異常気象 == 9
-				PRINTFORMW 「%CALLNAME:MASTER%さん、今日は台風が来てますよ」
-				IF TALENT:恋人
-					PRINTFORMW 「だから二人でしっぽりしましょうね%UNICODE(0x2665) *1%」
-				ENDIF
-			;猛吹雪
-			ELSEIF FLAG:異常気象 == 10
-				PRINTFORMW 「%CALLNAME:MASTER%さん、今日は吹雪いてますね」
-				IF TALENT:恋人
-					PRINTFORMW 「私がちゃんと暖めてあげますから、安心してください%UNICODE(0x2665) *1%」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「だから一緒に暖を取りましょう%UNICODE(0x2665) *1%」
-				ENDIF
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか && CFLAG:好感度 >= 1500
+				PRINTFORMW 「いらっしゃいませー！あっ%CALLNAME:MASTER%さん！今日も来てくれたんですね♪」
+			ELSEIF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか
+				PRINTFORMW 「いらっしゃいませー！ご注文はお決まりでしょうかー？」
 			ELSE
-				;早朝
-				IF TIME:2 == 1 || TIME:2 == 2
-					PRINTFORMW 「あ、おはよう、%CALLNAME:MASTER%さん」
-				;昼
-				ELSEIF TIME:2 == 3 || TIME:2 == 4
-					PRINTFORMW 「こんにちは、%CALLNAME:MASTER%さん」
-				;夕方・夜
-				ELSEIF TIME:2 == 5 || TIME:2 == 6
-					PRINTFORMW 「こんばんは、%CALLNAME:MASTER%さん」
-				ENDIF
-				IF TALENT:恋人
-					PRINTFORMW 「今日もいい一日にしましょうね%UNICODE(0x2665) *1%」
-					PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「今日もいい一日だといいですね%UNICODE(0x2665) *1%」
-					PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
-				ELSEIF TALENT:思慕
-					PRINTFORMW 「何か用ですか？」
+				;正月、バレンタイン、ハロウィン、クリスマスの場合
+				IF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 25)
+					CALL SPECIALDAY_EVENT_K134
+				ELSEIF CFLAG:318 == 1
+					PRINTFORMW 「……近づかないでもらえますか？」
+				;屋外かつ満月
+				ELSEIF NAME_MOON(DAY:3) == "十五夜 -中秋の名月- " && OPENPLACE(CFLAG:MASTER:現在位置) >= 2
+					PRINTFORMW 「月が奇麗な夜ですね……」
+					IF TALENT:恋人
+						PRINTFORMW 「%CALLNAME:MASTER%さん、私の事、忘れないでね……」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「……今の話、忘れてください」
+					ENDIF
+				;台風
+				ELSEIF FLAG:異常気象 == 9
+					PRINTFORMW 「%CALLNAME:MASTER%さん、今日は台風が来てますよ」
+					IF TALENT:恋人
+						PRINTFORMW 「だから二人でしっぽりしましょうね%UNICODE(0x2665) *1%」
+					ENDIF
+				;猛吹雪
+				ELSEIF FLAG:異常気象 == 10
+					PRINTFORMW 「%CALLNAME:MASTER%さん、今日は吹雪いてますね」
+					IF TALENT:恋人
+						PRINTFORMW 「私がちゃんと暖めてあげますから、安心してください%UNICODE(0x2665) *1%」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「だから一緒に暖を取りましょう%UNICODE(0x2665) *1%」
+					ENDIF
+				ELSE
+					;早朝
+					IF TIME:2 == 1 || TIME:2 == 2
+						PRINTFORMW 「あ、おはよう、%CALLNAME:MASTER%さん」
+					;昼
+					ELSEIF TIME:2 == 3 || TIME:2 == 4
+						PRINTFORMW 「こんにちは、%CALLNAME:MASTER%さん」
+					;夕方・夜
+					ELSEIF TIME:2 == 5 || TIME:2 == 6
+						PRINTFORMW 「こんばんは、%CALLNAME:MASTER%さん」
+					ENDIF
+					IF TALENT:恋人
+						PRINTFORMW 「今日もいい一日にしましょうね%UNICODE(0x2665) *1%」
+						PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「今日もいい一日だといいですね%UNICODE(0x2665) *1%」
+						PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「何か用ですか？」
+					ENDIF
 				ENDIF
 			ENDIF
 			RETURN 1
@@ -337,52 +339,59 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 2
-			;正月、バレンタイン、ハロウィン、クリスマスの場合
-			IF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 25)
-				CALL SPECIALDAY_EVENT_K134
-			ELSEIF CFLAG:318 == 1
-				PRINTFORMW 「うわ、気持ち悪い……」
-			;屋外かつ満月
-			ELSEIF NAME_MOON(DAY:3) == "十五夜 -中秋の名月- " && OPENPLACE(CFLAG:MASTER:現在位置) >= 2
-				PRINTFORMW 「月が奇麗な夜ですね……」
-				IF TALENT:恋人
-					PRINTFORMW 「%CALLNAME:MASTER%さん、私の事、忘れないでね……」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「……今の話、忘れてください」
-				ENDIF
-			;台風
-			ELSEIF FLAG:異常気象 == 9
-				PRINTFORMW 「%CALLNAME:MASTER%さん、今日は台風が来てますよ」
-				IF TALENT:恋人
-					PRINTFORMW 「だから二人でしっぽりしましょうね%UNICODE(0x2665) *1%」
-				ENDIF
-			;猛吹雪
-			ELSEIF FLAG:異常気象 == 10
-				PRINTFORMW 「%CALLNAME:MASTER%さん、今日は吹雪いてますね」
-				IF TALENT:恋人
-					PRINTFORMW 「私がちゃんと暖めてあげますから、安心してください%UNICODE(0x2665) *1%」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「だから一緒に暖を取りましょう%UNICODE(0x2665) *1%」
-				ENDIF
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか && CFLAG:好感度 >= 1500
+				PRINTFORMW 「いらっしゃいませー！あっ%CALLNAME:MASTER%さん！今日も来てくれたんですね♪」
+			ELSEIF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか
+				PRINTFORMW 「いらっしゃいませー！ご注文はお決まりでしょうかー？」
 			ELSE
-				;早朝
-				IF TIME:2 == 1 || TIME:2 == 2
-					PRINTFORMW 「あ、おはよう、%CALLNAME:MASTER%さん」
-				;昼
-				ELSEIF TIME:2 == 3 || TIME:2 == 4
-					PRINTFORMW 「こんにちは、%CALLNAME:MASTER%さん」
-				;夕方・夜
-				ELSEIF TIME:2 == 5 || TIME:2 == 6
-					PRINTFORMW 「こんばんは、%CALLNAME:MASTER%さん」
-				ENDIF
-				IF TALENT:恋人
-					PRINTFORMW 「今日もいい一日にしましょうね%UNICODE(0x2665) *1%」
-					PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「今日もいい一日だといいですね%UNICODE(0x2665) *1%」
-					PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
-				ELSEIF TALENT:思慕
-					PRINTFORMW 「何か用ですか？」
+				;正月、バレンタイン、ハロウィン、クリスマスの場合
+				IF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 25)
+					CALL SPECIALDAY_EVENT_K134
+				ELSEIF CFLAG:318 == 1
+					PRINTFORMW 「うわ、気持ち悪い……」
+				;屋外かつ満月
+				ELSEIF NAME_MOON(DAY:3) == "十五夜 -中秋の名月- " && OPENPLACE(CFLAG:MASTER:現在位置) >= 2
+					PRINTFORMW 「月が奇麗な夜ですね……」
+					IF TALENT:恋人
+						PRINTFORMW 「%CALLNAME:MASTER%さん、私の事、忘れないでね……」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「……今の話、忘れてください」
+					ENDIF
+				;台風
+				ELSEIF FLAG:異常気象 == 9
+					PRINTFORMW 「%CALLNAME:MASTER%さん、今日は台風が来てますよ」
+					IF TALENT:恋人
+						PRINTFORMW 「だから二人でしっぽりしましょうね%UNICODE(0x2665) *1%」
+					ENDIF
+				;猛吹雪
+				ELSEIF FLAG:異常気象 == 10
+					PRINTFORMW 「%CALLNAME:MASTER%さん、今日は吹雪いてますね」
+					IF TALENT:恋人
+						PRINTFORMW 「私がちゃんと暖めてあげますから、安心してください%UNICODE(0x2665) *1%」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「だから一緒に暖を取りましょう%UNICODE(0x2665) *1%」
+					ENDIF
+				ELSE
+					;早朝
+					IF TIME:2 == 1 || TIME:2 == 2
+						PRINTFORMW 「あ、おはよう、%CALLNAME:MASTER%さん」
+					;昼
+					ELSEIF TIME:2 == 3 || TIME:2 == 4
+						PRINTFORMW 「こんにちは、%CALLNAME:MASTER%さん」
+					;夕方・夜
+					ELSEIF TIME:2 == 5 || TIME:2 == 6
+						PRINTFORMW 「こんばんは、%CALLNAME:MASTER%さん」
+					ENDIF
+					IF TALENT:恋人
+						PRINTFORMW 「今日もいい一日にしましょうね%UNICODE(0x2665) *1%」
+						PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「今日もいい一日だといいですね%UNICODE(0x2665) *1%」
+						PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「何か用ですか？」
+					ENDIF
 				ENDIF
 			ENDIF
 			RETURN 1
@@ -430,38 +439,45 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 6
-			;正月、バレンタイン、ハロウィン、クリスマスの場合
-			IF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 25)
-				CALL SPECIALDAY_EVENT_K134
-			ELSEIF CFLAG:318 == 1
-				PRINTFORMW 「うわ、気持ち悪い……」
-			;屋外かつ満月
-			ELSEIF NAME_MOON(DAY:3) == "十五夜 -中秋の名月- " && OPENPLACE(CFLAG:MASTER:現在位置) >= 2
-				PRINTFORMW 「月が奇麗な夜ですね……」
-				IF TALENT:恋人
-					PRINTFORMW 「%CALLNAME:MASTER%さん、私の事、忘れないでね……」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「……今の話、忘れてください」
-				ENDIF
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか && CFLAG:好感度 >= 1500
+				PRINTFORMW 「いらっしゃいませー！あっ%CALLNAME:MASTER%さん！今日も来てくれたんですね♪」
+			ELSEIF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか
+				PRINTFORMW 「いらっしゃいませー！ご注文はお決まりでしょうかー？」
 			ELSE
-				;早朝
-				IF TIME:2 == 1 || TIME:2 == 2
-					PRINTFORMW 「あ、おはよう、%CALLNAME:MASTER%さん」
-				;昼
-				ELSEIF TIME:2 == 3 || TIME:2 == 4
-					PRINTFORMW 「こんにちは、%CALLNAME:MASTER%さん」
-				;夕方・夜
-				ELSEIF TIME:2 == 5 || TIME:2 == 6
-					PRINTFORMW 「こんばんは、%CALLNAME:MASTER%さん」
-				ENDIF
-				IF TALENT:恋人
-					PRINTFORMW 「今日もいい一日にしましょうね%UNICODE(0x2665) *1%」
-					PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「今日もいい一日だといいですね%UNICODE(0x2665) *1%」
-					PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
-				ELSEIF TALENT:思慕
-					PRINTFORMW 「何か用ですか？」
+				;正月、バレンタイン、ハロウィン、クリスマスの場合
+				IF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 25)
+					CALL SPECIALDAY_EVENT_K134
+				ELSEIF CFLAG:318 == 1
+					PRINTFORMW 「うわ、気持ち悪い……」
+				;屋外かつ満月
+				ELSEIF NAME_MOON(DAY:3) == "十五夜 -中秋の名月- " && OPENPLACE(CFLAG:MASTER:現在位置) >= 2
+					PRINTFORMW 「月が奇麗な夜ですね……」
+					IF TALENT:恋人
+						PRINTFORMW 「%CALLNAME:MASTER%さん、私の事、忘れないでね……」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「……今の話、忘れてください」
+					ENDIF
+				ELSE
+					;早朝
+					IF TIME:2 == 1 || TIME:2 == 2
+						PRINTFORMW 「あ、おはよう、%CALLNAME:MASTER%さん」
+					;昼
+					ELSEIF TIME:2 == 3 || TIME:2 == 4
+						PRINTFORMW 「こんにちは、%CALLNAME:MASTER%さん」
+					;夕方・夜
+					ELSEIF TIME:2 == 5 || TIME:2 == 6
+						PRINTFORMW 「こんばんは、%CALLNAME:MASTER%さん」
+					ENDIF
+					IF TALENT:恋人
+						PRINTFORMW 「今日もいい一日にしましょうね%UNICODE(0x2665) *1%」
+						PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「今日もいい一日だといいですね%UNICODE(0x2665) *1%」
+						PRINTFORMW 美宵は小さく両手を振りながら%CALLNAME:MASTER%に挨拶をした。
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「何か用ですか？」
+					ENDIF
 				ENDIF
 			ENDIF
 			RETURN 1
@@ -473,22 +489,27 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 7
-			IF TALENT:恋人
-				PRINTFORMW 「……」
-				PRINTFORMW 「……美宵の事、忘れてしまったんですか……？」
-				PRINTFORMW 美宵はそう言って俯いて泣きそうになっている。
-			ELSEIF TALENT:恋慕
-				PRINTFORMW 「……！」
-				PRINTFORMW 美宵はこちらに気づくと近寄ってきた。
-				PRINTFORMW 「こ、こんにちは……」
-				PRINTFORMW （……忘れられちゃったのかな）
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか && CFLAG:好感度 >= 1500
+				PRINTFORMW 「いらっしゃいませー！あっ%CALLNAME:MASTER%さん！今日も来てくれたんですね♪」
+			ELSEIF CFLAG:行動 == 5 && !TCVAR:134:今日会ったか
+				PRINTFORMW 「いらっしゃいませー！ご注文はお決まりでしょうかー？」
 			ELSE
-				PRINTFORMW 「……お邪魔しましたー」
+				IF TALENT:恋人
+					PRINTFORMW 「……」
+					PRINTFORMW 「……美宵の事、忘れてしまったんですか……？」
+					PRINTFORMW 美宵はそう言って俯いて泣きそうになっている。
+				ELSEIF TALENT:恋慕
+					PRINTFORMW 「……！」
+					PRINTFORMW 美宵はこちらに気づくと近寄ってきた。
+					PRINTFORMW 「こ、こんにちは……」
+					PRINTFORMW （……忘れられちゃったのかな）
+				ELSE
+					PRINTFORMW 「……お邪魔しましたー」
+				ENDIF
 			ENDIF
 			RETURN 1
 		ENDIF
-		;その他
-		PRINTFORML  
 	ENDIF
 ENDIF
 RETURN 1

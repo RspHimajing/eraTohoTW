@@ -384,13 +384,8 @@ RETURN 1
 LOCAL = 1
 ;-------------
 IF LOCAL
-	;仕事中、今日会ってない。
-	IF CFLAG:行動 == 5 && !TCVAR:96:今日会ったか && CFLAG:350 == 47
-		PRINTFORM 「
-		CALL MASTER_CALLNAME_K96
-		PRINTFORMW ！盛り上がってるかしら♪」
 	;今日会ってない。
-	ELSEIF !TCVAR:96:今日会ったか
+	IF !TCVAR:96:今日会ったか
 		;-------------------------------------------------
 		;小分岐
 		;-------------------------------------------------
@@ -399,182 +394,189 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 1
-			;謹賀新年
-			IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
-				IF TALENT:恋人
-					PRINTFORM 「明けましておめでとう！
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:96:今日会ったか && CFLAG:350 == 47
+				PRINTFORM 「
+				CALL MASTER_CALLNAME_K96
+				PRINTFORMW ！盛り上がってるかしら♪」
+			ELSE
+				;謹賀新年
+				IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
+					IF TALENT:恋人
+						PRINTFORM 「明けましておめでとう！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言って新年の挨拶をしてきた。
+						PRINTFORMW 「今年もよろしく…ね」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「ハッピーニューイヤー！」
+						PRINTFORMW 雷鼓は新年の挨拶をしてきた。
+						PRINTFORM 「今年もよろしくね！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW ！」
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「あけおめー」
+						PRINTFORMW 雷鼓は新年の挨拶をしてきた。
+					ELSE
+						PRINTFORM 「あけおめ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓は軽く新年の挨拶をしてきた。
+						PRINTFORMW 「今年もよろしくね」
+					ENDIF
+				;バレンタインデー
+				ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
+					IF TALENT:恋人
+						PRINTFORM 「ねえねえ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+					ELSEIF TALENT:恋慕
+						PRINTFORM 「…今日はバレンタインだね、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」			
+					ELSEIF TALENT:思慕
+						PRINTFORM 「あ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+					ELSEIF CFLAG:2 >= 1000
+						PRINTFORM 「あら？
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW じゃない」
+					ENDIF
+					SELECTCASE CFLAG:好感度
+					CASE 1000 TO 3000
+						PRINTFORMW 「チョコレート、あげるわ」
+						PRINTFORMW 雷鼓はチョコレートを渡してきた。
+						PRINTFORMW 「大事に食べなさい」
+					CASE 3001 TO 5000
+						IF TALENT:恋人
+							PRINTFORMW 雷鼓は%CALLNAME:MASTER%にチョコレートを渡してきた。
+							PRINTFORMW 「美味しいかどうかはしらないけど、ね」
+							PRINTFORMW そう言いながら雷鼓は笑みを浮かべている。
+						ELSEIF TALENT:恋慕
+							PRINTFORMW 「…チョコレート、あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを差し出してきた。
+						ELSEIF TALENT:思慕
+							PRINTFORMW 「これ…あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+							PRINTFORMW 「…義理なんだからね…！」
+						ELSEIF CFLAG:2 >= 1000
+							PRINTFORMW 「ほら、あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+							PRINTFORMW 「ありがたく食べなさい」
+						ENDIF
+					CASE IS > 5000
+						IF EXP:愛情経験 >= 100
+							IF TALENT:恋人
+								PRINTFORMW 「チョコレート、どうぞ」
+								PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
+								PRINTFORMW 「私の手作りなんだから、味わって食べてね♪」
+							ELSEIF TALENT:恋慕
+								PRINTFORMW 「…これ…あげる…」
+								PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+								PRINTFORMW 「上手く出来たかわからないけど…」
+							ELSEIF TALENT:思慕
+								PRINTFORMW 「チョコレート、あげる…」
+								PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
+								PRINTFORMW 「…美味しいかどうかまではわからないけど…」 
+							ELSEIF CFLAG:2 >= 1000
+								PRINTFORMW 「これ、あげる」
+								PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
+								PRINTFORMW 「お姉さんの手作りなんだから、味わってよ？」
+							ENDIF
+						ELSE
+							IF TALENT:恋人
+								PRINTFORMW 「チョコレート、どうぞ」
+								PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
+								PRINTFORMW 「好きでしょ？こういうの」
+							ELSEIF TALENT:恋慕
+								PRINTFORMW 「はい、チョコレート♪」
+								PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+								PRINTFORMW 「高いやつだから、多分美味しいと思うわ%UNICODE(0x2665) *1%」
+							ELSEIF TALENT:思慕
+								PRINTFORMW 「チョコレート、あげるわ」
+								PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
+								PRINTFORMW 「結構いいお値段だったんだから、ホワイトデー、楽しみにしてるわ♪」 
+							ELSEIF CFLAG:2 >= 1000
+								PRINTFORMW 「これ、あげるわ」
+								PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
+								PRINTFORMW 「高かったんだから、味わって食べてよ？」
+							ENDIF
+						ENDIF
+					ENDSELECT
+				;ハロウィン
+				ELSEIF DAY:2 == 3 && DAY:3 == 30
+					IF TALENT:恋人
+						PRINTFORM 「あら、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓は%CALLNAME:MASTER%に笑みを浮かべながら話しかけてくる。
+						PRINTFORMW 「今日はハロウィン、悪戯、楽しみにしてなさい」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「トリック・オア・トリート！」
+						PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
+						PRINTFORMW 「悪戯しちゃうぞ%UNICODE(0x2665) *1%」
+						PRINTFORMW そしてこちらをチラチラ様子を窺っている。
+						PRINTFORMW 
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「…トリック・オア・トリート！」
+						PRINTFORMW 雷鼓は後ろから驚かすように呟いた。
+						PRINTFORMW 「今日はハロウィンだね！」
+						PRINTFORMW 今日のやけにテンションが高い、何があったのだろうか… 
+					ELSE
+						PRINTFORMW 「トリック・オア・トリート！」
+						PRINTFORMW 雷鼓はそう言って脅かしてきた。
+						PRINTFORMW 「お菓子くれないと～悪戯しちゃうぞ～♪」
+					ENDIF
+				;クリスマス
+				ELSEIF DAY:2 == 4 && DAY:3 == 25
+					IF TALENT:恋人
+						PRINTFORM 「メリークリスマス！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW ！」
+						PRINTFORMW 雷鼓は%CALLNAME:MASTER%に話しかけてくる。
+						PRINTFORMW 「今日はクリスマスよ、何かご予定は？」
+						PRINTFORMW そう言いながら予定を尋ねてきた。
+					ELSEIF TALENT:恋慕
+						PRINTFORM 「…今日はクリスマスね、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言って話しかけてきた。
+						PRINTFORMW 「貴方は今日何するの？」
+					ELSEIF TALENT:思慕
+						PRINTFORM 「あ…
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
+						PRINTFORMW 「…今日はクリスマスだけど」
+						PRINTFORMW 「何か予定とかあるの？」 
+					ELSE
+						PRINTFORMW 「メリークリスマス！」
+						PRINTFORMW 雷鼓はそう言って話しかけてきた。
+						PRINTFORMW 「残念だけど私はサンタじゃないけどね」
+					ENDIF
+				ELSEIF TALENT:恋人
+					PRINTFORMW 「あっれー？」
+					PRINTFORM 「どうしたの？
 					CALL MASTER_CALLNAME_K96
 					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言って新年の挨拶をしてきた。
-					PRINTFORMW 「今年もよろしく…ね」
+		;			PRINTFORMW 雷鼓はリラックスした様子でネクタイとシャツを緩め胸元を露にしながら近寄ってくる。
+					PRINTFORMW 「今日は何しよっか？」
 				ELSEIF TALENT:恋慕
-					PRINTFORMW 「ハッピーニューイヤー！」
-					PRINTFORMW 雷鼓は新年の挨拶をしてきた。
-					PRINTFORM 「今年もよろしくね！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW ！」
+					PRINTFORMW 「あれ？」
+		;			PRINTFORMW 雷鼓は部屋に入ってきた侵入者に気づくとネクタイとシャツを緩めながら話しかけてくる。
+					PRINTFORMW 「今日はどうして？」
+		;			PRINTFORMW なんでもない風に装っているが少し顔を赤らめている。
 				ELSEIF TALENT:思慕
-					PRINTFORMW 「あけおめー」
-					PRINTFORMW 雷鼓は新年の挨拶をしてきた。
+					PRINTFORMW 「ん？どうしたの？」
+		;			PRINTFORMW 雷鼓は侵入者に気づくと自分の体の埃を払うようにポンポンと叩いている。
+					PRINTFORMW 「うん…変な所は無いわね…で、何かしら？」
 				ELSE
-					PRINTFORM 「あけおめ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓は軽く新年の挨拶をしてきた。
-					PRINTFORMW 「今年もよろしくね」
-				ENDIF
-			;バレンタインデー
-			ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
-				IF TALENT:恋人
-					PRINTFORM 「ねえねえ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-				ELSEIF TALENT:恋慕
-					PRINTFORM 「…今日はバレンタインだね、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」			
-				ELSEIF TALENT:思慕
-					PRINTFORM 「あ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-				ELSEIF CFLAG:2 >= 1000
-					PRINTFORM 「あら？
+					PRINTFORM 「おー
 					CALL MASTER_CALLNAME_K96
 					PRINTFORMW じゃない」
+					PRINTFORMW 「今日はどうしたの？」
 				ENDIF
-				SELECTCASE CFLAG:好感度
-				CASE 1000 TO 3000
-					PRINTFORMW 「チョコレート、あげるわ」
-					PRINTFORMW 雷鼓はチョコレートを渡してきた。
-					PRINTFORMW 「大事に食べなさい」
-				CASE 3001 TO 5000
-					IF TALENT:恋人
-						PRINTFORMW 雷鼓は%CALLNAME:MASTER%にチョコレートを渡してきた。
-						PRINTFORMW 「美味しいかどうかはしらないけど、ね」
-						PRINTFORMW そう言いながら雷鼓は笑みを浮かべている。
-					ELSEIF TALENT:恋慕
-						PRINTFORMW 「…チョコレート、あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを差し出してきた。
-					ELSEIF TALENT:思慕
-						PRINTFORMW 「これ…あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-						PRINTFORMW 「…義理なんだからね…！」
-					ELSEIF CFLAG:2 >= 1000
-						PRINTFORMW 「ほら、あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-						PRINTFORMW 「ありがたく食べなさい」
-					ENDIF
-				CASE IS > 5000
-					IF EXP:愛情経験 >= 100
-						IF TALENT:恋人
-							PRINTFORMW 「チョコレート、どうぞ」
-							PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
-							PRINTFORMW 「私の手作りなんだから、味わって食べてね♪」
-						ELSEIF TALENT:恋慕
-							PRINTFORMW 「…これ…あげる…」
-							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-							PRINTFORMW 「上手く出来たかわからないけど…」
-						ELSEIF TALENT:思慕
-							PRINTFORMW 「チョコレート、あげる…」
-							PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
-							PRINTFORMW 「…美味しいかどうかまではわからないけど…」 
-						ELSEIF CFLAG:2 >= 1000
-							PRINTFORMW 「これ、あげる」
-							PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
-							PRINTFORMW 「お姉さんの手作りなんだから、味わってよ？」
-						ENDIF
-					ELSE
-						IF TALENT:恋人
-							PRINTFORMW 「チョコレート、どうぞ」
-							PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
-							PRINTFORMW 「好きでしょ？こういうの」
-						ELSEIF TALENT:恋慕
-							PRINTFORMW 「はい、チョコレート♪」
-							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-							PRINTFORMW 「高いやつだから、多分美味しいと思うわ%UNICODE(0x2665) *1%」
-						ELSEIF TALENT:思慕
-							PRINTFORMW 「チョコレート、あげるわ」
-							PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
-							PRINTFORMW 「結構いいお値段だったんだから、ホワイトデー、楽しみにしてるわ♪」 
-						ELSEIF CFLAG:2 >= 1000
-							PRINTFORMW 「これ、あげるわ」
-							PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
-							PRINTFORMW 「高かったんだから、味わって食べてよ？」
-						ENDIF
-					ENDIF
-				ENDSELECT
-			;ハロウィン
-			ELSEIF DAY:2 == 3 && DAY:3 == 30
-				IF TALENT:恋人
-					PRINTFORM 「あら、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に笑みを浮かべながら話しかけてくる。
-					PRINTFORMW 「今日はハロウィン、悪戯、楽しみにしてなさい」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「トリック・オア・トリート！」
-					PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
-					PRINTFORMW 「悪戯しちゃうぞ%UNICODE(0x2665) *1%」
-					PRINTFORMW そしてこちらをチラチラ様子を窺っている。
-					PRINTFORMW 
-				ELSEIF TALENT:思慕
-					PRINTFORMW 「…トリック・オア・トリート！」
-					PRINTFORMW 雷鼓は後ろから驚かすように呟いた。
-					PRINTFORMW 「今日はハロウィンだね！」
-					PRINTFORMW 今日のやけにテンションが高い、何があったのだろうか… 
-				ELSE
-					PRINTFORMW 「トリック・オア・トリート！」
-					PRINTFORMW 雷鼓はそう言って脅かしてきた。
-					PRINTFORMW 「お菓子くれないと～悪戯しちゃうぞ～♪」
-				ENDIF
-			;クリスマス
-			ELSEIF DAY:2 == 4 && DAY:3 == 25
-				IF TALENT:恋人
-					PRINTFORM 「メリークリスマス！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW ！」
-					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に話しかけてくる。
-					PRINTFORMW 「今日はクリスマスよ、何かご予定は？」
-					PRINTFORMW そう言いながら予定を尋ねてきた。
-				ELSEIF TALENT:恋慕
-					PRINTFORM 「…今日はクリスマスね、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言って話しかけてきた。
-					PRINTFORMW 「貴方は今日何するの？」
-				ELSEIF TALENT:思慕
-					PRINTFORM 「あ…
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
-					PRINTFORMW 「…今日はクリスマスだけど」
-					PRINTFORMW 「何か予定とかあるの？」 
-				ELSE
-					PRINTFORMW 「メリークリスマス！」
-					PRINTFORMW 雷鼓はそう言って話しかけてきた。
-					PRINTFORMW 「残念だけど私はサンタじゃないけどね」
-				ENDIF
-			ELSEIF TALENT:恋人
-				PRINTFORMW 「あっれー？」
-				PRINTFORM 「どうしたの？
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW 」
-	;			PRINTFORMW 雷鼓はリラックスした様子でネクタイとシャツを緩め胸元を露にしながら近寄ってくる。
-				PRINTFORMW 「今日は何しよっか？」
-			ELSEIF TALENT:恋慕
-				PRINTFORMW 「あれ？」
-	;			PRINTFORMW 雷鼓は部屋に入ってきた侵入者に気づくとネクタイとシャツを緩めながら話しかけてくる。
-				PRINTFORMW 「今日はどうして？」
-	;			PRINTFORMW なんでもない風に装っているが少し顔を赤らめている。
-			ELSEIF TALENT:思慕
-				PRINTFORMW 「ん？どうしたの？」
-	;			PRINTFORMW 雷鼓は侵入者に気づくと自分の体の埃を払うようにポンポンと叩いている。
-				PRINTFORMW 「うん…変な所は無いわね…で、何かしら？」
-			ELSE
-				PRINTFORM 「おー
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW じゃない」
-				PRINTFORMW 「今日はどうしたの？」
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -584,183 +586,190 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 2
-			;謹賀新年
-			IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
-				IF TALENT:恋人
-					PRINTFORM 「明けましておめでとう！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言って新年の挨拶をしてきた。
-					PRINTFORMW 「今年もよろしく…ね」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「ハッピーニューイヤー！」
-					PRINTFORMW 雷鼓は新年の挨拶をしてきた。
-					PRINTFORM 「今年もよろしくね！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW ！」
-				ELSEIF TALENT:思慕
-					PRINTFORMW 「あけおめー」
-					PRINTFORMW 雷鼓は新年の挨拶をしてきた。
-				ELSE
-					PRINTFORM 「あけおめ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓は軽く新年の挨拶をしてきた。
-					PRINTFORMW 「今年もよろしくね」
-				ENDIF
-			;バレンタインデー
-			ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
-				IF TALENT:恋人
-					PRINTFORM 「ねえねえ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-				ELSEIF TALENT:恋慕
-					PRINTFORM 「…今日はバレンタインだね、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」			
-				ELSEIF TALENT:思慕
-					PRINTFORM 「あ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-				ELSEIF CFLAG:2 >= 1000
-					PRINTFORM 「あら？
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW じゃない」
-				ENDIF
-				SELECTCASE CFLAG:好感度
-				CASE 1000 TO 3000
-					PRINTFORMW 「チョコレート、あげるわ」
-					PRINTFORMW 雷鼓はチョコレートを渡してきた。
-					PRINTFORMW 「大事に食べなさい」
-				CASE 3001 TO 5000
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:96:今日会ったか && CFLAG:350 == 47
+				PRINTFORM 「
+				CALL MASTER_CALLNAME_K96
+				PRINTFORMW ！盛り上がってるかしら♪」
+			ELSE
+				;謹賀新年
+				IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
 					IF TALENT:恋人
-						PRINTFORMW 雷鼓は%CALLNAME:MASTER%にチョコレートを渡してきた。
-						PRINTFORMW 「美味しいかどうかはしらないけど、ね」
-						PRINTFORMW そう言いながら雷鼓は笑みを浮かべている。
+						PRINTFORM 「明けましておめでとう！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言って新年の挨拶をしてきた。
+						PRINTFORMW 「今年もよろしく…ね」
 					ELSEIF TALENT:恋慕
-						PRINTFORMW 「…チョコレート、あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを差し出してきた。
+						PRINTFORMW 「ハッピーニューイヤー！」
+						PRINTFORMW 雷鼓は新年の挨拶をしてきた。
+						PRINTFORM 「今年もよろしくね！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW ！」
 					ELSEIF TALENT:思慕
-						PRINTFORMW 「これ…あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-						PRINTFORMW 「…義理なんだからね…！」
-					ELSEIF CFLAG:2 >= 1000
-						PRINTFORMW 「ほら、あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-						PRINTFORMW 「ありがたく食べなさい」
-					ENDIF
-				CASE IS > 5000
-					IF EXP:愛情経験 >= 100
-						IF TALENT:恋人
-							PRINTFORMW 「チョコレート、どうぞ」
-							PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
-							PRINTFORMW 「私の手作りなんだから、味わって食べてね♪」
-						ELSEIF TALENT:恋慕
-							PRINTFORMW 「…これ…あげる…」
-							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-							PRINTFORMW 「上手く出来たかわからないけど…」
-						ELSEIF TALENT:思慕
-							PRINTFORMW 「チョコレート、あげる…」
-							PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
-							PRINTFORMW 「…美味しいかどうかまではわからないけど…」 
-						ELSEIF CFLAG:2 >= 1000
-							PRINTFORMW 「これ、あげる」
-							PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
-							PRINTFORMW 「お姉さんの手作りなんだから、味わってよ？」
-						ENDIF
+						PRINTFORMW 「あけおめー」
+						PRINTFORMW 雷鼓は新年の挨拶をしてきた。
 					ELSE
-						IF TALENT:恋人
-							PRINTFORMW 「チョコレート、どうぞ」
-							PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
-							PRINTFORMW 「好きでしょ？こういうの」
-						ELSEIF TALENT:恋慕
-							PRINTFORMW 「はい、チョコレート♪」
-							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-							PRINTFORMW 「高いやつだから、多分美味しいと思うわ%UNICODE(0x2665) *1%」
-						ELSEIF TALENT:思慕
-							PRINTFORMW 「チョコレート、あげるわ」
-							PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
-							PRINTFORMW 「結構いいお値段だったんだから、ホワイトデー、楽しみにしてるわ♪」 
-						ELSEIF CFLAG:2 >= 1000
-							PRINTFORMW 「これ、あげるわ」
-							PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
-							PRINTFORMW 「高かったんだから、味わって食べてよ？」
-						ENDIF
+						PRINTFORM 「あけおめ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓は軽く新年の挨拶をしてきた。
+						PRINTFORMW 「今年もよろしくね」
 					ENDIF
-				ENDSELECT
-			;ハロウィン
-			ELSEIF DAY:2 == 3 && DAY:3 == 30
-				IF TALENT:恋人
+				;バレンタインデー
+				ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
+					IF TALENT:恋人
+						PRINTFORM 「ねえねえ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+					ELSEIF TALENT:恋慕
+						PRINTFORM 「…今日はバレンタインだね、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」			
+					ELSEIF TALENT:思慕
+						PRINTFORM 「あ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+					ELSEIF CFLAG:2 >= 1000
+						PRINTFORM 「あら？
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW じゃない」
+					ENDIF
+					SELECTCASE CFLAG:好感度
+					CASE 1000 TO 3000
+						PRINTFORMW 「チョコレート、あげるわ」
+						PRINTFORMW 雷鼓はチョコレートを渡してきた。
+						PRINTFORMW 「大事に食べなさい」
+					CASE 3001 TO 5000
+						IF TALENT:恋人
+							PRINTFORMW 雷鼓は%CALLNAME:MASTER%にチョコレートを渡してきた。
+							PRINTFORMW 「美味しいかどうかはしらないけど、ね」
+							PRINTFORMW そう言いながら雷鼓は笑みを浮かべている。
+						ELSEIF TALENT:恋慕
+							PRINTFORMW 「…チョコレート、あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを差し出してきた。
+						ELSEIF TALENT:思慕
+							PRINTFORMW 「これ…あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+							PRINTFORMW 「…義理なんだからね…！」
+						ELSEIF CFLAG:2 >= 1000
+							PRINTFORMW 「ほら、あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+							PRINTFORMW 「ありがたく食べなさい」
+						ENDIF
+					CASE IS > 5000
+						IF EXP:愛情経験 >= 100
+							IF TALENT:恋人
+								PRINTFORMW 「チョコレート、どうぞ」
+								PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
+								PRINTFORMW 「私の手作りなんだから、味わって食べてね♪」
+							ELSEIF TALENT:恋慕
+								PRINTFORMW 「…これ…あげる…」
+								PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+								PRINTFORMW 「上手く出来たかわからないけど…」
+							ELSEIF TALENT:思慕
+								PRINTFORMW 「チョコレート、あげる…」
+								PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
+								PRINTFORMW 「…美味しいかどうかまではわからないけど…」 
+							ELSEIF CFLAG:2 >= 1000
+								PRINTFORMW 「これ、あげる」
+								PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
+								PRINTFORMW 「お姉さんの手作りなんだから、味わってよ？」
+							ENDIF
+						ELSE
+							IF TALENT:恋人
+								PRINTFORMW 「チョコレート、どうぞ」
+								PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
+								PRINTFORMW 「好きでしょ？こういうの」
+							ELSEIF TALENT:恋慕
+								PRINTFORMW 「はい、チョコレート♪」
+								PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+								PRINTFORMW 「高いやつだから、多分美味しいと思うわ%UNICODE(0x2665) *1%」
+							ELSEIF TALENT:思慕
+								PRINTFORMW 「チョコレート、あげるわ」
+								PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
+								PRINTFORMW 「結構いいお値段だったんだから、ホワイトデー、楽しみにしてるわ♪」 
+							ELSEIF CFLAG:2 >= 1000
+								PRINTFORMW 「これ、あげるわ」
+								PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
+								PRINTFORMW 「高かったんだから、味わって食べてよ？」
+							ENDIF
+						ENDIF
+					ENDSELECT
+				;ハロウィン
+				ELSEIF DAY:2 == 3 && DAY:3 == 30
+					IF TALENT:恋人
+						PRINTFORM 「あら、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓は%CALLNAME:MASTER%に笑みを浮かべながら話しかけてくる。
+						PRINTFORMW 「今日はハロウィン、悪戯、楽しみにしてなさい」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「トリック・オア・トリート！」
+						PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
+						PRINTFORMW 「悪戯しちゃうぞ%UNICODE(0x2665) *1%」
+						PRINTFORMW そしてこちらをチラチラ様子を窺っている。
+						PRINTFORMW 
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「…トリック・オア・トリート！」
+						PRINTFORMW 雷鼓は後ろから驚かすように呟いた。
+						PRINTFORMW 「今日はハロウィンだね！」
+						PRINTFORMW 今日のやけにテンションが高い、何があったのだろうか… 
+					ELSE
+						PRINTFORMW 「トリック・オア・トリート！」
+						PRINTFORMW 雷鼓はそう言って脅かしてきた。
+						PRINTFORMW 「お菓子くれないと～悪戯しちゃうぞ～♪」
+					ENDIF
+				;クリスマス
+				ELSEIF DAY:2 == 4 && DAY:3 == 25
+					IF TALENT:恋人
+						PRINTFORM 「メリークリスマス！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW ！」
+						PRINTFORMW 雷鼓は%CALLNAME:MASTER%に話しかけてくる。
+						PRINTFORMW 「今日はクリスマスよ、何かご予定は？」
+						PRINTFORMW そう言いながら予定を尋ねてきた。
+					ELSEIF TALENT:恋慕
+						PRINTFORM 「…今日はクリスマスね、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言って話しかけてきた。
+						PRINTFORMW 「貴方は今日何するの？」
+					ELSEIF TALENT:思慕
+						PRINTFORM 「あ…
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
+						PRINTFORMW 「…今日はクリスマスだけど」
+						PRINTFORMW 「何か予定とかあるの？」 
+					ELSE
+						PRINTFORMW 「メリークリスマス！」
+						PRINTFORMW 雷鼓はそう言って話しかけてきた。
+						PRINTFORMW 「残念だけど私はサンタじゃないけどね」
+					ENDIF
+				ELSEIF TALENT:恋人
+					PRINTFORM 「
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW 、いる？」
+		;			PRINTFORMW 雷鼓は中に%CALLNAME:MASTER%がいることを確認するとにこやかに入ってきた。
+				ELSEIF TALENT:恋慕
 					PRINTFORM 「あら、
 					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に笑みを浮かべながら話しかけてくる。
-					PRINTFORMW 「今日はハロウィン、悪戯、楽しみにしてなさい」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「トリック・オア・トリート！」
-					PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
-					PRINTFORMW 「悪戯しちゃうぞ%UNICODE(0x2665) *1%」
-					PRINTFORMW そしてこちらをチラチラ様子を窺っている。
-					PRINTFORMW 
+					PRINTFORMW 、元気そうね」
+		;			PRINTFORMW 雷鼓はこちらに気づくと一瞬ビクッと体を震わせながら部屋に入ってくる。
 				ELSEIF TALENT:思慕
-					PRINTFORMW 「…トリック・オア・トリート！」
-					PRINTFORMW 雷鼓は後ろから驚かすように呟いた。
-					PRINTFORMW 「今日はハロウィンだね！」
-					PRINTFORMW 今日のやけにテンションが高い、何があったのだろうか… 
+					PRINTFORM 「
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW 、入ってもいいかしら？」
+		;			PRINTFORMW 頷くと雷鼓はいそいそと入ってくる。
+					PRINTFORMW 「…何か変かしら？」
+		;			PRINTFORMW 綺麗だから見とれていた、と言うと顔を赤くして俯いてしまった。
 				ELSE
-					PRINTFORMW 「トリック・オア・トリート！」
-					PRINTFORMW 雷鼓はそう言って脅かしてきた。
-					PRINTFORMW 「お菓子くれないと～悪戯しちゃうぞ～♪」
+					PRINTFORM 「
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW ？元気してる？」
+		;			PRINTFORMW 雷鼓はにこやかに部屋に入ってきた。
 				ENDIF
-			;クリスマス
-			ELSEIF DAY:2 == 4 && DAY:3 == 25
-				IF TALENT:恋人
-					PRINTFORM 「メリークリスマス！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW ！」
-					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に話しかけてくる。
-					PRINTFORMW 「今日はクリスマスよ、何かご予定は？」
-					PRINTFORMW そう言いながら予定を尋ねてきた。
-				ELSEIF TALENT:恋慕
-					PRINTFORM 「…今日はクリスマスね、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言って話しかけてきた。
-					PRINTFORMW 「貴方は今日何するの？」
-				ELSEIF TALENT:思慕
-					PRINTFORM 「あ…
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
-					PRINTFORMW 「…今日はクリスマスだけど」
-					PRINTFORMW 「何か予定とかあるの？」 
-				ELSE
-					PRINTFORMW 「メリークリスマス！」
-					PRINTFORMW 雷鼓はそう言って話しかけてきた。
-					PRINTFORMW 「残念だけど私はサンタじゃないけどね」
-				ENDIF
-			ELSEIF TALENT:恋人
-				PRINTFORM 「
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW 、いる？」
-	;			PRINTFORMW 雷鼓は中に%CALLNAME:MASTER%がいることを確認するとにこやかに入ってきた。
-			ELSEIF TALENT:恋慕
-				PRINTFORM 「あら、
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW 、元気そうね」
-	;			PRINTFORMW 雷鼓はこちらに気づくと一瞬ビクッと体を震わせながら部屋に入ってくる。
-			ELSEIF TALENT:思慕
-				PRINTFORM 「
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW 、入ってもいいかしら？」
-	;			PRINTFORMW 頷くと雷鼓はいそいそと入ってくる。
-				PRINTFORMW 「…何か変かしら？」
-	;			PRINTFORMW 綺麗だから見とれていた、と言うと顔を赤くして俯いてしまった。
-			ELSE
-				PRINTFORM 「
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW ？元気してる？」
-	;			PRINTFORMW 雷鼓はにこやかに部屋に入ってきた。
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -809,189 +818,196 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 6
-			;謹賀新年
-			IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
-				IF TALENT:恋人
-					PRINTFORM 「明けましておめでとう！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言って新年の挨拶をしてきた。
-					PRINTFORMW 「今年もよろしく…ね」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「ハッピーニューイヤー！」
-					PRINTFORMW 雷鼓は新年の挨拶をしてきた。
-					PRINTFORM 「今年もよろしくね！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW ！」
-				ELSEIF TALENT:思慕
-					PRINTFORMW 「あけおめー」
-					PRINTFORMW 雷鼓は新年の挨拶をしてきた。
-				ELSE
-					PRINTFORM 「あけおめ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓は軽く新年の挨拶をしてきた。
-					PRINTFORMW 「今年もよろしくね」
-				ENDIF
-			;バレンタインデー
-			ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
-				IF TALENT:恋人
-					PRINTFORM 「ねえねえ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-				ELSEIF TALENT:恋慕
-					PRINTFORM 「…今日はバレンタインだね、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」			
-				ELSEIF TALENT:思慕
-					PRINTFORM 「あ、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-				ELSEIF CFLAG:2 >= 1000
-					PRINTFORM 「あら？
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW じゃない」
-				ENDIF
-				SELECTCASE CFLAG:好感度
-				CASE 1000 TO 3000
-					PRINTFORMW 「チョコレート、あげるわ」
-					PRINTFORMW 雷鼓はチョコレートを渡してきた。
-					PRINTFORMW 「大事に食べなさい」
-				CASE 3001 TO 5000
-					IF TALENT:恋人
-						PRINTFORMW 雷鼓は%CALLNAME:MASTER%にチョコレートを渡してきた。
-						PRINTFORMW 「美味しいかどうかはしらないけど、ね」
-						PRINTFORMW そう言いながら雷鼓は笑みを浮かべている。
-					ELSEIF TALENT:恋慕
-						PRINTFORMW 「…チョコレート、あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを差し出してきた。
-					ELSEIF TALENT:思慕
-						PRINTFORMW 「これ…あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-						PRINTFORMW 「…義理なんだからね…！」
-					ELSEIF CFLAG:2 >= 1000
-						PRINTFORMW 「ほら、あげる」
-						PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-						PRINTFORMW 「ありがたく食べなさい」
-					ENDIF
-				CASE IS > 5000
-					IF EXP:愛情経験 >= 100
-						IF TALENT:恋人
-							PRINTFORMW 「チョコレート、どうぞ」
-							PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
-							PRINTFORMW 「私の手作りなんだから、味わって食べてね♪」
-						ELSEIF TALENT:恋慕
-							PRINTFORMW 「…これ…あげる…」
-							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-							PRINTFORMW 「上手く出来たかわからないけど…」
-						ELSEIF TALENT:思慕
-							PRINTFORMW 「チョコレート、あげる…」
-							PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
-							PRINTFORMW 「…美味しいかどうかまではわからないけど…」 
-						ELSEIF CFLAG:2 >= 1000
-							PRINTFORMW 「これ、あげる」
-							PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
-							PRINTFORMW 「お姉さんの手作りなんだから、味わってよ？」
-						ENDIF
-					ELSE
-						IF TALENT:恋人
-							PRINTFORMW 「チョコレート、どうぞ」
-							PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
-							PRINTFORMW 「好きでしょ？こういうの」
-						ELSEIF TALENT:恋慕
-							PRINTFORMW 「はい、チョコレート♪」
-							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
-							PRINTFORMW 「高いやつだから、多分美味しいと思うわ%UNICODE(0x2665) *1%」
-						ELSEIF TALENT:思慕
-							PRINTFORMW 「チョコレート、あげるわ」
-							PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
-							PRINTFORMW 「結構いいお値段だったんだから、ホワイトデー、楽しみにしてるわ♪」 
-						ELSEIF CFLAG:2 >= 1000
-							PRINTFORMW 「これ、あげるわ」
-							PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
-							PRINTFORMW 「高かったんだから、味わって食べてよ？」
-						ENDIF
-					ENDIF
-				ENDSELECT
-			;ハロウィン
-			ELSEIF DAY:2 == 3 && DAY:3 == 30
-				IF TALENT:恋人
-					PRINTFORM 「あら、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に笑みを浮かべながら話しかけてくる。
-					PRINTFORMW 「今日はハロウィン、悪戯、楽しみにしてなさい」
-				ELSEIF TALENT:恋慕
-					PRINTFORMW 「トリック・オア・トリート！」
-					PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
-					PRINTFORMW 「悪戯しちゃうぞ%UNICODE(0x2665) *1%」
-					PRINTFORMW そしてこちらをチラチラ様子を窺っている。
-					PRINTFORMW 
-				ELSEIF TALENT:思慕
-					PRINTFORMW 「…トリック・オア・トリート！」
-					PRINTFORMW 雷鼓は後ろから驚かすように呟いた。
-					PRINTFORMW 「今日はハロウィンだね！」
-					PRINTFORMW 今日のやけにテンションが高い、何があったのだろうか… 
-				ELSE
-					PRINTFORMW 「トリック・オア・トリート！」
-					PRINTFORMW 雷鼓はそう言って脅かしてきた。
-					PRINTFORMW 「お菓子くれないと～悪戯しちゃうぞ～♪」
-				ENDIF
-			;クリスマス
-			ELSEIF DAY:2 == 4 && DAY:3 == 25
-				IF TALENT:恋人
-					PRINTFORM 「メリークリスマス！
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW ！」
-					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に話しかけてくる。
-					PRINTFORMW 「今日はクリスマスよ、何かご予定は？」
-					PRINTFORMW そう言いながら予定を尋ねてきた。
-				ELSEIF TALENT:恋慕
-					PRINTFORM 「…今日はクリスマスね、
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言って話しかけてきた。
-					PRINTFORMW 「貴方は今日何するの？」
-				ELSEIF TALENT:思慕
-					PRINTFORM 「あ…
-					CALL MASTER_CALLNAME_K96
-					PRINTFORMW 」
-					PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
-					PRINTFORMW 「…今日はクリスマスだけど」
-					PRINTFORMW 「何か予定とかあるの？」 
-				ELSE
-					PRINTFORMW 「メリークリスマス！」
-					PRINTFORMW 雷鼓はそう言って話しかけてきた。
-					PRINTFORMW 「残念だけど私はサンタじゃないけどね」
-				ENDIF
-			ELSEIF CFLAG:318 == 1
-				PRINTFORMW 「…あら、どうも」
-				PRINTFORMW 怒った雷鼓はどこか他人行儀に話しかけてきた。
-			ELSEIF TALENT:恋人
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:96:今日会ったか && CFLAG:350 == 47
 				PRINTFORM 「
 				CALL MASTER_CALLNAME_K96
-				PRINTFORMW 、元気？」
-				PRINTFORMW 雷鼓は%CALLNAME:MASTER%に気づくと手を振って近寄ってきた。
-				PRINTFORM 「ねえ、今日は
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW と過ごしたいな…♪」
-			ELSEIF TALENT:恋慕
-				PRINTFORM 「あ！
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW ！」
-				PRINTFORMW 雷鼓は%CALLNAME:MASTER%に気づくと
-				PRINTFORMW 「今日は暇かしら？私は暇なんだけど」
-				PRINTFORMW そう言って手を振りながら近づいてきた。
-			ELSEIF TALENT:思慕
-				PRINTFORM 「
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW ～」
-				PRINTFORMW 雷鼓は%CALLNAME:MASTER%に気づくと手を振って近づいてきた。
-				PRINTFORMW 「相も変わらず暇そうね」
+				PRINTFORMW ！盛り上がってるかしら♪」
 			ELSE
-				PRINTFORM 「
-				CALL MASTER_CALLNAME_K96
-				PRINTFORMW 、元気にしてる？」
+				;謹賀新年
+				IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
+					IF TALENT:恋人
+						PRINTFORM 「明けましておめでとう！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言って新年の挨拶をしてきた。
+						PRINTFORMW 「今年もよろしく…ね」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「ハッピーニューイヤー！」
+						PRINTFORMW 雷鼓は新年の挨拶をしてきた。
+						PRINTFORM 「今年もよろしくね！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW ！」
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「あけおめー」
+						PRINTFORMW 雷鼓は新年の挨拶をしてきた。
+					ELSE
+						PRINTFORM 「あけおめ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓は軽く新年の挨拶をしてきた。
+						PRINTFORMW 「今年もよろしくね」
+					ENDIF
+				;バレンタインデー
+				ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
+					IF TALENT:恋人
+						PRINTFORM 「ねえねえ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+					ELSEIF TALENT:恋慕
+						PRINTFORM 「…今日はバレンタインだね、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」			
+					ELSEIF TALENT:思慕
+						PRINTFORM 「あ、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+					ELSEIF CFLAG:2 >= 1000
+						PRINTFORM 「あら？
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW じゃない」
+					ENDIF
+					SELECTCASE CFLAG:好感度
+					CASE 1000 TO 3000
+						PRINTFORMW 「チョコレート、あげるわ」
+						PRINTFORMW 雷鼓はチョコレートを渡してきた。
+						PRINTFORMW 「大事に食べなさい」
+					CASE 3001 TO 5000
+						IF TALENT:恋人
+							PRINTFORMW 雷鼓は%CALLNAME:MASTER%にチョコレートを渡してきた。
+							PRINTFORMW 「美味しいかどうかはしらないけど、ね」
+							PRINTFORMW そう言いながら雷鼓は笑みを浮かべている。
+						ELSEIF TALENT:恋慕
+							PRINTFORMW 「…チョコレート、あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを差し出してきた。
+						ELSEIF TALENT:思慕
+							PRINTFORMW 「これ…あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+							PRINTFORMW 「…義理なんだからね…！」
+						ELSEIF CFLAG:2 >= 1000
+							PRINTFORMW 「ほら、あげる」
+							PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+							PRINTFORMW 「ありがたく食べなさい」
+						ENDIF
+					CASE IS > 5000
+						IF EXP:愛情経験 >= 100
+							IF TALENT:恋人
+								PRINTFORMW 「チョコレート、どうぞ」
+								PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
+								PRINTFORMW 「私の手作りなんだから、味わって食べてね♪」
+							ELSEIF TALENT:恋慕
+								PRINTFORMW 「…これ…あげる…」
+								PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+								PRINTFORMW 「上手く出来たかわからないけど…」
+							ELSEIF TALENT:思慕
+								PRINTFORMW 「チョコレート、あげる…」
+								PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
+								PRINTFORMW 「…美味しいかどうかまではわからないけど…」 
+							ELSEIF CFLAG:2 >= 1000
+								PRINTFORMW 「これ、あげる」
+								PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
+								PRINTFORMW 「お姉さんの手作りなんだから、味わってよ？」
+							ENDIF
+						ELSE
+							IF TALENT:恋人
+								PRINTFORMW 「チョコレート、どうぞ」
+								PRINTFORMW 雷鼓はそう言って%CALLNAME:MASTER%にチョコレートを渡してきた。
+								PRINTFORMW 「好きでしょ？こういうの」
+							ELSEIF TALENT:恋慕
+								PRINTFORMW 「はい、チョコレート♪」
+								PRINTFORMW 雷鼓はそう言ってチョコレートを渡してきた。
+								PRINTFORMW 「高いやつだから、多分美味しいと思うわ%UNICODE(0x2665) *1%」
+							ELSEIF TALENT:思慕
+								PRINTFORMW 「チョコレート、あげるわ」
+								PRINTFORMW 雷鼓はそう言いながらチョコを渡してきた。
+								PRINTFORMW 「結構いいお値段だったんだから、ホワイトデー、楽しみにしてるわ♪」 
+							ELSEIF CFLAG:2 >= 1000
+								PRINTFORMW 「これ、あげるわ」
+								PRINTFORMW そう言いながら雷鼓はチョコレートを渡してきた。
+								PRINTFORMW 「高かったんだから、味わって食べてよ？」
+							ENDIF
+						ENDIF
+					ENDSELECT
+				;ハロウィン
+				ELSEIF DAY:2 == 3 && DAY:3 == 30
+					IF TALENT:恋人
+						PRINTFORM 「あら、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓は%CALLNAME:MASTER%に笑みを浮かべながら話しかけてくる。
+						PRINTFORMW 「今日はハロウィン、悪戯、楽しみにしてなさい」
+					ELSEIF TALENT:恋慕
+						PRINTFORMW 「トリック・オア・トリート！」
+						PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
+						PRINTFORMW 「悪戯しちゃうぞ%UNICODE(0x2665) *1%」
+						PRINTFORMW そしてこちらをチラチラ様子を窺っている。
+						PRINTFORMW 
+					ELSEIF TALENT:思慕
+						PRINTFORMW 「…トリック・オア・トリート！」
+						PRINTFORMW 雷鼓は後ろから驚かすように呟いた。
+						PRINTFORMW 「今日はハロウィンだね！」
+						PRINTFORMW 今日のやけにテンションが高い、何があったのだろうか… 
+					ELSE
+						PRINTFORMW 「トリック・オア・トリート！」
+						PRINTFORMW 雷鼓はそう言って脅かしてきた。
+						PRINTFORMW 「お菓子くれないと～悪戯しちゃうぞ～♪」
+					ENDIF
+				;クリスマス
+				ELSEIF DAY:2 == 4 && DAY:3 == 25
+					IF TALENT:恋人
+						PRINTFORM 「メリークリスマス！
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW ！」
+						PRINTFORMW 雷鼓は%CALLNAME:MASTER%に話しかけてくる。
+						PRINTFORMW 「今日はクリスマスよ、何かご予定は？」
+						PRINTFORMW そう言いながら予定を尋ねてきた。
+					ELSEIF TALENT:恋慕
+						PRINTFORM 「…今日はクリスマスね、
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言って話しかけてきた。
+						PRINTFORMW 「貴方は今日何するの？」
+					ELSEIF TALENT:思慕
+						PRINTFORM 「あ…
+						CALL MASTER_CALLNAME_K96
+						PRINTFORMW 」
+						PRINTFORMW 雷鼓はそう言いながら話しかけてきた。
+						PRINTFORMW 「…今日はクリスマスだけど」
+						PRINTFORMW 「何か予定とかあるの？」 
+					ELSE
+						PRINTFORMW 「メリークリスマス！」
+						PRINTFORMW 雷鼓はそう言って話しかけてきた。
+						PRINTFORMW 「残念だけど私はサンタじゃないけどね」
+					ENDIF
+				ELSEIF CFLAG:318 == 1
+					PRINTFORMW 「…あら、どうも」
+					PRINTFORMW 怒った雷鼓はどこか他人行儀に話しかけてきた。
+				ELSEIF TALENT:恋人
+					PRINTFORM 「
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW 、元気？」
+					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に気づくと手を振って近寄ってきた。
+					PRINTFORM 「ねえ、今日は
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW と過ごしたいな…♪」
+				ELSEIF TALENT:恋慕
+					PRINTFORM 「あ！
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW ！」
+					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に気づくと
+					PRINTFORMW 「今日は暇かしら？私は暇なんだけど」
+					PRINTFORMW そう言って手を振りながら近づいてきた。
+				ELSEIF TALENT:思慕
+					PRINTFORM 「
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW ～」
+					PRINTFORMW 雷鼓は%CALLNAME:MASTER%に気づくと手を振って近づいてきた。
+					PRINTFORMW 「相も変わらず暇そうね」
+				ELSE
+					PRINTFORM 「
+					CALL MASTER_CALLNAME_K96
+					PRINTFORMW 、元気にしてる？」
+				ENDIF
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -1002,10 +1018,14 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG == 7
+			;仕事中、今日会ってない。
+			IF CFLAG:行動 == 5 && !TCVAR:96:今日会ったか && CFLAG:350 == 47
+				PRINTFORM 「
+				CALL MASTER_CALLNAME_K96
+				PRINTFORMW ！盛り上がってるかしら♪」
+			ENDIF
 			RETURN 1
 		ENDIF
-		;その他
-		PRINTFORML  
 	ENDIF
 ENDIF
 RETURN 1

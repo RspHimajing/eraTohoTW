@@ -232,6 +232,13 @@ ELSEIF TALENT:TARGET:機嫌 == -1
 	LOCALS += "・フキゲン"
 ENDIF
 
+SIF TCVAR:TARGET:祝福
+	LOCALS += "・祝福"
+SIF TCVAR:TARGET:エンチャント
+	LOCALS += "・Ｐアップ"
+SIF TCVAR:TARGET:加護
+	LOCALS += "・加護"
+
 IF CFLAG:TARGET:睡眠
 	SELECTCASE TCVAR:TARGET:睡眠薬強度
 	CASE 1
@@ -445,6 +452,23 @@ IF TFLAG:ポイズンボディ
 	CALL COLORMESSAGE("<ポイズンボディ>", C_D_PINK, 0, TFLAG:ポイズンボディ >= 120)
 ENDIF
 
+;幸運補正
+IF TFLAG:幸運補正 > 0
+	PRINTFORM <幸運>
+ELSEIF TFLAG:幸運補正 < 0
+	PRINTFORM <不幸>
+ENDIF
+
+;料理バフ
+SIF TCVAR:MASTER:祝福
+	PRINTFORM <祝福>
+SIF TCVAR:MASTER:エンチャント
+	PRINTFORM <Ｐアップ>
+SIF TCVAR:MASTER:加護
+	PRINTFORM <加護>
+SIF TCVAR:MASTER:豊穣
+	PRINTFORM <豊穣>
+
 PRINTL 
 
 ;FileName_INFO.ERB --------------------------------- Rev1.00
@@ -538,6 +562,16 @@ ELSEIF ARG == 3
 	SIF TEQUIP:TARGET:エプロン
 		RETURNF 1
 	SIF DISH_NAME != ""
+		RETURNF 1
+	SIF TFLAG:幸運補正
+		RETURNF 1
+	SIF TCVAR:MASTER:祝福
+		RETURNF 1
+	SIF TCVAR:MASTER:エンチャント
+		RETURNF 1
+	SIF TCVAR:MASTER:加護
+		RETURNF 1
+	SIF TCVAR:MASTER:豊穣
 		RETURNF 1
 ENDIF
 RETURNF 0
@@ -903,7 +937,7 @@ FOR LOCAL, 0, CHARANUM
 		TEQUIP:(LOCAL):お風呂場プレイ = 0
 	;風呂の中なら全裸
 	IF BATHROOM(CFLAG:LOCAL:現在位置)
-		SIF EQUIP:LOCAL:0
+		SIF EQUIP:LOCAL:0 && !(TFLAG:泡風呂 && TALENT:LOCAL:風俗嬢)  
 			CALL 脱衣処理(LOCAL, "全裸", "「表示なし」")
 		IF CFLAG:LOCAL:うふふ
 			; || TCVAR:LOCAL:馴れ合い > 2
@@ -1196,7 +1230,7 @@ IF NEMUKE() > 720
 ELSEIF FLAG:デート相手
 	SETCOLOR 255,51,153
 	IF CFLAG:(FLAG:デート相手):現在位置 == OMANEKIBEYA()
-		PRINTFORM   <%CALLNAME:(FLAG:デート相手)%のお部屋にお邪魔中>
+		PRINTFORM   <%CALLNAME:(FLAG:デート相手)%の\@ TFLAG:泡風呂 ? 個室でサービス # お部屋にお邪魔 \@中>
 	ELSE
 		PRINTFORM   <%CALLNAME:(FLAG:デート相手)%とデート中>
 	ENDIF
@@ -1353,7 +1387,7 @@ FOR LOCAL, 1, GET_TARGETNUM() + 1
 NEXT
 IF 同行人数
 	IF CHK_DATENOW(CFLAG:MASTER:デート中)
-		PRINT デート中
+		PRINTFORM \@ TFLAG:泡風呂 ? サービス # デート \@中
 	ELSE
 		PRINT 同行中
 	ENDIF
