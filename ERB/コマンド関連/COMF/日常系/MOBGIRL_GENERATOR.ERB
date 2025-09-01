@@ -72,15 +72,34 @@ CALL ランダム経験能力付与(ARG, ARGS)
 
 ;ここでフレーバーテキストを追加できます
 ;仕事
-CSTR:ARG:1 '= TEXTR("刺身にタンポポを乗せる/調教師/お弁当販売員/ひよこ鑑定士/熟練のパンツ職人/ローター栽培農家/妖精の汗から塩を作る/花の蜜の妖精から砂糖を作る/袋に「罪」と書く")
+CSTR:ARG:3 '= TEXTR("刺身にタンポポを乗せる/調教師/お弁当販売員/ひよこ鑑定士/熟練のパンツ職人/ローター栽培農家/妖精の汗から塩を作る/花の蜜の妖精から砂糖を作る/袋に「罪」と書く")
 SIF ARGS == "人妻" && !RAND:3
-	CSTR:ARG:1 '= "専業主婦"
+	CSTR:ARG:3 '= "専業主婦"
 SIF ARGS == "河童" && !RAND:3
-	CSTR:ARG:1 '= "エンジニア"
+	CSTR:ARG:3 '= "エンジニア"
 SIF ARGS == "河童" && !RAND:7
-	CSTR:ARG:1 '= "悪徳商人"
+	CSTR:ARG:3 '= "悪徳商人"
 SIF ARGS == "白狼天狗" && !RAND:3
-	CSTR:ARG:1 '= "下っ端哨戒天狗"
+	CSTR:ARG:3 '= "下っ端哨戒天狗"
+SIF ARGS == "妖怪狸" && !RAND:3
+	CSTR:ARG:3 '= "借金の取立人"
+SIF ARGS == "妖怪狸" && !RAND:3
+	CSTR:ARG:3 '= "堆肥製造業者"
+SIF ARGS == "イナバ" && !RAND:3
+	CSTR:ARG:3 '= "薬師見習い"
+SIF ARGS == "イナバ" && !RAND:5
+	CSTR:ARG:3 '= "イナバの薬売り"
+SIF ARGS == "イナバ" && !RAND:7
+	CSTR:ARG:3 '= "怪しい石の訪問販売員"
+SIF ARGS == "鬼" && !RAND:3
+	CSTR:ARG:3 '= "喧嘩師"
+SIF ARGS == "鬼" && !RAND:4
+	CSTR:ARG:3 '= "食客"
+SIF ARGS == "鬼" && !RAND:6
+	CSTR:ARG:3 '= "用心棒の先生"
+SIF TALENT:ARG:自慰しやすい && !RAND:2
+	CSTR:ARG:3 '= "オナニーマスター"
+
 ;二つ名と能力
 
 ;程度の能力
@@ -97,8 +116,14 @@ CSTR:ARG:15 '= TEXTR("鼻からスパゲッティを食べる/汗をかくことなく夏を乗り切る/10
 スプーンで綺麗にグレープフルーツを食べる/パワハラに耐える/低賃金で長時間労働する/龍角散を水なしで飲む/重病や天災でも出勤する/カップ焼きそばの湯切りを絶対に失敗しない/
 チャーハンからグリーンピースを取り除く/スイカの縞を増やす") + "程度の能力"
 }
+SIF TALENT:ARG:小悪魔 && !RAND:3
+	CSTR:ARG:15 '= "おねだりをよく聞いてもらえる程度の能力"
 SIF TALENT:ARG:献身的 && !RAND:3
 	CSTR:ARG:15 '= "惚れた相手に尽くす程度の能力"
+SIF TALENT:ARG:無関心 && !RAND:3
+	CSTR:ARG:15 '= "周りに流されない程度の能力"
+SIF TALENT:ARG:感情乏しい && !RAND:3
+	CSTR:ARG:15 '= "クールでドライに振る舞う程度の能力"
 TEQUIP:ARG:上半身着衣状況 = 1
 IF ENEMY
 	CSTR:ARG:モブ子プロフィール１ = %CALLNAME:ARG%：%PRINT_DATE_F(DAY)%に喧嘩を売ってきた%ARGS%
@@ -577,8 +602,64 @@ SELECTCASE ARGS
 				;着物セット
 				衣装変更 = 11
 		ENDSELECT
-ENDSELECT
+	CASE "鬼"
+		RANDOM_BASE:0 = 1000
+		RANDOM_BASE:1 = 1000
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "性別")) = 1000
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "処女")) = 50
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "キス未経験")) = 20
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "無知")) = 50
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "ツンデレ")) = 120
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "無関心")) = 80
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "自制心")) = 100
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "感情乏しい")) = 80
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "一線越えない")) = 50
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "目立ちたがり")) = 100
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "抵抗")) = 250
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "自慰しやすい")) = 30
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "献身的")) = 50
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "中毒しやすい")) = 50
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "倒錯的")) = 100
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "サド")) = 120
+		RANDOM_TALENT_RATE:(GETNUM(TALENT, "マゾ")) = 50
 
+		;プラマイがある系
+		CALL SET_BIASED_TALENT(ARG, "度胸",       -1, 0, 1, 200)
+		CALL SET_BIASED_TALENT(ARG, "態度",       -1, 100, 1, 200)
+		CALL SET_BIASED_TALENT(ARG, "応答",       -1, 0, 1, 200)
+		CALL SET_BIASED_TALENT(ARG, "性的興味",   -1, 80, 1, 180)
+		CALL SET_BIASED_TALENT(ARG, "陽気／陰気", -1, 0, 1, 200)
+		CALL SET_BIASED_TALENT(ARG, "プライド",   -1, 0, 1, 200)
+		CALL SET_BIASED_TALENT(ARG, "羞恥心",     -1, 200, 1, 0)
+		CALL SET_BIASED_TALENT(ARG, "痛覚",       -1, 200, 1, 0)
+		CALL SET_BIASED_TALENT(ARG, "濡れやすさ", -1, 100,  1, 40)
+		CALL SET_BIASED_TALENT(ARG, "習得速度",   -1, 200,  1, 40)
+		CALL SET_BIASED_TALENT(ARG, "快感応答",   -1, 50, 1, 120)
+		CALL SET_BIASED_TALENT(ARG, "貞操",       -1, 150, 1, 50)
+		CALL SET_BIASED_TALENT(ARG, "自己愛",     -1, 50,  1, 150)
+		
+		;範囲が;-1~1を超える面倒くさい奴
+		CALL SET_BIASED_TALENT(ARG, "汚臭耐性",     -2, 0,  -1, 20, 1, 120, 2, 80)
+		CALL SET_BIASED_TALENT(ARG, "性別嗜好",     -1, 100,  1,  50, 2,  0)
+		CALL SET_BIASED_TALENT(ARG, "体型",         -2, 20, -1, 50, 1, 150)
+		CALL SET_BIASED_TALENT(ARG, "バストサイズ", -2, 20, -1, 50, 1, 120)
+		ABL:ARG:戦闘能力 = 4
+		SIF !RAND:4
+			ABL:ARG:戦闘能力 ++
+		TALENT:ARG:酒耐性 = 3
+		TALENT:ARG:回復速度 = 1
+		TALENT:ARG:鬼 = 1
+		ABL:ARG:技巧 = 1
+		;鬼セット
+		衣装変更 = 18
+		;ランダムでそれっぽいスキルを取得している
+		SIF !RAND:3
+			SETBIT CFLAG:ARG:弾幕特能, 2
+		SIF !RAND:2
+			SETBIT CFLAG:ARG:弾幕特能, 3
+		SIF !RAND:3
+			SETBIT CFLAG:ARG:弾幕特能, 4
+ENDSELECT
 FOR LOCAL,0,180
 	SIF !RANDOM_TALENT_RATE:LOCAL
 		CONTINUE
@@ -663,6 +744,8 @@ IF !TALENT:ARG:処女
 		IF !RAND:15
 			IF TALENT:ARG:人間
 				CSTR:ARG:処女喪失履歴 = %TEXTR("金で売った/妖精の悪戯で奪われた/人里の男にレイプで奪われた/妖怪にレイプで奪われた/酒に酔って男たちに玩具にされ失った")%
+			ELSEIF ARGS == "鬼"
+				CSTR:ARG:処女喪失履歴 = %TEXTR("毒酒で酔い潰されているうちに奪われた/喧嘩に負けて好き放題されて奪われた")%
 			ELSE
 				CSTR:ARG:処女喪失履歴 = %TEXTR("上司に関係を強要され奪われた/酒に酔って男たちに玩具にされ失った/妖怪退治屋にレイプで奪われた")%
 			ENDIF
@@ -750,9 +833,10 @@ SIF CFLAG:MASTER:現在位置 == GET_MAP_REPLACEMENT(704)
 	RETURNF 7
 SIF CFLAG:MASTER:現在位置 == GET_MAP_REPLACEMENT(806)
 	RETURNF 8
+SIF CFLAG:MASTER:現在位置 == GET_MAP_REPLACEMENT(938)
+	RETURNF 9
 SIF CFLAG:MASTER:現在位置 == 1070
 	RETURNF 10
-
 
 RETURNF 0
 

@@ -28,6 +28,7 @@ CALL SET_IRAI_PROGRESS(CHARA, "依頼中")
 ARRAYREMOVE IRAI_SLOT,     CHK_SLOT, 1
 ARRAYREMOVE IRAI_DATA,     CHK_SLOT, 1
 ARRAYREMOVE IRAI_SUB,      CHK_SLOT, 1
+ARRAYREMOVE IRAI_EX,       CHK_SLOT, 1
 ARRAYREMOVE IRAI_DEADLINE, CHK_SLOT, 1
 CALL SET_IRAI_PROGRESS(CHARA, SCENE)
 
@@ -305,20 +306,31 @@ ENDIF
 SELECTCASE IRAI_SLOT_TO_TASKNAME(CHK_SLOT)
 CASE "調達"
 	PRINTFORML 　　要求品：%ITEMNAME:(IRAI_SLOT_TO_ITEM(CHK_SLOT))%×{IRAI_SUB:CHK_SLOT}
+	SIF ITEMNAME:IRAI_SLOT_TO_ITEM(CHK_SLOT) == "うまい魚"
+		PRINTFORML 　　　　　（ニジマス・サケ・ワカサギ・ヤツメウナギ・カムルチー）
 CASE "伝令（人物）"
 	PRINTFORML 　目標人物：%NAME:(IRAI_SLOT_TO_PERSON(CHK_SLOT))%
 CASE "伝令（場所）"
 	PRINTFORML 　　目的地：%GET_PLACENAME(IRAI_SLOT_TO_PLACE(CHK_SLOT))%
 ;ナズーリンに聞いても忘れるあなた(わたし)へ
 CASE "捜索（人物）"
-	SIF IRAI_SUB:CHK_SLOT
-		PRINTFORML 　参考人物：%CALLNAME:(IRAI_SUB:CHK_SLOT)%
-CASE "捜索（場所）"
-	IF IRAI_SUB:CHK_SLOT > 5000
-		PRINTFORML 　　推定地：%STR:(5000 + GET_MAPID(IRAI_SUB:CHK_SLOT-5000))%
-	ELSEIF IRAI_SUB:CHK_SLOT
-		PRINTFORML 　　推定地：%STR:(5000 + GET_MAPID(IRAI_SUB:CHK_SLOT))%の%GET_PLACENAME(IRAI_SUB:CHK_SLOT)%
+	IF IRAI_EX:CHK_SLOT
+		PRINTFORML 　参考人物：%CALLNAME:(IRAI_EX:CHK_SLOT)%
+	ELSE
+		PRINTFORM 　手がかり：
+		CALL SHOW_IRAI_HINT("捜索（人物）", IRAI_SLOT_TO_PERSON(CHK_SLOT), IRAI_SUB:CHK_SLOT)
 	ENDIF
+CASE "捜索（場所）"
+	IF IRAI_EX:CHK_SLOT > 5000
+		PRINTFORML 　　推定地：%STR:(5000 + GET_MAPID(IRAI_EX:CHK_SLOT-5000))%
+	ELSEIF IRAI_EX:CHK_SLOT
+		PRINTFORML 　　推定地：%STR:(5000 + GET_MAPID(IRAI_EX:CHK_SLOT))%の%GET_PLACENAME(IRAI_EX:CHK_SLOT)%
+	ELSE
+		PRINTFORM 　手がかり：
+		CALL SHOW_IRAI_HINT("捜索（場所）", IRAI_SLOT_TO_PLACE(CHK_SLOT), IRAI_SUB:CHK_SLOT)
+	ENDIF
+CASE "討伐"
+	PRINTFORML 　討伐対象：%NAME:(IRAI_SLOT_TO_PERSON(CHK_SLOT))%
 ENDSELECT
 CALL IRAI_CARRYOUT(CLIENT_ID, IRAI_ID, "依頼条件表示")
 
@@ -337,7 +349,382 @@ ELSEIF DAY == IRAI_DEADLINE:CHK_SLOT
 	PRINTFORML 　　　期限：今日中
 ENDIF
 
-
+;----------------------------------------------------------------------------------------------------
+;依頼情報内のヒント表示
+;DYNAMIC部分はSHOW_TASTEを参考,助手効果のデータだけを抽出する
+;----------------------------------------------------------------------------------------------------
+@SHOW_IRAI_HINT(TASKNAME, ARG, パターン)
+#DIMS TASKNAME
+#DIM CHARA
+#DIM PLACE
+#DIM パターン
+#DIM 洞察力
+#DIMS DYNAMIC LIST, 100 ;リスト
+#DIM  DYNAMIC CNT,  100 ;リスト各要素の重複個数
+#DIM  DYNAMIC NUM       ;種類の総数
+;◆洞察力に関して
+;元々はEXP:依頼達成経験とABL:依頼こなしレベルを設定して、依頼をこなすほど洞察力(=依頼レベル)が増えるという風にしようと思っていた
+;が、わざわざ作らなくてもプレイヤー側のリアル洞察力の方が必要なので凍結させました。
+;一応難易度の設定だけ残しておくことに
+LOCALS = 
+;持ち主を推定する,現状パターンは1～3,パターン0は場所の方へ
+IF TASKNAME == "捜索（人物）" && パターン > 0
+	CHARA = ARG
+	洞察力 = 100
+	CALLF CNT_SPLIT(GET_TASTE_ASSIBONUS(CHARA), LIST, CNT, NUM)
+	FOR LOCAL, 0, NUM
+		SELECTCASE LIST:LOCAL
+		CASE "霊験"
+			SIF 洞察力 >= 3
+				LOCALS += "神力が込められている。"
+		CASE "幸運"
+			SIF 洞察力 >= 3
+				LOCALS += "幸運の印が付いている。"
+		CASE "メイド流"
+			SIF 洞察力 >= 2
+				LOCALS += "メイドさんの道具だ。"
+		CASE "精密"
+			SIF 洞察力 >= 1
+				LOCALS += "精密な作りをしている。"
+		CASE "魔法"
+			SIF 洞察力 >= 2
+				LOCALS += "魔力が込められている。"
+		CASE "わんぱく"
+			SIF 洞察力 >= 1
+				LOCALS += "わんぱくな作りだ。"
+		CASE "きらめき"
+			SIF 洞察力 >= 1
+				LOCALS += "きらきらしている。"
+		CASE "予想外"
+			SIF 洞察力 >= 3
+				LOCALS += "隠された仕掛けが施されている。"
+		CASE "実験的"
+			SIF 洞察力 >= 2
+				LOCALS += "実験に使う道具のようだ。"
+		CASE "水兵風"
+			SIF 洞察力 >= 1
+				LOCALS += "錨のマークがある。"
+		CASE "パワフル"
+			;料理のパワフルさなので造形には例え難い
+		CASE "大火力"
+			SIF 洞察力 >= 1
+				LOCALS += "大胆な作りをしている。"
+		CASE "不穏"
+			SIF 洞察力 >= 2
+				LOCALS += "不穏な気配を感じる。"
+		CASE "けなげ"
+			SIF 洞察力 >= 2
+				LOCALS += "大事に使われた形跡がある。"
+		CASE "瀟洒"
+			SIF 洞察力 >= 4
+				LOCALS += "実に瀟洒な品だ。"
+		CASE "カリスマ"
+			SIF 洞察力 >= 4
+				LOCALS += "カリスマが溢れている。"
+		CASE "絢爛"
+			SIF 洞察力 >= 1
+				LOCALS += "派手だ。"
+		CASE "華やか"
+			SIF 洞察力 >= 1
+				LOCALS += "華やかだ。"
+		CASE "魔界風"
+			SIF 洞察力 >= 3
+				LOCALS += "魔界の石が使われている。"
+		CASE "春風"
+			SIF 洞察力 >= 3
+				LOCALS += "春のエネルギーを感じる。"
+		CASE "怪しい"
+			SIF 洞察力 >= 1
+				LOCALS += "怪しい…。"
+		CASE "名刀"
+			SIF 洞察力 >= 2
+				LOCALS += "剣術に使う道具だ。"
+		CASE "家庭的"
+			SIF 洞察力 >= 2
+				LOCALS += "家庭的な品だ。"
+		CASE "慈悲"
+			SIF 洞察力 >= 3
+				LOCALS += "慈悲の念を感じる。"
+		CASE "奇跡"
+			SIF 洞察力 >= 4
+				LOCALS += "奇跡の力が宿っている。"
+		CASE "風流"
+			SIF 洞察力 >= 1
+				LOCALS += "風流を感じる。"
+		CASE "天界風"
+			SIF 洞察力 >= 3
+				LOCALS += "天界で使われているものだ。"
+		CASE "地獄風"
+			SIF 洞察力 >= 3
+				LOCALS += "地獄の砂が使われている。"
+		CASE "地底風"
+			SIF 洞察力 >= 3
+				LOCALS += "地底で使われているものだ。"
+		CASE "繊細"
+			SIF 洞察力 >= 1
+				LOCALS += "繊細な作りをしている。"
+		CASE "華人小娘"
+			SIF 洞察力 >= 1
+				LOCALS += "「ほあれんしゃおにゃん」と書かれている。"
+		CASE "嫉妬"
+			SIF 洞察力 >= 4
+				LOCALS += "嫉妬の念を感じる…。"
+		CASE "月都風"
+			SIF 洞察力 >= 3
+				LOCALS += "月の都で使われているものだ。"
+		CASE "小人族秘伝の味"
+			SIF 洞察力 >= 4
+				LOCALS += "小人の道具だ。"
+		CASE "秋風"
+			SIF 洞察力 >= 3
+				LOCALS += "春のエネルギーを感じる。"
+		CASE "芸術的"
+			SIF 洞察力 >= 1
+				LOCALS += "芸術的だ。"
+		CASE "豊穣"
+			SIF 洞察力 >= 4
+				LOCALS += "豊穣の祝福を受けている。"
+		CASE "反逆"
+			SIF 洞察力 >= 4
+				LOCALS += "逆さまになっている。"
+		CASE "琉球風"
+			SIF 洞察力 >= 4
+				LOCALS += "シーサーの印章が付いている。"
+		CASE "貧相"
+			SIF 洞察力 >= 1
+				LOCALS += "ボロボロだ…。"
+		CASE "畜生流"
+			SIF 洞察力 >= 3
+				LOCALS += "畜生界で使われているものだ。"
+		CASE "霊障"
+			SIF 洞察力 >= 2
+				LOCALS += "霊的な力を感じる。"
+		CASE "外界風"
+			SIF 洞察力 >= 1
+				LOCALS += "外の世界のものだ。"
+		CASE "夢幻風"
+			SIF 洞察力 >= 1
+				LOCALS += "夢幻世界の妖気を感じる。"
+		;ここからは素質依存
+		CASE "冥界風"
+			SIF 洞察力 >= 3
+				LOCALS += "冥界で使われているものだ。"
+		CASE "不思議"
+			SIF 洞察力 >= 2
+				LOCALS += "不思議な品だ。"
+		CASE "妖精風"
+			SIF 洞察力 >= 2
+				LOCALS += "自然の力が宿っている。"
+		CASE "鬼の隠し味"
+			SIF 洞察力 >= 3
+				LOCALS += "鬼の魔力が宿っている。"
+		CASE "天狗流"
+			SIF 洞察力 >= 3
+				LOCALS += "天狗文字が書かれている。"
+		CASE "氷結"
+			SIF 洞察力 >= 1
+				LOCALS += "冷たい。"
+		CASE "ハーブ"
+			SIF 洞察力 >= 2
+				LOCALS += "調合に使うものだ。"
+		ENDSELECT
+	NEXT
+	SELECTCASE パターン
+	CASE 1
+		IF TALENT:CHARA:針さばき
+			LOCALS += "鋭く尖っている。"
+		ELSEIF TALENT:CHARA:日光浴
+			LOCALS += "太陽のマークがある。"
+		ELSEIF TALENT:CHARA:月光浴
+			LOCALS += "月のマークがある。"
+		ELSEIF TALENT:CHARA:幼稚
+			LOCALS += "おもちゃのようだ。"
+		ENDIF
+	CASE 2
+		IF ABL:CHARA:音楽技能 >= 2 && ABL:MASTER:音楽技能 >= 1
+			LOCALS += "楽器に関するものだ。"
+		ELSEIF ABL:CHARA:釣り技能 >= 2 && ABL:MASTER:釣り技能 >= 1
+			LOCALS += "釣りに使う道具だ。"
+		ELSEIF ABL:CHARA:料理技能 >= 1 && ABL:MASTER:料理技能 >= 1
+			LOCALS += "料理に使う道具だ。"
+		ELSEIF ABL:CHARA:教養 >= 4 && ABL:MASTER:教養 >= 3
+			LOCALS += "難しい本だ。"
+		ENDIF
+	CASEELSE
+		SIF TALENT:CHARA:度胸 < 0
+			LOCALS += "お守りのようだ。"
+		SIF TALENT:CHARA:陽気／陰気 < 0
+			LOCALS += "暗い色合いだ。"
+		SIF TALENT:CHARA:陽気／陰気 > 0
+			LOCALS += "明るい色合いだ。"
+		SIF TALENT:CHARA:目立ちたがり
+			LOCALS += "主張が激しい。"
+		SIF TALENT:CHARA:汚臭耐性 < 0
+			LOCALS += "キレイに磨かれている。"
+		SIF TALENT:CHARA:汚臭耐性 > 0
+			LOCALS += "汚れが目立つ。"
+		SIF TALENT:CHARA:狐 || TALENT:CHARA:妖狐
+			LOCALS += "動物の毛が付いている。"
+		SIF TALENT:CHARA:吸血鬼
+			LOCALS += "蝙蝠を象った印章がしてある。"
+		SIF TALENT:CHARA:水棲
+			LOCALS += "濡れている。"
+	ENDSELECT
+	;ある程度まで行くと断定できる
+	IF ABL:CHARA:親密 >= 20 || TALENT:CHARA:恋人
+		LOCALS = %CALLNAME:CHARA%のものだ。
+	ELSEIF ABL:CHARA:親密 >= 10
+		LOCALS += "あの子が持っていたような…。"
+	ELSEIF ABL:CHARA:親密 >= 5
+		LOCALS += "どこかで見たことがある…。"
+	ENDIF
+ELSEIF TASKNAME == "捜索（場所）" || (TASKNAME == "捜索（人物）" && !パターン)
+	;落とした場所を推定する,現状パターンは1～2
+	IF TASKNAME == "捜索（場所）"
+		PLACE = ARG
+	;落とし物の対象が人物になっているパターン0
+	;一応報酬で判別可能だがいきなり人物を推定するのはオカシイので人物の自宅位置＝落とした場所を推定する
+	ELSEIF TASKNAME == "捜索（人物）" && !パターン
+		IF CFLAG:ARG:自宅位置
+			PLACE = CFLAG:ARG:自宅位置
+		ELSE
+			PRINTFORML 手がかりは得られない…。
+			RETURN
+		ENDIF
+	ENDIF
+	洞察力 = 100
+	SELECTCASE GET_MAPID(PLACE)
+	CASE 0
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "博麗神社の近くで失くしたらしい。"
+;		ELSEIF 洞察力>= 3
+;			LOCALS += "博麗神社に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 1
+			IF パターン == 1
+				LOCALS += "参拝に行った日に失くしたらしい。"
+			ELSE
+				LOCALS += "宴会をした日に失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 1
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "命蓮寺の近くで失くしたらしい。"
+;		ELSEIF 洞察力>= 3
+;			LOCALS += "命蓮寺に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 1
+			IF パターン == 1
+				LOCALS += "参拝に行った日に失くしたらしい。"
+			ELSE
+				LOCALS += "人混みの中で失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 2
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "人里の近くで失くしたらしい。"
+;		ELSEIF 洞察力>= 3
+;			LOCALS += "人里に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 1
+			IF パターン == 1
+				LOCALS += "宴会をした日に失くしたらしい。"
+			ELSE
+				LOCALS += "人混みの中で失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 3
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "紅魔館の近くで失くしたらしい。"
+;		ELSEIF 洞察力>= 4
+;			LOCALS += "紅魔館に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 2
+			IF パターン == 1
+				LOCALS += "宴会をした日に失くしたらしい。"
+			ELSE
+				LOCALS += "釣りに行った日に失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 4
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "永遠亭の近くで失くしたらしい。"
+;		ELSEIF 洞察力>= 5
+;			LOCALS += "永遠亭に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 3
+			IF パターン == 1
+				LOCALS += "暗がりで失くしたらしい。"
+			ELSE
+				LOCALS += "迷ったときに失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 5
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "魔法の森で失くしたらしい。"
+;		ELSEIF 洞察力>= 5
+;			LOCALS += "魔法の森に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 3
+			IF パターン == 1
+				LOCALS += "暗がりで失くしたらしい。"
+			ELSE
+				LOCALS += "迷ったときに失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 6
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "冥界方面で失くしたらしい。"
+;		ELSEIF 洞察力>= 6
+;			LOCALS += "冥界方面に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 4
+			LOCALS += "気づいた時には失くなっていたらしい。"
+		ENDIF
+	CASE 7
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "山麓で失くしたらしい。"
+;		ELSEIF 洞察力>= 4
+;			LOCALS += "山麓で失くしたらしい。"
+		ELSEIF 洞察力 >= 2
+			IF パターン == 1
+				LOCALS += "妖怪の山で失くしたらしい。"
+			ELSE
+				LOCALS += "釣りに行った日に失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 8
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "山頂付近で失くしたらしい。"
+;		ELSEIF 洞察力>= 4
+;			LOCALS += "山頂付近で失くしたらしい。"
+		ELSEIF 洞察力 >= 2
+			IF パターン == 1
+				LOCALS += "妖怪の山で失くしたらしい。"
+			ELSE
+				LOCALS += "参拝に行った日に失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 9
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "地底で失くしたらしい。"
+;		ELSEIF 洞察力>= 6
+;			LOCALS += "地底で失くしたらしい。"
+		ELSEIF 洞察力 >= 4
+			IF パターン == 1
+				LOCALS += "暗がりで失くしたらしい。"
+			ELSE
+				LOCALS += "釣りに行った日に失くしたらしい。"
+			ENDIF
+		ENDIF
+	CASE 10
+		IF GET_MAPID(PLACE) == MAIN_MAP
+			LOCALS += "月の都の近くで失くしたらしい。"
+;		ELSEIF 洞察力>= 6
+;			LOCALS += "月の都に行った日に失くしたらしい。"
+		ELSEIF 洞察力 >= 4
+			LOCALS += "気づいた時には失くなっていたらしい。"
+		ENDIF
+	ENDSELECT
+	SIF 洞察力 >= 2 && TASKNAME == "捜索（人物）" && !パターン
+		LOCALS += "目立つ物なので既に誰かに拾われている可能性が高い。"
+ENDIF
+SIF LOCALS == ""
+	LOCALS = 手がかりは得られない…。
+PRINTFORML %LOCALS%
 
 ;----------------------------------------------------------------------------------------------------
 ;依頼関連の口上呼び出し関数

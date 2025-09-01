@@ -53,8 +53,15 @@ ENDIF
 
 ;“Á’è‚ÌÕ“ú‚Ì‹N°ŽžƒƒbƒZ[ƒW
 @SEASONAL_MORNING
+#DIM ¶ŠˆŽžŠÔ•â³, 5
 SELECTCASE FESTIVAL()
 	CASE "Œ³“ú"
+		FOR LOCAL,1,CHARANUM
+			CFLAG:LOCAL:‹N°ŽžŠÔ = CSVCFLAG (LOCAL, GETNUM(CFLAG, "‹N°ŽžŠÔ"))
+			CFLAG:LOCAL:—ˆ–KŽžŠÔ = CSVCFLAG (LOCAL, GETNUM(CFLAG, "—ˆ–KŽžŠÔ"))
+			CFLAG:LOCAL:‹A‘îŽžŠÔ = CSVCFLAG (LOCAL, GETNUM(CFLAG, "‹A‘îŽžŠÔ"))
+			CFLAG:LOCAL:AQŽžŠÔ = CSVCFLAG (LOCAL, GETNUM(CFLAG, "AQŽžŠÔ"))
+		NEXT
 		SIF DAY != 1
 			CALL NEWYEAR
 	CASE "ƒoƒŒƒ“ƒ^ƒCƒ“ƒf["
@@ -76,7 +83,24 @@ SELECTCASE FESTIVAL()
 					PRINTFORMW S‚Ì‚±‚à‚Á‚½‚¨—ç‚ð‚µ‚æ‚¤
 			ENDSELECT
 		NEXT
+	CASE "‘åŠA“ú"
+		PRINTL ¡“ú‚Í‚Ç‚ÌƒLƒƒƒ‰‚à–é‚Ó‚©‚µ‚µ‚Ä‚­‚ê‚Ü‚·
+		FOR LOCAL,1,CHARANUM
+			IF INRANGE(CFLAG:LOCAL:‹A‘îŽžŠÔ, 900 , 1440) || INRANGE(CFLAG:LOCAL:‹A‘îŽžŠÔ, 0 , 59) || INRANGE(CFLAG:LOCAL:AQŽžŠÔ, 900 , 1440) || INRANGE(CFLAG:LOCAL:AQŽžŠÔ, 0 , 119)
+				¶ŠˆŽžŠÔ•â³:1 = 1500 - CFLAG:LOCAL:‹A‘îŽžŠÔ
+				¶ŠˆŽžŠÔ•â³:2 = 1560 - CFLAG:LOCAL:AQŽžŠÔ
+				CFLAG:LOCAL:‹A‘îŽžŠÔ = TIMECIRCLE(CFLAG:LOCAL:‹A‘îŽžŠÔ + ¶ŠˆŽžŠÔ•â³:1)
+				CFLAG:LOCAL:AQŽžŠÔ = TIMECIRCLE(CFLAG:LOCAL:AQŽžŠÔ + ¶ŠˆŽžŠÔ•â³:2)
+			ENDIF
+		NEXT
 ENDSELECT
+
+@TIMECIRCLE(ARG)
+#FUNCTION
+WHILE ARG > 1440
+	ARG -= 1440
+WEND
+RETURNF ARG
 
 @SEASONAL(ARG)
 VARSET LOCAL

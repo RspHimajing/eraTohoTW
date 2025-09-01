@@ -37,7 +37,8 @@ ELSEIF TALENT:MASTER:形状 == 4 && TIME > 1140 && CFLAG:MASTER:デート中 && (CFLAG
 	CALL MESSAGE_TALK(5,0,0)
 ELSEIF CFLAG:MASTER:現在位置 == GET_MAP_REPLACEMENT(HATAKE)
 	CALL MESSAGE_TALK(8)
-ELSEIF 家庭菜園可(CFLAG:MASTER:現在位置)
+;畑拡張実装までは暫定的に畑0で決め打ち
+ELSEIF 家庭菜園可(CFLAG:MASTER:現在位置) && HATAKE_NAME:0 != "" && PLANT_TYPE > 0
 	;家庭菜園情景描写
 	CALL MESSAGE_TALK(10)
 ELSEIF 物干し可(CFLAG:MASTER:現在位置) && TIME:5 < 2
@@ -46,7 +47,7 @@ ELSE
 	RESULT = 0
 	TRYCALLFORM MAP_UNIQUEMESSAGE_{MAIN_MAP}
 	;どれにも引っかからなければ天気
-	SIF OUTROOF(CFLAG:MASTER:現在位置) && !RESULT
+	SIF OUTROOF(CFLAG:MASTER:現在位置) && !RESULT && !GROUPMATCH(TIME:5, 0, 2, 3, 6, 7, 10, 11)
 		CALL MESSAGE_TALK(4)
 	;SIF+コメント行は不具合を起こすので調整
 	;SIF OUTROOF(CFLAG:MASTER:現在位置) && !RESULT
@@ -109,7 +110,7 @@ NEXT
 ;機能チェック
 ;SIF !GETBIT(FLAG:3,2)
 	;RETURN 0
-CALL DRAW_INFORMATIONLINE("Info",1)
+PRINTFORM ◆
 SELECTCASE ARG
 	CASE 1
 		IF CHK_DATENOW(CFLAG:MASTER:デート中) && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
@@ -165,7 +166,6 @@ SELECTCASE ARG
 		ENDIF
 	CASE 2
 		;対話表示
-		PRINTS "   "
 		;どっちも相性高め
 		IF RELATION:(ARG:1):(ARG:2) > 100 && RELATION:(ARG:2):(ARG:1) > 100
 			IF TALENT:(ARG:1):恋慕 && TALENT:(ARG:2):恋慕
@@ -347,48 +347,43 @@ SELECTCASE ARG
 		CALL KOJO_MESSAGE_SEND("INFO")
 	CASE 10
 		;家庭菜園情景描写
-		;ARGでやると落ちるので畑拡張実装までは暫定的に畑0で決め打ち
-		IF HATAKE_NAME:0 != ""
-			PRINTFORM %HATAKE_NAME%
-			IF PLANT_TYPE > 0
-				IF PLANT_DRY > 3 || PLANT_GROW > 10
-					PRINT は枯れてしまっている
-				ELSE
-					SELECTCASE PLANT_GROW
-						CASE 10
-							IF HATAKE_NAME:0 == "ローター"
-								PRINTFORM はたわわに実り振動音を立てている
-							ELSE
-								PRINT は熟し収穫の時を待っている
-							ENDIF
-						CASE 8,9
-							PRINT が実り始めている
-						CASE 6,7
-							PRINT の花が咲いている
-						CASE 4,5
-							PRINT の葉が茂っている
-						CASEELSE
-							PRINT の苗は順調に育っている
-					ENDSELECT
-					IF PLANT_DRY == 2
-						PRINT 　土が乾いてきている
-					ELSEIF PLANT_DRY == 0
-						SETCOLOR C_AQUA
-						PRINT 　畑は十分に水分を吸収している
-						RESETCOLOR
+		PRINTFORM %HATAKE_NAME:0%
+		IF PLANT_DRY > 3 || PLANT_GROW > 10
+			PRINT は枯れてしまっている
+		ELSE
+			SELECTCASE PLANT_GROW
+				CASE 10
+					IF HATAKE_NAME:0 == "ローター"
+						PRINTFORM はたわわに実り振動音を立てている
+					ELSE
+						PRINT は熟し収穫の時を待っている
 					ENDIF
-					IF PLANT_FOOD
-						SETCOLOR C_CREAM
-						IF FLAG:天滴坤神
-							PRINT 　畑は坤神の恵みを享けている
-						ELSE
-							PRINT 　畑は施肥されている
-						ENDIF
-						RESETCOLOR
-					ENDIF
-					PRINTL
-				ENDIF
+				CASE 8,9
+					PRINT が実り始めている
+				CASE 6,7
+					PRINT の花が咲いている
+				CASE 4,5
+					PRINT の葉が茂っている
+				CASEELSE
+					PRINT の苗は順調に育っている
+			ENDSELECT
+			IF PLANT_DRY == 2
+				PRINT 　土が乾いてきている
+			ELSEIF PLANT_DRY == 0
+				SETCOLOR C_AQUA
+				PRINT 　畑は十分に水分を吸収している
+				RESETCOLOR
 			ENDIF
+			IF PLANT_FOOD
+				SETCOLOR C_CREAM
+				IF FLAG:天滴坤神
+					PRINT 　畑は坤神の恵みを享けている
+				ELSE
+					PRINT 　畑は施肥されている
+				ENDIF
+				RESETCOLOR
+			ENDIF
+			PRINTL
 		ENDIF
 	CASE 11
 		PRINTFORML 洗濯物が干されている
@@ -515,8 +510,6 @@ SELECTCASE ARG
 			ENDSELECT
 		ENDIF
 ENDSELECT
-SIF ARG
-	DRAWLINE
 ;-----------------------------------------------------------------------------------------------------------------
 @情景描写
 VARSET LOCAL

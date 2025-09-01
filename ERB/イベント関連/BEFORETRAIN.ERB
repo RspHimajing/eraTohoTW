@@ -20,6 +20,8 @@
 #DIM 同居人
 #DIM 追加睡眠時間
 #DIM 起床妨害確率
+#DIM 安眠補正
+#DIM 快眠係数
 
 ;TRAGET初期化
 VARSET TARGET
@@ -208,14 +210,28 @@ ELSEIF CFLAG:MASTER:徹夜
 ELSE
 	PRINTFORMW {睡眠時間 / 60}時間寝た
 ENDIF
-BASE:MASTER:体力 += MAXBASE:MASTER:体力 * 睡眠時間 / 2 / (480 - 60 * TALENT:MASTER:回復速度)
-BASE:MASTER:気力 += MAXBASE:MASTER:気力 * 睡眠時間 / (480 - 60 * TALENT:MASTER:回復速度)
-BASE:MASTER:精力 += MAXBASE:MASTER:精力 * 睡眠時間 / (480 - 60 * TALENT:MASTER:回復速度)
+
+IF ITEM:スイート安眠枕 && !FLAG:気絶中断 && !CFLAG:MASTER:徹夜
+	安眠補正 = MIN(RAND:(SQRT(FLAG:チュート文累計 + 1)), 40)
+	SELECTCASE 安眠補正
+		CASE IS > 30
+			PRINTFORMW 枕のおかげか、すこぶる快調な目覚めだ！
+		CASE IS > 20
+			PRINTFORMW 枕のおかげか、ぐっすり眠れて疲れがとれた…
+	ENDSELECT
+ELSE
+	安眠補正 = 0
+ENDIF
+快眠係数 = 480 - (60 * TALENT:MASTER:回復速度) - 安眠補正
+BASE:MASTER:体力 += MAXBASE:MASTER:体力 * 睡眠時間 / 2 / 快眠係数
+BASE:MASTER:気力 += MAXBASE:MASTER:気力 * 睡眠時間 / 快眠係数
+BASE:MASTER:精力 += MAXBASE:MASTER:精力 * 睡眠時間 / 快眠係数
+
 BASE:MASTER:体力 = MIN(MAXBASE:MASTER:体力,BASE:MASTER:体力)
 BASE:MASTER:気力 = MIN(MAXBASE:MASTER:気力,BASE:MASTER:気力)
 BASE:MASTER:精力 = MIN(MAXBASE:MASTER:精力,BASE:MASTER:精力)
 BASE:MASTER:勃起 = MIN(1000 * BASE:MASTER:体力 / MAXBASE:MASTER:体力,1000)
-DEBUGPRINTFORM 体力{MAXBASE:MASTER:体力 * 睡眠時間 / 2 / (480 -120 * TALENT:MASTER:回復速度)}回復
+;DEBUGPRINTFORM 体力{MAXBASE:MASTER:体力 * 睡眠時間 / 2 / (480 -120 * TALENT:MASTER:回復速度)}回復
 CFLAG:MASTER:徹夜 = 0
 
 ;依頼の発生と消滅
@@ -315,6 +331,12 @@ NEXT
 CVARSET CFLAG, GETNUM(CFLAG, "翌日来訪"), 0
 FLAG:560 = 0
 FLAG:561 = 0
+IF FLAG:一時滞在
+	CFLAG:(FLAG:一時滞在):初期位置 = CFLAG:(FLAG:一時滞在):本来の初期位置
+	CFLAG:(FLAG:一時滞在):神社在住 = 0
+	CFLAG:(FLAG:一時滞在):拠点来訪 = 1
+	FLAG:一時滞在 = 0
+ENDIF
 ;----------------------------------------------
 
 ;----------------------------------------------

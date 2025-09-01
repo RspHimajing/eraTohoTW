@@ -70,6 +70,14 @@ SELECTCASE ARG
 	CASE 220, 225
 		SIF ARG:1 != MASTER
 			RETURNF 0
+	;貸切浴場,あなた以外は入らない,貸し切っていないと入れない
+	CASE 228
+		SIF ARG:1 != MASTER
+			RETURNF 0
+		IF !銭湯貸切(DAY)
+			TFLAG:移動不能メッセージ = ARG
+			RETURNF 0
+		ENDIF
 	CASEELSE
 		RETURNF 1
 ENDSELECT
@@ -82,4 +90,21 @@ SELECTCASE TFLAG:移動不能メッセージ
 		PRINTFORMW 鍵がかかってる
 	CASE 226
 		PRINTFORMW 勝手に入るのはまずい
+	CASE 228
+		PRINTFORMW 直接入るには貸し切らないといけない
 ENDSELECT
+
+;疑似TFLAGとして扱う,日付が変わると終了
+;ARG = DAY
+@銭湯貸切(ARG, 貸し切る)
+#FUNCTION
+#DIM 貸切日
+#DIM 貸し切る
+IF 貸し切る
+	貸切日 = ARG
+	RETURNF 1
+ELSEIF 貸切日 == ARG
+	RETURNF 1
+ENDIF
+RETURNF 0
+

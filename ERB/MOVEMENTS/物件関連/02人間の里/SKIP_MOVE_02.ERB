@@ -1,4 +1,39 @@
 @SKIP_MOVE_2(ARG:0,ARG:1)
+#DIM CONST 人里の門 = 201
+#DIM CONST 中央広場 = 202
+#DIM CONST 南通り = 203
+#DIM CONST 東通り = 204
+#DIM CONST 北通り = 205
+#DIM CONST 西通り = 206
+#DIM CONST 龍神像 = 207
+
+#DIM CONST 酒屋 = 211
+#DIM CONST カフェ = 212
+#DIM CONST 鈴奈庵 = 213
+#DIM CONST 長屋前 = 214
+#DIM CONST 花屋 = 215
+#DIM CONST 食料品店 = 216
+#DIM CONST 甘味所 = 217
+#DIM CONST 小料理屋 = 218
+#DIM CONST 集会所 = 219
+#DIM CONST 物見櫓 = 220
+#DIM CONST 阿求の屋敷 = 221
+#DIM CONST SPT寺子屋 = 222
+#DIM CONST 銭湯 = 223
+#DIM CONST 慧音宅 = 224
+#DIM CONST SPT連れ込み宿 = 225
+#DIM CONST 小鈴私室 = 226
+#DIM CONST 八百屋 = 227
+#DIM CONST 貸切浴場 = 228
+
+#DIM CONST あなたの部屋 = 230
+#DIM CONST 蛮奇の部屋 = 231
+#DIM CONST 蓮子の部屋 = 232
+#DIM CONST メリーの部屋 = 233
+#DIM CONST ユキの部屋 = 234
+#DIM CONST マイの部屋 = 235
+#DIM CONST 共同便所 = 236
+#DIM CONST 共同井戸 = 237
 
 ;LOCAL一覧
 ;0	現在の位置
@@ -16,24 +51,20 @@ ENDIF
 
 ;袋小路から行ける場所は固定なので、そこを目指す
 SELECTCASE LOCAL
-;201人里の門からは203南通りのみ
-CASE 201
-	RETURN 203
-;211居酒屋、212カフェ、218小料理店からは203南通りのみ
-CASE 211,212,218
-	RETURN 203
-;217甘味所からは204東通りのみ
-CASE 217
-	RETURN 204
-;225連れ込み宿からは206西通りのみ
-CASE 225
-	RETURN 206
-;小鈴ルームからは鈴奈庵
-CASE 226
-	RETURN 213
-;長屋各部屋からは長屋前
-CASE 230 TO 237
-	RETURN 214
+CASE 人里の門
+	RETURN 南通り
+CASE 酒屋, カフェ, 小料理屋
+	RETURN 南通り
+CASE 甘味所
+	RETURN 東通り
+CASE SPT連れ込み宿
+	RETURN 西通り
+CASE 小鈴私室
+	RETURN 鈴奈庵
+CASE 貸切浴場
+	RETURN 銭湯
+CASE あなたの部屋 TO 共同井戸
+	RETURN 長屋前
 ENDSELECT
 
 ;PRINTFORML LOCALは{LOCAL}
@@ -41,123 +72,98 @@ ENDSELECT
 ;直接移動できない場合、1つ近い位置を暫定目的地に設定し直してループ
 ;地点追加時要フォロー（全ケース修正すること）
 SELECTCASE ARG
-	CASE 201,211,212,218
-		;人里の門、居酒屋、カフェ、小料理店に直接行けない場合203南通りを目指す
-		RETURN 203
-	CASE 202
+	CASE 人里の門, 酒屋, カフェ, 小料理屋
+		RETURN 南通り
+	CASE 中央広場
 		SELECTCASE LOCAL
-			;中央広場に直接行けない場合、里の東側なら204東通りを目指す
-			CASE 213,219,222,223
-				RETURN 204
-			CASE 224
-				RETURN 205
-			;長屋街か連れ込み宿か阿求の屋敷なら206西通りを目指す
-			CASE 214,221,225
-				RETURN 206
-		ENDSELECT
-	CASE 203 TO 206
-		;○○通りに直接行けない場合202中央広場を目指す
-		RETURN 202
-	CASE 207
-		SELECTCASE LOCAL
-		;207龍神像に直接行けない場合、里の北川なら205北通りを目指す
-		CASE 219,221,222
-			RETURN 205
-		;それ以外なら202中央広場を目指す
+		CASE 鈴奈庵, 甘味所, 銭湯
+			RETURN 東通り
+		CASE 集会所, SPT寺子屋, 慧音宅
+			RETURN 北通り
+		CASE 長屋前, 阿求の屋敷, SPT連れ込み宿
+			RETURN 西通り
 		CASEELSE
-			RETURN 202
+			RETURN 南通り
 		ENDSELECT
-	CASE 217
-		;甘味所に直接行けない場合、204東通りを目指す
-		RETURN 204
-	CASE 213
+	CASE 南通り
 		SELECTCASE LOCAL
-		;小鈴庵に直接行けない場合、人里の門、居酒屋、カフェ、長屋街、食料品店、小料理屋からなら南通りを目指す
-		CASE 201,211,212,214,216,218
-			RETURN 202
-		;それ以外は東通りへ
+		CASE 集会所, SPT寺子屋, 慧音宅
+			RETURN 東通り
 		CASEELSE
-			RETURN 204
+			RETURN 中央広場
 		ENDSELECT
-	CASE 214
+	CASE 東通り
 		SELECTCASE LOCAL
-		;長屋街に直接行けない場合、人里の門、小鈴庵、食料品店、銭湯からなら南通りを目指す
-		CASE 201,213,216,223
-			RETURN 203
-		;それ以外は西通りへ
+		CASE 長屋前
+			RETURN 南通り
+		CASE 阿求の屋敷
+			RETURN 北通り
 		CASEELSE
-			RETURN 206
+			RETURN 中央広場
 		ENDSELECT
-	CASE 215
+	CASE 北通り
+		RETURN 中央広場
+	CASE 西通り
 		SELECTCASE LOCAL
-		;花屋に直接行けない場合、長屋街、阿求の屋敷からなら西通りを目指す
-		CASE 214,221
-			RETURN 206
-		;それ以外は中央広場へ
+		CASE 集会所, SPT寺子屋, 慧音宅
+			RETURN 北通り
 		CASEELSE
-			RETURN 202
+			RETURN 中央広場
 		ENDSELECT
-	CASE 216
+	CASE 龍神像
 		SELECTCASE LOCAL
-		;食料品店に直接行けない場合、小鈴庵、長屋街、銭湯からなら南通りを目指す
-		CASE 213,214,223
-			RETURN 203
-		;それ以外は中央広場へ
+		CASE 集会所, 阿求の屋敷, SPT寺子屋, 慧音宅
+			RETURN 北通り
 		CASEELSE
-			RETURN 202
+			RETURN 中央広場
 		ENDSELECT
-	CASE 219
+	CASE 鈴奈庵, 甘味所, 銭湯
+		RETURN 東通り
+	CASE 長屋前
 		SELECTCASE LOCAL
-		;集会所に直接行けない場合、小鈴庵、寺子屋、銭湯からなら東通りを目指す
-		CASE 213,222,223
-			RETURN 204
-		;それ以外は北通りへ
+		CASE 東通り
+			RETURN 南通り
 		CASEELSE
-			RETURN 205
+			RETURN 西通り
 		ENDSELECT
-	CASE 220
+	CASE 花屋, 食料品店, 物見櫓
+		RETURN 中央広場
+	CASE 集会所, SPT寺子屋, 慧音宅
 		SELECTCASE LOCAL
-		;物見櫓に直接行けない場合、長屋街、阿求の屋敷からなら西通りを目指す
-		CASE 214,221
-			RETURN 206
-		;それ以外は中央広場へ
+		CASE 西通り, 龍神像, 阿求の屋敷
+			RETURN 北通り
 		CASEELSE
-			RETURN 202
+			RETURN 東通り
 		ENDSELECT
-	CASE 221
+	CASE 阿求の屋敷
 		SELECTCASE LOCAL
-		;阿求の屋敷に直接行けない場合、長屋街、花屋、物見櫓からなら西通りを目指す
-		CASE 214,215,220
-			RETURN 206
-		;それ以外は北通りへ
+		CASE 龍神像, 集会所, SPT寺子屋, 慧音宅
+			RETURN 北通り
 		CASEELSE
-			RETURN 205
+			RETURN 西通り
 		ENDSELECT
-	CASE 222,224
+	CASE SPT寺子屋, 慧音宅
 		SELECTCASE LOCAL
-		;寺子屋に直接行けない場合、阿求の屋敷からなら北通りを目指す
-		CASE 221
-			RETURN 205
-		;それ以外は東通りへ
+		CASE 阿求の屋敷, 龍神像
+			RETURN 北通り
 		CASEELSE
-			RETURN 204
+			RETURN 東通り
 		ENDSELECT
-	CASE 223
+	CASE SPT連れ込み宿
+		RETURN 西通り
+	CASE 小鈴私室
+		RETURN 鈴奈庵
+	CASE 八百屋
 		SELECTCASE LOCAL
-		;銭湯に直接行けない場合、集会所、寺子屋からなら東通りを目指す
-		CASE 221
-			RETURN 204
-		;それ以外は南通りへ
+		CASE 集会所, SPT寺子屋, 慧音宅
+			RETURN 東通り
 		CASEELSE
-			RETURN 203
+			RETURN 中央広場
 		ENDSELECT
-	CASE 225
-		;連れ込み宿に直接行けない場合、206西通りを目指す
-		RETURN 206
-	CASE 226
-		RETURN 213
-	CASE 230 TO 237
-		RETURN 214
+	CASE 貸切浴場
+		RETURN 銭湯
+	CASE あなたの部屋 TO 共同井戸
+		RETURN 長屋前
 	CASEELSE
-		RETURN 201
+		RETURN 人里の門
 ENDSELECT

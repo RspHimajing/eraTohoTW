@@ -1,189 +1,361 @@
 ;オプション設定処理
 @OPTION
-PRINTL 設定項目を選択してください
-PRINTL [0] - テキスト設定
-PRINTL [1] - コマンドフィルタ
-PRINT [2] - 消耗品の自動購入 
-	PRINTFORML \@ FLAG:1001 ? ON # OFF \@
-PRINT [3] - 汚れ度表示 
-	PRINTFORML \@ FLAG:1002 ? OFF # ON \@
-;PRINT [4] - 時間停止中の信頼度低下
-;	PRINTFORML \@ FLAG:1011 ? ON # OFF \@
-PRINT [5] - 移動時立ち止まりの有無 
-	SIF FLAG:立ち止まり == 0
-		PRINTL ON (無条件で立ち止まる)
-	SIF FLAG:立ち止まり == 1
-		PRINTL ON (口上が存在する場合のみ)
-	SIF FLAG:立ち止まり == 2
-		PRINTL OFF (立ち止まらない)
-PRINT [6] - 能力を比較して押し倒されなくなる判定 
-	PRINTFORML \@ FLAG:押し倒し ? ON # OFF \@
-PRINT [7] - 自動時止め移動 
-	IF FLAG:瞬間移動 == 1
-		PRINTL ON(外出先の散策時のみ)
-	ELSEIF FLAG:瞬間移動 == 2
-		PRINTL ON(拠点内の移動時のみ)
-	ELSEIF FLAG:瞬間移動 == 3
-		PRINTL ON(外出先/拠点内両方)
-	ELSE
-		PRINTL OFF
-	ENDIF
-PRINT [8] - 住み込みイベント 
-	PRINTFORML \@ FLAG:住み込みイベント ? OFF # ON \@
-PRINTL [10] - 登場キャラ切り替え
-PRINT [11] - 注意札使用 
-	PRINTFORML \@ FLAG:注意札使用 ? ON # OFF \@
-PRINT [12] - 一部キャラのニーソックス着用 
-	PRINTFORML \@ FLAG:ニーソックス着用 ? ON # OFF \@
-PRINT [13] - 宴会の発生 
-	PRINTFORML \@ FLAG:宴会の有無 ? ON # OFF \@
-PRINT [14] - 好感度０のキャラは来訪しないモード 
-	SIF FLAG:交流来訪モード == 0
-		PRINTL ON (来訪する)
-	SIF FLAG:交流来訪モード == 1
-		PRINTL ON (好感度0は来訪しない)
-	SIF FLAG:交流来訪モード == 2
-		PRINTL OFF (来訪しない)
-PRINT [15] - 妊娠の有無※基本OFF。ONにする場合は何かあったら自己責任で　　
-	PRINTFORML \@ FLAG:妊娠スイッチ ? ON # OFF \@
-PRINT [16] - 脱衣選択 
-SELECTCASE FLAG:脱衣選択
-	CASE 0
-		PRINTL [毎回選択]
-	CASE 1
-		PRINTL [全裸]
-	CASE 2
-		PRINTL [半脱ぎ]
-ENDSELECT
-PRINT [17] - 時間停止脱衣時パンツ処理 
-SELECTCASE FLAG:パンツ泥棒
-	CASE 0
-		PRINTL [毎回選択]
-	CASE 1
-		PRINTL [常にくすねる]
-	CASE 2
-		PRINTL [常に脱がすだけ]
-ENDSELECT
-PRINT [18] - 口上色設定 
-	PRINTFORML \@ FLAG:口上色 ? ON # OFF \@
-PRINTL [19] - おっぱい関連Look表示設定
-PRINT [20] - 能力表示のボタン表記 
-	PRINTFORML \@ FLAG:能力表記 ? [数字表記] # [記号表記] \@
-PRINT [21] - カウンターの地の文を素質で変化させる 
-	PRINTFORML \@ FLAG:カウンター地の文制御 ? ON # OFF \@
-PRINT [22] - エッチな下着を追加する 
-	PRINTFORML \@ FLAG:セクシーパンツ追加 ? ON # OFF \@
-PRINT [23] - セフレ系陥落から恋慕系陥落への変化
-	PRINTFORML \@ FLAG:陥落路線変化 ? する # しない \@
-PRINT [24] - 相手から告白
-	PRINTFORML \@ FLAG:告白禁止 ? してこない # する \@
-PRINT [25] - ターン毎のABLUP省略 
-	PRINTFORML \@ FLAG:ABLUP省略 ? ON # OFF \@
-PRINTFORML [26]\@ FLAG:画像表示 ? ┬ # %" "%- \@ 画像を表示する \@ FLAG:画像表示 ? ON # OFF \@
-SIF FLAG:画像表示
-	PRINTFORML [27]└ 画像詳細設定
-PRINT [28] - イベントによる無知喪失 
-	PRINTFORML \@ FLAG:無知自動喪失禁止 ? しない # する \@
-PRINT [29] - あなたへの好意・理性の壁を短縮表示 
-	PRINTFORML \@ FLAG:好意理性短縮 ? ON # OFF \@
-PRINT [30] - 子供の描写 
-	PRINTFORML \@ FLAG:子供描写 ? ON # OFF \@
-PRINT [31] - 子供の性別
-SELECTCASE FLAG:子供の性別
-	CASE 0
-		PRINTL [ランダム]
-	CASE 1
-		PRINTL [女の子]
-	CASE 2
-		PRINTL [男の子]
-ENDSELECT
-PRINTL [32] - 簡易フィルタの一括設定
-PRINTL [33] - 料理のオプション設定
-PRINTL [34] - パンツ収集状況表示の切り替え
-PRINT [35] - ファーストキスを記録する状況設定
-SELECTCASE FLAG:ＦＫ判定
-	CASE 0
-		PRINTL [キスのみ・自覚のみ]
-	CASE 1
-		PRINTL [キスのみ・未自覚あり]
-	CASE 2
-		PRINTL [フェラあり・自覚のみ]
-	CASE 3
-		PRINTL [フェラあり・未自覚あり]
-ENDSELECT
-PRINTL [36] - オート喘ぎ一括設定
-PRINT [37] - キャラと遭遇時に依頼を表示
-	PRINTFORML \@ FLAG:依頼スルー ? しない # する \@
-SIF DAY > 120
-	PRINTL [99] バイツァ・ダスト
-PRINTL [100]-戻る
-$INPUT_LOOP
+LOCAL:1 = 0
+DRAWLINEFORM =
+FOR LOCAL, 0, 100
+	SIF OPTION_SETNAME(LOCAL) == ""
+		CONTINUE
+	PRINTFORML [{LOCAL, 2}] - %OPTION_SETNAME(LOCAL), 30, RIGHT%：%RESULTS:1%
+	LOCAL:1 ++
+NEXT
+DRAWLINEFORM －
+PRINTFORML [94] - オート喘ぎ一括設定
+PRINTFORML [95] - 簡易フィルタの一括設定
+PRINTFORML [96] - 料理のオプション設定
+PRINTFORML [97] - 画像表示設定
+PRINTFORML [98] - 登場キャラ切り替え
+PRINTFORML [99] - コマンドフィルタ
+DRAWLINE
+IF DAY > 120
+	PRINTFORML [200] - バイツァ・ダスト
+	LOCAL:1 ++
+ENDIF
+PRINTFORML [100] - 設定完了
 INPUT
-IF RESULT == 0
-	CALL OPTION_TEXT_SETTING
-ELSEIF RESULT == 1
-	CALL OPTION_COMMAND_FILTER
-ELSEIF RESULT == 2
-	FLAG:1001 = !FLAG:1001
-ELSEIF RESULT == 3
-	CALL OPTION_HOUSE_INFO
-ELSEIF RESULT == 5
-	IF FLAG:立ち止まり == 0
-		FLAG:立ち止まり = 1
-	ELSEIF FLAG:立ち止まり == 1
-		FLAG:立ち止まり = 2
-	ELSEIF FLAG:立ち止まり == 2
-		FLAG:立ち止まり = 0
-	ENDIF
-ELSEIF RESULT == 6
-	FLAG:押し倒し = !FLAG:押し倒し
-ELSEIF RESULT == 7
-	FLAG:瞬間移動 ++
-	SIF FLAG:瞬間移動 >= 4
-		FLAG:瞬間移動 = 0
-ELSEIF RESULT == 8
-	FLAG:住み込みイベント = !FLAG:住み込みイベント
-ELSEIF RESULT == 16
-	IF FLAG:脱衣選択 < 2
-		FLAG:脱衣選択 ++
-	ELSE
-		FLAG:脱衣選択 = 0
-	ENDIF
-ELSEIF RESULT == 17
-	IF FLAG:パンツ泥棒 < 2
-		FLAG:パンツ泥棒 ++
-	ELSE
-		FLAG:パンツ泥棒 = 0
-	ENDIF
-ELSEIF RESULT == 10
+IF OPTION_SETNAME(RESULT) != ""
+	CALL OPTION_SETTING(RESULT)
+	CLEARLINE 11 + LOCAL:1
+ELSEIF RESULT == 94
+	CALL OPTION_オート喘ぎ一括設定
+ELSEIF RESULT == 95
+	CALL 簡易フィルタ一括設定
+ELSEIF RESULT == 96
+	CALL SET_OPTION_COOKING
+ELSEIF RESULT == 97
+	CALL OPTION_画像表示詳細設定
+ELSEIF RESULT == 98
 	CALL 登場キャラ切り替え
-ELSEIF RESULT == 11
-	FLAG:注意札使用 = !FLAG:注意札使用
-ELSEIF RESULT == 12
-	FLAG:ニーソックス着用 = !FLAG:ニーソックス着用
-ELSEIF RESULT == 13
-	FLAG:宴会の有無 = !FLAG:宴会の有無
-ELSEIF RESULT == 14
-	IF FLAG:交流来訪モード == 0
-		FLAG:交流来訪モード = 1
-	ELSEIF FLAG:交流来訪モード == 1
-		FLAG:交流来訪モード = 2
-	ELSEIF FLAG:交流来訪モード == 2
-		FLAG:交流来訪モード = 0
+ELSEIF RESULT == 99
+	CALL OPTION_COMMAND_FILTER
+ELSEIF RESULT == 200 && DAY > 120
+	PRINTFORML 時間を吹き飛ばして一日目に戻りますか？
+	PRINTL 
+	PRINTL [0]「スイッチ」を押させるなーーッ
+	PRINTL [1] いいや！限界だ押すね！今だッ！
+	INPUT
+	IF RESULT == 1
+		CALL 強くてニューゲーム
+	ELSE
+;		PRINTW 「スイッチ」を押すのは止められなかったが、幸運にもオプション選択までしか戻らなかった。
 	ENDIF
-ELSEIF RESULT == 15
+ELSE
+	RETURN
+ENDIF
+RESTART
+
+@OPTION_SETNAME(ARG)
+#FUNCTIONS
+VARSET RESULTS
+SELECTCASE ARG
+CASE 0
+	RESULTS:0 = 妊娠の有無 ※基本OFF
+	IF FLAG:妊娠スイッチ
+		RESULTS:1 = 妊娠する ※何かあったら自己責任で
+	ELSE
+		RESULTS:1 = 妊娠しない
+	ENDIF
+CASE 1
+	RESULTS:0 = 子供の性別
+	SELECTCASE FLAG:子供の性別
+	CASE 0
+		RESULTS:1 = ランダム
+	CASE 1
+		RESULTS:1 = 女の子
+	CASE 2
+		RESULTS:1 = 男の子
+	ENDSELECT
+CASE 2
+	RESULTS:0 = 子供の描写 
+	IF FLAG:子供描写
+		RESULTS:1 = あり
+	ELSE
+		RESULTS:1 = なし
+	ENDIF
+CASE 3
+	RESULTS:0 = 住み込みイベント
+	IF FLAG:住み込みイベント
+		RESULTS:1 = なし
+	ELSE
+		RESULTS:1 = あり
+	ENDIF
+CASE 4
+	RESULTS:0 = 宴会の発生
+	IF FLAG:宴会の有無
+		RESULTS:1 = あり
+	ELSE
+		RESULTS:1 = なし
+	ENDIF
+CASE 5
+	RESULTS:0 = 相手からの告白
+	IF FLAG:告白禁止
+		RESULTS:1 = 告白してこない
+	ELSE
+		RESULTS:1 = 告白してくる
+	ENDIF
+CASE 6
+	RESULTS:0 = セフレ系から恋慕系への陥落変化
+	IF FLAG:陥落路線変化
+		RESULTS:1 = 変化する
+	ELSE
+		RESULTS:1 = 変化しない
+	ENDIF
+CASE 7
+	RESULTS:0 = イベントによる[無知]喪失
+	IF FLAG:無知自動喪失禁止
+		RESULTS:1 = 喪失しない
+	ELSE
+		RESULTS:1 = 喪失する
+	ENDIF
+CASE 8
+	RESULTS:0 = テキスト設定
+	IF FLAG:情景テキスト設定 == 1 && FLAG:口上テキスト設定 == 2
+		RESULTS:1 = 口上＋情景テキスト
+	ELSEIF FLAG:情景テキスト設定 == 1 && FLAG:口上テキスト設定 == -1
+		RESULTS:1 = 情景テキストのみ
+	ELSEIF FLAG:情景テキスト設定 == 0 && FLAG:口上テキスト設定 == -1
+		RESULTS:1 = テキストを表示しない
+	ENDIF
+CASE 9
+	RESULTS:0 = 口上色
+	IF FLAG:口上色
+		RESULTS:1 = あり
+	ELSE
+		RESULTS:1 = なし
+	ENDIF
+CASE 10
+	RESULTS:0 = 汚れ度表示
+	IF FLAG:ゴミ表示OFF
+		RESULTS:1 = しない
+	ELSE
+		RESULTS:1 = する
+	ENDIF
+CASE 11
+	RESULTS:0 = カウンターの地の文
+	IF FLAG:カウンター地の文制御
+		RESULTS:1 = 素質で変化する
+	ELSE
+		RESULTS:1 = 変化しない
+	ENDIF
+CASE 12
+	RESULTS:0 = おっぱいテキスト
+	IF FLAG:Look表示用乳房 == 1 && FLAG:Look表示用乳首 == 1
+		RESULTS:1 = 全て固定
+	ELSEIF FLAG:Look表示用乳房 == 1 && FLAG:Look表示用乳首 == 0
+		RESULTS:1 = 乳房のみ固定
+	ELSEIF FLAG:Look表示用乳房 == 0 && FLAG:Look表示用乳首 == 1
+		RESULTS:1 = 乳首のみ固定
+	ELSEIF FLAG:Look表示用乳房 == 0 && FLAG:Look表示用乳首 == 0
+		RESULTS:1 = 固定しない
+	ENDIF
+CASE 13
+	RESULTS:0 = 好意/理性の壁の表示
+	IF FLAG:好意理性短縮
+		RESULTS:1 = 短縮する
+	ELSE
+		RESULTS:1 = 短縮しない
+	ENDIF
+CASE 14
+	RESULTS:0 = 能力表示の表記
+	IF FLAG:能力表記
+		RESULTS:1 = 数字表記
+	ELSE
+		RESULTS:1 = 記号表記
+	ENDIF
+CASE 15
+	RESULTS:0 = ターン毎のABLUP
+	IF FLAG:ABLUP省略
+		RESULTS:1 = 省略する
+	ELSE
+		RESULTS:1 = 省略しない
+	ENDIF
+CASE 16
+	RESULTS:0 = ファーストキスの記録
+	SELECTCASE FLAG:ＦＫ判定
+	CASE 0
+		RESULTS:1 = キスのみ・自覚のみ
+	CASE 1
+		RESULTS:1 = キスのみ・未自覚あり
+	CASE 2
+		RESULTS:1 = フェラあり・自覚のみ
+	CASE 3
+		RESULTS:1 = フェラあり・未自覚あり
+	ENDSELECT
+CASE 17
+	RESULTS:0 = 移動時立ち止まり
+	SELECTCASE FLAG:立ち止まり
+	CASE 0
+		RESULTS:1 = 無条件で立ち止まる
+	CASE 1
+		RESULTS:1 = 口上が存在する場合のみ
+	CASE 2
+		RESULTS:1 = 立ち止まらない
+	ENDSELECT
+CASE 18
+	RESULTS:0 = 遭遇時の依頼提示
+	IF FLAG:依頼スルー
+		RESULTS:1 = 表示しない
+	ELSE
+		RESULTS:1 = 表示する
+	ENDIF
+CASE 19
+	RESULTS:0 = 消耗品の自動購入
+	IF FLAG:消耗品自動購入
+		RESULTS:1 = する
+	ELSE
+		RESULTS:1 = しない
+	ENDIF
+CASE 20
+	RESULTS:0 = 自動時止め移動
+	SELECTCASE FLAG:瞬間移動
+	CASE 0
+		RESULTS:1 = ＯＦＦ
+	CASE 1
+		RESULTS:1 = 外出先の散策時のみ
+	CASE 2
+		RESULTS:1 = 拠点内の移動時のみ
+	CASE 3
+		RESULTS:1 = 外出先/拠点内両方
+	ENDSELECT
+CASE 21
+	RESULTS:0 = 押し倒されなくなる判定
+	IF FLAG:押し倒し
+		RESULTS:1 = あり
+	ELSE
+		RESULTS:1 = なし
+	ENDIF
+CASE 22
+	RESULTS:0 = 注意札使用
+	IF FLAG:注意札使用
+		RESULTS:1 = あり
+	ELSE
+		RESULTS:1 = なし
+	ENDIF
+CASE 23
+	RESULTS:0 = 来訪モード
+	SELECTCASE FLAG:交流来訪モード
+	CASE 0
+		RESULTS:1 = 通常
+	CASE 1
+		RESULTS:1 = 好感度50以下は来訪しない
+	CASE 2
+		RESULTS:1 = 来訪しない
+	ENDSELECT
+CASE 24
+	RESULTS:0 = 脱衣コマンドの扱い
+	SELECTCASE FLAG:脱衣選択
+	CASE 0
+		RESULTS:1 = 毎回選択
+	CASE 1
+		RESULTS:1 = 全裸
+	CASE 2
+		RESULTS:1 = 半脱ぎ
+	ENDSELECT
+CASE 25
+	RESULTS:0 = 時間停止脱衣コマンドの扱い
+	SELECTCASE FLAG:パンツ泥棒
+	CASE 0
+		RESULTS:1 = 毎回選択
+	CASE 1
+		RESULTS:1 = 常にくすねる
+	CASE 2
+		RESULTS:1 = 常に脱がすだけ
+	ENDSELECT
+CASE 26
+	RESULTS:0 = 一部キャラのニーソックス着用
+	IF FLAG:ニーソックス着用
+		RESULTS:1 = あり
+	ELSE
+		RESULTS:1 = なし
+	ENDIF
+CASE 27
+	RESULTS:0 = エッチな下着の追加
+	IF FLAG:セクシーパンツ追加
+		RESULTS:1 = 追加する
+	ELSE
+		RESULTS:1 = 追加しない
+	ENDIF
+CASE 28
+	RESULTS:0 = パンツ収集状況表示
+	IF FLAG:パンツ収集状況タイプB
+		RESULTS:1 = 未入手でも表示する
+	ELSE
+		RESULTS:1 = 未入手は表示しない
+	ENDIF
+ENDSELECT
+RETURNF RESULTS:0
+
+@OPTION_SETTING(ARG)
+SELECTCASE OPTION_SETNAME(ARG)
+CASE "妊娠の有無 ※基本OFF"
 	FLAG:妊娠スイッチ = !FLAG:妊娠スイッチ
-ELSEIF RESULT == 18
+CASE "テキスト設定"
+	IF FLAG:情景テキスト設定 == 1 && FLAG:口上テキスト設定 == 2
+		FLAG:情景テキスト設定 = 1
+		FLAG:口上テキスト設定 = -1
+	ELSEIF FLAG:情景テキスト設定 == 1 && FLAG:口上テキスト設定 == -1
+		FLAG:情景テキスト設定 = 0
+		FLAG:口上テキスト設定 = -1
+	ELSEIF FLAG:情景テキスト設定 == 0 && FLAG:口上テキスト設定 == -1
+		FLAG:情景テキスト設定 = 1
+		FLAG:口上テキスト設定 = 2
+	ENDIF
+CASE "消耗品の自動購入"
+	FLAG:消耗品自動購入 = !FLAG:消耗品自動購入
+CASE "汚れ度表示"
+	FLAG:ゴミ表示OFF = !FLAG:ゴミ表示OFF
+CASE "移動時立ち止まり"
+	CALL オプション切り替え("立ち止まり", 2)
+CASE "押し倒されなくなる判定"
+	FLAG:押し倒し = !FLAG:押し倒し
+CASE "自動時止め移動"
+	CALL オプション切り替え("瞬間移動", 3)
+CASE "住み込みイベント"
+	FLAG:住み込みイベント = !FLAG:住み込みイベント
+CASE "注意札使用"
+	FLAG:注意札使用 = !FLAG:注意札使用
+CASE "一部キャラのニーソックス着用"
+	FLAG:ニーソックス着用 = !FLAG:ニーソックス着用
+CASE "宴会の発生"
+	FLAG:宴会の有無 = !FLAG:宴会の有無
+CASE "来訪モード"
+	CALL オプション切り替え("交流来訪モード", 2)
+CASE "脱衣コマンドの扱い"
+	CALL オプション切り替え("脱衣選択", 2)
+CASE "時間停止脱衣コマンドの扱い"
+	CALL オプション切り替え("パンツ泥棒", 2)
+CASE "口上色"
 	FLAG:口上色 = !FLAG:口上色
-ELSEIF RESULT == 19
-	CALL おっぱい関連Look表示設定
-ELSEIF RESULT == 20
+CASE "おっぱいテキスト"
+	IF FLAG:Look表示用乳房 == 1 && FLAG:Look表示用乳首 == 1
+		FLAG:Look表示用乳房 = 1
+		FLAG:Look表示用乳首 = 0
+	ELSEIF FLAG:Look表示用乳房 == 1 && FLAG:Look表示用乳首 == 0
+		FLAG:Look表示用乳房 = 0
+		FLAG:Look表示用乳首 = 1
+	ELSEIF FLAG:Look表示用乳房 == 0 && FLAG:Look表示用乳首 == 1
+		FLAG:Look表示用乳房 = 0
+		FLAG:Look表示用乳首 = 0
+	ELSEIF FLAG:Look表示用乳房 == 0 && FLAG:Look表示用乳首 == 0
+		FLAG:Look表示用乳房 = 1
+		FLAG:Look表示用乳首 = 1
+	ENDIF
+CASE "能力表示の表記"
 	FLAG:能力表記 = !FLAG:能力表記
-ELSEIF RESULT == 21
+CASE "カウンターの地の文"
 	FLAG:カウンター地の文制御 = !FLAG:カウンター地の文制御
-ELSEIF RESULT == 22
+CASE "エッチな下着の追加"
 	FLAG:セクシーパンツ追加 = !FLAG:セクシーパンツ追加
-	IF FLAG:セクシーパンツ追加 == 0
+	IF !FLAG:セクシーパンツ追加
 		PRINTFORMW 幻想郷に訪れたエッチな下着ブームが終息しました
 		PRINTL 
 		PRINTFORML 所持しているエッチな下着を削除しますか？
@@ -194,138 +366,46 @@ ELSEIF RESULT == 22
 		INPUT
 		IF RESULT == 0
 			CALL DELETE_SEXYPANTS
+			CLEARLINE 10
 		ELSE
-			RESTART
+			CLEARLINE 8
 		ENDIF
-	ELSE
-		PRINTL 
-		PRINTFORMW 幻想郷にエッチな下着が流通し始めました
-		PRINTL 
 	ENDIF
-ELSEIF RESULT == 23
+CASE "セフレ系から恋慕系への陥落変化"
 	FLAG:陥落路線変化 = !FLAG:陥落路線変化
-ELSEIF RESULT == 24
+CASE "相手からの告白"
 	FLAG:告白禁止 = !FLAG:告白禁止
-ELSEIF RESULT == 25
+CASE "ターン毎のABLUP"
 	FLAG:ABLUP省略 = !FLAG:ABLUP省略
-ELSEIF RESULT == 26
-	FLAG:画像表示 = !FLAG:画像表示
-ELSEIF RESULT == 27 && FLAG:画像表示
-	CALL OPTION_画像表示詳細設定
-ELSEIF RESULT == 28
+CASE "イベントによる[無知]喪失"
 	FLAG:無知自動喪失禁止 = !FLAG:無知自動喪失禁止
-ELSEIF RESULT == 29
+CASE "好意/理性の壁の表示"
 	FLAG:好意理性短縮 = !FLAG:好意理性短縮
-ELSEIF RESULT == 30
+CASE "子供の描写"
 	FLAG:子供描写 = !FLAG:子供描写
-ELSEIF RESULT == 31
-	IF FLAG:子供の性別 < 2
-		FLAG:子供の性別 ++
-	ELSE
-		FLAG:子供の性別 = 0
-	ENDIF
-ELSEIF RESULT == 32
-	CALL 簡易フィルタ一括設定
-ELSEIF RESULT == 33
-	CALL SET_OPTION_COOKING
-ELSEIF RESULT == 34
-	CALL COLLECTION_CHANGE
-ELSEIF RESULT == 35
-	FLAG:ＦＫ判定 ++
-	SIF FLAG:ＦＫ判定 > 3
-		FLAG:ＦＫ判定 = 0
-ELSEIF RESULT == 36
-	CALL ASK_M("全員無効",1,"全員有効（下品なし）",1,"全員有効（下品あり）",1, "キャンセル",1)
-	SELECTCASE RESULT
-		CASE 3
-			RESTART
-		CASEELSE
-			FOR LOCAL,1,CHARANUM
-				CFLAG:LOCAL:オート喘ぎ = RESULT
-			NEXT
-			PRINTFORMW 一括設定しました
-	ENDSELECT
-ELSEIF RESULT == 37
+CASE "子供の性別"
+	CALL オプション切り替え("子供の性別", 2)
+CASE "パンツ収集状況表示"
+	FLAG:パンツ収集状況タイプB = !FLAG:パンツ収集状況タイプB
+CASE "ファーストキスの記録"
+	CALL オプション切り替え("ＦＫ判定", 3)
+CASE "遭遇時の依頼提示"
 	FLAG:依頼スルー = !FLAG:依頼スルー
-ELSEIF RESULT == 99
-	IF DAY > 120
-		PRINTFORML 時間を吹き飛ばして一日目に戻りますか？
-		PRINTL 
-		PRINTL [0]「スイッチ」を押させるなーーッ
-		PRINTL [1] いいや！限界だ押すね！今だッ！
-		INPUT
-		IF RESULT == 1
-			CALL 強くてニューゲーム
-		ELSE
-;			PRINTW 「スイッチ」を押すのは止められなかったが、幸運にもオプション選択までしか戻らなかった。
-			RESTART
-		ENDIF
-	ENDIF
-ELSEIF RESULT == 100
-	RETURN 0
-ELSE
-	GOTO INPUT_LOOP
+ENDSELECT
+
+@オプション切り替え(ARGS, ARG)
+FLAG:ARGS ++
+SIF FLAG:ARGS > ARG
+	FLAG:ARGS = 0
+
+@OPTION_オート喘ぎ一括設定
+CALL ASK_M("全員無効",1,"全員有効（下品なし）",1,"全員有効（下品あり）",1, "キャンセル",1)
+IF INRANGE(RESULT, 0, 2)
+	FOR LOCAL,1,CHARANUM
+		CFLAG:LOCAL:オート喘ぎ = RESULT
+	NEXT
+	PRINTFORMW 一括設定しました
 ENDIF
-RESTART
-;テキスト関連
-@OPTION_TEXT_SETTING
-PRINTL テキストの設定をしてください
-PRINT 現在の設定：
-IF FLAG:6 == 1 && FLAG:7 == 2
-	PRINTL 【口上テキスト（常に表示）＋情景テキスト】
-ELSEIF FLAG:6 == 1 && FLAG:7 == -1
-	PRINTL 【情景テキストのみ】
-ELSEIF FLAG:6 == 0 && FLAG:7 == -1
-	PRINTL 【テキストを表示しない】
-ENDIF
-PRINTL 　
-PRINTL [0] - 口上テキスト＋情景テキスト
-PRINTL [1] - 情景テキストのみ
-PRINTL [2] - テキストを表示しない
-PRINTL [100]-戻る
-$INPUT_LOOP
-INPUT
-IF RESULT == 100
-	RETURN 0
-ELSEIF RESULT == 0
-	PRINTL 【口上テキスト＋情景テキスト】に設定しました
-	FLAG:6 = 1
-	FLAG:7 = 2
-ELSEIF RESULT == 1
-	PRINTL 【情景テキストのみ】に設定しました
-	FLAG:6 = 1
-	FLAG:7 = -1
-ELSEIF RESULT == 2
-	PRINTL 【テキストを表示しない】に設定しました
-	FLAG:6 = 0
-	FLAG:7 = -1
-ELSE
-	GOTO INPUT_LOOP
-ENDIF
-
-
-
-@OPTION_HOUSE_INFO
-PRINTL ゴミの山を見なかった事にできます
-PRINTL [0] 情報表示ON [1] - OFF
-INPUT
-IF RESULT == 0
-	FLAG:1002 = 0
-ELSE
-	FLAG:1002 = 1
-ENDIF
-
-;@OPTION_TIME
-;PRINTL 時間停止中の信頼度低下をオンにします
-;PRINTL [0] OFF [1] - ON
-;INPUT
-;IF RESULT == 0
-;	
-;ELSE
-;	
-;ENDIF
-
-
 
 @登場キャラ切り替え
 PRINTL 　指定したキャラを登場しないようにします。（"*"は口上のあるキャラ）
@@ -397,54 +477,6 @@ ELSEIF RESULT == 998
 ELSE
 	GOTO LOOP
 ENDIF
-
-@おっぱい関連Look表示設定
-PRINTL テキストの設定をしてください
-PRINT 現在の設定：
-IF FLAG:Look表示用乳房 == 1 && FLAG:Look表示用乳首 == 1
-	PRINTL 【Look時描写おっぱい固定】
-	PRINTL （毎回変更せず固定します）
-ELSEIF FLAG:Look表示用乳房 == 1 && FLAG:Look表示用乳首 == 0
-	PRINTL 【Look時描写乳房固定】
-	PRINTL （毎回乳首描写が変わり、乳房描写は固定します）
-ELSEIF FLAG:Look表示用乳房 == 0 && FLAG:Look表示用乳首 == 1
-	PRINTL 【Look時描写乳首固定】
-	PRINTL （毎回乳房描写が変わり、乳首描写は固定します）
-ELSEIF FLAG:Look表示用乳房 == 0 && FLAG:Look表示用乳首 == 0
-	PRINTL 【Look時描写おっぱいランダム】
-	PRINTL （毎回おっぱい描写が変わります）
-ENDIF
-PRINTL 　
-PRINTL [0] - Look時描写おっぱい関連固定
-PRINTL [1] - Look時描写乳房固定
-PRINTL [2] - Look時描写乳首固定
-PRINTL [3] - Look時描写おっぱい関連ランダム
-PRINTL [999]-戻る
-$INPUT_LOOP
-INPUT
-IF RESULT == 999
-	RETURN 0
-ELSEIF RESULT == 0
-	PRINTW 【Look時描写おっぱい固定】に設定しました
-	FLAG:Look表示用乳房 = 1
-	FLAG:Look表示用乳首 = 1
-ELSEIF RESULT == 1
-	PRINTW 【Look時描写乳房固定】に設定しました
-	FLAG:Look表示用乳房 = 1
-	FLAG:Look表示用乳首 = 0
-ELSEIF RESULT == 2
-	PRINTW 【Look時描写乳首固定】に設定しました
-	FLAG:Look表示用乳房 = 0
-	FLAG:Look表示用乳首 = 1
-ELSEIF RESULT == 3
-	PRINTW 【Look時描写おっぱいランダム】に設定しました
-	FLAG:Look表示用乳房 = 0
-	FLAG:Look表示用乳首 = 0
-ELSE
-	GOTO INPUT_LOOP
-ENDIF
-
-
 
 ;簡易フィルタ制御関数
 ;仕様上の問題として、設定項目が増えすぎると設計をしなおす必要がある
@@ -553,40 +585,60 @@ DO
 LOOP 1
 RESTART
 
-
-
 ;---------------------------------------------------------------
 ;	画像詳細設定
 ;	設定が増えたので新設
 ;---------------------------------------------------------------
 @OPTION_画像表示詳細設定
-PRINTL
-PRINTFORML [*]┬ 現在の\@ FLAG:立ち絵種類 ? 顔絵 # 立ち絵 \@の表示人数 {FLAG:画像表示}人
-PRINTFORML [1]├ 増やす
-PRINTFORML [2]└ 減らす
-PRINTFORML [3] - キャラ画像のタイプ \@ FLAG:立ち絵種類 ? [顔] # [立ち絵] \@
-PRINTFORML [4]\@ FLAG:挿絵表示 ? ┬ # %" "%- \@ 挿絵を表示する \@ FLAG:挿絵表示 ? ON # OFF \@
-IF FLAG:挿絵表示
-	PRINT [5]└ 射精画像の種類
-	SELECTCASE FLAG:射精画像種類
-		CASE 0
-			PRINTL  [断面＋効果音]
-		CASE 1
-			PRINTL  [断面のみ]
-		CASE 2
-			PRINTL  [効果音のみ]
-	ENDSELECT
+TARGET = [[霊夢]]
+FOR LOCAL, 1, 11
+	TARGET:LOCAL = LOCAL
+NEXT
+PRINTL ▼サンプル▼
+CALL PRINT_TARGET_IMAGE(TARGET)
+PRINTL 
+PRINTFORML [ 0] - 画像表示\@ FLAG:画像表示 ? する # しない \@
+IF FLAG:画像表示
+	PRINTFORML [ *]┬ 現在の\@ FLAG:立ち絵種類 ? 顔絵 # 立ち絵 \@の表示人数 {FLAG:画像表示}人 画像サイズ{100 + isModifier}％
+	PRINTFORML [ 1]├ 増やす
+	PRINTFORML [ 2]└ 減らす
+	PRINTFORML [ 3] - キャラ画像のタイプ \@ FLAG:立ち絵種類 ? [顔] # [立ち絵] \@
+	PRINTFORML [ 4]\@ FLAG:挿絵表示 ? ┬ # %" "%- \@ 挿絵を表示する \@ FLAG:挿絵表示 ? ON # OFF \@
+	IF FLAG:挿絵表示
+		PRINT [ 5]└ 射精画像の種類
+		SELECTCASE FLAG:射精画像種類
+			CASE 0
+				PRINTL  [断面＋効果音]
+			CASE 1
+				PRINTL  [断面のみ]
+			CASE 2
+				PRINTL  [効果音のみ]
+		ENDSELECT
+	ELSE
+		PRINTL 
+	ENDIF
+	PRINTFORML [ 6]\@ FLAG:アニメーション ? ┬ # %" "%- \@アニメーション設定 \@ FLAG:アニメーション ? 繰り返し回数 {FLAG:アニメーション}回 # OFF \@
+	IF FLAG:アニメーション
+		PRINTFORML [ 7]└挿入中は毎ターンアニメ表示：\@FLAG:挿入アニメフィルタ & アニメフィルタ_挿入 ? [×]# [〇]\@
+	ELSE
+		PRINTL 
+	ENDIF
+	PRINTFORML [ 8] - \@ FLAG:立ち絵種類 ? 顔絵 # 立ち絵 \@の表示位置 [\@ FLAG:画像表示位置 ? 左寄せ# 中央寄せ \@]
+	PRINTFORML [ 9] - 画像表示に枠をつける \@ FLAG:画像枠表示 ? ON # OFF \@
+	PRINTFORML [10] - 拡大
+	PRINTFORML [11] - 縮小
+ELSE
+	FOR LOCAL, 1, 13
+		PRINTL 
+	NEXT
 ENDIF
-PRINTFORML [6]\@ FLAG:アニメーション ? ┬ # %" "%- \@アニメーション設定 \@ FLAG:アニメーション ? 繰り返し回数 {FLAG:アニメーション}回 # OFF \@
-SIF FLAG:アニメーション
-	;PRINTFORML [7]└アニメ個別設定 挿入：\@FLAG:挿入アニメフィルタ & アニメフィルタ_挿入 ? [×]# [〇]\@　絶頂：\@FLAG:挿入アニメフィルタ & アニメフィルタ_絶頂 ? [×]# [〇]\@　射精：\@FLAG:挿入アニメフィルタ & アニメフィルタ_射精 ? [×]# [〇]\@　溢れ：\@FLAG:挿入アニメフィルタ & アニメフィルタ_溢れ ? [×]# [〇]\@
-	PRINTFORML [7]└挿入中は毎ターンアニメ表示：\@FLAG:挿入アニメフィルタ & アニメフィルタ_挿入 ? [×]# [〇]\@
-PRINTFORML [8] - \@ FLAG:立ち絵種類 ? 顔絵 # 立ち絵 \@の表示位置 [\@ FLAG:画像表示位置 ? 左寄せ# 中央寄せ \@]
-PRINTFORML [9] - 画像表示に枠をつける \@ FLAG:画像枠表示 ? ON # OFF \@
 PRINTFORML [999] - 戻る
 INPUT
 IF RESULT == 999
+	VARSET TARGET
 	RETURN 0
+ELSEIF RESULT == 0
+	FLAG:画像表示 = !FLAG:画像表示
 ELSEIF RESULT == 1
 	FLAG:画像表示++
 	SIF FLAG:画像表示 > 10
@@ -618,10 +670,12 @@ ELSEIF RESULT == 8
 	FLAG:画像表示位置 = !FLAG:画像表示位置
 ELSEIF RESULT == 9
 	FLAG:画像枠表示 = !FLAG:画像枠表示
+ELSEIF RESULT == 10
+	isModifier = MIN(isModifier + 10, 50)
+ELSEIF RESULT == 11
+	isModifier = MAX(isModifier - 10, -50)
 ENDIF
 RESTART
-
-
 
 ;料理オプション設定関数
 ;0:手動決定,1:異物不可,2:薬物不可
@@ -758,17 +812,6 @@ CASEELSE
 ENDSELECT
 RETURNF 0
 
-
-@COLLECTION_CHANGE
-PRINTFORML ステータス画面のパンツ収集状況の表示方式を変更します
-CALL ASK_YN("元のまま","タイプBに変更")
-IF !RESULT
-	PRINTW 従来の表示方式です
-	FLAG:パンツ収集状況タイプB = 0
-ELSE
-	PRINTW 着用する可能性のあるパンツを未入手でも表示します
-	FLAG:パンツ収集状況タイプB = 1
-ENDIF
 
 @SIMATTYAUOJISAN
 ;TW414_移動パッチにて右クリックやマクロによるスキップもしまっちゃうように修正

@@ -205,7 +205,7 @@ SIF IRAI_SLOT_TO_TASKNAME(CHK_SLOT) == "調達"
 @IRAI_SLOT_TO_PERSON(CHK_SLOT)
 #FUNCTION
 #DIM CHK_SLOT
-SIF GROUPMATCH(IRAI_SLOT_TO_TASKNAME(CHK_SLOT), "伝令（人物）", "捜索（人物）")
+SIF GROUPMATCH(IRAI_SLOT_TO_TASKNAME(CHK_SLOT), "伝令（人物）", "捜索（人物）", "討伐")
 	RETURNF IRAI_DATA:CHK_SLOT / 1000
 
 
@@ -285,6 +285,8 @@ SIF !CAN_IRAI_SLOT_DO(CHK_SLOT)
 	RETURNF 0
 SIF IRAI_SLOT_TO_PERSON(CHK_SLOT) != CHARA
 	RETURNF 0
+SIF IRAI_SLOT_TO_TASKNAME(CHK_SLOT) == "討伐"
+	RETURNF 0
 RETURNF 1
 
 
@@ -323,7 +325,7 @@ CASE "作業"
 		RETURNF 0
 	SIF SHIRAHU(TARGET) != 1
 		RETURNF 0
-CASE "伝令（人物）", "捜索（人物）"
+CASE "伝令（人物）", "捜索（人物）", "討伐"
 	SIF !TARGET
 		RETURNF 0
 	SIF TARGET != IRAI_SLOT_TO_PERSON(CHK_SLOT)
@@ -491,6 +493,8 @@ CASE 6
 	RETURNF "捜索（人物）"
 CASE 7
 	RETURNF "捜索（場所）"
+CASE 8
+	RETURNF "討伐"
 CASE 99
 	RETURNF "その他"
 ENDSELECT
@@ -517,6 +521,8 @@ CASE "捜索（人物）"
 	RETURNF 6
 CASE "捜索（場所）"
 	RETURNF 7
+CASE "討伐"
+	RETURNF 8
 CASE "その他"
 	RETURNF 99
 ENDSELECT
@@ -1209,3 +1215,160 @@ IF !CAN_MEET(TOINT(TMP_LETTER:CHK_ID))
 ELSE
 	RETURNF 0
 ENDIF
+
+;----------------------------------------------------------------------------------------------------
+;討伐対象として敵対関係にあるキャラを選出する関数
+;----------------------------------------------------------------------------------------------------
+@RAND_HANTING(ARG)
+#FUNCTION
+#DIM CHARA
+#DIM LPCOUNT
+LPCOUNT = 0
+RESULT = 0
+WHILE !RESULT
+	CHARA = RAND:CHARANUM
+	LPCOUNT ++
+	;無限ループ防止
+	IF LPCOUNT > 1000
+		IF TALENT:ARG:人間
+			IF !RAND:2
+				RESULT = [[紫]]
+			ELSE
+				RESULT = [[正邪]]
+			ENDIF
+		ELSE
+			IF !RAND:2
+				RESULT = [[霊夢]]
+			ELSE
+				RESULT = [[魔理沙]]
+			ENDIF
+		ENDIF
+		;最悪自分はだめ
+		IF RESULT == ARG
+			CONTINUE
+		ELSE
+			BREAK
+		ENDIF
+	ENDIF
+	;除外条件
+	;依頼人
+	SIF CHARA == ARG
+		CONTINUE
+	;MASTER,出禁,モブ子
+	SIF CHARA == MASTER || CFLAG:CHARA:出禁 || TALENT:CHARA:行きずり
+		CONTINUE
+	;非戦闘員
+	SIF CSVABL(CHARA, GETNUM(ABL, "戦闘能力")) == 0
+		CONTINUE
+	;相性が良い
+	SIF RELATION:ARG:CHARA > 100
+		CONTINUE
+	;住人同士は争わない
+	SIF CFLAG:ARG:神社在住 && CFLAG:CHARA:神社在住
+		CONTINUE
+	;戦闘能力が高すぎる
+	SIF ABL:CHARA:戦闘能力 >= ABL:MASTER:戦闘能力 + 3
+		CONTINUE
+	
+	;最優先,相性が悪い
+	IF RELATION:ARG:CHARA < 100 && RELATION:ARG:CHARA > 0
+		RESULT = CHARA
+	;相手側の相性が悪い
+	ELSEIF RELATION:CHARA:ARG < 100 && RELATION:CHARA:ARG > 0
+		RESULT = CHARA
+	;人間＞妖精・妖怪
+	ELSEIF GROUPMATCH(GET_TALENTNAME(GETNUM(TALENT, "人間"), TALENT:ARG:人間), "人間", "魔法使い", "巫女")
+		IF TALENT:CHARA:妖精
+			RESULT = CHARA
+		ELSEIF !TALENT:CHARA:人間 && !TALENT:CHARA:妖精 && !TALENT:CHARA:神霊
+			RESULT = CHARA
+		ENDIF
+	;妖精＞人間・妖怪
+	ELSEIF TALENT:ARG:妖精
+		IF GROUPMATCH(GET_TALENTNAME(GETNUM(TALENT, "人間"), TALENT:CHARA:人間), "人間", "魔法使い", "巫女")
+			RESULT = CHARA
+		ELSEIF !TALENT:CHARA:人間 && !TALENT:CHARA:妖精 && !TALENT:CHARA:神霊
+			RESULT = CHARA
+		ENDIF
+	;月人＞妖精
+	ELSEIF GROUPMATCH(GET_TALENTNAME(GETNUM(TALENT, "人間"), TALENT:ARG:人間), "月人")
+		SIF TALENT:CHARA:妖精
+			RESULT = CHARA
+	;神霊・天人・仙人＞妖怪
+	ELSEIF TALENT:ARG:神霊 || GROUPMATCH(GET_TALENTNAME(GETNUM(TALENT, "人間"), TALENT:ARG:人間), "天人", "仙人")
+		SIF !TALENT:CHARA:人間 && !TALENT:CHARA:妖精 && !TALENT:CHARA:神霊
+			RESULT = CHARA
+	;妖怪＞人間
+	ELSE
+		SIF GROUPMATCH(GET_TALENTNAME(GETNUM(TALENT, "人間"), TALENT:CHARA:人間), "人間", "魔法使い", "巫女")
+			RESULT = CHARA
+	ENDIF
+	;二次判定,神霊選出
+	IF !RESULT && ABL:ARG:戦闘能力 >= 3
+		;天人・仙人・月人は同盟（？）
+		IF GROUPMATCH(GET_TALENTNAME(GETNUM(TALENT, "人間"), TALENT:ARG:人間), "天人", "仙人", "月人")
+			SIF TALENT:CHARA:神霊
+				RESULT = CHARA
+		ELSE
+			IF GROUPMATCH(GET_TALENTNAME(GETNUM(TALENT, "人間"), TALENT:CHARA:人間), "天人", "仙人", "月人")
+				RESULT = CHARA
+			ELSEIF TALENT:CHARA:神霊
+				RESULT = CHARA
+			ENDIF
+		ENDIF
+	ENDIF
+WEND
+RETURNF RESULT
+
+;----------------------------------------------------------------------------------------------------
+;（依頼用に）ランダムな素材を選出する関数
+;季節アイテムの扱いに困って未完成
+;----------------------------------------------------------------------------------------------------
+@RAND_MATERIAL
+#FUNCTION
+#DIM MATER
+#DIM LPCOUNT
+#DIM 難易度
+RESULT = 0
+LPCOUNT = 0
+;難易度の設定
+SELECTCASE RAND:100
+CASE IS < 50
+	難易度 = 1
+CASE IS < 80
+	難易度 = 2
+CASE IS < 95
+	難易度 = 3
+CASEELSE
+	難易度 = 4
+ENDSELECT
+;難易度が高い場合は難易度を下げる（最低1）
+WHILE 難易度 > ABL:MASTER:教養 + 1
+	難易度 --
+WEND
+WHILE !RESULT
+	MATER = RAND:100 + 600
+	LPCOUNT ++
+	;無限ループ防止
+	IF LPCOUNT > 1000
+		RESULT = GETNUM(ITEM, "普通のキノコ")
+		BREAK
+	ENDIF
+	SIF ITEMNAME:MATER == ""
+		CONTINUE
+	SELECTCASE ITEMPRICE:MATER
+	CASE IS < 1000
+		SIF 難易度 == 1
+			RESULT = MATER
+	CASE IS < 3000
+		SIF 難易度 == 2
+			RESULT = MATER
+	CASE IS < 10000
+		SIF 難易度 == 3
+			RESULT = MATER
+	CASEELSE
+		SIF 難易度 == 4
+			RESULT = MATER
+	ENDSELECT
+WEND
+RETURNF RESULT

@@ -39,11 +39,28 @@ ELSEIF PLACE_SENTO() == 2
 		ENDIF
 		PRINTL 「お代は\400でいーよ」
 		DRAWLINE
+		SIF MAIN_MAP == 2
+			PRINTL [2] \5000払って貸し切る
 		PRINTL [1] \400払って入浴する
 		PRINTL [0] やめる
 		$LOOP_hitozato
 		INPUT
-		IF RESULT == 1
+		IF RESULT == 2 && MAIN_MAP == 2
+			IF MONEY < 5000
+				PRINTW 「……え、貸し切りたいって？」
+				PRINTW 「それならねぇ、相応の代金ってのが要るわけ」
+				PRINTW 「ビンボー人は大人しく入浴で我慢するんだね！」
+				RETURN -1
+			ELSE
+				MONEY -= 5000
+				PRINTW 「……え、貸し切りたいって？」
+				PRINTW 「フーン……まぁ何に使うかは大体想像つくけど……」
+				PRINTW 「支払いのいいお客には寛大だからね、それじゃ24時まで自由に使っていいよ」
+				PRINTW 「あとはどーぞ、ごゆっくり……」
+				CALLF 銭湯貸切(DAY, 1)
+				RETURN 1
+			ENDIF
+		ELSEIF RESULT == 1
 			IF MONEY < 400
 				PRINTW 「……ん、どーぞ、ごゆっくり」
 				PRINTW 「って、ダメじゃん足りてないじゃん！」
@@ -281,6 +298,9 @@ SIF CFLAG:添い寝中
 SIF !PLACE_SENTO()
 	RETURN 0
 SIF CFLAG:うふふ == 2
+	RETURN 0
+;貸し切っているなら必要はない
+SIF 銭湯貸切(DAY)
 	RETURN 0
 RETURN 1
 

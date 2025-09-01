@@ -217,7 +217,28 @@ RETURNF LOCALS
 SIF PPF == 0
 	;１ピクセルがフォントサイズの何%であるかを10倍の値で取得する（精度向上のため）
 	PPF = PIXEL_PERCENT_OF_FONTSIZE() ;どうせコンフィグ変えたら再起動なのだから、一度だけ計算する
-縦幅 = 縦幅 * PPF / 1000;何行分の幅かを計算
+IF FLAG:立ち絵種類
+	IF キャラ画像表示サイズ比 <= 50
+		LOCAL:1 = 1600
+	ELSEIF キャラ画像表示サイズ比 <= 60
+		LOCAL:1 = 1500
+	ELSEIF キャラ画像表示サイズ比 <= 110
+		LOCAL:1 = 1250
+	ELSE
+		LOCAL:1 = 1200
+	ENDIF
+	SIF GET_TARGETNUM() < FLAG:画像表示
+		PRINTFORML 
+ELSE
+	IF キャラ画像表示サイズ比 <= 60
+		LOCAL:1 = 1250
+	ELSEIF キャラ画像表示サイズ比 == 110
+		LOCAL:1 = 1200
+	ELSE
+		LOCAL:1 = 1100
+	ENDIF
+ENDIF
+縦幅 = 縦幅 * PPF / LOCAL:1;何行分の幅かを計算
 FOR LOCAL, 0, 縦幅 - 1
 	PRINTFORML
 NEXT
