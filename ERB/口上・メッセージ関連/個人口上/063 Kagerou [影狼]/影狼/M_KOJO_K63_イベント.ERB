@@ -37,6 +37,7 @@
 ;TCVAR:370,朝の身支度
 ;TCVAR:371,特殊服装	=1セーラー =2バニー
 ;TCVAR:372,朝チュン
+;TCVAR:373,妊娠中食事イベント
 
 ;　2018/12/19　morph
 ;　FLAG:20が古い仕様になったのでDISHNAMEとDISHTASTE準拠の分岐に変更しました
@@ -50,7 +51,10 @@
 ;CFLAG:1005,職場見学イベント用	発生管理(廃止、K63_KENGAKUに移行)
 ;CFLAG:1006,職場見学イベント用	通い狼でお土産効果アップ
 ;CFLAG:1007,お泊りフラグ　同一マップで発動
-
+;CFLAG:1008,貴腐ワインあげた日
+;CFLAG:1009,ブドウもらった回数
+;CFLAG:1010,ブドウ増量フラグ
+;CFLAG:1011,貴腐ワインあげた日
 ;CFLAG:1100,射精口上管理用
 
 ;******************************************************************************
@@ -203,7 +207,15 @@ ELSEIF DAY:3 == 28
 	TALENT:63:機嫌 = -1
 	PRINTFORML 「今月もこの日かあ……」
 	PRINTFORML 影狼はバニー服を前に嫌そうな顔をした
+	IF TALENT:妊娠
+		PRINTFORML 「このお腹で着れるわけ……うわ、生地がすっごい伸びる」
+		PRINTFORML 「ほとんど圧迫感ないわね、どうなってるのよこれ」
+	ENDIF
 	TCVAR:63:371 = 2
+ELSEIF FLAG:ファッション == 62
+	PRINTFORML 「スカートの色味がうるさいわね……」
+	PRINTFORML 「これ下は替えちゃ駄目なのかしら」
+	PRINTFORML 影狼は例のＴシャツに着替えながらぼやいた
 ;ELSEIF TALENT:63:恋慕
 ELSEIF TALENT:63:恋慕 && !RAND:6
 	CALL K63_PRINT_IMG(@"63_pic_awake")
@@ -416,7 +428,7 @@ IF LOCAL && !FLAG:70
 			PRINTFORMW 「明日は別のところにいきましょ♪」
 		ENDIF
 	;恋人
-	ELSEIF TALENT:MASTER:恋人 == NO:63 && TALENT:63:恋人 == NO:63
+	ELSEIF TALENT:63:恋人 == 1
 		IF RAND:2
 			PRINTFORMW 「もう、時間なのね…」
 			PRINTFORMW 「どうして%CALLNAME:MASTER%と一緒にいる時間は」
@@ -1277,7 +1289,12 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 4
 		;ARG:1=TARGETの欲求不満度（最高1000）
 		;必要ならばこれで分岐を作ってください
-		PRINTFORMW 「ね、その、したくなっちゃったんだけど……駄目？」
+		IF RAND:2
+			PRINTFORMW 影狼はスカーフを少し緩めて%CALLNAME:MASTER%に視線を送る。
+			PRINTFORMW いつものサインだ。
+		ELSE
+			PRINTFORMW 「ね、その、したくなっちゃったんだけど……駄目？」
+		ENDIF
 		RETURN 1
 	ENDIF
 	;その他

@@ -801,10 +801,60 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_303_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	;菓子折成功
+	IF TFLAG:193 == 2
+		IF TALENT:恋慕
+			PRINTFORML 「こ、これはかなり値の張る品では……私の為に態々？」
+			PRINTFORMW 「……金額で謝意を量るほど狭量であるつもりはありませんけど、そこに何も感じないほど愚鈍である気もありません」
+			PRINTFORML
+			PRINTFORML 「%CALLNAME:MASTER%さん、どうか顔を上げて下さい。反省は伝わりましたから、この件に関してはお互い水に流しましょう」
+			PRINTFORML 「それよりも折角お茶請けがありますし一服しませんか？　私、%CALLNAME:MASTER%さんにお茶を淹れていただきたいです」
+			PRINTFORMW すっかり怒気を収めた妖夢は菓子折を受け取ると、その中から幾つかを見繕い始めた
+		ELSE
+			PRINTFORML 「物で釣ろうなどと……っ！？」
+			PRINTFORMW （これは私が並んでも手に入らなかった和菓子屋の……！　きっと幽々子様もお喜びになられる筈……）
+			PRINTFORML
+			PRINTFORML 「……%CALLNAME:MASTER%さん、顔を上げて下さい。一先ずその反省は上辺だけではないと信じます」
+			PRINTFORML 「この菓子折は屋敷のお茶請けに使わせていただきますね」
+			PRINTFORMW 怒気を収めた妖夢は受け取った菓子折を傍らの半霊へと載せた
+		ENDIF
+		PRINTFORMW どうやら許してもらえたようだ……
+	;菓子折失敗
+	ELSEIF TFLAG:193 == -2
+		IF TALENT:恋慕
+			PRINTFORML 「……それが上等な品である事は存じています」
+			PRINTFORML 「しかし私が本当に欲しいのは%CALLNAME:MASTER%さんの反省の意です」
+			PRINTFORMW 「その菓子折は受け取れません」
+		ELSE
+			PRINTFORML 「物で釣ろうなどとは……」
+			PRINTFORMW 「見縊られたものですね、そのような浅慮では誤魔化されませんよ」
+		ENDIF
+		PRINTFORMW 差し出した菓子折はやんわりと押し返されてしまった……
+	;失敗
+	ELSEIF TFLAG:193 == -1
+		PRINTFORML 「……反省の弁を述べるのは簡単ですが、反省の意を示すのはそれほど容易ではありません」
+			IF TALENT:恋慕
+				PRINTFORML 「ご自身の言葉を今一度反芻し、考え直してみて下さい」
+				PRINTFORMW 語気こそ穏やかなものの、妖夢の怒りは相当なようだ……
+			ELSE
+				PRINTFORML 「もし今のを謝罪と思えるのなら、貴方は随分と幻想郷に順応されたのですね」
+				PRINTFORMW どうやら言葉選びをしくじってしまったようだ……
+			ENDIF
+	;大成功or成功
+	ELSE
+		IF TALENT:恋慕
+			PRINTFORML 「……しっかり反省して下さったんですね、%CALLNAME:MASTER%さん」
+			PRINTFORML 「私も険悪なままでいるのは堪えますから、これでこの件は手打ちにしましょう」
+			PRINTFORMW ゆっくりと浮き上がってきた半霊の尾に額を小突かれた……どうやらこれで許してもらえたようだ
+		ELSE
+			PRINTFORML 「……しっかり謝って下さるのなら、この件を引き摺る気はありません」
+			PRINTFORML 「また繰り返すようであれば、私も刀を抜くかもしれませんが」
+			PRINTFORMW 妖夢の眼付は鋭いが怒気は鳴りを潜めている。一先ず許してもらえたようだ……
+		ENDIF
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -2315,7 +2365,7 @@ SELECTCASE ARG
 ENDSELECT
 
 ;==================================================
-;402,就寝
+;402,就寝＠TW映姫参考、思ったより分岐がありそうなのでほぼそのまま持ってきてしまったが…
 ;TFLAG:193(0=通常 1=子供と一緒に川の字で寝る)
 ;==================================================
 ;==================================================
@@ -2333,14 +2383,75 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_402_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF CFLAG:睡眠
+		IF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			PRINTFORML 妖夢自身は眠っているものの、その周囲を半霊がゆっくりと漂いながら%CALLNAME:MASTER%を警戒している
+			PRINTFORMW 仕方なく%CALLNAME:MASTER%は少し離れた位置に布団を敷いて床に就いた……
+		ELSE
+			PRINTFORML 「……すぅ……」
+			PRINTFORMW 半霊と並んで眠る妖夢に微笑ましさを覚えつつ%CALLNAME:MASTER%は床に就いた
+		ENDIF
+	ELSEIF TCVAR:泥酔 == 1
+	
+	ELSEIF CFLAG:MASTER:初期位置 == CFLAG:23:初期位置 || CFLAG:MASTER:現在位置 == OMANEKIBEYA() || FLAG:一時滞在 == 23 || CFLAG:23:添い寝中
+		IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			PRINTFORML 「…………」
+			PRINTFORMW 妖夢は特に何も言わず早々に布団を被ってしまった……
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「お休みなさい、%CALLNAME:MASTER%さん」
+					PRINTFORMW 「どうか、安き眠りを……」
+				CASE 1
+					PRINTFORMW 「はっ？　半霊を抱き枕にしたいと……？」
+						SELECTCASE DAY:2
+							CASE 4
+								PRINTFORML 「身体を冷やしてしまってはいけませんし、もう少し暖かくなってからにした方が……」
+								PRINTFORML 「代わりになるかは分かりませんが、お邪魔でなければ%CALLNAME:MASTER%さんが眠られるまで私が手を握っていますね」
+								PRINTFORM 掌から伝わる仄かな体温を感じつつ
+							CASEELSE
+								PRINTFORML 「ええぇ、それは…………よ、宜しければ、どうぞ……」
+								PRINTFORM おずおずと腕に収まった半霊の心地良い冷たさと感触に
+						ENDSELECT
+					PRINTFORMW 、%CALLNAME:MASTER%の意識は微睡へと沈んでいった
+				CASE 2
+					PRINTFORML 「……明日が貴方にとって、今日よりも%TEXTR("幸せ/素敵/")%な日になりますように」
+					PRINTFORMW 「お休みなさい、%CALLNAME:MASTER%さん」
+			ENDSELECT
+		ENDIF
+	ELSEIF CFLAG:MASTER:現在位置 != CFLAG:30:初期位置
+		IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			PRINTFORML 「…………」
+			PRINTFORMW %CALLNAME:MASTER%が就寝すると見るや、妖夢は足早に部屋から立ち去った……
+		ELSEIF TALENT:恋慕
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「……明日が貴方にとって、今日よりも%TEXTR("幸せ/素敵/")%な日になりますように」
+					PRINTFORMW 「ゆっくりお休み下さい、%CALLNAME:MASTER%さん」
+				CASE 1
+					PRINTFORML 「あっ、ご就寝になられますか？　でしたらお邪魔になってしまいますし、私は失礼しますね」
+					PRINTFORMW 「お休みなさい、%CALLNAME:MASTER%さん」
+			ENDSELECT
+		ELSE
+			PRINTFORML 「今日は休まれるんですか？　では私はこれで」
+			PRINTFORMW 「%CALLNAME:MASTER%さん、お休みなさい」
+		ENDIF
+	ELSE
+		IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			PRINTFORML 妖夢は不機嫌そうにしているものの%CALLNAME:MASTER%の分の布団は用意してくれたようだ
+			PRINTFORMW 居心地の悪さを拭い切れず、%CALLNAME:MASTER%はすごすごと床に就いた……
+		ELSE
+			PRINTFORML 「今日は泊っていかれるんですね、承知いたしました」
+			PRINTFORMW 「すぐに布団を用意しますので少々お待ちを……」
+		ENDIF
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
-;403,休憩
+;403,休憩＠TW映姫参考
 ;CFLAG:TARGET:睡眠(1=TARGETが寝てる隣で休憩
 ;==================================================
 ;==================================================
@@ -2357,10 +2468,80 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_403_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF CFLAG:睡眠
+	
+	ELSEIF TCVAR:泥酔 == 1
+		IF TALENT:恋慕
+			PRINTDATAL
+				DATAFORM 「す、すみません、気を遣っていただいて……うぷっ……」
+				DATAFORM 「うぅ……た、助かります。まだ、気分が悪くて……」
+			ENDDATA
+			PRINTFORMW ふらふらと座り込んだ妖夢はそのまま半霊と共にぐったりと床に臥した……
+		ELSE
+			PRINTFORML 「……ぐ……は、はやく、酔いを醒まさないと……」
+			PRINTFORMW ふらふらと座り込んだ妖夢は時折隣の半霊に気付けをしている……
+		ENDIF
+	;ブチギレor反発刻印
+	ELSEIF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		PRINTFORML 「…………」
+		PRINTFORMW 妖夢は警戒を緩めず%CALLNAME:MASTER%から十分に距離を取って壁に凭れた……
+	ELSE
+		;妖夢の体力or気力が半分以下
+		IF BASE:TARGET:体力 <= (MAXBASE:TARGET:体力 / 2) || BASE:TARGET:気力 <= (MAXBASE:TARGET:気力 / 2)
+			IF TALENT:恋慕
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「あ……やはり%CALLNAME:MASTER%さんの目は誤魔化せませんか」
+						PRINTFORML 「恥ずかしながら些か消耗しているので、ご一緒させていただきます」
+					CASE 1
+						PRINTFORML 「もしや私を見兼ねて……？　お気遣いありがとうございます」
+						PRINTFORML 「虚勢を張っても良い事はありませんから、私も一息入れさせていただきますね」
+				ENDSELECT
+				PRINTFORMW 妖夢が%CALLNAME:MASTER%の傍らに座ると、徐に漂ってきた半霊が%CALLNAME:MASTER%を挟んでその反対側に収まった
+			ELSE
+				PRINTFORML 「えっ、疲れているように見えます？」
+				PRINTFORML 「……それでは折角ですし、私も少し休ませていただきますか」
+				PRINTFORMW 手頃な場所に腰かけた妖夢の隣にゆっくりと半霊が着地した
+			ENDIF
+		;MASTERの体力半分以下or気力1/4以下
+		ELSEIF BASE:MASTER:体力 <= (MAXBASE:MASTER:体力 / 2) || BASE:MASTER:気力 <= (MAXBASE:MASTER:気力 / 4)
+			IF TALENT:恋慕
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「%CALLNAME:MASTER%さん、随分お疲れのご様子ですね……」
+						PRINTFORML 「どうか番は任せ、今は少しでもお休み下さい。雑音は私が追い払っておきますので」
+					CASE 1
+						PRINTFORML 「安心してお寛ぎ下さい、素より護衛は私の仕事の一つですから」
+						PRINTFORML 「半霊をお付けしておきますので、ご用命があれば遠慮なくお申し付け下さいね」
+				ENDSELECT
+				PRINTFORMW 半霊を%CALLNAME:MASTER%の傍らに控えさせ、妖夢は少し離れた位置で周囲を警戒している……
+			ELSE
+				PRINTFORML 「私の見間違いでなければ……かなりお疲れでは？」
+				PRINTFORML 「そのままでは作業も鍛錬も捗りませんし、適度な休息は大切ですよ。さ、こちらに」
+				PRINTFORMW %CALLNAME:MASTER%を見兼ねた妖夢がどこからか座布団を用意してくれた
+			ENDIF
+		ELSE
+			IF TALENT:恋慕
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「瞑想……ではありませんよね。少々時間を潰されたいと？」
+						PRINTFORML 「でしたら何かお話でも……そうだ、実は最近こんな事がありまして――」
+						PRINTFORMW 軽い休憩がてら、暫し妖夢と談笑に興じた
+					CASE 1
+						PRINTFORML 「時には何をするでもなく、ただ寛いで過ごす暇も大切ですよ」
+						PRINTFORML 「常にあれこれしないとと考えていては、気疲れしてしまいますからね……ええ、よく存じています」
+						PRINTFORMW お互いに言葉数は少なかったが、不思議と気まずい空気にはならなかった
+				ENDSELECT
+			ELSE
+				PRINTFORML 「んん？　特にお疲れのようには見えませんが……」
+				PRINTFORML 「もし時間を潰したいのでしたら軽く鍛錬などいかがでしょう？　そちらの方が有意義ですよ！」
+				PRINTFORMW 休憩を終えるまでの間、終始妖夢はうずうずしていた……
+			ENDIF
+		ENDIF
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -3060,6 +3241,24 @@ IF LOCAL
 		PRINTFORMW 「むむ……お漬物ですか」
 		PRINTFORML 「お屋敷で私が漬けると全く全然美味しくならないのですが」
 		PRINTFORMW 「この短時間でしっかり漬かっているように見えます……どんなコツが？」
+	ELSEIF DISHNAME == "焼きいも"
+		SELECTCASE DAY:2
+			CASE 1
+				PRINTFORMW 「焼きいもを作られるんですか？　それなら私は火の準備をしていますね」
+				PRINTFORML 「……ふむ……桜に、焼きいも……」
+				PRINTFORMW （そういう組み合わせもアリなのかしら……？）
+			CASEELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「こうして厨で行儀良くするのもいいですけど、折角焼きいもを作るのですから外で焼くのもきっと楽しいと思うんですよ」
+						PRINTFORMW 「落ち葉を集めて、焚き火を作って……まあ、万が一を考えると屋敷の庭では間違ってもできませんが」
+						PRINTFORMW 「焚き付けや芋を包むのに使える紙は天狗がばら撒いてますから、準備自体は比較的楽に終わるんですけどねぇ……」
+					CASE 1
+						PRINTFORML 「保存にさえ気を遣えばサツマイモは長持ちする食材ですし、食卓で目にする機会は多いのではないでしょうか？」
+						PRINTFORMW 「焼きいもにするなら種類によって味は勿論、特に焼き上がりの食感には差がありますので、好みに合わせた物を選びたいですね」
+				ENDSELECT
+		ENDSELECT
+
 	;グロテスクor謎料理
 	ELSEIF STRCOUNT(DISH_TASTE, "グロテスク") || STRCOUNT(DISH_TASTE, "謎料理")
 		PRINTFORMW 「うっ……！？」
@@ -3075,7 +3274,7 @@ IF LOCAL
 						IF ABL:MASTER:料理技能 > 4
 							PRINTFORML 「おお、見事な手際……」
 							PRINTFORMW 「隣で鑑みると、私の腕はまだまだ道半ばと痛感させられます」
-							PRINTFORMW 「ですので、また教えてくださいね♪」
+							PRINTFORMW 「ですので、また教えて下さいね♪」
 						ELSEIF ABL:MASTER:料理技能 > 1
 							PRINTFORML 「こうして二人で調理すると気付かされる部分は多いですね」
 							PRINTFORML 「それを課題とするなら、改めていけば次はきっと」
@@ -3184,6 +3383,20 @@ IF LOCAL
 			PRINTFORML 「おや、お漬物ですか」
 			PRINTFORMW 「自分では上手く作れないのでちょっと得した気分ですね」
 		ENDIF
+	ELSEIF DISHNAME == "焼きいも"
+		IF DISH_ASSI == 23
+			PRINTFORML 「よしよし、触れる程度には冷めたみたいですね。これなら少なくとも手は火傷せずに食べられますよ」
+		ELSE
+			PRINTFORM 「それは……焼きいもですか？　
+				SELECTCASE DAY:2
+					CASE 1
+						PRINTFORML この季節にとはなかなか珍しいですね……ありがとうございます」
+					CASEELSE
+						PRINTFORML また随分と沢山焼かれましたね……え、私にもいただけるんですか？　ありがとうございます！」
+				ENDSELECT
+		ENDIF
+		PRINTFORMW 「では早速包みを剥きまして、っと……」
+
 	ELSEIF STRCOUNT(DISH_TASTE, "グロテスク") || STRCOUNT(DISH_TASTE, "謎料理")
 		IF DISH_ASSI == 23
 			PRINTFORML 「えﾞ……この料理はさっきの」
@@ -3282,6 +3495,20 @@ IF LOCAL
 			PRINTFORML 「おや、お漬物ですか」
 			PRINTFORMW 「自分では上手く作れないのでちょっと得した気分ですね」
 		ENDIF
+	ELSEIF DISHNAME == "焼きいも"
+		IF DISH_ASSI == 23
+			PRINTFORML 「よしよし、触れる程度には冷めたみたいですね。これなら少なくとも手は火傷せずに食べられますよ」
+		ELSE
+			PRINTFORM 「それは……焼きいもですか？　
+				SELECTCASE DAY:2
+					CASE 1
+						PRINTFORML この季節にとはなかなか珍しいですね……ありがとうございます」
+					CASEELSE
+						PRINTFORML また随分と沢山焼かれましたね……え、私にもいただけるんですか？　ありがとうございます！」
+				ENDSELECT
+		ENDIF
+		PRINTFORMW 「……へっ、%CALLNAME:MASTER%さんは召し上がらないんですか？　えっと、私の物を半分……でも厳しそうですか」
+
 	ELSEIF STRCOUNT(DISH_TASTE, "グロテスク") || STRCOUNT(DISH_TASTE, "謎料理")
 		IF DISH_ASSI == 23
 			PRINTFORMW 「えﾞ……この料理はさっきの」
@@ -3345,6 +3572,28 @@ IF TFLAG:193 == -1
 		PRINTFORML 「んん？　%CALLNAME:MASTER%さん、これ……」
 		PRINTFORMW 「いえ、浅漬けどころか」
 		PRINTFORMW 「……生野菜？」
+	ELSEIF DISHNAME == "焼きいも"
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「――ん？　んぐんぐ……芯が硬い……」
+				PRINTFORM 「火が通り切っていませんでしたか……
+					IF DISH_ASSI == 23
+						PRINTFORMW 私がしっかり確認しておくべきでした、申し訳ありません……」
+					ELSE
+						PRINTFORMW 串や箸を通せば簡単に確認できますよ、次は試してみて下さい」
+					ENDIF
+				PRINTFORMW 「え？　……いえ、食べられなくはなさそうですし、勿体ないのでいただきますけど……」
+			CASE 1
+				PRINTFORML 「――あ、あれ？　幾ら剥いても中が真っ黒です……」
+				PRINTFORM 「些か火が強すぎたようですね。
+					IF DISH_ASSI == 23
+						PRINTFORMW 私がもっと気を配っておくべきでした、申し訳ありません……」
+					ELSE
+						PRINTFORMW 慣れない内はこまめに確認する以外にはなかなか方法が……」
+					ENDIF
+				PRINTFORMW 「……いや、ですが芯の方なら案外丁度良く焼けているかも……あむ……苦ぁ！？」
+		ENDSELECT
+
 	ELSEIF STRCOUNT(DISH_TASTE, "グロテスク") || STRCOUNT(DISH_TASTE, "謎料理")
 		PRINTFORMW 「…………」
 		PRINTFORML 「勿体ないので全部食べますけど」
@@ -3371,6 +3620,7 @@ IF TFLAG:193 == -1
 			PRINTFORMW 「些か……いえ大分私の好みからは外れていますね……」
 		ENDIF
 	ENDIF
+
 ;普通or成功
 ELSE
 	IF DISHNAME == "白玉みつまめ"
@@ -3397,6 +3647,22 @@ ELSE
 			PRINTFORML 「白米が恋しくなるいい塩梅ですね。どれほどの期間熟成を？」
 			PRINTFORMW 「……さっき漬けた？　またまたそんな冗談を……」
 		ENDIF
+	ELSEIF DISHNAME == "焼きいも"
+		PRINTDATAL
+			DATAFORM 「おお……割って見ただけでほくほくしているのが分かる焼き加減です、御見それしました」
+			DATAFORM 「しっとりとした口触りに菓子にも引けを取らないこの甘味……素晴らしい焼き上がりですよ！」
+		ENDDATA
+		SELECTCASE DAY:2
+			CASE 1
+				PRINTFORMW 「あむ……これなら桜の肴にも十分……えっ？　い、いえ、こちらの話です。あははは……」
+			CASE 2
+				PRINTFORMW 「ただこの季節では流石に飲み物が欲しくなってしまいますね……っ！？　いつの間にお茶が……！」
+			CASE 3
+				PRINTFORMW 「旬の味覚を旬にいただける贅沢、秋神様にも感謝しなくては……あむ……んん～、美味しい……♪」
+			CASE 4
+				PRINTFORMW 「美味しい上に手元で暖まで取れるなんて、寒い冬にはうってつけの食べ物ですよ……はむ、あちち……」
+		ENDSELECT
+		
 	ELSEIF STRCOUNT(DISH_TASTE, "グロテスク") || STRCOUNT(DISH_TASTE, "謎料理")
 		PRINTFORML 「あれ、意外と……」
 		PRINTFORMW 「……確かに悪くないですけど、それでも進んで作って食べたいとは思えませんよ」

@@ -646,7 +646,7 @@ CASE 9
 				PRINTFORMW 「まったく、恥ずかしげもなくそういう事を言うんだから」
 				PRINTFORMW 「嬉しいわ、ありがとう……」 
 				PRINTFORMW 「私もその…%CALLNAME:MASTER%のこと……」
-				IF TALENT:MASTER:恋人 == NO:63 && TALENT:63:恋人 == NO:63
+				IF TALENT:63:恋人 == 1
 					PRINTFORMW 「好きよ……大好き……」
 					EXP:キス経験 += 1
 				ELSE
@@ -889,6 +889,7 @@ ENDIF
 ;━━━━━━━━━━━━━━━━━━━━━━━━━
 ;ふるまうでも使うので関数化
 @MOGUMOGU_KAGEROU
+CALL PRINT_IMAGE("63_eating")
 ;恋慕
 IF TALENT:[[影狼]]:恋慕
 ;吟味前
@@ -1974,6 +1975,15 @@ ELSE
 	PRINTFORML ﾊﾞｷｯ!ﾎﾞﾘ､ﾎﾞﾘｯ､ﾐｼｯ…ﾊﾞｷｯ!
 	PRINTFORML 影狼は骨ごと噛み砕いて食べている……
 ENDIF
+IF TALENT:妊娠 && !TCVAR:63:373
+	PRINTFORML 「ちょっと貰うわね、赤ちゃんがお腹を空かせてるわ」
+	PRINTFORML 言うが早いか影狼は%CALLNAME:MASTER%の皿から肉をかっさらっていった
+	CALL RECOVER_PERMIL(MASTER, -100, "体力", 0, "食事を分けた")
+	CALL COLORMESSAGE("赤ちゃんが少し育ちました",C_AQUA,2,1)
+	CFLAG:63:妊娠経過日数 += FLAG:妊娠日程倍率 + 1
+	TCVAR:63:373 = 1
+	RETURN
+ENDIF
 IF !TALENT:恋慕
 	PRINTFORMW あんな白い服をよく汚さないでいられるものだ
 	RETURN
@@ -2269,3 +2279,32 @@ IF MESSAGE != ""
 	NEXT
 ENDIF
 CALL 画像一斉表示(0, 0, 1, -1)
+
+@K63_GET_GRAPE
+#DIM AMT
+AMT = 10 + RAND:10
+PRINTFORML 「例のカビブドウ持ってきたわよ」
+IF CFLAG:63:1010
+	PRINTFORML 「妖怪仲間にあのワインがすっごく好評で、また飲みたいってたくさん集めてきてくれたわ」
+	AMT *= 4
+ELSE
+	PRINTFORML 「ワインができたらまた飲ませてね」
+ENDIF
+CALL GET_ITEM("かびたブドウ", AMT, 2)
+CFLAG:63:1011 = 0
+CFLAG:63:1009 ++
+
+;着衣や屋外差分まで作ろうとするとキリがないから裸・ベッド限定
+@K63_SHOW_UFUFU_IMG(ARG)
+#FUNCTION
+SIF !CFLAG:63:1008
+	RETURNF 0
+SIF !CHECK_NUDE(63)
+	RETURNF 0
+SIF !BEDROOM(CFLAG:MASTER:現在位置)
+	RETURNF 0
+SIF !SHIRAHU(63)
+	RETURNF 0
+SIF PALAM:63:欲情 < PALAMLV:5 && !TCVAR:63:発情
+	RETURNF 0
+RETURNF ARG

@@ -695,18 +695,11 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K63_73_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
 	;小分岐
-	;-------------------------------------------------
-	;初めて
-	;記入チェック
-	LOCAL:1 = 0
-	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
-	ENDIF
 	;-------------------------------------------------
 	;挿入継続
 	;記入チェック
@@ -724,17 +717,19 @@ IF LOCAL
 	ENDIF
 	;基本セット
 	;恋慕
-	IF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
-	ELSE
-		PRINTFORMW 
-		RETURN 1
+	IF EXP:子宮口開発経験 < 25
+		IF FIRSTTIME(SELECTCOM)
+			PRINTFORML 「んんっ……ちょっと、痛いってば！」
+			PRINTFORML 「赤ちゃん育てるところなんだから乱暴にしないでよ！」
+		ELSE
+			PRINTFORML 「んっ、くっ、んんっ……」
+			PRINTFORML また怒られないように、丁寧に奥を責める
+			SIF EXP:子宮口開発経験 > 10
+				PRINTFORML まだちょっと苦しそうだが、心なしかこなれるのが早い気がする
+		ENDIF
+		EXP:子宮口開発経験 ++
+	;ELSEIF EXP:子宮口開発経験 < 50
+	;	PRINTFORML 
 	ENDIF
 ENDIF
 RETURN 1
@@ -999,6 +994,13 @@ ELSEIF CFLAG:1100 < 30
 		PRINTFORMW 最初はぎこちなかったが将来有望そうだ
 	ENDSELECT
 ELSE
+	IF K63_SHOW_UFUFU_IMG(ABL:Ｖ感覚 >= 10)
+		IF TEQUIP:体位２ == 1
+			CALL K63_PRINT_IMG("63_pic_正常位Ａ_0")
+		ELSEIF TEQUIP:体位２ == 2
+			CALL K63_PRINT_IMG("63_pic_後背位Ａ_0")
+		ENDIF
+	ENDIF
 	SELECTCASE !RAND:4
 		CASE 0
 			PRINTFORML 彼女の好みに合わせ、%TEXTR("激しい動きは控えてゆるゆると腰を揺らす/長いストロークで、じっくりと腰を使う")%
