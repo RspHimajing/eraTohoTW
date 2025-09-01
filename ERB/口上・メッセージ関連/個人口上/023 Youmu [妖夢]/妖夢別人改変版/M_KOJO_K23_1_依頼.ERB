@@ -32,29 +32,49 @@ CASE "依頼提示時"
 ;【◆口上】
 ;【依頼データ表示】
 ;【INPUT（受託するかY/N）】
-	PRINTFORMW 「%CALLNAME:MASTER%さん、少しよろしいでしょうか？」
+	IF TALENT:恋慕
+		PRINTFORMW 「%CALLNAME:MASTER%さん、もしお手隙でしたらご依頼したい事がありまして……」
+	ELSE
+		PRINTFORMW 「%CALLNAME:MASTER%さん、少しよろしいでしょうか？」
+	ENDIF
 CASE "依頼非受託時"
 ;●内容だけ見て受託しなかった時
 ;【L ［あなた］は丁重にお断りした】
 ;【◆口上】
 ;【W ［彼女］は残念そうな顔をしている】
-	PRINTFORMW 「そうですか……いきなり頼まれても困りますよね」
+	IF TALENT:恋慕
+		PRINTFORMW 「いきなりではご都合も付きませんよね……申し訳ありませんでした」
+	ELSE
+		PRINTFORMW 「そうですか……いきなり頼まれても困りますよね」
+	ENDIF
 CASE "依頼受託時"
 ;●依頼を受託した時
 ;【W ［あなた］は［彼女］の依頼を受けた】
 ;【◆口上】
-	PRINTFORMW 「受けていただけますか？　ありがとうございます！」
+	IF TALENT:恋慕 && RAND:2 == 0
+		PRINTFORMW 「ありがとうございます！　では、頼りにさせていただきますね」
+	ELSE
+		PRINTFORMW 「受けていただけますか？　ありがとうございます！」
+	ENDIF
 CASE "依頼確認時"
 ;●[366]で依頼内容を依頼人に確認した時
 ;【◆口上】
 ;【依頼データ表示】
 ;【INPUT（破棄するかY/N）】
-	PRINTFORMW 「確認ですか？　有耶無耶なままではいけませんからね」
+	IF TALENT:恋慕 && RAND:2 == 0
+		PRINTFORMW 「確認は大事ですよね。私も買い出しの際には気を付けています」
+	ELSE
+		PRINTFORMW 「確認ですか？　有耶無耶なままではいけませんからね」
+	ENDIF
 CASE "依頼破棄時"
 ;●受託した依頼を破棄する時
 ;【◆口上】
 ;【W 依頼を破棄しました。】
-	PRINTFORMW 「ご都合が付きませんでしたか……いえ、気になさらないで下さい」
+	IF TALENT:恋慕
+		PRINTFORMW 「もしやご予定に余裕が……？　でしたら遠慮なくそちらを優先されて下さい」
+	ELSE
+		PRINTFORMW 「ご都合が付きませんでしたか……いえ、気になさらないで下さい」
+	ENDIF
 CASE "依頼実行直前"
 ;●[367]で依頼を実行する時、実行処理の前に呼び出される
 ;※依頼によって状況が大きく異なるので共通口上は非推奨
@@ -108,7 +128,11 @@ CASE "成功報告時"
 ;【◆口上】
 ;【ソースの入手・アイテム等の報酬獲得】
 	PRINTFORML 「ありがとうございました！」
-	PRINTFORMW 「ささやかなお礼ではありますが……」
+		IF TALENT:恋慕
+			PRINTFORML 「謝意とするにはささやかではありますが……お納め下さい」
+		ELSE
+			PRINTFORMW 「ささやかなお礼ではありますが……」
+		ENDIF
 CASE "失敗報告時"
 ;○直接失敗報告は現在「06_誰か教えて！」のみ
 ;●報告忘れ・期限切れになった際、遭遇時の最後に呼び出される
@@ -116,7 +140,11 @@ CASE "失敗報告時"
 ;【◆口上】
 ;○機嫌の変化や追加のペナルティ等は口上側で処理してください
 	PRINTFORML 「%CALLNAME:MASTER%さん、ご依頼した件なんですけど……」
-	PRINTFORMW 「え、忘れてたって……そこはいい加減にするべきじゃないと思います」
+		IF TALENT:恋慕
+			PRINTFORML 「ぇ……そ、そうでしたか。次はその旨をご一報いただければと……」
+		ELSE
+			PRINTFORMW 「え、忘れてたって……そこはいい加減にするべきじゃないと思います」
+		ENDIF
 CASE "依頼報告不要"
 ;○一般依頼では現在「02_お花に水をあげて」「09_誰かの落とし物」のみ
 ;●起床時、報告不要依頼を達成していた場合に呼ばれる口上
@@ -140,14 +168,18 @@ RETURN 1
 ;--------------------------------------------------
 SELECTCASE SCENE
 CASE "依頼提示時"
-	PRINTFORMW 「自室の掃除に手こずっていまして、手をお借りできればと……」
+	IF TALENT:恋慕
+		PRINTFORMW 「恥ずかしながら一人ではかなり時間がかかりそうでして、お力添えいただければと……」
+	ELSE
+		PRINTFORMW 「自室の掃除に手こずっていまして、手をお借りできればと……」
+	ENDIF
 	RETURN 1
 CASE "依頼非受託時"
 	
 	RETURN 0
 CASE "依頼受託時"
 	IF TALENT:恋慕
-		PRINTFORMW 「助かります！　%CALLNAME:MASTER%さんとならすぐに片付けられそうです」
+		PRINTFORMW 「ありがとうございます！　%CALLNAME:MASTER%さんと二人でならきっとすぐに片付けられますね」
 	ELSE
 		PRINTFORMW 「本来は一人で片付けるべきなんでしょうが……面目ありません」
 	ENDIF
@@ -174,7 +206,7 @@ CASE "依頼実行直前"
 	;【W ［あなた］は［彼女］と協力して部屋の掃除を行なった】
 	;【▼そのまま下の口上へ】
 		IF TALENT:恋慕
-			PRINTFORMW 「ええと……あの辺りは私がやりますので、それ以外を中心にお願いできますか？」
+			PRINTFORMW 「ええと……あの辺りは私がやりますので、そこ以外を中心にお願いできますか？」
 			PRINTFORML
 		ELSE
 			PRINTFORMW 「私物は少ない方ですので、遠慮なくお願いします！」
@@ -231,7 +263,12 @@ CASE "依頼非受託時"
 	RETURN 0
 CASE "依頼受託時"
 	PRINTFORML 「こんな些事を申し訳ありません……」
-	PRINTFORMW 「土が乾いていると思いますので、どの鉢かはすぐ分かるかと」
+		IF TALENT:恋慕
+			PRINTFORML 「恐らく土が乾いているので、どの鉢かはすぐに分かると思います」
+			PRINTFORMW 「不安でしたら私が改めて見ますので、必要な時は声をおかけ下さい」
+		ELSE
+			PRINTFORMW 「土が乾いていると思いますので、どの鉢かはすぐ分かるかと」
+		ENDIF
 	RETURN 1
 CASE "依頼確認時"
 	
@@ -259,7 +296,7 @@ CASE "依頼実行直後"
 	IF ROLE == "CLIENT"
 	;水やりした時、依頼主である口上主がTARGETの場合
 	;この場合はそのまま下の口上へ続きます
-		SELECTCASE RAND:3
+		SELECTCASE RAND:(TALENT:恋慕 ? 5 # 3)
 			CASE 0
 				PRINTFORML 「この鉢は本来そこまで水も要らず、世話も簡単なんですよ」
 				PRINTFORMW 「観賞用としては優等生と評せるかもしれませんね」
@@ -269,12 +306,31 @@ CASE "依頼実行直後"
 			CASE 2
 				PRINTFORML 「当然ながら、植物毎に適した土の湿り気は様々です」
 				PRINTFORMW 「この鉢は……あ、これは大味でも大丈夫ですね」
+			CASE 3
+				PRINTFORML 「水が要るのは……この鉢とその鉢とあの鉢と――」
+				PRINTFORMW 「こ、こっちの鉢もです。我ながら疎かにし過ぎですね……」
+			CASE 4
+				PRINTFORML 「うんうん……お上手ですよ、%CALLNAME:MASTER%さん」
+				PRINTFORMW 「案外気を遣う作業ですからね、やりすぎると根腐れの原因にもなってしまいますので」
 		ENDSELECT
 		RETURN 1
 	ELSEIF ROLE == "TARGET"
 	;水やりした時、依頼主ではない口上主がTARGETの場合
-		
-		RETURN 0
+		PRINTFORML 「おや、%CALLNAME:MASTER%さんが水やりを？」
+			IF MAIN_MAP == 6 && CFLAG:MASTER:現在位置 == 623
+				PRINTFORMW 「……成程、幽々子様から。仕事を代わっていただいてしまいましたね、ありがとうございます」
+			ELSE
+				PRINTFORMW 「……成程、頼まれていたのですね。お疲れ様です」
+					SELECTCASE RAND:5
+						CASE 0, 1
+							PRINTFORMW 「それにしてもこの鉢をよく手入れされていますね、大切に育てられているみたいです」
+						CASE 2, 3
+							PRINTFORMW 「それにしてもこの鉢は……部屋主はなかなか珍しい物を育てているようです」
+						CASE 4
+							PRINTFORMW 「しかし、これは一体……？　こ、こんな植物は私も見た事が……」
+					ENDSELECT
+			ENDIF
+		RETURN 1
 	ENDIF
 CASE "成功報告時"
 ;報酬：\500
@@ -365,7 +421,11 @@ CASE "依頼提示時"
 		ENDIF
 	RETURN 1
 CASE "依頼非受託時"
-	PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご予定があるでしょうし……」
+	IF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかして既にご予定が？　でしたら別の日に出直してきます……」
+	ELSE
+		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご予定があるでしょうし……」
+	ENDIF
 	RETURN 1
 CASE "依頼受託時"
 	
@@ -374,7 +434,11 @@ CASE "依頼確認時"
 	
 	RETURN 0
 CASE "依頼破棄時"
-	PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
+	IF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかしてご都合が悪かったでしょうか？　でしたら別の機会に出直します……」
+	ELSE
+		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
+	ENDIF
 	RETURN 1
 CASE "依頼実行直前"
 ;○この依頼は依頼主がTARGETです
@@ -382,8 +446,13 @@ CASE "依頼実行直前"
 ;【L ［あなた］は［彼女］と一緒に料理をした】
 ;【W ［料理名］を作ります】
 ;【▼そのまま下の口上へ】
-	PRINTFORML 「では、ご指導よろしくお願いします」
-	PRINTFORMW 「何を作るかも%CALLNAME:MASTER%さんにお任せしますよ」
+	IF TALENT:恋慕
+		PRINTFORML 「有り合わせではありますけど、材料はこちらでご用意しましたので」
+		PRINTFORMW 「これで何が作れるかも含めてご指導のほど、よろしくお願いしますね」
+	ELSE
+		PRINTFORML 「では、ご指導よろしくお願いします」
+		PRINTFORMW 「何を作るかも%CALLNAME:MASTER%さんにお任せしますよ」
+	ENDIF
 	PRINTFORML
 	RETURN 1
 CASE "依頼実行直後"
@@ -391,8 +460,16 @@ CASE "依頼実行直後"
 ;【▲上の口上から続き】
 ;【◆口上】
 ;【▼そのまま下の口上へ】
-	PRINTFORML 「これで完成ですね」
-	PRINTFORMW 「ううむ……見事なお手並みでした」
+	IF TALENT:恋慕
+		PRINTFORML 「惚れ惚れするお手並みでした、%CALLNAME:MASTER%さん！」
+		PRINTDATAW
+			DATAFORM 「教えていただいた事は後で書き付けにしておかないと……」
+			DATAFORM 「追加料金でもう一品教えていただけたりは……だ、ダメですよね」
+		ENDDATA
+	ELSE
+		PRINTFORML 「これで完成ですね」
+		PRINTFORMW 「ううむ……見事なお手並みでした」
+	ENDIF
 	PRINTFORML
 	RETURN 1
 CASE "成功報告時"
@@ -403,7 +480,7 @@ CASE "成功報告時"
 ;【L できた料理は二人でいっしょに頂いた】
 ;【食事効果（料理採点）】
 	IF TALENT:恋慕
-		PRINTFORML 「この料理が報酬……なんて少し憧れちゃいます」
+		PRINTFORML 「この料理が報酬……なんて少し憧れてしまいます」
 		PRINTFORMW 「まさか、%CALLNAME:MASTER%さんの前でそんな大口は叩けませんよ」
 	ELSE
 		PRINTFORML 「ありがとうございました！　ではお礼を……」
@@ -438,18 +515,24 @@ CASE "依頼非受託時"
 	IF GROUPMATCH(TIME:5,5,9,13)
 		PRINTFORML 「うっ……確かにこの天気ですからね」
 		PRINTFORMW 「大人しく日を改めるとします……」
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかして既にご予定が？　でしたら別の日に出直してきます……」
 	ELSE
 		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご予定があるでしょうし……」
 	ENDIF
 	RETURN 1
 CASE "依頼受託時"
-	PRINTFORMW 「ありがとうございます！　では準備ができたらお声がけ下さい」
+	PRINTFORMW 「ありがとうございます！　では準備ができたら声をおかけ下さい」
 	RETURN 1
 CASE "依頼確認時"
 	
 	RETURN 0
 CASE "依頼破棄時"
-	PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
+	IF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかしてご都合が悪かったでしょうか？　でしたら別の機会に出直します……」
+	ELSE
+		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
+	ENDIF
 	RETURN 1
 CASE "依頼実行直前"
 ;○この依頼は依頼主がTARGETです
@@ -515,7 +598,12 @@ ENDSELECT
 ;--------------------------------------------------
 SELECTCASE SCENE
 CASE "依頼提示時"
-	PRINTFORMW 「どうしても気になる事があって……%CALLNAME:MASTER%さん、ご存じありませんか？」
+	IF TALENT:恋慕 && RAND:2 == 0
+		PRINTFORML 「知りたい事があるのですが、自分で調べてもなかなか……」
+		PRINTFORMW 「%CALLNAME:MASTER%さんなら正確にご存じなのでは、と思いまして」
+	ELSE
+		PRINTFORMW 「どうしても気になる事があって……%CALLNAME:MASTER%さん、ご存じありませんか？」
+	ENDIF
 	RETURN 1
 CASE "依頼非受託時"
 	
@@ -567,7 +655,7 @@ CASE "依頼実行直後"
 		IF ROLE == "CLIENT"
 		;一緒に［しらべもの］をした時
 			PRINTFORML 「折角ですし、一緒に探した方が効率が良いですよね」
-			PRINTFORMW 「何か糸口が見付かるといいんですが……」
+			PRINTFORMW 「何か糸口が見付かるといいんですけど……」
 			PRINTFORML
 			RETURN 1
 		ELSEIF ROLE == "TARGET"
@@ -578,13 +666,22 @@ CASE "依頼実行直後"
 	CASE 3
 	;成功した時
 	;【▼そのまま下の口上へ】
-		PRINTFORMW 「おお、そういう事だったんですか……博識ですねえ……」
+		IF TALENT:恋慕
+			PRINTFORMW 「%TEXTR("ふむふむ/ほうほう/")%……こうも詳しく解説していただけるとは、やはり%CALLNAME:MASTER%さんにお訊ねして正解でした」
+		ELSE
+			PRINTFORMW 「おお、そういう事だったんですか……博識ですねえ……」
+		ENDIF
 		PRINTFORML
 		RETURN 1
 	CASE 6
 	;失敗した時
 	;【▼そのまま失敗報告時の口上へ】
-		PRINTFORMW 「んん？　それではなんだか辻褄が……？」
+		IF TALENT:恋慕
+			PRINTFORML 「……ん？　えぇ……そ、そうでしたっけ？」
+			PRINTFORMW （%CALLNAME:MASTER%さんの説明が急にふわふわしだした……！？）
+		ELSE
+			PRINTFORMW 「んん？　それではなんだか辻褄が……？」
+		ENDIF
 		PRINTFORML
 		RETURN 1
 	ENDSELECT
@@ -594,7 +691,11 @@ CASE "成功報告時"
 	RETURN 0
 CASE "失敗報告時"
 	PRINTFORML 「お手数をおかけしてしまったのに、申し訳ありません……」
-	PRINTFORMW 「もう一度自分で調べ直してみます」
+		IF TALENT:恋慕
+			PRINTFORMW （%CALLNAME:MASTER%さんでも難しいとなると、これは手こずらされそう……）
+		ELSE
+			PRINTFORMW 「もう一度自分で調べ直してみます」
+		ENDIF
 	RETURN 1
 ;CASE "依頼報告不要"
 ;＜この依頼にはありません＞
@@ -614,16 +715,33 @@ ENDSELECT
 ;--------------------------------------------------
 SELECTCASE SCENE
 CASE "依頼提示時"
-	PRINTFORMW 「この行事を終わらせずして、年は越せません！」
+	IF TALENT:恋慕
+		IF MAIN_MAP == 6 && INRANGE(CFLAG:MASTER:初期位置, 623, 625)
+			PRINTFORML 「%CALLNAME:MASTER%さん、屋敷の大掃除の時期ですよ！」
+		ELSE
+			PRINTFORML 「%CALLNAME:MASTER%さん、今年も大掃除の時期がやってきました！」
+		ENDIF
+		PRINTFORMW 「どこからやるべきか悩んでいたのですが、真っ先に目についたのが自分の部屋でして……」
+	ELSE
+		PRINTFORMW 「この行事を終わらせずして、年は越せません！」
+	ENDIF
 	RETURN 1
 CASE "依頼非受託時"
-	
-	RETURN 0
+	IF TALENT:恋慕
+		PRINTFORMW 「ぅ……まぁ、掃除はもともと私の仕事ですし、それが自室となれば尚更なので……気になさらないで下さい」
+	ELSE
+		PRINTFORMW 「う……手早く片付けたかったのですが、無理強いはできませんね……」
+	ENDIF
+	RETURN 1
 CASE "依頼受託時"
 	IF TALENT:恋慕
-		PRINTFORMW 「%CALLNAME:MASTER%さんとならすぐに片付けられそうです、ついでに屋敷の大掃除も……」
+		IF MAIN_MAP == 6 && INRANGE(CFLAG:MASTER:初期位置, 623, 625)
+			PRINTFORMW 「ありがとうございます。では早々に片付けて他の場所の掃除に参りましょう！」
+		ELSE
+			PRINTFORMW 「%CALLNAME:MASTER%さんとならすぐに片付けられそうです、ついでに屋敷の大掃除も……」
+		ENDIF
 	ELSE
-		PRINTFORMW 「受けていただけますか？　人手が欲しかったので助かりました……」
+		PRINTFORMW 「受けていただけますか？　少しでも人手が欲しかったので助かりました……」
 	ENDIF
 	RETURN 1
 CASE "依頼確認時"
@@ -647,7 +765,17 @@ CASE "依頼実行直前"
 	;【◆口上】
 	;【W ［あなた］は［彼女］と協力して徹底的に部屋を掃除した】
 	;【▼そのまま下の口上へ】
-		PRINTFORMW 「いい機会ですので、気合を入れていきましょう！」
+		IF TALENT:恋慕
+			PRINTFORML 「普段は気が回りづらい場所を意識したいですね。例えばこんな所とか……」
+			PRINTFORM 妖夢は半霊で
+			PRINTDATAW
+				DATAFORM 器用に天井へ雑巾をかけつつ、落ちてきた埃を掃き集めている……
+				DATAFORM 天袋の中を確認している。あれはかなり窮屈そうだ……
+				DATAFORM 地袋の奥を確認している。あれは少し窮屈そうだ……
+			ENDDATA
+		ELSE
+			PRINTFORMW 「いい機会ですので、気合を入れていきましょう！」
+		ENDIF
 		PRINTFORML
 		RETURN 1
 	ENDIF
@@ -663,8 +791,18 @@ CASE "成功報告時"
 ;【▲上の口上から続き】
 ;【◆口上】
 ;【報酬獲得】
-	
-	RETURN 0
+	PRINTFORMW 「ご助力いただきありがとうございました！」
+		IF TALENT:恋慕
+			IF MAIN_MAP == 6 && INRANGE(CFLAG:MASTER:初期位置, 623, 625)
+				PRINTFORML 「私も確認はしますけど、もし他に屋敷の中で汚れている場所を見かけましたら、掃除していただけると助かります」
+				PRINTFORMW 「屋敷の幽霊には期待できないので……」
+			ELSE
+				PRINTFORMW 「%CALLNAME:MASTER%さんのお住まいで大掃除に人手が要るようなら、声をかけていただければ私もお手伝いしますよ！」
+			ENDIF
+		ELSE
+			PRINTFORMW 「%CALLNAME:MASTER%さんも新年を迎える前に一度、部屋を隅々まで掃除されてみては？」
+		ENDIF
+	RETURN 1
 CASE "失敗報告時"
 	
 	RETURN 0
@@ -766,13 +904,13 @@ CASE "依頼実行直後"
 ;○この依頼は必ず実行後達成します
 ;【▲上の口上から続き】
 ;【◆口上】
-	PRINTFORML 「……成程、それで%CALLNAME:MASTER%さんが届けて下さったと」
+	PRINTFORMW 「……成程、それで%CALLNAME:MASTER%さんが届けて下さったと」
 	PRINTFORML 「依頼主の方に私が感謝していたとお伝え下さい。%CALLNAME:MASTER%さんもありがとうございました」
 	PRINTFORMW 「また雪掻きと諦めていたんですけど、良識ある方が拾ってくれて助かりましたよ……」
 	RETURN 1
 CASE "成功報告時"
 ;報酬：上級素材
-	PRINTFORML 「持ち主が見付かりましたか……それは良かった」
+	PRINTFORMW 「持ち主が見付かりましたか……それは良かった」
 	PRINTFORML 「物を落とした挙句、厄介事を押し付けられては堪りませんからね」
 	PRINTFORMW 「%CALLNAME:MASTER%さん、ありがとうございました」
 	RETURN 1
@@ -798,19 +936,37 @@ ENDSELECT
 SELECTCASE SCENE
 CASE "依頼提示時"
 	PRINTFORML 「いつの間にか落としてしまったみたいで……」
-	PRINTFORMW 「私も探してはいるんですが、一刻も早く見付けたいんです……！」
+		IF TALENT:恋慕
+			PRINTFORMW 「どうか、捜索にお力を貸していただけないでしょうか……？」
+		ELSE
+			PRINTFORMW 「私も探してはいるんですが、一刻も早く見付けたいんです……！」
+		ENDIF
 	RETURN 1
 CASE "依頼非受託時"
-	PRINTFORMW 「そ、そうですか……もう少し一人で探してみます……」
+	IF TALENT:恋慕
+		PRINTFORMW 「う……もしご予定に余裕ができたら、一考していただけると幸いです……」
+	ELSE
+		PRINTFORMW 「そ、そうですか……もう少し一人で探してみます……」
+	ENDIF
 	RETURN 1
 CASE "依頼受託時"
-	
-	RETURN 0
+	IF TALENT:恋慕
+		PRINTFORML 「あ、ありがとうございます！」
+	ELSE
+		PRINTFORML 「た、助かりました！」
+	ENDIF
+	PRINTFORMW 「とはいえ明確な手がかりをお渡しできないので、難しい依頼になってしまうかも……」
+	RETURN 1
 CASE "依頼確認時"
 	
 	RETURN 0
 CASE "依頼破棄時"
-	PRINTFORMW 「そ、そうですか……暫く一人で探してみます……」
+	IF TALENT:恋慕
+		PRINTFORML 「ぇ、ぁ……ご、ご都合が悪いなら仕方ありませんよ。元々は私の失態ですので……」
+		PRINTFORMW （あれしきの手掛かりじゃ、無理難題でしかないか……）
+	ELSE
+		PRINTFORMW 「そ、そうですか……暫く一人で探してみます……」
+	ENDIF
 	RETURN 1
 CASE "依頼実行直前"
 ;【◆口上】
@@ -818,13 +974,23 @@ CASE "依頼実行直前"
 ;【▼そのまま下の口上へ】
 	IF ROLE == "CLIENT"
 	;依頼主である口上主と一緒に発見した場合
-		PRINTFORMW 「ここは一度探したんですが……えっ！？」
+		IF TALENT:恋慕
+			PRINTFORMW 「ここで見付かってくれると良いんですけど…………あっ、それは！？」
+		ELSE
+			PRINTFORMW 「ここは一度探したんですが……えっ！？」
+		ENDIF
 		PRINTFORML
 		RETURN 1
 	ELSEIF ROLE == "TARGET"
 	;発見した時、依頼主ではない口上主がTARGETの場合
-		
-		RETURN 0
+		IF TALENT:恋慕
+			PRINTFORML 「？　%CALLNAME:MASTER%さん、何か探されて……？」
+		ELSE
+			PRINTFORML 「おや、そんな所で何を……？」
+		ENDIF
+		PRINTFORMW 「……成程、依頼で失せ物を。そういう事でしたら、微力ながら私もお力添えしますよ！」
+		PRINTFORML
+		RETURN 1
 	ENDIF
 CASE "依頼実行直後"
 ;○この依頼は必ず実行後達成します
@@ -832,21 +998,39 @@ CASE "依頼実行直後"
 ;【◆口上】
 	IF ROLE == "CLIENT"
 	;依頼主である口上主と一緒に発見した場合
-		PRINTFORMW 「そんな所にあったなんて……！」
+		IF TALENT:恋慕
+			PRINTFORMW 「間違いなく私が落とした物です！」
+		ELSE
+			PRINTFORMW 「そんな所にあったなんて……！」
+		ENDIF
 		RETURN 1
 	ELSEIF ROLE == "TARGET"
 	;発見した時、依頼主ではない口上主がTARGETの場合
-		
-		RETURN 0
+		IF TALENT:恋慕
+			PRINTFORMW 「おお……流石は%CALLNAME:MASTER%さん、私の手など不要でしたね」
+		ELSE
+			PRINTFORMW 「えっ、もう見付かったんですか？　すごい手際ですね……」
+		ENDIF
+		RETURN 1
 	ENDIF
 CASE "成功報告時"
 ;報酬：上級素材2つ
 	PRINTFORML 「%CALLNAME:MASTER%さん、本当にありがとうございました！」
-	PRINTFORMW 「次も……いえ、次は無いように気を付けます……」
+		IF TALENT:恋慕 && RAND:2 == 0
+			PRINTFORMW 「もしまた何か落としてしまったら……あー、これは良くない気の緩みですね……」
+		ELSE
+			PRINTFORMW 「次も……いえ、次は無いように気を付けます……」
+		ENDIF
 	RETURN 1
 CASE "失敗報告時"
-	PRINTFORML 「見付かりませんでしたか……自業自得とはいえ、残念です……」
-	PRINTFORMW （……次はガラクタ運びかなぁ……）
+	PRINTFORM 「見付かりませんでしたか……
+		IF TALENT:恋慕
+			PRINTFORML 元はと言えば自業自得ですので、どうか気に病まれないで下さい」
+			PRINTFORMW （逆に考えよう……%CALLNAME:MASTER%さんが見付けられないのなら、あの店主では到底見付けられっこないと）
+		ELSE
+			PRINTFORML 自業自得とはいえ、残念です……」
+			PRINTFORMW （……次はガラクタ運びかなぁ……）
+		ENDIF
 	RETURN 1
 ;CASE "依頼報告不要"
 ;＜この依頼にはありません＞
@@ -867,19 +1051,37 @@ ENDSELECT
 SELECTCASE SCENE
 CASE "依頼提示時"
 	PRINTFORML 「いつの間にか落としてしまったみたいで……」
-	PRINTFORMW 「私も探してはいるんですが、一刻も早く見付けたいんです……！」
+		IF TALENT:恋慕
+			PRINTFORMW 「どうか、捜索にお力を貸していただけないでしょうか……？」
+		ELSE
+			PRINTFORMW 「私も探してはいるんですが、一刻も早く見付けたいんです……！」
+		ENDIF
 	RETURN 1
 CASE "依頼非受託時"
-	PRINTFORMW 「そ、そうですか……もう少し一人で探してみます……」
+	IF TALENT:恋慕
+		PRINTFORMW 「う……もしご予定に余裕ができたら、一考していただけると幸いです……」
+	ELSE
+		PRINTFORMW 「そ、そうですか……もう少し一人で探してみます……」
+	ENDIF
 	RETURN 1
 CASE "依頼受託時"
-	
-	RETURN 0
+	IF TALENT:恋慕
+		PRINTFORML 「あ、ありがとうございます！」
+	ELSE
+		PRINTFORML 「た、助かりました！」
+	ENDIF
+	PRINTFORMW 「とはいえ明確な手がかりをお渡しできないので、難しい依頼になってしまうかも……」
+	RETURN 1
 CASE "依頼確認時"
 	
 	RETURN 0
 CASE "依頼破棄時"
-	PRINTFORMW 「そ、そうですか……暫く一人で探してみます……」
+	IF TALENT:恋慕
+		PRINTFORML 「ぇ、ぁ……ご、ご都合が悪いなら仕方ありませんよ。元々は私の失態ですので……」
+		PRINTFORMW （あれしきの手掛かりじゃ、無理難題でしかないか……）
+	ELSE
+		PRINTFORMW 「そ、そうですか……暫く一人で探してみます……」
+	ENDIF
 	RETURN 1
 CASE "依頼実行直前"
 ;○この依頼では失くしもの持っていた側の口上です
@@ -898,12 +1100,22 @@ CASE "依頼実行直後"
 CASE "成功報告時"
 ;報酬：\3200
 	PRINTFORML 「%CALLNAME:MASTER%さん、本当にありがとうございました！」
-	PRINTFORML 「拾って下さった方にも私が感謝していたとお伝え下さい」
-	PRINTFORMW 「次も……いえ、次は無いように気を付けます……」
+	PRINTFORMW 「拾って下さった方にも私が感謝していたとお伝え下さい」
+		IF TALENT:恋慕 && RAND:2 == 0
+			PRINTFORMW 「もしまた何か落としてしまったら……あー、これは良くない気の緩みですね……」
+		ELSE
+			PRINTFORMW 「次も……いえ、次は無いように気を付けます……」
+		ENDIF
 	RETURN 1
 CASE "失敗報告時"
-	PRINTFORML 「見付かりませんでしたか……自業自得とはいえ、残念です……」
-	PRINTFORMW （……次は屋根裏掃除かなぁ……）
+	PRINTFORM 「見付かりませんでしたか……
+		IF TALENT:恋慕
+			PRINTFORML 元はと言えば自業自得ですので、どうか気に病まれないで下さい」
+			PRINTFORMW （逆に考えよう……%CALLNAME:MASTER%さんが見付けられないのなら、あの店主では到底見付けられっこないと）
+		ELSE
+			PRINTFORML 自業自得とはいえ、残念です……」
+			PRINTFORMW （……次はガラクタ運びかなぁ……）
+		ENDIF
 	RETURN 1
 ;CASE "依頼報告不要"
 ;＜この依頼にはありません＞
@@ -976,11 +1188,11 @@ CASE "依頼実行直前"
 		;ブチギレ
 		IF CFLAG:318 == 1 || MARK:23:反発刻印 > 1
 			PRINTFORML 「……私を懲らしめに？」
-			PRINTFORML 「……」
+			PRINTFORMW 「……」
 			PRINTFORMW 「依頼主には感謝しないといけませんね」
 		ELSE
 			PRINTFORML 「はあ、代理で私を懲らしめに」
-			PRINTFORML 「依頼主には外せない用事でもあったんでしょうか……？」
+			PRINTFORMW 「依頼主には外せない用事でもあったんでしょうか……？」
 				IF TALENT:恋慕
 					PRINTFORMW 「ともあれ、たとえ相手が%CALLNAME:MASTER%さんでも手加減はしませんよ！」
 				ELSE
@@ -1050,7 +1262,11 @@ ENDSELECT
 ;--------------------------------------------------
 SELECTCASE SCENE
 CASE "依頼提示時"
-	PRINTFORMW 「正確には私が食べたい訳ではないのですが……」
+	IF TALENT:恋慕 && RAND:2 == 0
+		PRINTFORMW 「なかなか幽々子様のご希望に沿う魚が釣れそうになくて……」
+	ELSE
+		PRINTFORMW 「正確には私が食べたい訳ではないのですが……」
+	ENDIF
 	RETURN 1
 CASE "依頼非受託時"
 	
@@ -1070,15 +1286,19 @@ CASE "依頼実行直前"
 ;【L ［あなた］は［彼女］にうまい魚を渡した】
 ;【L 何だか生きる希望がわいてきたよ。】
 ;【▼そのまま下の口上へ】
-		PRINTFORMW 「おお……これほど立派な魚なら、幽々子様にご満足いただける筈です！」
+	
 	RETURN 0
 CASE "依頼実行直後"
 ;○この依頼は必ず実行後達成します
 ;【▲上の口上から続き】
 ;【◆口上】
 ;【▼そのまま下の口上へ】
-	
-	RETURN 0
+	IF TALENT:恋慕 && RAND:2 == 0
+		PRINTFORMW 「なんて上等な……今から捌くのが楽しみになってきましたよ！」
+	ELSE
+		PRINTFORMW 「おお……これほど立派な魚なら、幽々子様にご満足いただける筈です！」
+	ENDIF
+	RETURN 1
 CASE "成功報告時"
 ;報酬：白米３個
 	
@@ -1104,7 +1324,11 @@ ENDSELECT
 ;--------------------------------------------------
 SELECTCASE SCENE
 CASE "依頼提示時"
-	PRINTFORMW 「些細ではあるんですが、どうにも自分では決めかねていまして……」
+	IF TALENT:恋慕 && RAND:2 == 0
+		PRINTFORMW 「悩んでいる、というほど大それた事ではないのですけど、%CALLNAME:MASTER%さんのご意見を伺ってみようかと……」
+	ELSE
+		PRINTFORMW 「些細ではあるんですが、どうにも自分では決めかねていまして……」
+	ENDIF
 	RETURN 1
 CASE "依頼非受託時"
 	
@@ -1303,7 +1527,11 @@ CASE "依頼提示時"
 	PRINTFORMW 「是非、%CALLNAME:MASTER%さんの料理の腕を舌で実感させていただきたいんです！」
 	RETURN 1
 CASE "依頼非受託時"
-	PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご予定があるでしょうし……」
+	IF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかして既にご予定が？　でしたら別の日に出直してきます……」
+	ELSE
+		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご予定があるでしょうし……」
+	ENDIF
 	RETURN 1
 CASE "依頼受託時"
 	
@@ -1312,7 +1540,11 @@ CASE "依頼確認時"
 	
 	RETURN 0
 CASE "依頼破棄時"
-	PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
+	IF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかしてご都合が悪かったでしょうか？　でしたら別の機会に出直します……」
+	ELSE
+		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
+	ENDIF
 	RETURN 1
 CASE "依頼実行直前"
 	
@@ -1382,7 +1614,7 @@ CASE "依頼破棄時"
 	RETURN 1
 CASE "依頼実行直前"
 	;カウントが5溜まっている
-	IF CFLAG:23:2002 == 5
+	IF CFLAG:23:2002 >= 5
 		PRINTFORML 「では代金はこちらに……%CALLNAME:MASTER%さん？」
 		PRINTFORMW 妖夢にカリスマを渡す直前、とある不安が脳裏を過り思わず%CALLNAME:MASTER%は手を止める
 		PRINTFORML 今はしっかり取引をしているが繰り返す内に味を占め、

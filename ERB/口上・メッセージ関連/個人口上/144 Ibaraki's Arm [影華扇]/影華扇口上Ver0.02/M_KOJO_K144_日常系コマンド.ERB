@@ -138,10 +138,31 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K144_301_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF TFLAG:193 == 1
+		PRINTFORML 
+		PRINTFORMDL %CALLNAME:TARGET%は渡されたお茶を、静かに飲んでいる。
+		PRINTFORMDL やがて飲み終わると、無言で湯呑みを%CALLNAME:MASTER%に差し出した。
+		PRINTFORMDW 差し出された湯呑みに、%CALLNAME:MASTER%は追加でお茶を注ぐ。
+		PRINTFORML 
+		PRINTFORML 「ふん、分かっているじゃないか」
+		PRINTFORMDW お茶のお代わりに、%CALLNAME:TARGET%は満足そうに笑った。
+		PRINTFORML 
+	ELSEIF TFLAG:193 == 0
+		PRINTFORML 
+		PRINTFORML 「鬼に出すなら、茶よりも酒だと思うが……」
+		PRINTFORML 「おい、下げるな。飲まんとは言ってないだろう」
+		PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%からひったくる様に湯呑みを奪った。
+		PRINTFORMW 「――普通だな、感想に困る」
+		PRINTFORML 
+	ELSE
+		PRINTFORML 
+		PRINTFORML 「なんだこの茶は、酷いな」
+		PRINTFORMW 「とても飲めたものではないぞ」
+		PRINTFORML 
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -167,10 +188,25 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K144_302_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF TFLAG:193 == 1
+		PRINTFORML 
+		PRINTFORML 「私なんかに触って楽しいのか？」
+		PRINTFORML 「楽しい？そうか……」
+		PRINTFORMDW 少しだけ、%CALLNAME:TARGET%は%CALLNAME:MASTER%に身を寄せた。
+		PRINTFORML 
+	ELSEIF TFLAG:193 == 0
+		PRINTFORML 
+		PRINTFORML 「…変なところは触るなよ」
+		PRINTFORMDW %CALLNAME:TARGET%の右手の爪が、%CALLNAME:MASTER%の首筋に当てられた。
+		PRINTFORML 
+	ELSE
+		PRINTFORML 
+		PRINTFORMW 「べたべた触るな、鬱陶しいぞ」
+		PRINTFORML 
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -394,7 +430,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K144_309_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;時間停止中
@@ -403,6 +439,31 @@ IF LOCAL
 	ELSEIF CFLAG:睡眠
 	;通常
 	ELSE
+		IF TFLAG:193 == 1
+			PRINTFORML 
+			PRINTFORMDL %CALLNAME:TARGET%は仏頂面で%CALLNAME:MASTER%に撫でられるがままになっている。
+			PRINTFORML （意外と悪くないな、うん）
+			PRINTFORMDW ――と思ったが、よく見れば口角が少し上がっていた。
+			PRINTFORML 
+		ELSEIF TFLAG:193 == 0
+			IF ABL:親密 > 5
+				PRINTFORML 
+				PRINTFORML 「鬼の頭を撫でるなんて、変な奴だな……」
+				PRINTFORML 「角には触るんじゃないぞ」
+				PRINTFORMDW %CALLNAME:MASTER%は言われた通り、角に触れないように気を付けて撫でた。
+				PRINTFORML 
+			ELSE
+				PRINTFORML 
+				PRINTFORML 「ほら、もう終わりだ」
+				PRINTFORMW 「いつまでも私の頭を撫でているんじゃない」
+				PRINTFORML 
+			ENDIF
+		ELSE
+			PRINTFORML 
+			PRINTFORMDL %CALLNAME:TARGET%の頭に手を伸ばしたら、サッと避けられた。
+			PRINTFORMDW どうやら、頭を撫でるのは駄目らしい。
+			PRINTFORML 
+		ENDIF
 	ENDIF
 
 ENDIF
@@ -447,8 +508,11 @@ RETURN 1
 ;TFLAG:192(-1＝強制失敗、0=COM依存
 ;TFLAG:口上特殊補正 (ここに数値を入れるとALCOHOL_TASTEを増減させられる)
 TFLAG:192 =0
-TFLAG:口上特殊補正 = 0
-
+;IF TFLAG:194 == 59
+;	TFLAG:口上特殊補正 = 9
+;ELSE
+;	TFLAG:口上特殊補正 = ITEMPRICE:(TFLAG:194) / 1000
+;ENDIF
 ;==================================================
 ;Optional: Determines if the standard description should be skipped.
 ;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
@@ -463,10 +527,38 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K144_332_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF TFLAG:194 == 59
+		PRINTFORML
+		PRINTFORML 「むぅ、%COM_STR%か……」
+		PRINTFORML 「これはどちらかというなら、酒というよりも薬だろう」
+		PRINTFORML 「体にはいいかもしれんが、酒としてはイマイチだな」
+		PRINTFORMDW %CALLNAME:TARGET%は%COM_STR%を飲みはするものの、あまり気に入ってはないようだ。
+		PRINTFORML
+	ELSEIF ITEMPRICE:(TFLAG:194) / 1000 >= 15
+		PRINTFORML
+		PRINTFORML 「ほぅほぅ、こいつは上等な酒だな」
+		PRINTFORMDL 杯を傾けると、%CALLNAME:TARGET%は一気に%COM_STR%を飲み干してしまった。
+		PRINTFORML 「やはり酒はいいな、それが旨いものであるならなおさらだ」
+		PRINTFORMDW 空になった杯を差し出してきたので、%CALLNAME:MASTER%は再び%COM_STR%を注いだ。
+		PRINTFORML
+	ELSEIF ITEMPRICE:(TFLAG:194) / 1000 <= 9
+		PRINTFORML
+		PRINTFORML 「……安酒だなぁ」
+		PRINTFORMDL 水でも飲むかのように、%CALLNAME:TARGET%はあっさり%COM_STR%を飲み干した。
+		PRINTFORML 「人間にはいいかもしれんが、鬼からすれば酒精が足りん。これじゃ水だ」
+		PRINTFORMDW 「次はもっと強い酒を頼むぞ？」
+		PRINTFORML
+	ELSE
+		PRINTFORML
+		PRINTFORML 「私に酒をよこすだなんて、気が利くじゃないか」
+		PRINTFORMDL %CALLNAME:TARGET%は%COM_STR%を受け取ると、そのまま飲み干してしまった。
+		PRINTFORML 「酒が嫌いな鬼などいない、私もそうだ」
+		PRINTFORMDW 手で杯を弄ぶ%CALLNAME:TARGET%は、少し物足りなさそうだ。
+		PRINTFORML
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
