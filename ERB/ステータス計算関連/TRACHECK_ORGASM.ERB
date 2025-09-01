@@ -7,6 +7,7 @@
 @ORGASM_ADD(ARG)
 #DIM ‡Œvâ’¸”
 #DIM Å‚ç‚µ’†
+#DIM MultipleEc
 
 VARSET LOCAL
 Å‚ç‚µ’† = 0
@@ -86,7 +87,7 @@ ENDIF
 ;â’¸Žž‚Ì’Ç‰Áˆ—
 ;-------------------------------------------------
 NOWEX:ARG:TotalEX = C + V + A +B + M 
-
+MultipleEc = MIN(C, 1) + MAX(V, 1) + MAX(A, 1) + MAX(B, 1) + MAX(M, 1) 
 IF C && V && A && B && M
 	C *= 16
 	V *= 16
@@ -312,14 +313,14 @@ IF M
 	DOWNBASE:ARG:‘Ì—Í += 10
 	DOWNBASE:ARG:‹C—Í += 5
 ENDIF
-IF C && V && A && B && M
+IF MultipleEc == 5
 	DOWNBASE:ARG:‘Ì—Í -= 80
 	DOWNBASE:ARG:‹C—Í -= 70
-ELSEIF (C && V && A && B) || (C && V && A && M) || (B && V && A && M) || (C && B && A && M) || (C && V && B && M)
+ELSEIF MultipleEc == 4
 	DOWNBASE:ARG:‘Ì—Í -= 40
 	DOWNBASE:ARG:‹C—Í -= 30
 
-ELSEIF (C && V && A) || (B && V && A) || (C && B && A) || (C && V && B) || (C && V && M) || (B && V && M) || (C && B && M) || (C && A && M) || (V && A && M) || (B && A && M)
+ELSEIF MultipleEc == 3
 	DOWNBASE:ARG:‘Ì—Í -= 20
 	DOWNBASE:ARG:‹C—Í -= 10
 ENDIF
@@ -448,66 +449,10 @@ IF NOWEX:ŒÜdâ’¸
 	PRINTL (‚»‚ê‚¼‚ê16”{‚ÌŽì‚ª“¾‚ç‚ê‚Ü‚·)
 ELSEIF NOWEX:Žldâ’¸
 	PRINTL Žl d â ’¸
-	SELECTCASE NOWEX:Žldâ’¸
-		CASE 1
-			PRINTL ‚b•‚u•‚`•‚aâ’¸
-		CASE 2
-			PRINTL ‚b•‚u•‚`•‚lâ’¸
-		CASE 3
-			PRINTL ‚b•‚u•‚a•‚lâ’¸
-		CASE 4
-			PRINTL ‚b•‚`•‚a•‚lâ’¸
-		CASE 5
-			PRINTL ‚u•‚`•‚a•‚lâ’¸
-	ENDSELECT
 	PRINTL (‚»‚ê‚¼‚ê8”{‚ÌŽì‚ª“¾‚ç‚ê‚Ü‚·)
 ELSEIF NOWEX:ŽOdâ’¸
-	SELECTCASE NOWEX:ŽOdâ’¸
-		CASE 1
-			PRINTL ‚b•‚u•‚`â’¸
-		CASE 2
-			PRINTL ‚u•‚`•‚aâ’¸
-		CASE 3
-			PRINTL ‚b•‚`•‚aâ’¸
-		CASE 4
-			PRINTL ‚b•‚u•‚aâ’¸
-		CASE 5
-			PRINTL ‚b•‚u•‚lâ’¸
-		CASE 6
-			PRINTL ‚u•‚a•‚lâ’¸
-		CASE 7
-			PRINTL ‚u•‚`•‚lâ’¸
-		CASE 8
-			PRINTL ‚b•‚a•‚lâ’¸
-		CASE 9
-			PRINTL ‚`•‚a•‚lâ’¸
-		CASE 10
-			PRINTL ‚b•‚`•‚lâ’¸
-	ENDSELECT
 	PRINTL (‚»‚ê‚¼‚ê4”{‚ÌŽì‚ª“¾‚ç‚ê‚Ü‚·)
 ELSEIF NOWEX:“ñdâ’¸
-	SELECTCASE NOWEX:“ñdâ’¸
-		CASE 1
-			PRINTL ‚b•‚uâ’¸
-		CASE 2
-			PRINTL ‚b•‚`â’¸
-		CASE 3
-			PRINTL ‚u•‚`â’¸
-		CASE 4
-			PRINTL ‚b•‚aâ’¸
-		CASE 5
-			PRINTL ‚u•‚aâ’¸
-		CASE 6
-			PRINTL ‚`•‚aâ’¸
-		CASE 7
-			PRINTL ‚`•‚lâ’¸
-		CASE 8
-			PRINTL ‚u•‚lâ’¸
-		CASE 9
-			PRINTL ‚b•‚lâ’¸
-		CASE 10
-			PRINTL ‚a•‚lâ’¸
-	ENDSELECT
 	PRINTL (‚»‚ê‚¼‚ê2”{‚ÌŽì‚ª“¾‚ç‚ê‚Ü‚·)
 ELSEIF NOWEX:‚aâ’¸
 	IF NOWEX:‚aâ’¸ == 3
@@ -608,7 +553,7 @@ SIF TCVAR:ARG:›Z–ò || TCVAR:ARG:”­î
 	LOCAL *= 2
 
 ;å‹Ê“eEƒKƒVƒ“ƒOƒK[ƒfƒ“
-SIF (TFLAG:å‹Ê“e || IsGardenValid(ARG)) && ARG != MASTER
+SIF (IsInsenceValid(ARG) || IsGardenValid(ARG))
 	TIMES LOCAL , 1.20
 
 ;—˜”AÜ
@@ -709,7 +654,7 @@ VARSET LOCAL
 
 SIF FLAG:70
 	—~‹•s–ž’á‰ºŒW” /= 2
-SIF TCVAR:ARG:”­î || TCVAR:ARG:›Z–ò || TFLAG:å‹Ê“e
+SIF TCVAR:ARG:”­î || TCVAR:ARG:›Z–ò || IsInsenceValid(ARG)
 	—~‹•s–ž’á‰ºŒW” /= 2
 LOCAL = (CUP:ARG:â’¸•”ˆÊ > 0) * ARG:2
 IF CUP:ARG:â’¸•”ˆÊ + PALAM:ARG:â’¸•”ˆÊ + LOCAL >= PALAMLV:4 * 3

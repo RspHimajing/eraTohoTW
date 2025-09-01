@@ -208,7 +208,7 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 
 	;【国士無双の薬】使用中　残りHP増大・ダイス面に補正
 	SIF TCVAR:MASTER:国士無双の薬
-		プレイヤーダイス面 += MAX(RAND:((TCVAR:MASTER:国士無双の薬) ^ 2), 1)
+		プレイヤーダイス面 += MAX(RAND:(MAX((TCVAR:MASTER:国士無双の薬), 1) * 2), 1)
 
 	;弾幕勝負補助アイテムの効果
 	CALL DANMAKU_ITEM_EFFECT(持ち込みアイテム)
@@ -216,15 +216,10 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 	プレイヤーダイス数 += RESULT:1
 	;念のためリセット
 	VARSET RESULT
-	
-	SIF プレイヤーダイス数 <= 0
-		プレイヤーダイス数 = 1
-	SIF 相手ダイス数 <= 0
-		相手ダイス数 = 1
-	SIF プレイヤーダイス面 <= 0
-		プレイヤーダイス面 = 1
-	SIF 相手ダイス面 <= 0
-		相手ダイス面 = 1
+	プレイヤーダイス数 = MAX(プレイヤーダイス数, 1)
+	相手ダイス数 = MAX(相手ダイス数, 1)
+	プレイヤーダイス面 = MAX(プレイヤーダイス面, 1)
+	相手ダイス面 = MAX(相手ダイス面, 1)
 		
 	PRINTL 
 	PRINTFORML -----------------------------------------------------
@@ -379,7 +374,7 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 							LOCAL = 0
 						ELSE
 							PRINTFORMW 驚愕に目を見開く間もなく、%CALLNAME:OPPONENT%は死角から不可解な反撃を受けた！
-							LOCAL = 1
+							LOCAL = -100
 						ENDIF
 				ENDSELECT
 			ENDIF
@@ -630,7 +625,7 @@ SELECTCASE ARG
 	CASE 870
 		効果テキスト = ダイスで負けても回避行動を選んだことになる　発動ごとにTSP500消費
 	CASE 871
-		効果テキスト = エピタフ上位互換　被弾を無効化して相手の残機を減らすチート能力だがTSP消費がべらぼうに激しい
+		効果テキスト = 被弾を無効化して相手の残機を減らすチート能力だがTSP消費がべらぼうに激しい
 	CASEELSE
 		効果テキスト = 
 ENDSELECT
@@ -647,12 +642,12 @@ SELECTCASE ARG
 	CASE 851	;アイシクルボム
 		Dnum = MAX(RAND:((ABL:MASTER:戦闘能力) + 1), 1)
 	CASE 852	;太乙の火種
-		Dface = MAX(RAND:((ABL:MASTER:戦闘能力) * 2), 4)
+		Dface = MAX(RAND:((ABL:MASTER:戦闘能力 + 1) * 2), 4)
 	CASE 853	;魅惑のエサ
-		Dnum = MAX(RAND:((ABL:MASTER:戦闘能力) * 2), 3)
+		Dnum = MAX(RAND:((ABL:MASTER:戦闘能力 + 1) * 2), 3)
 	CASE 854	;賢者の石
-		Dface = MAX(RAND:((ABL:MASTER:戦闘能力) * 2), 4)
-		Dnum = MAX(RAND:((ABL:MASTER:戦闘能力) * 2), 3)
+		Dface = MAX(RAND:((ABL:MASTER:戦闘能力 + 1) * 3), 6)
+		Dnum = MAX(RAND:((ABL:MASTER:戦闘能力 + 1) * 2), 5)
 	CASE 855	;バレットゴーレム
 	CASE 870	;エピタフ
 	CASE 871	;キンクリ

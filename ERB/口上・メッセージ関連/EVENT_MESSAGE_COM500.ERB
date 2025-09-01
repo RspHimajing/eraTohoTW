@@ -268,64 +268,78 @@ ENDIF
 #DIM CHARA
 CHARA = TFLAG:194 % 1000
 SELECTCASE TFLAG:193
-CASE 0
-	PRINTFORML 何も釣れなかった……
-	RETURN
-CASE 610
-	IF TFLAG:194 > 1000
-		PRINTFORML %CALLNAME:CHARA%が木片を釣った…
-	ELSE
-		PRINTFORML 木片が釣れた……
-	ENDIF
-	RETURN
-CASE 131
-	IF TFLAG:194 > 1000
-		PRINTFORMW %CALLNAME:CHARA%が紙切れを釣った
-	ELSE
-		PRINTFORMW 紙切れが釣れた
-	ENDIF
-	PRINTL 
-	PRINTL ┌─────────────┐
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　　守矢の守札　　　　　　｜
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　　五枚揃えると　　　　　｜
-	PRINTL ｜　　　くじを一回引けます　｜
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　ご利益は保証しかねます　｜
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　　　　　　　　守矢神社　｜
-	PRINTL └─────────────┘
-	RETURN
-CASE 1
-	LOCALS = ウグイ
-CASE 2
-	LOCALS = アマゴ
-CASE 3
-	LOCALS = ヤマメ
-CASE 4
-	LOCALS = イワナ
-CASE 11
-	LOCALS = サケ
-CASE 12
-	LOCALS = ワカサギ
-CASE 13
-	LOCALS = ニジマス
-CASE 14
-	LOCALS = ヤツメウナギ
-CASE 15
-	LOCALS = カムルチー
-CASE 21
-	LOCALS = ローター
-CASEELSE
-	LOCALS = %ITEMNAME:(TFLAG:193)%
+	CASE 0
+		PRINTFORML 何も釣れなかった……
+		RETURN
+	CASE 610
+		IF TFLAG:194 > 1000
+			PRINTFORML %CALLNAME:CHARA%が木片を釣った…
+		ELSE
+			PRINTFORML 木片が釣れた……
+		ENDIF
+		RETURN
+	CASE 131
+		IF TFLAG:194 > 1000
+			PRINTFORMW %CALLNAME:CHARA%が紙切れを釣った
+		ELSE
+			PRINTFORMW 紙切れが釣れた
+		ENDIF
+		PRINTL 
+		PRINTL ┌─────────────┐
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　　守矢の守札　　　　　　｜
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　　五枚揃えると　　　　　｜
+		PRINTL ｜　　　くじを一回引けます　｜
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　ご利益は保証しかねます　｜
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　　　　　　　　守矢神社　｜
+		PRINTL └─────────────┘
+		RETURN
+	CASE 1 TO 20, 22 TO 60
+		LOCALS = %FISH_NAME(TFLAG:193)%
+	CASE 21
+		LOCALS = ローター
+	CASEELSE
+		LOCALS = %ITEMNAME:(TFLAG:193)%
 ENDSELECT
 
 IF TFLAG:194 > 1000
 	PRINTFORML %CALLNAME:CHARA%が%LOCALS%を釣った！
 ELSE
 	PRINTFORML %LOCALS%が釣れた！
+	;ローター以降を弾いてサイズと漁獲数の処理
+	IF INRANGE(TFLAG:193, 1, 60) && TFLAG:193 != 21
+		;サイズの出力
+		LOCAL:1 = FISHING_SIZE(TFLAG:193)
+		PRINTFORML 　サイズ：{LOCAL:1}cm
+		;ここまでの最高サイズと比較して大きければ記録
+		IF LOCAL:1 > FISHSIZE_RECORD:(TFLAG:193)
+			SETCOLOR C_YELLOW
+			SIF FISH_EXP:(TFLAG:193)
+				PRINTFORML 　今まで釣った%LOCALS%の中でも最大サイズだ！
+			RESETCOLOR
+			FISHSIZE_RECORD:(TFLAG:193) = LOCAL:1
+		ENDIF
+		;漁獲数の加算
+		FISH_EXP:(TFLAG:193) ++
+	ENDIF
 ENDIF
+;説明を流す
+SELECTCASE TFLAG:193
+	CASE 1 TO 20, 22 TO 60
+		DRAWLINE
+		PRINTFORML %LOCALS%
+		CALL FISHING_EXPLANATION(TFLAG:193)
+	CASE 21 ;ローター
+
+	CASE IS > 61
+		DRAWLINE
+		PRINTFORML %LOCALS%
+		PRINTFORML 　　%ITEM_EXPLANATION(TFLAG:193)%
+ENDSELECT
+
 ;-------------------------------------------------
 ;660,読書
 ;-------------------------------------------------

@@ -13,7 +13,7 @@ IF CFLAG:ARG:現在位置 != CFLAG:MASTER:現在位置
 	BASE:ARG:理性 = BASE:ARG:理性 + Lapse * (MAXBASE:ARG:理性 + 500) / (BASE:ARG:理性 + 500)
 ELSE
 	;仙香玉兎による補正　ムード↑理性↓怒り↓
-	IF TFLAG:仙香玉兎
+	IF IsInsenceValid(ARG)
 		BASE:ARG:ムード += Lapse * (SQRT(TFLAG:仙香玉兎) / 2)
 		BASE:ARG:ムード = MIN(BASE:ARG:ムード , MAXBASE:ARG:ムード)
 		BASE:ARG:理性 -= Lapse * (SQRT(TFLAG:仙香玉兎) / 2)
@@ -118,7 +118,7 @@ IF ARG == MASTER
 ENDIF
 
 欲求不満 = 0
-IF (TCVAR:ARG:媚薬 || TCVAR:ARG:発情 || TFLAG:仙香玉兎) && ARG != MASTER
+IF (TCVAR:ARG:媚薬 || TCVAR:ARG:発情 || IsInsenceValid(ARG)) && ARG != MASTER
 	欲求不満 = 欲求不満素質補正(ARG,Lapse)
 	CFLAG:ARG:溜まってる度 = LIMIT(CFLAG:ARG:溜まってる度 + 欲求不満, 0, 1000)
 ENDIF
@@ -295,3 +295,17 @@ SIF TALENT:ARG:薬毒耐性
 	RETURNF 0
 
 RETURNF 1
+
+@IsInsenceValid(ARG)
+#FUNCTION
+SIF !TFLAG:仙香玉兎
+	RETURNF 0
+SIF ARG == MASTER
+	RETURNF 0
+SIF CFLAG:ARG:現在位置 != CFLAG:MASTER:現在位置
+	RETURNF 0
+SIF TALENT:ARG:非生物
+	RETURNF 0
+SIF TALENT:ARG:薬毒耐性
+	RETURNF 0
+RETURNF TFLAG:仙香玉兎
