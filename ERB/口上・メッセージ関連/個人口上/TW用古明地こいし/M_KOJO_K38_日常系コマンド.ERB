@@ -11,7 +11,7 @@
 @M_KOJO_MESSAGE_COM_K38_300
 ;コマンド共通メッセージ(TRAIN_MESSAGE) 
 ;削除すると「～話をした。」とかが消えます
-;CALL TRAIN_MESSAGE
+CALL TRAIN_MESSAGE
 ;口上メイン呼出
 CALL M_KOJO_MESSAGE_COM_K38_300_1
 RETURN RESULT
@@ -26,6 +26,7 @@ IF LOCAL
 	IF CFLAG:318 == 1
 			PRINTFORMW 「む………何の用？」
 			PRINTFORMW こいしは不機嫌そうにつぶやいた
+	
 	;会話不能
 	ELSEIF TCVAR:302
 		IF RAND:5 == 0
@@ -44,6 +45,7 @@ IF LOCAL
 			PRINTFORMW 「……ふーん」
 			PRINTFORMW こいしは興味無さげに%CALLNAME:MASTER%の話を聞いている
 		ENDIF
+	
 	;ぐでぐで
 	ELSEIF TALENT:恋慕 && BASE:酒気 > (MAXBASE:酒気 / 10) * 8
 		IF RAND:5 == 0
@@ -149,193 +151,483 @@ IF LOCAL
 			PRINTFORMW 「ふへ？」
 			PRINTFORMW 「私だってお酒ぐらい飲むよ～」
 		ENDIF
-	ELSEIF TALENT:恋人
-		IF RAND:50 == 0
+	;4.お天気トーク
+	ELSEIF RAND:4 == 0
+		SELECTCASE TIME:5
+			;晴れ,快晴
+			CASE 0,1
+				SELECTCASE RAND:5
+					CASE 0
+						IF TIME:2 >= 5 && TIME:2 <= 7
+							PRINTFORMW 「月が綺麗だねー。お散歩するにはいい日だわ」
+						ELSE
+							PRINTFORMW 「今日もいい天気、お散歩にはちょうどいいね」
+						ENDIF
+					CASE 1
+						PRINTFORMW 「今日は本当にいい天気だよねー」
+						PRINTFORMW 「でも、地底だとあんまり恩恵ないのよねー」
+					CASE 2
+						PRINTFORMW 「地上は快晴だねー。日差しが気持ちいいよねー」
+					CASE 3
+						PRINTFORML 「こういう日は外でフラフラするのも乙なものだよ」
+						PRINTFORMW 「晴れた日の散歩は気持ちいいもの」
+					CASE 4
+						IF TALENT:恋人
+							PRINTFORMW 「今日は、本当にいい天気だよね」
+							PRINTFORMW 「日差しも気持ちいいし、せっかくだからデートしようよ♪」
+						ELSE
+							PRINTFORMW 「今日は、本当にいい天気だよね」
+							PRINTFORMW 「こういう時はお散歩するに限るわ」
+						ENDIF
+				ENDSELECT
+			;薄曇り
+			CASE 2
+				IF TIME:2 >= 5 && TIME:2 <= 7
+					PRINTFORMW 「薄雲にかかる月って、ちょっとロマンチックだと思わない？」
+				ELSE
+					PRINTFORMW 「むむむ、薄く雲が出てて、ちょっと微妙な天気だねー」
+				ENDIF
+			;曇り
+			CASE 3
+				SELECTCASE RAND:5
+					CASE 0
+						IF TIME:2 >= 5 && TIME:2 <= 7
+							PRINTFORMW 「雲が厚くて、お月さまも隠れちゃってるねー」
+						ELSE
+							PRINTFORMW 「雲が厚くて、お空が隠れちゃってる」
+						ENDIF
+					CASE 1
+						PRINTFORMW 「雨が降らないといいけどねー」
+					CASE 2
+						PRINTFORMW 「うーん、雨が降りそうな天気だねー」
+					CASE 3
+						PRINTFORMW 「こういう天気だと、迂闊に飛べないんだよねー」
+						PRINTFORMW 「途中で雨が降り出して来たら大変だもの」
+					CASE 4
+						PRINTFORMW 「雨が降りそうだけど、%CALLNAME:MASTER%は大丈夫？」
+						PRINTFORMW 「こういう天気の時は傘を持ってると安心だよ」
+				ENDSELECT
+			;雨、大雨、霧雨
+			CASE 4,5,6
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「あちゃー、結構降ってるねー」
+					CASE 1
+						PRINTFORMW 「雨降ってきちゃったね。傘を用意しないと…」
+					CASE 2
+						IF DAY:5 == 5
+							PRINTFORMW 「わぁ、土砂降りだねー。風邪ひいちゃいそう」
+						ELSE
+							PRINTFORMW 「んー、これはちょっとすぐには止みそうにないなぁ」
+						ENDIF
+				ENDSELECT
+			;霧
+			CASE 7
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「深い霧…先が見えないねー」
+						PRINTFORMW 「気を付けないと迷子になっちゃうかも」
+					CASE 1
+						PRINTFORMW 「うーん、霧が深くて先が見えないや」
+					CASE 2
+						IF TALENT:恋人
+							PRINTFORMW 「えへへ、手……繋ごっか♪」
+							PRINTFORMW 「こうすれば、この霧の中でも私の事見失わなくて済むでしょ？」
+						ELSE
+							PRINTFORMW 「うーん、すごい霧だけど、私の姿見えてる？」
+							PRINTFORMW 「見失ってたりしない？」
+						ENDIF
+				ENDSELECT
+			;雪、細雪、霧雪
+			CASE 8,10,11
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORMW 「わー、すごい！ まさに一面の銀世界ってヤツね！」
+					CASE 1
+						PRINTFORML 「雪の景色って、不思議だよねー」
+						PRINTFORMW 「幻想的で綺麗なのに、見惚れ過ぎると体温も命も奪ってしまうんだもの」
+					CASE 2
+						IF TALENT:恋人
+							PRINTFORMW 「えへへ、ぎゅ～♪」
+							PRINTFORMW 「こうやって抱き着いてれば、この雪の中でも寒くないでしょ？」
+						ELSE
+							PRINTFORMW 「私は平気だけど、%CALLNAME:MASTER%は大丈夫？」
+							PRINTFORMW 「雪景色は綺麗だけど、人の命を奪う自然の猛威でもあるのよ」
+						ENDIF
+					CASE 3
+						IF TALENT:恋人
+							PRINTFORMW 「よいっしょっと。こうやって身を寄せ合えば、この天気でも暖かいわ」
+							PRINTFORMW 「えへへ、こうしていられるなら、この雪も悪くないね♪」
+						ELSE
+							PRINTFORMW 「わー、手が寒さで真っ赤だよ？」
+							PRINTFORMW 「手を握って温めてあげよっか？」
+						ENDIF
+					CASE 4
+						IF TALENT:恋人
+							PRINTFORMW 「ん%UNICODE(0x2764)% ちゅ%UNICODE(0x2764)%」
+							PRINTFORMW 「えへへ♪ 恋人同士らしく、雪の降る中でキスし合うのもいいと思わない？」
+						ELSE
+							PRINTFORMW 「んー、ちょっと寒くなってきたかも」
+							PRINTFORMW 「雪は綺麗だけど、寒くなっちゃうのはいただけないよねー」
+						ENDIF
+				ENDSELECT
+			;吹雪
+			CASE 9
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORMW 「わぁー、すごい吹雪。これは外は出歩けないね」
+					CASE 1
+						PRINTFORMW 「うぅ、流石に寒いなぁ」
+						PRINTFORMW 「早く止んでくれるといいんだけどねー」
+				ENDSELECT
+			;みぞれ
+			CASE 12
+				PRINTFORMW 「雪混じりの雨かぁ、珍しいね」
+			;あられ
+			CASE 13
+				PRINTFORMW 「あらら、あられが降ってるね」
+				PRINTFORMW 「怪我したら危ないし、外には出ない方がいいかも」
+		ENDSELECT
+	;3.季節トーク
+	ELSEIF RAND:3 == 0
+		SELECTCASE DAY:2
+			;春
+			CASE 1
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORMW 「春の季節はあったかくて過ごしやすいよねー」
+						PRINTFORMW 「お散歩するのも気持ちよくて最高なの」
+					CASE 1
+						PRINTFORMW 「こう暖かいと、ついウトウトしちゃうわ」
+					CASE 2
+						PRINTFORMW 「春の陽気、桜の花、見所一杯でワクワクしちゃう」
+					CASE 3
+						PRINTFORMW 「桜が綺麗だねぇ」
+						PRINTFORMW 「ねぇねぇ、今度一緒に花見でも行かない？」
+					CASE 4
+						IF TALENT:恋人
+							PRINTFORMW 「ねぇねぇ、今度お花見デートしない？」
+							PRINTFORMW 「桜の下でお話ししたり、お弁当食べたり、触れ合って、キスするの」
+							PRINTFORMW 「とーっても素敵な時間になると思うわ♪」
+						ELSE
+							PRINTFORMW 「桜も満開の季節だねー」
+							PRINTFORMW 「綺麗な桜の木の下には死体が埋まってるっていうけど、あれホントなのかな？」
+						ENDIF
+				ENDSELECT
+			;夏
+			CASE 2
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORML 「セミの鳴き声、照り付ける太陽」
+						PRINTFORMW 「まさに夏だねー」
+					CASE 1
+						PRINTFORMW 「暑いー…汗で服が張り付いて気持ち悪いー」 
+					CASE 2
+						PRINTFORMW 「帽子、被っておいた方がいいんじゃない」
+						PRINTFORMW 「熱中症になって倒れたら大変だよ？」
+					CASE 3
+						PRINTFORMW 「こう暑いと、アイスが食べたくなるね」
+					CASE 4
+						IF TALENT:恋人
+							PRINTFORMW 「ねぇねぇ、今度一緒に水浴びに行かない？」
+							PRINTFORMW 「私のとっておきの場所があるから、教えてあげる」
+							PRINTFORMW 「二人だけの秘密だよ♪」
+						ELSE
+							PRINTFORMW 「暑いー…こういう時は水浴びすると気持ちいいんだよねー」 
+						ENDIF
+				ENDSELECT
+			;秋
+			CASE 3
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORMW 「もうすっかり紅葉の季節だねー」
+						PRINTFORMW 「鮮やかな紅葉の姿は、見ているだけで楽しいわ」
+					CASE 1
+						PRINTFORMW 「こころちゃんと喫茶店とか行ったりするんだけど、秋は食べ物も美味しいよね」
+						PRINTFORMW 「ねぇねぇ、今度一緒に美味しいもの食べに行こうよ」
+					CASE 2
+						PRINTFORMW 「秋って涼しくて、すごしやすい季節だよね」
+					CASE 3
+						PRINTFORMW 「秋の神様たちも忙しい季節だよね」
+						PRINTFORMW 「本人たちは楽しそうだけど」
+					CASE 4
+						IF TALENT:恋人
+							PRINTFORMW 「ねぇねぇ、今度一緒に紅葉狩りに行こうよ」
+							PRINTFORMW 「紅葉色づく場所を二人っきりで過ごすの」
+							PRINTFORMW 「きっと素敵だと思うわ♪」
+						ELSE
+							PRINTFORMW 「紅葉を見て楽しむことを紅葉狩りっていうけどさ」
+							PRINTFORMW 「文字だけ見ちゃうと別の意味に見えちゃうよねー」
+						ENDIF
+				ENDSELECT
+			;冬
+			CASE 4
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORMW 「冬の季節はこたつを引っ張り出したくなるね」
+						PRINTFORMW 「気が付くと抜け出せなくなっちゃってるけど」
+					CASE 1
+						PRINTFORMW 「地上はこの季節だと雪かきしたりで大変だよねー」
+					CASE 2
+						PRINTFORMW 「この時期は人里の子供たちと雪合戦したり、雪だるま作って遊んでるわ」
+						PRINTFORMW 「たまにこころちゃんも一緒に混ざってるときあるけど」
+					CASE 3
+						PRINTFORMW 「こう寒いとお鍋が美味しいよね。%CALLNAME:MASTER%なんのお鍋が好き？」
+					CASE 4
+						IF TALENT:恋人
+							PRINTFORMW 「今度、一緒に温泉に行こうよ」
+							PRINTFORMW 「この冬景色を見ながら、露天風呂で二人っきり」
+							PRINTFORMW 「えへへ、ちょっと恥ずかしいけど…ね%UNICODE(0x2764)%」
+						ELSE
+							PRINTFORMW 「こういう季節は温泉につかりたくなっちゃうね」
+						ENDIF
+				ENDSELECT
+		ENDSELECT
+
+	ELSEIF TALENT:38:恋慕
+		SELECTCASE RAND:56
+		CASE 1
 			PRINTFORMW 「そうそう、うちのお姉ちゃんって小説書いてるんだよ」
 			PRINTFORMW 「今度見せてあげるね」
-		ELSEIF RAND:49 == 0
+		CASE 2
 			PRINTFORMW 「あ、このあいだ命蓮寺の住職さんからお菓子貰ったんだけど、今度一緒に食べない？」
 			PRINTFORMW 「%CALLNAME:MASTER%にだけ、特別だよ？」
-		ELSEIF RAND:48 == 0
+		CASE 3
 			PRINTFORMW 「今の私の心は%CALLNAME:MASTER%への思いでいっぱいだよ」
 			PRINTFORMW 「だって、私の心は元からすっからかんだったからね」
 			PRINTFORMW 「その分、いーっぱいあなたへの愛が詰まってるの♪」
-		ELSEIF RAND:47 == 0
-			PRINTFORMW 「最近、人里の子に『お姉ちゃん大人びたね』って言われたの」
-			PRINTFORMW 「これも、%CALLNAME:MASTER%に恋をした影響かしらね」
-			PRINTFORMW 「そうだったら嬉しいな」
-		ELSEIF RAND:46 == 0
+		CASE 4
+			IF TALENT:恋人
+				PRINTFORMW 「最近、人里の子に『お姉ちゃん大人びたね』って言われたの」
+				PRINTFORMW 「これも、%CALLNAME:MASTER%に恋をした影響かしらね」
+				PRINTFORMW 「そうだったら嬉しいな」
+			ELSE
+				PRINTFORMW 「最近、人里の子に『お姉ちゃん大人びたね』って言われたの」
+				PRINTFORMW 「これも、%CALLNAME:MASTER%と一緒にいるおかげかもね」
+				PRINTFORMW 「どうしてって？」
+				PRINTFORMW 「えへへ、秘密～♪」
+			ENDIF
+		CASE 5
 			PRINTFORMW 「人里の喫茶店、新メニューが出来たんだって」
 			PRINTFORMW 「今度一緒に行ってみない？」
-		ELSEIF RAND:45 == 0
+		CASE 6
 			PRINTFORMW 「おくうとおりんはお姉ちゃんのペットなんだけど、最近は助手みたいなこともしてるみたい」
 			PRINTFORMW 「特におりんとは外でよく会うのよねー」
 			PRINTFORMW 「猫らしく広々としたところの方が、あの子にはあってるのかもね」
-		ELSEIF RAND:44 == 0
+		CASE 7
 			PRINTFORMW 「私の部屋にある白いお面？」
 			PRINTFORMW 「こころちゃんから聞いたけど、あれは希望の面って言うらしいよ」
 			PRINTFORMW 「元々はこころちゃんのなんだけどー……まぁ、色々あったってことでここはひとつ」
-		ELSEIF RAND:43 == 0
+		CASE 8
 			PRINTFORMW 「竹林に住んでる藤原妹紅っているでしょ？」
 			PRINTFORMW 「話によると不老不死らしいけど、ほんとなのかな？」
-		ELSEIF RAND:42 == 0
+		CASE 9
 			PRINTFORMW 「ウチに来るときはペットたちに注意してね」
 			PRINTFORMW 「%CALLNAME:MASTER%には危険な子もいるかもしれないし」
-		ELSEIF RAND:41 == 0
+		CASE 10
 			PRINTFORMW 「お姉ちゃんって動物ばっかりに好かれるの」
 			PRINTFORMW 「神社で見かける仙人も動物に好かれてるし、あの人も人間嫌いとかそういう感じなのかな？」
-		ELSEIF RAND:40 == 0
+		CASE 11
 			PRINTFORMW 「魔理沙の帽子、被ってみたいんだけど貸してくれないのよねー」
 			PRINTFORMW 「魔女っ子こいし推参ーッ！！ ……なんちゃって♪」
-		ELSEIF RAND:39 == 0
+		CASE 12
 			PRINTFORMW 「この間、神社にお賽銭覗いてみたんだけど、すっからかんだったのよねー」
 			PRINTFORMW 「あんな調子で巫女は大丈夫なのかしら？」
-		ELSEIF RAND:38 == 0
+		CASE 13
 			PRINTFORMW 「永遠亭のウサギさん……鈴仙って言ったっけ？」
 			PRINTFORMW 「あの子、時々月の方をジーッと見つめてるの」
 			PRINTFORMW 「月といえば兎っていうし、何か思うところあるのかも」
-		ELSEIF RAND:37 == 0
+		CASE 14
 			PRINTFORMW 「そうそう、永遠亭のウサギさんがいるでしょ？ あの子も私が見えるみたいなの」
 			PRINTFORMW 「案外、私とあのウサギさん相性いいのかもねー」
-		ELSEIF RAND:36 == 0
+		CASE 15
 			PRINTFORMW 「そういえば%CALLNAME:MASTER%って都市伝説に詳しかったりする？」
 			PRINTFORMW 「メリーさんを進化させるには新たな都市伝説を参考にするしかないと思って！」
 			PRINTFORMW 「……え？ 都市伝説ってそういうものじゃない？」
 			PRINTFORMW 「うん、ごもっとも」
-		ELSEIF RAND:35 == 0
+		CASE 16
 			PRINTFORMW 「幻想郷だと電話に詳しい人がいなくてメリーさんにあまり驚いてくれないのよねー」
 			PRINTFORMW 「あなたの後ろにいるのーって言っても、だーれも怖がってくれないんだもの」
-		ELSEIF RAND:34 == 0
+		CASE 17
 			PRINTFORMW 「黒いバラの花言葉って不思議だよね」
 			PRINTFORMW 「『憎しみ』『恨み』なんて怖い花言葉を持つ一方で」
 			PRINTFORMW 「『あなたは私のもの』『決して滅びることのない愛』『永遠』なんてロマンチックな花言葉も持ち合わせてる」
 			PRINTFORMW 「強い愛と強い憎しみは表裏一体ってことなのかもねー」
-		ELSEIF RAND:33 == 0
+		CASE 18
 			PRINTFORMW 「紫のバラの花言葉って知ってる？」
 			PRINTFORMW 「紫色のバラは『誇り』『気品』そして『尊敬』だって」
 			PRINTFORMW 「いつか私も気品あふれる淑女になりたいなー」
-		ELSEIF RAND:32 == 0
+		CASE 19
 			PRINTFORMW 「オレンジのバラの花言葉って知ってる？」
 			PRINTFORMW 「『絆』『信頼』『愛嬌』なんだって」
 			PRINTFORMW 「お互い、いつまでも信頼し合える間柄でいられるといいなぁ」
-		ELSEIF RAND:31 == 0
+		CASE 20
 			PRINTFORMW 「黄色のバラの花言葉は知ってる？」
 			PRINTFORMW 「『友情』『献身』そして『嫉妬」」
 			PRINTFORMW 「あんまり他の女の子ばかりにかまけてると、私だって拗ねちゃうんだからね？」
-		ELSEIF RAND:30 == 0
+		CASE 21
 			PRINTFORMW 「ピンクのバラの花言葉って知ってる？」
 			PRINTFORMW 「ピンクのバラは『しとやか』『上品』『感謝』そして『幸福』」
 			PRINTFORMW 「私はね、%CALLNAME:MASTER%と一緒にいられてすっごく幸せだよ」
-		ELSEIF RAND:29 == 0
+		CASE 22
 			PRINTFORMW 「白いバラの花言葉って知ってる？」
 			PRINTFORMW 「白いバラは『純潔と純粋』『私はあなたにふさわしい』『深い尊敬』『相思相愛』なんだってさ」
 			PRINTFORMW 「……私は、%CALLNAME:MASTER%にふさわしい女の子でいられてるかな？」
-		ELSEIF RAND:28 == 0
+		CASE 23
 			PRINTFORMW 「外の世界には虹色のバラがあるんだって」
 			PRINTFORMW 「花言葉は『無限の可能性』とかなんとか」
 			PRINTFORMW 「ちょっと想像つかないけど、一度見てみたいかも」
-		ELSEIF RAND:27 == 0
+		CASE 24
 			PRINTFORMW 「青いバラの花言葉って知ってる？」
 			PRINTFORMW 「青いバラは『夢かなう』『神の祝福』『一目惚れ』そして『奇跡』だってさ」
 			PRINTFORMW 「私たちの出会いも、もしかしたら奇跡だったのかもしれないね」
-		ELSEIF RAND:26 == 0
+		CASE 25
 			PRINTFORMW 「赤いバラの花言葉って知ってる？」
 			PRINTFORMW 「赤いバラは『愛情』『美』『情熱』そして『あなたを愛してます』なんだって」
 			PRINTFORMW 「なんでその話をしたかって？ えへへ～なんででしょう～♪」
 			PRINTFORMW 「ひ・み・つ♪」
-		ELSEIF RAND:25 == 0
+		CASE 26
 			PRINTFORMW 「もし私が夢を見られたら、夢でも%CALLNAME:MASTER%に会えたのにねー……残念」
-		ELSEIF RAND:24 == 0
+		CASE 27
 			PRINTFORMW 「お姉ちゃん、探偵の真似事もするようになったみたい」
 			PRINTFORMW 「心が読めるんだから犯人なんてすぐにわかっちゃうよねぇ。まさに反則探偵ってやつ？」
 			PRINTFORMW 「私は心を読む能力とかもういらないけど」
-		ELSEIF RAND:23 == 0
+		CASE 28
 			PRINTFORMW 「お姉ちゃん、私を探して地上まで来てることがあるみたいなの」
 			PRINTFORMW 「体力ないのに、大丈夫なのかな？」
-		ELSEIF RAND:22 == 0
+		CASE 29
 			PRINTFORMW 「%CALLNAME:MASTER%とお話しするの、最近の私の楽しみなの。知ってた？」
-		ELSEIF RAND:21 == 0
+		CASE 30
 			PRINTFORMW 「ねぇねぇ、今度人里でプリズムリバーのライブがあるから一緒に行こうよ」
 			PRINTFORMW 「もちろん、二人っきりで……ね？♪」
-		ELSEIF RAND:20 == 0
+		CASE 31
 			PRINTFORMW 「ご先祖様が夢枕に立った時、どんな想いでそこに立ってるんだろうねー」
-		ELSEIF RAND:19 == 0
+		CASE 32
 			PRINTFORMW 「三途の川の船頭っていつもサボってるけど、死神が暇なのはいいことなのかな？」
-		ELSEIF RAND:18 == 0
+		CASE 33
 			PRINTFORMW 「ほえ？ こころちゃんとはどんな関係かって？」
 			PRINTFORMW 「うーん、友達……ライバル？ とにかくそんな感じかなー」
-		ELSEIF RAND:17 == 0
+		CASE 34
 			PRINTFORMW 「昔の──第三の目が開いてたころの私が、今の私を見たらどう思うのかな？」
 			PRINTFORMW 「なーんて、私自身がそのころの自分を思い出せないんだけどねー」
-		ELSEIF RAND:16 == 0
+		CASE 35
 			PRINTFORMW 「今思うと、%CALLNAME:MASTER%が私を認識できるの、運命ってやつだったのかな？」
 			PRINTFORMW 「ふふ、そう考えるとなんだかロマンチックだね♪」
-		ELSEIF RAND:15 == 0
+		CASE 36
 			PRINTFORMW 「こう見えても、私って命蓮寺の在家修行者なんだよ」
 			PRINTFORMW 「修行らしい修行ってやってないけどねー」
-		ELSEIF RAND:14 == 0
+		CASE 37
 			PRINTFORMW 「%CALLNAME:MASTER%も、もっと本能に従えばいいのよ」
 			PRINTFORMW 「ほら、あなたの本能がどんなものであっても、私が受け止めるもの」
-		ELSEIF RAND:13 == 0
+		CASE 38
 			PRINTFORMW 「今度さ、神社でやってる能楽を見に行かない？」
 			PRINTFORMW 「演目やってる子がね、私の知り合いなんだ～」
-		ELSEIF RAND:12 == 0
-			PRINTFORMW 「%CALLNAME:MASTER%%CALLNAME:MASTER%、片付けのコツってなにかある？」
-			PRINTFORMW 「私、片付け苦手でねー……って、『知ってた』みたいな顔されるのは心外だなー」
-		ELSEIF RAND:11 == 0
+		CASE 39
+			IF ABL:MASTER:清掃技能 >= 4
+				PRINTFORMW 「そういえば、今度でいいから私の部屋のお掃除手伝ってほしいな」
+				PRINTFORMW 「私、片付け苦手だからうまくいかなくて」
+				PRINTFORMW 「もちろん、お礼するから…ね♪」
+			ELSE
+				PRINTFORMW 「%CALLNAME:MASTER%%CALLNAME:MASTER%、片付けのコツってなにかある？」
+				PRINTFORMW 「私、片付け苦手でねー……って、『知ってた』みたいな顔されるのは心外だなー」
+			ENDIF
+		CASE 40
 			PRINTFORMW 「えへへ、%CALLNAME:MASTER%！」
 			PRINTFORMW ふと、呼ばれたのでこいしに視線を向けるが、彼女は照れた様子で微笑んだ
 			PRINTFORMW 「うん、よかった。まだ私は見えてるよね」
-		ELSEIF RAND:10 == 0
+		CASE 41
+			IF ABL:MASTER:音楽技能 >= 4
+				PRINTFORMW 「%CALLNAME:MASTER%の演奏を聞いてると私も思わず歌いたくなってくるわ」
+				PRINTFORMW 「今度、また%CALLNAME:MASTER%の演奏を聞かせてね♪」
+			ELSE
+				PRINTFORMW 「音楽を聴いてると、自然と体が動いちゃうよね」
+				PRINTFORMW 「不思議だよねー、音楽って」
+			ENDIF
+		CASE 42
+			IF ABL:MASTER:戦闘能力 >= 4
+				PRINTFORMW 「そういえば、%CALLNAME:MASTER%もなかなか強いよねー」
+				PRINTFORMW 「もしも、私がピンチになったら…その時は助けてね？」
+				PRINTFORMW 「私も、%CALLNAME:MASTER%がピンチの時は助けるから♪」
+			ELSE
+				PRINTFORML 「もし、何かあったら私に言ってね」
+				PRINTFORMW 「相手が誰でも、何があっても、私があなたを守るから」
+			ENDIF
+		CASE 43
+			IF ABL:MASTER:料理技能 >= 4
+				PRINTFORML 「%CALLNAME:MASTER%の作る料理っておいしいよねー」
+				PRINTFORMW 「こっそりつまみ食いしたくなっちゃうわ」
+			ELSE
+				PRINTFORML 「そういえば%CALLNAME:MASTER%って自炊だっけ？」
+				PRINTFORMW 「どんな料理作ったりするの？」
+			ENDIF
+		CASE 44
 			PRINTFORMW 「今度またデートしたいな～……なーんて、こいしはこいしは思ってみたり？ みたいな？」
-		ELSEIF RAND:9 == 0
+		CASE 45
 			PRINTFORMW 「そうそう、最近変な超常現象が起こるようになったんだって」
 			PRINTFORMW 「%CALLNAME:MASTER%は何か知ってる？」
-		ELSEIF RAND:8 == 0
+		CASE 46
 			PRINTFORMW 「神社に行っても誰も私に気が付かないのよね」
 			PRINTFORMW 「巫女にもあまり気付かれない私を見つけられる%CALLNAME:MASTER%って、実はすごいのかな？」
-		ELSEIF RAND:7 == 0
+		CASE 47
 			PRINTFORMW 「そうそう、お姉ちゃんに%CALLNAME:MASTER%の話するとすごく不機嫌になるんだよねー」
 			PRINTFORMW 「もしかして%CALLNAME:MASTER%ってば何かやった？」
-		ELSEIF RAND:6 == 0
+		CASE 48
 			PRINTFORMW 「お茶飲んで日向ぼっこするのが命蓮寺の修行なんだってー」
 			PRINTFORMW 「……え、違う？ だって雲のおじさんと一緒にいる尼さんがそんな感じだったよ？」
-		ELSEIF RAND:5 == 0
+		CASE 49
 			PRINTFORMW 「誰しも子供の時にね、大人に気付かれない友達っていたでしょ？」
 			PRINTFORMW 「うふふ、もしかしたら%CALLNAME:MASTER%の子供の頃に出会ってるかもね、私達」
-		ELSEIF RAND:4 == 0
+		CASE 50
 			PRINTFORMW 「もしもーし、私と会話してて楽しいですかー？」
 			PRINTFORMW 「……うん、そこんとこ実際どうなのかなーって」
 			PRINTFORMW 「『楽しい？』……えへへ、なら良かった♪」
-		ELSEIF RAND:3 == 0
+		CASE 51
 			PRINTFORMW 「えへへ……」
 			PRINTFORMW 「やっぱり、%CALLNAME:MASTER%といると楽しいや」
 			PRINTFORMW 「もっとお話しましょ♪」
-		ELSEIF RAND:2 == 0
+		CASE 52
 			PRINTFORMW 「うん、うん、もっとお話を聞かせて？」
 			PRINTFORMW こいしはにっこりと微笑みながら、%CALLNAME:MASTER%に腕を絡ませた
 			PRINTFORMW 「えへへ～、暖かい」
-		ELSE
+		CASE 53
+			PRINTFORMW 「もし、%CALLNAME:MASTER%が死んじゃったら、私のお部屋に死体を飾ってあげるね」
+			PRINTFORMW 「そうすれば、ずっと一緒にいられるもの」
+		CASE 54
+			IF ABL:料理技能 >= 5
+				PRINTFORMW 「最近、すっかり料理にハマっちゃってねー」
+				PRINTFORMW 「暇があれば料理を作ってお姉ちゃんたちに振舞ってるの」
+				PRINTFORMW 「今度、%CALLNAME:MASTER%にもご馳走してあげるから、楽しみにしててね♪」
+				PRINTW 
+			ELSEIF ABL:料理技能 >= 3
+				PRINTFORMW 「料理っていいよねー」
+				PRINTFORMW 「家族に美味しいって言われると、それだけで嬉しくなっちゃうもの」
+				PRINTW 
+			ELSEIF ABL:料理技能 >= 1
+				PRINTFORMW 「お味噌汁とか、目玉焼きぐらいならなんとか作れるんだけどねー」
+				PRINTFORMW 「目玉焼きはたまに焦がしちゃうけど…」
+				PRINTW 
+			;メシマズこいしちゃん
+			ELSE
+				PRINTFORML 「料理、料理……むむむ」
+				PRINTFORMW 「…料理すると、気がついたら黒い炭化したナニカが出来上がってるのよね」
+				PRINTFORMW 「……無意識の内に何があったのか……不思議～」
+				PRINTW 
+			ENDIF
+		CASE 55
+			IF EX:膣内精液 >= 100
+				PRINTFORML 「あ…%UNICODE(0x2764)% ん……は、ぁ%UNICODE(0x2764)%」
+				PRINTFORML （…やだ、溢れて……流れて…きちゃってる%UNICODE(0x2764)%）
+				PRINTFORMW 吐息に熱を帯び始めたこいしに視線を向けると、先ほど胎内に出した精液が内腿を伝って流れ落ちている
+			ELSE
+				PRINTFORML 「そうそう、それでねそれでねー」
+				PRINTFORMW こいしは楽しそうにおしゃべりを続けている
+			ENDIF
+		CASEELSE
 			PRINTFORMW 「最近、里の子供と遊んでるといろんなこと考えちゃうんだよね」
 			PRINTFORMW なんと、彼女が人里の子供と遊んでるとは初耳である
 			PRINTFORMW 「あはは、意外だった？」
 			PRINTFORMW 「でもまぁ、すぐに忘れられちゃうんだけどね」
-		ENDIF
-	ELSEIF TALENT:恋慕
-		IF RAND:4 == 0
-			PRINTFORMW 「そうそう、最近変な超常現象が起こるようになったんだって」
-			PRINTFORMW 「%CALLNAME:MASTER%は何か知ってる？」
-		ELSEIF RAND:3 == 0
-			PRINTFORMW 「えへへ、%CALLNAME:MASTER%！」
-			PRINTFORMW ふと、呼ばれたのでこいしに視線を向けるが、彼女は照れた様子で微笑んだ
-			PRINTFORMW 「うん、よかった。まだ私は見えてるよね」
-		ELSEIF RAND:2 == 0
-			PRINTFORMW 「もしもーし、今、あなたの話を聞いてるの～」
-			PRINTFORMW 「ねね、もっとお話を聞かせて♪」
-		ELSE
-			PRINTFORMW 「ほうほう、なるほどなるほど」
-			PRINTFORMW こいしは目を輝かせて話に聞き入っている
-		ENDIF
+		ENDSELECT
 	ELSEIF TALENT:思慕
 		IF RAND:4 == 0
 			PRINTFORMW 「私に話しかけて面白い？」
@@ -485,169 +777,163 @@ IF LOCAL
 		ELSE
 			PRINTFORMW 「もう、勝手に女の子の体に触れるのはデリカシーがないと思いまーす」
 		ENDIF
-	ELSEIF TALENT:恋人
-		IF RAND:50 == 0
+	ELSEIF TALENT:恋慕
+		SELECTCASE RAND:50
+		CASE 1
 			PRINTFORMW 「えへへ……落ち着く」
 			PRINTFORMW こいしは気持ちよさそうに目を閉じて%CALLNAME:MASTER%とのスキンシップを楽しんでいる
-		ELSEIF RAND:49 == 0
-			PRINTFORMW 「愛しい人と触れ合う幸せって、こんなにも心が満たされるんだね」
-			PRINTFORMW 「えへへ……好きだよ、%CALLNAME:MASTER%%UNICODE(0x2764)%」
-		ELSEIF RAND:48 == 0
+		CASE 2
+			IF TALENT:恋人
+				PRINTFORMW 「愛しい人と触れ合う幸せって、こんなにも心が満たされるんだね」
+				PRINTFORMW 「えへへ……好きだよ、%CALLNAME:MASTER%%UNICODE(0x2764)%」
+			ELSE
+				PRINTFORMW 「こうしていると、時間を忘れちゃいそう」
+				PRINTFORMW 「無意識の内に、私はあなたを求めちゃってるのかも」
+			ENDIF
+		CASE 3
 			PRINTFORMW 「誰かと触れ合うのが、こんなにも幸せなことだなんて、少し前までは思いもしなかったなぁ」
 			PRINTFORMW 「ありがとね、%CALLNAME:MASTER%♪」
-		ELSEIF RAND:47 == 0
+		CASE 4
 			PRINTFORMW 「はふ……幸せ」
 			PRINTFORMW 「こんなに暖かな感情を、今までずっと忘れてたんだね……私」
-		ELSEIF RAND:46 == 0
+		CASE 5
 			PRINTFORMW 「……暖かい」
 			PRINTFORMW こいしは幸せそうに瞳を閉じて、%CALLNAME:MASTER%とのスキンシップを受け入れている
-		ELSEIF RAND:45 == 0
+		CASE 6
 			PRINTFORMW 「えへへ、気持ちいい%UNICODE(0x2764)%」
 			PRINTFORMW 「ねぇ、もっと触って？」
-		ELSEIF RAND:44 == 0
+		CASE 7
 			PRINTFORMW 「ん%UNICODE(0x2764)% エッチな手つき%UNICODE(0x2764)%」
 			PRINTFORMW 「他の女の子にはやっちゃだめだよ？%UNICODE(0x2764)%」
-		ELSEIF RAND:43 == 0
+		CASE 8
 			PRINTFORMW 「ん……はふ、落ち着く……」
-		ELSEIF RAND:42 == 0
+		CASE 9
 			PRINTFORMW 「%CALLNAME:MASTER%は、私とこうしているのは楽しい？」
 			PRINTFORMW 「私？ ……えへへ、もちろん楽しいし、幸せだよ」
-		ELSEIF RAND:41 == 0
+		CASE 10
 			PRINTFORMW 「ねぇねぇ、恋人つなぎ……しよっか？」
 			PRINTFORMW こいしは少し恥ずかしそうに頬を朱色に染めながら、でもどこか嬉しそうに%CALLNAME:MASTER%の手を握った
-		ELSEIF RAND:40 == 0
+		CASE 11
 			PRINTFORMW 「えへへ、ちょっと甘えちゃったりしてー」
 			PRINTFORMW こいしはそう言いながら%CALLNAME:MASTER%に腕を絡めて幸せそうにしている
-		ELSEIF RAND:39 == 0
+		CASE 12
 			PRINTFORMW 「ひゃわ！？ もう、びっくりしたー」
-		ELSEIF RAND:38 == 0
+		CASE 13
 			PRINTFORMW 「きゃん！！？ もう、やったなー！」
 			PRINTFORMW 「そーれ、お返しだ～♪」
 			PRINTFORMW こいしはそう言いながら、楽しそうに%CALLNAME:MASTER%の身体へ手を這わせた
-		ELSEIF RAND:37 == 0
+		CASE 14
 			PRINTFORMW 「えへへ、ちょっと甘えさせて♪」
 			PRINTFORMW こいしはそう言いながら%CALLNAME:MASTER%に体を預けた
-		ELSEIF RAND:36 == 0
+		CASE 15
 			PRINTFORMW 「あん%UNICODE(0x2764)% もう、そんなとこ今はダメだってば」
 			PRINTFORMW 「後でいーっぱい好きにしていいから……ね？%UNICODE(0x2764)%」
-		ELSEIF RAND:35 == 0
+		CASE 16
 			PRINTFORMW 「私の手をぷにぷにするの、そんなに面白い？」
 			PRINTFORMW 「ん……ちょっとこそばゆいかも」
-		ELSEIF RAND:34 == 0
+		CASE 17
 			PRINTFORMW こいしは幸せそうに目をつぶってスキンシップを受け入れている
-		ELSEIF RAND:33 == 0
-			PRINTFORMW 「お姉ちゃんに触られると気とはまた違う感じ」
+		CASE 18
+			PRINTFORMW 「お姉ちゃんに触られる時とはまた違う感じ」
 			PRINTFORMW 「どっちも好きだけど、その感じ方はちょっと違ってて」
 			PRINTFORMW 「えへへ、なんだか変な感じだね♪」
-		ELSEIF RAND:32 == 0
+		CASE 19
 			PRINTFORMW 「あ……ん%UNICODE(0x2764)% もう、そこ私が敏感なの知ってて触ってるでしょ？」
-		ELSEIF RAND:31 == 0
+		CASE 20
 			PRINTFORMW 「ん……%CALLNAME:MASTER%の手、大きいね」
 			PRINTFORMW %CALLNAME:MASTER%がこいしの頬を撫でていると、少女は幸せそうに目を細めながらそう呟く
 			PRINTFORMW 「もう少し、このまま……」
-		ELSEIF RAND:30 == 0
+		CASE 21
 			PRINTFORMW 「こうやって二人で触れ合うの……なんだか、夢を見てるみたい」
-		ELSEIF RAND:29 == 0
+		CASE 22
 			PRINTFORMW 「ん……優しくて、暖かい手」
 			PRINTFORMW 「好きな人に触れられるって、こんなに心が満たされるんだね」
-		ELSEIF RAND:28 == 0
+		CASE 23
 			PRINTFORMW 「ん……好き%UNICODE(0x2764)%」
 			PRINTFORMW 「こうやって、%CALLNAME:MASTER%に触れてもらえることが……すごく幸せなの」
-		ELSEIF RAND:27 == 0
+		CASE 24
 			PRINTFORMW 「あん%UNICODE(0x2764)% もぅ、えっちなんだから%CALLNAME:MASTER%ってば」
 			PRINTFORMW 「うん、でも%CALLNAME:MASTER%がそうしたいなら、いいよ%UNICODE(0x2764)%」
-		ELSEIF RAND:26 == 0
+		CASE 25
 			PRINTFORMW 「ねぇ、もっと触れて%CALLNAME:MASTER%%UNICODE(0x2764)%」
 			PRINTFORMW 「好きだよ……愛してる%UNICODE(0x2764)%」
-		ELSEIF RAND:25 == 0
+		CASE 26
 			PRINTFORMW 「ん、暖かい%UNICODE(0x2764)%」
-		ELSEIF RAND:24 == 0
+		CASE 27
 			PRINTFORMW 「あふ……心地いい」
 			PRINTFORMW 「%CALLNAME:MASTER%に触れられるとね……私、幸せな気分になっちゃうの%UNICODE(0x2764)%」
-		ELSEIF RAND:23 == 0
+		CASE 28
 			PRINTFORMW 「そこを触るだけでいいの？」
-		ELSEIF RAND:22 == 0
+		CASE 29
 			PRINTFORMW 「ん……%UNICODE(0x2764)%」
 			PRINTFORMW 少女の唇に指を這わせると、こいしは照れくさそうに身じろぎした
-		ELSEIF RAND:21 == 0
+		CASE 30
 			PRINTFORMW 「私の太もも撫でるの、そんなに楽しい？」
 			PRINTFORMW 「もう……エッチ%UNICODE(0x2764)%」
-		ELSEIF RAND:20 == 0
+		CASE 31
 			PRINTFORMW 「ん%UNICODE(0x2764)% そんな、とこ……さわっちゃ%UNICODE(0x2764)% ……ん%UNICODE(0x2764)%」
-		ELSEIF RAND:19 == 0
+		CASE 32
 			PRINTFORMW 「ひゃあ！？」
 			PRINTFORMW 「こらー！ 乙女の脇腹を急につつくのは犯罪だと思いまーす！！」
-		ELSEIF RAND:18 == 0
+		CASE 33
 			PRINTFORMW 「私のサードアイが気になるの？」
 			PRINTFORMW 「あんまりぺたぺたしないでね？ その……割と敏感だから%UNICODE(0x2764)%」
-		ELSEIF RAND:17 == 0
+		CASE 34
 			PRINTFORMW 「そんなにのぞき込んで、私の目がそんなに気になる？」
 			PRINTFORMW こいしの頬に手を添え、%CALLNAME:MASTER%は少女の宝石のような瞳をじっと見つめている
-		ELSEIF RAND:16 == 0
+		CASE 35
 			PRINTFORMW 「ん、気持ちいい%UNICODE(0x2764)%」
 			PRINTFORMW 「こりゃやみつきになっちゃうね♪」
-		ELSEIF RAND:15 == 0
+		CASE 36
 			PRINTFORMW 「きゃ！？ もう、いきなりそんなとこ触ったらびっくりしちゃうよ」
 			PRINTFORMW 「そういうのは、二人っきりの時に……ね？%UNICODE(0x2764)%」
-		ELSEIF RAND:14 == 0
+		CASE 37
 			PRINTFORMW 「えへへ、こういうの恋人つなぎって言うんだって%UNICODE(0x2764)%」
 			PRINTFORMW 「……いつまでも、こうしていられたらいいね%CALLNAME:MASTER%」
-		ELSEIF RAND:13 == 0
+		CASE 38
 			PRINTFORMW 「ん、頬っぺたぷにぷにするのはデリカシーないと思うなぁ」
 			PRINTFORMW 「……嫌いじゃないけど」
-		ELSEIF RAND:12 == 0
+		CASE 39
 			PRINTFORMW 「ん、あふ♪ もう、しょうがないんだから%UNICODE(0x2764)%」
 			PRINTFORMW こいしは幸せそうに微笑みながらスキンシップを受け入れている
-		ELSEIF RAND:11 == 0
+		CASE 40
 			PRINTFORMW 「わわ！？ きゅうに後ろから抱き着いたらびっくりしちゃうよ」
 			PRINTFORMW 「もう……少しだけだからねー？」
-		ELSEIF RAND:10 == 0
+		CASE 41
 			PRINTFORMW 「手、握ってくれるかな？」
 			PRINTFORMW 「ん……こうしてるとね、すごく落ち着くの%UNICODE(0x2764)%」
-		ELSEIF RAND:9 == 0
+		CASE 42
 			PRINTFORMW 「ん？ 肩揉んでくれるの？」
 			PRINTFORMW 「……って、ちょっと手つきがやらしいと思いまーす！」
 			PRINTFORMW こいしは子供をしかりつけるように、%CALLNAME:MASTER%の鼻先を指でつついた
-		ELSEIF RAND:8 == 0
+		CASE 43
 			PRINTFORMW 「あ、肩揉んでくれるの？」
 			PRINTFORMW 「……ふぁ～、ちょっと気持ちいいかも」
-		ELSEIF RAND:7 == 0
+		CASE 44
 			PRINTFORMW 「手と手のしわとしわを合わせて『幸せ～』……なんちゃって♪」
-		ELSEIF RAND:6 == 0
+		CASE 45
 			PRINTFORMW 「ん？ 髪の毛に何かついてる？」
 			PRINTFORMW 「ありがと、%CALLNAME:MASTER%♪」
-		ELSEIF RAND:5 == 0
+		CASE 46
 			PRINTFORMW 「……なんだか、照れくさいね」
 			PRINTFORMW こいしはそう言いながらもスキンシップを拒否はしなかった
-		ELSEIF RAND:4 == 0
+		CASE 47
 			PRINTFORMW 「……ん」
 			PRINTFORMW 「……なんだか、クセになっちゃうかも♪」
-		ELSEIF RAND:3 == 0
+		CASE 48
 			PRINTFORMW 「……えへへ～、手つきがやらしい～」
 			PRINTFORMW こいしはそう言いながらも、%CALLNAME:MASTER%にされるがままにされている
 			PRINTFORMW 「でも、嫌いじゃないよ」
-		ELSEIF RAND:2 == 0
+		CASE 49
 			PRINTFORMW 「ん……、えへへ……我慢できない？」
 			PRINTFORMW しょうがないなぁと言葉にしながら、こいしはされるがままになっている
 			PRINTFORMW 「好きにしていいよ……%CALLNAME:MASTER%…」
 			PRINTFORMW こいしはそう言って%CALLNAME:MASTER%に腕を絡めてきた。
-		ELSE
+		CASEELSE
 			PRINTFORMW 「……えへへ、捕まえた！」
 			PRINTFORMW こいしはそう言いながら、後ろから抱きついてきた
 			PRINTFORMW 「んふふ～暖かい……」
-		ENDIF
-	ELSEIF TALENT:恋慕
-		IF RAND:3 == 0
-			PRINTFORMW 「……ん」
-			PRINTFORMW 「……なんだか、クセになっちゃうかも♪」
-		ELSEIF RAND:2 == 0
-			PRINTFORMW 「……なんだか、照れくさいね」
-			PRINTFORMW こいしはそう言いながらもスキンシップを拒否はしなかった
-		ELSE
-			PRINTFORMW 「……えへへ～、手つきがやらしい～」
-			PRINTFORMW こいしはそう言いながらも、%CALLNAME:MASTER%にされるがままにされている
-			PRINTFORMW 「でも、嫌いじゃないよ」
-		ENDIF
+		ENDSELECT
 	ELSEIF TALENT:思慕
 		IF RAND:3 == 0
 			PRINTFORMW 「……ん、なーに？」

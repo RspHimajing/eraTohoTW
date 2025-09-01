@@ -19,6 +19,9 @@
 #DIMS 表示形式
 #DIMS 特殊服装
 #DIMS 特殊画像
+#DIMS BigBrests
+#DIMS BBtest
+#DIMS FaceType
 
 ;デフォルト画像サイズ比リセット
 キャラ画像表示サイズ比 = 100
@@ -120,8 +123,7 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 			CALL モブ子生成(CHARA, 1)
 		ENDIF
 		;形式をひとつずつ決めていく,表情変化は式内関数化し、マウスオーバー時はRESULTS:1を使用
-		;モブ子は強制的に立ち絵
-		IF FLAG:立ち絵種類 && !TALENT:CHARA:行きずり
+		IF FLAG:立ち絵種類
 			表示形式 = 顔絵
 		ELSE
 			表示形式 = 立ち絵
@@ -134,8 +136,15 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 			特殊服装 = %特殊服装(CHARA)%
 		ENDIF
 		特殊画像 = %特殊画像(CHARA)%
-		リソース名 = %表示形式%_%服装%%特殊服装%_%表情変化(CHARA, 服装)%_{CHARA}%特殊画像%
+
+		;裸で前回特定コマンド実行中は追加顔グラを変更
+		FaceType = %GET_EX_FACETYPE(PREVCOM,CHARA, 服装)%
+		SIF FaceType == ""
+			FaceType = %表情変化(CHARA, 服装)%
+		リソース名 = %表示形式%_%服装%%特殊服装%_%FaceType%_{CHARA}%特殊画像%
+		リソース名 = %ChkBBresource(リソース名, CHARA)%
 		リソース名_マウスオーバー = %表示形式%_%服装%%特殊服装%_%RESULTS:1%_{CHARA}%特殊画像%
+		リソース名_マウスオーバー = %ChkBBresource(リソース名_マウスオーバー, CHARA)%
 		;リソースのチェック 見つからない場合は通常服装時のリソースに切り替え
 		IF !SPRITECREATED(リソース名)
 			リソース名 = %表示形式%_%服装%_%表情変化(CHARA)%_{CHARA}%特殊画像%
@@ -180,6 +189,52 @@ IF FLAG:立ち絵種類
 	NEXT
 	CALL 画像一斉表示(@"\@FLAG:画像表示位置?左#中央\@", 0, 0)
 ENDIF
+
+;-----------------
+;追加エフェクト(吐息、汗)
+;-----------------
+IF FLAG:立ち絵種類 && FLAG:追加エフェクト
+	FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
+		CHARA = ターゲット:LOCAL
+		SIF !CHARA
+			BREAK
+		IF FLAG:画像表示
+			RESULT = 0
+			IF EXHALATION(CHARA)
+				IF TALENT:CHARA:行きずり
+					;モブ子表示用 今はまだない
+				ELSE
+					リソース名 = 顔絵_裸_吐息_{CHARA}
+					CALL 画像セット(リソース名, 0, 0, キャラ画像表示サイズ比)
+				ENDIF
+			ELSE
+				CALL 画像セット("ダミー", 0, 0, キャラ画像表示サイズ比)
+			ENDIF
+		ENDIF
+	NEXT
+	CALL 画像一斉表示(@"\@FLAG:画像表示位置?左#中央\@", 0, 0)
+
+	FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
+		CHARA = ターゲット:LOCAL
+		SIF !CHARA
+			BREAK
+		IF FLAG:画像表示
+			RESULT = 0
+			IF SWEAT(CHARA)
+				IF TALENT:CHARA:行きずり
+					;モブ子表示用 今はまだない
+				ELSE
+					リソース名 = 顔絵_裸_汗_{CHARA}
+					CALL 画像セット(リソース名, 0, 0, キャラ画像表示サイズ比)
+				ENDIF
+			ELSE
+				CALL 画像セット("ダミー", 0, 0, キャラ画像表示サイズ比)
+			ENDIF
+		ENDIF
+	NEXT
+	CALL 画像一斉表示(@"\@FLAG:画像表示位置?左#中央\@", 0, 0)
+ENDIF
+
 ;----------------------------------
 ;	時間停止時の処理
 ;上から背景色と同じ色を透過度入れて重ねる
@@ -224,7 +279,11 @@ IF FLAG:画像表示設定
 	sPrint_Text += @"<button value='3103' title='現在：\@FLAG:画像表示位置?左寄せ#中央寄せ\@'>"
 	sPrint_Text += @"表示位置[\@FLAG:画像表示位置?left#center\@]　</button>"
 	sPrint_Text += @"<button value='3104' title='現在：\@FLAG:画像枠表示?ON#OFF\@'>"
-	sPrint_Text += @"枠表示[\@FLAG:画像枠表示?ON#OFF\@]</button>"
+	sPrint_Text += @"枠表示[\@FLAG:画像枠表示?ON#OFF\@]　</button>"
+	sPrint_Text += @"<button value='3108' title='現在：\@FLAG:巨乳差分表示?ON#OFF\@'>"
+	sPrint_Text += @"巨乳差分[\@FLAG:巨乳差分表示?ON#OFF\@]　</button>"
+	sPrint_Text += @"<button value='3109' title='現在：\@FLAG:追加エフェクト?ON#OFF\@'>"
+	sPrint_Text += @"エフェクト[\@FLAG:追加エフェクト?ON#OFF\@]</button>"
 	sPrint_Text += "<br>"
 	
 	;-----------------
@@ -398,6 +457,28 @@ SIF BATHROOM(CFLAG:ARG:現在位置)
 	RETURNF 1
 RETURNF 0
 
+;吐息の条件
+@EXHALATION(ARG)
+#FUNCTION
+SIF !SPRITECREATED(@"顔絵_裸_吐息_{ARG}") || !裸表示(ARG)
+	RETURNF 0
+SIF PALAM:ARG:欲情 > 500000
+	RETURNF 1
+RETURNF 0
+
+;汗の条件
+@SWEAT(ARG)
+#FUNCTION
+#DIM SPENT_TIME
+SIF !SPRITECREATED(@"顔絵_裸_汗_{ARG}") || !裸表示(ARG)
+	RETURNF 0
+SPENT_TIME = (TIME-UFUFU_START_TIME) / 60 
+IF SPENT_TIME < 0
+	SPENT_TIME += 24
+ENDIF
+SIF SPENT_TIME > 0
+	RETURNF 1
+RETURNF 0
 
 ;キャラごとの特殊変化
 @特殊服装(ARG)
@@ -636,3 +717,73 @@ FOR LOCAL,iEnter_Con-1,(iSize/100)-1
 	HTML_PRINT "<br>"
 NEXT
 RETURN RESULT
+
+;=========================================================
+;	AFTERTRAニー画像表示を関数化
+;	オナバレックスなんかにも使う
+;=========================================================
+@PrintOnanismImage(C_ID)
+#DIM C_ID
+#DIMS ShownImage
+#DIMS BBtest
+#DIM CONST 文字サイズ = 15
+
+ShownImage = 顔絵_裸_オナニー_{C_ID}
+
+SIF !SPRITECREATED(ShownImage)
+	ShownImage = 顔絵_裸_発情_{C_ID}
+
+ShownImage = %ChkBBresource(ShownImage, C_ID)%
+
+HTML_PRINT @"%画像表示単独HTML(ShownImage)%"
+FOR LOCAL:1,0,SPRITEHEIGHT(ShownImage)/文字サイズ
+	PRINTFORML 
+NEXT
+;=========================================================
+;リソース名を"裸巨""服巨"に置換してスプライトを探す
+;表示する前にこいつを噛ませることによって巨乳差分にできるなら置換する
+;=========================================================
+@ChkBBresource(rname, C_ID)
+#FUNCTIONS
+#DIMS rname
+#DIMS test
+#DIM C_ID
+
+SIF TALENT:C_ID:バストサイズ <= 0
+	RETURNF rname
+SIF !FLAG:巨乳差分表示
+	RETURNF rname
+
+IF STRCOUNT(rname, "裸")
+	test = %REPLACE(@"%rname%","裸","裸巨")%
+ELSE
+	test = %REPLACE(@"%rname%","服","服巨")%
+ENDIF
+
+SIF !SPRITECREATED(test)
+	RETURNF rname
+
+RETURNF test
+
+;=========================================================
+;	コマンドから追加表情を返却する
+;=========================================================
+@GET_EX_FACETYPE(ARG,ARG:1, 服装)
+#FUNCTIONS
+#DIMS 服装
+SIF !FLAG:追加エフェクト || FLAG:時間停止 || 服装 != "裸"
+	RETURNF ""
+SIF !SPRITECREATED(@"顔絵_裸_愛撫_{ARG:1}")
+	RETURNF ""
+
+SELECTCASE ARG
+	;愛撫系
+	CASE 0 TO 15
+		RETURNF "愛撫"
+	;性行系
+	CASE 60 TO 79
+		RETURNF "性行"
+	;その他
+	CASEELSE
+		RETURNF ""
+ENDSELECT

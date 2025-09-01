@@ -27,9 +27,11 @@ ENDIF
 ;周回前の成長分を記録
 前回の体力 = MAXBASE:MASTER:体力
 前回の気力 = MAXBASE:MASTER:気力
+前回の精力 = MAXBASE:MASTER:精力
 
 前回の体力増加量 = MAX(0, MAXBASE:MASTER:体力 - CSVBASE(FLAG:なりきり, GETNUM(BASE, "体力")))
 前回の気力増加量 = MAX(0, MAXBASE:MASTER:気力 - CSVBASE(FLAG:なりきり, GETNUM(BASE, "気力")))
+前回の精力増加量 = MAX(0, MAXBASE:MASTER:精力 - 1000)
 
 ;リセット前のキャラ人数をLOCAL:6に控えておく。
 前回のキャラ人数 = CHARANUM
@@ -144,11 +146,7 @@ FOR LOCAL, 1, 前回のキャラ人数
 	ENDIF
 	IF GETCHARA (LOCAL) == -1
 		ADDCHARA LOCAL
-		RESULT = 0
-		TRYCALLFORM M_KOJO_K{NO:LOCAL}
-		IF RESULT
-			CFLAG:LOCAL:口上実装状況 = 1
-		ENDIF
+		CALL KOJO_MULTIPLE(LOCAL)
 	ENDIF
 	;効率化追求のため引き継ぎフラグと同時に回す
 	;ファイルチェックはすでにしてるんだからその中で回せば済む話でした（反省）
@@ -220,6 +218,14 @@ IF 前回の気力増加量 > 0 && (MAXBASE:MASTER:気力 != 前回の気力)
 	BASE:MASTER:気力 = MAXBASE:MASTER:気力
 	LOCAL ++
 ENDIF
+IF 前回の精力増加量 > 0 && (MAXBASE:MASTER:精力 != 前回の精力)
+	SIF !LOCAL
+		PRINTFORML "前の世界"での経験が%CALLNAME:MASTER%の力となる
+	PRINTFORML ……%CALLNAME:MASTER%の精力が{前回の精力増加量}増加した
+	MAXBASE:MASTER:精力 += 前回の精力増加量
+	BASE:MASTER:精力 = MAXBASE:MASTER:精力
+	LOCAL ++
+ENDIF
 SIF LOCAL
 	WAIT
 CALL SET_MAINHOME
@@ -252,3 +258,92 @@ VARSET 前回のなりきり出禁
 VARSET 前回のCFLAG
 VARSET 前回のパンツ
 
+
+
+
+;-----------------------------------------------------------
+;同キャラ口上複数存在判定
+;ARG=キャラナンバー
+;現在同キャラ口上は最大で四つまで想定
+;-----------------------------------------------------------
+@KOJO_MULTIPLE(C_ID,KCOLOR)
+#DIM C_ID
+#DIM DYNAMIC KCOLOR
+#DIM DYNAMIC 口上カウント
+#DIM DYNAMIC 口上数
+#DIM DYNAMIC 口上実装数
+;同キャラ口上複数確認
+FOR 口上カウント,0,5
+	IF 口上カウント
+		RESULT = 0
+		TRYCALLFORM M_KOJO_K{C_ID}_{口上カウント}
+		IF RESULT
+			IF KCOLOR && GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
+				TRYCALLFORM M_KOJO%RESULTS%_COLOR_K{C_ID}
+			ELSEIF !GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
+				口上数 += 1
+				SETBIT CFLAG:C_ID:口上実装状況,口上カウント
+			ELSEIF GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
+				口上実装数 += 1
+			ENDIF
+		ENDIF
+	ELSE
+		TRYCALLFORM M_KOJO_K{C_ID}
+		IF RESULT
+			IF KCOLOR && GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
+				TRYCALLFORM M_KOJO_COLOR_K{C_ID}
+			ELSEIF !GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
+				口上数 += 1
+				SETBIT CFLAG:C_ID:口上実装状況,口上カウント
+			ELSEIF GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
+				口上実装数 += 1
+			ENDIF
+		ENDIF
+	ENDIF
+	SIF !RESULT
+		BREAK
+NEXT
+SIF KCOLOR
+	RETURN
+;口上存在判定
+IF 口上数
+	;新規別人口上追加
+	IF 口上数 > 1
+		RESULTS:1 = 
+		;口上名の保存及び実装状況の上書き
+		FOR 口上カウント,0,口上数 + 1
+			IF 口上カウント
+				RESULT = 0
+				TRYCALLFORM M_KOJO_K{C_ID}_{口上カウント}
+			ELSE
+				TRYCALLFORM M_KOJO_K{C_ID}
+			ENDIF
+			SIF !RESULT
+				BREAK
+			SIF RESULTS:1 == ""
+				RESULTS:1 = 初期
+			IF RESULT
+				LOCALS:(口上カウント + 1) = %CALLNAME:C_ID%%RESULTS:1%口上
+				RESULT = 0
+			ENDIF
+		NEXT
+		PRINTFORML %CALLNAME:C_ID%には複数の口上が存在します
+		PRINTFORML 変更しますか
+		CALL ASK_YN
+		;口上選択
+		IF !RESULT
+			LOCALS:0 = どの口上を使いますか
+			CALL CHOICE(LOCALS:0, LOCALS:1, LOCALS:2, LOCALS:3, LOCALS:4)
+			CFLAG:C_ID:口上セレクタ = RESULT
+			RETURN 2
+		ELSE
+			PRINTFORML 変更しませんでした
+			RETURN 1
+		ENDIF
+	ELSE
+		RETURN 2
+	ENDIF
+ENDIF
+SIF 口上実装数
+	RETURN 1
+RETURN 0

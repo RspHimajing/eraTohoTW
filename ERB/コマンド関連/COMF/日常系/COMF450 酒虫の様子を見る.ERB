@@ -12,10 +12,14 @@ PRINTFORML %CALLNAME:MASTER%は酒虫の入っている瓶を覗き込んだ
 PRINTFORML 瓶は%STR:(7000 + FLAG:酒虫)%で満たされている…
 DRAWLINE
 PRINTFORML [0] 何もしない
-IF TFLAG:水汲み
+IF TFLAG:水汲み && ITEM:(FLAG:酒虫) < 99
 	PRINTFORML [1] %STR:(TFLAG:水汲み + 7000)%と入れ替える
 ELSE
-	PRINTPLAIN [1] 替えの水も無しにくみ出すわけにはいかない
+	IF ITEM:(FLAG:酒虫) == 99
+		PRINTFORM [1] これ以上%STR:(7000 + FLAG:酒虫)%を持てない
+	ELSE
+		PRINTPLAIN [1] 替えの水も無しにくみ出すわけにはいかない
+	ENDIF
 	PRINTL 
 ENDIF
 SIF ITEM:どぶろく >= 5 && FLAG:酒虫 == 1 && DAY:10 < 3
@@ -24,13 +28,15 @@ SIF ITEM:どぶろく >= 5 && FLAG:酒虫 == 1 && DAY:10 < 3
 SIF BASE:MASTER:8 >= 2400 && (FLAG:酒虫 < 51 || FLAG:酒虫 == 51)
 	PRINTFORML [3] 時間操作酒造（TSP2400消費）
 INPUT
-IF RESULT == 1 && TFLAG:水汲み
+IF RESULT == 1 && TFLAG:水汲み && ITEM:(FLAG:酒虫) < 99
 	PRINTFORML %CALLNAME:MASTER%は%STR:(7000 + FLAG:酒虫)%を汲み出して%STR:(TFLAG:水汲み + 7000)%と入れ替えた
 	;酒ができてた場合
 	IF FLAG:酒虫 > 50
 		醸造量 = 醸造できた量(FLAG:酒虫)
-		PRINTFORML %ITEMNAME:(FLAG:酒虫)%を{醸造量}個手に入れた
+		PRINTFORML %STR:(7000 + FLAG:酒虫)%を{醸造量}個手に入れた
 		ITEM:(FLAG:酒虫) += 醸造量
+		SIF ITEM:(FLAG:酒虫) > 99
+			ITEM:(FLAG:酒虫) = 99
 	ENDIF
 	DAY:10 = 0
 	FLAG:酒虫 = TFLAG:水汲み

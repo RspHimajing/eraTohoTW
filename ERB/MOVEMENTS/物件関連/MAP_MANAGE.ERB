@@ -131,31 +131,35 @@ RETURNF 0
 #DIM 設定前酒虫
 #DIM 設定前初期位置
 #DIM 設定前大家
-#DIM ループ
 ;
 ;
 ;メンバーの起床時間再設定
 ;
-IF !ループ
+IF !引っ越し
 	SIF ゲーム開始処理中 || ゲーム引き継ぎ処理中
 		CALL ROOMSETTING_0
 	設定前MAIN_MAP = MAIN_MAP
 	設定前酒虫 = 拠点_酒虫
 	設定前初期位置 = デフォルト初期位置
 	設定前大家 = 拠点_大家
+	引っ越し = 1
 ENDIF
 IF FLAG:一時滞在
 	PRINTFORMW お泊り中のキャラがいるので引っ越しできません
 	RETURN
 ENDIF
 DRAWLINE
-CALL DRAW_MAP
+CALL DRAW_MAP("HIKKOSHI")
 DRAWLINE
 PRINTFORML ■%GET_MAPNAME(MAIN_MAP)%
 CALL 物件データ(MAIN_MAP)
-CALLFORM マップ紹介_{MAIN_MAP}
 PRINTFORM 採集可能地点：
 CALL ShowGatheringSpots(MAIN_MAP)
+PRINTFORML 
+FONTITALIC
+CALLFORM マップ紹介_{MAIN_MAP}
+FONTREGULAR
+PRINTL 
 DRAWLINEFORM =
 PRINT 自宅を設定できます。どこにしますか？　
 PRINTBUTTON @"[プレビューマップ切り替え({TFLAG:マップ切り替え})]", 1997
@@ -180,18 +184,16 @@ IF RESULT >= 2000 && GET_EXISTMAP(RESULT - 2000)
 	CALLFORM ROOMSETTING_{MAIN_MAP}
 	CALLFORM DEFAULT_OWNER_{MAIN_MAP}
 	TFLAG:マップ切り替え = 1
-	ループ = 1
 	RESTART
 ;プレビュー切り替え
 ELSEIF RESULT == 1997
 	TFLAG:マップ切り替え += 1
 	SIF TFLAG:マップ切り替え > MAP_PAGES
 		TFLAG:マップ切り替え = 1
-	ループ = 1
 	RESTART
 ;キャンセル
 ELSEIF RESULT == 1998 && !ゲーム開始処理中 && !ゲーム引き継ぎ処理中
-	ループ = 0
+	引っ越し = 0
 	MAIN_MAP = 設定前MAIN_MAP
 	拠点_酒虫 = 設定前酒虫
 	デフォルト初期位置 = 設定前初期位置
@@ -200,8 +202,9 @@ ELSEIF RESULT == 1998 && !ゲーム開始処理中 && !ゲーム引き継ぎ処理中
 	RETURN
 ;決定
 ELSEIF RESULT == 1999
+	SIF 設定前MAIN_MAP == MAIN_MAP
+	CALLFORM DEFAULT_OWNER_{MAIN_MAP}
 ELSE
-	ループ = 1
 	RESTART
 ENDIF
 ;決定後
@@ -279,6 +282,7 @@ PRINTFORMW %GET_MAPNAME(ARG)%に設定しました
 CALL ROOMSETTING
 CFLAG:MASTER:初期位置 = デフォルト初期位置
 CFLAG:MASTER:現在位置 = CFLAG:MASTER:初期位置
+引っ越し = 0
 
 @ROOMSETTING
 #DIM R_ID
@@ -306,7 +310,7 @@ FOR LOCAL,1,CHARANUM
 			私室候補 ++
 	ENDIF
 NEXT
-IF (ゲーム開始処理中 || ゲーム引き継ぎ処理中) || !デフォルト初期位置 || デフォルト初期位置 / 100 != MAIN_MAP
+IF (ゲーム開始処理中 || ゲーム引き継ぎ処理中) || !デフォルト初期位置 || 引っ越し
 	IF 私室候補
 		CALL 引っ越し初期位置設定
 	ELSE
@@ -371,13 +375,31 @@ ENDIF
 #DIM cStart
 #DIM cEnd
 #DIM SpotID
+#DIM Num
+#DIM Wordcount
+#DIM pCount
 
 cStart = 1 + ARG * 100
 cEnd = 99 + ARG * 100
-
+Num = 0
+pCount = 0
 FOR LOCAL, cStart, cEND
 	SpotID = GATHERING_SPOT(LOCAL, 1)
 	IF SpotID
-		PRINTFORMC %ForagePlaceName(SpotID)%
+		pCount ++
+		STRLENFORM %ForagePlaceName(SpotID)%
+		Wordcount = RESULT:0
+		Num += Wordcount
+		IF Num > 110
+			PRINTL 
+			PRINTFORM 　　　　　　　
+			Num = Wordcount
+		ENDIF
+		PRINTFORM %ForagePlaceName(SpotID)%
+		SIF Num <= 106
+			PRINTFORM 　　
 	ENDIF
 NEXT
+SIF !pCount
+	PRINT なし
+PRINTFORML 

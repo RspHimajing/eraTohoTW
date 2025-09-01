@@ -249,7 +249,7 @@ SELECTCASE 使用アイテム
 			CALL RECOVER(対象, MAXBASE:対象:体力, "体力", "エリクサーによる回復")
 			CALL RECOVER(対象,9999, "気力", "エリクサーによる回復")
 			SIF 対象 == MASTER
-				CALL RECOVER(対象,9999, "TSP", "エリクサーによる回復")
+				CALL RECOVER(対象, 9999, "TSP", "エリクサーによる回復")
 			CALL RECOVER(対象,9999, "精力", "エリクサーによる回復")
 			CFLAG:対象:眠気覚まし = 300
 			TCVAR:対象:お薬 = 1
@@ -299,7 +299,7 @@ SELECTCASE 使用アイテム
 			PRINTFORML ガシングガーデンは一日限りの儚い命
 			PRINTFORMW 一株を最期まで見届けてあげよう
 			GOTO LOOP
-		ELSEIF !OUTROOF(CFLAG:MASTER:現在位置)
+		ELSEIF INROOM(CFLAG:MASTER:現在位置)
 			PRINTFORMW 野外でやろう
 			GOTO LOOP
 		;目撃者がいると駄目
@@ -536,10 +536,12 @@ SIF !INRANGE(RESULT,1,CHARANUM)
 	RETURN -1
 SIF CFLAG:RESULT:体目当て
 	RETURN -1
-SIF TALENT:RESULT:セフレ || TALENT:RESULT:恋慕
-	RETURN -1
+IF TALENT:RESULT:セフレ || TALENT:RESULT:恋慕
+	TCVAR:RESULT:発情 = 1
+ELSE
+	CFLAG:RESULT:体目当て = 1
+ENDIF
 PRINTFORMW %CALLNAME:RESULT%のことを思い浮かべながらミラダの石を強く握ると、石はうっすらと光を帯びた
-CFLAG:RESULT:体目当て = 1
 RETURN 1
 
 @使用可能アイテム(ARG)

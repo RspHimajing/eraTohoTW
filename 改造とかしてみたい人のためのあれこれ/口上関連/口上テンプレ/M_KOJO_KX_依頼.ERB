@@ -2,6 +2,7 @@
 #DIM  IRAI_NO   ;抑制させる一般依頼ナンバー
 ;動きを抑制させたい場合は、”RETURN 0”に変更すること
 SELECTCASE IRAI_NO
+	[SKIPSTART]
 	;掃除を手伝って（発生条件：TARGETがメインマップ在住）
 	CASE 1
 		RETURN 1
@@ -35,15 +36,18 @@ SELECTCASE IRAI_NO
 	;どうしてもみつからない(誰かが拾ってる)（発生条件：TARGETの信頼度が30以上）
 	CASE 11
 		RETURN 1
+	[SKIPEND]
 	;懲らしめて！（発生条件：TARGETのCSVに戦闘能力が１以上ある場合）
 	CASE 12
 		RETURN 1
 	;うまい魚が食べたいなぁ（発生条件：わかさぎ姫以外）
 	CASE 13
 		RETURN 1
+	[SKIPSTART]
 	;現状無し
 	CASEELSE
 		RETURN 1
+	[SKIPEND]
 ENDSELECT
 
 
@@ -810,7 +814,7 @@ ENDSELECT
 ;==================================================
 ;依頼口上・一般依頼11：どうしてもみつからない（人物探しパターン）
 ;==================================================
-@M_KOJO_IRAI_Y_KX(ROLE, SCENE, CLIENT_ID)
+@M_KOJO_IRAI_11_KX(ROLE, SCENE, CLIENT_ID)
 #DIMS ROLE     ;キャラの立場、依頼者かそうでないか
 #DIMS SCENE    ;セリフの表示されるタイミング
 #DIM  CLIENT_ID;依頼者IDだけ抜き出したもの
@@ -1063,6 +1067,7 @@ CASE "依頼報告不要"
 	RETURN 0
 ENDSELECT
 
+[SKIPSTART]
 ;＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
 ;依頼口上テンプレのテンプレ
 ;==================================================
@@ -1109,3 +1114,4 @@ CASE "失敗報告時"
 ;＜この依頼にはありません＞
 ;	RETURN 0
 ENDSELECT
+[SKIPEND]

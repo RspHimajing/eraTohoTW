@@ -59,6 +59,7 @@ IF CSTR:RANDOM_CHARANUM:処女喪失履歴 != ""
 	CALL COLORMESSAGE(@"処女喪失履歴：%CSTR:RANDOM_CHARANUM:処女喪失履歴%",C_PINK,1)
 	PRINTFORML 
 ENDIF
+DEBUGPRINTFORML %CSTR:RANDOM_CHARANUM:モブ子画像文字列_服_通常%
 CALL ASK_M("気になる",1,"別の娘を探す",1,"直前の娘を探す", TFLAG:直前モブ子マップ == CFLAG:MASTER:現在位置 /100,"以前知り合った娘を探す",1,"物色中止",1)
 IF RESULT == 4
 	CFLAG:RANDOM_CHARANUM:現在位置 = SUKIMA()
@@ -90,12 +91,30 @@ ELSEIF RESULT == 2
 	GOTO CHOICE
 ENDIF
 CFLAG:RANDOM_CHARANUM:現在位置 = CFLAG:MASTER:現在位置
+CFLAG:RANDOM_CHARANUM:デート中 = MAIN_MAP
+
 IF CFLAG:MASTER:現在位置 / 100 == MAIN_MAP
-	CFLAG:RANDOM_CHARANUM:デート中 = CFLAG:MASTER:現在位置 / 100
+	;拠点内で時間停止せずに物色した場合は、同行扱い
+	IF !FLAG:70
+		CFLAG:RANDOM_CHARANUM:同行 = 180
+		CFLAG:MASTER:同行 = 180
+	ENDIF
 	CFLAG:RANDOM_CHARANUM:拠点来訪 = 1
+	CFLAG:RANDOM_CHARANUM:遭遇位置 = 0
+	;CFLAG:RANDOM_CHARANUM:自宅位置 = 0
+	CFLAG:RANDOM_CHARANUM:来訪時間 = CSVCFLAG(RANDOM_CHARANUM,352)
+	CFLAG:RANDOM_CHARANUM:帰宅時間 = CSVCFLAG(RANDOM_CHARANUM,353)
+	CFLAG:RANDOM_CHARANUM:就寝時間 = CSVCFLAG(RANDOM_CHARANUM,354)
+	CFLAG:RANDOM_CHARANUM:起床時間 = CSVCFLAG(RANDOM_CHARANUM,355)
 ELSE
-	CFLAG:RANDOM_CHARANUM:遭遇位置 = CFLAG:MASTER:現在位置
+	;引っ越ししたりして定義しなおす場合もあるので、毎回確認
 	CFLAG:RANDOM_CHARANUM:拠点来訪 = 0
+	CFLAG:RANDOM_CHARANUM:遭遇位置 = CFLAG:MASTER:現在位置
+	;CFLAG:RANDOM_CHARANUM:自宅位置 = CFLAG:MASTER:現在位置
+	CFLAG:RANDOM_CHARANUM:来訪時間 = 0
+	CFLAG:RANDOM_CHARANUM:帰宅時間 = 0
+	CFLAG:RANDOM_CHARANUM:就寝時間 = 0
+	CFLAG:RANDOM_CHARANUM:起床時間 = 0
 ENDIF
 CFLAG:RANDOM_CHARANUM:ディレイ = 30
 TARGET = RANDOM_CHARANUM
@@ -135,6 +154,8 @@ SIF ARG == GET_MAP_REPLACEMENT(927)
 	RETURNF 5
 SIF ARG == GET_MAP_REPLACEMENT(928)
 	RETURNF 5
+SIF ARG == GET_MAP_REPLACEMENT(601)
+	RETURNF 6
 SIF ARG == GET_MAP_REPLACEMENT(704)
 	RETURNF 7
 SIF ARG == GET_MAP_REPLACEMENT(806)
@@ -190,10 +211,20 @@ IF FIND_CHARADATA(TOSTR(LOCAL))
 		PRINTBUTTON "[ゾンビフェアリー] ", "ゾンビフェアリー"
 		PRINTBUTTON "[河童] ", "河童"
 		PRINTBUTTON "[白狼天狗] ", "白狼天狗"
+		PRINTBUTTON "[イナバ] ", "イナバ"
+		PRINTBUTTON "[玉兎] ", "玉兎"
+		PRINTBUTTON "[鬼] ", "鬼"
+		PRINTBUTTON "[化け狸] ", "化け狸"
+		PRINTBUTTON "[化け狐] ", "化け狐"
+		PRINTBUTTON "[化け猫] ", "化け猫"
 		PRINTBUTTON "[ランダム] ", "ランダム"
 		INPUTS
 		CALL SET_MOB_IMAGE_STR(RANDOM_CHARANUM, RESULTS)
 	ENDIF
+	;過去に合成されて裸画像の笑顔に[装飾_照れ]が乗ってない場合に追記
+	SIF STRFIND(CSTR:RANDOM_CHARANUM:モブ子画像文字列_裸_笑顔, "装飾_照れ") == -1
+		CSTR:RANDOM_CHARANUM:モブ子画像文字列_裸_笑顔 += "[装飾9:装飾_照れ][乗色:朱色]"
+
 	IF FLAG:70	;時間停止中は反応なし
 
 	ELSEIF CFLAG:RANDOM_CHARANUM:負け犬 && (TALENT:RANDOM_CHARANUM:セフレ || TALENT:RANDOM_CHARANUM:思慕)
@@ -242,3 +273,123 @@ TALENT:RANDOM_CHARANUM:行きずり = 2
 CFLAG:RANDOM_CHARANUM:モブ子セーブスロット = CHOSEN_MOB
 SAVECHARA TOSTR(CHOSEN_MOB), CSTR:RANDOM_CHARANUM:モブ子プロフィール１, RANDOM_CHARANUM
 PRINTFORMW %CALLNAME:RANDOM_CHARANUM%のことを覚えた
+
+
+;-------------------------------------------------
+;モブ子プロフィール２を更新する
+;負け犬でなければ、その日の過ごし方の様子でプロフィール２を追記
+;負け犬の場合は、陥落状態に合わせて更新
+;-------------------------------------------------
+@MOBGIRL_PROFILE2()
+#DIM 回数
+
+回数 = EXP:RANDOM_CHARANUM:Ｖ性交経験 + EXP:RANDOM_CHARANUM:Ａ性交経験
+
+;負け犬でない場合は、性的関係の進展でテキストを構成
+IF CFLAG:RANDOM_CHARANUM:負け犬 == 0 
+	;出会って日が浅い
+	IF DAY:0 - PRINTDATEF_TO_DAY(CSTR:RANDOM_CHARANUM:モブ子プロフィール１) <= 30
+		CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = 出会ったばかりの%CALLNAME:MASTER%
+	ELSE
+		CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = %CALLNAME:MASTER%
+	ENDIF
+	;生解禁
+	IF CFLAG:RANDOM_CHARANUM:生解禁
+		IF TALENT:RANDOM_CHARANUM:人妻 == 1
+			LOCALS = に夢中になってしまい、夫や家庭を顧みない、爛れた間柄となっている
+		ELSE
+			LOCALS = を雌として本能的に受け入れ、膣内射精で子を孕んでもいいとすら感じている
+		ENDIF
+	;合意ックス
+	ELSEIF GETBIT(CFLAG:RANDOM_CHARANUM:既成事実 , 1)
+		IF TALENT:RANDOM_CHARANUM:人妻 == 1
+			LOCALS = を持て余した情欲のはけ口にしているようだ
+		ELSE
+			LOCALS = に惹かれ、体を許してしまった
+		ENDIF
+	;睡眠姦(一応)
+	ELSEIF EXP:RANDOM_CHARANUM:睡眠姦経験
+		LOCALS = の策に嵌り、眠っている間に体を好きにされてしまった
+	;合意なしックス
+	ELSEIF CFLAG:RANDOM_CHARANUM:ヤラせちゃった
+		IF TALENT:RANDOM_CHARANUM:人妻 == 1
+			LOCALS = の夫にはない魅力に抗えないでいるようだ
+		ELSE
+			LOCALS = と流されるがままに淫行に及んでしまった
+		ENDIF
+	;不埒刻印
+	ELSEIF MARK:RANDOM_CHARANUM:不埒刻印
+		IF TALENT:RANDOM_CHARANUM:人妻 == 1
+			LOCALS = にいけないと思いながらも性的な目線を向けている
+		ELSE
+			LOCALS = に性的な興味を持ち始めたようだ
+		ENDIF
+	;時姦刻印
+	ELSEIF MARK:RANDOM_CHARANUM:時姦刻印
+		LOCALS = の目に留まり、止まった時の中で体を開発されてしまった
+	ELSE
+		LOCALS = の印象はまずまずのようだ
+	ENDIF
+	CSTR:RANDOM_CHARANUM:モブ子プロフィール２ += LOCALS
+
+;負け犬の場合は、陥落強度に応じてテキストを構成
+ELSE
+	IF TALENT:RANDOM_CHARANUM:恋慕
+		CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = 弾幕ごっこの勝敗などどうでもよく、今や%CALLNAME:MASTER%に心の底から惚れこんでいるようだ
+	ELSEIF TALENT:RANDOM_CHARANUM:愛欲
+		IF GETBIT(TALENT:MASTER:性別, 1)
+			IF 回数 >= 75
+				CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = %CALLNAME:MASTER%ちんぽに完全に屈服し、再び犯されるのを今か今かと心待ちにしている
+			ELSE
+				CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = %CALLNAME:MASTER%に完全に屈服し、再び愛されるのを今か今かと心待ちにしている
+			ENDIF
+		ELSE
+			CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = かつての威勢はどこへやら、心もカラダも%CALLNAME:MASTER%色にどっぷり染められてしまっている
+		ENDIF
+	ELSEIF TALENT:RANDOM_CHARANUM:思慕
+		CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = %CALLNAME:MASTER%の腕っぷしだけでなく、人となりが気になり始めたようだ
+	ELSEIF TALENT:RANDOM_CHARANUM:セフレ
+		CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = %CALLNAME:MASTER%に散々に鳴かされ、肉欲の虜に堕ちてしまっている
+	ELSEIF MARK:RANDOM_CHARANUM:快楽刻印
+		CSTR:RANDOM_CHARANUM:モブ子プロフィール２ = 口では否定しつつも、体は正直に快楽に反応してしまっているようだ
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;PRINT_DATE_Fの●年目 ■の★日の文字列を
+;DAY:0（総日数）と同じ日数に読み替える関数
+;ARGS CSTR:RANDOM_CHARANUM:モブ子プロフィール１を
+;代入して、出会った日付を割り出す使用前提
+;-------------------------------------------------
+@PRINTDATEF_TO_DAY(ARGS)
+#FUNCTION
+#DIM YEAR
+#DIM MOUTH
+#DIMS 季
+#DIM DAYS
+#DIMS カット
+#DIM TOTAL
+
+SPLIT ARGS, "：", LOCALS
+カット = %LOCALS:1%
+SPLIT カット, "年目 ", LOCALS
+カット = %LOCALS:1%
+YEAR = TOINT(LOCALS:0)
+SPLIT カット, "の月の", LOCALS
+季 = %LOCALS:0%
+カット = %LOCALS:1%
+SPLIT カット, "日", LOCALS
+DAYS = TOINT(LOCALS:0)
+SELECTCASE 季
+	CASE "春"
+		MOUTH = 0
+	CASE "夏"
+		MOUTH = 31
+	CASE "秋"
+		MOUTH = 62
+	CASE "冬"
+		MOUTH = 93
+ENDSELECT
+TOTAL = (YEAR - 1) * 124 + MOUTH + DAYS
+RETURNF TOTAL
+

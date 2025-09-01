@@ -1522,15 +1522,44 @@ RETURNF TEMP_TASTE
 @COOKING_TAKARI(ARG, 確率)
 #DIM 確率
 
-;自分の住む拠点ではたからない
-SIF CFLAG:ARG:神社在住 && AT_HOME(ARG)
-	RETURN
-;来訪していなかったら確率,来訪しているなら100%
-SIF 確率 < RAND:100 && !AT_HOME(ARG)
-	RETURN
-IF BETWEENTIME(CFLAG:ARG:来訪時間, CFLAG:ARG:帰宅時間 - 60) && AT_HOME(MASTER) && CFLAG:MASTER:現在位置 != OMANEKIBEYA() && CFLAG:ARG:現在位置 != CFLAG:MASTER:現在位置
-	CFLAG:ARG:拠点来訪 = 1
-	CFLAG:ARG:現在位置 = CFLAG:MASTER:現在位置
-	TCVAR:ARG:なるべく動かない = 1
-	PRINTFORMW 料理の気配を嗅ぎつけて%CALLNAME:ARG%がやってきた……
+;タカらない
+IF !CAN_TAKARI(ARG)
+	確率 = 0
+;来訪中なら100%
+ELSEIF AT_HOME(ARG) && !CFLAG:ARG:神社在住
+	確率 = 100
+;同じ拠点なら二分の一
+ELSEIF AT_HOME(ARG) && CFLAG:ARG:神社在住
+	確率 = 確率 * 1 / 2
 ENDIF
+
+;確率
+SIF 確率 < RAND:100
+	RETURN
+
+CFLAG:ARG:拠点来訪 = 1
+CFLAG:ARG:現在位置 = CFLAG:MASTER:現在位置
+TCVAR:ARG:なるべく動かない = 1
+PRINTFORMW 料理の気配を嗅ぎつけて%CALLNAME:ARG%がやってきた……
+
+@CAN_TAKARI(ARG)
+#FUNCTION
+;活動時間-1h外
+SIF !BETWEENTIME(CFLAG:ARG:来訪時間, CFLAG:ARG:帰宅時間 - 60)
+	RETURNF 0
+;MASTERが外
+SIF !AT_HOME(MASTER)
+	RETURNF 0
+;お招き部屋
+SIF CFLAG:MASTER:現在位置 == OMANEKIBEYA()
+	RETURNF 0
+;MASTERと同じ場所
+SIF CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置
+	RETURNF 0
+;寝てる
+SIF CFLAG:ARG:睡眠
+	RETURNF 0
+;仕事中
+SIF CFLAG:ARG:行動 == 5
+	RETURNF 0
+RETURNF 1

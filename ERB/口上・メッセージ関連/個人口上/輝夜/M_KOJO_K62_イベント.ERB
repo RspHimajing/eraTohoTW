@@ -29,8 +29,8 @@
 ;**** FlagManagement **********************************************************
 ;本口上にて使用しているCFLAG・TCVAR等
 ;CFLAG:1100 アップデート処理
-;
-;
+;TCVAR:62:351 遭遇回数
+;TCVAR:62:352 えっちもーど遭遇回数
 ;******************************************************************************
 
 ;### 口上存在判定 ###################################
@@ -46,8 +46,8 @@ RETURN 1
 @M_KOJO_COLOR_K62
 
 ;ここでSETCOLORすることで口上に色を付けられます
-;例：SETCOLOR 0xC07070
-
+;
+SETCOLOR 0Xab903d
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"UPDATE判定"
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -354,31 +354,50 @@ IF LOCAL
 
 
 		ELSEIF TALENT:恋人
-			PRINTFORML
+			SELECTCASE RAND:4
+			CASE 3
 			PRINTFORML 「――楽しかったか、なんて当たり前のことを聞かないで下さいませ」
 			PRINTFORML 柔らかく彼女は微笑んだ。
 			PRINTFORML 「旦那さまとなら、輝夜はどこでも幸せでございますよ」
 			PRINTFORMW そして、幸せそうに口にした。
+			CASE 2
+			PRINTFORML 「旦那さまは楽しめましたか？」
+			PRINTFORML 楽しめた、と言って頷く。彼女は聞くまでもなさそうな様子であった。
+			PRINTFORML 「ふふ、輝夜は旦那さまよりずーっと楽しんでしまいました」
+			PRINTFORMW 輝夜は幸せそうにそんなことを口にする。
+			CASE 1
+			PRINTFORML 「永遠亭の中でゆっくり過ごすのも良いですが、ふふ……」
+			PRINTFORML 輝夜は楽しげに微笑む。
+			PRINTFORML 「やはり旦那さまとお出かけすると、また違った良さがありますね」
+			PRINTFORMW そして、頬にキスをしてきた。
+			CASE 0
+			PRINTFORML 「……あっという間でございますね」
+			PRINTFORML 輝夜は呆然と言った。
+			PRINTFORML 「時間とは不思議なものです。輝夜も人より詳しいはずなのですが……」
+			PRINTFORMW 誰のせいでしょうか、と楽しげにこちらを見つめた。
+			ENDSELECT
 		ELSEIF TALENT:恋慕
-			IF RAND:2
+			SELECTCASE RAND:2
+			CASE 1
 			PRINTFORMW 「ふふ、それなりに楽しめたわ」
 			PRINTFORMW 「……また誘ってちょうだい」
-			ELSE
+			CASE 0
 			PRINTFORMW 「楽しかったかって？」
 			PRINTFORMW 悪戯っぽく彼女は笑う。
 			PRINTFORMW 「ふふ、あなたにはわたしがどう見えているのかしら？」
-			ENDIF
+			ENDSELECT
 		ELSEIF TALENT:思慕
-			IF RAND:2
+			SELECTCASE RAND:2
+			CASE 1
 			PRINTFORMW 「ふふ」
 			PRINTFORMW 「……何でもない」
-			ELSE
+			CASE 0
 			PRINTFORMW 「家で過ごすことが多いから、少し疲れたわね」
 			PRINTFORMW 「……でも、楽しかったわ。ありがとう」
-			ENDIF
+			ENDSELECT
 		;思慕じゃない
 		ELSE
-			PRINTFORMW 「……ふふ、また誘って頂戴」
+			PRINTFORMW 「……ふふ、悪くなかったわ。また誘って頂戴」
 		ENDIF
 	ENDIF
 		PRINTFORML
@@ -433,50 +452,235 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+			PRINTFORML
 		IF TCVAR:媚薬 || TCVAR:発情 || CFLAG:TARGET:溜まってる度 > 850
 		;分岐大変なので汎用的に。
-			IF TALENT:恋人
-			PRINTFORML 髪を額に張り付け、その美貌を紅潮させた輝夜は、こちらを認めると足早に近づいて来る。
-			PRINTFORML 「……旦那さま%UNICODE(0x2665)%」
-			PRINTFORML そしてつんと尖った突起を押しつけながら、何かを期待するように%CALLNAME:MASTER%の顔を見上げた。
-			PRINTFORMW 
-			ELSEIF TALENT:恋慕
-			PRINTFORML 髪を額に張り付け、その美貌を紅潮させた輝夜は、こちらを認めると足早に近づいて来る。
-			PRINTFORML 「……ふふ%UNICODE(0x2665)%」
-			PRINTFORML そしてつんと尖った突起を押しつけながら、何かを期待するように%CALLNAME:MASTER%の顔を見上げた。
-			PRINTFORMW 
-			ELSEIF TALENT:愛欲
-			PRINTFORML 髪を額に張り付け、その美貌を紅潮させた輝夜は、こちらを認めると小走りに近づいて来る。
-			PRINTFORML 「……%UNICODE(0x2665)%」
-			PRINTFORML そしてつんと尖った突起を押しつけながら、%CALLNAME:MASTER%に無言で何かを伝えた。
-			PRINTFORMW 
-			ELSE
-			PRINTFORML 
-			PRINTFORML 頬を火照らせた輝夜はこちらを一瞥すると、すぐに逸らした。
-			PRINTFORMW 
-			ENDIF
-		ELSEIF TALENT:恋人
-			PRINTFORMW 「旦那さま……%UNICODE(0x2665)%」
-			PRINTFORML 輝夜はこちらを認めると、会釈をして近づいて来る。
-			PRINTFORML そして幸せそうに寄り添うと、%CALLNAME:MASTER%の顔を見上げた。
-			PRINTFORMW
-		ELSEIF TALENT:恋慕
-			PRINTFORML 「……%UNICODE(0x2665)%」
-			PRINTFORML 輝夜はこちらを認めると、笑みを浮かべて近づいた。
-			PRINTFORML そして嬉しそうに袖をつまんだ。
-			PRINTFORMW 
-		ELSEIF TALENT:思慕
-			PRINTFORML 「%CALLNAME:MASTER%も来たのね」
-			PRINTFORML 輝夜は%CALLNAME:MASTER%を認めるとほんの少し頬を綻ばせる。
-			PRINTFORMW 
-		ELSEIF ABL:親密 > 4
-				PRINTFORML 「あら」
-				PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、口の端を緩めた。
-				PRINTFORMW 「どうしたの？」
-		ELSE
-				PRINTFORML 「……」
-				PRINTFORML 輝夜はこちらを一瞥すると、すぐに逸らした。
+			IF TCVAR:62:352 == 0
+				;えっちもーど遭遇一回目
+				IF TALENT:恋人
+				PRINTFORML 髪を額に張り付け、その美貌を紅潮させた輝夜は、こちらを認めると足早に近づいて来る。
+				PRINTFORML 「……旦那さま%UNICODE(0x2665)%」
+				PRINTFORML そしてつんと尖った突起を押しつけながら、何かを期待するように%CALLNAME:MASTER%の顔を見上げた。
 				PRINTFORMW 
+				ELSEIF TALENT:恋慕
+				PRINTFORML 髪を額に張り付け、その美貌を紅潮させた輝夜は、こちらを認めると足早に近づいて来る。
+				PRINTFORML 「……%UNICODE(0x2665)%」
+				PRINTFORML そしてつんと尖った突起を押しつけながら、何かを期待するように%CALLNAME:MASTER%の顔を見上げた。
+				PRINTFORMW 
+				ELSEIF TALENT:愛欲
+				PRINTFORML 髪を額に張り付け、その美貌を紅潮させた輝夜は、こちらを認めると小走りに近づいて来る。
+				PRINTFORML 「……ふふ%UNICODE(0x2665)%」
+				PRINTFORML そしてつんと尖った突起を押しつけながら、%CALLNAME:MASTER%に無言で何かを伝えた。
+				PRINTFORMW 
+				ELSEIF TALENT:思慕 || TALENT:セフレ
+				PRINTFORML 髪を額に張り付け、その美貌を紅潮させた輝夜は、こちらを認めると立ち止まる。
+				PRINTFORML 「うぅ……%UNICODE(0x2665)%」
+				PRINTFORML そして小さく唸って目を泳がせ、悩ましげに身をくねらせている。
+				PRINTFORMW 
+				ELSE
+				PRINTFORML 
+				PRINTFORML 頬を火照らせた輝夜はこちらを一瞥すると、慌てたようにすぐに逸らした。
+				PRINTFORMW 
+				ENDIF
+			ELSE
+				;二回目
+				IF TALENT:恋人
+				PRINTFORML 体が火照るのか、切羽詰まった様子の輝夜は、こちらを認めると駆けるように近づいて来る。
+				PRINTFORML 「……輝夜、我慢出来ませんから、その……」
+				PRINTFORML そして尖った乳房の突起を押しつけながら、急かすように%CALLNAME:MASTER%の顔を見上げた。
+				PRINTFORMW 
+				ELSEIF TALENT:恋慕
+				PRINTFORML 体が火照るのか、少し切羽詰まった様子の輝夜は、こちらを認めると駆けるように近づいて来る。
+				PRINTFORML 「あの……%UNICODE(0x2665)%」
+				PRINTFORML そしてつんと尖った突起を押しつけながら、せがむように%CALLNAME:MASTER%の顔を見上げた。
+				PRINTFORMW 
+				ELSEIF TALENT:愛欲
+				PRINTFORML 体が火照るのか、切羽詰まった様子の輝夜は、こちらを認めると駆けるように近づいて来る。
+				PRINTFORML 「人のいないところに連れてって……%UNICODE(0x2665)%」
+				PRINTFORML そしてつんと尖った突起を押しつけながら、囁くように%CALLNAME:MASTER%へと要求した。
+				PRINTFORMW 
+				ELSEIF TALENT:思慕 || TALENT:セフレ
+				PRINTFORML 体が火照るのか、切羽詰まった様子の輝夜は、こちらを認めると袖を引き、慌てたようにすぐに手放す。
+				PRINTFORML 「ご、ごめんなさい……%UNICODE(0x2665)%」
+				PRINTFORML そして目を泳がせ、切なげに体を抱いた。
+				PRINTFORMW 
+				ELSE
+				PRINTFORML 
+				PRINTFORML 頬を火照らせた輝夜はこちらを一瞥すると、慌てたようにすぐに逸らした。
+				PRINTFORMW 
+				ENDIF
+			ENDIF
+				TCVAR:62:352 ++
+		ELSEIF TALENT:恋人
+				IF TCVAR:62:351 == 0
+				;TCVAR:62:351は遭遇回数
+					PRINTFORML 「旦那さま……%UNICODE(0x2665)%」
+					PRINTFORML 輝夜はこちらを認めると、会釈をして近づいて来る。
+					PRINTFORMW そして幸せそうに寄り添うと、%CALLNAME:MASTER%の顔を見上げた。
+				ELSEIF TCVAR:62:351 > 5
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「どうなさいました？　今日は輝夜の前にばかり……%UNICODE(0x2665)%」
+							PRINTFORMW 輝夜は嬉しそうに身を寄せた。
+						CASE 2
+							PRINTFORMW 「……輝夜をお探しですか？」
+							PRINTFORMW 輝夜はいつの間にか後ろに立ち、楽しげに微笑んだ。
+						CASE 1
+							PRINTFORMW 「輝夜にまだ何か……？」
+							PRINTFORMW 輝夜は度々現れる%CALLNAME:MASTER%を見ながら何やら楽しげだ。
+						CASE 0
+							PRINTFORMW 「……今日は旦那さまとよく顔を合わせる日ですね」
+							PRINTFORMW 輝夜は意味深な笑みを浮かべた。
+					ENDSELECT
+				ELSE
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「……あら」
+							PRINTFORMW 輝夜は%CALLNAME:MASTER%を見ると嬉しそうに頭を下げた。
+						CASE 2
+							PRINTFORMW 「……ああ、言い忘れておりました」
+							PRINTFORMW 輝夜は思い出したように言って、現れた%CALLNAME:MASTER%に身を寄せた。
+						CASE 1
+							PRINTFORMW 「旦那さま、どうされました？」
+							PRINTFORMW 輝夜は嬉しそうに近づくと、上目遣いに%CALLNAME:MASTER%を見た。
+						CASE 0
+							PRINTFORMW 「……？」
+							PRINTFORMW 輝夜はどうされましたか、と%CALLNAME:MASTER%に近づいた。
+					ENDSELECT
+				ENDIF
+							TCVAR:62:351 ++
+		ELSEIF TALENT:恋慕
+				IF TCVAR:62:351 == 0
+					PRINTFORML 「……%UNICODE(0x2665)%」
+					PRINTFORML 輝夜はこちらを認めると、笑みを浮かべて近づいた。
+					PRINTFORMW そして嬉しそうに袖をつまんだ。
+				ELSEIF TCVAR:62:351 > 5
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「どうしたの？　今日はわたしの所にばかり……」
+							PRINTFORMW 輝夜は嬉しそうに身を寄せた。
+						CASE 2
+							PRINTFORMW 「……探しものはわたしかしら？」
+							PRINTFORMW 輝夜はいつの間にか後ろに立ち、楽しげに微笑んだ。
+						CASE 1
+							PRINTFORMW 「わたしにまだ何か用……？」
+							PRINTFORMW 輝夜は度々現れる%CALLNAME:MASTER%を見ながら何やら楽しげだ。
+						CASE 0
+							PRINTFORMW 「……今日はあなたとよく顔を合わせる日ね」
+							PRINTFORMW 輝夜は意味深な笑みを浮かべた。
+					ENDSELECT
+				ELSE
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「……あら」
+							PRINTFORMW 輝夜は%CALLNAME:MASTER%を見ると嬉しそうに微笑んだ。
+						CASE 2
+							PRINTFORMW 「……ああ、言い忘れてたわ」
+							PRINTFORMW 輝夜は思い出したように言って、現れた%CALLNAME:MASTER%に身を寄せた。
+						CASE 1
+							PRINTFORMW 「どうしたの？」
+							PRINTFORMW 輝夜は嬉しそうに近づくと、上目遣いに%CALLNAME:MASTER%を見た。
+						CASE 0
+							PRINTFORMW 「……？」
+							PRINTFORMW 輝夜は何か用かしら、と%CALLNAME:MASTER%に近づいた。
+					ENDSELECT
+				ENDIF
+							TCVAR:62:351 ++
+		ELSEIF TALENT:思慕
+				IF TCVAR:62:351 == 0
+					PRINTFORML 「あなたもいたのね」
+					PRINTFORML 輝夜は%CALLNAME:MASTER%を認めるとほんの少し頬を綻ばせる。
+					PRINTFORMW 
+				ELSEIF TCVAR:62:351 > 5
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「……今日は何だか良く会うわね」
+							PRINTFORMW 輝夜は楽しげに微笑んだ。
+						CASE 2
+							PRINTFORMW 「……探しものはわたしかしら？」
+							PRINTFORMW 輝夜はいつの間にか後ろに立ち、悪戯っぽくこちらを見つめた。
+						CASE 1
+							PRINTFORMW 「わたしにまだ何か用……？」
+							PRINTFORMW 輝夜は度々現れる%CALLNAME:MASTER%を見ながら不思議そうに首を傾げる。
+						CASE 0
+							PRINTFORMW 「……今日はあなたとよく顔を合わせる日ね」
+							PRINTFORMW 輝夜は何やら探るようにこちらを見ている。
+					ENDSELECT
+				ELSE
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「……あら」
+							PRINTFORMW 輝夜は%CALLNAME:MASTER%を見ると楽しげに微笑んだ。
+						CASE 2
+							PRINTFORMW 「……ああ、言い忘れてたわ」
+							PRINTFORMW 輝夜は思い出したように言って、現れた%CALLNAME:MASTER%に近づいた。
+						CASE 1
+							PRINTFORMW 「どうしたの？」
+							PRINTFORMW 輝夜は近づくと、上目遣いに%CALLNAME:MASTER%を見た。
+						CASE 0
+							PRINTFORMW 「……？」
+							PRINTFORMW 輝夜は立ち止まったあなたを見つめている。
+					ENDSELECT
+				ENDIF
+							TCVAR:62:351 ++
+		ELSEIF ABL:親密 > 4
+				IF TCVAR:62:351 == 0
+					PRINTFORML 「あら、いたのね」
+					PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、口の端を緩めた。
+					PRINTFORMW 「どうしたの？」
+				ELSEIF TCVAR:62:351 > 5
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「……わたしの後ろをつけているのかしら」
+							PRINTFORMW 輝夜は楽しげにからかった。
+						CASE 2
+							PRINTFORMW 「……探しものはわたしかしら？」
+							PRINTFORMW 輝夜はいつの間にか後ろに立ち、こちらを見つめた。
+						CASE 1
+							PRINTFORMW 「わたしにまだ何か用……？」
+							PRINTFORMW 輝夜は度々現れる%CALLNAME:MASTER%を見ながら不思議そうに首を傾げる。
+						CASE 0
+							PRINTFORMW 「……今日はあなたとよく顔を合わせる日ね」
+							PRINTFORMW 輝夜は何やら探るようにこちらを見ている。
+					ENDSELECT
+				ELSE
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「……あら」
+							PRINTFORMW 輝夜は%CALLNAME:MASTER%を見ると口の端を緩めた。
+						CASE 2
+							PRINTFORMW 「……ああ、さっき言い忘れてたわ」
+							PRINTFORMW 輝夜は思い出したように言って、現れた%CALLNAME:MASTER%に近づいた。
+						CASE 1
+							PRINTFORMW 「どうしたの？　そんなにうろちょろして」
+							PRINTFORMW 輝夜は近づくと、じーっと%CALLNAME:MASTER%を見つめた。
+						CASE 0
+							PRINTFORMW 「……？」
+							PRINTFORMW 輝夜は立ち止まったあなたを見つめている。
+					ENDSELECT
+				ENDIF
+							TCVAR:62:351 ++
+		ELSE
+				IF TCVAR:62:351 < 6
+					PRINTFORML 「……」
+					PRINTFORML 輝夜はこちらを一瞥すると、すぐに逸らした。
+				ELSE
+					SELECTCASE RAND:4
+						CASE 3
+							PRINTFORMW 「……何をうろちょろしているの？」
+							PRINTFORMW 輝夜は%CALLNAME:MASTER%を見ると不審そうに眉を顰めた。
+						CASE 2
+							PRINTFORMW 「……やけに現れるわね」
+							PRINTFORMW 輝夜は腕を組み、現れた%CALLNAME:MASTER%をじーっと見つめた。
+						CASE 1
+							PRINTFORMW 「……さっきから何？」
+							PRINTFORMW 輝夜は近づくと、じーっと%CALLNAME:MASTER%を見つめた。
+						CASE 0
+							PRINTFORMW 「……何か用ならさっさと話して」
+							PRINTFORMW 輝夜はまた立ち止まった%CALLNAME:MASTER%を睨んでいる。
+					ENDSELECT
+				ENDIF
+							TCVAR:62:351 ++
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -488,29 +692,59 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		IF TCVAR:媚薬 || TCVAR:発情 || CFLAG:TARGET:溜まってる度 > 850
 		;分岐大変なので汎用的に。
-			IF TALENT:恋人
-			PRINTFORML 「……%UNICODE(0x2665)%」
-			PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、腕を取って胸に押しつける。
-			PRINTFORML 「旦那さま……%UNICODE(0x2665)%」
-			PRINTFORML つんと尖った乳頭の感触を確かめさせながら、潤んだ目で%CALLNAME:MASTER%を見た。
-			PRINTFORMW 
-			ELSEIF TALENT:恋慕
-			PRINTFORML 「……%UNICODE(0x2665)%」
-			PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、腕を取って胸に押しつける。
-			PRINTFORML 「ふふ……%UNICODE(0x2665)%」
-			PRINTFORML つんと尖った乳頭の感触を確かめさせながら、潤んだ目で%CALLNAME:MASTER%を見た。
-			PRINTFORMW 
-			ELSEIF TALENT:愛欲
-			PRINTFORML 「……%UNICODE(0x2665)%」
-			PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、その腕を取って乳房を触らせる。
-			PRINTFORML 「わかるでしょ……%UNICODE(0x2665)%」
-			PRINTFORML つんと尖った乳頭の感触を確かめさせながら、熱い吐息を吐いた。
-			PRINTFORMW 
+			IF TCVAR:62:352 == 0
+				;えっちもーど遭遇一回目
+				IF TALENT:恋人
+				PRINTFORML 「……%UNICODE(0x2665)%」
+				PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、腕を取って胸に押しつける。
+				PRINTFORML 「旦那さま……%UNICODE(0x2665)%」
+				PRINTFORML つんと尖った乳頭の感触を確かめさせながら、潤んだ目で%CALLNAME:MASTER%を見た。
+				PRINTFORMW 
+				ELSEIF TALENT:恋慕
+				PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、腕を取って胸に押しつける。
+				PRINTFORML 「っ……%UNICODE(0x2665)%」
+				PRINTFORML つんと尖った乳頭の感触を確かめさせながら、潤んだ目で%CALLNAME:MASTER%を見た。
+				PRINTFORMW 
+				ELSEIF TALENT:愛欲
+				PRINTFORML 「……%UNICODE(0x2665)%」
+				PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、その腕を取って乳房を触らせる。
+				PRINTFORML 「わかるでしょ……%UNICODE(0x2665)%」
+				PRINTFORML つんと尖った乳頭の感触を確かめさせながら、熱い吐息を吐いた。
+				PRINTFORMW 
+				ELSE
+				PRINTFORML 「っ……%UNICODE(0x2665)%」
+				PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、ふるりと体を震わせた。
+				PRINTFORML 頬は紅潮し、髪が額に張り付いている。
+				ENDIF	
 			ELSE
-			PRINTFORML 「っ……%UNICODE(0x2665)%」
-			PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、ふるりと体を震わせた。
-			PRINTFORML 頬は紅潮し、髪が額に張り付いている。
-			ENDIF	
+				;二回目
+				IF TALENT:恋人
+				PRINTFORML 体が火照るのか、切羽詰まった様子の輝夜は、こちらへ駆けるように近づいて来る。
+				PRINTFORML 「……旦那さま、我慢出来ませんから、その……」
+				PRINTFORML そして尖った乳房の突起を押しつけながら、急かすように%CALLNAME:MASTER%の顔を見上げた。
+				PRINTFORMW 
+				ELSEIF TALENT:恋慕
+				PRINTFORML 体が火照るのか、少し切羽詰まった様子の輝夜は、こちらへ駆けるように近づいて来る。
+				PRINTFORML 「あの……%UNICODE(0x2665)%」
+				PRINTFORML そしてつんと尖った突起を押しつけながら、せがむように%CALLNAME:MASTER%の顔を見上げた。
+				PRINTFORMW 
+				ELSEIF TALENT:愛欲
+				PRINTFORML 体が火照るのか、切羽詰まった様子の輝夜は、こちらへ駆けるように近づいて来る。
+				PRINTFORML 「早く……%UNICODE(0x2665)%」
+				PRINTFORML そしてつんと尖った突起を押しつけながら、囁くように%CALLNAME:MASTER%へと要求した。
+				PRINTFORMW 
+				ELSEIF TALENT:思慕 || TALENT:セフレ
+				PRINTFORML 体が火照るのか、切羽詰まった様子の輝夜は%CALLNAME:MASTER%をじっと見つめる。
+				PRINTFORML 「……っ%UNICODE(0x2665)%」
+				PRINTFORML そして目を泳がせ、恥ずかしそうに自分の体を抱いた。
+				PRINTFORMW 
+				ELSE
+				PRINTFORML 
+				PRINTFORML 頬を火照らせた輝夜はこちらを一瞥すると、慌てたようにすぐに逸らした。
+				PRINTFORMW 
+				ENDIF
+			ENDIF
+				TCVAR:62:352 ++
 		ELSEIF TALENT:恋人
 			PRINTFORML 「旦那さま」
 			PRINTFORML 輝夜は%CALLNAME:MASTER%を認めると、嬉しそうに腕を取る。
@@ -647,7 +881,6 @@ RETURN 1
 ;朝起きたとき（おはよう口上）
 ;==================================================
 @M_KOJO_EVENT_K62_2(ARG,ARG:1)
-CALL MESSAGE_GOODMONING(ARG,ARG:1)
 ;口上主はTARGET
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
@@ -666,7 +899,7 @@ IF LOCAL
 		IF TALENT:恋人
 			PRINTFORML 「……あ」
 			PRINTFORML 輝夜は寝ぼけ眼を開くと、%CALLNAME:MASTER%を見て恥ずかしそうに身を起こす。
-			PRINTFORML 「おはようございます、旦那さま」
+			PRINTFORML 「おはようございます、だんなさま……」
 			PRINTFORML そして寝顔を見られていた照れを隠すように、頬に手を添え、ちゅ、と軽く口付けた。
 			PRINTFORMW 
 		ENDIF
@@ -678,9 +911,29 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		;大雨,台風（小鈴口上より流用）
+		IF GROUPMATCH(天候, 5) || FLAG:異常気象 == 9
+				PRINTFORML 
+				PRINTFORMW ――外に響いているのは荒々しい雨音。
+		;雨,霧雨,霧
+		ELSEIF GROUPMATCH(天候, 4, 6, 7)
+				PRINTFORML 
+				PRINTFORMW ――しとしとと、軒下から垂れる水滴の音が響いている。
+		;吹雪,猛吹雪
+		ELSEIF GROUPMATCH(天候, 9) || FLAG:異常気象 == 10
+				PRINTFORML 
+				PRINTFORMW ――風の音。ひんやりとした空気がどこかから滑り込む。
+		;雪,細雪,霧雪,みぞれ,あられ
+		ELSEIF GROUPMATCH(天候, 8, 10, 11, 12, 13)
+				PRINTFORML 
+				PRINTFORMW ――外は銀世界。静寂というべき世界には呼気が二つ。
+		ELSE
+				PRINTFORML 
+				PRINTFORMW ――外では小鳥の遊ぶ声が響いていた。
+			ENDIF
 		IF TALENT:恋人
 		;勃起させるだけさせる子。
-			SELECTCASE RAND:5
+			SELECTCASE RAND:7
 			CASE 0
 				PRINTFORML
 				PRINTFORML 「あら、お目覚めですね」
@@ -745,6 +998,20 @@ IF LOCAL
 				BASE:MASTER:勃起 = 1500
 				CFLAG:TARGET:溜まってる度  += 500
 				PALAM:TARGET:欲情 += 10000
+			CASE 5
+				PRINTFORML
+				PRINTFORML 「おはようございます……」
+				PRINTFORML 目を覚まして身じろぎすると、隣の輝夜が少しふにゃふにゃとした声で挨拶した。
+				PRINTFORML 「……ふふ、だんなさま」
+				PRINTFORML そして寝ぼけた様子でぎゅう、と%CALLNAME:MASTER%の体を抱きしめる。
+				PRINTFORMW %CALLNAME:MASTER%はその頬を軽くつまんでやった。
+			CASE 6
+				PRINTFORML
+				PRINTFORML 「お目覚めですか？」
+				PRINTFORML 目を覚ますと、輝夜が隣からじっと%CALLNAME:MASTER%を見つめていた。
+				PRINTFORML 「……おはようございます、旦那さま」
+				PRINTFORML そして輝夜は静かに頬へ口付けする。
+				PRINTFORMW 穏やかな目覚めであった。
 			ENDSELECT
 		ELSEIF TALENT:恋慕
 			SELECTCASE RAND:4
@@ -791,6 +1058,7 @@ IF LOCAL
 				CFLAG:TARGET:溜まってる度  += 100
 			ENDSELECT
 		ENDIF
+				PRINTFORML 
 		RETURN 1
 	ENDIF
 	;その他
@@ -1544,7 +1812,7 @@ IF LOCAL
 		PRINTFORML
 		IF TCVAR:媚薬 || TCVAR:発情 || CFLAG:TARGET:溜まってる度 > 850
 		;えっちしたかどうかで分岐。
-				IF EX:膣内精液 > 10 || EX:アナル内精液 > 10
+				IF EX:膣内精液 > 0 || EX:アナル内精液 > 0
 					IF TALENT:恋人
 						PRINTFORML 「輝夜はいやらしい子です……%UNICODE(0x2665)%」
 						PRINTFORML 押し倒した輝夜は欲情を露わにあなたを見つめ、火照った息をつく。
@@ -2920,35 +3188,136 @@ RETURN 1
 ;口上主はLOCALS or RESULT
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 IF LOCAL
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
 	;通常帰宅
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML 
+		IF TALENT:恋人
+			SELECTCASE RAND:2
+			CASE 1
+			PRINTFORML 「……もう遅いですね」
+			PRINTFORML 輝夜はふと空を眺め嘆息する。
+			PRINTFORML 「旦那さま、今日は先に失礼致します」
+			PRINTFORMW そして、深々と頭を下げた。
+			CASE 0
+			PRINTFORML 「ふぁ……、ぁ、申し訳ありません」
+			PRINTFORML 輝夜は小さな欠伸を漏らし、恥ずかしそうに目を泳がせる。
+			PRINTFORML 「これ以上輝夜が間抜けな顔を見せてしまわないよう、今日はこれで失礼します……」
+			PRINTFORMW そして頭を下げると帰っていった
+			ENDSELECT
+		ELSEIF TALENT:恋慕
+			SELECTCASE RAND:2
+			CASE 1
+			PRINTFORML 「……もう遅いわね」
+			PRINTFORML 輝夜はふと空を眺め嘆息する。
+			PRINTFORML 「今日は先に失礼するわ。少し眠たくなって来ちゃったから」
+			PRINTFORMW そして苦笑すると輝夜はひらひらと手を振り去っていった。
+			CASE 0
+			PRINTFORML 「ふぁ……、ぁ……」
+			PRINTFORML 輝夜は小さな欠伸を漏らし、恥ずかしそうに目を泳がせる。
+			PRINTFORML 「……間抜けな顔を見せないうちに、今日は退散させてもらうわ」
+			PRINTFORMW そして嘆息すると踵を返した。
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+			CASE 1
+			PRINTFORML 「……眠たくなってきたわ」
+			PRINTFORML 輝夜は月の傾きを眺め、%CALLNAME:MASTER%を見る。
+			PRINTFORML 「あなたもあんまり夜更かししないことね」
+			PRINTFORMW そして輝夜は去っていった。
+			CASE 0
+			PRINTFORML 「はぁ……そろそろ帰って寝ようかしら」
+			PRINTFORML 輝夜はしなやかに体を伸ばしてこちらを見る。
+			PRINTFORML 「……夜更かしは体に悪いわよ」
+			PRINTFORMW どの口が言うのか、自分の事は棚上げに輝夜は帰っていった。
+			ENDSELECT
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
-	;デート中帰宅
+	;デート中帰宅＠クラピ構文参考にしたえーきさま構文を参考に。
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORML 
+		IF CFLAG:現在位置 == OMANEKIBEYA()
+			IF CFLAG:うふふ
+				;邪魔にならないよう表示しない
+				RETURN 1
+			ELSEIF TALENT:恋人
+				PRINTFORML 「流石に少し眠たくなってきましたね」
+				PRINTFORMW 輝夜は長い睫毛を揺らして、お開きの時間でしょうか、と%CALLNAME:MASTER%に言った。
+			ELSE
+				PRINTFORML 「流石に眠たくなってきたわね」
+				PRINTFORMW 輝夜は長い睫毛を揺らして、お開きの時間かしら、と%CALLNAME:MASTER%に言った。
+					;泊まれる
+					SIF !TCVAR:(CFLAG:MASTER:お招き):連泊禁止 && NEMUKE() < 720
+						PRINTFORMW そして言いながらも、お泊まりを期待するように%CALLNAME:MASTER%を見つめている。
+			ENDIF
+		ELSEIF TALENT:恋人
+			SELECTCASE RAND:2
+			CASE 1
+			PRINTFORML 「……旦那さま」
+			PRINTFORML 輝夜はそう呼ぶと、頬に口付け少し寂しげに微笑んだ。
+			PRINTFORML 「その、外泊は永琳に叱られてしまうので……今日はこれで」
+			PRINTFORMW 申し訳ありません、と頭を下げた。
+			CASE 0
+			PRINTFORML 「旦那さまといると一日があっという間ですね」
+			PRINTFORML 輝夜は空を見上げて困ったように笑い、名残惜しむように身を寄せた。
+			PRINTFORML 「この時間が永遠に続けば良いのですが、ふふ、困ったものです」
+			PRINTFORMW そして頬に口付けた。
+			ENDSELECT
+		ELSEIF TALENT:恋慕
+			SELECTCASE RAND:2
+			CASE 1
+			PRINTFORML 「……そろそろ夜も遅いわね」
+			PRINTFORML 輝夜は頬に口付け少し寂しげに微笑んだ。
+			PRINTFORML 「永琳に叱られちゃうもの。今日はこれでお開きにしましょ」
+			PRINTFORMW また誘ってね、と輝夜は頬に口付けた。
+			CASE 0
+			PRINTFORML 「一日があっという間」
+			PRINTFORML 輝夜は空を見上げて困ったように笑い、名残惜しむように身を寄せた。
+			PRINTFORML 「出来るなら、この時間を永遠にしたい気分かしら」
+			PRINTFORMW そしてぎゅう、と%CALLNAME:MASTER%の腕を抱いた。
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+			CASE 1
+			PRINTFORML 「……もう真っ暗だわ」
+			PRINTFORML 輝夜は言って、%CALLNAME:MASTER%を見つめる。
+			PRINTFORML 「今日はこれでお開きにしましょうか。……ふふ、それなりに楽しめたわ」
+			PRINTFORMW そして輝夜は微笑んだ。
+			CASE 0
+			PRINTFORML 「流石に眠たくなってきたわね」
+			PRINTFORML 輝夜はしなやかに体を伸ばしてこちらを見る。
+			PRINTFORML 「……永琳に叱られちゃうわ。今日はお開き……また誘ってちょうだい」
+			PRINTFORMW そして、気晴らしにはなったわ、と楽しげに輝夜は言った。
+			ENDSELECT
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;玄関先でお見送り
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-		PRINTFORML 「また、今度ね」
+		IF TALENT:恋人
+			PRINTFORMW 「ありがとうございます、旦那さま。わざわざ送って頂いて」
+			PRINTFORMW 輝夜は果報者ですね、と微笑んだ。
+		ELSEIF TALENT:恋慕
+			PRINTFORMW 「……ありがとう。わざわざ送ってくれて」
+			PRINTFORMW  とっても楽しかったわ、と輝夜は微笑んだ。
+		ELSE
+			PRINTFORMW 「紳士的にどうも。ここまででいいわ」
+			PRINTFORMW また誘ってね、と輝夜は楽しげに言った。
+		ENDIF
 		RETURN 1
 	ENDIF
 ENDIF
@@ -2980,7 +3349,6 @@ IF LOCAL
 			PRINTFORML 理性では分かっていても、感情は消えることなく胸の内を蝕む。
 			PRINTFORML 「……旦那さま」
 			PRINTFORMW 何も考えずにそう呼べたなら、どれだけ幸せなことだろうか。
-				ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2994,7 +3362,7 @@ IF LOCAL
 			PRINTFORML 「……恋かしら」
 			PRINTFORML 輝夜は笑った。馬鹿にするように。
 			PRINTFORML けれど、心のどこかで否定できない自分を恐れた。
-		PRINTFORML 
+			PRINTFORML 
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -3039,6 +3407,7 @@ IF LOCAL
 		PRINTFORML 自覚していても、溺れていく体には逆らえない。日に日に、行為への抵抗が薄れていくことを実感していた。
 		RETURN 1
 	ENDIF
+ENDIF
 RETURN 1
 ;==================================================
 ;調教終了時に自慰
@@ -3188,7 +3557,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;我慢
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 7
 		PRINTFORML 
@@ -3428,42 +3797,165 @@ IF LOCAL
 ENDIF
 
 ;==================================================
-;相手からデートのお誘い
+;相手からデートのお誘い　くらぴ構文お借りしました
 ;==================================================
 @M_KOJO_EVENT_K62_27(ARG,ARG:1)
 ;口上主はLOCAL
 ;ARG:1は目的地
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
 	SELECTCASE ARG
+	CASE 0
 		;-------------------------------------------------
-		CASE 0
 		;誘い文句
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			IF TALENT:恋人
+				PRINTFORML 「旦那さま、少しお出かけしませんか？」
+					SELECTCASE STR:(5000 + ARG:1)
+					CASE "博麗神社"
+						PRINTFORMW 「今日は博麗神社の方に行きたいのですが……」
+					CASE "命蓮寺"
+						PRINTFORMW 「少し命蓮寺に用事があるのですが……」
+					CASE "人間の里"
+						PRINTFORMW 「旦那さまと里をぶらりと歩きたいのですが……」
+					CASE "霧の湖～紅魔館"
+						PRINTFORMW 「湖を見に行きたいのですが……」
+					CASE "迷いの竹林"
+						PRINTFORMW 「旦那さまに新しい盆栽を見て頂きたいのですが……」
+					CASE "魔法の森"
+						PRINTFORMW 「ふふ、魔法の森でキノコ狩りだとか……」
+					CASE "三途の川～冥界"
+						PRINTFORMW 「三途の川で、渡し船観光だとか……」
+					CASE "妖怪の山 (山麓)"
+						PRINTFORMW 「たまには山の空気を感じてみようかと思うのですが……」
+					CASE "妖怪の山 (山頂)"
+						PRINTFORMW 「眺めの良いところに行きたいのですが……」
+					CASE "地底"
+						PRINTFORMW 「地底探検だとか……」
+					CASE "夢の世界～月"
+						PRINTFORMW 「もう大丈夫のようですし、お忍びで月の都に行こうかと思っているのですが……」
+					ENDSELECT
+			ELSE
+				PRINTFORML 「暇ならわたしに少し付き合ってくれないかしら？」
+					SELECTCASE STR:(5000 + ARG:1)
+					CASE "博麗神社"
+						PRINTFORMW 「今日は博麗神社に行こうと思っているの」
+					CASE "命蓮寺"
+						PRINTFORMW 「命蓮寺にちょっとした用があって」
+					CASE "人間の里"
+						PRINTFORMW 「里で甘い物を食べたいのよ」
+					CASE "霧の湖～紅魔館"
+						PRINTFORMW 「湖を見に行きたいの」
+					CASE "迷いの竹林"
+						PRINTFORMW 「新しい盆栽を見てもらいたいのだけれど……」
+					CASE "魔法の森"
+						PRINTFORMW 「ふふ、魔法の森でキノコ狩りだとか……」
+					CASE "三途の川～冥界"
+						PRINTFORMW 「三途の川で、渡し船観光だとか……」
+					CASE "妖怪の山 (山麓)"
+						PRINTFORMW 「たまには山の空気を感じてみようかと思って……」
+					CASE "妖怪の山 (山頂)"
+						PRINTFORMW 「眺めの良いところに案内して欲しいのよ」
+					CASE "地底"
+						PRINTFORMW 「地底探検だとか……」
+					CASE "夢の世界～月"
+						PRINTFORMW 「もう大丈夫みたいだし、お忍びで月の都に行こうかと思っているのだけれど……」
+					ENDSELECT
+			ENDIF
 			RETURN 1
 		ENDIF
+	CASE 1
 		;-------------------------------------------------
-		CASE 1
 		;受けた
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			IF TALENT:恋人
+				PRINTFORMW 「ふふ、では決まり、ですね」
+			ELSEIF TALENT:恋慕
+				PRINTFORMW 「ふふ、じゃあ決まりね」
+			ENDIF
 			RETURN 1
 		ENDIF
+	CASE 2
 		;-------------------------------------------------
-		CASE 2
 		;断った
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
+			IF TALENT:恋人
+				PRINTFORML 「……そうですか」
+				PRINTFORMW 輝夜は少し悲しげに目を伏せている。
+			ELSE
+				PRINTFORML 「……、無理にとは言わないけれど」
+				PRINTFORMW 輝夜は少し唇を尖らせている。
+			ENDIF
+			RETURN 1
+		ENDIF
+	CASE 3
+		;-------------------------------------------------
+		;部屋に誘われた
+		;記入チェック（=0, 非表示、1, 表示）
+		LOCAL:1 = 1
+		;-------------------------------------------------
+		IF LOCAL:1
+			IF TALENT:恋人
+				PRINTFORML 「……旦那さま」
+					SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「輝夜の部屋に来ませんか？」
+					CASE 1
+						PRINTFORMW 「輝夜の部屋でゆっくりしませんか？」
+					CASEELSE
+						PRINTFORMW 「輝夜、その……少し落ち着ける場所に行きたいのですが……」
+					ENDSELECT
+			ELSE
+				PRINTFORML 「……ねぇ」
+					SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「わたしの部屋で話さない？」
+					CASE 1
+						PRINTFORMW 「少し疲れちゃったの。このままわたしの部屋に来ない？」
+					CASEELSE
+						PRINTFORMW 「ここはちょっと騒がしいわね。……わたしの部屋に来ない？　とっても静かよ」
+					ENDSELECT
+			ENDIF
+			RETURN 1
+		ENDIF
+	CASE 4
+		;-------------------------------------------------
+		;部屋に誘われたのを受けた
+		;記入チェック（=0, 非表示、1, 表示）
+		LOCAL:1 = 1
+		;-------------------------------------------------
+		IF LOCAL:1
+			IF TALENT:恋人
+				PRINTFORMW 「……ふふ、では行きましょうか」
+			ELSE
+				PRINTFORMW 「……ふふ、じゃあ行きましょ」
+			ENDIF
+			RETURN 1
+		ENDIF
+	CASE 5
+		;-------------------------------------------------
+		;部屋に誘われたのを断った
+		;記入チェック（=0, 非表示、1, 表示）
+		LOCAL:1 = 1
+		;-------------------------------------------------
+		IF LOCAL:1
+			IF TALENT:恋人
+				PRINTFORMW 「……旦那さまのいじわる。……いえ、何でもありません」
+			ELSE
+				PRINTFORMW 「……むぅ」
+			ENDIF
 			RETURN 1
 		ENDIF
 	ENDSELECT
@@ -3595,7 +4087,11 @@ IF LOCAL
 	LOCAL:1 = 0
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		RETURN 1
+			IF TALENT:恋人
+				PRINTFORMW 「っ、旦那さま！」
+			ELSE
+				PRINTFORMW 「っ、もう……！」
+			ENDIF
 	ENDIF
 	;-------------------------------------------------
 	;泣かせてしまった　[臆病]持ち

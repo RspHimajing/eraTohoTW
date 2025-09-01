@@ -31,6 +31,7 @@
 ;
 ;TCVAR:350 MASTERの射精カウンタ　EX:MASTER:射精で参照するとほかの子とシて射精した回数も含まれちゃうからね。
 ;TCVAR:351 弾幕勝負イベント・ハンデ管理用変数
+;TCVAR:352 
 ;
 ;******************************************************************************
 
@@ -105,6 +106,22 @@ IF !CFLAG:65:1001
 		GOTO INPUT_LOOP_K65_BS
 	ENDIF
 ENDIF
+
+;ITEM:ルナシューター養成ギプス実装にともなう
+;既プレイヤーさん用の処理
+IF ITEM:ルナシューター養成ギプス < 1 && CFLAG:65:1800 > 2
+	PRINTFORML 
+	PRINTFORMW 拙作TW椛口上で遊んでいただき、誠にありがとうございます。
+	PRINTFORML 
+	PRINTFORML era The World4.750アップデートにおける『ルナシューター養成ギプス』のアイテム化に伴い、
+	PRINTFORMW 椛との弾幕勝負時のイベントを一部巻き戻しさせていただきます。
+	PRINTFORML
+	PRINTFORML この状態で椛と再度弾幕勝負を行っていただければ、
+	PRINTFORMW 『ルナシューター養成ギプス』取得イベントが発生するはずです。
+	PRINTFORML 
+	PRINTFORMW 「今後ともよろしくお願いしますね、%CALLNAME:MASTER%さん！！」
+	CFLAG:65:1800 = 2
+ENDIF
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -145,7 +162,7 @@ IF CFLAG:行動 == 5
 	PRINTFORML 
 	PRINTFORML %CALLNAME:MASTER%から向けられる好奇の視線に気づいたのか、彼女は不意に緋色の瞳をこちらへ向け、会釈した。
 	PRINTFORML あまりにも自然で楚々とした所作に、思わず会釈を返してしまう。
-	PRINTFORML 慣れ切った動きから考えれば、彼女は長らく哨戒任務に就いているのかもしれない。
+	PRINTFORMW 慣れ切った動きから考えれば、彼女は長らく哨戒任務に就いているのかもしれない。
 	PRINTFORML
 	PRINTFORML %CALLNAME:MASTER%は白狼天狗の少女に初対面の挨拶をした。
 	PRINTFORML 「これはどうも、はじめまして…ご丁寧なあいさつ、ありがとうございます」
@@ -1047,7 +1064,7 @@ RETURN 1
 ;口上主はTARGET
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 
 IF LOCAL
@@ -1056,19 +1073,37 @@ IF LOCAL
 	;-------------------------------------------------
 	;追い出された
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「…………」
+				PRINTFORML 「……！？！？！？」
+				PRINTFORMW 椛は目を白黒させてから、訳の分からないことを叫んで%CALLNAME:MASTER%を追い出した…
+			CASE 1
+				PRINTFORML 「……っ！！！」
+				PRINTFORML 「即刻ここから立ち去ってください！さもないと……」
+				PRINTFORMW 椛の指先から淡い光が立ち上る。早々に去ったほうがよさそうだ。
+		ENDSELECT
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;目が合った（追い出されない）
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORML
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「……%CALLNAME:MASTER%さんですか」
+				PRINTFORML 「…ここ、空いてますから」
+				PRINTFORMW ほのかに肌を上気させた椛がぽつりと言った。
+			CASE 1
+				PRINTFORML 「……っ！！！」
+				PRINTFORML 「ああ、%CALLNAME:MASTER%さんですか。びっくりしたぁ…」
+				PRINTFORMW 椛は肩を撫でおろし、湯船に再び浸かった。追い出す気はないようだ。
+		ENDSELECT
 		RETURN 1
 	ENDIF
 	;その他
@@ -1586,17 +1621,24 @@ RETURN 1
 ;口上主はARG
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
+;--------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
 	;認められる
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORML
+		PRINTFORML 「…ありがとうございます！！じゃあ、さっそく荷物をまとめてきますね！」
+		PRINTFORML 椛はぱぁっと笑みを浮かべて妖怪の山へ駆けて行った。
+		PRINTFORMW 彼女の背後で元気にはためく尻尾が、その喜びをわかりやすく表している。
+		PRINTFORML 
+		PRINTFORML 「山を出るのは、少しドキドキしますが…」
+		PRINTFORML 「%CALLNAME:MASTER%さんと一緒の場所に住めることが、何よりも一番ドキドキしますね」
+		PRINTFORMW 少しはにかむと、椛はきゅっと%CALLNAME:MASTER%の手を握った。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -1664,10 +1706,32 @@ IF LOCAL
 	;-------------------------------------------------
 	;恋慕取得
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+		PRINTFORMW ふと気づくと、%GET_MAPNAME(MAIN_MAP)%の方に目が行ってしまう。
+		PRINTFORML 
+		PRINTFORMW 仕事をしていても。
+		PRINTFORMW 友達と語らう時も。
+		PRINTFORMW こうして、寝床に入っていても。
+		PRINTFORMW どこか視線の端に、\@ TALENT:MASTER:性別 == 2 ? 彼 # 彼女 \@の姿を探してしまう。
 		PRINTFORML
+		PRINTFORMW そうして、\@ TALENT:MASTER:性別 == 2 ? 彼 # 彼女 \@と楽しく話せた日には、その会話を何度も反芻したり。
+		PRINTFORMW \@ TALENT:MASTER:性別 == 2 ? 彼 # 彼女 \@が他のだれかと楽しそうに話しているのを視た日には、少し不機嫌になってしまったり。
+		PRINTFORMW 知れず知れず%CALLNAME:MASTER%を意識している自分がもどかしくて、やるせなくて。
+		PRINTFORML 
+		PRINTFORMW ……でも。
+		PRINTFORMW そんなもどかしい、やるせない気持ちを楽しんでいる自分がいて。
+		PRINTFORMW 寝床でまどろみながらも%CALLNAME:MASTER%の姿を探して、心を弾ませていて。
+		PRINTFORML
+		PRINTFORMW 「……好き」
+		PRINTFORML 
+		PRINTFORMW 「%CALLNAME:MASTER%さんが、好き」
+		PRINTFORMW 口にしてみると、この言葉が驚くほどに心の底へストンと落ちて、温かい気持ちになる。
+		CALL HPH_PRINT,@"「……ふふ、%CALLNAME:MASTER%さんが好き……HPH」","W"
+		PRINTFORMW 椛はその夜、自らの中に育っていた恋心を自覚しながら、幸せな眠りについた。
+		PRINTFORML
+		PRINTFORMW 最近よそ見が多すぎると上司に苦言を呈されたのは、また別のお話。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2100,6 +2164,7 @@ IF LOCAL
 		LOCAL:1 = 0
 		;-------------------------------------------------
 		IF LOCAL:1
+			
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
