@@ -84,7 +84,7 @@ IF TIME > TIME:3
 	;(天候パッチ)1日予報を行う
 	CALL WEATHER_FORECAST_1DAY
 	;宴会の参加者決定
-	SIF FLAG:3 && FLAG:宴会開催フラグ != 98 && FLAG:宴会開催フラグ != 99 && DAY >= FLAG:開始日
+	SIF FLAG:3 && 宴会開始日判定()
 		CALL ENKAI_ENTRY
 ENDIF
 
@@ -257,6 +257,18 @@ BASE:MASTER:精力 = MIN(MAXBASE:MASTER:精力,BASE:MASTER:精力)
 BASE:MASTER:勃起 = MIN(1000 * BASE:MASTER:体力 / MAXBASE:MASTER:体力,1000)
 ;DEBUGPRINTFORM 体力{MAXBASE:MASTER:体力 * 睡眠時間 / 2 / (480 -120 * TALENT:MASTER:回復速度)}回復
 CFLAG:MASTER:徹夜 = 0
+
+IF 0 > BASE:MASTER:精力
+	BASE:MASTER:気力 += BASE:MASTER:精力 * 5
+	IF 0 > BASE:MASTER:気力
+		PRINTFORMW 昨日の無茶な射精の反動なのか調子が悪い……
+		BASE:MASTER:体力 += BASE:MASTER:気力
+		BASE:MASTER:気力 = 0
+	ELSE
+		PRINTFORMW 昨日の無茶な射精の反動なのか疲れが抜け切れていない
+	ENDIF
+	BASE:MASTER:精力 = 0
+ENDIF
 
 ;依頼の発生と消滅
 CALL IRAI_HAPPEN
@@ -488,7 +500,7 @@ IF FESTIVAL() != ""
 	PRINTFORML 今日は%FESTIVAL()%だ。
 	CALL SEASONAL_MORNING
 ENDIF
-IF FLAG:開始日 - DAY <= 0 && FLAG:宴会開催フラグ
+IF DAY == FLAG:開始日 && FLAG:宴会開催フラグ
 ;宴会日
 	PRINTFORM 今日は
 	CALL 宴会予定表示
@@ -503,6 +515,9 @@ IF FLAG:開始日 - DAY <= 0 && FLAG:宴会開催フラグ
 			ENDIF
 		NEXT
 	ENDIF
+ELSEIF DAY > FLAG:開始日 && FLAG:宴会開催フラグ
+	CALL ENKAI_END()
+	PRINTFORML %EnkaiTitle%は終了しました
 ENDIF
 IF CHILD_HAPPY_BIRTHDAY(CNT_BIRTHDAY, NAME_CHILD, AGE_CHILD)
 	PRINTFORM 今日は 

@@ -1332,7 +1332,7 @@ ENDIF
 積乱雲位置 = %GET_LOCATION_CUMULUS()%
 
 [IF_DEBUG]
-	DEBUGPRINTFORML %GET_MONTH()% {DAY:3}日 第{GET_TERM()}ターム %時刻表示(TIME)%
+	DEBUGPRINTFORML %GET_MONTH()% {DAY:3}日 第{GET_TERM()}ターム %時刻表示(TIME)% %GET_NAME_WEATHER_TIMEZOME()%
 	IF IS_RAINY_SEASON1:0 == 1 && IS_RAINY_SEASON1:1 == 1
 		DEBUGPRINTFORML 梅雨末期
 	ELSEIF IS_RAINY_SEASON1:0 == 1
@@ -1340,8 +1340,23 @@ ENDIF
 	ELSEIF IS_RAINY_SEASON2 == 1
 		DEBUGPRINTFORML 秋雨
 	ENDIF
+	SELECTCASE YEAR_WEATHER_CONTROL
+		CASE 4
+			DEBUGPRINTFORML 長期天候傾向［4 確定通常］
+		CASE 3
+			DEBUGPRINTFORML 長期天候傾向［3 ラニーニャ現象］
+		CASE 2
+			DEBUGPRINTFORML 長期天候傾向［2 エルニーニョ現象］
+		CASE 1
+			DEBUGPRINTFORML 長期天候傾向［1 通常］
+		CASE 0
+			DEBUGPRINTFORML 長期天候傾向［0 未設定］
+		CASEELSE
+			DEBUGPRINTFORML 長期天候傾向［{YEAR_WEATHER_CONTROL} エラー］
+	ENDSELECT
 	DEBUGPRINTFORML 寒気の強さ {POWER_COLD_AIR}
 	DEBUGPRINTFORML 暖気の強さ {POWER_WARM_AIR}
+	DEBUGPRINTFORML 大気安定度 {ATMOSPHERIC_INSTABILITY}
 	
 	SELECTCASE NOW_WEATHER_CONTROL
 		CASE 1
@@ -1375,13 +1390,17 @@ ENDIF
 		CASE 15
 			DEBUGPRINTFORML 現在天候傾向 [15 梅雨・秋雨(梅雨末期・秋雨+台風接近)・先駆降雨帯発生時の天気]
 		CASE 16
-			DEBUGPRINTFORML 現在天候傾向 [16 台風接近時の天気(基本)]
+			DEBUGPRINTFORML 現在天候傾向 [16 台風接近時の天気(強風域)]
 		CASE 17
 			DEBUGPRINTFORML 現在天候傾向 [17 台風接近時の天気(台風の目)]
 		CASE 18
 			DEBUGPRINTFORML 現在天候傾向 [18 霧の天気]
 		CASE 19
 			DEBUGPRINTFORML 現在天候傾向 [19 疑似好天]
+		CASE 20
+			DEBUGPRINTFORML 現在天候傾向 [20 集中豪雨時の天気]
+		CASE 21
+			DEBUGPRINTFORML 現在天候傾向 [21 台風接近時の天気(暴風域・最接近)]
 		CASEELSE
 			DEBUGPRINTFORML 現在天候傾向 [エラー]
 	ENDSELECT
@@ -1418,10 +1437,20 @@ ENDIF
 			DEBUGPRINTFORML 　　強風域通過 　%GET_MONTH(TIME_PASSAGE_WIND_ZONE_TYPHOON:0)% {TIME_PASSAGE_WIND_ZONE_TYPHOON:1}日 %時刻表示(TIME_PASSAGE_WIND_ZONE_TYPHOON:2)%
 		ENDIF
 		SIF IS_TYPHOON:0 && IS_COLD_LOW
-			DEBUGPRINTFORM 　　備考:迷走台風
+			DEBUGPRINTFORML 　　備考:迷走台風
 		SIF IS_TYPHOON:3 == 1
-			DEBUGPRINTFORM 　　備考:先駆降雨帯発生
+			DEBUGPRINTFORML 　　備考:先駆降雨帯発生
+		SIF IS_TYPHOON:1 >= 5 && POWER_COLD_AIR == 1 && POWER_WARM_AIR >= 5 && GET_LOCATION_AREA_TYPHOON() == 1
+			DEBUGPRINTFORML 　　備考:颶風フラグオン
 	ENDIF
+	
+	IF IS_LINER_RAINBAND:0
+		DEBUGPRINTFORML 線状降水帯発生 継続時間{IS_LINER_RAINBAND:1}
+		
+		DEBUGPRINTFORML 　　勢力圏突入 　%GET_MONTH(TIME_ENTER_TERRITORY_LINER_RAINBAND:0)% {TIME_ENTER_TERRITORY_LINER_RAINBAND:1}日 %時刻表示(TIME_ENTER_TERRITORY_LINER_RAINBAND:2)%
+		DEBUGPRINTFORML 　　勢力圏通過 　%GET_MONTH(TIME_PASSAGE_LINER_RAINBAND:0)% {TIME_PASSAGE_LINER_RAINBAND:1}日 %時刻表示(TIME_PASSAGE_LINER_RAINBAND:2)%
+	ENDIF
+	
 	IF IS_SoJ_LOW == 2
 		DEBUGPRINTFORML 二つ玉低気圧発生
 		DEBUGPRINTFORML 　　勢力圏突入 　%GET_MONTH(TIME_ENTER_TERRITORY_SoJ_LOW:0)% {TIME_ENTER_TERRITORY_SoJ_LOW:1}日 %時刻表示(TIME_ENTER_TERRITORY_SoJ_LOW:2)%
@@ -1502,6 +1531,26 @@ ENDIF
 				DEBUGPRINTFORML 　　通過 　　　%時刻表示(TIME_PASSAGE_CUMULUS)%
 			ENDIF
 	ENDSELECT
+	DEBUGPRINTFORML 連続降水カウンター　 {CONTINUOUS_RAINFALL}
+	DEBUGPRINTFORML 寒気による作物被害量 {AMOUNT_COLD_CROP_DAMAGE}
+	SIF IS_COLD_CROP_DAMAGE >= 1
+		DEBUGPRINTFORML 冷害発生 {IS_COLD_CROP_DAMAGE}
+	SIF IS_STORM_CROP_DAMAGE >= 1
+		DEBUGPRINTFORML 風害発生 {IS_STORM_CROP_DAMAGE}
+	SIF IS_FLOOD_CROP_DAMAGE >= 1
+		DEBUGPRINTFORML 水害発生 {IS_FLOOD_CROP_DAMAGE}
+	DEBUGPRINTFORML 連続降雪カウンター　 {CONTINUOUS_SNOWFALL}
+	DEBUGPRINTFORML 積雪量　　　　　　　 {SNOW_COVERAGE}
+	SELECTCASE POSSIBLITY_AVALANCHE
+		CASE 1
+			DEBUGPRINTFORML 　　雪崩発生フラグ：表層雪崩
+		CASE 2
+			DEBUGPRINTFORML 　　雪崩発生フラグ：全層雪崩
+	ENDSELECT
+	SIF GET_HEAT_THUNDERSTORM() == 1
+		DEBUGPRINTFORML 熱雷発生フラグ
+	SIF GET_FRONTAL_THUNDERSTORM() == 1
+		DEBUGPRINTFORML 界雷発生フラグ
 [ENDIF]
 
 IF 地底 == 1
@@ -1530,7 +1579,7 @@ SELECTCASE TIME:0
 	;AM4~6　早朝
 	CASE 240 TO 359
 		SELECTCASE TIME:5
-			CASE IS < 3
+			CASE IS <= 3
 				IF 低気圧位置 == "台風最接近"
 					PRINTW 雲が辺りを高速で飛び回っている
 					PRINTL 
@@ -1554,11 +1603,11 @@ SELECTCASE TIME:0
 	;AM6~8　正午前
 	CASE 360 TO 479
 		SELECTCASE TIME:5
-			CASE IS < 3
+			CASE IS <= 3
 				IF 低気圧位置 == "台風勢力圏"
 					PRINTW いつもより赤く鮮やかな朝焼けだ
 					PRINTL 
-				ELSEIF 低気圧位置 == "寒冷渦遠方" || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
+				ELSEIF (低気圧位置 == "寒冷渦遠方" && TIME_ENTER_TERRITORY_COLD_LOW:1 == DAY:3 && TIME_ENTER_TERRITORY_COLD_LOW:2 <= TIME:0 + 300) || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
 					PRINTW 明け行く空の彼方には壁みたいに連なった雲が見える
 					PRINTL 
 				ELSEIF 低気圧位置 == "寒冷渦接近" || IS_COLD_LOW || 低気圧位置 == "二つ玉低気圧接近" || 低気圧位置 == "日本海低気圧接近" || 低気圧位置 == "南岸低気圧接近" || 低気圧位置 == "温暖前線接近"
@@ -1587,11 +1636,15 @@ SELECTCASE TIME:0
 	;AM8~12　正午前
 	CASE 480 TO 719
 		SELECTCASE TIME:5
-			CASE IS < 3
+			CASE IS <= 3
 				IF DAY:2 == 2
 					IF IS_COLD_LOW || 低気圧位置 == "台風勢力圏"
 						PRINTW 彼方にたくさんの入道雲が見える
 						PRINTL 
+					ELSEIF 低気圧位置 == "台風最接近"
+						PRINTW 雲が辺りを高速で飛び回っている
+						PRINTL 
+						CALL ASK_DIARY("台風の目に入った")
 					ELSEIF POWER_WARM_AIR >= 4
 						PRINTW 彼方に綿雲がたくさん浮かんでいる
 						PRINTL 
@@ -1603,7 +1656,7 @@ SELECTCASE TIME:0
 						PRINTL 
 					ENDIF
 				ELSE
-					IF 低気圧位置 == "寒冷渦遠方" || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
+					IF (低気圧位置 == "寒冷渦遠方" && TIME_ENTER_TERRITORY_COLD_LOW:1 == DAY:3 && TIME_ENTER_TERRITORY_COLD_LOW:2 <= TIME:0 + 300) || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
 						PRINTW 空の彼方には壁みたいに連なった雲が見える
 						PRINTL 
 					ELSEIF 低気圧位置 == "台風最接近"
@@ -1639,7 +1692,11 @@ SELECTCASE TIME:0
 	CASE 720 TO 1079
 		SELECTCASE TIME:5
 			CASE IS < 4
-				IF DAY:2 == 2
+				IF 低気圧位置 == "台風最接近"
+					PRINTW 雲が辺りを高速で飛び回っている
+					PRINTL 
+					CALL ASK_DIARY("台風の目に入った")
+				ELSEIF DAY:2 == 2
 					SELECTCASE 積乱雲位置
 						CASE "積乱雲遠方", "積乱雲未発生"
 							IF IS_COLD_LOW || 低気圧位置 == "台風勢力圏"
@@ -1729,7 +1786,7 @@ SELECTCASE TIME:0
 							PRINTL 
 					ENDSELECT
 				ELSE
-					IF 低気圧位置 == "寒冷渦遠方" || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
+					IF (低気圧位置 == "寒冷渦遠方" && TIME_ENTER_TERRITORY_COLD_LOW:1 == DAY:3 && TIME_ENTER_TERRITORY_COLD_LOW:2 <= TIME:0 + 300) || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
 						PRINTW 空の彼方には壁みたいに連なった雲が見える
 						PRINTL 
 					ELSEIF 低気圧位置 == "台風最接近"
@@ -1798,7 +1855,7 @@ SELECTCASE TIME:0
 				IF 低気圧位置 == "台風勢力圏"
 					PRINTW いつもより赤く鮮やかな夕焼けだ
 					PRINTL 
-				ELSEIF 低気圧位置 == "寒冷渦遠方" || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
+				ELSEIF (低気圧位置 == "寒冷渦遠方" && TIME_ENTER_TERRITORY_COLD_LOW:1 == DAY:3 && TIME_ENTER_TERRITORY_COLD_LOW:2 <= TIME:0 + 300) || 低気圧位置 == "疑似好天" || 低気圧位置 == "暖域"
 					PRINTW 夕焼け空の彼方には壁みたいに連なった雲が見える
 					PRINTL 
 				ELSEIF 低気圧位置 == "台風遠方" || 低気圧位置 == "台風一過" || 低気圧位置 == "二つ玉低気圧通過" || 低気圧位置 == "日本海低気圧通過" || 低気圧位置 == "南岸低気圧通過" || 低気圧位置 == "温帯低気圧通過" || 低気圧位置 == "低気圧未発生"

@@ -4,6 +4,9 @@
 #DIM 欲求不満
 #DIM 傘ダメージ
 #DIM Lapse
+#DIM 地底
+#DIMS 低気圧位置
+低気圧位置 = %GET_LOCATION_LOW()%
 Lapse = TIME_PROGRESS(TIME:1)
 
 ;MASTERと同じ場所にいないとき
@@ -204,13 +207,31 @@ IF OUTROOF(CFLAG:ARG:現在位置) && (AT_HOME(ARG) || ARG == MASTER || FLAG:デ
 				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
 					PRINTW 冷たい雨が肌を刺す
 			;雪・細雪・霧雪・みぞれ
-			CASE 8, 10, 12, 13
+			CASE 8, 10, 12
 				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
 					PRINTW 雪に包まれて肌寒い
 			;大雪
 			CASE 9
 				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
 					PRINTW 大雪で身体が凍てつくようだ
+			;(天候パッチ)豪雨・ひょうを追加、あられを変更
+			;あられ
+			CASE 13
+				IF GET_HEAT_THUNDERSTORM() == 1
+					SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+						PRINTW あられが勢いよく当たって痛い
+				ELSE
+					SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+						PRINTW 雪に包まれて肌寒い
+				ENDIF
+			;豪雨
+			CASE 14
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+					PRINTW 滝のような雨が身体を打ち付ける
+			;ひょう
+			CASE 15
+				SIF Lapse && !TFLAG:195 && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠
+					PRINTW 大粒のひょうが身体を痛めつける
 		ENDSELECT
 	;あなたが折りたたみ傘を持っていると体力の代わりに傘耐久度が減る
 	ELSEIF ARG == MASTER
@@ -223,6 +244,8 @@ IF OUTROOF(CFLAG:ARG:現在位置) && (AT_HOME(ARG) || ARG == MASTER || FLAG:デ
 					傘ダメージ += 50
 				ELSEIF WIND_VELOCITY == 2
 					傘ダメージ += 200
+				ELSEIF WIND_VELOCITY >= 3
+					傘ダメージ += 500
 				ENDIF
 			;みぞれ
 			CASE 13
@@ -232,6 +255,8 @@ IF OUTROOF(CFLAG:ARG:現在位置) && (AT_HOME(ARG) || ARG == MASTER || FLAG:デ
 					傘ダメージ += 50
 				ELSEIF WIND_VELOCITY == 2
 					傘ダメージ += 200
+				ELSEIF WIND_VELOCITY >= 3
+					傘ダメージ += 500
 				ENDIF
 			;雨・雪・細雪
 			CASE 4, 6, 8, 10, 12
@@ -241,15 +266,42 @@ IF OUTROOF(CFLAG:ARG:現在位置) && (AT_HOME(ARG) || ARG == MASTER || FLAG:デ
 					傘ダメージ += 50
 				ELSEIF WIND_VELOCITY == 2
 					傘ダメージ += 200
+				ELSEIF WIND_VELOCITY >= 3
+					傘ダメージ += 500
 				ENDIF
-			;大雨・吹雪
+			;大雨・大雪
 			CASE 5, 9
+				傘ダメージ = 20
+				;(天候パッチ)風速の影響
+				IF WIND_VELOCITY == 1
+					傘ダメージ += 50
+				ELSEIF WIND_VELOCITY == 2
+					傘ダメージ += 200
+				ELSEIF WIND_VELOCITY >= 3
+					傘ダメージ += 500
+				ENDIF
+			;(天候パッチ)豪雨・ひょうを追加
+			;豪雨
+			CASE 14
 				傘ダメージ = 50
 				;(天候パッチ)風速の影響
 				IF WIND_VELOCITY == 1
 					傘ダメージ += 50
 				ELSEIF WIND_VELOCITY == 2
 					傘ダメージ += 200
+				ELSEIF WIND_VELOCITY >= 3
+					傘ダメージ += 500
+				ENDIF
+			;ひょう
+			CASE 15
+				傘ダメージ = 100
+				;(天候パッチ)風速の影響
+				IF WIND_VELOCITY == 1
+					傘ダメージ += 50
+				ELSEIF WIND_VELOCITY == 2
+					傘ダメージ += 200
+				ELSEIF WIND_VELOCITY >= 3
+					傘ダメージ += 500
 				ENDIF
 			CASEELSE
 				傘ダメージ = 0
@@ -270,6 +322,85 @@ IF OUTROOF(CFLAG:ARG:現在位置) && (AT_HOME(ARG) || ARG == MASTER || FLAG:デ
 	ENDIF
 	SIF (CFLAG:ARG:うふふ == 2 && BASE:ARG:体力 > 500) || CFLAG:ARG:うふふ != 2
 		BASE:ARG:体力 = MAX(BASE:ARG:体力 + 天候による影響(ARG, CFLAG:ARG:現在位置) * Lapse, 500)
+ENDIF
+
+;(天候パッチ)雷・竜巻遭遇判定
+地底 = 0
+IF CFLAG:MASTER:デート中 == 9
+	地底 = 1
+ELSEIF CFLAG:MASTER:現在位置 == OMANEKIBEYA() && GROUPMATCH(CFLAG:MASTER:お招き, 36, 37, 38, 49, 60, 64, 83, 84)
+	地底 = 1
+ENDIF
+IF OUTROOF(CFLAG:ARG:現在位置) && ARG == MASTER && Lapse && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠 && CFLAG:MASTER:現在位置 != 天界 && !地底
+	IF GET_FRONTAL_THUNDERSTORM() == 1 && GET_HEAT_THUNDERSTORM() == 1 && GET_WEATHER_THUNDERSTORM() == 1
+		CALL COLORMESSAGE(@"雷が激しく轟いている",C_YELLOW,2)
+	ELSEIF (GET_FRONTAL_THUNDERSTORM() == 1 || GET_HEAT_THUNDERSTORM() == 1) && GET_WEATHER_THUNDERSTORM() == 1
+		CALL COLORMESSAGE(@"雷鳴が聞こえてくる",C_YELLOW,2)
+	ENDIF
+ENDIF
+
+IF OUTROOF(CFLAG:ARG:現在位置) && ARG == MASTER && WIND_VELOCITY >= 2 && Lapse && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠 && CFLAG:MASTER:現在位置 != 天界 && !地底
+	IF CAN_CUMULUS:2 == 2 && RAND:10 == 0
+		SETCOLOR C_RED
+		PRINTW 竜巻だ！！
+		RESETCOLOR
+		PRINTL 
+		PRINTW 竜巻に巻き込まれてしまい飛ばされてしまった……
+		PRINTL 
+		CALL ASK_DIARY("竜巻に遭遇した")
+		BASE:MASTER:体力 -= (MAXBASE:MASTER:体力 * 3)
+	ELSEIF GET_FRONTAL_THUNDERSTORM() == 1 && GET_HEAT_THUNDERSTORM() == 1 && ATMOSPHERIC_INSTABILITY <= -2 && TIME:5 >= 13 && RAND:30 == 0
+		SETCOLOR C_RED
+		PRINTW 竜巻だ！！
+		RESETCOLOR
+		PRINTL 
+		PRINTW 竜巻に巻き込まれてしまい飛ばされてしまった……
+		PRINTL 
+		CALL ASK_DIARY("竜巻に遭遇した")
+		BASE:MASTER:体力 -= (MAXBASE:MASTER:体力 * 3)
+	ENDIF
+ELSEIF OUTROOF(CFLAG:ARG:現在位置) && ARG == MASTER && Lapse && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠 && CFLAG:MASTER:現在位置 != 天界 && !地底
+	IF (低気圧位置 == "台風接近暴風域" || 低気圧位置 == "台風通過暴風域") && IS_TYPHOON:1 >= 5 && WIND_VELOCITY >= 3 && RAND:10 == 0
+		PRINTFORML …道を歩いていると何かがこっちに飛ばされてきた
+		SETCOLOR C_RED
+		PRINTW 倒木だ！！
+		RESETCOLOR
+		PRINTL 
+		PRINTFORML 暴風に飛ばされた倒木が%CALLNAME:MASTER%に直撃した…
+		PRINTL 
+		CALL ASK_DIARY("飛来物が直撃した")
+		BASE:MASTER:体力 -= (MAXBASE:MASTER:体力 * 3)
+	ELSEIF WIND_VELOCITY >= 3 && RAND:20 == 0
+		PRINTFORML …道を歩いていると何かがこっちに飛ばされてきた
+		SETCOLOR C_RED
+		PRINTW 荷車だ！！
+		RESETCOLOR
+		PRINTL 
+		PRINTFORML 暴風に飛ばされた荷車が%CALLNAME:MASTER%に直撃した…
+		PRINTL 
+		CALL ASK_DIARY("飛来物が直撃した")
+		BASE:MASTER:体力 -= (MAXBASE:MASTER:体力 * 2)
+	ELSEIF (低気圧位置 == "台風接近暴風域" || 低気圧位置 == "台風通過暴風域") && IS_TYPHOON:1 >= 5 && WIND_VELOCITY >= 2 && RAND:40 == 0
+		PRINTFORML …道を歩いていると何かがこっちに飛ばされてきた
+		SETCOLOR C_RED
+		PRINTW 屋根瓦だ！！
+		RESETCOLOR
+		PRINTL 
+		PRINTFORML 暴風に飛ばされた屋根瓦が%CALLNAME:MASTER%に直撃した…
+		PRINTL 
+		CALL ASK_DIARY("飛来物が直撃した")
+		BASE:MASTER:体力 -= MAXBASE:MASTER:体力
+	ELSEIF (低気圧位置 == "台風接近暴風域" || 低気圧位置 == "台風通過暴風域") && WIND_VELOCITY >= 2 && RAND:80 == 0
+		PRINTFORML …道を歩いていると何かがこっちに飛ばされてきた
+		SETCOLOR C_RED
+		PRINTW 屋根瓦だ！！
+		RESETCOLOR
+		PRINTL 
+		PRINTFORML 暴風に飛ばされた屋根瓦が%CALLNAME:MASTER%に直撃した…
+		PRINTL 
+		CALL ASK_DIARY("飛来物が直撃した")
+		BASE:MASTER:体力 -= MAXBASE:MASTER:体力
+	ENDIF
 ENDIF
 
 ;------------------------------------------
@@ -321,12 +452,25 @@ IF OUTROOF(ARG:1) && EQUIP:ARG:アクセサリ != 6 && !TEQUIP:ARG:相合い傘
 			ELSE
 				LOCAL = -3
 			ENDIF
+		;(天候パッチ)豪雨・ひょうを追加
+		;豪雨
+		CASE 14
+			IF TALENT:ARG:水棲
+				LOCAL = 3
+			ELSE
+				LOCAL = -6
+			ENDIF
+		;ひょう
+		CASE 15
+			LOCAL = -10
 	ENDSELECT
 	;(天候パッチ)風速の影響
 	IF WIND_VELOCITY == 1
 		LOCAL -= 1
 	ELSEIF WIND_VELOCITY == 2
 		LOCAL -= 3
+	ELSEIF WIND_VELOCITY >= 3
+		LOCAL -= 6
 	ENDIF
 ENDIF
 
