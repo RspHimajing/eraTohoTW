@@ -124,10 +124,13 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 		ENDIF
 		;形式をひとつずつ決めていく,表情変化は式内関数化し、マウスオーバー時はRESULTS:1を使用
 		IF FLAG:立ち絵種類
-			表示形式 = 顔絵
+			;表示形式 = 顔絵
+			表示形式 = %\@CFLAG:CHARA:差し替え適用 && CFLAG:CHARA:別顔有 ? 別顔 # 顔絵\@%
 		ELSE
-			表示形式 = 立ち絵
+			;表示形式 = 立ち絵
+			表示形式 = %\@CFLAG:CHARA:差し替え適用 && CFLAG:CHARA:別立ち有 ? 別立ち # 立ち絵\@%
 		ENDIF
+		;DEBUGPRINTFORML %表示形式%
 		IF 裸表示(CHARA)
 			服装 = 裸
 			特殊服装 = 
@@ -138,9 +141,8 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 		特殊画像 = %特殊画像(CHARA)%
 
 		;裸で前回特定コマンド実行中は追加顔グラを変更
-		FaceType = %GET_EX_FACETYPE(PREVCOM,CHARA, 服装)%
-		SIF FaceType == ""
-			FaceType = %表情変化(CHARA, 服装)%
+		FaceType = %GET_EX_FACETYPE(PREVCOM,CHARA, 服装, 表示形式)%
+
 		リソース名 = %表示形式%_%服装%%特殊服装%_%FaceType%_{CHARA}%特殊画像%
 		リソース名 = %ChkBBresource(リソース名, CHARA)%
 		リソース名_マウスオーバー = %表示形式%_%服装%%特殊服装%_%RESULTS:1%_{CHARA}%特殊画像%
@@ -283,7 +285,11 @@ IF FLAG:画像表示設定
 	sPrint_Text += @"<button value='3108' title='現在：\@FLAG:巨乳差分表示?ON#OFF\@'>"
 	sPrint_Text += @"巨乳差分[\@FLAG:巨乳差分表示?ON#OFF\@]　</button>"
 	sPrint_Text += @"<button value='3109' title='現在：\@FLAG:追加エフェクト?ON#OFF\@'>"
-	sPrint_Text += @"エフェクト[\@FLAG:追加エフェクト?ON#OFF\@]</button>"
+	sPrint_Text += @"エフェクト[\@FLAG:追加エフェクト?ON#OFF\@]　</button>"
+	IF CFLAG:TARGET:別顔有 || CFLAG:TARGET:別立ち有
+		sPrint_Text += @"<button value='3110' title='現在：\@CFLAG:TARGET:差し替え適用?ON#OFF\@'>"
+		sPrint_Text += @"差分[\@CFLAG:TARGET:差し替え適用?ON#OFF\@]　</button>"
+	ENDIF
 	sPrint_Text += "<br>"
 	
 	;-----------------
@@ -768,13 +774,24 @@ RETURNF test
 ;=========================================================
 ;	コマンドから追加表情を返却する
 ;=========================================================
-@GET_EX_FACETYPE(ARG,ARG:1, 服装)
+@GET_EX_FACETYPE(ARG,CHARA, 服装, 表示形式)
 #FUNCTIONS
 #DIMS 服装
+#DIMS 表示形式
+#DIMS Plain
+#DIM CHARA
+
+Plain = %表情変化(CHARA, 服装)%
+
 SIF !FLAG:追加エフェクト || FLAG:時間停止 || 服装 != "裸"
-	RETURNF ""
-SIF !SPRITECREATED(@"顔絵_裸_愛撫_{ARG:1}")
-	RETURNF ""
+	RETURNF Plain
+IF 表示形式 == "別顔"
+	SIF !SPRITECREATED(@"別顔_裸_愛撫_{CHARA}")
+		RETURNF Plain
+ELSE
+	SIF !SPRITECREATED(@"顔絵_裸_愛撫_{CHARA}")
+		RETURNF Plain
+ENDIF
 
 SELECTCASE ARG
 	;愛撫系
@@ -785,5 +802,5 @@ SELECTCASE ARG
 		RETURNF "性行"
 	;その他
 	CASEELSE
-		RETURNF ""
+		RETURNF Plain
 ENDSELECT
