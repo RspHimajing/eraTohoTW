@@ -312,3 +312,122 @@ SIF BASE:MASTER:気力 <= 0
 SIF BASE:MASTER:酒気 > 0
 	RETURN 0
 RETURN 1
+
+;自動掃除
+@AUTO_SWEEP
+#DIM SWEEPID
+#DIM 掃除前の汚れ
+#DIM 掃除後の汚れ
+#DIM 清掃力
+#DIM 掃除量
+#DIM 掃除ダイス
+
+;一人でいる場合、出発地点を掃除する
+[IF_DEBUG]
+PRINTFORML 自動掃除フラグ:{GETBIT(FLAG:自動掃除, 1)}、同行：{CFLAG:MASTER:同行}
+[ENDIF]
+IF (GETBIT(FLAG:自動掃除, 1) && !CFLAG:MASTER:同行)
+
+	SWEEPID = CFLAG:MASTER:現在位置
+
+	;汚れの主観スキップ判定
+	IF YOGORE:SWEEPID < OSOUJI_LIMIT(MASTER)
+		RETURN -1
+	ENDIF
+	
+	;体力気力0ならスキップ
+	IF (BASE:MASTER:体力 == 0 || BASE:MASTER:気力 == 0)
+		RETURN -1
+	ENDIF
+	
+	;掃除処理
+	清掃力 = (2 + ABL:MASTER:清掃技能 + 3 * TALENT:MASTER:清掃中毒)
+	
+	;カスタム竹箒による補正
+	SELECTCASE ITEM:カスタム竹箒
+		CASE 1
+			清掃力 += 2
+		CASE 2
+			清掃力 += 3
+		CASE 3
+			清掃力 += 4
+	ENDSELECT
+	
+	;成功判定
+	掃除ダイス = (4 + ABL:MASTER:清掃技能) - RAND:11
+	
+	[IF_DEBUG]
+	PRINTFORML [ベースの清掃力:{清掃力}][掃除ダイス:{掃除ダイス}]
+	[ENDIF]
+	
+	;掃除ダイスが1以上なら成功(清掃0で30%、清掃6で90%)
+	IF (掃除ダイス > 0)
+	
+		清掃力 = 清掃力 * (5 - TALENT:MASTER:61) / 5
+		
+		掃除前の汚れ = YOGORE:(SWEEPID)
+		
+		YOGORE:(SWEEPID) = YOGORE:(SWEEPID) / 清掃力
+		
+		掃除後の汚れ = YOGORE:(SWEEPID)
+		
+		;掃除量を計算して半分を戻して反映
+		掃除量 = (掃除前の汚れ - 掃除後の汚れ) / 2
+		掃除後の汚れ += 掃除量
+		YOGORE:(SWEEPID) += 掃除量
+		EX:MASTER:今日の掃除回数 = EX:MASTER:今日の掃除回数 + 掃除量
+		
+		PRINTFORML %CALLNAME:PLAYER%は%NAME_FROM_PLACE(SWEEPID)%を出る前に掃除した
+		PRINTFORML
+		
+		[IF_DEBUG]
+		PRINTFORML [清掃力:{清掃力}][掃除前:{掃除前の汚れ}][掃除後:{掃除後の汚れ}]
+		[ENDIF]
+		
+		;清掃経験は1/3上昇
+		SIF !RAND:3
+			EXP:MASTER:清掃経験 ++
+		
+	ELSE 
+		;掃除失敗
+		SELECTCASE RAND:10
+			CASE 1
+				PRINTFORML %CALLNAME:PLAYER%は%NAME_FROM_PLACE(SWEEPID)%を出る前に掃除しようとして、バケツをひっくり返した
+			CASE 2
+				PRINTFORML %CALLNAME:PLAYER%が手に取ったホウキは突然暴れ始めてどこかへ行ってしまった
+			CASE 3
+				PRINTFORML %CALLNAME:PLAYER%は%NAME_FROM_PLACE(SWEEPID)%をうまく掃除できなかった
+			CASE 4
+				PRINTFORML %CALLNAME:PLAYER%が掃除した%NAME_FROM_PLACE(SWEEPID)%は前より汚れているように見える
+			CASE 5
+				PRINTFORML %CALLNAME:PLAYER%は%NAME_FROM_PLACE(SWEEPID)%を綺麗にしようと努力はした
+			CASE 6
+				PRINTFORML 掃除をしようとした%CALLNAME:PLAYER%の前に邪魔しようとする妖精の集団が現れた！
+			CASE 7
+				PRINTFORML %CALLNAME:PLAYER%が掃除している後ろで妖精がゴミを散らかしている...
+			CASE 8
+				PRINTFORML %CALLNAME:PLAYER%は片づけは明日でいいやと感じた
+			CASEELSE
+				PRINTFORML %CALLNAME:PLAYER%は今は掃除をする時ではないと感じた
+		ENDSELECT
+		PRINTFORML
+		
+		;清掃経験は1/20上昇
+		SIF !RAND:20
+			EXP:MASTER:清掃経験 ++
+		
+	ENDIF
+	
+	;消費TSP/ステータス/消費時間は全て通常の半分
+	
+	;自動時止め移動、またはTS中ならTSP消費
+	IF ((GETBIT(FLAG:瞬間移動, 1) || FLAG:70) && BASE:MASTER:TSP > 25)
+		BASE:MASTER:TSP -= 25
+	ELSE
+		DOWNBASE:MASTER:体力 = 25
+		DOWNBASE:MASTER:気力 = 50
+		TIME += 15
+	ENDIF
+ENDIF
+
+RETURN 1

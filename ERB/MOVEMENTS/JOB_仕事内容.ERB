@@ -1059,22 +1059,34 @@ CASE [[アリス]]
 		TCVAR:ARG:手伝えない = 1
 	ENDIF
 CASE [[夢子]]
-	CFLAG:ARG:職種 = 40
 	;屋敷中のお掃除 汚れている部分から4か所順次移動
 	;今一番汚れているところから4つを探す　洋館前～人形の館全域
 	;一律掃除時間は1時間とする
-	IF TIME <= CLOCK_TO_TIME(8, 0)
+	;ここではTCVAR:ARG:399を使用しています。口上で重複して使うとバグを引き起こすので注意してください。
+	IF CLOCK_TO_TIME(7, 0) <= TIME && TIME <= CLOCK_TO_TIME(8, 0) && TCVAR:ARG:399 < 1
 		お掃除 = FINDELEMENT( YOGORE, MAXARRAY(YOGORE,520, 531), 520, 531)
+		SIF お掃除 == 525 || お掃除 == 527
+			お掃除 = 528
 		CFLAG:ARG:職場 = お掃除
-	ELSEIF TIME <= CLOCK_TO_TIME(9, 0)
+		TCVAR:ARG:399 = 1
+	ELSEIF CLOCK_TO_TIME(8, 0) <= TIME && TIME <= CLOCK_TO_TIME(9, 0) && TCVAR:ARG:399 < 2
 		お掃除 = FINDELEMENT( YOGORE, MAXARRAY(YOGORE,520, 531), 520, 531)
+		SIF お掃除 == 525 || お掃除 == 527
+			お掃除 = 528
 		CFLAG:ARG:職場 = お掃除
-	ELSEIF TIME <= CLOCK_TO_TIME(10, 0)
+		TCVAR:ARG:399 = 2
+	ELSEIF CLOCK_TO_TIME(9, 0) <= TIME && TIME <= CLOCK_TO_TIME(10, 0) && TCVAR:ARG:399 < 3
 		お掃除 = FINDELEMENT( YOGORE, MAXARRAY(YOGORE,520, 531), 520, 531)
+		SIF お掃除 == 525 || お掃除 == 527
+			お掃除 = 528
 		CFLAG:ARG:職場 = お掃除
-	ELSEIF TIME <= CLOCK_TO_TIME(11, 00)
+		TCVAR:ARG:399 = 3
+	ELSEIF CLOCK_TO_TIME(10, 0) <= TIME && TIME <= CLOCK_TO_TIME(11, 00) && TCVAR:ARG:399 < 4
 		お掃除 = FINDELEMENT( YOGORE, MAXARRAY(YOGORE,520, 531), 520, 531)
+		SIF お掃除 == 525 || お掃除 == 527
+			お掃除 = 528
 		CFLAG:ARG:職場 = お掃除
+		TCVAR:ARG:399 = 4
 	ENDIF
 CASE [[ミスティア]]
 	;仕込みは手伝える

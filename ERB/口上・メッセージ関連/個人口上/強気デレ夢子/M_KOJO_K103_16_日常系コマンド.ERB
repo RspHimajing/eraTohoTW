@@ -2765,6 +2765,7 @@ ENDIF
 RETURN 1
 ;==================================================
 ;413,料理
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;TFLAG:194(100以上=禁断のメニュー 3=デザート 2=主食 1=軽食
 ;==================================================
 @M_KOJO_MESSAGE_COM_K103_413
@@ -2779,7 +2780,7 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF TFLAG:194 < 100 && TFLAG:194 != 1 && TFLAG:194 != 34 && TFLAG:194 != 2
+	IF TFLAG:194 < 100
 		IF FIRSTTIME("料理")
 			PRINTFORML 「さぁて、作るわよ」
 			PRINTFORML 「一応家では私が作ることも結構あるからね」
@@ -2803,7 +2804,8 @@ RETURN 1
 ;==================================================
 ;414,食事を取る
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
-;TFLAG:194(1=ノーパンしゃぶしゃぶ 2=禁断のメニュー 31=ドーピングコンソメスープ 30=モッツァレラチーズとトマトのサラダ 34=ギンギー料理
+;DISH_BASEPOINT(400未満=悪、500未満=貧、600未満=良、600以上=美)
+;TFLAG:194(100以上=禁断のメニュー 3=デザート 2=主食 1=軽食
 ;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
 ;==================================================
 @M_KOJO_SUCCESS_COM_K103_414
@@ -2823,7 +2825,8 @@ LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF TFLAG:193 == 1
-		IF TFLAG:194 < 100 && TFLAG:194 != 1 && TFLAG:194 != 34 && TFLAG:194 != 2
+		;IF TFLAG:194 < 100 && TFLAG:194 != 1 && TFLAG:194 != 34 && TFLAG:194 != 2
+		IF TFLAG:194 < 100
 			IF FIRSTTIME("食事")
 				PRINTFORML 「わぁ！ 美味しいわねこれ」
 				PRINTFORML 「おかわりある？」
@@ -2839,7 +2842,7 @@ IF LOCAL
 			PRINTFORMW 「その……………うん、なんでこんなにも美味しいのか理解に苦しむわ…」
 		ENDIF
 	ELSEIF TFLAG:193 == 0
-		IF TFLAG:194 < 100 && TFLAG:194 != 1 && TFLAG:194 != 34 && TFLAG:194 != 2
+		IF TFLAG:194 < 100
 			IF FIRSTTIME("食事")
 				PRINTFORML 「うん、美味しいわねこれ」
 				PRINTFORMW 「んー、おかわりしちゃおうかしら」
@@ -2852,10 +2855,10 @@ IF LOCAL
 			PRINTFORMW 「その……………うん、美味しいには美味しいんだけど…」
 		ENDIF
 	ELSE
-		IF TFLAG:194 < 100 && TFLAG:194 != 1 && TFLAG:194 != 34 && TFLAG:194 != 2
+		IF TFLAG:194 < 100
 			IF FIRSTTIME("食事")
 				PRINTFORML 「んんん…何とも…」
-				PRINTFORMW 「うーん……私もういいわ…」
+				PRINTFORMW 「うーん……ごめん、私もう無理…」
 			ELSE
 				PRINTFORML 「うん、何とも言えない味ね」
 				PRINTFORML 「もぐもぐ……でも…食べ物を粗末にするわけには……むぐっ…」
@@ -3149,49 +3152,48 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K103_436_1
 PRINTFORMDL 本を読んでいると、夢子が覗き込んできた…
 PRINTFORMDL 
-RETURN RESULT
-	SELECTCASE TFLAG:193
-	CASE 1
-		PRINTFORMW 「あいぇぇぇ？ わざまえ？ なんだかよくわからないものを読んでいるのね」
-	CASE 2
-		PRINTFORML 「随分難しそうな本を読んでるのね…」
-		PRINTFORML 「…さっきからページが進んでないわよ？」
-		PRINTFORML 「わかんないんでしょ…わかんないのね…？」
-		PRINTFORMW 「でもまぁこれは…私もわかんないわ…」
-	CASE 3
-		PRINTFORML 「へー、面白い話ね」
-		PRINTFORML 「それ何巻？ …私も読もうかしらね」
-		PRINTFORMW 「んー、鈴奈庵においてあるかしら」
-	CASE 4
-		PRINTFORML 「…なにこれ、よくわかんない」
-		PRINTFORML 「%CALLNAME:MASTER%もわかんないの？ 駄目じゃない…」
-		PRINTFORMDL
-		PRINTFORMDW その後も二人して頭を突き合わせて本を読んだが、良い情報は得られなかった…
-	CASE 5
-		PRINTFORML 「ふぅん…へぇ…」
-		PRINTFORML 「あ、じゃあこうすればいいのかしら」
-		PRINTFORMDL
-		PRINTFORMDL 小難しい本ではあるのだが、二人してわいわいとしながら読み進めると
-		PRINTFORMDW あっという間に終わりまで読み進めてしまった…
-	CASE 6
-		PRINTFORML 「わ、何読んでるのよ……うわ…」
-		PRINTFORML 「え、こんなの入るもんなの？ ええぇ…」
-		PRINTFORML 「快楽刻印…ねぇ………？…なんでこっち見るのよ」
-		PRINTFORMDL
-		PRINTFORMDW なんだかんだ言いつつ、夢子は薄い本の中身に興味津々のようだ…
-	CASE 7
-		PRINTFORML 「排卵の仕組み…？ 何読んでるの？」
-		PRINTFORML 「保健体育の本？ へぇ、寺子屋で扱ってるやつなのね」
-		PRINTFORML 「あ、図解までついてる……へぇ…」
-		PRINTFORMDL
-		PRINTFORMDW 夢子がちらりとこちらの股間を見たような気がする…
-	CASE 8
-		PRINTFORML 「なに…それ……？」
-		PRINTFORML 「カーマスートラ？ ……うわ、どういう体位なのよこれ…」
-		PRINTFORMW 「なんだかよくわからないけど、すごいわね…」
-	ENDSELECT
-	;時止めフラグ初期化
-	CALL M_KOJO_K103_RESETTW
+SELECTCASE TFLAG:193
+CASE 1
+	PRINTFORMW 「あいぇぇぇ？ わざまえ？ なんだかよくわからないものを読んでいるのね」
+CASE 2
+	PRINTFORML 「随分難しそうな本を読んでるのね…」
+	PRINTFORML 「…さっきからページが進んでないわよ？」
+	PRINTFORML 「わかんないんでしょ…わかんないのね…？」
+	PRINTFORMW 「でもまぁこれは…私もわかんないわ…」
+CASE 3
+	PRINTFORML 「へー、面白い話ね」
+	PRINTFORML 「それ何巻？ …私も読もうかしらね」
+	PRINTFORMW 「んー、鈴奈庵においてあるかしら」
+CASE 4
+	PRINTFORML 「…なにこれ、よくわかんない」
+	PRINTFORML 「%CALLNAME:MASTER%もわかんないの？ 駄目じゃない…」
+	PRINTFORMDL
+	PRINTFORMDW その後も二人して頭を突き合わせて本を読んだが、良い情報は得られなかった…
+CASE 5
+	PRINTFORML 「ふぅん…へぇ…」
+	PRINTFORML 「あ、じゃあこうすればいいのかしら」
+	PRINTFORMDL
+	PRINTFORMDL 小難しい本ではあるのだが、二人してわいわいとしながら読み進めると
+	PRINTFORMDW あっという間に終わりまで読み進めてしまった…
+CASE 6
+	PRINTFORML 「わ、何読んでるのよ……うわ…」
+	PRINTFORML 「え、こんなの入るもんなの？ ええぇ…」
+	PRINTFORML 「快楽刻印…ねぇ………？…なんでこっち見るのよ」
+	PRINTFORMDL
+	PRINTFORMDW なんだかんだ言いつつ、夢子は薄い本の中身に興味津々のようだ…
+CASE 7
+	PRINTFORML 「排卵の仕組み…？ 何読んでるの？」
+	PRINTFORML 「保健体育の本？ へぇ、寺子屋で扱ってるやつなのね」
+	PRINTFORML 「あ、図解までついてる……へぇ…」
+	PRINTFORMDL
+	PRINTFORMDW 夢子がちらりとこちらの股間を見たような気がする…
+CASE 8
+	PRINTFORML 「なに…それ……？」
+	PRINTFORML 「カーマスートラ？ ……うわ、どういう体位なのよこれ…」
+	PRINTFORMW 「なんだかよくわからないけど、すごいわね…」
+ENDSELECT
+;時止めフラグ初期化
+CALL M_KOJO_K103_RESETTW
 RETURN 1
 ;==================================================
 ;440,待つ
@@ -3323,7 +3325,7 @@ IF LOCAL
 			PRINTFORML 「神綺様はあの二人を体良く追い返しただけよ」
 			PRINTFORML 「まぁ、確かにあの二人は強いわ」
 			PRINTFORMW 「私が認めるほどにはね」
-		CASE 7
+		CASEELSE
 			PRINTFORML 「神綺様と%CALLNAME:MASTER%は知り合いなんだっけ？」
 			IF ABL:102:親密 > 3
 				PRINTFORML 「神綺様から%CALLNAME:MASTER%の話が出てきたからさ」
@@ -3373,7 +3375,7 @@ IF LOCAL
 			PRINTFORML 「神綺様はあの二人を体良く追い返しただけよ」
 			PRINTFORML 「まぁ、確かにあの二人は強いわ」
 			PRINTFORMW 「私ももっと強くならなきゃね」
-		CASE 7
+		CASEELSE
 			PRINTFORML 「神綺様と%CALLNAME:MASTER%は知り合いなんだっけ？」
 			IF ABL:102:親密 > 3
 				PRINTFORML 「神綺様から%CALLNAME:MASTER%の話が出てきたからさ」
@@ -3424,7 +3426,7 @@ IF LOCAL
 			PRINTFORML 「神綺様はあの二人を体良く追い返しただけよ」
 			PRINTFORML 「まぁ、確かにあの二人は強いわ」
 			PRINTFORMW 「ね、また一緒に訓練しましょ、ね？」
-		CASE 7
+		CASEELSE
 			PRINTFORML 「神綺様と%CALLNAME:MASTER%は知り合いなんだっけ？」
 			IF ABL:102:親密 > 3
 				PRINTFORML 「神綺様から%CALLNAME:MASTER%の話が出てきたからさ」
@@ -3678,7 +3680,7 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF TFLAG:193 == 1
+	IF TFLAG:193 >= 0
 		LOCAL:1 = M_KOJO_K103_KANKEI()
 		SELECTCASE LOCAL:1
 		CASE 10, 11, 12, 13, 21, 22, 23, 24
@@ -3762,7 +3764,7 @@ IF LOCAL
 		ELSE
 			PRINTFORML 「どうかしら？」
 			PRINTFORML 「す、すごくおいしい？ 褒めてもこれ以上何にも出ないわよ？」
-			PRINTFORMW 「それじゃあ、はい、あーん………ふふっ…」
+			PRINTFORMW 「それじゃあ、はい、あーん………ふふっ…%M_KOJO_K103_HEART(1)%」
 		ENDIF
 	ENDSELECT
 ENDIF
@@ -3883,7 +3885,6 @@ IF LOCAL
 		;恋慕OR愛欲
 		SIF FIRSTTIME("釣り")
 			PRINTFORML 「わぁ…釣りなんて私初めてっ」
-		PRINTFORML 「ふふっ…なんだかカップルが多くて、空気まで甘いわね」
 		PRINTFORML 「釣り糸を垂らしてぼーっとしてるだけだけど、%CALLNAME:MASTER%が一緒だと飽きが来ないわ」
 		PRINTFORML 「…美味しいお魚が釣れるといいわねぇ…」
 	ENDSELECT
@@ -3895,10 +3896,10 @@ IF LOCAL
 	CASE 0
 		PRINTFORML 「………んー、待てど暮らせど、ね……」
 		PRINTFORMW 「…まぁこんな時間も悪くは無いけどね」
-	CASE 1 TO 4
+	CASE 1 TO 10, 22 TO 23
 		PRINTFORML 「あっ、引いてる引いてる！」
 		PRINTFORMW 「ちょ、ちょっと、どうやってとればいいのかしらっ」
-	CASE 11 TO 15
+	CASE 11 TO 20, 24 TO 60
 		PRINTFORML 「あっ、引いてる引いてる！」
 		PRINTFORMW 「ちょ、ちょっとすごい暴れるんだけど、これ、ああもう、笑ってないで助けてっ」
 	CASE 610
@@ -3909,16 +3910,213 @@ IF LOCAL
 		PRINTFORMW 「神社の……ああもう、びちゃびちゃじゃない…」
 	CASE 21
 		PRINTFORML 「……なんでこんなものが釣れるのかしら」
-		PRINTFORMW 「あっ、ちょっと、スイッチ入ったわ！ 動くのこれ！？ 無駄に耐水性なの！？ 河童印！？」
+		PRINTFORMW 「あっ、ちょっと、スイッチ入ったわ！ 動くのこれ！？ スイッチのとこも無駄に耐水性なの！？ 河童印！？」
+	CASE 706
+		;カエル
+		PRINTFORML 「……魚ではないわね。 純然たる両生類」
+		PRINTFORMW 「でもまぁ食べれるし……なによ？」
 	CASE 609
 		PRINTFORML 「……氷？ では、無いわね」
 		PRINTFORMW 「あ、いいものなの？ ならよかったわ」
 	CASE 606
 		PRINTFORML 「……何の爪かしら」
 		PRINTFORMW 「龍？ へぇー、なるほど？」
+	CASE 643
+		;龍涎香
+		PRINTFORML 「…んん？なにこれ？石？」
+		PRINTFORML 「龍涎香？はー、龍の涎って書くのね……正体はクジラの結石？」
+		PRINTFORMW 「空飛ぶクジラでもいたのかしらね」
 	ENDSELECT
 	;時止めフラグ初期化
 	CALL M_KOJO_K103_RESETTW
+ENDIF
+RETURN 1
+;==================================================
+;626,土産屋
+;TFLAG:194(行動結果(-2=ひやかし -1=ウィンドウショッピング 1=400点未満（BAD） 2=～699点（NOMAL） 3=700点以上（GOOD）
+;CFLAG:性格傾向による地の文分岐あり
+;==================================================
+;映姫様口上作者様から拝借しました。
+;==================================================
+@M_KOJO_MESSAGE_COM_K103_626
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K103_626_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K103_626_1
+#DIMS 品名
+#DIMS 属性
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;贈っていたら本体名と属性を取得しておく
+	IF TFLAG:194 > 0
+		CALL GIFTDATA_MAIN(GET_GIFTDATA(TCVAR:103:今日の贈り物, "本体"))
+		品名 = %RESULTS%
+		IF STRFIND(RESULTS:1, "抱く") >= 0
+			属性 = 抱く
+		ELSEIF STRFIND(RESULTS:1, "眺める") >= 0
+			属性 = 眺める
+		ELSEIF STRFIND(RESULTS:1, "握る") >= 0
+			SIF STRFIND(RESULTS:1, "装飾") >= 0
+				属性 = 身につける
+			属性 = 握る
+		ELSE
+			属性 = 身につける
+		ENDIF
+	ENDIF
+	
+	SELECTCASE TFLAG:194
+	;ひやかし
+	CASE -2
+		PRINTFORML 「いろいろあるのねぇ……あ、これなに？」
+		PRINTFORMW 「他には……え？出てけ？………まぁ買うつもりなかったしね」
+	;やっぱりやめる（見送り）
+	CASE -1
+		LOCAL:1 = M_KOJO_K103_KANKEI()
+		SELECTCASE LOCAL:1
+		CASE 10, 11, 12, 13, 21, 22, 23, 24
+			;特別な感情は抱いていない時
+			PRINTFORML 「ああ、買わないの？」
+			PRINTFORMW 「まぁいいんじゃない？お金は大事よ？」
+		CASE 31,32,33,34,61,62,63,64
+			;思慕ORセフレ
+			PRINTFORML 「結局気に入るものは無かったわね」
+			PRINTFORMW 「……ところで、さ。 誰宛ての買い物だったのかな、とか……なんでもないわ」
+		CASE 41,42,43,44,51,52,53,54,71,72,73,74
+			;恋慕OR愛欲
+			PRINTFORML 「ん？出る？ ふふ、見てるだけでも楽しかったわ」
+			PRINTFORMW 「ぜひまた二人で来てみましょうね」
+		ENDSELECT
+	;400点未満（BAD）
+	CASE 1
+		LOCAL:1 = M_KOJO_K103_KANKEI()
+		SELECTCASE LOCAL:1
+		CASE 10, 11, 12, 13, 21, 22, 23, 24
+			;特別な感情は抱いていない時
+			PRINTFORML 「…私に？ え、あ、ありがとう」
+			PRINTFORMW 「………あー……いえ、何でもないわ」
+		CASE 31,32,33,34,61,62,63,64
+			;思慕ORセフレ
+			PRINTFORML 「私にそれを？ …本気で？」
+			PRINTFORMW 「……私何かしたかしら」
+		CASE 41,42,43,44,51,52,53,54,71,72,73,74
+			;恋慕OR愛欲
+			PRINTFORML 「え、それを私に？」
+			PRINTFORMW 「………そ、そうね、%CALLNAME:MASTER%がせっかくくれるんだし、ええ、うん」
+		ENDSELECT
+		;CFLAG:1020 = 1
+	;400点～699点（NOMAL）
+	CASE 2
+		LOCAL:1 = M_KOJO_K103_KANKEI()
+		SELECTCASE LOCAL:1
+		CASE 10, 11, 12, 13, 21, 22, 23, 24
+			;特別な感情は抱いていない時
+			PRINTFORML 「…私に？ あ、ありがとう」
+			PRINTFORMW 「…悪くないわ。 ええ、嬉しいわ」
+		CASE 31,32,33,34,61,62,63,64
+			;思慕ORセフレ
+			PRINTFORML 「私にくれるの？」
+			PRINTFORMW 「…いや、ちょっとびっくりしただけ。 嬉しいわ！」
+		CASE 41,42,43,44,51,52,53,54,71,72,73,74
+			;恋慕OR愛欲
+			PRINTFORML 「私に？」
+			PRINTFORMW 「ふふ…嬉しい……。 純粋にうれしいわ%M_KOJO_K103_HEART(1)%」
+		ENDSELECT
+		;CFLAG:1020 = 2
+	;700点以上（GOOD）
+	CASE 3
+		;形容詞+本体名を取得
+		;CALL GIFTNAME(TCVAR:42:今日の贈り物)
+		LOCAL:1 = M_KOJO_K103_KANKEI()
+		SELECTCASE LOCAL:1
+		CASE 10, 11, 12, 13, 21, 22, 23, 24
+			;特別な感情は抱いていない時
+			PRINTFORML 「…私に？ あ、ありがとう」
+			PRINTFORMW 「…あら、いいわねこれ」
+		CASE 31,32,33,34,61,62,63,64
+			;思慕ORセフレ
+			PRINTFORML 「私にくれるの？」
+			PRINTFORMW 「…わぁ……いいわね、これ。 うん、凄い嬉しい！」
+		CASE 41,42,43,44,51,52,53,54,71,72,73,74
+			;恋慕OR愛欲
+			PRINTFORML 「私に？」
+			PRINTFORMW 「うん、素敵。 私のために選んでくれたんだなって感じるわ%M_KOJO_K103_HEART(1)%」
+		ENDSELECT
+		SELECTCASE 属性
+		CASE "眺める"
+			SELECTCASE LOCAL:1
+			CASE 10, 11, 12, 13, 21, 22, 23, 24
+				;特別な感情は抱いていない時
+				PRINTFORML 「…ふぅん、…へぇ」
+				PRINTFORMW 「…あ、ごめん。 ちょっとその、いいなって、うん、しまうわね」
+			CASE 31,32,33,34,61,62,63,64
+				;思慕ORセフレ
+				PRINTFORML 「…ふふ…ふふふ…」
+				PRINTFORMW 「…いつまでも見てるわけにはいかないわね、ほんとにありがと！」
+			CASE 41,42,43,44,51,52,53,54,71,72,73,74
+				;恋慕OR愛欲
+				PRINTFORML 「…ふふ……なんていうか、こう、…うん、嬉しい！」
+				PRINTFORMW 「さて、眺めるのは後にして、大事にしまっておかなきゃ」
+			ENDSELECT
+		CASE "抱く"
+			SELECTCASE LOCAL:1
+			CASE 10, 11, 12, 13, 21, 22, 23, 24
+				;特別な感情は抱いていない時
+				PRINTFORML 「…ん～！」
+				PRINTFORMW 「…なぁに、子供っぽいって言いたいの？」
+			CASE 31,32,33,34,61,62,63,64
+				;思慕ORセフレ
+				PRINTFORML 「…んー！」
+				PRINTFORML 「意味も無くぎゅーってしたくなるときってない？」
+				PRINTFORMW 「…まぁ本気でやると壊れちゃうから、やさしく、ね？」
+			CASE 41,42,43,44,51,52,53,54,71,72,73,74
+				;恋慕OR愛欲
+				PRINTFORML 「…んーー！」
+				PRINTFORML 「ああ、危ない、ちょっと感極まって力を入れ過ぎたわ！」
+				PRINTFORML 「だ、大丈夫よね、傷とかついたり………大丈夫みたいね」
+				PRINTFORMW 「はぁー、よかっ…………そんなに見ないで……」
+			ENDSELECT
+		CASE "握る"
+			SELECTCASE LOCAL:1
+			CASE 10, 11, 12, 13, 21, 22, 23, 24
+				;特別な感情は抱いていない時
+				PRINTFORML 「ふぅん…へぇ…」
+				PRINTFORMW 「…あ、いや、感触とか色々気になるじゃない？」
+			CASE 31,32,33,34,61,62,63,64
+				;思慕ORセフレ
+				PRINTFORML 「ふふん…ほほう……」
+				PRINTFORML 「ん、フィットする感じがね、こう、いいなって」
+				PRINTFORMW 「…握りつぶさないか？ ないわ…よ……とは言い切れないわね」
+			CASE 41,42,43,44,51,52,53,54,71,72,73,74
+				;恋慕OR愛欲
+				PRINTFORML 「ふんふん……ほうほう…」
+				PRINTFORML 「凄く手に馴染むわ、これ」
+				PRINTFORMW 「作った人の事も少し知りたくなっちゃう感じ」
+			ENDSELECT
+		CASE "身につける"
+			SELECTCASE LOCAL:1
+			CASE 10, 11, 12, 13, 21, 22, 23, 24
+				;特別な感情は抱いていない時
+				PRINTFORML 「よいしょ…っと…」
+				PRINTFORMW 「…どう？どう？似合ってる？」
+			CASE 31,32,33,34,61,62,63,64
+				;思慕ORセフレ
+				PRINTFORML 「よいしょ……これでいいかしら」
+				PRINTFORML 「みて、%CALLNAME:MASTER%。 どう？」
+				PRINTFORMW 「…ふふ、そう、ありがと%M_KOJO_K103_HEART(1)%」
+			CASE 41,42,43,44,51,52,53,54,71,72,73,74
+				;恋慕OR愛欲
+				PRINTFORML 「ん……と…%CALLNAME:MASTER%、つけてくれる？」
+				PRINTFORML 「もっと近くにきて…そう、ありがと」
+				PRINTFORML 「みて、%CALLNAME:MASTER%。 どう？似合ってる？」
+				PRINTFORMW 「…ふふ、そう、ありがと%M_KOJO_K103_HEART(1)%」
+			ENDSELECT
+		ENDSELECT
+		;CFLAG:1020 = 3
+	ENDSELECT
 ENDIF
 RETURN 1
 ;==================================================
