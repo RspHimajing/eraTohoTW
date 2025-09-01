@@ -1,0 +1,248 @@
+@COM498
+#DIMS 対戦相手
+#DIMS 相手の料理
+#DIM DISH_TYPE_NUM
+#DIM SCORE, 3
+#DIM JUDGE, 3
+#DIM TOTAL_PLAYER
+#DIM TOTAL_ENEMY
+#DIM ENEMY_LV
+#DIM C_ID
+#DIMS THEME
+
+PRINTFORML 対戦相手を選んでください
+CALL ASK_M("素人",1,"駆け出し",1,"腕利き",1,"熟練",1,"やめる",1)
+SELECTCASE RESULT
+	CASE 0
+		対戦相手 = 素人料理人
+		ENEMY_LV = 50
+	CASE 1
+		対戦相手 = 駆け出し料理人
+		ENEMY_LV = 60
+	CASE 2
+		対戦相手 = 腕利き料理人
+		ENEMY_LV = 70
+	CASE 3
+		対戦相手 = 熟練料理人
+		ENEMY_LV = 80
+	CASE 4
+		RETURN -1
+ENDSELECT
+SETBIT TFLAG:一日一回, 14
+THEME = %TEXTR("和食/洋食/中華/肉料理/魚料理/麺類/鍋物/汁物/揚げ物/煮物/謎料理")%
+DISH_TYPE_NUM = RAND:2 + 1
+
+SELECTCASE DISH_TYPE_NUM
+	CASE 1
+		DISH_TYPE = 軽食
+	CASE 2
+		DISH_TYPE = 主食
+ENDSELECT
+PRINTFORML 「さあ、皆さま！これより幕を開けますは、お待ちかねの――調理の鉄人！本日の竈に灯る炎は、勝利の意志を燃やすのか、それとも敗北の涙と化すのか！」
+PRINTFORML 「今回のテーマは【%THEME%】。私の記憶が確かならば、%THEME%といえばこの男！」
+PRINTFORML 「皆さん大きな拍手でお迎えください！%THEME%の鉄人、%対戦相手%！」
+PRINTFORML 「対する挑戦者は%CALLNAME:MASTER%！」
+PRINTFORML 「そして審査員は以下の面々です」
+CALL FISHER_YATES_SHAFFLE(CHARANUM - 1)
+ARRAYCOPY "SHAFFLE_ARRAY" , "JUDGE"
+FOR LOCAL, 0 , 3
+	JUDGE:LOCAL += 1
+	C_ID = JUDGE:LOCAL
+	CALL PRINT_FACE, C_ID, "通常", "服", "", ""
+	PRINTFORML 
+	PRINTFORML 【審査員 no.{LOCAL + 1} %CALLNAME:C_ID%】
+	PRINTL 好きな味：
+	CALL SHOW_TASTE(GET_STR(, "キャラデータ", C_ID, "料理：好きな味"), "POSITIVE", ABL:C_ID:親密 < 3)
+	PRINTL 嫌いな味：
+	CALL SHOW_TASTE(GET_STR(, "キャラデータ", C_ID, "料理：嫌いな味"), "NEGATIVE", ABL:C_ID:親密 < 3)
+	PRINTFORMW 
+NEXT
+
+{
+PRINTFORML 「%TEXTR("勝利の行方を握るのは、食材に込められし魂と、それを操る天賦の才！迎え撃つ挑戦者はいかなる奇跡の皿を繰り出すのか、注目でございます！
+/このキッチンが、此度の戦場。二人の料理人が、秘めたる匠の技をぶつけ合う壮絶な一戦を、どうぞ心ゆくまでご堪能あれ！
+/果たして、華麗なる技の応酬の先にある栄冠はどちらの手に！？　さあ、限られた時間の中で生み出される至高の一皿――いざ皆さま、ご覧いただきましょう！")%」
+}
+PRINTFORMW 「それでは……Allez cuisine(アレ・キュイジーヌ)！」
+CALL COLORMESSAGE(@"【%DISH_TYPE%】【%THEME%】(テーマから外れている場合失格)",C_YELLOW,1)
+DRAWLINE
+CALL COOKING_MATCH_SELECT(DISH_TYPE_NUM, THEME)
+
+;後日相手の料理名を生成する関数を作る
+
+PRINTFORML 両者ともに完成しました！
+PRINTFORMW それでは%対戦相手%の料理からご賞味いただきましょう！
+
+TOTAL_ENEMY = 0
+FOR LOCAL, 0 , 3
+	C_ID = JUDGE:LOCAL
+	SCORE:LOCAL = ENEMY_LV + RAND:(ENEMY_LV /3) - RAND:(ENEMY_LV /3)
+	CALL PRINT_FACE, C_ID, "通常", "服", "", ""
+	PRINTFORMW 【審査員 no.{LOCAL + 1} %CALLNAME:C_ID%】 {SCORE:LOCAL}点
+	TOTAL_ENEMY += SCORE:LOCAL
+NEXT
+CALL COLORMESSAGE(@"合計点：{TOTAL_ENEMY}点",C_YELLOW,1)
+PRINTFORMW 対する挑戦者の%DISH_NAME%の評価やいかに！？
+
+IF STRFIND(DISH_TASTE, THEME) == -1
+	PRINTFORML おっと！？
+	PRINTFORML 【%THEME%】が含まれていません！失格です！
+	GOTO PLAYER_LOSE
+ENDIF
+
+TOTAL_PLAYER = 0
+FOR LOCAL, 0 , 3
+	C_ID = JUDGE:LOCAL
+	CALL PRINT_FACE, C_ID, "通常", "服", "", ""
+	CALL REVIEW_DISH(C_ID, DISH_TASTE)
+	SCORE:LOCAL = TCVAR:C_ID:料理評価値 / 10
+	IF SCORE:LOCAL >= 80
+		SETCOLOR C_GREEN
+		FONTBOLD
+		{
+		PRINTFORML %CALLNAME:C_ID%の背景で%TEXTR("紅魔館が爆発した
+		/妖怪の山が噴火した/鈴奈庵が炎上した
+		/逆さ城が墜落して博麗神社が倒壊した/動物霊とハニワがサンバを踊った
+		/月がバウンドしてヘカーティアの頭に嵌った
+		/守矢神社が二つに割れてヒソウテンソクが発進した
+		/血の池地獄がコバルトブルーに変わり周囲にヤシの木が生えた
+		/巨大な鍵山雛の顔が浮かび上がった
+		/七色のキャノンボールが発射された")%
+		}
+		RESETCOLOR
+		FONTREGULAR
+	ENDIF
+	PRINTFORMW 【審査員 no.{LOCAL + 1} %CALLNAME:C_ID%】 {SCORE:LOCAL}点
+	TOTAL_PLAYER += SCORE:LOCAL
+NEXT
+CALL COLORMESSAGE(@"合計点：{TOTAL_PLAYER}点",C_YELLOW,2)
+IF TOTAL_PLAYER > TOTAL_ENEMY
+	PRINTFORMW 挑戦者の勝利です！
+ELSE
+	$PLAYER_LOSE
+	PRINTFORMW %対戦相手%の勝利です！
+ENDIF
+CALL RESET_DISH
+TIME += 90
+EXP:MASTER:料理経験 += 3
+DOWNBASE:MASTER:体力 = 100
+DOWNBASE:MASTER:気力 = 100
+RETURN 1
+
+@COOKING_MATCH_SELECT(DISH_TYPE_NUM, THEME)
+#DIM DISH_TYPE_NUM
+#DIM MAXMENU
+#DIM MENUCOUNT
+#DIM SELECT_MENU
+#DIM SELECT_ING
+#DIM 料理結果
+#DIM REQUIRED_LV
+#DIMS THEME
+
+CALL COOKING_UI(DISH_TYPE_NUM, SELECT_MENU, SELECT_ING, 0, 0, 0, THEME)
+INPUT
+;やめる
+IF RESULT == 9 && SELECT_MENU
+	CALL DISHDATA(SELECT_MENU, DISH_TYPE, 0)
+	IF RESULT != 10
+		CLEARLINE 15 + COOKING_LCOUNT
+		RESTART
+	ENDIF
+	DISH_RANK = 食材レベル(SELECT_ING)
+	;DISHNAMEは口上でのみ使用してください
+	DISHNAME = %DISH_NAME%
+	FLAG:料理 = SELECT_MENU
+	SELECT_MENU = 0
+	PRINTFORML 使用食材：%ITEMNAME:SELECT_ING%
+	ITEM:SELECT_ING --
+	CALL DISH_COOKING(0)
+ELSE
+	;料理選択
+	IF INRANGE(RESULT, 101, 400 + CHARANUM)
+		SELECT_MENU = RESULT
+		CALL DISHDATA(RESULT, DISH_TYPE)
+		;表示外なら選択リセット
+		IF !RESULT
+			SELECT_MENU = 0
+			SELECT_ING = -1
+		;作れないなら材料だけリセットして表示する
+		ELSEIF RESULT < 10
+			SELECT_ING = -1
+		;作れるなら材料を設定
+		ELSEIF RESULT == 10
+			RESULT = 0
+			;選択中の材料があったら選択を保持する
+			FOR LOCAL, 1, 11
+				IF DISH_ING:LOCAL == SELECT_ING && SELECT_ING >= 0
+					RESULT = 1
+					BREAK
+				ENDIF
+			NEXT
+			;選択中の材料がなければ材料を再設定
+			IF !RESULT
+				FOR LOCAL, 1, 11
+					IF ITEM:(DISH_ING:LOCAL)
+						SELECT_ING = DISH_ING:LOCAL
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+		ENDIF
+	ELSEIF INRANGE(RESULT, 11, 20) && ITEM:(DISH_ING:(RESULT - 10))
+		SELECT_ING = DISH_ING:(RESULT - 10)
+	ENDIF
+	CLEARLINE 15 + COOKING_LCOUNT
+	RESTART
+ENDIF
+[SKIPSTART]
+キイチゴ/カキ/ナシ/スイカ/バナナ/ドリアン/ラズベリー/ライチ/ブルーベリー/ラズベリー/
+リンゴ/スモモ/ブドウ/パイナップル/キウイ/アンズ/イチジク
+
+ケーキ
+プリン
+タルト
+羊羹
+パフェ
+団子
+餅
+ゼリー
+スムージー
+
+SELECTCASE DISH_TYPE_NUM
+	CASE 3
+		相手の料理 = %TEXTR("")%
+ENDSELECT
+[SKIPEND]
+
+;-------------------------------------------------
+;実行可能判定
+;-------------------------------------------------
+@COM_ABLE498
+;時間停止中
+SIF FLAG:時間停止
+	RETURN 0
+SIF !TFLAG:100
+	RETURN 0
+;一括管理
+SIF GLOBAL_COMABLE(498)
+	RETURN RESULT
+;厨房なのか
+SIF !KITCHEN(CFLAG:MASTER:現在位置)
+	RETURN 0
+;気力0
+SIF BASE:MASTER:気力 <= 0
+	RETURN 0
+SIF CFLAG:うふふ
+	RETURN 0
+;添い寝中
+SIF CFLAG:添い寝中
+	RETURN 0
+;イタズラ中
+SIF CFLAG:MASTER:イタズラ
+	RETURN 0
+;既に料理を作っている
+SIF DISH_NAME != ""
+	RETURN 0
+SIF GETBIT(TFLAG:一日一回, 14)
+	RETURN 0
+RETURN 1

@@ -1,0 +1,456 @@
+﻿;==================================================
+;358,他者変身
+;==================================================
+@M_KOJO_別人変身版_SUCCESS_COM_K69_358
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人変身版_MESSAGE_MESSAGECHECK_COM_K69_358
+RETURN 0
+
+@M_KOJO_別人変身版_MESSAGE_COM_K69_358
+;コマンド共通メッセージ(TRAIN_MESSAGE) 
+;削除すると「～話をした。」とかが消えます。また、削除した場合は自動で口上色が付きません。
+;口上メイン呼出
+CALL M_KOJO_別人変身版_MESSAGE_COM_K69_358_1
+RETURN RESULT
+
+@M_KOJO_別人変身版_MESSAGE_COM_K69_358_1
+#DIM TRANSBEFORE
+#DIM TRANSAFTER
+#DIM TEMP
+#DIM iSize
+#DIMS 服装
+#DIMS picResource,10
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	TEMP = CURRENTREDRAW()
+	iSize = 1000
+	IF CFLAG:69:変化元 == 0
+		TRANSBEFORE = 69
+	ELSE
+		TRANSBEFORE = CFLAG:69:変化元
+	ENDIF
+	
+	IF CFLAG:69:変化先 == 0
+		TRANSAFTER = 69
+	ELSE
+		TRANSAFTER = CFLAG:69:変化先
+	ENDIF
+	
+	IF CHECK_NUDE(69)
+		服装 = 裸
+		ELSE
+		服装 = 服
+	ENDIF
+	;基本画像　表示形式_服装_表情_キャラ番号_差分 (RESULTS:0に格納、RESULTS:1にマウスオーバー画像格納)
+	CALL GET_BASE_RESOURCE_TRANS(69,TRANSBEFORE,"顔絵",@"%服装%","通常")
+	SIF !RESULT
+		RESULTS:0 = %GET_BASESTYLE_TRANS(69,TRANSBEFORE)%_服_通常_{TRANSBEFORE}
+	picResource:0 = %RESULTS:0%
+	
+	CALL GET_BASE_RESOURCE_TRANS(69,TRANSBEFORE,"立ち絵",@"%服装%","通常")
+	SIF !RESULT
+		RESULTS:0 = %GET_BASESTYLE_TRANS(69,TRANSBEFORE)%_服_通常_{TRANSBEFORE}
+	picResource:1 = %RESULTS:0%
+	
+	CALL GET_BASE_RESOURCE(TRANSAFTER,"顔絵",@"%服装%","通常")
+	SIF !RESULT
+		RESULTS:0 = %GET_BASESTYLE(TRANSAFTER)%_服_通常_{TRANSAFTER}
+	picResource:2 = %RESULTS:0%
+	
+	CALL GET_BASE_RESOURCE(TRANSAFTER,"立ち絵",@"%服装%","通常")
+	SIF !RESULT
+		RESULTS:0 = %GET_BASESTYLE(TRANSAFTER)%_服_通常_{TRANSAFTER}
+	picResource:3 = %RESULTS:0%
+	
+	CALL GET_BASE_RESOURCE(TRANSAFTER,"顔絵",@"%服装%","笑顔")
+	SIF !RESULT
+		RESULTS:0 = %GET_BASESTYLE(TRANSAFTER)%_服_通常_{TRANSAFTER}
+	picResource:4 = %RESULTS:0%
+	
+	CALL GET_BASE_RESOURCE(TRANSAFTER,"顔絵",@"%服装%","怒り")
+	SIF !RESULT
+		RESULTS:0 = %GET_BASESTYLE(TRANSAFTER)%_服_通常_{TRANSAFTER}
+	picResource:5 = %RESULTS:0%
+	
+	CALL GET_BASE_RESOURCE_TRANS(69,TRANSBEFORE,"顔絵",@"%服装%","怒り")
+	SIF !RESULT
+		RESULTS:0 = %GET_BASESTYLE_TRANS(69,TRANSBEFORE)%_服_通常_{TRANSBEFORE}
+	picResource:6 = %RESULTS:0%
+	
+	;挿入中
+	IF TCVAR:TARGET:100 == PLAYER || TCVAR:TARGET:101 == PLAYER
+		SELECTCASE TRANSAFTER
+			CASE 69
+				CALL PRINT_IMAGE(picResource:0)
+				PRINTFORML
+				PRINTFORMW 「なに？元に戻ってほしいと？」
+				PRINTFORMW 「んっ%UNICODE(0x2764)%　ええじゃろう、ほれっ%UNICODE(0x2764)%」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:0,picResource:2)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:2)
+				PRINTFORML
+				PRINTFORMW 「んんっ%UNICODE(0x2764)%やはり、自分自身の身体が一番じゃな%UNICODE(0x2764)%%UNICODE(0x2764)%」
+			CASEELSE
+				CALL PRINT_IMAGE(picResource:0)
+				PRINTFORML
+				PRINTFORMW 「なに？このまま%CALLNAME:(TRANSAFTER)%になってほしいとな？」
+				PRINTFORMW 「んっ%UNICODE(0x2764)%　ええじゃろう、ほれっ%UNICODE(0x2764)%」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:0,picResource:2)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:2)
+				PRINTFORML
+				IF 挿入不可(TRANSAFTER) == 1
+					IF TALENT:TRANSBEFORE:体型 > TALENT:TRANSAFTER:体型
+						PRINTFORML 「う゛くぅ……っ%UNICODE(0x2764)%　これは、なかなか。きつい……っ、のお……っ%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%になったマミゾウが、突然強くなった異物感に嗚咽交じりの喘ぎ声を漏らす
+						PRINTFORMW 同時に、その小さな膣が%CALLNAME:MASTER%の陰茎を強烈に締め付けた
+					ELSE
+						PRINTFORML 「くぅ……っ%UNICODE(0x2764)%　相変わらず、これは、きつい……っ、のお……っ%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%になったマミゾウが、変わらぬ異物感に嗚咽交じりの喘ぎ声を漏らす
+						PRINTFORMW 同時に、その小さな膣が%CALLNAME:MASTER%の陰茎を締め付けた
+					ENDIF
+				ELSEIF 挿入不可(TRANSAFTER) == 2
+					IF TALENT:TRANSBEFORE:体型 > TALENT:TRANSAFTER:体型
+						PRINTFORML 「う゛あ゛あ゛……っ%UNICODE(0x2764)%　ま、股が%UNICODE(0x2764)%　こ、こわれるっ%UNICODE(0x2764)%お゛お゛お゛っっ%UNICODE(0x2764)%%UNICODE(0x2764)%」
+						PRINTFORML 股を貫かれ、裂かれ、子宮に突き刺さる強烈な感覚に、マミゾウが陰茎を咥えこみながら%CALLNAME:(TRANSAFTER)%の声で悲鳴のような嗚咽をあげた
+						PRINTFORMW 同時に、その小さすぎる膣が%CALLNAME:MASTER%の陰茎を押し出そうと強烈に締め付けた
+					ELSE
+						PRINTFORML 「う゛あ゛あ゛……っ%UNICODE(0x2764)%　ま、股が%UNICODE(0x2764)%　こ、こわれるっ%UNICODE(0x2764)%お゛お゛お゛っっ%UNICODE(0x2764)%%UNICODE(0x2764)%」
+						PRINTFORML 股を貫かれ、裂かれ、子宮に突き刺さる強烈な感覚に、マミゾウが陰茎を咥えこみながら%CALLNAME:(TRANSAFTER)%の声で悲鳴のような嗚咽をあげた
+						PRINTFORMW 同時に、その小さすぎる膣が%CALLNAME:MASTER%の陰茎を押し出そうと強烈に締め付けた
+					ENDIF
+				ELSEIF 挿入不可(TRANSAFTER) == -1
+					IF TALENT:TRANSBEFORE:体型 < TALENT:TRANSAFTER:体型
+						PRINTFORML 「んん……っ%UNICODE(0x2764)%　%MASTERNAME:K69_CNUM%の、少し小さくなったかのう……%UNICODE(0x2764)%」
+						PRINTFORML 「ほれ%UNICODE(0x2764)%　もっと%UNICODE(0x2764)%大きくせんかっ%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったことで、今までよりも余裕のある表情でマミゾウが腰をうねらせる
+						PRINTFORMW 同時に、%CALLNAME:MASTER%の陰茎はその柔らかい膣に根元まで咥えこまれてしまった
+					ELSEIF TALENT:TRANSBEFORE:体型 > TALENT:TRANSAFTER:体型
+						PRINTFORML 「おっ%UNICODE(0x2764)%　%MASTERNAME:K69_CNUM%の、少し大きくなったのう%UNICODE(0x2764)%」
+						PRINTFORML 「じゃがまだじゃ%UNICODE(0x2764)%　ほれ%UNICODE(0x2764)%　もっと%UNICODE(0x2764)%大きくせんかっ%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったマミゾウが気持ちよさそうに腰をうねらせる
+						PRINTFORMW %CALLNAME:MASTER%の陰茎はその柔らかい快感を享受していた
+					ELSE
+						PRINTFORML 「んっ%UNICODE(0x2764)%　相変わらず、小さいちんぽじゃのう%UNICODE(0x2764)%」
+						PRINTFORML 「ほれ%UNICODE(0x2764)%　もっと%UNICODE(0x2764)%大きくせんかっ%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったマミゾウが気持ちよさそうに腰をうねらせる
+						PRINTFORMW %CALLNAME:MASTER%の陰茎はその柔らかい快感を享受していた
+					ENDIF
+				ELSEIF 挿入不可(TRANSAFTER) == -2
+					IF TALENT:TRANSBEFORE:体型 < TALENT:TRANSAFTER:体型
+						PRINTFORML 「んんー……？ほんとに挿入れとるのか……？%UNICODE(0x2764)%」
+						PRINTFORML 「ふふ、まあよい、お姉さんが、%MASTERNAME:K69_CNUM%の身体ごと喰ってやろう……%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったマミゾウが勝ち誇ったように%CALLNAME:MASTER%を笑う
+						PRINTFORMW 同時に、%CALLNAME:MASTER%の陰茎はその柔らかすぎる膣に根元まで咥えこまれてしまった
+					ELSE
+						PRINTFORML 「んっ%UNICODE(0x2764)%　相変わらず、小さいちんぽじゃのう%UNICODE(0x2764)%」
+						PRINTFORML 「ふふ、まあよい、お姉さんが、%MASTERNAME:K69_CNUM%の身体ごと喰ってやろう……%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったマミゾウが変わらず%CALLNAME:MASTER%を笑う
+						PRINTFORMW 同時に、%CALLNAME:MASTER%の陰茎はその柔らかすぎる膣に根元まで咥えこまれてしまった
+					ENDIF
+				ELSEIF 挿入不可(TRANSAFTER) == 3
+					PRINTFORML 「あ゛あ゛あ゛あ゛あ゛あ゛……っっ%UNICODE(0x2764)%%UNICODE(0x2764)%、　%UNICODE(0x2764)%お゛%UNICODE(0x2764)%　お゛%UNICODE(0x2764)%　お゛お゛お゛っっ%UNICODE(0x2764)%%UNICODE(0x2764)%」
+					PRINTFORML %CALLNAME:(TRANSAFTER)%のの小さすぎる身体になったマミゾウが、%CALLNAME:(TRANSAFTER)%の声で悲鳴のような嗚咽を漏らし続ける
+					PRINTFORMW %CALLNAME:MASTER%は、もはやオナホールと化したそれをつかみ自身の息子を擦り上げ始めた…
+				
+				ELSE
+					IF TALENT:TRANSBEFORE:体型 < TALENT:TRANSAFTER:体型
+						PRINTFORML 「おお……っ%UNICODE(0x2764)%　ふ、ふう%UNICODE(0x2764)%　ようやく一息付けるわい……%UNICODE(0x2764)%」
+						PRINTFORML 「まったく、あんな小さな身体に捻じ込みおって……%UNICODE(0x2764)%　%MASTERNAME:K69_CNUM%にはお仕置きが必要じゃな%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったことで、今までよりも余裕のある表情でマミゾウが腰をうねらせる
+						PRINTFORMW %CALLNAME:MASTER%の陰茎はその絞られるような快感を享受していた
+					ELSEIF TALENT:TRANSBEFORE:体型 > TALENT:TRANSAFTER:体型
+						PRINTFORML 「おっ%UNICODE(0x2764)%　%MASTERNAME:K69_CNUM%これじゃこれじゃ%UNICODE(0x2764)%」
+						PRINTFORML 「んんっ%UNICODE(0x2764)%　儂の気持ちいいところをしっかり抉るわい……っ%UNICODE(0x2764)%　%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったマミゾウが気持ちよさそうに腰をうねらせる
+						PRINTFORMW %CALLNAME:MASTER%の陰茎はその絞られるような快感を享受していた
+					ELSE
+						PRINTFORML 「んんっ%UNICODE(0x2764)%　ほれ、お望みの%CALLNAME:(TRANSAFTER)%のまんこじゃぞ%UNICODE(0x2764)%」
+						PRINTFORML 「どうじゃっ%UNICODE(0x2764)%　あんっ%UNICODE(0x2764)%気持ちいいかっ%UNICODE(0x2764)%」
+						PRINTFORML %CALLNAME:(TRANSAFTER)%の身体になったマミゾウが、その身体を見せつけるように腰をうねらせる
+						PRINTFORMW %CALLNAME:MASTER%の陰茎はその絞られるような快感を享受していた
+					ENDIF
+				ENDIF
+		ENDSELECT
+	ELSE
+		PRINTFORML 
+		SELECTCASE TRANSAFTER
+			CASE 69
+				CALL PRINT_IMAGE(picResource:0)
+				PRINTFORML
+				PRINTFORMW 「なんじゃ、もうよいのか？」
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+			CASE 25 ;藍
+				CALL PRINT_IMAGE(picResource:6)
+				PRINTFORML
+				PRINTFORML 「なに？%CALLNAME:(TRANSAFTER)%になってほしい……？」
+				PRINTFORML 「お前さん、わかってて言っとるのか……？」
+				PRINTFORMW 「はあ……まあ、ええじゃろう……ほれっ」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:5)
+				PRINTFORML
+				PRINTFORMW 「……まったく、この儂に狐に化けろとは……」
+				REDRAW 0
+				CLEARLINE (iSize / 100) + 2
+				CALL PRINT_IMAGE(picResource:4)
+				PRINTFORML
+				PRINTFORML 「……まったく、この儂に狐に化けろとは……」
+				PRINTFORMW 「まあよい、せっかくじゃ、せいぜい辱めてくれよ？」
+				REDRAW TEMP
+			CASE 30 ;映姫
+				CALL PRINT_IMAGE(picResource:6)
+				PRINTFORML
+				PRINTFORML 「な、なに？%CALLNAME:(TRANSAFTER)%になってほしいじゃと？」
+				PRINTFORML 「お前さん、わかってて言っとるのか……？」
+				PRINTFORMW 「はあ……まあ、ええじゃろう……ほれっ」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:5)
+				PRINTFORML
+				PRINTFORMW 「……はあ……後が怖いのう……」
+			CASE 43 ;華扇
+				CALL PRINT_IMAGE(picResource:6)
+				PRINTFORML
+				PRINTFORML 「なに？%CALLNAME:(TRANSAFTER)%になってほしい……？」
+				PRINTFORMW 「はあ……まあ、ええじゃろう……ほれっ」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:5)
+				PRINTFORML
+				PRINTFORMW 「……まったく、知り合いに化けると後が怖いのう……」
+				REDRAW 0
+				CLEARLINE (iSize / 100) + 2
+				CALL PRINT_IMAGE(picResource:4)
+				PRINTFORML
+				PRINTFORML 「……まったく、知り合いに化けると後が怖いのう……」
+				PRINTFORMW 「まあよい……せっかくじゃ、鬼仙人の身体、楽しませてくれよ？」
+				REDRAW TEMP		
+				CASE 55;白蓮
+				CALL PRINT_IMAGE(picResource:0)
+				PRINTFORML
+				PRINTFORMW 「ほう？%CALLNAME:(TRANSAFTER)%になってほしいとな……？」
+				PRINTFORMW 「……まあええじゃろう……ほれっ」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:5)
+				PRINTFORML
+				PRINTFORML 「……ふむ、こんなもんかの……」
+				PRINTFORMW 「まったく、バレたら二人してげんこつじゃぞ？」
+			CASE 70 ;小鈴
+				CALL PRINT_IMAGE(picResource:0)
+				PRINTFORML
+				PRINTFORMW 「ほう？%CALLNAME:(TRANSAFTER)%になってほしいとな……？」
+				PRINTFORMW 「……まあええじゃろう……ほれっ」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:5)
+				PRINTFORML
+				PRINTFORML 「……まったく、鈴奈庵の娘とは……」
+				PRINTFORMW 「一応、人間で通しとるんじゃ　お前さん、気を使っておくれよ？」
+			CASE 139 ;典
+				CALL PRINT_IMAGE(picResource:6)
+				PRINTFORML
+				PRINTFORML 「なに？%CALLNAME:(TRANSAFTER)%になってほしい……？」
+				PRINTFORML 「お前さん、わかってて言っとるのか……？」
+				PRINTFORMW 「はあ……まあ、ええじゃろう……ほれっ」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:5)
+				PRINTFORML
+				PRINTFORMW 「……まったく、この儂に狐に化けろとは……」
+				REDRAW 0
+				CLEARLINE (iSize / 100) + 2
+				CALL PRINT_IMAGE(picResource:4)
+				PRINTFORML
+				PRINTFORML 「……まったく、この儂に狐に化けろとは……」
+				PRINTFORMW 「まあよい、せっかくじゃ、せいぜい辱めてくれよ？」
+				REDRAW TEMP
+			CASEELSE
+				CALL PRINT_IMAGE(picResource:0)
+				PRINTFORML
+				PRINTFORMW 「ほう？%CALLNAME:(TRANSAFTER)%になってほしいとな……？」
+				PRINTFORMW 「ええじゃろう……ほれっ」
+				PRINTFORML
+				CALL K69_TRANSFORM(picResource:1,picResource:3)
+				PRINTFORML
+				CALL PRINT_IMAGE(picResource:2)
+				PRINTFORML
+				IF TALENT:TRANSAFTER:体型 == -2
+					IF TALENT:TRANSAFTER:バストサイズ == 1 || TALENT:TRANSAFTER:バストサイズ == 2
+						PRINTFORMW 「……ふむ……体のばらんすが……」
+						PRINTFORMW 「%MASTERNAME:69%はこんな娘が好きなのかの……？」
+					ELSE
+						PRINTFORMW 「……ふむ……%MASTERNAME:69%は幼女が好きなのかの……？」
+					ENDIF
+				ELSEIF TALENT:TRANSAFTER:体型 == -1
+					IF TALENT:TRANSAFTER:バストサイズ == 1 || TALENT:TRANSAFTER:バストサイズ == 2
+						PRINTFORMW 「……ほれ、ろり巨乳、というやつじゃぞ♪どうじゃ？」
+					ELSE
+						PRINTFORMW 「……ふむ……貧相な身体じゃのお……」
+					ENDIF
+				ELSEIF TALENT:TRANSAFTER:バストサイズ == -1 || TALENT:TRANSAFTER:バストサイズ == -2
+					PRINTFORMW 「……ふむ……貧相な身体じゃのお……」
+				ELSEIF TALENT:TRANSAFTER:バストサイズ == 1
+					PRINTFORMW 「……ふむ、これでどうじゃ？」
+					REDRAW 0
+					CLEARLINE (iSize / 100) + 2
+					CALL PRINT_IMAGE(picResource:4)
+					PRINTFORML
+					PRINTFORML 「……ふむ、これでどうじゃ？」
+					PRINTFORMW 「……これこれ、胸ばかり見るでない……♪」
+					REDRAW TEMP
+				ELSEIF TALENT:TRANSAFTER:バストサイズ == 2
+					PRINTFORMW 「……ふむ……これは、肩が凝りそうじゃなあ……」
+					REDRAW 0
+					CLEARLINE (iSize / 100) + 2
+					CALL PRINT_IMAGE(picResource:4)
+					PRINTFORML
+					PRINTFORML 「……ふむ……これは、肩が凝りそうじゃなあ……」
+					PRINTFORMW 「……これ、いくら大きいからといって、あまり胸ばかり見るでない……♪」
+					REDRAW TEMP
+				ELSE
+					PRINTFORMW 「……ふむ、これでどうじゃ？」
+				ENDIF
+		ENDSELECT
+	ENDIF
+	IF TRANSBEFORE == 69
+		CFLAG:69:1100 = TALENT:69:体型
+		CFLAG:69:1105 = TALENT:69:バストサイズ
+	ENDIF
+	IF TRANSAFTER == 69
+		TALENT:69:体型 = CFLAG:69:1100
+		TALENT:69:バストサイズ = CFLAG:69:1105
+	ELSE
+		TALENT:69:体型 = TALENT:TRANSAFTER:体型
+		TALENT:69:バストサイズ = TALENT:TRANSAFTER:バストサイズ
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;変身アニメーション
+;受け取ったキャラ番号で変身アニメーション表示するだけ
+;アニメーションOFFなら一枚絵
+;==================================================
+@K69_TRANSFORM(TRANSBEFORE,TRANSAFTER)
+#DIMS TRANSBEFORE
+#DIMS TRANSAFTER
+
+SIF TRANSBEFORE == ""|| TRANSAFTER == ""
+	RETURN 0
+
+IF !FLAG:アニメーション || !FLAG:挿絵表示
+	CALL PRINT_IMAGE_OVERRAP(TRANSBEFORE,"汎用エフェクト_smoke")
+	REPEAT 5
+		REUSELASTLINE ぼふんっ.%"." * COUNT%
+		TWAIT 300, 1
+	REND
+ELSE
+	CALL PRINT_IMAGE_TRANSANIMATION(TRANSBEFORE,TRANSAFTER,"エフェクト_SMOKE")
+	CALL PRINT_IMAGE(TRANSAFTER)
+ENDIF
+
+PRINTFORMW ぼふんっ......
+
+RETURN RESULT
+
+;==================================================
+;対応口上呼び出し
+;各種基本口上から呼び出してTCVAR:360に対応した口上を呼び出す
+;CALL K69_CALLKOJO("別人変身版_MESSAGE_COM_K69","_0")
+;のように使う
+;VALUE1	呼び出す関数の前半 
+;VALUE2	呼び出す関数の後半
+;ARG,ARG:1	引数　省略可
+;RESULTに返り値を格納 0:false 1;true
+;==================================================
+@K69_CALLKOJO(VALUE1,VALUE2,ARG=-999,ARG:1=-999)
+#DIM TRANSAFTER
+#DIMS VALUE
+#DIMS VALUE1
+#DIMS VALUE2
+TRANSAFTER = CFLAG:TARGET:変化先 == 0 ? K69_CNUM # CFLAG:TARGET:変化先
+RESULTS = 
+;デフォルト
+IF TRANSAFTER == K69_CNUM || !TCVAR:K69_CNUM:360
+	VALUE =
+;各キャラなりきり
+ELSEIF TCVAR:K69_CNUM:360 == 1
+	VALUE '= @"_K{TRANSAFTER}"
+;ロールプレイ
+ELSEIF TCVAR:K69_CNUM:360 >= 2
+	LOCAL = TCVAR:K69_CNUM:360 - 2
+	VALUE '= @"_%K69_ROLE%"
+ENDIF
+IF ARG:1 != -999
+	TRYCCALLFORM %VALUE1%%VALUE%%VALUE2%(ARG,ARG:1)
+		RESULT = 1
+	CATCH
+		RESULT = 0
+	ENDCATCH
+ELSEIF ARG != -999
+	TRYCCALLFORM %VALUE1%%VALUE%%VALUE2%(ARG)
+		RESULT = 1
+	CATCH
+		RESULT = 0
+	ENDCATCH
+ELSE
+	TRYCCALLFORM %VALUE1%%VALUE%%VALUE2%
+		RESULT = 1
+	CATCH
+		RESULT = 0
+	ENDCATCH
+ENDIF
+RETURN 1
+
+;==================================================
+;対応口上呼び出し(EV)
+;各種基本口上から呼び出してTCVAR:360に対応した口上を呼び出す
+;CALL K69_CALLKOJO_EV("別人変身版_MESSAGE_COM_K69","_0",ARG,ARG:1)
+;のように使う
+;VALUE1	呼び出す関数の前半 
+;VALUE2	呼び出す関数の後半
+;RESULTに返り値を格納 0:false 1;true
+;==================================================
+@K69_CALLKOJO_EV(VALUE1,VALUE2,ARG,ARG:1)
+#DIM TRANSAFTER
+#DIMS VALUE
+#DIMS VALUE1
+#DIMS VALUE2
+TRANSAFTER = CFLAG:TARGET:変化先 == 0 ? K69_CNUM # CFLAG:TARGET:変化先
+RESULTS = 
+;デフォルト
+IF TRANSAFTER == K69_CNUM || !TCVAR:K69_CNUM:360
+	VALUE =
+;各キャラなりきり
+ELSEIF TCVAR:K69_CNUM:360 == 1
+	VALUE '= @"_K{TRANSAFTER}"
+;ロールプレイ
+ELSEIF TCVAR:K69_CNUM:360 >= 2
+	LOCAL = TCVAR:K69_CNUM:360 - 2
+	VALUE '= @"_%K69_ROLE%"
+ENDIF
+TRYCCALLFORM %VALUE1%%VALUE%%VALUE2%(ARG,ARG:1)
+	RESULT = 1
+CATCH
+	RESULT = 0
+ENDCATCH
+RETURN 1
