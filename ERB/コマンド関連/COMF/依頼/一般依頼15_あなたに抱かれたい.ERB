@@ -15,19 +15,9 @@
 SELECTCASE O_DATA
 CASE "依頼名"
 	IF TALENT:ARG:無知
-		SELECTCASE RAND:2
-			CASE 0
-				CALLF MAKE_STR(V_NAME, "胸がドキドキするの")
-			CASE 1
-				CALLF MAKE_STR(V_NAME, "お股がじんじんするの")
-		ENDSELECT
+		CALLF MAKE_STR(V_NAME, @"%TEXTR("胸がドキドキするの/お股がじんじんするの")%")
 	ELSEIF TALENT:ARG:マゾ
-		SELECTCASE RAND:2
-			CASE 0
-				CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に犯されたい")
-			CASE 1
-				CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に滅茶苦茶にされたい")
-		ENDSELECT
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に%TEXTR("犯されたい/滅茶苦茶にされたい")%")
 	ELSE
 		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に抱いて欲しい")
 	ENDIF
@@ -130,39 +120,39 @@ VARSET 経験増加数
 回数 = MAX(MIN(ABL:CLIENT_ID:欲望 / 2, 5) + CFLAG:CLIENT_ID:溜まってる度 / 200,1)
 注入量 = 0
 
-	経験増加数:0 += 1 + RAND:(回数 * 2) 
-	経験増加数:4 += 3 + ABL:CLIENT_ID:Ｍ感覚 * 2
-	経験増加数:3 += RAND:(回数 * 2) 
-	経験増加数:5 += 経験増加数:0 / 2
-	経験増加数:8 += 経験増加数:3 / 2
-	経験増加数:10 += 経験増加数:0 / 2
-	経験増加数:25 = 経験増加数:4
-	経験増加数:27 = 経験増加数:4
-	EXP:MASTER:Ｍ経験 += 経験増加数:4
-	EXP:MASTER:キス経験 += 経験増加数:4
-	EXP:MASTER:口淫経験 += 経験増加数:4
-
+経験増加数:0 += 1 + RAND:(回数 * 2) 
+経験増加数:4 += 3 + ABL:CLIENT_ID:Ｍ感覚 * 2
+経験増加数:3 += RAND:(回数 * 2) 
+経験増加数:5 += 経験増加数:0 / 2
+経験増加数:8 += 経験増加数:3 / 2
+経験増加数:10 += 経験増加数:0 / 2
+経験増加数:25 = 経験増加数:4
+経験増加数:27 = 経験増加数:4
+EXP:MASTER:Ｍ経験 += 経験増加数:4
+EXP:MASTER:キス経験 += 経験増加数:4
+EXP:MASTER:口淫経験 += 経験増加数:4
+基本注入量 = (ABL:CLIENT_ID:膣 + 1) * 20 + BASE:MASTER:精力 / 25
 FOR LOCAL,1,回数
 	注入量 += 基本注入量 + RAND:(基本注入量)
 NEXT
 
 注入量 = MIN(注入量, BASE:MASTER:精力)
 
-	CALL ADD_SAMEN_V(CLIENT_ID, 注入量)
+CALL ADD_SAMEN_V(CLIENT_ID, 注入量)
 
 
-	;以下デフォルト地の文
-	
-	IF TALENT:CLIENT_ID:無知
-		PRINTFORML %CALLNAME:MASTER%は未知の興奮に戸惑いながら熱い吐息をこぼす%CALLNAME:CLIENT_ID%の手を引いて、
-	ELSEIF TALENT:CLIENT_ID:羞恥心 == 1
-		PRINTFORML %CALLNAME:MASTER%は恥じらいに頬を染める%CALLNAME:CLIENT_ID%の手を引いて、
-	;紫の場合は以下の派生に繋げるために紫主導限定で
-	ELSEIF RAND:2 == 0 || CLIENT_ID == 26
-		PRINTFORML %CALLNAME:CLIENT_ID%は艶っぽい笑みを浮かべながら%CALLNAME:MASTER%の手を引いて、
-	ELSE
-		PRINTFORML %CALLNAME:MASTER%は切なそうに体をよじる%CALLNAME:CLIENT_ID%の%TEXTR("手を引いて/腰を抱き寄せながら/")%、
-	ENDIF
+;以下デフォルト地の文
+
+IF TALENT:CLIENT_ID:無知
+	PRINTFORML %CALLNAME:MASTER%は未知の興奮に戸惑いながら熱い吐息をこぼす%CALLNAME:CLIENT_ID%の手を引いて、
+ELSEIF TALENT:CLIENT_ID:羞恥心 == 1
+	PRINTFORML %CALLNAME:MASTER%は恥じらいに頬を染める%CALLNAME:CLIENT_ID%の手を引いて、
+;紫の場合は以下の派生に繋げるために紫主導限定で
+ELSEIF RAND:2 == 0 || CLIENT_ID == 26
+	PRINTFORML %CALLNAME:CLIENT_ID%は艶っぽい笑みを浮かべながら%CALLNAME:MASTER%の手を引いて、
+ELSE
+	PRINTFORML %CALLNAME:MASTER%は切なそうに体をよじる%CALLNAME:CLIENT_ID%の%TEXTR("手を引いて/腰を抱き寄せながら/")%、
+ENDIF
 
 	;場所分岐
 	;そのキャラの自室があるMAPの場合33%で自室に連れ込む
@@ -504,14 +494,14 @@ NEXT
 					場所 = 4
 				;妖夢、幽々子限定
 				ELSEIF CLIENT_ID == 23 || CLIENT_ID == 66
-					PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")へと連れ込み、体を寄せ合った
+					PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
 					PLACE = 冥界一立派な屋敷の一室
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					場所 = 4
 				;八雲家限定
 				ELSEIF CLIENT_ID == 24 || CLIENT_ID == 25 || CLIENT_ID == 26
-					PRINTFORMW 人のいないマヨヒガの%TEXTR("空き部屋/居間/台所/厠の中/")へと連れ込み、体を寄せ合った
-					PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")へと連れ込み、体を寄せ合った
+					PRINTFORMW 人のいないマヨヒガの%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
+					PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
 					PLACE = 尋ね人に富をもたらすと伝わるマヨヒガの一室
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					場所 = 4

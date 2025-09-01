@@ -30,8 +30,10 @@ IF !TFLAG:マップ切り替え
 	SELECTCASE CFLAG:MASTER:現在位置
 		CASE 214, 230 TO 237
 			TFLAG:マップ切り替え = 2
-		CASE 213,226
+		CASE 213, 226
 			TFLAG:マップ切り替え = 3
+		CASE 238, 239
+			TFLAG:マップ切り替え = 4
 		CASEELSE
 			TFLAG:マップ切り替え = 1
 	ENDSELECT
@@ -45,23 +47,65 @@ TRYCALLFORM MAP_SATO_{TFLAG:マップ切り替え}(AA)
 #FUNCTION
 #DIM 在宅
 SELECTCASE ARG
-	;小鈴の部屋
+	;小鈴私室
 	CASE 226
 		IF ARG:1 == MASTER
 			IF FLAG:70
 				RETURNF 1
-			ELSEIF CFLAG:70:同行 || CFLAG:80:同行
+			ELSEIF CFLAG:[[小鈴]]:同行 || CFLAG:[[阿求]]:同行
 				RETURNF 1
-			ELSEIF TALENT:70:恋慕
+			ELSEIF TALENT:[[小鈴]]:恋慕
 				RETURNF 1
-			ELSEIF TALENT:70:思慕 && CFLAG:70:現在位置 == ARG
+			ELSEIF TALENT:[[小鈴]]:思慕 && CFLAG:[[小鈴]]:現在位置 == ARG
 				RETURNF 1
 			ELSE
 				TFLAG:移動不能メッセージ = ARG
 				RETURNF 0
 			ENDIF
 		;本人は入れる,阿求も入れる
-		ELSEIF ARG:1 == 70 || ARG:1 == 80
+		ELSEIF ARG:1 == [[小鈴]] || ARG:1 == [[阿求]]
+			RETURNF 1
+		ELSE
+			RETURNF 0
+		ENDIF
+	;阿求私室
+	CASE 229
+		IF ARG:1 == MASTER
+			IF FLAG:70
+				RETURNF 1
+			ELSEIF CFLAG:[[阿求]]:同行
+				RETURNF 1
+			ELSEIF TALENT:[[阿求]]:恋慕
+				RETURNF 1
+			ELSEIF TALENT:[[阿求]]:思慕 && CFLAG:[[阿求]]:現在位置 == ARG
+				RETURNF 1
+			ELSE
+				TFLAG:移動不能メッセージ = ARG
+				RETURNF 0
+			ENDIF
+		;本人は入れる,相性の良いキャラも入れる
+		ELSEIF ARG:1 == [[阿求]] || RELATION:[[阿求]]:(ARG:1) >= 100
+			RETURNF 1
+		ELSE
+			RETURNF 0
+		ENDIF
+	;美宵の部屋
+	CASE 239
+		IF ARG:1 == MASTER
+			IF FLAG:70
+				RETURNF 1
+			ELSEIF CFLAG:[[美宵]]:同行
+				RETURNF 1
+			ELSEIF TALENT:[[美宵]]:恋慕
+				RETURNF 1
+			ELSEIF TALENT:[[美宵]]:思慕 && CFLAG:[[美宵]]:現在位置 == ARG
+				RETURNF 1
+			ELSE
+				TFLAG:移動不能メッセージ = ARG
+				RETURNF 0
+			ENDIF
+		;本人は入れる
+		ELSEIF ARG:1 == [[美宵]]
 			RETURNF 1
 		ELSE
 			RETURNF 0
@@ -88,7 +132,7 @@ RETURNF 1
 SELECTCASE TFLAG:移動不能メッセージ
 	CASE 224,231 TO 235
 		PRINTFORMW 鍵がかかってる
-	CASE 226
+	CASE 226, 229, 239
 		PRINTFORMW 勝手に入るのはまずい
 	CASE 228
 		PRINTFORMW 直接入るには貸し切らないといけない
@@ -114,3 +158,4 @@ PRINTFORML 漫画などでお馴染み人間の里。
 PRINTFORML 他のエリアへのアクセスがよく、鈴奈庵など各種施設が充実しており、仕事で定期的に来訪するキャラも多いが
 PRINTFORML 弾幕勝負や家庭菜園ができない、採集スポットが存在しないといった欠点がある。
 PRINTFORML 妖怪の山山頂行きの索道がある。
+PRINTFORML 

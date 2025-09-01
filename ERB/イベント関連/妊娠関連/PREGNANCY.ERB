@@ -19,45 +19,56 @@ SIF TALENT:ARG:幼稚 && !TALENT:ARG:初潮
 	EX:ARG:子宮内精液 = 0
 
 IF !TALENT:MASTER:万能孕ませ
-	IF (TALENT:ARG:鬼 || TALENT:ARG:吸血鬼)
-		妊娠必要値 = 10000 - 3000 * TALENT:MASTER:鬼孕ませ
+	IF CHECK_CHARA(ARG, "鬼")
+		妊娠必要値 = 10000 - 3000 * TALENT:MASTER:鬼孕ませ - 1000 * TALENT:MASTER:妖怪孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(120 - 4 * CFLAG:ARG:子宝補正, 5) / 100
-	ELSEIF TALENT:ARG:天狗
-		妊娠必要値 = 5000 - 2000 * TALENT:MASTER:天狗孕ませ
+	ELSEIF CHECK_CHARA(ARG, "天狗")
+		妊娠必要値 = 5000 - 2000 * TALENT:MASTER:天狗孕ませ - 1000 * TALENT:MASTER:妖怪孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
-	ELSEIF TALENT:ARG:妖精
+	ELSEIF CHECK_CHARA(ARG, "妖精")
 		妊娠必要値 = 4000 - 1500 * TALENT:MASTER:妖精孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
-	ELSEIF TALENT:ARG:神霊
+	ELSEIF CHECK_CHARA(ARG, "神霊")
 		妊娠必要値 = 20000 - 15000 * TALENT:MASTER:神霊孕ませ
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(100 - 4 * CFLAG:ARG:子宝補正, 5) / 100
-	ELSEIF TALENT:ARG:付喪神
+	ELSEIF CHECK_CHARA(ARG, "付喪神")
 	;基本必要値は妖精より高いが道具使用経験によって下がる
 		妊娠必要値 = MAX(5000 - EXP:MASTER:道具使用経験 * (1 + TALENT:MASTER:付喪神孕ませ), 2000)
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(60 - 4 * CFLAG:ARG:子宝補正, 5) / 40
-	ELSEIF TALENT:ARG:蓬莱人
+	ELSEIF CHECK_CHARA(ARG, "蓬莱人")
 	;願掛けによる影響が相対的にでかい
 		妊娠必要値 = 200000
 		SIF TALENT:MASTER:蓬莱孕ませ
 			妊娠必要値 /= 10
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(50 - 2 * CFLAG:ARG:子宝補正, 1) / 100
-	ELSEIF TALENT:ARG:非生物
+	ELSEIF CHECK_CHARA(ARG, "幽霊")
 		妊娠必要値 = 150000
-		SIF TALENT:MASTER:妖怪孕ませ
+		SIF TALENT:MASTER:幽霊孕ませ
 			妊娠必要値 /= 10
 		SIF CFLAG:ARG:子宝補正 >= 5
 			妊娠必要値 = 妊娠必要値 * MAX(60 - 2 * CFLAG:ARG:子宝補正, 1) / 100
-	ELSEIF TALENT:ARG:人間
-		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500)
+	ELSEIF CHECK_CHARA(ARG, "人形")
+		妊娠必要値 = 150000
+		SIF TALENT:MASTER:人形孕ませ
+			妊娠必要値 /= 10
+		SIF CFLAG:ARG:子宝補正 >= 5
+			妊娠必要値 = 妊娠必要値 * MAX(60 - 2 * CFLAG:ARG:子宝補正, 1) / 100
+	ELSEIF CHECK_CHARA(ARG, "妖怪")
+		妊娠必要値 = MAX(3000 - CFLAG:ARG:子宝補正 * 10 - 1000 * TALENT:MASTER:妖怪孕ませ, 500)
+	ELSEIF CHECK_CHARA(ARG, "仙人") || CHECK_CHARA(ARG, "天人") || CHECK_CHARA(ARG, "月人") || CHECK_CHARA(ARG, "魔界人")
+		妊娠必要値 = MAX(2400 - CFLAG:ARG:子宝補正 * 10, 500)
+	;その他人間
 	ELSE
-		妊娠必要値 = MAX(3000 - CFLAG:ARG:子宝補正 * 10, 500)
+		妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500)
 	ENDIF
+	SIF CHECK_CHARA(ARG, "半人間")
+		妊娠必要値 = (妊娠必要値 + MAX(2000 - CFLAG:ARG:子宝補正 * 10, 500)) / 2
 ELSE
 	妊娠必要値 = MAX(2000 - CFLAG:ARG:子宝補正 * 12, 100)
 ENDIF

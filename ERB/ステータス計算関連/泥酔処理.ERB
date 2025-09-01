@@ -36,7 +36,7 @@ ENDIF
 
 ;睡姦中に泥酔から復活するときの前処理 主にソースの追加
 @DRUNK_RECOVER_BEFORE(ARG)
-IF TCVAR:ARG:泥酔 && BASE:ARG:酒気 < (MAXBASE:ARG:酒気 / 10) * 4 && CFLAG:ARG:うふふ && ARG == TARGET
+IF TCVAR:ARG:泥酔 && BASE:ARG:酒気 < (MAXBASE:ARG:酒気 / 10) * 4 && CFLAG:ARG:うふふ && ARG == TARGET && !FLAG:70
 	IF TALENT:ARG:恋慕
 		SOURCE:ARG:反感 += 3000
 	ELSE
@@ -49,27 +49,28 @@ ENDIF
 
 ;睡姦中に泥酔から復活する処理
 @DRUNK_RECOVER(ARG)
-IF TCVAR:ARG:泥酔姦バレ
-	PRINTL 
-	PRINTFORMW 泥酔していた%CALLNAME:ARG%が目を覚ましたようだ！
-	CALL 泥酔復活共通(ARG)
+SIF !TCVAR:ARG:泥酔姦バレ
+	RETURN
+PRINTL 
+PRINTFORMW 泥酔していた%CALLNAME:ARG%が目を覚ましたようだ！
+CALL 泥酔復活共通(ARG)
 
-	CFLAG:ARG:泥酔姦 = 2
-	CALL ENDUFUFU(ARG)
-	CALL SET_PRANK(0,ARG,1)
+CFLAG:ARG:泥酔姦 = 2
+CALL ENDUFUFU(ARG)
+CALL SET_PRANK(0,ARG,1)
 
-	IF TALENT:ARG:恋慕
-		;MARK:ARG:反発刻印 = 1
-		;TFLAG:反発刻印取得 = 1
-		PRINTFORML %CALLNAME:ARG%は乱れた衣服を確認すると鋭い目付きで%CALLNAME:MASTER%を睨みつけた
-		PRINTFORMW 服装を整えながら%CALLNAME:ARG%は冷たい視線を%CALLNAME:MASTER%に送った…
-	ELSE
-		;MARK:ARG:反発刻印 = 3
-		;TFLAG:反発刻印取得 = 3
-		PRINTFORML %CALLNAME:ARG%は乱れた衣服を確認すると信じられないといった表情で%CALLNAME:MASTER%を見つめた
-		PRINTFORMW %CALLNAME:ARG%は怒りを滲ませた表情をしている……
-	ENDIF
+IF TALENT:ARG:恋慕
+	;MARK:ARG:反発刻印 = 1
+	;TFLAG:反発刻印取得 = 1
+	PRINTFORML %CALLNAME:ARG%は乱れた衣服を確認すると鋭い目付きで%CALLNAME:MASTER%を睨みつけた
+	PRINTFORMW 服装を整えながら%CALLNAME:ARG%は冷たい視線を%CALLNAME:MASTER%に送った…
+ELSE
+	;MARK:ARG:反発刻印 = 3
+	;TFLAG:反発刻印取得 = 3
+	PRINTFORML %CALLNAME:ARG%は乱れた衣服を確認すると信じられないといった表情で%CALLNAME:MASTER%を見つめた
+	PRINTFORMW %CALLNAME:ARG%は怒りを滲ませた表情をしている……
 ENDIF
+
 
 @泥酔復活共通(ARG)
 ;宴会で酔いつぶれていた場合

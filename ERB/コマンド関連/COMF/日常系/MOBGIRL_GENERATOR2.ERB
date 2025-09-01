@@ -3,8 +3,9 @@
 ;
 ;	iID：キャラ番号
 ;=========================================================
-@SET_MOB_IMAGE_STR(iID, ARGS)
+@SET_MOB_IMAGE_STR(iID, ARGS, NUMBER=0)
 #DIM iID
+#DIM NUMBER				;モブ店員用の番号
 
 #DIMS CN_PARTS_STRUCT      ;可変画像用の文字列(服)
 #DIMS CN_PARTS_STRUCT_NUDE ;可変画像用の文字列(裸)
@@ -57,12 +58,17 @@ SELECTCASE ARGS
 		ACCESSORY_TYPE_1 = 獣耳(耳)
 		ACCESSORY_TYPE_2 = 獣しっぽ(尾)
 		ACCESSORY_TYPE_3 = 白浪天狗帽子
-	CASE "河童"
+	CASE "河童", "スク水河童"
 		CLOTH_TYPE = %TEXTR("河童服(色固定)/河童服(色固定)/河童服(色固定)/河童服")%
+		IF ARGS == "スク水河童"
+			CLOTH_TYPE = スク水
+			CLOTH_COLOR_TYPE = 青
+			ACCESSORY_TYPE_3 = 照れ
+		ENDIF
 		ACCESSORY_TYPE_1 = 河童帽子
 		SIF !RAND:4
 			ACCESSORY_TYPE_2 = %TEXTR("メガネ(普通)/メガネ(赤縁)/メガネ(黒縁)")%
-	CASE "妖精", "メイド妖精", "ゾンビフェアリー"
+	CASE "妖精", "メイド妖精", "ゾンビフェアリー", "バニー妖精"
 		CLOTH_TYPE = 妖精服
 		ACCESSORY_TYPE_1 = 妖精の羽
 		SIF !RAND:6
@@ -72,13 +78,22 @@ SELECTCASE ARGS
 		IF ARGS == "メイド妖精"
 			CLOTH_TYPE = メイド服
 			ACCESSORY_TYPE_2 = メイドカチューシャ
-		ENDIF
-		IF ARGS == "ゾンビフェアリー"
+		ELSEIF ARGS == "ゾンビフェアリー"
 			SKIN_COLOR_TYPE  = 悪魔
 			HAIR_COLOR_TYPE = %TEXTR("白/灰/紫")%
 			CLOTH_COLOR_TYPE = %TEXTR("灰/黒/栗")%
 			SIF !RAND:3
 				CLOTH_TYPE = ゴスロリ
+		ELSEIF ARGS == "バニー妖精"
+			;CSV登録時に別リソースで上書きしてある
+			CLOTH_TYPE = 下着
+			CLOTH_COLOR_TYPE =%TEXTR("黒/黒/黒/赤/青/")%
+			;頭に色々付きすぎかも
+			ACCESSORY_TYPE_3 = ウサ耳
+			HAIR_TYPE = %TEXTR("長髪/セミロング/ショートカット/三つ編み/短髪/おさげ髪/ポンパドール/サイドダウン/お団子髪/まとめ髪/ボブカット/シニヨン/ロングヘア")%
+			ACCESSORY_TYPE_2 = バニープリム
+			SIF pauseNo == 2
+				ACCESSORY_TYPE_2 = バニープリム(ポーズ2用)
 		ENDIF
 	CASE "玉兎"
 		CLOTH_TYPE = 玉兎服(色固定)
@@ -124,18 +139,26 @@ SELECTCASE ARGS
 		ACCESSORY_TYPE_1 = ウサ耳
 		;ウサ耳とテール系は見てくれの相性が悪い？ので制限
 		HAIR_TYPE = %TEXTR("長髪/セミロング/ショートカット/三つ編み/短髪/おさげ髪/ポンパドール/サイドダウン/お団子髪/まとめ髪/ボブカット/シニヨン/ロングヘア")%
-	CASE "町娘","人妻"
+	CASE "町娘","人妻","店番","赤巫女","緑巫女"
 		IF RAND:5 > 0
 			CLOTH_TYPE = 和服
 		ELSE
 			CLOTH_TYPE = %TEXTR("私服A/私服B/私服CA/私服CB/私服D")%
 		ENDIF
-		SIF !RAND:4
+		SIF !RAND:4 || ARGS == "店番"
 			ACCESSORY_TYPE_3 = %TEXTR("メガネ(普通)/メガネ(赤縁)/メガネ(黒縁)")%
 		;SIF !RAND:3
 		;	ACCESSORY_TYPE_1 = %TEXTR("ヘアバンド(白)/ヘアバンド(赤)/ヘアバンド(服)")%
 		SIF ARGS == "町娘" && !RAND:8
 			CLOTH_TYPE = ゴスロリ
+		;顔絵のみで立ち絵は未実装
+		IF ARGS == "赤巫女"
+			CLOTH_TYPE = 巫女服(赤)
+			HAIR_COLOR_TYPE = 黒
+		ELSEIF ARGS == "緑巫女"
+			CLOTH_TYPE = 巫女服(緑)
+			HAIR_COLOR_TYPE = 緑
+		ENDIF
 	CASE "鬼"
 		CLOTH_TYPE = 和服
 		SELECTCASE RAND:2
@@ -146,6 +169,29 @@ SELECTCASE ARGS
 			CASEELSE
 				ACCESSORY_TYPE_1 = 鬼の角(一角)
 		ENDSELECT
+	;いちおうモブ子にも流用できるようになってる。でも（需要と実装予定が）ないです
+	CASE "尼"
+		HAIR_TYPE = 薙髪
+		CLOTH_TYPE = 和服
+		CLOTH_COLOR_TYPE = 黒
+		HAIR_COLOR_TYPE = 黒
+		ACCESSORY_TYPE_1 = 尼頭巾
+		SIF !RAND:4
+			ACCESSORY_TYPE_3 = %TEXTR("メガネ(普通)/メガネ(赤縁)/メガネ(黒縁)")%
+	CASE "番台ちゃん"
+		IF !RAND:3
+			CLOTH_TYPE = バスタオル
+			SIF !RAND:3
+				HAIR_TYPE = 巻きタオル
+		ELSE
+			CLOTH_TYPE = %TEXTR("私服A/私服B/私服CA/私服CB/私服D/ゴスロリ")%
+			SIF RAND:3
+				CLOTH_TYPE = 和服
+		ENDIF
+		SIF !RAND:4
+			ACCESSORY_TYPE_3 = %TEXTR("メガネ(普通)/メガネ(赤縁)/メガネ(黒縁)")%
+		;この子は目つき悪そうなイメージなので
+		FACE_TYPE  = %TEXTR("だる目/ワル目")%
 	CASEELSE
 		CLOTH_TYPE       = %STR:(RAND:17 + 2210)%
 		ACCESSORY_TYPE_1 = %STR:(RAND:32 + 2300)%
@@ -153,10 +199,13 @@ SELECTCASE ARGS
 		ACCESSORY_TYPE_3 = %STR:(RAND:32 + 2300)%
 ENDSELECT
 
+;リソースは登録されてるので黒目ありを混ぜてみる
+SIF !GROUPMATCH(EYE_COLOR_TYPE, "桃", "紫", "金", "白") && !RAND:3
+	FACE_TYPE    = %FACE_TYPE%(黒め)
 EAR_COLOR_TYPE   = %HAIR_COLOR_TYPE%
 TAIL_COLOR_TYPE  = %HAIR_COLOR_TYPE%
-;髪色に合わせた方が統一感出るよね
-SIF RAND:2
+;髪色に合わせた方が統一感出るよね。でもスク水はやっぱり青だよね
+SIF RAND:2 && !(ARGS == "スク水河童" || ARGS == "バニー妖精")
 	CLOTH_COLOR_TYPE = %HAIR_COLOR_TYPE%
 
 ;可変画像の設定
@@ -187,13 +236,19 @@ CN_PARTS_STRUCT_NUDE += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_1, 1, nudeFlag)
 CN_PARTS_STRUCT_NUDE += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_2, 2, nudeFlag)
 CN_PARTS_STRUCT_NUDE += GET_CN_STR_ACCESSORY(ACCESSORY_TYPE_3, 3, nudeFlag)
 ;保存
-CSTR:iID:モブ子画像文字列_服_通常 = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "通常", HAIR_COLOR_TYPE)%
-CSTR:iID:モブ子画像文字列_服_笑顔 = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "笑顔", HAIR_COLOR_TYPE)%
-CSTR:iID:モブ子画像文字列_服_怒り = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "怒り", HAIR_COLOR_TYPE)%
-CSTR:iID:モブ子画像文字列_裸_通常 = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "通常", HAIR_COLOR_TYPE)%
-CSTR:iID:モブ子画像文字列_裸_笑顔 = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "笑顔２", HAIR_COLOR_TYPE)%
-CSTR:iID:モブ子画像文字列_裸_怒り = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "怒り", HAIR_COLOR_TYPE)%
-
+IF iID
+	CSTR:iID:モブ子画像文字列_服_通常 = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "通常", HAIR_COLOR_TYPE)%
+	CSTR:iID:モブ子画像文字列_服_笑顔 = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "笑顔", HAIR_COLOR_TYPE)%
+	CSTR:iID:モブ子画像文字列_服_怒り = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "怒り", HAIR_COLOR_TYPE)%
+	CSTR:iID:モブ子画像文字列_裸_通常 = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "通常", HAIR_COLOR_TYPE)%
+	CSTR:iID:モブ子画像文字列_裸_笑顔 = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "笑顔２", HAIR_COLOR_TYPE)%
+	CSTR:iID:モブ子画像文字列_裸_怒り = %CN_PARTS_STRUCT_NUDE%%GET_CN_STR_FACE(FACE_TYPE, "怒り", HAIR_COLOR_TYPE)%
+;開始時にモブ店員顔作成。セーブはしないので広域変数に格納
+ELSE
+	モブ子店員画像文字列_服_通常:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "通常", HAIR_COLOR_TYPE)%
+	モブ子店員画像文字列_服_笑顔:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "笑顔", HAIR_COLOR_TYPE)%
+	モブ子店員画像文字列_服_怒り:NUMBER = %CN_PARTS_STRUCT%%GET_CN_STR_FACE(FACE_TYPE, "怒り", HAIR_COLOR_TYPE)%
+ENDIF
 RETURN RESULT
 
 ;=========================================================
@@ -253,6 +308,10 @@ SELECTCASE HAIR_TYPE
 		RETURNF "[前髪:前髪_ウェーブ][後髪:後髪_ウェーブショート]"
 	CASE "ロングヘア"
 		RETURNF "[前髪:前髪_ナチュラル][後髪:後髪_ウェーブロング]"
+	CASE "薙髪"
+		RETURNF ""
+	CASE "巻きタオル"
+		RETURNF "[前髪:前髪_巻きタオル]"
 	CASEELSE
 		RETURNF "[前髪:前髪_お嬢様][後髪:後髪_ロング]"
 ENDSELECT
@@ -276,6 +335,7 @@ RETURNF @"[頭部:頭部_%HAED_TYPE%]"
 ;	HAIR_COLOR_TYPE：髪色(STR:2050以降)
 ;	* 髪色が赤系統の場合、見えづらいので[マーク(怒り赤)]を[マーク(怒り黄)]に変更
 ;	* 怒りマークの装飾番号を9に変更 髪型との干渉避け
+;	* (黒め)の表情を掘り起こすように改変
 ;=========================================================
 @GET_CN_STR_FACE(FACE_TYPE, moodStr, HAIR_COLOR_TYPE)
 #FUNCTIONS
@@ -283,7 +343,11 @@ RETURNF @"[頭部:頭部_%HAED_TYPE%]"
 #DIMS moodStr
 #DIMS HAIR_COLOR_TYPE
 #DIMS moodStr2
+#DIMS 指定
+指定 = 
 
+SIF STRFIND(FACE_TYPE, "黒め") >= 0
+	指定 = (黒め)
 IF moodStr == "笑顔２"
 	moodStr2 = 笑顔
 ELSE
@@ -294,74 +358,74 @@ SELECTCASE FACE_TYPE
 	CASE "普通な目"
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_普通な目1][表情:表情_笑い(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_普通な目%指定%1][表情:表情_笑い(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]
+				LOCALS = @"[目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_普通な目2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = @"[目瞳:目瞳_普通な目%指定%2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
-	CASE "だる目"
+	CASE "だる目", "だる目(黒め)"
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_だる目1][表情:表情_笑い(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_だる目%指定%1][表情:表情_笑い(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_だる目2][表情:表情_笑い(ニッ)]
+				LOCALS = @"[目瞳:目瞳_だる目%指定%2][表情:表情_笑い(ニッ)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_だる目3][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = @"[目瞳:目瞳_だる目%指定%3][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
-	CASE "ワル目"
+	CASE "ワル目", "ワル目(黒め)"
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_ワル目1][表情:表情_笑い(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_ワル目%指定%1][表情:表情_笑い(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_ワル目2][表情:表情_笑い(ニッ)]
+				LOCALS = @"[目瞳:目瞳_ワル目%指定%2][表情:表情_笑い(ニッ)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_ワル目3][表情:表情_怒り(口閉じ)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = @"[目瞳:目瞳_ワル目%指定%3][表情:表情_怒り(口閉じ)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
 	CASE "丸釣り目"
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_丸釣り目1][表情:表情_笑い(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_丸釣り目%指定%1][表情:表情_笑い(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]
+				LOCALS = @"[目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_丸釣り目2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = @"[目瞳:目瞳_丸釣り目%指定%2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
 	CASE "垂れ目"
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_垂れ目1][表情:表情_笑い(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_垂れ目%指定%1][表情:表情_笑い(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_閉じ目2][表情:表情_笑い(口閉じ)]
+				LOCALS = @"[目瞳:目瞳_閉じ目2][表情:表情_笑い(口閉じ)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_垂れ目2][表情:表情_怒り(口閉じ)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = @"[目瞳:目瞳_垂れ目%指定%2][表情:表情_怒り(口閉じ)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
 	CASE "釣り目"
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_釣り目1][表情:表情_笑い(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_釣り目%指定%1][表情:表情_笑い(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]
+				LOCALS = [目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_釣り目2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = [目瞳:目瞳_釣り目%指定%2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
 	CASE "猫目"
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_丸釣り目1][表情:表情_猫口(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_丸釣り目%指定%1][表情:表情_猫口(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_閉じ目2][表情:表情_猫口(口開き)]
+				LOCALS = @"[目瞳:目瞳_閉じ目2][表情:表情_猫口(口開き)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_普通な目2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = @"[目瞳:目瞳_普通な目%指定%2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
 	CASEELSE
 		SELECTCASE moodStr2
 			CASE "通常"
-				RETURNF "[目瞳:目瞳_普通な目1][表情:表情_笑い(口閉じ)]"
+				RETURNF @"[目瞳:目瞳_普通な目%指定%1][表情:表情_笑い(口閉じ)]"
 			CASE "笑顔"
-				LOCALS = [目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]
+				LOCALS = @"[目瞳:目瞳_閉じ目2][表情:表情_笑い(口開き)]"
 			CASE "怒り"
-				LOCALS = [目瞳:目瞳_普通な目2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]
+				LOCALS = @"[目瞳:目瞳_普通な目%指定%2][表情:表情_怒り(口開き)][装飾9:装飾_マーク(怒り赤)]"
 		ENDSELECT
 ENDSELECT
 SIF moodStr == "笑顔２"

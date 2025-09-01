@@ -9,6 +9,10 @@
 ;起床前画面表示中フラグ
 TFLAG:100 = 0
 ;---------------------
+;モブ店員画像を一度だけ作成。スマートなやり方ではない。もっといい場所はないだろうか
+SIF !SPRITECREATED("顔絵_服_通常_MOB_0")
+	CALL モブ店員画像作成
+;---------------------
 ;起床時間自動補正、最低睡眠時間は4時間
 LOCAL:1 = CFLAG:MASTER:就寝時間 - DAY * 1440
 IF (TIME:3 >= LOCAL:1 && (TIME:3 - LOCAL:1) < 240) || (TIME:3 < 240 && (1440 + TIME:3 - LOCAL:1) < 240)
@@ -70,6 +74,7 @@ SIF FLAG:700
 PRINTLC [108] - 手に入れた楽譜
 PRINTL
 PRINTLC [109] - 釣った魚リスト
+PRINTLC [111] - 貰った贈り物
 PRINTL 
 PRINTL
 
@@ -140,6 +145,8 @@ ELSEIF RESULT == 109
 	CALL SHOW_COLLECTION_FISH
 ELSEIF RESULT == 110 && CFLAG:MASTER:現在位置 != OMANEKIBEYA()&& !FLAG:気絶中断
 	CALL SET_MAINHOME
+ELSEIF RESULT == 111
+	CALL SHOW_COLLECTION_GIFT
 ;SAVE
 ELSEIF RESULT == 200
 	SAVEGAME
@@ -172,7 +179,7 @@ PRINTDATA
 	DATAFORM 時間停止能力は使うほど成長する。
 	DATAFORM 落とし物を見つけたければ探し物が得意なキャラに頼め。
 	DATAFORM 酒は酒屋で買い取ってもらえる。
-	DATAFORM おみくじや占いの結果によっては一部の判定に補正がかかる。くじ引きにも…
+	DATAFORM おみくじや占いの結果によっては一部の判定に補正がかかる。くじ引き・カジノ・採集など影響範囲は広い。
 	DATAFORM 雪が降ると作物の育ちが悪くなる。
 	DATAFORM カリスマは紅魔館のカジノなどで使える通貨。
 	DATAFORM おおむね現金よりカリスマ払いの方が割安。
@@ -222,5 +229,14 @@ PRINTDATA
 	DATAFORM resourceフォルダ内に別人版や差し替え画像の圧縮ファイルがある。
 	DATAFORM ターゲットにしているキャラをクリックすると、ワンボタンで立ち絵と顔絵を切り替えられる。
 	DATAFORM 一部のキャラからは素材を買える。
+	DATAFORM 【妖精】は「自然」の贈り物が好き。
+	DATAFORM 【幼稚】は「キャラクター」の贈り物が好き。
+	DATAFORM 「スペルカード」の贈り物は戦闘能力のない子以外なら好き。
+	DATAFORM 【妖怪】【幽霊】は概して「巫術」や「法具」の贈り物が嫌い。
+	DATAFORM 「粗悪」な贈り物はみんな嫌い。
+	DATAFORM 「妖術」「骨」「血」「毒」の贈り物は妖怪以外の大部分のキャラから嫌られる。
+	DATAFORM 祭日は露店コマンドの売れ行き・利益率がよくなる。
+	DATAFORM 地底では野菜が高く売れる。
+	DATAFORM 山頂では魚が高く売れる。
 ENDDATA
 PRINTFORML 

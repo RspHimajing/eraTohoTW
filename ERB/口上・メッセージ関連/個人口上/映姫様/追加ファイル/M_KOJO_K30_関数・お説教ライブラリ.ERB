@@ -1,3 +1,4 @@
+
 ;### 関数 ###################################
 ;==================================================
 ;人目があるか判定関数＠スカートめくり判定のをまとめただけ
@@ -87,7 +88,7 @@ RETURNF 1
 ;丸コピはあれなので知り合い以外はランダムで選んでIDを返すように。誰もいなければ0を返す
 @K30_FIND_AROUND()
 #FUNCTION
-#DIM 知り合い, 7 = 76, 129, 49, 113, 80, 66, 26
+#DIM 知り合い,7 = 76, 129, 49, 113, 80, 66, 26
 #DIM 総人数
 #DIM 抽選
 #LOCALSIZE 200
@@ -126,36 +127,114 @@ SIF 抽選 < 1
 RETURNF LOCAL:(RAND(抽選))
 ;==================================================
 ;映姫様が他のキャラを呼ぶ式中関数
-;呼び捨て =小町 久侘歌：敬称 =ヘカーティア「様」：他は皆「さん」づけ：0であなたの名前を返す
-;引数,1or2をとると行きずりキャラ/MASTER/対象キャラ無し(ARG=0)が指定されたら「だれか」「他の人」と呼ぶ＠セクハラが捗る
-@K30_C_NAME(ARG, ぼかす)
+;呼び捨て =小町 久侘歌：敬称 =ヘカーティア「様」：他は皆「さん」づけ
+;ARG=0でMASTER 条件付けで呼び名を変える。需要なさそうだけどおにいさんにも対応
+;引数 =1or2をとると行きずりキャラ/MASTER/対象キャラ無し(ARG=0)が指定されたら「だれか」「他の人」と呼ぶ＠セクハラが捗る
+;引数 =3で種族・属性呼び。CSV読みでTALENT分けより雰囲気出る気がするけど、個別で設定しないからやっぱり変なのはある。日記・説教に使う予定だがまだ未使用。
+@K30_C_NAME(ARG, TYPE)
 #FUNCTIONS
-#DIM ぼかす
-LOCAL = ARG
-IF ぼかす && (LOCAL == RANDOM_CHARANUM || LOCAL == 0)
-	SIF ぼかす == 1
+#DIM TYPE
+#DIM VARIANT
+#DIMS STR_LIST, 10
+VARSET LOCALS
+VARSET STR_LIST
+VARIANT = 0
+SIF TYPE == 3
+	GOTO TRIBE
+IF TYPE && (ARG == RANDOM_CHARANUM || ARG == 0)
+	SIF TYPE == 1
 		RETURNF "だれか"
-	SIF ぼかす == 2
+	SIF TYPE == 2
 		RETURNF "他の人"
 ENDIF
-SELECTCASE LOCAL
+SELECTCASE ARG
+	;MASTERの呼び名
 	CASE 0
-		IF TALENT:TARGET:恋人
-			RETURNF CALLNAME:MASTER
-		ELSE
+		;反発持ち、ブチギレ時はよそよそしい感じに
+		SIF CFLAG:30:ブチギレ || MARK:30:反発刻印 > 0
 			RETURNF CALLNAME:MASTER + "さん"
-		ENDIF
+		;恋慕無ければ通常形
+		SIF !TALENT:30:恋慕
+			RETURNF MASTERNAME:30 + "さん"
+		;名有りキャラ周りにいない+恋慕時に設定で固有の呼び方
+		SIF GET_TARGETNUM() <= 1 && CSTR:30:80 != ""
+			RETURNF CSTR:30:80
+		;恋人は呼び捨て
+		SIF TALENT:30:恋人
+			RETURNF MASTERNAME:30
+		;うふふ中で人目が無い時も呼び捨て
+		SIF CFLAG:30:うふふ && K30_BE_SEEN() == 0
+			RETURNF MASTERNAME:30
+		;それ以外は通常形
+		RETURNF MASTERNAME:30 + "さん"
+	;小町・久侘歌
 	CASE 76, 129
-		RETURNF CALLNAME:LOCAL
+		RETURNF CALLNAME:ARG
+	;ヘカーティア
 	CASE 113
-		RETURNF CALLNAME:LOCAL + "様"
+		RETURNF CALLNAME:ARG + "様"
+	;その他
 	CASEELSE
-		RETURNF CALLNAME:LOCAL + "さん"
+		RETURNF CALLNAME:ARG + "さん"
 ENDSELECT
+$TRIBE
+;チルノだけ強烈に違和感あったので直接指定
+SIF ARG == 14
+	RETURNF "氷精"
+;CSTR:10からの抽出はPRINT_STATEの流用。紹介文が無い、'●'で区切られてないなら飛ばす
+LOCALS =  %CSVCSTR(ARG, 10)%
+IF STRFIND(LOCALS, "●") > -1
+	SPLIT LOCALS, "●", STR_LIST
+	FOR LOCAL, 0, RESULT
+		IF STRFIND(STR_LIST:LOCAL, "種族：") > -1
+			LOCALS:1 = %REPLACE(STR_LIST:LOCAL, "種族：", "")%
+			LOCALS:1 = %REPLACE(LOCALS:1, "　", "")%
+			BREAK
+		ENDIF
+	NEXT
+ENDIF
+;'（'が会話で出ると変なので除外
+SIF STRFIND(LOCALS:1, "（") > -1
+	LOCALS:1 = 
+;'人間''妖怪'はTALENTの方で見る
+IF  LOCALS:1 == "人間"
+	VARIANT = 1
+	LOCALS:1 = 
+ELSEIF LOCALS:1 == "妖怪"
+	VARIANT = 2
+	LOCALS:1 = 
+ENDIF
+SIF LOCALS:1 != ""
+	RETURNF LOCALS:1
+;'人間''妖怪'は追加種族→TALENTで判断
+IF VARIANT
+	IF TALENT:ARG:GETNUM(TALENT, "追加種族")
+		LOCALS:1 = %GET_TRIBENAME(ARG, GETNUM(TALENT, "追加種族"))%
+	ELSEIF VARIANT == 1
+		LOCALS:1 = %GET_TRIBENAME(ARG, GETNUM(TALENT, "人間"))%
+	ELSE
+		LOCALS:1 = %GET_TRIBENAME(ARG, GETNUM(TALENT, "妖怪"))%
+	ENDIF
+;その他はしらみつぶしで拾いに行く
+ELSE
+	;条件できちんと分けるべきだが手抜き。仕様変わったらちゃんと合わせる
+	FOR LOCAL, 0, 7
+		IF TALENT:ARG:(190 + (LOCAL))
+			LOCALS:1 = %GET_TRIBENAME(ARG, (190 + LOCAL))%
+			BREAK
+		ENDIF
+	NEXT
+	;'人間''妖怪'は追加種族を優先させる
+	SIF TALENT:ARG:GETNUM(TALENT, "追加種族") && (TALENT:ARG:GETNUM(TALENT, "妖怪") == 1 || TALENT:ARG:GETNUM(TALENT, "人間") == 1)
+		LOCALS:1 = %GET_TRIBENAME(ARG, GETNUM(TALENT, "追加種族"))%
+ENDIF
+RETURNF LOCALS:1
 ;==================================================
 ;中出しOKか判別する式中関数
 ;性交関連口上の準備（書けるかは不明）
+;--------------------------------------------------
 ;=0 中出しOK =1 合意が無い =2 育児中だからダメ
+;--------------------------------------------------
 @K30_CREAMPIE()
 #FUNCTION
 ;ピルさえ飲めば安心
@@ -169,6 +248,153 @@ SIF TALENT:30:育児中 && CFLAG:30:出産経過日 < CHILD_就学
 	RETURNF 2
 ;ここまで抜けたらOK
 	RETURNF 0
+;==================================================
+;映姫様がどれだけヤル気か見る式中関数
+;@ENDUREを仕事やスキンシップ中に使う為に少し削って持ってきただけ
+;本体ではこの値が RAND:300 + 300 より大きいと押し倒されに移行
+@K30_PUSH_DOWN()
+#FUNCTION
+;素質により判定変化
+LOCAL = CFLAG:30:合意判定
+LOCAL += (EX:30:Ｃ寸止め + EX:30:Ｖ寸止め + EX:30:Ａ寸止め + EX:30:Ｂ寸止め + EX:30:Ｍ寸止め) * 20
+;抱き着くと押し倒され率上昇
+SIF SELECTCOM == 311
+	LOCAL += 30
+LOCAL += TALENT:30:性的興味 * 20
+SIF TALENT:30:処女
+	LOCAL -= 50
+SIF TALENT:30:恋慕
+	LOCAL = LOCAL + 50
+SIF TALENT:30:プライド > 0
+	LOCAL -= 20
+SIF CFLAG:30:生解禁 == 2
+	LOCAL = LOCAL + 50
+SIF CFLAG:30:無理矢理膣射
+	LOCAL -= 100
+SIF TALENT:30:度胸 < 0 || TALENT:30:応答 < 0 || TALENT:30:無関心
+	LOCAL = LOCAL - 30
+SIF TALENT:30:羞恥心 > 0
+	LOCAL -= 30
+SIF TALENT:30:羞恥心 < 0
+	LOCAL = LOCAL + 20
+SIF TALENT:30:自制心 
+	LOCAL = LOCAL - 20
+SIF TALENT:30:貞操 < 0 || TALENT:30:小悪魔
+	LOCAL = LOCAL + 20
+SIF TALENT:30:貞操 > 0 || TALENT:30:一線越えない
+	LOCAL -= 20
+IF !GETBIT(CFLAG:30:既成事実, 1) && TALENT:30:貞操 > 0
+	LOCAL -= 30
+	SIF !TALENT:30:恋慕 && !TALENT:30:セフレ
+		LOCAL -= 50
+ENDIF
+SIF OTOKOGIRAI(30) && !(IsHeat(30) || IsInsenceValid(30))
+	LOCAL = LOCAL / 2
+SIF TALENT:30:一線越えない && TALENT:30:恋慕
+	LOCAL = LOCAL * 12 / 5
+SIF MARK:30:反発刻印 == 3
+	LOCAL = 0
+SELECTCASE CFLAG:30:溜まってる度
+	CASE IS >= 1000
+		LOCAL *= 3
+	CASE IS >= 800
+		LOCAL = LOCAL * 3 / 2
+	CASE IS >= 600
+		LOCAL = LOCAL * 5 / 4
+	CASE IS >= 500
+	CASE IS >= 300
+		LOCAL /= 2
+	CASE IS >= 200
+		LOCAL /= 4
+	CASE IS >= 100
+		LOCAL /= 10
+	CASEELSE
+		LOCAL = 0
+ENDSELECT
+;体力に依存して押し倒し率減少
+SELECTCASE BASE:30:体力
+	CASE IS < 750
+		LOCAL = 0
+	CASE IS < 1000
+		LOCAL /= 2
+	CASE IS < 1500
+		LOCAL = LOCAL * 3 / 4
+	CASEELSE
+ENDSELECT
+SELECTCASE BASE:30:気力
+	CASE 0
+		LOCAL = 0
+	CASE IS < 500
+		LOCAL /= 2
+	CASEELSE
+ENDSELECT
+;理性に依存して押し倒し率減少
+IF BASE:30:理性 > 800
+	LOCAL = LOCAL / 5
+ELSEIF BASE:30:理性 > 600
+	LOCAL = LOCAL / 2
+ENDIF
+SELECTCASE BASE:30:ムード
+	CASE IS < 200
+		LOCAL = 0
+	CASE 201 TO 400
+		LOCAL /= 4
+	CASE 401 TO 600
+		LOCAL /= 2
+	CASE 601 TO 800
+	CASEELSE
+		LOCAL = LOCAL * 6 / 5
+ENDSELECT
+SIF FLAG:甲斐性無
+	LOCAL = LOCAL * 2
+SIF CFLAG:30:ブチギレ
+	LOCAL = 0
+RETURNF LOCAL
+;==================================================
+;日記パッチに対応しようとして失敗したなごり。初対面の場所を文字列で残す関数
+;数値で残すとMAIN_MAP引っ越しで書き換わったりするので、本体関数を流用して固定
+;CSTR:30:81使用。本体更新で不具合可能性あり
+@K30_DIARY_FIRST_MEET(ARG)
+#DIM 対象マップ
+#DIMS TEMP_NAME
+対象マップ =  GET_MAPID(ARG)
+SELECTCASE 対象マップ
+	CASE 0
+		TEMP_NAME = %MAP0_AREANAME(ARG)%
+	CASE 1
+		TEMP_NAME = %MAP1_AREANAME(ARG)%
+	CASE 2
+		TEMP_NAME = %MAP2_AREANAME(ARG)%
+	CASE 3
+		TEMP_NAME = %MAP3_AREANAME(ARG)%
+	CASE 4
+		TEMP_NAME = %MAP4_AREANAME(ARG)%
+	CASE 5
+		TEMP_NAME = %MAP5_AREANAME(ARG)%
+		SIF TEMP_NAME == "魔理沙の店"
+			TEMP_NAME = 霧雨魔法店
+		SIF TEMP_NAME == "エレンの店"
+			TEMP_NAME = 魔法の森
+	CASE 6
+		TEMP_NAME = %MAP6_AREANAME(ARG)%
+	CASE 7
+		TEMP_NAME = %MAP7_AREANAME(ARG)%
+		SIF TEMP_NAME == "秋姉妹の家"
+			TEMP_NAME = 秋神様の住まい
+		SIF TEMP_NAME == "正邪の隠れ家前"
+			TEMP_NAME = 天邪鬼の住処
+	CASE 8
+		TEMP_NAME = %MAP8_AREANAME(ARG)%
+	CASE 9
+		TEMP_NAME = %MAP9_AREANAME(ARG)%
+	;ありえないはずだが一応
+	CASE 10
+		TEMP_NAME = %MAP10_AREANAME(ARG)%
+	CASEELSE
+		TEMP_NAME = 見知らぬ場所
+ENDSELECT
+CSTR:30:81 = %TEMP_NAME%
+RETURN 1
 ;==================================================
 ;地の文改変時につじつま合わせる関数
 @K30_COMPENSATE_MESSAGE
@@ -184,21 +410,256 @@ DRAWLINE
 SETCOLOR 0x337D5C
 RETURN 1
 ;==================================================
-;汎用説教開始
-@K30_LECTURE_RAND(ARG, ARG:1)
+;画面を揺らす関数。再配布ＯＫなので流用
+;ここから引用
+;≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡
+;「ぱにめーしょん」0527版　By ぱ。
+;Emuera専用汎用、アニメーション・ビジュアル拡張関数ファイル。ほぼバリアント間互換あり
+;無断再配布ＯＫ、その際改変・追記は元の機能を損なわない範囲でお願いします
+;≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡
+;-------------------------------------------------
+;振動エフェクト関数@QUAKE
+;	引数0：振動数。省略すると2
+;
+;画面を上下に揺らします。揺れ幅はある程度ランダムです
+;-------------------------------------------------
+@K30_QUAKE(ARG = 2)
+#LOCALSIZE 3
+;表示オフだと戻る
+;SIF !ANIME_CONFIG("QUAKE")
+;	RETURN RESULT
+REDRAW 0
+FOR LOCAL, 0, ARG
+	LOCAL:1 = RAND:4+1
+	FOR LOCAL:2, 0, LOCAL:1
+		PRINTL 
+	NEXT
+	TWAIT 100, 0
+	CLEARLINE LOCAL:1
+	TWAIT 100, 0
+NEXT
+REDRAW 3
+RETURN RESULT
+;引用ここまで
+;==================================================
+;主人公の呼び名を変更する関数
+;スレで話題にあがってたから、なんとなく入れてみる
+;構文は命OD勢の口上からほぼそのまま持ってきてます
+@K30_SET_C_NAME(ARG)
+#DIMS C_NAM
+;--------------------------------------------------
+;ARG =0:通常の初回入力 =1:恋慕呼び名入力 =2:願掛けからの通常呼び名変更 =3:願掛けからの恋慕呼び名変更
+;--------------------------------------------------
+RESETCOLOR
+PRINTFORMDL 呼び名を入力してください(直接入力するか、ボタンで選択してください)
+IF ARG == 1 || ARG == 3
+	C_NAM = %MASTERNAME:30%
+	SIF ARG == 3 && CSTR:30:80 != ""
+		C_NAM = %CSTR:30:80%
+	PRINTBUTTON "[ご主人様がいい]", "ご主人様"
+	PRINTL 
+	PRINTBUTTON "[旦那様がいい]", "旦那様"
+	PRINTL
+	PRINTBUTTON @"[やっぱり%C_NAM%でいい]", @"%C_NAM%"
+	PRINTL
+ELSE
+	C_NAM = %CALLNAME:MASTER%
+	PRINTBUTTON @"[%C_NAM%\@ TALENT:30:恋人 ? # さん \@と呼んでもらう]", @"%C_NAM%"
+	PRINTL
+ENDIF
+$INPUT_LOOP
+RESETCOLOR
+INPUTS
+SETCOLOR 0x337D5C
+;行頭行尾の空白文字削除
+C_NAM = %RESULTS%
+REPLACE C_NAM, "\(\^\\s\+\|\\s\+\$)", ""
+;2文字未満
+IF STRLENS(C_NAM) < 2
+	SIF STRLENS(RESULTS)
+		CLEARLINE 1
+	REUSELASTLINE 「…ご両親から頂いた名前、もっと大切にしてください」
+	GOTO INPUT_LOOP
+;12文字(全角6文字)超えた
+ELSEIF STRLENS(C_NAM) > 12
+	CLEARLINE 1
+	REUSELASTLINE 「ごめんなさい。普段呼ぶにはちょっと長すぎます…」
+	GOTO INPUT_LOOP
+;以下そのキャラのなりきりでない時
+;同姓同名
+ELSEIF FLAG:なりきり != 30 && STRCOUNT(C_NAM, "\(四季\)\*\\s\*映姫")
+	CLEARLINE 1
+	REUSELASTLINE 「…からかわないでください」
+	GOTO INPUT_LOOP
+;小町or久侘歌
+ELSEIF (FLAG:なりきり != 129 && STRCOUNT(C_NAM, "\(庭渡\)\*\\s\*久侘歌")) || (FLAG:なりきり != 76 && STRCOUNT(C_NAM, "\(小野塚\)\*\\s\*小町"))
+	CLEARLINE 1
+	REUSELASTLINE 「…その呼び方は紛らわしいので、他のでお願いします」
+	GOTO INPUT_LOOP
+;阿求
+ELSEIF (FLAG:なりきり != 80 && STRCOUNT(C_NAM, "\(稗田\)\*\\s\*阿求"))
+	CLEARLINE 1
+	REUSELASTLINE 「…新たな御阿礼の子？　変な冗談はよしてください」
+	GOTO INPUT_LOOP
+;ヘカーティア
+ELSEIF (FLAG:なりきり != 113 && STRCOUNT(C_NAM, "ヘカーティア"))
+	CLEARLINE 1
+	REUSELASTLINE 「…戯れ言はそこまでにしましょうか。失礼にもほどがありますよ」
+	GOTO INPUT_LOOP
+ENDIF
+;変えるって言ったのに呼び名変えてなかったら戻る
+SIF (C_NAM == CSTR:30:80 && ARG == 3) || (C_NAM == MASTERNAME:30 && ARG == 2)
+	RETURN -1
+;直接入力対応＠響子口上からそのまま拝借。改造したいけど正規表現わかんね
+IF MASTERNAME:30 == "" || ARG == 2
+	IF STRCOUNT(C_NAM, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(さん\|ちゃん\)\)\$")
+		CLEARLINE 1
+		REUSELASTLINE 「さすがに悪ふざけを聞く気にはなれません」
+		GOTO INPUT_LOOP
+	ELSEIF STRCOUNT(C_NAM, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(様\|さま\)\)\$")
+		CLEARLINE 1
+		REUSELASTLINE 「さすがに悪ふざけを聞く気にはなれません」
+		GOTO INPUT_LOOP
+	ELSEIF STRCOUNT(C_NAM, "\(\(御\|ご\)\(主人\|しゅじん\)\(様\|さま\)\)$")
+		CLEARLINE 1
+		IF TALENT:恋慕
+			REUSELASTLINE 「えっと、人前でその呼び方は……恥ずかしいです…」
+		ELSE
+			REUSELASTLINE 「さすがに悪ふざけを聞く気にはなれません」
+		ENDIF
+		GOTO INPUT_LOOP
+	ELSEIF STRCOUNT(C_NAM, "\(\(旦那\|だんな\)\(様\|さま\)\)\$")
+		CLEARLINE 1
+		IF TALENT:恋慕
+			REUSELASTLINE 「えっと、人前でその呼び方は……恥ずかしいです…」
+		ELSE
+			REUSELASTLINE 「さすがに悪ふざけを聞く気にはなれません」
+		ENDIF
+		GOTO INPUT_LOOP
+	ENDIF
+ENDIF
+IF ARG == 1
+	PRINTFORML 「%C_NAM%…と、貴方を呼びたいけど、いい？」
+ELSEIF ARG == 3
+	PRINTFORML 「%C_NAM%…って、呼べばいいのね？」
+ELSE
+	PRINTFORML 「%C_NAM%\@ TALENT:30:恋人 ? # さん \@、ですね」
+ENDIF
+RESETCOLOR
+CALL ASK_YN
+IF !RESULT
+	IF MASTERNAME:30 == "" || ARG == 2
+		MASTERNAME:30 = %C_NAM%
+	ELSE
+		CSTR:30:80 = %C_NAM%
+	ENDIF
+ELSE
+	PRINTFORMDL 呼び名を入力してください
+	GOTO INPUT_LOOP
+ENDIF
+SETCOLOR 0x337D5C
+RETURN 1
+;==================================================
+;汎用説教判定＆実行
+@K30_LECTURE_CHECK(説教長, 理由)
+;--------------------------------------------------
+#DIM 説教長
+#DIM 理由
+#DIM ぱんつ１
+#DIM ぱんつ２
+#DIM セクハラ１
+#DIM セクハラ２
+#DIM 強制わいせつ
 #DIM TEMP
+;説教長= 説教の行数＝怒り具合
+;理由= 説教理由（=0 パンツ =1 セクハラコマンド失敗時 =2ＶＡ強制わいせつ）
 ;--------------------------------------------------
-;ARG 説教の行数
-;ARG:1 説教内容(=0 ぱんつ盗み =1 セクハラ =2 強制わいせつ)
-;--------------------------------------------------
+;ガード低下時・その他状態異常・うふふ時は判定なし無罪
+SIF (CFLAG:1801 == 0 || SHIRAHU(30) != 1 || CFLAG:30:うふふ) && 理由 != 0
+	RETURN 1
+;変Ｔで目が死んでいるときは説教無し
+SIF CFLAG:30:衣装一時変更 == 62 && TALENT:機嫌 > -1
+	RETURN 1
+;ラブホとお招き部屋にいても説教しない
+SIF (CFLAG:30:現在位置 == 連れ込み宿 || CFLAG:30:現在位置 == ラブホ || CFLAG:30:現在位置 == OMANEKIBEYA()) && 理由 != 0
+	RETURN 1
+SELECTCASE 理由
+	;パンツ密輸摘発
+	CASE 0
+		;説教orぶん殴りで弱味はチャラ
+		CFLAG:弱み握り -= 5
+		CFLAG:1700 -= 5
+		CLEARBIT CFLAG:1699, 1
+		;２回まではお説教
+		IF ぱんつ１ != DAY
+			ぱんつ１ = DAY
+			PRINTFORML 
+			PRINTFORMW 「……では、%K30_C_NAME(MASTER)%」
+			GOTO LECTURE
+		ELSEIF ぱんつ２ != DAY
+			ぱんつ２ = DAY
+			PRINTFORML 
+			PRINTFORMW 「%K30_C_NAME(MASTER)%もいい加減懲りないですね…」
+			GOTO LECTURE
+		;３回目でぶん殴られる
+		ELSE
+			PRINTFORML 
+			PRINTFORMW 「………%CALLNAME:MASTER%さん」
+			PRINTFORMW 「これだけ言ってもまだ通じないですか」
+			TCVAR:30:371 = 1
+			CALL K30_DISCIPLINE_HEAD
+		ENDIF
+	;セクハラ失敗時
+	CASE 1
+		;怒り具合30以下ノーカン
+		IF 説教長 > 30
+			;１日２回お説教
+			IF セクハラ１ != DAY
+				セクハラ１ = DAY
+				PRINTFORML 
+				PRINTFORMW 「…少し目に余りますね」
+				GOTO LECTURE
+			ELSEIF セクハラ２ != DAY
+				セクハラ２ = DAY
+				PRINTFORML 
+				PRINTFORMW 「…全く懲りてませんね」
+				GOTO LECTURE
+			;３回目でぶん殴られる
+			ELSE
+				PRINTFORML 
+				PRINTFORMW 「…いい加減になさい」
+				PRINTFORMW 「言うだけで通じないのなら」
+				TCVAR:30:371 = 1
+				CALL K30_DISCIPLINE_HEAD
+			ENDIF
+		ENDIF
+	;通常時ＶＡコマンド確率で
+	CASE 2
+		;最初は説教
+		IF 強制わいせつ != DAY
+			強制わいせつ = DAY
+			PRINTFORML 
+			PRINTFORMW 「…貴方、ひどすぎます」
+			GOTO LECTURE
+		;我慢は一回だけ
+		ELSE
+			PRINTFORML 
+			PRINTFORMW 「…もう、許せません」
+			PRINTFORMW 「口で言うだけ無駄というなら」
+			TCVAR:30:371 = 2
+			CALL K30_DISCIPLINE_HEAD
+		ENDIF
+ENDSELECT
+RETURN 1
+;説教
+$LECTURE
 PRINTFORML 「まずはそこに座りなさい」
 FORCEWAIT
 PRINTFORMDW 映姫が地面を指差した。%CALLNAME:MASTER%は大人しく正座をした…
 PRINTFORMW 
-LOCAL:1 = ARG:1
-SELECTCASE LOCAL:1
+SELECTCASE 理由
 	CASE 0
-		PRINTFORMW 「一体どれだけのパンツをくすねたんですか？ええ、拾ったなんて言い訳は全く信用してません」
+		PRINTFORMW 「一体どれだけのパンツをくすねたんですか？　ええ、拾ったなんて言い訳は全く信用してません」
 		PRINTFORMW 「そう、貴方は少し手癖が悪すぎる！」
 	CASE 1
 		PRINTFORMW 「そもそも女性にむやみに触って、自制心というものを持ってないんですか？」
@@ -207,50 +668,51 @@ SELECTCASE LOCAL:1
 		PRINTFORMW 「\@ TALENT:30:恋人 ? 例え恋人でも # どんなに仲が良くても \@やっていい事には限度があります！どれだけ人を辱めるんですか！」
 		PRINTFORMW 「そう、貴方は少し気遣いが無さすぎる！」
 	CASEELSE
-		PRINTFORMDW 想定外です。お手数おかけしますが、直前使用のコマンドと共にバグ報告願います。
-		PRINTFORMW 「K30_LECTURE_RAND、貴方の引数はおかしすぎる！…あら？」
+		PRINTFORMDW 想定外です。お手数おかけしますが、直前使用のコマンドと共にバグ報告願います
+		PRINTFORMW 「K30_LECTURE_CHECK、貴方の引数はおかしすぎる！ …あら？」
 ENDSELECT
 PRINTFORML 
-LOCAL = ARG
-TEMP = ARG
+TEMP = 説教長
 WHILE TEMP
 	;行頭の修飾。2行に1回確率でつける
-	IF  (((TEMP + LOCAL) % 2 == 0) && RAND:5 == 0) || (TEMP == LOCAL)
+	IF  (((説教長 + TEMP) % 2 == 0) && RAND:5 == 0) || (TEMP == 説教長)
 		PRINTFORM 「%TEXTR("そもそも/考えてもみて下さい/はっきり言うと/よく聞きなさい/具体的に言うと/いいですか/")%………………
 	ELSE
 		PRINT 「……
 	ENDIF
 	;1行の長さは適当に
-REPEAT 4 + RAND:6
-	;雑に百分率
-	SELECTCASE RAND:100
-		CASE 0 TO 9
-			SELECTCASE ARG:1
-				CASE 0
-					PRINTFORM …%TEXTR("パンツ/少しは/貴方の/善行を/ぱんつ/だいたいあなたは…/おぱんつ/聞いてますか…？/何の為に")%…
-				CASE 1
-					PRINTFORM …%TEXTR("死後に/遠慮を/べたべたと/いやなのに/貴方の/善行を/自省を/他人の気持ちに…/恥ずかしい…/周りの目を…/遠慮もなしに…")%…
-				CASE 2
-					PRINTFORM …%TEXTR("死後に/意志の/ダメと/いやなのに/貴方の/善行を/自省を/他人の気持ちに…/恥ずかしい…/周りの目を…/遠慮もなしに…")%…
-				CASEELSE
-					PRINTFORM …%TEXTR("反省を/少しは/罪が/善行を/地獄に/だいたいあなたは/過ちを/聞いてますか…？/死後の")%…
-			ENDSELECT
-		CASE 10 TO 13
-			PRINTFORM ………!
-		CASEELSE
-			PRINTFORM ………
-	ENDSELECT
-REND
-PRINTW 」
-TEMP --
+	REPEAT 6 + RAND:4
+		;雑に百分率
+		SELECTCASE RAND:100
+			CASE 0 TO 9
+				SELECTCASE 理由
+					CASE 0
+						PRINTFORM …%TEXTR("パンツ/少しは/貴方の/善行を/ぱんつ/どこから/おぱんつ/何に使って/聞いてますか…？　/何の為に")%…
+					CASE 1
+						PRINTFORM …%TEXTR("死後に/遠慮を/べたべたと/いやなのに/貴方の/善行を/自省を/他人の気持ちに…/恥ずかしい…/周りの目を…/遠慮もなしに…")%…
+					CASE 2
+						PRINTFORM …%TEXTR("死後に/意志の/ダメと/いやなのに/貴方の/善行を/自省を/他人の気持ちに…/恥ずかしい…/周りの目を…/遠慮もなしに…")%…
+					CASEELSE
+						PRINTFORM …%TEXTR("反省を/少しは/罪が/善行を/地獄に/だいたいあなたは/過ちを/聞いてますか…？　/死後の")%…
+				ENDSELECT
+			CASE 10 TO 13
+				PRINTFORM ………!
+			CASEELSE
+				PRINTFORM ………
+		ENDSELECT
+	REND
+	PRINTW 」
+	TEMP --
 WEND
-LOCAL *=2
-TIME += LOCAL
-BASE:MASTER:体力 = MAX(BASE:MASTER:体力 - 50, 0)
-BASE:MASTER:気力 = MAX(BASE:MASTER:気力 - MAXBASE:MASTER:気力 / 3, 0)
+説教長 *=2
+TIME += 説教長
+TEMP = MAXBASE:MASTER:気力 / 3
+SIF TEMP > BASE:MASTER:気力
+	TEMP = MAX(BASE:MASTER:気力, 1)
 CALL K30_D_LINE
-PRINTFORMW 
-SELECTCASE LOCAL:1
+PRINTFORML 「………………………………」
+PRINTFORMW 「…ということです。そう、貴方が今すぐやるべきことは」
+SELECTCASE 理由
 	CASE 0
 		PRINTFORMW 「ため込んだパンツをきちんと処分すること。これが今の貴方が積める善行よ」
 	CASE 1
@@ -259,106 +721,75 @@ SELECTCASE LOCAL:1
 		PRINTFORMW 「人の気持ちと思いやりについてしっかり学ぶこと。これが今の貴方が積める善行よ」
 	CASEELSE
 ENDSELECT
+FORCEWAIT
 PRINTFORMW 
 PRINTFORMDW ようやく終わった……
-PRINTFORMDL 映姫に{LOCAL}分間も説教されて、とても疲れた……
+PRINTFORMDL 映姫に{説教長}分間も説教されて、とても疲れた……
 PRINTFORMDW 正座で足もシビれた…
-FORCEWAIT
+CALL RECOVER(MASTER, -50, "体力", "足のシビれ")
+CALL RECOVER(MASTER, -(TEMP), "気力", "うんざりするほど長いお説教")
 ;映姫様が趣味を満喫
 SOURCE:鬱屈 -= 1000
 SIF SOURCE:鬱屈 < 0
 	SOURCE:鬱屈 = 0
 SOURCE:歓楽 += ABL:30:親密 * 70
 SOURCE:情愛 += 300
-TEMP = RAND:5 - LOCAL:1
-SIF TEMP < 0
+TEMP = RAND:5 - 理由
+SIF TEMP <= 0
 	TEMP = 1
-CFLAG:30:信頼度 += TEMP
-PRINTFORMDW お説教を大人しく聞いたので映姫の信頼度がほんの少し上がった。
+PRINTFORML 
+PRINTFORMDL お説教を大人しく聞いたので映姫の信頼度がほんの少し上がった
+SIF 理由 == 0
+	PRINTFORMDL パンツの件もこれで許してくれたようだ
+CALL CHANGE_CFLAG(4, 30, TEMP)
 RETURN 1
-;==================================================
-;汎用説教成否判定
-@K30_LECTURE_CHECK(説教長, 理由)
-;--------------------------------------------------
-#DIM 説教長
-#DIM 理由
-;TCVAR:30:363 汎用説教カウント＠ぱんつ
-;TCVAR:30:364 汎用説教カウント＠セクハラ
-;TCVAR:30:365 汎用説教カウント＠強制わいせつ
-;説教長= 説教の行数＝怒り具合
-;理由= 説教理由（=0 パンツ =1 セクハラコマンド失敗時 =2強制わいせつ）
-;--------------------------------------------------
-;ガード低下時・その他状態異常・うふふ時は判定なし無罪
-SIF CFLAG:1801 == 0 || SHIRAHU(30) != 1 || CFLAG:30:うふふ
-	RETURN 1
-;変Ｔで目が死んでいるときは説教無し
-SIF CFLAG:30:衣装一時変更 == 62 && TALENT:機嫌 > -1
-	RETURN 1
-;ラブホとお招き部屋にいても説教しない
-SIF (CFLAG:30:現在位置 == 連れ込み宿 || CFLAG:30:現在位置 == ラブホ || CFLAG:30:現在位置 == OMANEKIBEYA())
-	RETURN 1
-SELECTCASE 理由
-	;パンツガサ入れ
-	CASE 0
-	TCVAR:30:363 ++
-	;１日につき２回までお説教
-		IF TCVAR:30:363 < 2
-			CFLAG:1700 = -1
-			CALL K30_LECTURE_RAND(説教長, 理由)
-	;３回目でぶん殴られる
-		ELSE
-			CALL K30_DISCIPLINE_HEAD
-		ENDIF
-	;セクハラ失敗時
-	CASE 1
-	;怒り具合30以下ノーカン
-		IF 説教長 > 30
-	;１日につき２回までお説教
-			IF TCVAR:30:364 < 2
-				TCVAR:30:364 ++
-				PRINTFORMW 
-				PRINTFORMW 「…少し目に余りますね」
-				CALL K30_LECTURE_RAND(説教長, 理由)
-	;３回目でぶん殴られる
-			ELSE
-				CALL K30_DISCIPLINE_HEAD
-			ENDIF
-		ENDIF
-	;通常時ＶＡコマンド確率で
-	CASE 2
-		TCVAR:30:365 ++
-	;最初は説教
-		IF TCVAR:30:365 == 1
-			PRINTFORMW 「…貴方、ひどすぎます」
-			CALL K30_LECTURE_RAND(説教長, 理由)
-	;我慢は一回だけ
-		ELSE
-			CALL K30_DISCIPLINE_HEAD
-		ENDIF
-ENDSELECT
-RETURN 0
 ;==================================================
 ;映姫様の折檻＠遠慮のない一撃
 @K30_DISCIPLINE_HEAD
+#DIM DAMAGE
 ;--------------------------------------------------
-PRINTFORML 
-PRINTFORMW 「これだけ言ってもまだ通じないですか」
-PRINTFORMW 「……貴方は、少し痛い目にあって」
+IF TCVAR:30:371 == 2
+	LOCAL = 5
+	DAMAGE = 1200
+ELSE
+	LOCAL = 3
+	DAMAGE = 800
+ENDIF
+PRINTFORMW 「貴方は、少し痛い目にあって」
 SETCOLOR 206, 8, 21
-PRINTFORMW 「自分の生活を見つめ直すがいい！」
+PRINTFORML 
+PRINTFORML 「自分の生活を見つめ直すがいい！」
+CALL K30_QUAKE(LOCAL)
+PRINTFORMW 
 CALL M_KOJO_COLOR_K30
-PRINTFORMDW 悔悟棒で思い切り張り倒された…
-FORCEWAIT
-BASE:MASTER:体力 = MAX(BASE:MASTER:体力 - 1200 , 0)
-TCVAR:30:371 ++
-RETURN 0
+PRINTFORMDL 悔悟棒で思い切り張り倒された…
+CALL RECOVER(MASTER, -(DAMAGE), "体力", "悔悟棒が頭にＨＩＴ！")
+IF BASE:MASTER:体力 <= 500
+	IF !TALENT:恋慕
+		IF TCVAR:30:371 == 2
+			PRINTFORML 「せいぜい反省することね」
+			PRINTFORMDL 映姫は無慈悲にもその場から去っていった…
+		ELSE
+			PRINTFORML 「あ、あら？　ちょっと、やりすぎたかしら？」
+			PRINTFORMDL 映姫のとまどう声が…頭に、響く…
+		ENDIF
+	ENDIF
+ELSE
+	PRINTFORML 「どうです、身に沁みましたか」
+	PRINTFORMW 「これに懲りたら行動を改めることですよ」
+ENDIF
+RETURN 1
 ;==================================================
-;映姫様の説法
+;映姫様の説法と折檻
 ;お茶を飲みながらお話をのんびりと聞くイメージ
 @K30_LECTURE_BENEFIT
+#DIM SIN_VAL
+#DIM EXC
 ;--------------------------------------------------
 ;CFLAG:1701 良いお話の累計
 ;--------------------------------------------------
+SIN_VAL = 0
+EXC = 0
 CFLAG:1701 ++
 PRINTFORMW 
 ;お話し6種類しかないので累計して6で割った余りで振り分け
@@ -375,7 +806,7 @@ SELECTCASE LOCAL
 		PRINTFORML 「僧は、顔色一つ動かさず、『枯木寒巌に倚る、三冬暖気無し』と言い放ちました」
 		PRINTFORMW 「『まるで枯木が冷え切った岩に寄りかかったようなものさ、冬の真最中吹きさらしの気持ちだ』と」
 		PRINTFORML 
-		PRINTFORMW 「貴方はこの僧侶をどうおもいますか？立派だと思いますか？」
+		PRINTFORMW 「貴方はこの僧侶をどうおもいますか？　立派だと思いますか？」
 		PRINTFORML 
 		PRINTFORML 「いえいえ、師はこの答えに大変怒りまして『思いの外俗物の僧だった。わたしは見込み違いをしていた』」
 		PRINTFORMW 「と言って、その僧を追い出してしまいました。彼の何がいけなかったのわかりますか？」
@@ -458,7 +889,7 @@ SELECTCASE LOCAL
 		PRINTFORML 「ですから何ものに対しても、そのものの価値を絶対に無視することは許されません。それは自然への冒涜です」
 		PRINTFORMW 「天地仏神への不敬に亘り、やがて私に罰せられなければなりません」
 		PRINTFORMW 
-		PRINTFORMW 「私が罰するといえばどうなることかわかりますね？貴方も気をつけてください」
+		PRINTFORMW 「私が罰するといえばどうなることかわかりますね？　貴方も気をつけてください」
 	CASE 3
 		PRINTFORMW 「そうですね…貴方は『宝塔』について何かご存知ですか？」
 		PRINTFORML 
@@ -470,7 +901,7 @@ SELECTCASE LOCAL
 		PRINTFORML 「そして『宝塔』は貴方も私も持っているものです。落としたりすることなど出来ません」
 		PRINTFORMW 「私たちの唯一の財産、最初にして最後の財産のこと…つまり『身体』のことを意味しています」
 		PRINTFORML 
-		PRINTFORML 「少し大げさに言い過ぎですか？いえいえ決してそんなことはありません」
+		PRINTFORML 「少し大げさに言い過ぎですか？　いえいえ決してそんなことはありません」
 		PRINTFORMW 「そうですね、『身体』の素晴らしい働きについて挙げてみましょうか」
 		PRINTFORML 
 		PRINTFORML 「頭の中で考えて分別し、胸の内では感情を湧き上がらせる」
@@ -492,7 +923,7 @@ SELECTCASE LOCAL
 		PRINTFORML 
 		PRINTFORML 「ですから貴方も、塔の中の宝を、『身体』の価値を、少しずつでいいので取り出していきましょう」
 		PRINTFORML 「特に貴方は私にも測り知れぬ力を持っていますよね。それだけ多くの宝を持っているということです」
-		PRINTFORMW 「それなのに貴方は…女性の肢体にのみ宝を探し求めていませんか？実にもったいないことです」
+		PRINTFORMW 「それなのに貴方は…女性の肢体にのみ宝を探し求めていませんか？　実にもったいないことです」
 		PRINTFORML 
 		PRINTFORMW 「自分の『身体』を正しく使ってこそ、本当の価値ある宝は取り出されるのですよ」
 	CASE 4
@@ -568,15 +999,173 @@ SELECTCASE LOCAL
 		PRINTFORMW 「そうすればたとえ未知の『因果』に直面しても、自ずから正しい行動が取れるようになりますよ」
 ENDSELECT
 CALL K30_D_LINE
+RESULT = 0
 PRINTFORMW
-PRINTFORMW 「どうでしたか。この話しが善行を積む事への一助となれば私も嬉しいです」
-PRINTFORMDW 説法に付き合って、映姫の好感度と信頼度がすこし上がった
-CFLAG:30:信頼度 += RAND:4 + 2
-CFLAG:30:好感度 += RAND:7 + 7
-SOURCE:反感 = 0
-SOURCE:鬱屈 = 0
-SOURCE:歓楽 += ABL:30:親密 * 50
-SOURCE:情愛 += 1500
-BASE:MASTER:気力 = MAX(BASE:MASTER:気力 - 50 , 0)
-RETURN 0
+PRINTFORMW 「どうでしたか。この話が善行を積む事への一助となれば私も嬉しいです」
+IF CFLAG:弱み握り && !GETBIT(CFLAG:1803, 1)
+	FORCEWAIT
+	PRINTFORMW 「……………………」
+	PRINTFORMW 「ところで%K30_C_NAME(MASTER)%」
+	PRINTFORMW 「私に何か謝ること……ありませんか？」
+	$INPUT_LOOP
+	RESETCOLOR
+	CALL ASK_M("…あの事はごめんなさい",1 , "え？　何の話", 1, "…わかった、この話はやめよう。ハイ！！　やめやめ", 1, "え？　何、この選択肢", 1)
+	SETCOLOR 0x337D5C
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORMDW 心当たりはあるのでとりあえず謝っておいた
+			PRINTFORML 「…誠意が見当たりませんね。そもそも何に謝っているのか自分でわかってますか？」
+			PRINTFORML 「まあ、そのような方を罰するために、私はこの笏を持ち歩いているのですが」
+			PRINTFORMDW 映姫は手に持った悔悟棒を%CALLNAME:MASTER%に突きつける…
+			PRINTFORML 
+			PRINTFORML 「きちんと鏡に映らない貴方の罪、私の記憶の範囲で裁くことになりますが…」
+			PRINTFORML 「もちろんそのことに異存ありませんね？」
+			RESETCOLOR
+			CALL ASK_M("はい", 1, "ございません", 1, "もちろんです", 1)
+			SETCOLOR 0x337D5C
+			PRINTFORML 「結構なことです。では…」
+			PRINTFORMDW 映姫は取り出した筆で悔悟棒に書き込んでいく…
+			IF GETBIT(CFLAG:1699, 1)
+				PRINTFORML 
+				PRINTFORML 「ぱんつを盗み持っていた罪」
+				PRINTFORMW 「いったい何に使うのやら」
+				SIN_VAL ++
+			ENDIF
+			IF GETBIT(CFLAG:1699, 2)
+				PRINTFORML 
+				PRINTFORML 「公共の場で姦淫に耽っていた罪」
+				PRINTFORMW 「自制というものを覚えなさい」
+				SIN_VAL ++
+			ENDIF
+			;私室ヤリ部屋化、睡姦バレは口上で拾えないのでこの辺ガバガバ
+			;仕事場ヤリ部屋化のぶんでさらにガバガバガーバ。仕事案本体取り込まれたら書き直す
+			IF (CFLAG:弱み握り - CFLAG:1700 - CFLAG:1698) > 15
+				PRINTFORML 
+				IF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置
+					PRINTFORML 「二人の部屋で他の女性と姦淫に耽っていた罪」
+					PRINTFORML 「そう、私たちの大切な部屋で…」
+					PRINTFORMDW 筆を持つ手がわなわなと震えている…
+					SIN_VAL += 100
+				ELSE
+					PRINTFORML 「私の部屋で姦淫に耽っていた罪」
+					SIF TALENT:恋人
+						PRINTFORML 「しかも、私という恋人がありながら…」
+					PRINTFORMW 「本当に許しがたいことです」
+					SIN_VAL ++
+					SIF TALENT:恋人
+						SIN_VAL += 100
+				ENDIF
+			ELSEIF (CFLAG:弱み握り - CFLAG:1700 - CFLAG:1698)
+					PRINTFORML 
+					PRINTFORML 「寝ている女性にイタズラを働いた罪」
+					PRINTFORMW 「とても卑怯な恥ずべき行為です」
+			ELSEIF GETBIT(CFLAG:1699, 3)
+				PRINTFORML 
+				SIF TALENT:恋人
+					PRINTFORML 「…私という恋人がありながら」
+				PRINTFORML 「私の部屋で姦淫に耽っていた罪」
+				PRINTFORMW 「本当に許しがたいことです」
+				SIN_VAL ++
+				SIF TALENT:恋人
+					SIN_VAL += 100
+			ENDIF
+			PRINTFORML 
+			PRINTFORML 「…これをもって貴方を有罪とします」
+			PRINTFORML 「この笏の重さは、貴方の罪の重さ」
+			PRINTFORMW 「その痛みを味わい己の罪深さをとくと知りなさい」
+			PRINTFORML 
+			PRINTFORMDL 映姫が書き終えた悔悟棒を振りかざした…
+			IF SIN_VAL < 100
+				PRINTFORMDL 両手で持つ様子からして結構重そうだ。
+				PRINTFORMDW ちょっと覚悟が必要かもしれない
+				LOCAL = 4
+			ELSE
+				PRINTFORMDL 持ち上げる様子からして尋常な重さではなさそうだ
+				PRINTFORMDW この裁きには明らかに私情が混じっている！
+				LOCAL = 6
+			ENDIF
+			PRINTFORML 
+			PRINTFORMW 「この制裁をもって己の罪を…」
+			SETCOLOR 206, 8, 21
+			PRINTFORML 
+			PRINTFORML 「悔い改めなさい！！！」
+			CALL K30_QUAKE(LOCAL)
+			PRINTFORMW 
+			CALL M_KOJO_COLOR_K30
+			PRINTFORMDW 悔悟棒で力いっぱい張り倒された…
+			IF SIN_VAL > 100
+				LOCAL = BASE:MASTER:体力 + 1
+				TCVAR:30:371 = 2
+			ELSE
+				LOCAL = BASE:MASTER:体力 / 4
+				TCVAR:30:371 = 1
+			ENDIF
+			CALL RECOVER(MASTER, -(LOCAL), "体力", "悔悟棒の強烈な一撃")
+			CFLAG:弱み握り = 0
+			SETCOLOR C_YELLOW
+			PRINTFORML 弱味は全て打ち消された
+			CALL M_KOJO_COLOR_K30
+			VARSET CFLAG:30:0, 0, 1698, 1701
+			IF BASE:MASTER:体力 <= 500
+				IF !TALENT:恋慕
+					PRINTFORMDL 容赦のない一撃に目の前が真っ暗になって…
+					IF SIN_VAL < 100
+						PRINTFORML 「あ、あら？　ちょっと、やりすぎたかしら？」
+						PRINTFORMDL 映姫のとまどう声が…頭に、がんがんと…響く…
+					ELSE
+						PRINTFORML 「せいぜい反省することね」
+						PRINTFORMDL 映姫は無慈悲にもその場から去っていく…
+					ENDIF
+				ENDIF
+			ELSE
+				PRINTFORMDL 容赦のない一撃をもらったが、なんとか踏みとどまった…
+				PRINTFORMW 「その痛みを反省の糧として、これからは善行に励むのですよ」
+			ENDIF
+			RETURN 1
+		CASE 1
+			PRINTFORMDW …悔悟棒がぴくっと揺れる。映姫は少しイラッときたようだ
+			PRINTFORML 「覚えてない、というなら…しょうがありません」
+			PRINTFORML 「空っぽのものに叩き込んでも、効果は薄そうですしね」
+			PRINTFORMW 「…きちんと思い出したら、その時またお話ししましょう」
+			GOTO IGNORE
+		CASE 2
+			PRINTFORML 「……………」
+			PRINTFORMDW 悔悟棒を持つ手がぷるぷると震えている。少し映姫を煽りすぎたかもしれない…
+			PRINTFORML 「…そうおっしゃるのなら、別にそれで構いません」
+			PRINTFORML 「罪をつぐなう機会を逃しただけです。いずれそれはやってきます」
+			PRINTFORMW 「その時になって後悔しないよう、きちんと善行を積み上げておきなさい」
+			SETBIT CFLAG:1803, 1
+			GOTO IGNORE
+		CASE 3
+			PRINTFORML 
+			PRINTFORMDL 『弱味』を悔悟棒の折檻一発で消すかどうかの選択肢です
+			PRINTFORMDL 上から順に許可・保留・以降の選択非表示になります
+			PRINTFORMDL ダメージは最大で体力上限→当日行動不可コースです
+			PRINTFORML 
+			PRINTFORMDL 保留・選択非表示はマイナスっぽい会話になりますが
+			PRINTFORMDL 特にペナルティはありません
+			PRINTFORMW 
+			PRINTFORML 「…どうしました？　ちゃんと思い出せましたか？」
+	ENDSELECT
+	GOTO INPUT_LOOP
+ELSE
+	$IGNORE
+	PRINTFORMDW 説法に付き合って、映姫の好感度と信頼度が\@ RESULT ? ほんの # \@すこし上がった
+	CALL CHANGE_CFLAG(2, TARGET, RAND:5 + 7 - RESULT)
+	CALL CHANGE_CFLAG(4, TARGET, RAND:3 + 3 - RESULT)
+	SELECTCASE RAND:3
+		CASE 0
+			LOCALS = 有り難い
+		CASE 1
+			LOCALS = ためになる
+		CASE 2
+			LOCALS = 含蓄が深い
+	ENDSELECT
+	CALL RECOVER(MASTER, -100, "気力", @"%LOCALS%けど長いお話し")
+	SOURCE:反感 = 0
+	SOURCE:鬱屈 = 0
+	SOURCE:歓楽 += ABL:30:親密 * 50
+	SOURCE:情愛 += 1500
+ENDIF
+RETURN 1
 

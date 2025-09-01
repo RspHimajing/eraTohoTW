@@ -253,13 +253,15 @@ SIF TFLAG:193 == 1
 
 ;-------------------------------------------------
 ;620,鈴奈庵
+;COMFに統合しました
 ;-------------------------------------------------
 @MESSAGE_COM620
+[SKIPSTART]
 IF TFLAG:193 == 1
 	PRINTL 「ありがとうございました」
 	PRINTL 「貸出期間は一週間です」 
 ENDIF
-
+[SKIPEND]
 
 ;-------------------------------------------------
 ;621,釣りをする
@@ -351,13 +353,11 @@ SIF TFLAG:194 > 0
 SELECTCASE TFLAG:194
 ;ひやかし
 CASE -2
-	;地域ごとに台詞を変える場合
-	IF 0
-	ELSE
-		PRINTFORMW 「ひやかしは御免だよっ！」
-		PRINTL 
-		PRINTFORML 長く居座りすぎたようだ…
-	ENDIF
+	;地域ごとに店員を変える
+	LOCAL = GET_MAPID(CFLAG:MASTER:現在位置) + ((GET_MAPID(CFLAG:MASTER:現在位置) == 5 && GIFTSHOP_NAME(5) == "香霖堂") * 15)
+	CALL SPTALK, 0, "怒り", LOCAL, "「ひやかしは御免だよっ！」", 1
+	PRINTL 
+	PRINTFORMW 長く居座りすぎたようだ…
 ;やっぱりやめる（見送り）
 CASE -1
 	PRINTFORML %CALLNAME:MASTER%達はささやかなウィンドウショッピングを楽しんだ。

@@ -53,7 +53,14 @@ IF RESULT == 100
 ELSE
 	IF INRANGE(RESULT, 1, BookTitles)
 		IF GETBIT (FLAG:1011,RESULT)
-			PRINTL 「貸し出し中です」
+			LOCALS = 「貸し出し中です」 
+			IF CFLAG:[[小鈴]]:現在位置 == CFLAG:PLAYER:現在位置
+				CALL SPTALK, [[小鈴]], "通常", 0, @"%LOCALS%", 1
+				SIF TARGET != [[小鈴]]
+					RESETCOLOR
+			ELSE
+				CALL SPTALK, 0, "通常", 12, @"%LOCALS%", 1
+			ENDIF
 		ELSE
 			SETBIT FLAG:1011,RESULT
 			IF !CHARISMA
@@ -65,6 +72,14 @@ ELSE
 			FLAG:貸本返却期限 = 8
 			TFLAG:193 = 1
 			PRINTFORML %ITEMNAME:(100 + RESULT)%を借りた
+			LOCALS = 「ありがとうございました」/「貸出期間は一週間です」 
+			IF CFLAG:[[小鈴]]:現在位置 == CFLAG:PLAYER:現在位置
+				CALL SPTALK, [[小鈴]], "笑顔", 0, @"%LOCALS%", 1
+				SIF TARGET != [[小鈴]]
+					RESETCOLOR
+			ELSE
+				CALL SPTALK, 0, "笑顔", 12, @"%LOCALS%", 1
+			ENDIF
 			RETURN 1
 		ENDIF
 	ELSEIF RESULT == 0

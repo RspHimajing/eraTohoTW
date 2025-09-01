@@ -1,0 +1,225 @@
+;日記口上
+;使うなら@M_KOJO_KXX(ARG)のCALL DAIRY_BEFORE_CHECK_KXXのコメントアウトを外すこと。
+;例によってKXXをKキャラ番号、XXをキャラ番号に置換してね。
+
+;一日の終了時の流れ
+;@DAIRY_TEXT_KXX（日記本文）→@DAIRY_AFTER_CHECK_KXX（フラグの処理）
+
+
+;=============================
+@DAIRY_K30_EXIST
+;存在判定
+;=============================
+RETURN 1
+
+;=============================
+@DAIRY_AFTER_CHECK_K30
+;=============================
+;条件フラグのリセットや判定追加もここに 
+;たとえば：今日構ったフラグ
+;今日構った日記が表示した後、構ったフラグをリセット。
+; CFLAG:XX:今日構ったフラグ = 0
+;あるいは何かの状態が続くことがフラグの場合
+;例：好感度がほぼ変わらない日が続くと
+;「あなた」の態度が冷たいな～みたいな日記を書く
+; SIF CFLAG:XX:好感度 <= LAST_LP+3
+;   NOTOUCH_DAY ++
+
+;=============================
+@DAIRY_BEFORE_CHECK_K30
+;PAGENUM:0は使えません
+;=============================
+;MAXPAGEはここで記入する
+MAX_DAIRY_PAGE:30 = 3
+
+;ここで汎用発生条件を記入する
+;コマンド別の発生条件はM_KOJOファイルの中で追加してください。
+
+;初対面
+SIF DAIRY:30:1 == 0 && CFLAG:30:面識
+	DAIRY:30:1 = 2
+;変Ｔ
+SIF DAIRY:30:2 == 0 && STRCOUNT(CSTR:30:0, "変Ｔお披露目") && YOUBI_MATCH(DAY, "金")
+	DAIRY:30:2 = 2
+;説法10回終了
+SIF DAIRY:30:3 == 0 && CFLAG:30:1701 > 9
+	DAIRY:30:3 = 2
+;
+;SIF DAIRY:30:2 == 0 && 
+;	DAIRY:30:2 = 2
+; 2 =　発生、未読　1 = 発生、既読 0=未発生
+
+
+;=============================
+@DAIRY_TEXT_K30, PAGENUM, MODE, PAGECOUNT
+;PAGENUM   =日記のパターン
+;MODE      =デイリー:一日終了時のデイリーイベントでの読み上げ
+;          =コマンド:[日記を読む]コマンドでの読み上げ
+;PAGECOUNT =何ページ目に書かれているか
+;=============================
+#DIM PAGENUM
+#DIMS MODE
+#DIM PAGECOUNT
+VARSET LOCALS
+;口上色＠コマンドで呼び出された時、色を付ける
+SETCOLOR 0x337D5C
+;日記内容
+;グループマッチに日記のIDを入れて、表示させたい顔絵を表示する。
+IF MODE == "デイリー"
+	LOCALS = %特殊画像(30)%
+	IF GROUPMATCH(PAGENUM, 0, 2)
+		SIF YOUBI_MATCH(DAY, "金")
+			LOCALS:1 = %\@CFLAG:差し替え適用 ? 服_変Ｔ # 服1 \@%
+		CALL PRINT_FACE,30, "通常", LOCALS:1, LOCALS
+	ELSEIF GROUPMATCH(PAGENUM, 1)
+		LOCALS:1 = %\@CFLAG:差し替え適用 ? 服_変Ｔ # 服1 \@%
+		LOCALS:2 = %\@CFLAG:差し替え適用 ? 反発 # 怒り \@%
+		CALL PRINT_FACE,30, LOCALS:2, LOCALS:1, LOCALS
+	ELSE
+		CALL PRINT_FACE,30
+	ENDIF
+ENDIF
+IF MODE == "コマンド" && FIRSTTIME(406, 1, 30)
+	PRINTFORMDW どんなことを書いているのか気になり、ぱらぱらとページをめくってみる
+	PRINTFORML ○の月のＸ日
+	PRINTFORML 午前六時起床。体調-良好。本日は非番。代わりに巡回候補地として人里……
+	PRINTFORML …午前十一時。人里近くで仕事をさぼる小町を発見。先日の件も合わせて問い質す…
+	PRINTFORML ……午後一時。叱責を終わらせ、そのまま人里を巡回………
+	PRINTFORML ………………
+	PRINTFORMDW 日記というより業務日報みたいだが、おかげで出会った時のことも簡単に見つかった
+	PRINTFORML 
+	CSTR:30:0 = %CSTR:(30):0%406/
+ENDIF
+PRINTFORMDL - %CALLNAME:30%の日記　PAGE.{PAGECOUNT} --------------------------------------------------------------------------------------
+PRINTL
+
+VARSET LOCALS
+SELECTCASE PAGENUM
+	CASE 1
+		SPLIT PRINT_DATE_F(CFLAG:1902), " ", LOCALS
+		PRINTFORML %LOCALS:1%
+		IF CFLAG:1900 % 3 == 1
+			PRINTFORML %CSTR:30:81%にて%NAME:MASTER%と初顔合わせ。
+			PRINTFORML 生者でありながら何食わぬ顔で彼岸に住み着いた外来人だ。
+			PRINTFORMW うさん臭いことこの上ない…何か異変の前触れでなければ良いが。
+		ELSEIF CFLAG:1900 % 3 == 2
+			PRINTFORML %CSTR:30:81%にて%CALLNAME:MASTER%と遭遇。
+			PRINTFORML 生身のまま彼岸を行き来できるという、なんとも怪しげな外来人だ。
+			PRINTFORML 異変の調査に巫女が訪れたこともあるが、それとはわけが違う。
+			PRINTFORML 彼は誰の助力もなしに三途の川を渡ってくる。とんでもないことだ。
+			PRINTFORMW 念の為小町にも確認を取ったが、もちろんあの子は関わっていない。
+		ELSE
+			PRINTFORML %CSTR:30:81%にて%CALLNAME:MASTER%を発見。
+			PRINTFORML いつのまにか幻想郷に住み着いた、噂通りの怪しげな外来人だ。
+			PRINTFORML %K30_C_NAME(CFLAG:1901)%もなぜ彼を住まわせているのだろう。
+			PRINTFORMW 何か弱味を握られて、脅迫でもされてるのかと心配になる。
+		ENDIF
+		PRINTFORML 
+		PRINTFORML そして何よりも問題なのが、%CALLNAME:MASTER%に閻魔の力が及ばないことである。
+		PRINTFORML 浄玻璃の鏡に映らない人間がいるとは思いもしなかった。
+		PRINTFORML 正直、本当に人間なのかも疑わしい。私が彼をきちんと監視をするべきだろう。
+		PRINTFORMW もし悪行を働くようであれば、その報いを受けさせなければならない。
+		IF MODE == "コマンド"
+			PRINTFORML 
+			PRINTFORMDW 身に覚えが無い、わけではないが…それにしてもひどい書かれようだ…
+			IF SHIRAHU(30) && 顔絵付きメッセージ
+				PRINTFORML 
+				IF RAND:2 == 1
+					{
+					CALL SPTALK, 30, "笑顔",0, 
+					@"「えっ、それでもずいぶん手加減して書いたのよ」
+					//「だってしょうがないじゃない。第一印象、最悪だったんだもの…」
+					//「浄玻璃の鏡で見通せない人間、警戒して当然でしょ？」"
+					}
+				ELSE
+					{
+					CALL SPTALK, 30, "笑顔",0, 
+					@"「そうかしら？　少なくともこの時なら正当な評価だと思うけど」
+					/「……%K30_C_NAME(MASTER)%が幻想郷へ引っ越してきた時」
+					/「どういう気持ちで何をしようとしてたか、ちょっと思い出してみて」
+					/「ほら、そんなに間違ったこと言ってないでしょ？」"
+					}
+				ENDIF
+			ENDIF
+		ENDIF
+	CASE 2
+		PRINTFORML □の月の○日
+		PRINTFORML どうしてこんなことに。
+		PRINTFORMW なぜ私がこんな目に。
+		IF MODE == "コマンド"
+			PRINTFORML 
+			PRINTFORMDW 日記はこれだけで途切れている…
+			IF SHIRAHU(30) && 顔絵付きメッセージ
+				PRINTFORML 
+				LOCALS = %\@CFLAG:差し替え適用 ? 反発 # 怒り \@%
+				IF RAND:2 == 1
+					CALL SPTALK, 30, LOCALS,0, @"　/　/　/「…説明、必要ですか？」"
+				ELSE
+					CALL SPTALK, 30, LOCALS,0, @"　/　/　/「…何も言うことはありません」"
+				ENDIF
+			ENDIF
+		ENDIF
+	CASE 3
+		PRINTFORML Ｘの月の△日
+		PRINTFORML %CALLNAME:MASTER%は足繁く私の元へ通って説法を聞きに来ている。
+		PRINTFORML 一度聞けば他の皆と同じように逃げ出すと思っていたので意外ではある
+		IF CFLAG:1900 % 3 == 1
+			PRINTFORML まさか閻魔の話を聞くためわざわざ彼岸に住み着いたのか、そこがよくわからない。
+		ELSE
+			PRINTFORML 閻魔の話を聞きにわざわざ三途の川を渡ってくるなんて、何を考えているのだろう。
+		ENDIF
+		PRINTFORML ともかく監視すべき相手が向こうから寄ってくるのは、手間も省けて悪いことではない
+		PRINTFORMW 説法の度に彼が淹れてくれるお茶が、少しづつ私の好みに寄せてることも評価してあげたい
+		IF MODE == "コマンド"
+			PRINTFORML 
+			PRINTFORMDW 毎回きちんと話をしてくれてたのは、こういうウラがあったのか…
+			IF SHIRAHU(30) && 顔絵付きメッセージ
+				PRINTFORML 
+				IF RAND:2 == 1
+					{
+					CALL SPTALK, 30, "笑顔",0, 
+					@"「この時は私もこんなふうに書いているけど」
+					/「いま思い返してみたら、そうね…」
+					//「%K30_C_NAME(MASTER)%が自分から話を聞きに来てくれることが…嬉しかったの」
+					/「話すこと、前の日からずっと考えたりしてたのよ」"
+					}
+				ELSE
+					{
+					CALL SPTALK, 30, "笑顔",0, 
+					@"「……もっともらしい理由をつけてはいるけど」
+					//「わざわざ閻魔に教えを聞きに来る人なんて、今までいなかったから」
+					//「%K30_C_NAME(MASTER)%が来ない日は…少し寂しかったのよ」"
+					}
+				ENDIF
+			ENDIF
+		ENDIF
+ENDSELECT
+;デイリーイベントで呼び出されてた時、元通りにする
+RESETCOLOR
+;XXをキャラIDに書き換えてください。
+
+
+;=============================
+@M_KOJO_MESSAGE_COM_K30_406
+;=============================
+CALL TRAIN_MESSAGE
+;CALL M_KOJO_MESSAGE_COM_K30_406_1
+RETURN RESULT
+
+;=============================
+@M_KOJO_MESSAGE_COM_K30_406_1
+;コマンド口上＠このPAGEの扱い方がよくわからない…
+;=============================
+#DIM PAGE
+PAGE = 0
+[SKIPSTART]
+FOR LOCAL,0,MAX_DAIRY_PAGE:30
+	IF DAIRY:30:LOCAL == 1
+		PAGE ++
+	ENDIF
+NEXT
+PRINTFORMW いま、ここPAGEは{PAGE}
+IF SHIRAHU(30)
+;日記を読み終わった後の反応
+ENDIF
+[SKIPEND]

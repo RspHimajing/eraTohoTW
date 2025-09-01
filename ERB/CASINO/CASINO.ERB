@@ -88,75 +88,91 @@ CALL CASINO_CHECK_EVENT("EXIT")
 #LOCALSIZE 1
 #LOCALSSIZE 1
 #DIMS TYPE
+#DIMS 台詞
+#DIMS 表情
 #DIM COUNT_ENTER ;本日入店した回数
 #DIM COUNT_EXIT  ;本日店を出た回数
+表情 = 笑顔
 SELECTCASE TYPE
 CASE "ENTRANCE"
 	;紅魔館メンバーに対してそっけない反応ってどうなのよって思った
 	;金銭的に盛りすぎなのは承知だが
 	;ロールプレイ的にはこうなる気がする
+	;なりきり時の呼び名をちょっと改変
 	IF !FLAG:カジノ訪問日
 	;初回
 		PRINTFORML 
 		SELECTCASE CSVCALLNAME(FLAG:なりきり)
 		CASE "レミリア", "フラン"
-			PRINTFORML メイド妖精
-			PRINTFORML 　%CALLNAME:MASTER%様！
-			PRINTFORML 　ようこそおいで下さいました
-			PRINTFORML 　こちら、お預かりしていた250カリスマでございます
-			PRINTFORMW 　ごゆっくりお楽しみ下さいませ
+			{
+			台詞 = 「%\@ CSVCALLNAME(FLAG:なりきり) == "レミリア" ? お嬢 # 妹 \@%様！」
+					/「ようこそおいで下さいました」
+					/「こちら、お預かりしていた250カリスマでございます」
+					/「ゆっくりお楽しみ下さいませ」
+			}
 			MONEY:2 += 250
 		CASE "パチュリー"
-			PRINTFORML メイド妖精
-			PRINTFORML 　ようこそ%CALLNAME:MASTER%様
-			PRINTFORML 　はい、お陰様で大盛況です
-			PRINTFORMW 　お嬢様から200カリスマを預かっておりますのでどうぞお使い下さい
+			{
+			台詞 = 「ようこそ%CALLNAME:MASTER%様」
+					/「はい、お陰様で大盛況です」
+					/「お嬢様から200カリスマを預かっておりますのでどうぞお使い下さい」
+					/「ゆっくりお楽しみ下さいませ
+			}
 			MONEY:2 += 200
 		CASE "咲夜"
-			PRINTFORML メイド妖精
-			PRINTFORML 　ようこそ%CALLNAME:MASTER%さん
-			PRINTFORML 　店内視察でしょうか？皆、一生懸命に働いておりますよ
-			PRINTFORMW 　お嬢様から200カリスマを預かっておりますのでどうぞお使い下さい
+			{
+			台詞 = 「ようこそ%CALLNAME:MASTER%さん」
+					/「店内視察でしょうか？皆、一生懸命に働いておりますよ」
+					/「お嬢様から200カリスマを預かっておりますのでどうぞお使い下さい」
+			}
 			MONEY:2 += 200
 		CASE "美鈴", "小悪魔"
-			PRINTFORML メイド妖精
-			PRINTFORML 　ようこそ%CALLNAME:MASTER%さん
+			台詞 = 「ようこそ%CALLNAME:MASTER%さん」
 			IF GET_DAY() == "日" || GET_DAY() == "土"
-				PRINTFORML 　今日はお休みですか？程々にしておいて下さいね
+				台詞 = %台詞%/「今日はお休みですか？程々にしておいて下さいね」
 			ELSE
-				PRINTFORML 　お仕事はいいんですか？後で怒られても知りませんよ
+				台詞 = %台詞%/「お仕事はいいんですか？後で怒られても知りませんよ」
 			ENDIF
-			PRINTFORMW 　お嬢様から150カリスマを預かってますからどうぞ使って下さい
+			台詞 = %台詞%/「お嬢様から150カリスマを預かってますからどうぞ使って下さい」
+			表情 = 通常
 			MONEY:2 += 150
 		CASE "魔理沙"
 		;図書館がらみで出禁くらっててもおかしくないよね
-			PRINTFORML メイド妖精
-			PRINTFORML 　%CALLNAME:MASTER%さんでしたか
-			PRINTFORML 　こちら、100カリスマとなります
-			PRINTFORMW 　初めて来店するお客様に歓迎の印として渡すようにと言いつかっております
-			PRINTFORML 　しかしながら、貴女はお嬢様にあまり歓迎されてはおりません
-			PRINTFORMW 　当カジノ店内ではどうかお行儀よくお楽しみいただきますようお願いします
+			{
+			台詞 = 「%CALLNAME:MASTER%さんでしたか」
+					/「こちら、100カリスマとなります」
+					/「初めて来店するお客様に歓迎の印として渡すようにと言いつかっております」
+					/「しかしながら、貴女はお嬢様にあまり歓迎されてはおりません」
+					/「当カジノ店内ではどうかお行儀よくお楽しみいただきますようお願いします」
+			}
 			MONEY:2 += 100
+			表情 = 通常
 		CASE "あなた"
 			IF MAIN_MAP == 3
-				PRINTFORML メイド妖精
-				PRINTFORML 　あら、うちで働いてるひとよね？
-				PRINTFORML 　ここは専属の清掃員がいるから掃除しなくてもいいんですよ
-				PRINTFORML 　それとも遊びに来たのかしら？
-				PRINTFORMW 　お嬢様から120カリスマが支給されてるわ、大事に使ってね
+				{
+				台詞 = 「あら、うちで働いてるひとよね？」
+						/「ここは専属の清掃員がいるから掃除しなくてもいいんですよ」
+						/「それとも遊びに来たのかしら？」
+						/「お嬢様から120カリスマが支給されてるわ、大事に使ってね」
+				}
 				MONEY:2 += 120
 			ELSE
-				PRINTFORML メイド妖精
-				PRINTFORML 　紅魔カジノへようこそ。お客様は当カジノのご利用は初めてですね？
-				PRINTFORMW 　初めてのお客様には、記念にお嬢様から100カリスマが贈呈されます
+				{
+				台詞 = 「紅魔カジノへようこそ。お客様は当カジノのご利用は初めてですね？」
+						/「初めてのお客様には、記念にお嬢様から100カリスマが贈呈されます」
+				}
 				MONEY:2 += 100
 			ENDIF
 		CASEELSE
-			PRINTFORML メイド妖精
-			PRINTFORML 　紅魔カジノへようこそ。お客様は当カジノのご利用は初めてですね？
-			PRINTFORMW 　初めてのお客様には、記念にお嬢様から100カリスマが贈呈されます
+			{
+			台詞 = 「紅魔カジノへようこそ。お客様は当カジノのご利用は初めてですね？」
+					/「初めてのお客様には、記念にお嬢様から100カリスマが贈呈されます」
+			}
 			MONEY:2 += 100
 		ENDSELECT
+		SIF !顔絵付きメッセージ
+			PRINTFORML メイド妖精
+		CALL SPTALK, 0, @"%表情%", 17, @"%台詞%", 1
 		CM_LIMIT = 100
 		COUNT_EXIT = 0
 		COUNT_ENTER = 1
@@ -166,43 +182,36 @@ CASE "ENTRANCE"
 		SELECTCASE DAY - FLAG:カジノ訪問日
 		CASE 1 TO 5
 			IF MAIN_MAP == 3 && (CSVCALLNAME(FLAG:なりきり) == "美鈴" || CSVCALLNAME(FLAG:なりきり) == "小悪魔")
-				PRINTFORML メイド妖精
-				PRINTFORML 　%CALLNAME:MASTER%さん、困りますよぉ
-				PRINTFORMW 　あんまり遊んでると私達まで叱られちゃうんですからねー？
+				台詞 = 「%CALLNAME:MASTER%さん、困りますよぉ」/「あんまり遊んでると私達まで叱られちゃうんですからねー？」
+				表情 = 通常
 			ELSEIF MAIN_MAP == 3 && CSVCALLNAME(FLAG:なりきり) == "あなた"
-				PRINTFORML メイド妖精
-				PRINTFORML 　あら、また来たの？
-				PRINTFORMW 　程々に楽しんでいってね
+				台詞 = 「あら、また来たの？」/「程々に楽しんでいってね」
 			ELSE
-				PRINTFORML メイド妖精
-				PRINTFORML 　いらっしゃいませ
-				PRINTFORMW 　お楽しみいただけているようで何よりです
+				台詞 = 「いらっしゃいませ」/「お楽しみいただけているようで何よりです」
 			ENDIF
 		CASEELSE
 			IF MAIN_MAP == 3 && CSVCALLNAME(FLAG:なりきり) == "あなた"
-				PRINTFORML メイド妖精
-				PRINTFORML 　お掃除お疲れ様
-				PRINTFORMW 　楽しんでいってね
+				台詞 = 「お掃除お疲れ様」/「楽しんでいってね」
 			ELSE
-				PRINTFORML メイド妖精
-				PRINTFORML 　いらっしゃいませ
-				PRINTFORMW 　ごゆっくりお楽しみ下さい
+				台詞 = 「いらっしゃいませ」/「ごゆっくりお楽しみ下さい」
 			ENDIF
 		ENDSELECT
+		SIF !顔絵付きメッセージ
+			PRINTFORML メイド妖精
+		CALL SPTALK, 0, @"%表情%", 17, @"%台詞%", 1
 		COUNT_EXIT = 0
 		COUNT_ENTER = 1
 	ELSEIF COUNT_ENTER == COUNT_EXIT
 	;再来店時
 		PRINTFORML 
 		IF MAIN_MAP == 3 && CSVCALLNAME(FLAG:なりきり) == "あなた"
-			PRINTFORML メイド妖精
-			PRINTFORML 　あら、また来たの？
-			PRINTFORMW 　程々に楽しんでいってね
+			台詞 = 「あら、また来たの？」/「程々に楽しんでいってね」
 		ELSE
-			PRINTFORML メイド妖精
-			PRINTFORML 　おかえりなさいませ
-			PRINTFORMW 　ごゆっくりお楽しみ下さい
+			台詞 = 「いらっしゃいませ」/「ごゆっくりお楽しみ下さい」
 		ENDIF
+		SIF !顔絵付きメッセージ
+			PRINTFORML メイド妖精
+		CALL SPTALK, 0, "笑顔", 17, @"%台詞%", 1
 		COUNT_ENTER ++
 	ELSE
 		IF !RAND:10
@@ -442,13 +451,15 @@ CASE "EXIT"
 	COUNT_EXIT ++
 	CALL CASINO_MEMBER_RANKUP
 	PRINTFORML 
-	PRINTFORML メイド妖精
-	PRINTFORML 　ご利用ありがとうございました
-	PRINTDATAW
-		DATAFORM 　気をつけてお帰り下さいね
-		DATAFORM 　またいらして下さいね
-		DATAFORM 　またのご来店をお待ちしております
-	ENDDATA
+	SIF !顔絵付きメッセージ
+		PRINTFORML メイド妖精
+	{
+	台詞 = 「ご利用ありがとうございました」
+			/「%TEXTR("気をつけてお帰り下さいね
+			/またいらして下さいね
+			/またのご来店をお待ちしております")%」
+	}
+	CALL SPTALK, 0, "笑顔", 17, @"%台詞%", 1
 CASE "HELP"
 ;へるぷ機能
 	PRINTFORML 
@@ -1057,14 +1068,16 @@ LOOP 1
 #DIM Q_LV
 #DIM Q_COUNT
 #DIM Q_CHECK
+#DIM Q_BET
 Q_COUNT = 1
+Q_BET = 5
 SIF !STRLENS(LOCALS)
 	SPLIT "/妖精でもわかる問題/ふつうの人間むきな問題/ふつうでない人間むきの問題/魔法使いならわかってほしい問題/魔法使いも頭を抱える難問/誰もが唸る奇問", "/", LOCALS
 PRINTFORML メイド妖精
 PRINTFORML 　さぁさぁ始まりました！
 PRINTFORML 　『動かない大図書館』こと魔法使いパチュリー・ノーリッジ様完全監修！
 PRINTFORMW 　“パチュリークイズ”の時間です！！
-IF MONEY:2 < 5
+IF MONEY:2 < Q_BET
 	PRINTFORMW 　……ってあれー、お客さんカリスマ足りませんよー
 	RETURN
 ENDIF
@@ -1074,8 +1087,8 @@ PRINTFORML メイド妖精
 PRINTFORMW 　それでは早速第1問！
 DO
 	TIME += 5
-	CALL CASINO_MONEY("カリスマ", -5)
-	CALL CASINO_MONEY("カモ", 5)
+	CALL CASINO_MONEY("カリスマ", -Q_BET)
+	CALL CASINO_MONEY("カモ", Q_BET)
 	PRINTFORML 　・
 	PRINTFORML 　・
 	PRINTFORML 　・
@@ -1091,12 +1104,13 @@ DO
 	ELSE
 		PRINTFORML メイド妖精
 		PRINTFORML 　すごーい、大正解！
-		PRINTFORML 　賞金{Q_LV * 5}もってけー！！！
-		CALL CASINO_MONEY("カリスマ", Q_LV * 5)
+		PRINTFORML 　賞金{Q_LV * Q_BET}もってけー！！！
+		CALL CASINO_MONEY("カリスマ", Q_LV * Q_BET)
 	ENDIF
+	CALL RECOVER(MASTER,-50,"気力")
 	WAIT
 	PRINTFORML 
-	IF MONEY:2 < 5
+	IF MONEY:2 < Q_BET
 		PRINTFORML メイド妖精
 		PRINTFORML 　あーっと、ここでお客さんがカリスマ切れだー！！
 		PRINTFORMW 　また遊びに来て下さいね～
@@ -1106,7 +1120,7 @@ DO
 		PRINTFORML 　おーっと、本日はここらで閉店のようです！！
 		PRINTFORMW 　また遊びに来て下さいね～
 		RETURN
-	ELSEIF NEMUKE() >= 700
+	ELSEIF NEMUKE() >= 700 || BASE:MASTER:気力 < 500
 		PRINTFORML メイド妖精
 		PRINTFORML 　おやおや？お客さんずいぶんお疲れのご様子ですね！！
 		PRINTFORMW 　また遊びに来て下さいね～

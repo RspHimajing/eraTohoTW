@@ -31,14 +31,14 @@ IF BASE:酒気 > MAXBASE:酒気 * 2 / 3
 	PRINTFORML %CALLNAME:TARGET%はこれ以上飲む気はないようだ
 ;	TFLAG:193 = -1
 	RETURN -1
-ELSEIF TALENT:TARGET:酒耐性 == -2 && CFLAG:TARGET:下戸飲み < 5
+ELSEIF (TALENT:TARGET:酒耐性 == -2 && CFLAG:TARGET:下戸飲み < 5) || TFLAG:192 == -1
 	SELECTCASE CFLAG:TARGET:下戸飲み
 		CASE IS < -10
 			LOCALS = %CALLNAME:TARGET%は不快感を露わにした
 		CASE IS <= -3
 			LOCALS = 以前嫌な思いをした%CALLNAME:TARGET%は飲みたくなさそうだ…
 		CASEELSE
-		IF TARGET == 55
+		IF TARGET == 55 || TFLAG:192 == -1
 			LOCALS = %CALLNAME:TARGET%はお酒を飲むわけにはいかないと断った
 		ELSE
 			LOCALS = 下戸の%CALLNAME:TARGET%はお酒を飲む気がないようだ…
@@ -49,8 +49,8 @@ ELSEIF TALENT:TARGET:酒耐性 == -2 && CFLAG:TARGET:下戸飲み < 5
 	PRINTFORML [1] 説得する
 	$LOOP
 	INPUT
-	IF RESULT == 0 || TARGET == 55
-	;ひじりんは宗教的信条なので絶対飲まない
+	IF RESULT == 0 || TARGET == 55 || TFLAG:192 == -1
+	;ひじりんは宗教的信条なので絶対飲まない。口上側で制御した場合もここ
 		PRINTFORML %CALLNAME:TARGET%にお酒を飲む様子がなかったので、あきらめた…
 		TFLAG:193 = -5
 		RETURN 0

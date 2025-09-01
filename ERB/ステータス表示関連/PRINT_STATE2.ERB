@@ -112,60 +112,7 @@ ELSE
 	PRINT 　職場　：
 	PRINTFORML %CSVCSTR(選択中キャラID, 2)%
 ENDIF
-
-PRINT 味覚嗜好：
-IF GETBIT(CFLAG:選択中キャラID:332, 0)
-	PRINTFORM ＜濃い味＞
-ELSEIF GETBIT(CFLAG:選択中キャラID:332, 1)
-	PRINTFORM ＜薄味＞
-ELSE
-	PRINTFORM ＜普通＞
-ENDIF
-SIF GETBIT(CFLAG:選択中キャラID:332, 3)
-	PRINTFORM ＜辛味耐性＞
-SIF GETBIT(CFLAG:選択中キャラID:332, 4)
-	PRINTFORM ＜甘味耐性＞
-SIF GETBIT(CFLAG:選択中キャラID:332, 5)
-	PRINTFORM ＜ワサビ耐性＞
-SIF GETBIT(CFLAG:選択中キャラID:332, 6)
-	PRINTFORM ＜レモン耐性＞
-PRINTL 　
-PRINTL 好きな味：
-CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "料理：好きな味"))
-PRINTL 嫌いな味：
-CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "料理：嫌いな味"))
-PRINTL 助手効果：
-CALL SHOW_TASTE(GET_TASTE_ASSIBONUS(選択中キャラID))
-SIF 選択中キャラID == MASTER && STRLENS(DISHNAME)
-	CALL SHOW_DISHDATA
-
-IF CFLAG:選択中キャラID:好きな体位
-	PRINT 弱点：
-	SELECTCASE CFLAG:選択中キャラID:好きな体位
-	CASE 1
-		PRINTL 正常位
-	CASE 2 
-		PRINTL 後背位
-	CASE 3 
-		PRINTL 騎乗位
-	CASE 4 
-		PRINTL 対面座位 
-	CASE 5 
-		PRINTL 背面座位
-	CASE 6
-		PRINTL 正常位アナル
-	CASE 7 
-		PRINTL 後背位アナル
-	CASE 8 
-		PRINTL 騎乗位アナル
-	CASE 9 
-		PRINTL 対面座位アナル
-	CASE 10 
-		PRINTL 背面座位アナル
-	ENDSELECT
-	PRINTL 　
-ENDIF
-
+DRAWLINE
 PRINTL 　
 IF 選択中キャラID == RANDOM_CHARANUM
 	;現状、複雑な種族分岐などは無しで
@@ -249,25 +196,13 @@ IF TALENT:選択中キャラID:恋慕
 ENDIF
 IF TALENT:選択中キャラID:妊娠願望
 	IF !CFLAG:選択中キャラID:面識
-	ELSEIFCFLAG:選択中キャラID:生解禁 == 2
+	ELSEIF CFLAG:選択中キャラID:生解禁 == 2
 		PRINTFORML %CALLNAME:MASTER%の子供が欲しいと思っている
 	ELSE
 		PRINTFORML はっきりと意識してはいないが、%CALLNAME:MASTER%の子供が欲しいと感じている
 	ENDIF
 ENDIF
-IF CFLAG:選択中キャラID:バレンタイン
-	SELECTCASE CFLAG:選択中キャラID:バレンタイン % 100
-		CASE 1
-			LOCALS = ブラックサンダー
-		CASE 2
-			LOCALS = 普通のチョコ
-		CASE 3
-			LOCALS = 高級チョコ
-		CASE 4
-			LOCALS = 手作りチョコ
-	ENDSELECT
-	PRINTFORML バレンタインに%LOCALS%をくれた\@ CFLAG:選択中キャラID:バレンタイン > 100? （返礼済）# \@
-ENDIF
+CALL Valentine_History(選択中キャラID)
 PRINTFORML 
 PRINTL □ 弾幕スキル □---------------------------------------------------------------------
 CALL DANMAKU_OPPONENT_STATUS(選択中キャラID, 1)
@@ -938,3 +873,106 @@ IF !TFLAG:浮気歴表示
 		PRINTL 
 ENDIF
 
+@PRINT_STATE_PREFERENCE(選択中キャラID)
+#DIM 選択中キャラID
+PRINTL □ 趣味嗜好 □-----------------------------------------------------------------------
+PRINTL 好き：
+CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "感性：好き"), "POSITIVE", ABL:選択中キャラID:親密 < 5)
+PRINTFORML 
+PRINTL 嫌い：
+CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "感性：嫌い"), "NEGATIVE", ABL:選択中キャラID:親密 < 5)
+DRAWLINE 
+PRINT 味覚嗜好：
+IF GETBIT(CFLAG:選択中キャラID:332, 0)
+	PRINTFORM ＜濃い味＞
+ELSEIF GETBIT(CFLAG:選択中キャラID:332, 1)
+	PRINTFORM ＜薄味＞
+ELSE
+	PRINTFORM ＜普通＞
+ENDIF
+SIF GETBIT(CFLAG:選択中キャラID:332, 3)
+	PRINTFORM ＜辛味耐性＞
+SIF GETBIT(CFLAG:選択中キャラID:332, 4)
+	PRINTFORM ＜甘味耐性＞
+SIF GETBIT(CFLAG:選択中キャラID:332, 5)
+	PRINTFORM ＜ワサビ耐性＞
+SIF GETBIT(CFLAG:選択中キャラID:332, 6)
+	PRINTFORM ＜レモン耐性＞
+PRINTL 　
+PRINTL 好きな味：
+CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "料理：好きな味"), "POSITIVE", ABL:選択中キャラID:親密 < 3)
+PRINTL 嫌いな味：
+CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "料理：嫌いな味"), "NEGATIVE", ABL:選択中キャラID:親密 < 3)
+PRINTL 助手効果：
+CALL SHOW_TASTE(GET_TASTE_ASSIBONUS(選択中キャラID),"POSITIVE")
+SIF 選択中キャラID == MASTER && STRLENS(DISHNAME)
+	CALL SHOW_DISHDATA
+DRAWLINE
+IF CFLAG:選択中キャラID:好きな体位
+	PRINT 弱点：
+	SELECTCASE CFLAG:選択中キャラID:好きな体位
+	CASE 1
+		PRINTL 正常位
+	CASE 2 
+		PRINTL 後背位
+	CASE 3 
+		PRINTL 騎乗位
+	CASE 4 
+		PRINTL 対面座位 
+	CASE 5 
+		PRINTL 背面座位
+	CASE 6
+		PRINTL 正常位アナル
+	CASE 7 
+		PRINTL 後背位アナル
+	CASE 8 
+		PRINTL 騎乗位アナル
+	CASE 9 
+		PRINTL 対面座位アナル
+	CASE 10 
+		PRINTL 背面座位アナル
+	ENDSELECT
+	PRINTL 　
+ENDIF
+
+@PRINT_STATE_GIFTDATA(選択中キャラID, 最大表示行数)
+#DIM 選択中キャラID
+#DIM 最大表示行数
+#DIM 表示開始
+SIF !GIFT_GOT:選択中キャラID:1
+	RETURN
+
+SIF !最大表示行数
+	最大表示行数 = 100
+
+FOR LOCAL, 0, 100
+	;フラグ0番が100を兼ねているのでこの形に
+	IF !GIFT_GOT:選択中キャラID:((LOCAL + 1) % 100)
+		表示開始 = MAX(LOCAL + 1 - 最大表示行数, 1)
+		BREAK
+	ENDIF
+NEXT
+
+PRINTL □ あなたが渡した贈り物 □-----------------------------------------------------------
+;お気に入りを先頭に持ってくる
+SIF CFLAG:選択中キャラID:貰った贈り物
+	CALL PRINT_GIFTDATA(CFLAG:選択中キャラID:貰った贈り物, 選択中キャラID, "キャラの")
+FOR LOCAL, 表示開始, 表示開始 + 最大表示行数 + 1
+	SIF GIFT_GOT:選択中キャラID:LOCAL && GIFT_GOT:選択中キャラID:LOCAL != CFLAG:選択中キャラID:貰った贈り物
+		CALL PRINT_GIFTDATA(GIFT_GOT:選択中キャラID:LOCAL, 選択中キャラID, "キャラの")
+NEXT
+
+@Valentine_History(ARG)
+IF CFLAG:ARG:バレンタイン
+	SELECTCASE CFLAG:ARG:バレンタイン % 100
+		CASE 1
+			LOCALS = ブラックサンダー
+		CASE 2
+			LOCALS = 普通のチョコ
+		CASE 3
+			LOCALS = 高級チョコ
+		CASE 4
+			LOCALS = 手作りチョコ
+	ENDSELECT
+	PRINTFORML バレンタインに%LOCALS%をくれた\@ CFLAG:ARG:バレンタイン > 100? （返礼済）# \@
+ENDIF

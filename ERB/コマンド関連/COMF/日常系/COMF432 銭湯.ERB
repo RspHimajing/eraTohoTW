@@ -11,7 +11,7 @@
 #DIM 回復前気力２
 #DIM 回復後体力２
 #DIM 回復後気力２
-
+#DIMS 台詞
 回復前体力１ = BASE:MASTER:体力
 回復前気力１ = BASE:MASTER:気力
 IF DAY * 1440 + TIME - EX:MASTER:前回の入浴時刻 < 360
@@ -21,6 +21,7 @@ IF DAY * 1440 + TIME - EX:MASTER:前回の入浴時刻 < 360
 ELSEIF PLACE_SENTO(CFLAG:MASTER:現在位置) == 2
 	;番台ちゃんを怒らせてしまった場合
 	IF TFLAG:209 == 4
+		CALL SPTALK, 0, "怒り", 14, "「………………」",1
 		PRINTFORML 番台の方から鋭い視線が飛んできている……
 		PRINTFORML また日を改めて来たほうが良さそうだ……
 		RETURN -1
@@ -28,16 +29,17 @@ ELSEIF PLACE_SENTO(CFLAG:MASTER:現在位置) == 2
 	ELSE
 		;お金足りなかったイベントを見ている
 		IF TFLAG:209 == 3
-			PRINTL 「……あれ、どったの？ もしかして お代持ってきたとか？」
+			台詞 = 「……あれ、どったの？ もしかして お代持ってきたとか？」
 		;やめるを選んだけどやっぱり入りたくなった
 		ELSEIF TFLAG:209 == 2
-			PRINTL 「……なに、もしかして気が変わった？」
+			台詞 = 「……なに、もしかして気が変わった？」
 		;それ以外
 		ELSE
 			;ぐうたらであまりやる気がない番台ちゃん
-			PRINTL 「……いらっしゃぁせー」
+			台詞 = 「……いらっしゃぁせー」
 		ENDIF
-		PRINTL 「お代は\400でいーよ」
+		台詞 = %台詞%/「お代は\\400でいーよ」
+		CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 		DRAWLINE
 		SIF MAIN_MAP == 2
 			PRINTL [2] \5000払って貸し切る
@@ -47,47 +49,61 @@ ELSEIF PLACE_SENTO(CFLAG:MASTER:現在位置) == 2
 		INPUT
 		IF RESULT == 2 && MAIN_MAP == 2
 			IF MONEY < 5000
-				PRINTW 「……え、貸し切りたいって？」
-				PRINTW 「それならねぇ、相応の代金ってのが要るわけ」
-				PRINTW 「ビンボー人は大人しく入浴で我慢するんだね！」
+				{
+				台詞 = 「……え、貸し切りたいって？」
+						/「それならねぇ、相応の代金ってのが要るわけ」
+						/「ビンボー人は大人しく入浴で我慢するんだね！」
+				}
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 				RETURN -1
 			ELSE
 				MONEY -= 5000
-				PRINTW 「……え、貸し切りたいって？」
-				PRINTW 「フーン……まぁ何に使うかは大体想像つくけど……」
-				PRINTW 「支払いのいいお客には寛大だからね、それじゃ24時まで自由に使っていいよ」
-				PRINTW 「あとはどーぞ、ごゆっくり……」
+				{
+				台詞 = 「……え、貸し切りたいって？」
+						/「フーン……まぁ何に使うかは大体想像つくけど……」
+						/「支払いのいいお客には寛大だからね、それじゃ24時まで自由に使っていいよ」
+						/「あとはどーぞ、ごゆっくり……」
+				}
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 				CALLF 銭湯貸切(DAY, 1)
 				RETURN 1
 			ENDIF
 		ELSEIF RESULT == 1
 			IF MONEY < 400
-				PRINTW 「……ん、どーぞ、ごゆっくり」
-				PRINTW 「って、ダメじゃん足りてないじゃん！」
-				PRINTW 「…………」
-					;煽り耐性無い番台ちゃんブチギレ
-					IF TFLAG:209 >= 2
-						PRINTL 「…………あのさ、アタシもこう見えて暇じゃないから」
-						PRINTL 「……しまいにゃ、怒るよ？」
-						TFLAG:209 = 4
-					ELSE
-						PRINTL 「…………あのさ、余計なお世話かもしんないけど」
-						PRINTL 「……もし、お金が無くて困ってるとかだったら、ここから結構歩くけど温泉があるから そこ行ってみれば？」
-						TFLAG:209 = 3
-					ENDIF
+				{
+				台詞 = 「……ん、どーぞ、ごゆっくり」
+						/「って、ダメじゃん足りてないじゃん！」
+						/「…………」
+				}
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
+				;煽り耐性無い番台ちゃんブチギレ
+				IF TFLAG:209 >= 2
+					台詞 = 「…………あのさ、アタシもこう見えて暇じゃないから」/「……しまいにゃ、怒るよ？」
+					CALL SPTALK, 0, "怒り", 14, @"%台詞%",1
+					TFLAG:209 = 4
+				ELSE
+					{
+					台詞 = 「…………あのさ、余計なお世話かもしんないけど」
+							/「……もし、お金が無くて困ってるとかだったら」
+							/「ここから結構歩くけど温泉があるから そこ行ってみれば？」
+					}
+					CALL SPTALK, 0, "通常", 14, @"%台詞%",1
+					TFLAG:209 = 3
+				ENDIF
 				RETURN -1
 			ELSE
 				MONEY -= 400
-				PRINTL 「……ん、どーぞ、ごゆっくり」
+				台詞= 「……ん、どーぞ、ごゆっくり」
+				SIF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:睡眠 
+					台詞 = %台詞%/「……あ、言っとくけどアタシ見張ってるから変なことしないでよ」
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 				IF TARGET > 0 && CFLAG:TARGET:6 > 0 && !CFLAG:TARGET:睡眠 
-					PRINTL 「……あ、言っとくけどアタシ見張ってるから変なことしないでよ」
-					PRINTL  
-					PRINTFORMW %CALLNAME:PLAYER%は%CALLNAME:TARGET%と脱衣所の前で一先ず別れ、浴場に向かう
 					回復前体力２ = BASE:TARGET:体力
 					回復前気力２ = BASE:TARGET:気力
 					CALL ODEKAKE_OFURO(TARGET,1)
 					回復後体力２ = BASE:TARGET:体力
 					回復後気力２ = BASE:TARGET:気力
+					PRINTFORMW %CALLNAME:PLAYER%は%CALLNAME:TARGET%と脱衣所の前で一先ず別れ、浴場に向かう
 				ENDIF
 
 				CALL ODEKAKE_OFURO(MASTER,1)
@@ -113,13 +129,17 @@ ELSEIF PLACE_SENTO(CFLAG:MASTER:現在位置) == 2
 		ELSEIF RESULT == 0
 			;煽り耐性無い番台ちゃんブチギレ
 			IF TFLAG:209 >= 2
-				PRINTL 「…………あのさ、アタシもこう見えて暇じゃないから」
-				PRINTL 「……しまいにゃ、怒るよ？」
+				台詞 = 「…………あのさ、アタシもこう見えて暇じゃないから」/「……しまいにゃ、怒るよ？」
+				CALL SPTALK, 0, "怒り", 14, @"%台詞%",1
 				TFLAG:209 = 4
 			ELSE
-				PRINTL 「やめんの？……まぁ、いいけどさ」
-				PRINTL 「…………あのさ、余計なお世話かもしんないけど」
-				PRINTL 「……もし、お金が勿体ないとかだったら、ここから結構歩くけど温泉があるから そこ行ってみれば？」
+				{
+				台詞 = 「やめんの？……まぁ、いいけどさ」
+						/「…………あのさ、余計なお世話かもしんないけど」
+						/「……もし、お金が無くて困ってるとかだったら」
+						/「ここから結構歩くけど温泉があるから そこ行ってみれば？」
+				}
+				CALL SPTALK, 0, "通常", 14, @"%台詞%",1
 				TFLAG:209 = 2
 			ENDIF
 			RETURN -1

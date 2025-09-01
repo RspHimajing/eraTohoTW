@@ -372,6 +372,17 @@ CASE [[文]]
 		CFLAG:ARG:職種 = 43
 		TCVAR:ARG:給料 = 4
 	ENDIF
+CASE [[映姫]]
+	IF DAY % 2 == 0
+		;映姫様は偶数日にお仕事があります。働き者ですね。
+		MAXBASE:ARG:仕事量 = 600 * 10
+		TCVAR:ARG:仕事開始 = CLOCK_TO_TIME( 9, 0)
+		TCVAR:ARG:仕事終了 = CLOCK_TO_TIME(19, 0)
+		CFLAG:ARG:職場 = 612
+		CFLAG:ARG:職種 = 43
+		TCVAR:ARG:給料 = 0
+		TCVAR:ARG:手伝えない = 1
+	ENDIF
 CASE [[早苗]]
 	IF YOUBI_MATCH(DAY, "火金")
 		MAXBASE:ARG:仕事量 = 600 * 4
@@ -971,6 +982,16 @@ CASE [[久侘歌]]
 		CFLAG:ARG:職種 = 41
 		TCVAR:ARG:給料 = 3
 	ENDIF
+CASE [[美宵]]
+	IF YOUBI_MATCH(DAY, "水木金土日")
+		MAXBASE:ARG:仕事量 = 600 * 6
+		TCVAR:ARG:仕事開始 = CLOCK_TO_TIME(18, 0)
+		TCVAR:ARG:仕事終了 = CLOCK_TO_TIME(24, 0)
+		CFLAG:ARG:職場 = 238
+		CFLAG:ARG:職種 = 44
+		TCVAR:ARG:給料 = 2
+		TCVAR:ARG:手伝えない = 2
+	ENDIF
 ;他の人たちは今忙しいお仕事にはついてません。お仕事案募集。多分妖夢と藍様は不定期に忙しいんだろうなぁ……
 ENDSELECT
 
@@ -1068,6 +1089,23 @@ CASE [[文]]
 		TCVAR:ARG:手伝えない = 1
 	ELSE
 		TCVAR:ARG:手伝えない = 0
+	ENDIF
+CASE [[映姫]]
+	;午前中の裁判、昼休みは手伝えない
+	IF INRANGE(TIME, CLOCK_TO_TIME(9, 0), CLOCK_TO_TIME(12, 59))
+		TCVAR:ARG:手伝えない = 1
+	;定時が終わってもサビ残…手伝えば早く終る
+	ELSEIF TIME >= CLOCK_TO_TIME(17, 0) && CFLAG:ARG:信頼度 >= 300
+		CFLAG:ARG:職種 = 43
+		TCVAR:ARG:手伝えない = 0
+		TCVAR:ARG:給料 = 0
+	;高LV教養と信頼度で午後の仕事手伝える。薄給。仕事はいくらでも湧く
+	ELSEIF ABL:MASTER:教養 >= 4 && CFLAG:ARG:信頼度 >= 300
+		CFLAG:ARG:職種 = 43
+		TCVAR:ARG:手伝えない = 2
+		TCVAR:ARG:給料 = 1
+	ELSE
+		TCVAR:ARG:手伝えない = 1
 	ENDIF
 CASE [[華扇]]
 	IF YOUBI_MATCH(DAY, "土")
@@ -1227,6 +1265,16 @@ CASE [[ミスティア]]
 	ENDIF
 CASE [[文]]
 	LOCALS = 記事執筆
+CASE [[映姫]]
+	IF INRANGE(TIME, CLOCK_TO_TIME(9, 0), CLOCK_TO_TIME(11, 59))
+		LOCALS = 裁判
+	ELSEIF INRANGE(TIME, CLOCK_TO_TIME(12, 0), CLOCK_TO_TIME(12, 59))
+		LOCALS = お昼休み
+	ELSEIF INRANGE(TIME, CLOCK_TO_TIME(13, 0), CLOCK_TO_TIME(16, 59))
+		LOCALS = 事務仕事
+	ELSE
+		LOCALS = 書類整理
+	ENDIF
 CASE [[早苗]]
 	LOCALS = 勧誘
 CASE [[神奈子]]
@@ -1363,6 +1411,8 @@ CASE [[神綺]]
 	ENDIF
 CASE [[久侘歌]]
 	LOCALS = 関所番
+CASE [[美宵]]
+	LOCALS = 給仕
 CASEELSE
 	LOCALS = 仕事
 ENDSELECT

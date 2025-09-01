@@ -2,20 +2,33 @@
 ;外に出る
 ;-------------------------------------------------
 @COM699
-
+#DIM 出口
 ;PRINTFORMW %STR:(((CFLAG:TARGET:自宅位置) / 10) + 6000)%に出る
 
+IF CFLAG:(CFLAG:MASTER:お招き):自宅位置
+	出口 = CFLAG:(CFLAG:MASTER:お招き):自宅位置
+ELSE
+	DO
+		LOCAL = RAND:9
+		IF LOCAL == MAIN_MAP
+			出口 = 0
+		ELSE
+			出口 = LOCAL * 100 + 10
+		ENDIF
+	LOOP !出口
+ENDIF
+
 ;自宅位置の三桁目を参照
-CFLAG:MASTER:デート中 = (CFLAG:(CFLAG:MASTER:お招き):自宅位置) / 100
+CFLAG:MASTER:デート中 = 出口 / 100
 ;自宅位置に移動
-CFLAG:MASTER:現在位置 = CFLAG:(CFLAG:MASTER:お招き):自宅位置
+CFLAG:MASTER:現在位置 = 出口
 IF !CFLAG:TARGET:睡眠
-	CFLAG:TARGET:現在位置 = CFLAG:(CFLAG:TARGET:お招き):自宅位置
+	CFLAG:TARGET:現在位置 = 出口
 ELSE
 	CFLAG:TARGET:現在位置 = SUKIMA()
 ENDIF
 ;遭遇フラグを自宅位置に設定（連動してると他のキャラが駆けつけてくるのは仕様）
-CFLAG:(CFLAG:MASTER:お招き):遭遇位置 = CFLAG:(CFLAG:MASTER:お招き):自宅位置
+CFLAG:(CFLAG:MASTER:お招き):遭遇位置 = 出口
 ;部屋の汚れを保存しておく
 IF YOGORE:(OMANEKIBEYA()) > 0
 	TCVAR:(CFLAG:MASTER:お招き):お招き部屋の汚れ = YOGORE:(OMANEKIBEYA())

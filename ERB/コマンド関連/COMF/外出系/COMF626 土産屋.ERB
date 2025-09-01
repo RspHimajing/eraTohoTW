@@ -11,9 +11,15 @@
 #DIM 好感度係数
 #DIM 貰った回数
 #DIM 渡した回数
+#DIM 店員
+#DIM 重複防止,11
+#DIMS 台詞
 
 ;とりあえず５つ。11個以上のときは#DIMも修整する
 品揃え上限 = 5
+
+;店員の見た目を決める。@GIFTSHOP_NAMEを変更すると香霖堂の店主も変わる
+店員 = GET_MAPID(CFLAG:MASTER:現在位置) + ((GET_MAPID(CFLAG:MASTER:現在位置) == 5 && GIFTSHOP_NAME(5) == "香霖堂") * 15)
 
 ;ソース用の設定
 IF CFLAG:TARGET:好感度 < 100
@@ -34,9 +40,14 @@ ENDIF
 
 PRINTL 
 DRAWLINE
-;店員に喋らせる場合（例文）
-IF 0
-	PRINTFORML 「いらっしゃい」
+;店員に喋らせる。ガワを変えるだけなので一言程度
+IF !重複防止:(GET_MAPID(CFLAG:MASTER:現在位置))
+	台詞 = 「いらっしゃいませ」/「%TEXTR("彼女さんへの贈り物ですか？/良かったら見ていってください/お値打ちな品、ありますよ/")%」
+	CALL SPTALK, 0, "笑顔", 店員, @"%台詞%", 1
+	重複防止:(GET_MAPID(CFLAG:MASTER:現在位置)) = 1
+ENDIF
+IF FLAG:土産屋大安売り >= 100 && FLAG:土産屋大安売り % 100 == CFLAG:MASTER:デート中
+	CALL COLORMESSAGE(@"大安売り開催中！", C_YELLOW, 1)
 ELSE
 	PRINTFORML %CALLNAME:TARGET%になにか買ってあげよう……
 ENDIF
@@ -72,6 +83,7 @@ IF RESULT == 0
 	TFLAG:194 = -1
 	;ウィンドウショッピングとして少量のソースを獲得
 	SOURCE:歓楽 = 500 + 300 * 好感度係数
+	重複防止:(GET_MAPID(CFLAG:MASTER:現在位置)) = 0
 ;商品リロード
 ELSEIF RESULT == 99
 	;ひやかしはお断り
@@ -79,8 +91,10 @@ ELSEIF RESULT == 99
 		TFLAG:194 = -2
 		リロード数 = 0
 		;閉店ガラガラ（他の店も閉まるのは仕様）
+		重複防止:(GET_MAPID(CFLAG:MASTER:現在位置)) = 0
 		SETBIT TFLAG:一日一回, 10
 	ELSE
+		CLEARLINE 9 + 品揃え上限
 		生成済み = 0
 		リロード数 ++
 		TIME += 10
@@ -97,19 +111,14 @@ ELSEIF INRANGE(RESULT, 1, 品揃え上限 + 1)
 	;商品購入
 	ELSE
 		BOUGHT_GIFT = RESULT
+		台詞 = 「ありがとうございます」/「%TEXTR("良い買い物をしましたね/またお越しください/さっそく贈ってあげてはどうでしょうか")%」
+		CALL SPTALK, 0, "笑顔", 店員, @"%台詞%", 1
 		MONEY -= GIFT_PRICE:BOUGHT_GIFT
+		重複防止:(GET_MAPID(CFLAG:MASTER:現在位置)) = 0
 		;貰った回数をチェック
-		IF !CFLAG:TARGET:贈り物ストック
-			貰った回数 = 1
-		ELSE
-			貰った回数 = GET_GIFTDATA(CFLAG:TARGET:贈り物ストック, "回数") + 1
-		ENDIF
+		貰った回数 = GET_GIFTDATA(CFLAG:TARGET:贈り物ストック, "回数") + 1
 		;渡した回数をチェック
-		IF !CFLAG:MASTER:渡した贈り物
-			渡した回数 = 1
-		ELSE
-			渡した回数 = CFLAG:MASTER:渡した贈り物 / 1000
-		ENDIF
+		渡した回数 = CFLAG:MASTER:渡した贈り物 / 1000 + 1
 		;批評する
 		CALL REVIEW_GIFT(TARGET, GIFT_LIST:BOUGHT_GIFT)
 		SCORE = RESULT
@@ -123,6 +132,8 @@ ELSEIF INRANGE(RESULT, 1, 品揃え上限 + 1)
 		[ENDIF]
 		;ストックにGIFT_IDを保存
 		CFLAG:TARGET:贈り物ストック = 貰った回数 * 10000000000000000 + SCORE * 10000000000000 + DAY * 1000000000 + CFLAG:MASTER:デート中 * 10000000 + GIFT_LIST:BOUGHT_GIFT
+		;ストレージにも保存
+		GIFT_GOT:TARGET:(貰った回数 % 100) = CFLAG:TARGET:贈り物ストック
 		;TARGETはID,MASTERは渡したキャラを保存
 		TCVAR:TARGET:今日の贈り物 = CFLAG:TARGET:贈り物ストック
 		TCVAR:MASTER:今日の贈り物 = TARGET

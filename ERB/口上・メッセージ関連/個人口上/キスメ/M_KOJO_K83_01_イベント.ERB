@@ -9,6 +9,7 @@
 ;TCVAR:[[キスメ]]:351	押し倒されたフラグ
 ;TCVAR:[[キスメ]]:352	一日一回挨拶
 ;CFLAG:[[キスメ]]:1001	びっくりさせられた
+;CFLAG:[[キスメ]]:1051～日記用
 ;CFLAG:[[キスメ]]:1100	バージョン
 ;
 ;******************************************************************************
@@ -245,6 +246,9 @@ ENDSELECT
 ;	CFLAG:[[キスメ]]:押し倒し禁止 = 0
 ;ENDIF
 
+;日記用
+CALL DAIRY_BEFORE_CHECK_K83
+
 ;口上存在判定です、けしてコメントアウトしないでください
 RETURN 1
 ;### 口上色判定 ###################################
@@ -260,7 +264,7 @@ SETCOLOR 0x32cd32
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
-VERSION = 113
+VERSION = 115
 CALL M_KOJO_COLOR_K83
 IF !TALENT:[[キスメ]]:キス未経験 || EXP:[[キスメ]]:キス経験
 	SIF FIRSTTIME("ファーストキス", 0, [[キスメ]])
@@ -367,6 +371,8 @@ IF MAIN_MAP == 9 && AT_HOME([[キスメ]])
 	PRINTFORMDL 手を見つめたままだったの彼女だったが、しばらくの後、ひょいっと小さな手を出して握手した。
 	PRINTFORMDW どうやら恥ずかしがり屋のようだ。
 	CFLAG:[[キスメ]]:1001 = 0
+	;日記を書く
+	CALL M_KOJO_DAIRYSETTING_K70(36)
 ;その他
 ELSE
 	PRINTFORMDW こんなところに桶が落ちている。
@@ -386,6 +392,8 @@ ELSE
 		PRINTFORMDL ――妖怪のようだが敵ではないようだ。
 		PRINTFORMDW %CALLNAME:MASTER%はひとまず自己紹介をしておいた。
 		CFLAG:[[キスメ]]:1001 = 0
+		;日記を書く
+		CALL M_KOJO_DAIRYSETTING_K70(37)
 	;いいえ
 	ELSE
 		PRINTFORMDW 特に気にせもせず余所見をした瞬間、
@@ -410,6 +418,8 @@ ELSE
 		;泣く
 		TALENT:[[キスメ]]:機嫌 = -1
 		CFLAG:[[キスメ]]:1001 = 1
+		;日記を書く
+		CALL M_KOJO_DAIRYSETTING_K70(38)
 	ENDIF
 ENDIF
 PRINTL 
@@ -458,6 +468,8 @@ IF LOCAL
 		IF FIRSTTIME("ファーストキス")
 			PRINTFORMW （ゆ、勇気を出せた……。%CALLNAME:MASTER%の前でなら、わたしでも勇気出せる……！）
 		ENDIF
+		;日記を書く
+		CALL M_KOJO_DAIRYSETTING_K70(43)
 	ELSE
 		PRINTFORMW 「あ、あの、%CALLNAME:MASTER%……今日は、楽しかった……」
 		PRINTFORMW 「だから、その……えっと……」
@@ -465,6 +477,8 @@ IF LOCAL
 		PRINTL 
 		PRINTFORMW （うぅ……。勇気が出ない……）
 		TCVAR:[[キスメ]]:キスキャンセル = 1
+		;日記を書く
+		CALL M_KOJO_DAIRYSETTING_K70(42)
 	ENDIF
 ENDIF
 RETURN 1
@@ -573,6 +587,8 @@ IF LOCAL
 			PRINTFORMW 「ずっと怖かった……嫌われたと思ってた……」
 			PRINTFORMW 「えへへ……これでわたしたち、こ、恋人、なんだね……」
 		ENDIF
+		;日記を書く
+		CALL M_KOJO_DAIRYSETTING_K70(46)
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -588,6 +604,8 @@ IF LOCAL
 			PRINTW 
 			PRINTFORMW 「そ、そうだよね……。ううん、いいの。それが普通だから……」
 			PRINTFORMW 「ごめんね……わ、わたしの事を……知って…ほじぐで……うぅ……ぐす……」
+			;日記を書く
+			CALL M_KOJO_DAIRYSETTING_K70(45)
 		;お断り二回目以降
 		ELSE
 			PRINTFORMW 「そっか……」

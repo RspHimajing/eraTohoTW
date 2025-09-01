@@ -50,10 +50,10 @@ ENDSELECT
 RETURN RESULT
 ;-------------------------------------------------
 ;選択肢を表示し入力結果を返す関数 条件を満たさない選択肢をグレー表示にして無効にすることが可能
-;引数にセリフと条件(0で無効、非0で有効)を指定。最大6個まで
+;引数にセリフと条件(0で無効、非0で有効)を指定。最大7個まで
 ;戻り値は選択した選択肢の番号
 ;-------------------------------------------------
-@ASK_M(ARGS:0, ARG:0, ARGS:1, ARG:1, ARGS:2, ARG:2, ARGS:3, ARG:3, ARGS:4, ARG:4, ARGS:5, ARG:5, ARGS:6, ARG:6)
+@ASK_M(ARGS:0, ARG:0, ARGS:1, ARG:1, ARGS:2, ARG:2, ARGS:3, ARG:3, ARGS:4, ARG:4, ARGS:5, ARG:5, ARGS:6, ARG:6, ARGS:7, ARG:7)
 #DIM CONST 選択肢上限 = 6
 CURRENTREDRAW
 LOCAL:0 = RESULT
@@ -352,6 +352,15 @@ IF GETBIT(TALENT:ARG:2,0) == GETBIT(TALENT:(ARG:1):2,0)
 ELSE
 	RETURNF 0
 ENDIF
+
+;-------------------------------------------------
+;関数名:NameToID
+;引数にCALLNAMEを入れるとキャラ番号を返す
+;-------------------------------------------------
+@NameToID(ARGS)
+#FUNCTION
+LOCAL = FINDCHARA(CALLNAME, @"%ARGS%" , 1)
+RETURNF LOCAL
 
 ;-------------------------------------------------
 ;関数名:GET_TARGETNUM
@@ -1144,24 +1153,50 @@ CASE "存在"
 	RETURNF !CFLAG:C_ID:出禁
 CASE "陥落"
 	RETURNF (TALENT:C_ID:思慕 || TALENT:C_ID:恋慕 || TALENT:C_ID:愛欲 || TALENT:C_ID:恋人 || TALENT:C_ID:セフレ)
-CASE "巫女"
-	RETURNF (TALENT:C_ID:人間 == 3)
+CASE "人間"
+	RETURNF TALENT:C_ID:人間
+CASE "仙人"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "人間")) == "仙人"
+CASE "天人"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "人間")) == "天人"
+CASE "月人"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "人間")) == "月人"
+CASE "魔界人"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "人間")) == "魔界人"
+CASE "外界人"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "人間")) == "外界人"
+CASE "妖怪"
+	RETURNF TALENT:C_ID:妖怪
+CASE "鬼"
+	RETURNF GROUPMATCH(GET_TRIBENAME(C_ID, GETNUM(TALENT, "妖怪")), "鬼", "吸血鬼")
+CASE "吸血鬼"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "妖怪")) == "吸血鬼"
+CASE "河童"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "妖怪")) == "河童"
+CASE "天狗"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "妖怪")) == "天狗"
+CASE "妖獣"
+	RETURNF GROUPMATCH(GET_TRIBENAME(C_ID, GETNUM(TALENT, "妖怪")), "妖獣", "妖鳥", "妖蟲")
 CASE "妖精"
 	RETURNF TALENT:C_ID:妖精
 CASE "神霊"
 	RETURNF TALENT:C_ID:神霊
+CASE "幽霊"
+	RETURNF TALENT:C_ID:幽霊
 CASE "付喪神"
 	RETURNF TALENT:C_ID:付喪神
-CASE "鬼"
-	RETURNF (TALENT:C_ID:鬼 || TALENT:C_ID:吸血鬼)
-CASE "天狗"
-	RETURNF TALENT:C_ID:天狗
-CASE "蓬莱人"
-	RETURNF TALENT:C_ID:蓬莱人
-CASE "妖怪"
-	RETURNF !( C_ID == 0|| TALENT:C_ID:人間 || TALENT:C_ID:妖精 || TALENT:C_ID:神霊 || TALENT:C_ID:付喪神 || TALENT:C_ID:鬼 || TALENT:C_ID:吸血鬼 || TALENT:C_ID:天狗 || TALENT:C_ID:蓬莱人 )
+CASE "人形"
+	RETURNF TALENT:C_ID:人形
+CASE "巫女"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "追加種族")) == "巫女"
 CASE "魔法使い"
-	RETURNF (TALENT:C_ID:人間 == 2)
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "追加種族")) == "魔法使い"
+CASE "メイド"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "追加種族")) == "メイド"
+CASE "蓬莱人"
+	RETURNF GET_TRIBENAME(C_ID, GETNUM(TALENT, "追加種族")) == "蓬莱人"
+CASE "半人間"
+	RETURNF TALENT:C_ID:人間 && (TALENT:C_ID:妖怪 || TALENT:C_ID:妖精 || TALENT:C_ID:神霊 || TALENT:C_ID:幽霊 || TALENT:C_ID:付喪神 || TALENT:C_ID:人形)
 CASE "弱み握り"
 ;C_IDがMASTERの弱みを握っている
 	RETURNF CFLAG:C_ID:弱み握り
@@ -2066,7 +2101,7 @@ RETURNF (CHARANUM - 1) - CMATCH(CFLAG:同行 , 0, 1, CHARANUM)
 ;MASTERが数に入らないのでCHARANUM - 1です
 
 ;----------------------------------------------------------------------------------------------------
-;DAIRY_EV0から切り出し
+;DAILY_EV0から切り出し
 ;主にMAPのYOGORE関連判定
 ;懸念事項：名無し地点のYOGOREの扱いってどうなってんだろ？
 ;----------------------------------------------------------------------------------------------------

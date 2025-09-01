@@ -445,7 +445,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K65_3_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -463,18 +463,13 @@ IF LOCAL
 	IF FLAG:70
 		PRINTFORMW 
 		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	ELSEIF TEQUIP:バイブ
+		
+	;ELSEIF RAND:3
+		;うふふ == 1時の口上
+	;セクハラコマンド口上でかさ増し
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		CALL M_KOJO_MESSAGE_COM_K65_316_1
 	ENDIF
 ENDIF
 RETURN 1
@@ -601,6 +596,10 @@ IF LOCAL
 	;時姦中
 	IF FLAG:70
 		PRINTFORMW 
+		RETURN 1
+	;乳首吸い中
+	ELSEIF TEQUIP:乳首吸い && RAND:3 > 0
+		CALL M_KOJO_MESSAGE_COM_K65_11_1
 		RETURN 1
 	;Ｖ挿入中
 	ELSEIF TEQUIP:50 == PLAYER
@@ -929,10 +928,6 @@ IF LOCAL
 	IF TALENT:恋慕
 		PRINTFORMW 
 		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
 	;それ以外
 	ELSE
 		PRINTFORMW 
@@ -952,7 +947,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K65_11_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -971,17 +966,130 @@ IF LOCAL
 	IF FLAG:70
 		PRINTFORMW 
 		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
+	;発情
+	ELSEIF TCVAR:発情
+		;Ｖ挿入中　他の分岐よりちょっと優先
+		IF TEQUIP:50 == PLAYER && RAND:3 > 0
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「あうぅっHPHコドモみたいにおっぱいに甘えながら、オトナおちんちんでグリグリするのだめですよぅっHPH」","L"
+					CALL HPH_PRINT,@"「これっ…きもち、よすぎてっ…クセに、なっちゃっ、うぁHPHああああ～～～～っHPH」","L"
+					PRINTFORMW 乳頭をねぶる%CALLNAME:MASTER%の頭を胸に抱きかかえ、椛はしどけない悦鳴をあげている…
+				CASE 1
+					CALL HPH_PRINT,@"「はっ、っぁHPHんんっ……HPH……おまんこといっしょに、おっぱいも、ぉっ…HPH」","L"
+					PRINTFORML 椛は%OPPAI_DESCRIPTION(TARGET)%を%CALLNAME:MASTER%の眼前へ捧げるように寄せ上げて、情欲に蕩けた瞳を向けてきた。
+					PRINTFORMW 双乳の頂にある桜色の突起がピンと勃ちあがり、彼女の荒い呼吸に合わせて上下している…
+				CASE 2
+					CALL HPH_PRINT,@"「%K65_AEGI(,3)%…あは♪」","L"
+					CALL HPH_PRINT,@"「おっぱい舐められながら、種付けされちゃうなんて…えっちすぎて、頭がとんじゃいそうです…HPH」","L"
+					CALL HPH_PRINT,@"「ね、%CALLNAME:MASTER%さん、もっとギューってして、私を捕まえててくださいね…？」","W"
+			ENDSELECT
+		;恋慕
+		ELSEIF TALENT:恋慕 && RAND:2
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「あっHPHんっ…HPHそんな熱心に吸い付くなんて、まるで赤ちゃんみたいです…」","L"
+					IF CFLAG:子供人数 > 0
+						LOCAL = RAND:(CFLAG:子供人数) + 1
+						PRINTFORML 「……ふふ。もしきょうだいが出来たら、%CHILDNAME:65:LOCAL%は喜んでくれますかね…」
+					ELSE
+						PRINTFORML （……%CALLNAME:MASTER%さんの赤ちゃん、かぁ……）
+					ENDIF
+					PRINTFORMW 椛は目を潤ませながら、%CALLNAME:MASTER%の頭を優しく撫でている。
+				CASE 1
+					CALL HPH_PRINT,@"「%K65_AEGI(,3)%…その、吸いながら舌でチロチロっ、んHPHするの、すっごい、ぃっHPH気持ちいい、ですっ、ぅんHPH」","L"
+					PRINTFORML 椛は身体をぴくぴくと震わせ、幸せそうな吐息を漏らしつつも%CALLNAME:MASTER%に快楽を訴えている。
+					PRINTFORMW この責め方はどうやら、彼女に気に入ってもらえたらしい。
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「%K65_AEGI("控えめ",4)%……あはっ♪」","L"
+					CALL HPH_PRINT,@"「おっぱい吸われるの気持ちよくて、頭ふわふわしてきちゃいます…HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「っんHPH……あは、もっと強く吸ってもいいですよ」","L"
+					CALL HPH_PRINT,@"「きゃぅ、っあ、ふぅっHPH…%K65_AEGI(,4)%」","L"
+					PRINTFORMW 柔らかな乳房の先端を口に含んで吸い上げると、椛は物欲しそうに腰をくねらせた。
+				CASE 2
+					PRINTFORML 「ん……ふふ♪」
+					PRINTFORMW 「%CALLNAME:MASTER%さん、すっかり私のおっぱいに夢中ですね……えへへ、うれしいですHPH」
+					PRINTFORML
+					CALL HPH_PRINT,@"「おっぱい、おいしいですかぁ…？んっHPH」","L"
+					PRINTFORML 答えの代わりに、%CALLNAME:MASTER%はとがった乳頭へじっくりと舌を這わせて彼女の肌を味わった。
+					CALL HPH_PRINT,@"「%K65_AEGI(,3)%…や、っ…あっHPHきもちい、いっ…HPH」","W"
+			ENDSELECT
+		ENDIF
 		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	;非発情
 	ELSE
-		PRINTFORMW 
+		;低感度
+		IF ABL:Ｂ感覚 < 3
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「ん…おっぱい、舐めたいんですか…？」
+					PRINTFORMW 「ちょっと、恥ずかしいです…」
+				CASE 1
+					PRINTFORMW 「あっ、んっ…そんなに強く吸ったら、乳首伸びちゃいますよぉ…」
+			ENDSELECT
+		;Ｖ挿入中　他の分岐よりちょっと優先
+		ELSEIF TEQUIP:50 == PLAYER && RAND:3 > 0
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「%K65_AEGI()%」","L"
+					PRINTFORML 「セックスしながら、おっぱい吸われちゃって…」
+					CALL HPH_PRINT,@"「は、恥ずかしい、のに…%K65_AEGI("控えめ",3)%きもちいい、です…」","L"
+				CASE 1
+					PRINTFORML 「は、ぁぁっ…！%CALLNAME:MASTER%さん、興奮、しすぎですっ…息が、くすぐったい…！」
+					PRINTFORMW %CALLNAME:MASTER%は椛の乳房に吸い付きながら、大きく腰を振って蜜穴を犯している。
+					PRINTFORML
+					PRINTFORML 「はんんっ、ん、ぁ、いひぃっ…深くて、はげしいっ、ぁっ！ああ～～っ！！」
+					PRINTFORML ピストン運動で弾んだ息を整えようと呼吸をするたびに、椛の胸から漂う甘やかな匂いに理性を溶かされてしまう。
+					PRINTFORMW なかば獣のようになった%CALLNAME:MASTER%の情欲を受け止めながら、椛は悲鳴のような嬌声を上げた…
+				CASE 2
+					CALL HPH_PRINT,@"「はぁぁ……HPHひ、あうぅっHPHやっ、%CALLNAME:MASTER%さん、さっきよりおっき、ぃぁっ！」","L"
+					CALL HPH_PRINT,@"「いいっ、ですっ…おっぱいも、おまんこも、きもちいですっ…HPH」","W"
+					PRINTFORML
+					CALL HPH_PRINT,@"「はっ、あ、んんっ……HPH%CALLNAME:MASTER%さん…っ」","L"
+					PRINTFORML 椛は自らの乳房を手のひらですくい上げて、%CALLNAME:MASTER%の口元へ捧げるように差しだした。
+					PRINTFORMW 「もっと、おっぱい、かわいがってください……！」
+			ENDSELECT
+		;恋慕
+		ELSEIF TALENT:恋慕 && RAND:2
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「あっHPHんっ…HPHそんな熱心に吸い付くなんて、まるで赤ちゃんみたいです…」","L"
+					IF CFLAG:子供人数 > 0
+						LOCAL = RAND:(CFLAG:子供人数) + 1
+						PRINTFORML 「……ふふ。もしきょうだいが出来たら、%CHILDNAME:65:LOCAL%は喜んでくれますかね…」
+					ELSE
+						PRINTFORML （……%CALLNAME:MASTER%さんの赤ちゃん、かぁ……）
+					ENDIF
+					PRINTFORMW 椛は目を潤ませながら、%CALLNAME:MASTER%の頭を優しく撫でている。
+				CASE 1
+					CALL HPH_PRINT,@"「はっ、んっぁ……ふぅっ、は、あぁっ…HPH」","L"
+					PRINTFORML 乳頭に吸い付く%CALLNAME:MASTER%の頭をきゅっと抱きかかえながら、椛は快感に必死で耐えている…
+					CALL HPH_PRINT,@"「あっあぁっ……んんっ！！…はーっHPH…はーっ…HPH」","W"
+					PRINTFORML
+					PRINTFORML ちゅぽん、と音をたてて口が離れたあとには、ほんのりと桜色に上気した乳肌の上で唾液が光っていた。
+					PRINTFORML 「あぅ……おっぱいべとべとで、恥ずかしい…」
+					PRINTFORMW 淫靡に汚された自分の肢体を見下ろした椛は、湧きあがる羞恥の悦楽にゾクゾクと背中を震わせている…
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「あっ、んっ…そんなに強く吸ったら、乳首伸びちゃいますよぉ…」 
+					PRINTFORML 「ひうっ！？あ、だめ、吸いながら舐めるの、だめですっ、あァっ…！」
+					PRINTFORMW 性感帯として仕上がった乳頭をしゃぶられ、椛は切なげな声を上げてよがった。
+				CASE 1
+					CALL HPH_PRINT,@"「%K65_AEGI("控えめ")%」","L"
+					PRINTFORML %CALLNAME:MASTER%はおおきく口を開けて椛のおっぱいに吸い付き、乳輪のフチをなぞるようにじっくりと舐め上げた。
+					PRINTFORML 「は…ふぅ…吸い方がやらしいです…本当、%CALLNAME:MASTER%さんはエッチなんですから」
+					PRINTFORMW 椛は少し困ったような、それでいてどこかうれしそうな表情で%CALLNAME:MASTER%の頭を撫でている…
+				CASE 2
+					PRINTFORML （%CALLNAME:MASTER%さんが、私のおっぱいに夢中で吸いついてる…）
+					CALL HPH_PRINT,@"（なんだかうれしくなって、お腹がきゅんってしちゃう…HPH）","W"
+			ENDSELECT
+		ENDIF
 		RETURN 1
 	ENDIF
 ENDIF

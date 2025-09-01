@@ -146,7 +146,8 @@ FOR LOCAL, 1, 前回のキャラ人数
 	ENDIF
 	IF GETCHARA (LOCAL) == -1
 		ADDCHARA LOCAL
-		CALL KOJO_MULTIPLE(LOCAL)
+		;試しにCALL KOJO_MULTIPLEをFOR~NEXTループの外に出す
+		;CALL KOJO_MULTIPLE(LOCAL)
 	ENDIF
 	;効率化追求のため引き継ぎフラグと同時に回す
 	;ファイルチェックはすでにしてるんだからその中で回せば済む話でした（反省）
@@ -162,6 +163,11 @@ FOR LOCAL, 1, 前回のキャラ人数
 	;キス未経験のリセット
 	SIF EXP:LOCAL:キス経験 == 0
 		 TALENT:LOCAL:キス未経験 = 1
+NEXT
+
+;上のループから引っ越し
+FOR LOCAL,1,前回のキャラ人数
+	CALL KOJO_MULTIPLE(LOCAL)
 NEXT
 ;なりきっているキャラの出禁をチェック
 IF 前回のなりきり出禁
@@ -300,6 +306,8 @@ FOR 口上カウント,0,5
 			ELSEIF GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
 				口上実装数 += 1
 			ENDIF
+		ELSE
+			CFLAG:C_ID:口上実装状況 = 0
 		ENDIF
 	ENDIF
 	SIF !RESULT

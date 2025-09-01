@@ -1,0 +1,134 @@
+;CIDが0の時別途定義のMOBキャラを表示するように
+;例）CALL PRINT_FACE, 0, "通常", "服", "6" でMOBゾンビフェアリーを表示
+@PRINT_FACE,CID,表情="",服装="",特像=""
+#DIMS IMAGE
+#DIMS 表情
+#DIMS 服装
+#DIMS 特像
+#DIMS htmlstr
+#DIM CID
+
+SIF !顔絵付きメッセージ
+	RETURN
+	
+SIF 表情 == ""
+	表情 = 通常
+	
+IF CID
+	SIF 服装 == ""
+		服装 = 服%特殊服装(CID)%
+
+	SIF 特像 == ""
+		特像 =
+
+	IMAGE = 顔絵_%服装%_%表情%_{NO:CID}%特像%
+
+	SIF CFLAG:CID:差し替え適用 && CFLAG:CID:別顔有
+		IMAGE = 別顔_%服装%_%表情%_{NO:CID}%特像%
+		
+	SIF !SPRITECREATED(IMAGE)
+		IMAGE = 顔絵_%服装%_通常_{NO:CID}
+
+	SIF !SPRITECREATED(IMAGE)
+		IMAGE = 顔絵_服_通常_{NO:CID}
+ELSE
+	IMAGE = 顔絵_%服装%_%表情%_MOB_%特像%
+	
+	SIF !SPRITECREATED(IMAGE)
+		IMAGE = 顔絵_服_通常_MOB_%特像%
+
+	SIF !SPRITECREATED(IMAGE)
+		RETURN
+
+ENDIF
+
+	htmlstr = <nobr>
+	htmlstr '= htmlstr + @"<button pos='100'><img src='%IMAGE%' height='850'></button><br>"
+	HTML_PRINT @"%htmlstr%"
+	FOR LOCAL,0,9
+	PRINTL
+	NEXT
+
+@SPTALK,CID,表情="",デフォルト=0,ARGS,整形=0
+;CIDが0の時別途定義のMOBキャラを表示するように
+;例）CALL SPTALK, 0, "笑顔", 1, @"「この記述で」/「モブが喋ります」",1
+#DIMS 表情
+#DIMS MESSAGE
+#DIMS IMAGE
+#DIMS 服装
+#DIMS 特像
+#DIMS MESSAGE_PRINT,6
+#DIMS htmlstr
+#DIM 整形
+#DIM CID
+#DIM デフォルト
+#DIMS FONTCOLOR
+
+SIF 表情 == ""
+	表情 = 通常
+
+;オプション指定で行送りを揃える
+IF 整形 && 顔絵付きメッセージ
+	MESSAGE = %SPTALK整形(ARGS)%
+ELSE
+	MESSAGE = %ARGS%
+ENDIF
+
+IF CID
+	服装 = 服%特殊服装(CID)%
+
+	SIF デフォルト == 1
+		服装 = 服
+
+	特像 = %特殊画像(CID,服装)%
+
+	IMAGE = 顔絵_%服装%_%表情%_{NO:CID}%特像%
+
+	SIF CFLAG:CID:差し替え適用 && CFLAG:CID:別顔有
+		IMAGE = 別顔_%服装%_%表情%_{NO:CID}%特像%
+		
+	SIF !SPRITECREATED(IMAGE)
+		IMAGE = 顔絵_%服装%_通常_{NO:CID}
+
+	SIF !SPRITECREATED(IMAGE)
+		IMAGE = 顔絵_服_通常_{NO:CID}
+		
+	;口上色取得判定
+	RESETCOLOR
+	RESULTS =
+	TRYCALLFORM M_KOJO_COLOR_K{CID}
+	IF GETCOLOR() == 12632256
+		RESULTS = 0XD5DEDF
+	ELSE
+		LOCAL = GETCOLOR()
+		RESULTS = 0
+		RESULTS += TOSTR(LOCAL, "X")
+	ENDIF
+	FONTCOLOR = %RESULTS%
+ELSE
+	IMAGE = 顔絵_服_%表情%_MOB_{デフォルト}
+	FONTCOLOR = 0XD5DEDF
+ENDIF
+
+VARSET MESSAGE_PRINT
+SPLIT MESSAGE,"/",MESSAGE_PRINT
+IF 顔絵付きメッセージ == 1
+	htmlstr = <nobr>
+	htmlstr '= htmlstr + @"<button pos='100'><img src='%IMAGE%' height='850'></button><br><font color='#%FONTCOLOR%'>"
+
+	FOR LOCAL,0,6
+		htmlstr '= htmlstr + @"<shape type='space' param='1000'>%MESSAGE_PRINT:LOCAL%<br>" 
+	NEXT
+	HTML_PRINT @"%htmlstr%</font>"
+	PRINTL
+	PRINTL
+;顔絵メッセージOFF時は通常通りに表示させる
+ELSE
+	SIF CID
+		PRINTFORML －%CALLNAME:CID%－
+	FOR LOCAL,0,6
+		SIF MESSAGE_PRINT:LOCAL != ""
+			PRINTFORML %MESSAGE_PRINT:LOCAL%
+	NEXT
+ENDIF
+	

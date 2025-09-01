@@ -1,36 +1,41 @@
-@DAIRY_CONDITION_EV23
-SIF GETBIT(FLAG_DAIRY_EV23, 1)
+@DAILY_CONDITION_EV23
+SIF GETBIT(FLAG_DAILY_EV23, 1)
 	RETURN -1
 SIF ITEM:ミラダの石 > 0
 	RETURN -1
 SIF RAND:15 > 0
 	RETURN -1
-SIF MONEY < DAIRY_EV23_ミラダ_底値 && !GETBIT(FLAG_DAIRY_EV23, 4)
+SIF MONEY < DAILY_EV23_ミラダ_底値 && !GETBIT(FLAG_DAILY_EV23, 4)
 	RETURN -1
-CALL DAIRY_EV23
+CALL DAILY_EV23
 RETURN 1
 
 
 
-@DAIRY_EV23
-IF !GETBIT(FLAG_DAIRY_EV23, 0)
-	SETBIT FLAG_DAIRY_EV23, 0
+@DAILY_EV23
+#DIMS リソース名
+IF !GETBIT(FLAG_DAILY_EV23, 0)
+	SETBIT FLAG_DAILY_EV23, 0
 	PRINTFORML 一日を終え、もう寝ようかという頃に玄関の方から声がした
 	PRINTFORMW 「ごめんくださーい」
 	PRINTFORML こんな時間に誰だろうか？
 	PRINTFORMW %CALLNAME:MASTER%は眠い目をこすりながら応対に出た
+	PRINTFORML そこにいたのは…
+	CALL ASK_YN("髪を後ろで二つにまとめたウサギの訪問販売員","ボーイッシュなショートヘアのウサギの訪問販売員")
+	FLAG_DAILY_EV23_販売員 = RESULT + 1
+	CALL PRINT_IMAGE_EV23("服_通常")
 	PRINTFORML 「はじめまして～」
 	PRINTFORML 「素晴らしい商品のご紹介に参りましたよ～」
-	PRINTFORML そこにいたのはぴょこぴょこ動くウサギ耳が可愛らしい訪問販売員だった
+	PRINTFORML ぴょこぴょこ動くウサギ耳が可愛らしい。
 	CALL ASK_M("追い返す", 1, "説明を聞いてみる", 1)
 	IF !RESULT
-		SETBIT FLAG_DAIRY_EV23, 1
+		SETBIT FLAG_DAILY_EV23, 1
 		PRINTFORML 訪問販売はお断りだ
 		PRINTFORML 「そんなー、せめてお話だけでもー」
 		PRINTFORMW なおも食い下がる販売員を無視して戸締まりを確認して寝た
 		RETURN
 	ENDIF
-	SETBIT FLAG_DAIRY_EV23, 2
+	SETBIT FLAG_DAILY_EV23, 2
 	PRINTFORMW 興味を惹かれた%CALLNAME:MASTER%は商品の説明を聞いてみることにした
 	PRINTFORM 「突然ですがお客さま、
 	CALL COLORMESSAGE("えっち", C_H_PINK, 0, 1)
@@ -130,12 +135,12 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 	PRINTFORML は純度の高い非常に希少な素材で作られておりまして」
 	PRINTFORML 「腕利きの魔法使いが何人も力を合わせて術をかけたとても手間のかかった商品なのです」
 	PRINTFORM 「ですから、通常の販売ルートですとお値段は
-	CALL COLORMESSAGE(@"\\{DAIRY_EV23_ミラダ_定価}", C_RED, 0, 1)
+	CALL COLORMESSAGE(@"\\{DAILY_EV23_ミラダ_定価}", C_RED, 0, 1)
 	PRINTFORMW となっているのですが……」
 	FONTBOLD
 	PRINTFORMW 「なんと！」
 	PRINTFORM 「今回、お値段
-	CALL COLORMESSAGE(@"\\{DAIRY_EV23_ミラダ_安値}", C_RED, 0, 1)
+	CALL COLORMESSAGE(@"\\{DAILY_EV23_ミラダ_安値}", C_RED, 0, 1)
 	PRINTFORMW でのご提供が実現いたしました！」
 	FONTREGULAR
 	PRINTFORM 「常識はずれの幻想郷ならではの
@@ -152,7 +157,7 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 	PRINTFORML 「おひとつ、いかがですかッ！？」
 	FONTREGULAR
 	PRINTFORML 　現在の所持金:\\{MONEY}
-	CALL ASK_M("興味ない！", 1, "たけぇ！", 1, "買った！", MONEY >= DAIRY_EV23_ミラダ_安値)
+	CALL ASK_M("興味ない！", 1, "たけぇ！", 1, "買った！", MONEY >= DAILY_EV23_ミラダ_安値)
 	SELECTCASE RESULT
 	CASE 0
 		$IRANAI
@@ -184,7 +189,7 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 		PRINTFORMW 「……わかりました」
 		FONTBOLD
 		PRINTFORM 「
-		CALL COLORMESSAGE(@"通常価格\\{DAIRY_EV23_ミラダ_定価}", C_RED, 0, 1)
+		CALL COLORMESSAGE(@"通常価格\\{DAILY_EV23_ミラダ_定価}", C_RED, 0, 1)
 		PRINTFORM の
 		CALL COLORMESSAGE("愛欲を独占するミラダの石ミレニアム", C_D_PINK, 0, 1)
 		PRINTFORML ！！！」
@@ -201,7 +206,7 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 		CALL COLORMESSAGE("セフレ", C_RED, 0, 1)
 		PRINTFORMW ができても大丈夫！！」
 		PRINTFORM 「お値段は……
-		CALL COLORMESSAGE(@"\\{DAIRY_EV23_ミラダ_底値}", C_RED, 0, 1)
+		CALL COLORMESSAGE(@"\\{DAILY_EV23_ミラダ_底値}", C_RED, 0, 1)
 		PRINTFORML での提供となります！もうこれ以上は安くなりませんよ！」
 		PRINTFORM 「さあ、早く
 		CALL COLORMESSAGE("愛欲を独占するミラダの石ミレニアム", C_D_PINK, 0, 1)
@@ -216,19 +221,20 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 		CALL ASK_M("いらない！", 1, "買った！", 1)
 		SIF !RESULT
 			GOTO IRANAI
-		MONEY -= DAIRY_EV23_ミラダ_底値
+		MONEY -= DAILY_EV23_ミラダ_底値
 		;ラブローション3本セット、コンドーム10個セット
 		CALL GET_ITEM("ローション", 3, 1)
 		CALL GET_ITEM("コンドーム", 10, 1)
 	CASE 2
-		MONEY -= DAIRY_EV23_ミラダ_安値
+		MONEY -= DAILY_EV23_ミラダ_安値
 	ENDSELECT
-	SETBIT FLAG_DAIRY_EV23, 3
+	SETBIT FLAG_DAILY_EV23, 3
 	;ここでミラダ入手
 	CALL GET_ITEM("ミラダの石", 1, 1)
 	FONTBOLD
 	PRINTFORMW 「お買い上げありがとうございます！」
 	FONTREGULAR
+	CALL PRINT_IMAGE_EV23("服_笑顔")
 	CALL ASK_M("眠いしもう寝ようか", 1, "試しに使ってみるか", 1)
 	IF !RESULT
 		$START_SLEEP
@@ -244,10 +250,11 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 	PRINTFORMW なるほど、これでいいのか
 	$USE_NOW
 	ITEM:ミラダの石 --
-	SETBIT FLAG_DAIRY_EV23, 4
+	SETBIT FLAG_DAILY_EV23, 4
 	PRINTFORML 「おおー！早速のご利用ありがとうございます！」
 	PRINTFORMW 「お目当ての女性はどなたなんですか？やっぱり大物狙いですか？博麗の巫女とか！隙間妖怪とか！」
 	PRINTFORMW 「……へ？私！？……い、いけませんよ～。そういうことをされては困ります～」
+	CALL PRINT_IMAGE_EV23("服_赤面")
 	PRINTFORMW 「あっ！ダメですって！おっぱいイジっちゃダメ！」
 	PRINTFORML 「お客さま！？スカートに顔を突っ込まないでください！？」
 	CALL HPH_PRINT("「いやぁ……汚いですのに、舌を入れるだなんて……あんっHPH……啜るのもダメぇHPH」", "W")
@@ -262,6 +269,7 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 	PRINTFORMW 
 	PRINTFORML 「お客さまったら、本当はこういうのダメなんですからね～？」
 	PRINTFORMW 「私、怒ってるんですよ？聞いてます？」
+	CALL PRINT_IMAGE_EV23("裸_LOVE")
 	PRINTFORMW 「まったくもう！……他のお客さまのお宅も回らなきゃいけないのに離れたくなくなっちゃうじゃないですか」
 	PRINTFORMW 「……すごく、気持ちよかったですから。その、許してあげなくも……やっぱダメです」
 	PRINTFORML 「もう一回ちゅーしてください。そしたら許してあげますから」
@@ -271,6 +279,7 @@ IF !GETBIT(FLAG_DAIRY_EV23, 0)
 		PRINTFORML 「あとシャワーも貸してください。愛液まみれでニオイがすごいです」
 	ENDIF
 	WAIT
+	CALL PRINT_IMAGE_EV23("服_赤面")
 	CALL HPH_PRINT("「それでは失礼します。また買っていただけると嬉しいですHPH」", "W")
 	PRINTFORMW 訪問販売員の兎娘とセフレになりました
 	RETURN
@@ -279,9 +288,11 @@ ELSE
 	PRINTFORMW 「ごめんくださーい」
 	PRINTFORML こんな時間に誰だろうか？
 	PRINTFORMW あなたは眠い目をこすりながら応対に出た
-	IF GETBIT(FLAG_DAIRY_EV23, 4)
+	IF GETBIT(FLAG_DAILY_EV23, 4)
+		CALL PRINT_IMAGE_EV23("服_LOVE")
 		CALL HPH_PRINT("「えへへ。また来ちゃいましたHPH」", "L")
 	ELSE
+		CALL PRINT_IMAGE_EV23("服_笑顔")
 		PRINTFORM 「毎度おなじみ、
 		CALL COLORMESSAGE("愛欲を独占するミラダの石ミレニアム", C_D_PINK, 0, 1)
 		PRINTFORML の訪問販売に参りました～」
@@ -289,7 +300,7 @@ ELSE
 	PRINTFORMW そこにいたのはぴょこぴょこ動くウサギ耳が可愛らしい訪問販売員だった
 	PRINTFORML 「その後、調子はいかがですか～？」
 
-	IF !GETBIT(FLAG_DAIRY_EV23, 3)
+	IF !GETBIT(FLAG_DAILY_EV23, 3)
 		PRINTFORM 「今度こそ
 		CALL COLORMESSAGE("愛欲を独占するミラダの石ミレニアム", C_D_PINK, 0, 1)
 		PRINTFORML の素晴らしさをご理解いただきたく思い、お邪魔しました！」
@@ -297,17 +308,17 @@ ELSE
 		PRINTFORM 「
 		CALL COLORMESSAGE("愛欲を独占するミラダの石ミレニアム", C_D_PINK, 0, 1)
 		PRINTFORML の威力は実感していただけてますでしょうか？」
-		SIF GETBIT(FLAG_DAIRY_EV23, 4)
+		SIF GETBIT(FLAG_DAILY_EV23, 4)
 			CALL HPH_PRINT("「……というか私のほうが実感してるかもしれませんね～。えへへHPH」", "L")
 	ENDIF
 	WAIT
 
 	$MIRADA_2ND
 	PRINTFORML 　現在の所持金:\\{MONEY}
-	CALL ASK_M("もう来なくていい", 1, "いらない", 1, "買いたい", MONEY >= DAIRY_EV23_ミラダ_底値, "押し倒す！", GETBIT(FLAG_DAIRY_EV23, 4))
+	CALL ASK_M("もう来なくていい", 1, "いらない", 1, "買いたい", MONEY >= DAILY_EV23_ミラダ_底値, "押し倒す！", GETBIT(FLAG_DAILY_EV23, 4))
 	SELECTCASE RESULT
 	CASE 0
-		IF GETBIT(FLAG_DAIRY_EV23, 4)
+		IF GETBIT(FLAG_DAILY_EV23, 4)
 			PRINTFORML 「……え？」
 			PRINTFORML 「えぇ！？それはちょっと酷くないですか！？ヤり捨てですか！？」
 			CALL ASK_M("もう来るな", 1, "冗談だ", 1)
@@ -318,7 +329,7 @@ ELSE
 			GOTO MIRADA_2ND
 		ELSE
 			$MOUKONAI
-			SETBIT FLAG_DAIRY_EV23, 1
+			SETBIT FLAG_DAILY_EV23, 1
 			PRINTFORML 「はぁ、そうですか」
 			PRINTFORMW 訪問販売員はしょげた顔をして去っていった
 		ENDIF
@@ -326,24 +337,26 @@ ELSE
 		GOTO IRANAI
 	CASE 2
 		CALL GET_ITEM("ミラダの石", 1, 1)
+		CALL PRINT_IMAGE_EV23("服_笑顔")
 		FONTBOLD
 		PRINTFORMW 「お買い上げありがとうございます！」
 		FONTREGULAR
-		IF MONEY < DAIRY_EV23_ミラダ_安値
+		IF MONEY < DAILY_EV23_ミラダ_安値
 			PRINTFORML 「……って、あれ～？」
 			PRINTFORM 「あの～、お客さま？こちらの商品、価格が
-			CALL COLORMESSAGE(@"\\{DAIRY_EV23_ミラダ_安値}", C_RED, 0, 1)
+			CALL COLORMESSAGE(@"\\{DAILY_EV23_ミラダ_安値}", C_RED, 0, 1)
 			PRINTFORMW となっているのですが……」
 			PRINTFORML 「むぅ、仕方がありませんねぇ」
 			PRINTFORM 「今回は
-			CALL COLORMESSAGE(@"\\{DAIRY_EV23_ミラダ_底値}", C_RED, 0, 1)
+			CALL COLORMESSAGE(@"\\{DAILY_EV23_ミラダ_底値}", C_RED, 0, 1)
 			PRINTFORML で売って差し上げましょう」
 			PRINTFORMW 「私とお客さまの仲ですから、特別ですよ？」
-			MONEY -= DAIRY_EV23_ミラダ_底値
+			MONEY -= DAILY_EV23_ミラダ_底値
 		ELSE
-			MONEY -= DAIRY_EV23_ミラダ_安値
+			MONEY -= DAILY_EV23_ミラダ_安値
 		ENDIF
-		IF GETBIT(FLAG_DAIRY_EV23, 4)
+		IF GETBIT(FLAG_DAILY_EV23, 4)
+			CALL PRINT_IMAGE_EV23("服_赤面")
 			PRINTFORMW 「お客さまはお買い物だけで満足なんですかぁ～？」
 			CALL ASK_M("しない", 1, "する", 1)
 			IF !RESULT
@@ -363,6 +376,7 @@ ELSE
 		PRINTFORML 眼の前にいる販売員の顔を思い浮かべながら、手に握って力を込めると……石はかすかに光り始めた
 		GOTO USE_NOW
 	CASE 3
+		CALL PRINT_IMAGE_EV23("服_LOVE")
 		PRINTDATAL
 			DATA 「やーん、おかされる～」
 			DATA 「もー、お客さまはすぐにそういうことをする～」
@@ -520,6 +534,7 @@ ELSE
 		PRINTFORML 　・
 		PRINTFORMW 
 		[SKIPEND]
+		CALL PRINT_IMAGE_EV23("裸_LOVE")
 		PRINTFORML 「慌ただしいのがちょっと残念ですね」
 		CALL HPH_PRINT(@"「ありがとうございました。とても良かったですHPH」", "W")
 		PRINTFORML 「いつになるかはわかりませんが、また来ますから。待っていてくださいね」
@@ -527,3 +542,10 @@ ELSE
 		PRINTFORMW 訪問販売員は名残惜しそうにしながらも去っていった
 	ENDSELECT
 ENDIF
+
+@PRINT_IMAGE_EV23(ARGS)
+#DIMS リソース名
+リソース名 = 立ち絵_%ARGS%_MOB_イナバ_{FLAG_DAILY_EV23_販売員}
+CALL 画像表示(リソース名, 0, 0, 0, 100)
+CALL ピクセル自動改行(デフォルトキャラ画像横幅)
+CALL 画像描画終了

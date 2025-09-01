@@ -1175,7 +1175,7 @@ LOOP 1
 #DIM  C_ID ;登録番号
 #DIMS OP   ;実行オプション
 #DIM  PAGE ;表示中のページ
-#DIMS CONST DISP_NAME , 4 = "衣装や能力", "経験と宝珠", "個人情報", "陥落条件"
+#DIMS CONST DISP_NAME , 5 = "衣装や能力", "経験と宝珠", "個人情報", "好き嫌い", "陥落条件"
 CALL CHARA_STATE(C_ID, PAGE, OP)
 
 PRINTBUTTON @"[4] - 　　　%DISP_NAME:((PAGE - 1 + 詳細能力表示最大ページ番号) % 詳細能力表示最大ページ番号), 10%", 4
@@ -1251,7 +1251,7 @@ CALL LIST_CHARA_STATE(TARGET_LIST, VIEW, TARGET_NUM + 1, "「調教中」")
 #DIMS    OP         ;実行オプション
 #DIM     C_ID       ;登録番号
 #DIM     PAGE       ;表示中のページ
-#DIMS CONST DISP_NAME , 4 = "衣装や能力", "経験と宝珠", "個人情報", "陥落条件"
+#DIMS CONST DISP_NAME , 5 = "衣装や能力", "経験と宝珠", "個人情報", "好き嫌い", "陥落条件"
 CALL CHARA_STATE(CHARA_LIST:C_VIEW, PAGE, OP)
 DRAWLINE
 PRINTFORM 　　　　　　　　　　　
@@ -1302,7 +1302,7 @@ DO
 	CASE 画像切り替え
 		FLAG:画像表示 = !FLAG:画像表示
 	CASE 98
-		SIF CFLAG:(CHARA_LIST:C_VIEW):別顔有 && CFLAG:(CHARA_LIST:C_VIEW):別立ち有
+		SIF CFLAG:(CHARA_LIST:C_VIEW):別顔有 || CFLAG:(CHARA_LIST:C_VIEW):別立ち有
 			CFLAG:(CHARA_LIST:C_VIEW):差し替え適用 = !CFLAG:(CHARA_LIST:C_VIEW):差し替え適用
 	CASEELSE
 		$RETRY
@@ -1449,6 +1449,9 @@ CASE 2
 	CALL 肉体情報(C_ID)
 	CALL SHOW_RELATION(C_ID)
 CASE 3
+	CALL PRINT_STATE_PREFERENCE(C_ID)
+	CALL PRINT_STATE_GIFTDATA(C_ID, 15)
+CASE 4
 	CALL 陥落条件表示(C_ID)
 	CALL 浮気把握状況(C_ID)
 CASEELSE

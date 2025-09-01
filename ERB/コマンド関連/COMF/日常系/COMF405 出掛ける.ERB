@@ -11,12 +11,13 @@ FOR LOCAL,1,CHARANUM
 			LOCAL:2 ++
 		SIF !CHARA_HOLIDAY(LOCAL) && BASE:LOCAL:仕事量
 			LOCAL:3 ++
+		SIF CFLAG:LOCAL:態度 < 1 && CAN_IRAI_CHARA_GO_TOGATHER(LOCAL)
+			LOCAL:4 ++
 	ENDIF
 NEXT
 
 IF NEMUKE() >= 720
 	DRAWLINE
-;	PRINTL 門限を超えているため出掛けることは出来ません
 	PRINTL 眠気があるので、出掛けない方が良いでしょう
 	RETURN -1
 ELSEIF LOCAL:1 > 1
@@ -30,6 +31,10 @@ ELSEIF LOCAL:2 || BASE:MASTER:気力 == 0
 ELSEIF LOCAL:3 && FESTIVAL() == ""
 	DRAWLINE
 	PRINTL 同行者が仕事日のため出掛けることは出来ません
+	RETURN -1
+ELSEIF LOCAL:4
+	DRAWLINE
+	PRINTL 出かける暇があったら早く依頼を終わらせろと言われた…
 	RETURN -1
 ELSEIF TIME:5 == 9 || TIME:5 == 5
 	DRAWLINE

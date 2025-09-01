@@ -22,7 +22,7 @@ IF Activity_Duration:ARG
 		IF !GROUPMATCH(Activity_Type:ARG, 0, 6)
 			FOR LOCAL, 1, CHARANUM
 				;LOCALが連鎖対象でARGが連鎖主
-				IF !Activity_Duration:LOCAL && CFLAG:LOCAL:現在位置 == CFLAG:ARG:現在位置 && RELATION:LOCAL:ARG > 100 && LOCAL != ARG
+				IF !Activity_Duration:LOCAL && CFLAG:LOCAL:現在位置 == CFLAG:ARG:現在位置 && RELATION:LOCAL:ARG > 100 && LOCAL != ARG && 自由行動条件(LOCAL)
 					;引数を付けて発生
 					CALL 自由行動内容(LOCAL, Activity_Type:ARG, "発生", ARG)
 					IF RESULT
@@ -83,8 +83,9 @@ CASE 0
 		;返し値は行動時間
 		RETURN 20 + RAND:20
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%は考えに耽っている。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("沈思黙考している/ほおづえをついて考えている/上の空で考え事をしている/考えに耽っている")%。
+		ENDIF
 	CASE "完了"
 		SIF メッセージ表示
 			PRINTFORMW %CALLNAME:CHARA%は考え事を終えたようだ。
@@ -106,8 +107,18 @@ CASE 1
 			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%と一緒に遊び始めた。 # %NAME_FROM_PLACE(現在地)%で遊び始めた。\@
 		RETURN 60 + RAND:60
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%は元気に遊んでいる。
+		IF メッセージ表示
+			SELECTCASE RAND:4
+			CASE 1
+				PRINTFORMW %CALLNAME:CHARA%は%CALLNAME:MASTER%にちょっかいを出そうとしている。
+			CASE 2
+				PRINTFORMW %CALLNAME:CHARA%は走り回っている。
+			CASE 3
+				PRINTFORMW %CALLNAME:CHARA%ははしゃいでいる。
+			CASEELSE
+				PRINTFORMW %CALLNAME:CHARA%は元気に遊んでいる。
+			ENDSELECT
+		ENDIF
 	CASE "完了"
 		SIF メッセージ表示
 			PRINTFORMW %CALLNAME:CHARA%は遊び疲れたようだ。
@@ -193,8 +204,9 @@ CASE 4
 	CASE "行動中"
 		;実際に掃除する
 		YOGORE:(現在地) = MAX(YOGORE:(現在地) -100 * TIME_PROGRESS(TIME:1) / 5, 0)
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%はテキパキと部屋の掃除をしている。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("ゴミをまとめている/整理整頓をしている/埃を払っている/テキパキと部屋の掃除をしている")%。
+		ENDIF
 	CASE "完了"
 		;清掃経験が入る
 		EXP:CHARA:清掃経験 += 1
@@ -221,8 +233,9 @@ CASE 5
 			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に付き合い始めた。# 一呼吸入れて運動を始めた。\@
 		RETURN 60 + RAND:60
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%は張り切って運動している。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("弾幕ごっこの練習をしている/息を切らしている/呼吸を整えている/張り切って運動している")%。
+		ENDIF
 	CASE "完了"
 		EXP:CHARA:戦闘経験 += 1
 		SIF メッセージ表示
@@ -403,8 +416,9 @@ CASE 9
 			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%を手伝い始めた。# 辺りを見回し、採集作業を始めた。\@
 		RETURN 60 + RAND:120
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%は珍しい素材を探している。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("周囲をくまなく探っている/何かを見つけたようだ/熱心に採集している/使える素材を探している")%。
+		ENDIF
 	CASE "完了"
 		EXP:CHARA:採集経験 += 1
 		SIF メッセージ表示
@@ -427,8 +441,14 @@ CASE 10
 			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に付き合い始めた。# 釣り竿を取り出した。\@
 		RETURN 60 + RAND:120
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%はのんびり釣りをしている。
+		IF メッセージ表示
+			SELECTCASE RAND:4
+			CASE 1
+				PRINTFORMW %CALLNAME:CHARA%は魚を釣り上げた。
+			CASEELSE
+				PRINTFORMW %CALLNAME:CHARA%はのんびり釣りをしている。
+			ENDSELECT
+		ENDIF
 	CASE "完了"
 		;完了までいったら経験+2
 		EXP:CHARA:釣り経験 += 2
@@ -455,8 +475,9 @@ CASE 11
 			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%を手伝い始めた。# 実験の準備を始めた。\@
 		RETURN 60 + RAND:30
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%は怪しい実験をしている。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("実験器具を調節している/実験道具を並べている/実験の記録を付けている/怪しい実験をしている")%。
+		ENDIF
 	CASE "完了"
 		EXP:CHARA:調合経験 += 1
 		SIF メッセージ表示
@@ -477,8 +498,9 @@ CASE 12
 			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に釣られてまったりし始めた。# 一息ついてまったりし始めた。\@
 		RETURN 60 + RAND:30
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%はのんびりしている。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("あくびをしている/まったりしている/ぼーっとしている/のんびりしている")%。
+		ENDIF
 	CASE "完了"
 		SIF メッセージ表示
 			PRINTFORMW %CALLNAME:CHARA%は休息を終えたようだ。
@@ -501,8 +523,9 @@ CASE 13
 	CASE "行動中"
 		;ちょっとずつ酔う,酔いすぎるとSHIRAHUではなくなり中断されるので注意
 		BASE:CHARA:酒気 += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:酒耐性)
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%はまったりとお酒を飲んでいる。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("お酒を飲んで微笑んでいる/じっくりとお酒を味わっている/ほろ酔い気分に浸っている/まったりとお酒を飲んでいる")%。
+		ENDIF
 	CASE "完了"
 		BASE:CHARA:酒気 += TIME_PROGRESS(TIME:1) * (RAND:3 + 1) * (4 - TALENT:CHARA:酒耐性)
 		SIF メッセージ表示
@@ -523,8 +546,9 @@ CASE 14
 			PRINTFORMW %CALLNAME:CHARA%は\@ CHAIN ? %CALLNAME:CHAIN%に付き合い始めた。# 買い物かごを取り出した。\@
 		RETURN 60 + RAND:30
 	CASE "行動中"
-		SIF メッセージ表示
-			PRINTFORMW %CALLNAME:CHARA%は気ままに買い物している。
+		IF メッセージ表示
+			PRINTFORMW %CALLNAME:CHARA%は%TEXTR("掘り出し物を探している/品物を手にとって値踏みしている/何を買おうか悩んでいる/気ままに買い物している")%。
+		ENDIF
 	CASE "完了"
 		SIF メッセージ表示
 			PRINTFORMW %CALLNAME:CHARA%は買い物を終えたようだ。
