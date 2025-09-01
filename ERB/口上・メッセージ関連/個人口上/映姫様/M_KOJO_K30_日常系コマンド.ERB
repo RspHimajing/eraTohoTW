@@ -1,0 +1,4384 @@
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;日常系コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;300,会話
+;TFLAG:193(1=大成功 0=成功 -1=失敗 -2=大失敗（TARGETがMASTERより教養が4以上高い)
+;TCVAR:302(0=会話可能 1>=非恋慕時会話不能)
+;MARK:反発刻印(3以上=会話不能)(4以上はバグ
+;TCVAR:泥酔(1=通常成功or大失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_300
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_300
+;コマンド共通メッセージ(TRAIN_MESSAGE) 
+;削除すると「～話をした」とかが消えます。また、削除した場合は自動で口上色が付きません。
+CALL TRAIN_MESSAGE
+;口上メイン呼出
+CALL M_KOJO_MESSAGE_COM_K30_300_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_300_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;押し倒されフラグを念の為消す
+	TCVAR:30:376 = 0
+	;初回＠強引だけど映姫様能力ナーフしないと話にならない。長い
+	IF FIRSTTIME(SELECTCOM)
+		PRINTFORMW 「あら、用もないのに私に話しかけてくるとは、良い心掛けです」
+		PRINTFORMW 「ちょうどよい機会です。この場で貴方の罪を映し出すことにしますか」
+		PRINTFORMDW そう言うと映姫は懐から手鏡を取り出した。
+		PRINTFORML
+		PRINTFORMW 「ぷらいばしぃの侵害？……なるほど、隠しておきたい秘密があることですか」
+		PRINTFORMW 「そんなこと何を今さら閻魔の前で言うのです」
+		PRINTFORMW 「どこぞの覗き見烏でもあるまいし、誰かに言いふらすものではありません」
+		PRINTFORMW 「そもそもこの浄玻璃鏡で映るのは貴方の人生、その意味を知り、己の罪を深く感じることが目的…………？！」
+		PRINTFORML
+		PRINTFORMDW お説教を始めようとした映姫が少し動揺して、%CALLNAME:MASTER%と鏡を見比べる。
+		PRINTFORMW 「…鏡に映らない？……貴方、本当は何者？大妖の化身、それとも神格の転生……」
+		PRINTFORMW 「……違いますね。その器ではなさそう。でもその先が分からない……はっきりと見えない……」
+		PRINTFORMDW 映姫は何やら考え込んでいる……
+		PRINTFORML
+		PRINTFORMW 「……貴方が何者であろうと、私は自身の責を果たすだけです」
+		PRINTFORMDW しばらくしてから映姫は%CALLNAME:MASTER%に向かって、厳かに語りかけてきた。
+		PRINTFORMW 「%CALLNAME:MASTER%さん」
+		PRINTFORMW 「貴方の罪、今は見えませんが罪を犯さぬ存在など有り得ません」
+		PRINTFORMW 「ですから貴方は自分自身で己の罪を知り、善行をもって罪を贖ないなさい」
+		PRINTFORMW 「私も出来る範囲で見守って助言をあげますから、日々研鑽するのです」
+		PRINTFORMW 「よいですね？」
+	;キス魔なら会話でもキスしてくる＠せっかく属性あるからなんとなく
+	ELSEIF TALENT:キス魔 && TALENT:恋慕 && RAND:(40 - TALENT:機嫌 * 20 - (CFLAG:溜まってる度 / 50)) == 1 && TALENT:機嫌 != -1 && MARK:30:反発刻印 == 0 && (K30_BE_SEEN() == 0 || RAND:2 == 1)
+		PRINTFORMDL 話しかけようとして向き直ると、映姫の顔がびっくりするほど近くにあった…
+		PRINTFORMW 「ねえ、%K30_C_NAME(MASTER)%………%UNICODE(0x2665)%%UNICODE(0x2665)%」
+		PRINTFORMDL 何か言う前に映姫からキスをしてきた……しかもとびきり濃厚だ。
+		PRINTFORMDW ようやく唇が離れると、唾液が互いの舌を伝って糸を引いている……
+		EXP:キス経験 ++
+		EXP:MASTER:キス経験 ++
+		IF K30_BE_SEEN() == 0
+			PRINTFORMW 「ふふふっ、誰も見ていないからいいんですよ……%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「\@ K30_FIND_LOVER() == 2 ? もう # \@%K30_C_NAME(K30_FIND_AROUND(),1)%に見られてたって我慢できないんです……%UNICODE(0x2665)%」
+		ENDIF
+	;お招き部屋とラブホ会話
+	ELSEIF (CFLAG:現在位置 == 連れ込み宿 || CFLAG:現在位置 == ラブホ || CFLAG:現在位置 == OMANEKIBEYA())
+		;酔いと不機嫌は手抜き
+		IF K30_DRUNK() > 1 || (K30_DRUNK() == 1 && RAND:2 == 1) || TCVAR:泥酔
+			CALL K30_TALK_DRUNK(TFLAG:193)
+		ELSEIF TALENT:機嫌 == -1 || MARK:30:反発刻印 > 0 || CFLAG:ブチギレ
+			PRINTFORMW 「ごめんなさい。ちょっと気分が悪いの…」
+		;通常会話も手抜き
+		ELSE
+			CALL K30_TALK_NORMAL
+		ENDIF
+	;デート中会話
+	ELSEIF CHK_DATENOW(CFLAG:30:デート中)
+		;酔いどれ以上
+		IF K30_DRUNK() > 1
+			IF K30_DRUNK() == 2
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「ちょっとまって、あるくの追いつけないの」
+					CASE 1
+						PRINTFORMW 「すこし、すこし休まないと……」
+					CASE 2
+						PRINTFORMW 「ううっ、あるくと余けいによいがまわるわ……」
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「むりよ～、うごけないわ……」
+					CASE 1
+						PRINTFORMW 「あなた…おぶってくれない？」
+					CASE 2
+						PRINTFORMW 「きもちわるい……」
+				ENDSELECT
+			ENDIF
+		ELSEIF TALENT:恋人
+			;一日一回の会話
+			IF TCVAR:30:362 == 0
+				TCVAR:30:362 ++
+				IF TCVAR:30:358 == 0
+					PRINTFORML 「ふふっ、今日はどこへ連れていってくれるか楽しみです♪」
+					PRINTFORMW 「貴方と一緒ならどこでもいいけれど……」
+					PRINTFORMW 「期待してますよ、%CALLNAME:MASTER%」
+				ELSE
+					PRINTFORMW 「誘っておいて、こういうのはあれだけど……」
+					PRINTFORMW 「ごめんなさい！私、今日の予定を全く決めてないの……」
+					PRINTFORMW 「……だって目を離すとすぐ貴方はふらふらしちゃうから……」
+					PRINTFORMW 「行く場所は%CALLNAME:MASTER%が好きなように決めていいから、それで許して、ね？」
+				ENDIF
+			ELSE
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMW 「も、もうちょっと貴方とくっついた方がいいかしら？」
+					CASE 1
+						PRINTFORML 「%CALLNAME:MASTER%、貴方が今日成すべき善行は分かってますか？」
+						PRINTFORMW 「…私ともっと仲良くなることですよ。ふふっ」
+					CASE 2
+						PRINTFORMW 「い、意外と恋人と話すのって難しいのね…」
+						PRINTFORMW 「私はいつもこう、上から目線というか…そんな話し方なので…」
+					CASE 3
+						PRINTFORML 「デートというか貴方と一緒に居たい場所で、まず思いつくのが彼岸の花畑なんです」
+						SIF CFLAG:30:現在位置 == 640 && MAIN_MAP != 6
+							PRINTFORMW 「ほら、見て…ここってすごく綺麗ですよね。でも……」
+						PRINTFORMW 「ごめんなさい、これじゃあいつもと変わりませんね」
+				ENDSELECT
+			ENDIF
+		ELSEIF TALENT:恋慕
+			;一日一回の会話
+			IF  TCVAR:30:362 == 0
+				TCVAR:30:362 ++
+				;デート誘った会話
+				IF TCVAR:30:358 == 0
+					IF K30_FIND_LOVER() == 2
+						PRINTFORMW 「あ、あっちに行きませんか…」
+					ELSE
+						SELECTCASE RAND:3
+							CASE 0
+								PRINTFORMW 「今日はどこへ行きますか？」
+							CASE 1
+								PRINTFORMW 「今日はデートに誘ってくれてありがとう」
+								PRINTFORMW 「いっぱい楽しみましょうね」
+							CASE 2
+								PRINTFORMW 「…今日一日は恋人でいましょうね」
+						ENDSELECT
+					ENDIF
+				ELSE
+					;デート誘われた会話
+					SELECTCASE K30_FIND_LOVER()
+						CASE 0
+							PRINTFORMW 「こうやって一緒にお出かけすれば、もっと互いのことが分かりますよね」
+							PRINTFORMW 「私のこと、もっと知ってほしいんです」
+						CASE 1
+							IF RAND:2 == 1
+								PRINTFORMW 「誘っておいて、なんですけど…いいんですか？」
+							ELSE
+								PRINTFORMW 「ダメかと思いましたが…デートしてもらえて嬉しいです」
+							ENDIF
+						CASE 2
+							PRINTFORMW 「は、早く向こうへいきましょうか…」
+					ENDSELECT
+				ENDIF
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「私達ってどういう関係に見られてるのかしら」
+						PRINTFORMW 「貴方と出掛けると皆が見てるような気がして……」
+					CASE 1
+						PRINTFORML 「違う場所でお話しするのも悪くないですね」
+						PRINTFORMW 「貴方の話もっと聞かせてください」
+					CASE 2
+						PRINTFORMW 「二人で出歩くだけでも楽しいですね」
+						PRINTFORMW 「何だか景色まで新鮮に見えます…」
+				ENDSELECT
+			ENDIF
+		ELSE
+			IF TCVAR:30:358 && TCVAR:30:362 == 0
+				TCVAR:30:362 ++
+				PRINTFORML 「今日は私の教えが守れているかちょっと確かめに行きます」
+				PRINTFORML 「目指す相手……まあ多分逃げているでしょうが」
+				PRINTFORMW 「空いた時間は貴方にお付き合いしますよ」
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「日頃お世話になってますから」
+						PRINTFORMW 「これくらいならお付き合いします」
+					CASE 1
+						PRINTFORMW 「歩きながら話すというのも新鮮ですね」
+					CASE 2
+						PRINTFORMW 「どこへ行くか予定は決めてますか？」
+						SIF TCVAR:30:358 == 0
+							PRINTFORMW 「女性を誘っておいて『決めてない』なんてだめですよ？」
+				ENDSELECT
+			ENDIF
+		ENDIF
+	;通常会話
+	;添い寝中
+	ELSEIF CFLAG:添い寝中
+		IF TALENT:機嫌 == -1 || MARK:30:反発刻印
+			PRINTFORMW 「………ふん、もうねむいのよ…」
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMW 「ん……まだ、おきてるわよ……なぁに？」
+				CASE 1
+					PRINTFORML 「んー、そうだった……かしら…………あふぅ」
+					PRINTFORMDW 受け答えがはっきりしない。映姫はもう眠そうだ…
+				CASE 2
+					PRINTFORML 「あなたは…まだ、ねむくなぁい？……」
+					PRINTFORMW 「わたしは…ちょっと……ねむいかな……」
+			ENDSELECT
+		ENDIF
+	;酒気帯び判定＠ほろ酔いは1/3、それ以上は確定で酒酔い会話
+	ELSEIF K30_DRUNK() > 1 || (K30_DRUNK() == 1 && RAND:3 == 1) || TCVAR:泥酔
+		CALL K30_TALK_DRUNK(TFLAG:193)
+	;フキゲン会話＠反発刻印無しなら1/3、有りなら2/3、ブチギレなら必ず
+	ELSEIF (TALENT:機嫌 == -1 && RAND:3 == 1) || (MARK:30:反発刻印 > 0 && RAND:3 != 1) || CFLAG:ブチギレ
+		PRINTDATAW
+			DATAFORM 「地獄の底は広さ８万由旬。落ちるだけでも２千年はかかるそうです」
+			DATAFORM 「『地獄の責め苦』と言いますが、地獄で本当に辛いのは終わりが見えないことです」
+			DATAFORM 「外の世界には淫行を繰り返す者が落ちる地獄もあるそうです」
+			DATAFORM 「救済の手を伸ばしても自分から断つ愚かな者もいるそうですね」
+			DATAFORM 「悪行を積みすぎれば輪廻の輪から外れてしまい。無に帰る事になります」
+			DATAFORM 「禁じられた物に手を伸ばすことは、必ず報いを受けることでしょう」
+		ENDDATA
+		IF CFLAG:ブチギレ || MARK:30:反発刻印 == 2
+			PRINTDATAW
+				DATAFORM 「いずれ貴方が身に沁みて分かることです」
+				DATAFORM 「身をもって体験すれば分かるでしょう」
+				DATAFORM 「せいぜい覚悟しておきなさい」
+			ENDDATA
+		;今日は虫の居所が悪そうな時＠反発刻印を取得してなくて今日怒らせてないけど機嫌が悪い
+		ELSEIF TCVAR:30:372 == 1 && MARK:30:反発刻印 == 0
+			PRINTFORMW 「……変なことを言ってごめんなさい」
+			PRINTFORMDW 映姫は少しイライラしてるようだ
+		ELSE
+			IF MARK:30:反発刻印
+				PRINTFORMDW 映姫は%CALLNAME:MASTER%に怒っているようだ
+			ELSE
+				PRINTFORMDW 映姫は%CALLNAME:MASTER%に不満があるようだ
+			ENDIF
+		ENDIF
+	;『話しかけようとしたが言葉が見つからない』
+	ELSEIF TCVAR:30:会話不能 && !TALENT:恋慕
+		PRINTDATAW 
+			DATA 「……大人しく私の教えを聞いていたらどうですか」
+			DATA 「……意地になって話しかけられても困ります」
+			DATA 「……口を動かすより頭を動かしなさい」
+		ENDDATA
+	;会話失敗
+	ELSEIF TFLAG:193 == -1
+		IF TALENT:恋人
+			PRINTFORML 「ふふっ、気にしないで」
+			PRINTFORMW 「こっちに来て、いっしょにのんびりしましょ？」
+		ELSEIF TALENT:恋慕
+			PRINTFORMW 「無理に話さなくても大丈夫ですよ…」
+		ELSEIF TALENT:思慕
+			PRINTFORMW 「ごめんなさい。あまり興味の無い話題でして…」」
+		ELSE
+			PRINTFORML 「閻魔にそこまで饒舌になって、しかも話の中身がない」
+			PRINTFORMW 「貴方に何か疚しいことがあるのは分かります」
+		ENDIF
+	;教養が足りない
+	ELSEIF TFLAG:193 == -2
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「私の教えを積極的に聞きにくるのは良いことです。ですが…」
+				PRINTFORMW 「理解して貴方の糧としなければ善行も積めませんよ」
+			CASE 1
+				PRINTFORMW 「そういった話しを得意気に語るのはどうかと思います……」
+			CASE 2
+				PRINTFORML 「…一度人里のハクタクにでも学びに行ってみてはどうでしょうか」
+				PRINTFORMW 「これではお互い無益な時間を過ごすだけです」
+			CASE 3
+				PRINTFORML 「……いえ、そうじゃありません。なんて言ったら伝わるのか……」
+		ENDSELECT
+	;映姫様が外出時会話＠現在位置が映姫様の住まいではない場合
+	ELSEIF TCVAR:30:359 == 0 && GET_MAPID(GET_CHARAHOME(30)) != GET_MAPID(CFLAG:MASTER:現在位置) && RAND:2 == 1
+		TCVAR:30:359 ++
+		;一晩一緒に過ごした
+		IF (TCVAR:30:373 == -1 || TCVAR:30:373 == 1)
+			;1/2で通常会話に流す
+			IF RAND:2 == 1 
+				CALL K30_TALK_NORMAL
+			;昨日から拠点にお泊り
+			ELSEIF TCVAR:30:連泊禁止 == 0
+				IF TALENT:恋人 || (TALENT:恋慕 && TALENT:MASTER:恋人 == 0)
+					PRINTFORMW 「%K30_C_NAME(MASTER)%は引っ越しとか…考えたりはしませんか？」
+					PRINTFORMW 「ほら、こうやって私が泊まりに来るより、色々と楽じゃないですか」
+				ELSEIF K30_FIND_LOVER() > 0
+					PRINTFORMW 「%K30_C_NAME(TALENT:MASTER:恋人)%には悪いことをしてると分かっていますが…」
+					PRINTFORMW 「それでも、また…いっしょの夜、楽しみにしてますね…」
+				;思慕,セフレ以下は通常会話に流す
+				ELSE
+					CALL K30_TALK_NORMAL
+				ENDIF
+			;お招き部屋
+			ELSE
+				PRINTFORMW 「…今日は私の部屋へのお泊り、我慢してくださいね」
+				PRINTFORMW 「あまり頻繁に出入りすると、部下の目に留まりますし…」
+			ENDIF
+		;恋人で自分から会いに来た＠縁結びをせずに拠点内で会う
+		ELSEIF TALENT:恋人 && FLAG:自動縁結び != 30 && CFLAG:1603 == 0 && AT_HOME(30)
+			IF RAND:2== 1
+				PRINTFORML 「今日は何をしにきたかですって？」
+				PRINTFORMW 「もちろん貴方に会いに来たに決まってるじゃないの」
+				SIF RAND:2 == 1
+					PRINTFORMW 「ほんと一緒に住むことができればいいのに…」
+			ELSE
+				PRINTFORMW 「ごめんなさい、またお邪魔しちゃったわ」
+				PRINTFORMW 「でも、どうしても%CALLNAME:MASTER%に会いたくなったのよ」
+			ENDIF
+		;縁結びをした＠その日に縁結びしてもフラグ立つけど気にしない方向で
+		ELSEIF CFLAG:1603 == 1 && AT_HOME(30)
+			CFLAG:1603 = 0
+			PRINTFORML 「なんでしょう、今日は貴方に会いにいかなきゃと思っていたんですが」
+			PRINTFORMW 「いざ会ってみるとその理由が思い出せません…」
+		;自慰我慢して会いに来ました
+		ELSEIF CFLAG:1603 == 2 && AT_HOME(30)
+			CFLAG:1603 = 0
+			PRINTFORMW 「え？ええ、そうね…%K30_C_NAME(MASTER)%の言うとおりかしら…」
+			PRINTFORMDW 今日の映姫はいつもの落ち着きがなく、そわそわしている…
+		;自動縁結び
+		ELSEIF FLAG:自動縁結び == 30 && AT_HOME(30) && RAND:2 == 1
+			PRINTFORML 「そういえば昨日まではここにくるつもりは無かったのですが」
+			PRINTFORMW 「なぜか自然と足が向いてしまったんです。不思議ですね…」
+		;説教しにきました
+		ELSEIF RAND:4 != 1
+			SELECTCASE RAND:3 
+				CASE 0
+					PRINTFORML 「わざわざ説教に来ている？何を言っているんですか」
+					PRINTFORMW 「私は言いつけをちゃんと守っているか見に来てるだけです」
+				CASE 1
+					PRINTFORML 「私が教えを説いてまわることで、誰かの善行を積む手助けになるのなら」
+					PRINTFORMW 「これほど嬉しいことはありません」
+				CASE 2	
+					PRINTFORML 「そんなに警戒しなくても大丈夫ですよ。嘘つきを懲らしめきたのではありません」
+					PRINTFORMW 「ここに来たのはたんなる趣味で、皆に教えを説きに来ただけです」
+			ENDSELECT
+		;場所にまつわる話＠内容少ないので確率低め
+		ELSE
+			SELECTCASE CFLAG:30:現在位置
+				;お説教に回ってるイメージ出したいが他のキャラに触れすぎはまずいかも。直接名前を出さないことでごまかそう
+				;博霊神社
+				CASE 1 TO 99
+					IF RAND:2 == 1	
+						PRINTFORMW 「博霊の巫女はちゃんと私の教えを守れてるかしら」
+						PRINTFORMW 「あの傍若無人なところを少しは改めているといいのですが…」
+					ELSE
+						PRINTFORMW 「ここの神社はいつ来ても物の怪ばかりいますね」
+						PRINTFORMW 「参拝者は来ないのに住人ばかり増えるってどういうことでしょうか」
+					ENDIF
+				;命蓮寺＠野良で出現場所
+				CASE 100 TO 199
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMW 「ここのお寺は縁起が良いだとかで良く信仰を集めていますね」
+							PRINTFORMW 「きっかけが何であれ、人々が善行を積む手助けとなるなら私は歓迎します」
+						CASE 1
+							PRINTFORMW 「道教は…私の教えに反してるとだけ言っておきます」
+						CASE 2
+							PRINTFORMW 「もしかして貴方も不老不死に興味があるのですか？」
+							PRINTFORMW 「絶対にいけません。あれは人の身には過ぎたる所業です」
+					ENDSELECT
+				;人里＠野良で出現場所
+				CASE 200 TO 299
+					SELECTCASE RAND:3	
+						CASE 0
+							PRINTFORML 「最近この辺りでは勧誘活動が盛んですね。しかも盛況だとか」
+							PRINTFORMW 「それなのに私の話しに耳を傾ける人は少なすぎます」
+							PRINTFORMW 「嘆かわしいことです」
+						CASE 1
+							PRINTFORMW 「…人里にも結構な数の妖怪が闊歩してますね」
+							PRINTFORMW 「人と妖の境も最近は低くなってしまいました」
+						CASE 2
+							PRINTFORMW 「御阿礼の子…元気\@ CFLAG:現在位置 == CFLAG:80:現在位置 ? そうね # にやってるかしら \@…」
+					ENDSELECT
+				;紅魔館
+				CASE 300 TO 399
+					PRINTFORML 「皆が私の教えをちゃんと守っているか見に来ました」
+					PRINTFORMW 「騒霊や妖精などは私の管轄外ですが…」
+					PRINTFORMW 「言いっぱなしで放っておくなんて私には出来ません」
+				;迷いの竹林
+				CASE 400 TO 499
+					PRINTFORML 「反省をしないのも、後悔ばかりしてるのも」
+					PRINTFORMW 「己の罪にきちんと向き合っていない証拠です」
+					PRINTFORMW 「この辺りに住む兎がいい例ですね」
+				;魔法の森
+				CASE 500 TO 599
+					PRINTFORMW 「『盗みや嘘吐きは地獄に落ちますよ』」
+					PRINTFORMW 「かなり分かりやすい脅し文句だと思うのですが」
+					PRINTFORMW 「いくら言ってもまるで聞かない人間もいましてね…」
+				;妖怪の山（山麓）
+				CASE 700 TO 799
+					PRINTFORMW 「相変わらずここの河童達は好き勝手にやってますね」
+					PRINTFORMW 「そして、それを煽る神様にも困ったものです」
+					PRINTFORMW 「お力はあるのですから、相応に落ちついてくださるといいのですが…」
+				;妖怪の山（山頂）
+				CASE 800 TO 899
+					PRINTFORMW 「新聞の内容について一言あってこちらに来ました」
+					PRINTFORMW 「相変わらず事実をぼやかし真実らしいことを大げさに書いていますが」
+					PRINTFORMW 「私の目は誤魔化せません」
+				;地霊殿
+				CASE 900 TO 999
+					PRINTFORMW 「元々が放棄された地区なのにこの辺はずいぶんと栄えていますね」
+					PRINTFORMW 「やはり彼女は管理者として優秀な方です」
+				;月＠死に分岐にして適当に
+				CASE 1000 TO 1099
+					PRINTFORMW 「ヘカーティア様にお会いしたらと思うと緊張します…」
+			ENDSELECT
+		ENDIF
+	;一日一回会話＠雛・クラピ口上構文参考にしてます。
+	;思いつくままに入れたら統一性なくて見づらい
+	ELSEIF TCVAR:30:360 == 0
+		TCVAR:30:360 ++
+		;元日(春1日) プレイ初日は発生しない
+		IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
+			PRINTFORML 「%K30_C_NAME(MASTER)%、新年あけましておめでとうございます」
+			PRINTFORMW 「一年の計は元旦にあり、です。貴方は何か抱負を立てましたか？」
+			IF TALENT:恋人
+				PRINTFORMDW %CALLNAME:MASTER%は恋人の映姫にだけ今年の抱負をそっと耳打ちした……
+					SELECTCASE FLAG:抱負
+						CASE 1
+							PRINTFORML 「……一人より、二人でするほうが……！」
+							PRINTFORMDW 途中まで言いかけて、映姫は真っ赤になってしまった……
+						CASE 2
+							PRINTFORML 「えっ？それは……その……ええっと……」
+							PRINTFORMDW 映姫は困惑している……
+						CASE 3
+							PRINTFORML 「開拓……ですか…………%UNICODE(0x2665)%」
+							PRINTFORMDW 映姫は下腹部をさすりながら黙ってしまった
+							PRINTFORMDW 何か想像して、みるみるうちに顔が赤くなっていく……
+						CASE 4
+							PRINTFORMW 「………お願いします%UNICODE(0x2665)%」
+							PRINTFORMDW お互いの希望に合致した良い抱負だったようだ……
+						CASE 5
+							PRINTFORMW 「………………………………」
+							PRINTFORMW 「………………………………」
+						CASE 6, 9
+							PRINTFORML 「……………本気、なんですね……」
+							PRINTFORMDW 映姫は俯いてしまい表情もよく読み取れない……
+					ENDSELECT
+			ELSE
+				PRINTFORMW 「えっ……教えられないって、どんな抱負を立ててるんですか……」
+			ENDIF
+		;雛祭り(春3日)＠雛口上雛祭りイメージ参考にしました。
+		ELSEIF DAY:2 == 1 && DAY:3 == 3
+			PRINTFORML 「今日は雛祭りですね。女の子の健やかな成長を願うお祭りです」
+			PRINTFORMW 「流し雛の厄を引き受ける為、山の厄神様も頑張ってらっしゃいますよ」
+			PRINTFORMW 「私もお手伝いしたいくらいです。不幸な子供が一人でも減りますように……」
+		;ホワイトデー(春14日)
+		ELSEIF DAY:2 == 1 && DAY:3 == 14
+			PRINTFORML 「ホワイトデーのお返し？ええ、あれば嬉しいですがそれがどうかしましたか？」
+			PRINTFORMW 「…贈り物で一番大切なのは送る相手を想う心、大切にする気持ちです」
+			PRINTFORMW 「もしお返しで困っているなら、まずはその気持を伝えてあげたらどうでしょうか」
+		;例大祭(春25日)
+		ELSEIF DAY:2 == 1 && DAY:3 == 25 && !INRANGE(CFLAG:30:現在位置, 1, 99)
+			PRINTFORML 「博麗神社の例大祭、貴方は見に行きますか？」
+			PRINTFORMW 「私はあまり神社へ行かないので、博麗の巫女がきちんとやっているかが気になります」
+			PRINTFORMW 「噂ではあまり期待できませんが……私の教えを守っていればいいんですが」
+		;七夕(夏7日)
+		ELSEIF DAY:2 == 2 && DAY:3 == 7
+			PRINTFORML 「七夕、彦星と織姫の逢瀬……でも合ってますが、気付いてますか？」
+			PRINTFORMW 「大きな川を隔てて離ればなれ、川を勝手に渡る事はできず、会えるのは一年に一回この時季だけ……」
+			PRINTFORML 「ええ、そうです。三途の川で隔たれた彼岸と此岸の例えそのものです」
+			PRINTFORMW 「もしかしたらこの二人は怠惰が過ぎて離別させられたのではなく、死別したのかもしれませんね」
+		;お盆(夏14日)
+		ELSEIF DAY:2 == 2 && DAY:3 == 14
+			PRINTFORML 「貴方みたいな変わった人はさておき、彼岸と此岸を行き来できるのはこの時季だけです」
+			PRINTFORMW 「おかげでうちのぐうたら船頭もサボる事無く働いています。良いことです」
+			PRINTFORMW 「ただ、私も本当なら忙しいはずなんですが、なぜか手が空いてるんです」
+			PRINTFORMW 「本当に何ででしょう。困りました……」
+		;収穫祭(秋27日)
+		ELSEIF DAY:2 == 3 && DAY:3 == 27 && !INRANGE(CFLAG:30:現在位置, 200, 299)
+			PRINTFORML 「里の収穫祭、気になりますね……」
+			PRINTFORMW 「もし秋神様が出ませば人も集まります」
+			PRINTFORML 「人がたくさん集まる時に私が教えを説きにいけば」
+			PRINTFORMW 「たくさんの人が善行を積む手助けになれそうです」
+		;ハロウィン(秋30日)
+		ELSEIF DAY:2 == 3 && DAY:3 == 30
+			PRINTFORML 「今日は外の世界、とある地域でのお盆だと聞いています」
+			PRINTFORMW 「住まう場所や風習がまるで違っても、魂を祀りご先祖を敬う気持ちは変わらないんですね」
+			PRINTFORMW 「だから余計に外の世界の現状を聞くと淋しく思えます。この日の意味を知らない方も多いそうで……」
+		;バレンタインデー(冬14日)＠風習を捏造
+		ELSEIF DAY:2 == 4 && DAY:3 == 14
+			PRINTFORML 「外来人から広まった祭りもすっかり多くなりました。今日もそのうちの一つです」
+			PRINTFORMW 「ただこの祭りの由来誰も知らなくて……いつの間にか贈り物を交換する風習になってますね」
+			PRINTFORML 「ええ、私も部下に贈りましたよ。いつも頑張ってくれる真面目な子には感謝の気持ちと一緒に」
+			PRINTFORMW 「……不真面目なあの子には、たっぷりと『愛』をこめた言葉を贈りました」
+		;クリスマス(冬25日)
+		ELSEIF DAY:2 == 4 && DAY:3 == 25
+			PRINTFORML 「今日は偉大な神の受肉祭だそうです。伝聞なので意味合いが違うかもしれませんが……」
+			PRINTFORMW 「この方が指す『罪』に関して少し伺いましたが、色々考え方の違いを感じさせられます」
+			PRINTFORML 「後学のためもっと学びたいところですが、残念な事に幻想郷では情報が少なくて……」
+			PRINTFORMW 「貸本屋や図書館にも時間があれば行って調べてみたいですね」
+		;大晦日(冬31日)
+		ELSEIF DAY:2 == 4 && DAY:3 == 31
+			PRINTFORML 「今年も今日で終わりです……今年一年、貴方は善行を積めましたか？」
+			PRINTFORMW 「生者の一生は長いようで短いものです。何もしなければあっという間に終わります」
+			PRINTFORML 「だから出来なかった事を後悔してる時間ですら惜しいのですよ。反省だけして次に進みましょう」
+			PRINTFORMW 「来年が貴方にとってより良い年でありますように」
+		;台風
+		ELSEIF FLAG:異常気象 == 9
+			PRINTFORML 「台風近づいています。もうすごい風ですね…」
+			IF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置
+				PRINTFORMW 「今日出歩くのは控えましょうか」
+			ELSEIF 拠点_大家 == 30
+				PRINTFORMW 「是非曲直庁も古い建物なので、ちょっと心配です」
+			ELSEIF FLAG:地主
+				PRINTFORMW 「貴方も畑が心配かもしれませんが、無理をしてはだめですよ」
+			ELSE
+				PRINTFORMW 「%CALLNAME:拠点_大家%さんに何かお手伝いすること無いか、聞いたほうがいいですよ」
+			ENDIF
+		;吹雪,猛吹雪
+		ELSEIF TIME:5 == 9 || FLAG:異常気象 == 10
+			PRINTFORMW 「さすがに寒いですね…貴方は平気なんですか？」
+			PRINTFORMW 「雪かきはまた落ちついてからすれば大丈夫ですよ」
+		;敏感,桃色の風
+		ELSEIF GROUPMATCH(FLAG:異常気象, 1, 2, 3, 4, 5, 6, 8)
+			PRINTFORML 「変な天気ですね……」
+			PRINTFORMW 「何だか身体もふわふわして、落ち着きません……」
+		;パンツ
+		ELSEIF FLAG:異常気象 == 7
+			PRINTFORML 「さっきから空を舞っているあれは一体なんでしょうか…」
+			PRINTFORMW 「天狗の新聞、でもなさそうですし……」
+		;その他季節・時間・天候の会話
+		ELSE
+			SELECTCASE DAY:2
+				;春
+				CASE 1
+					IF RAND:2 == 1
+						PRINTFORML 「春眠暁を覚えず、と言いますが」
+						;起床がPM18からAM4
+						IF !INRANGE(TIME:3 / 60, 4, 18)
+							PRINTFORMW 「夜行性の貴方には関係の無いことですね」
+						;午前中
+						ELSEIF TIME:2 < 3
+							PRINTFORMW 「規則正しい生活を送ってるようで何よりです」
+							SIF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置 && TCVAR:30:373 == -1
+								PRINTFORMW 「…私と一緒に暮らすなら、当然ですね%UNICODE(0x2665)%」
+						;午後
+						ELSE
+							PRINTFORMW 「今朝はしっかり起きられましたか？」
+							PRINTFORML 「貴方はまず規則正しい生活をして」
+							PRINTFORMW 「自分を律することから始めるべきです」
+						ENDIF
+					ELSE
+						;虹=死に分岐
+						IF TIME:7 == 1 
+							PRINTFORMW 「虹…………！」
+							PRINTFORMW 「…いいものを\@ TALENT:恋慕 ? 貴方と一緒に # \@見ることが出来てよかったです」
+						;晴れ
+						ELSEIF TIME:5 < 2
+							PRINTFORMW 「春に咲く花はこんな良い日を迎える為に、冬の寒さをじっと耐えています」
+							PRINTFORMW 「その忍耐力、誰しもが見習うべきだと私は思います」
+						;曇り
+						ELSEIF TIME:5 < 4 
+							PRINTFORMW 「今日はこの時季らしい天気ですが、ちょっと残念です」
+							PRINTFORMW 「せっかく咲いた春の花、暖かい日差しの下が一番合うのですが…」
+						;雨
+						ELSE
+							PRINTFORMW 「春とはいえこんな天気では肌寒く感じますね」
+						ENDIF
+					ENDIF
+				;夏
+				CASE 2
+					IF RAND:2 == 1
+						PRINTFORML 「この服装ですか？ええ、見た目通りとても暑いですよ」
+						PRINTFORMW 「しかしこれが閻魔の制服ですから、きちんと着るだけです」
+						PRINTFORMW 「だらしないところなんて見せられません」
+					;昼間まで
+					ELSEIF TIME:2 < 4
+						PRINTFORMW 「今日も暑くなりそう…」
+						PRINTFORMW 「体調管理はしっかりとしてくださいね」
+					;昼下がり
+					ELSEIF TIME:2 == 4
+						PRINTFORMW 「この時間の暑さが一番身体に堪えます」
+						PRINTFORMW 「夏服とかあっても良さそうですね…」
+					;夕方以降
+					ELSE
+						PRINTFORMW 「今日も一日暑かったけれど」
+						PRINTFORMW 「日も沈んで少しは過ごしやすくなりそうね」
+						SIF !INRANGE(TIME:3 / 60, 4, 18)
+							PRINTFORMW 「…夜行性の貴方が少しだけ羨ましいです」
+					ENDIF
+				;秋
+				CASE 3
+					;処暑
+					IF DAY:3 < 9
+						IF	RAND:2 == 1
+							PRINTFORMW 「まだまだ暑い日が続いてますが、ようやくひと頃よりは落ち着きましたね」
+							PRINTFORMW 「この服装だと余計にそれが実感できます」
+						ELSE
+							PRINTFORML 「もうすぐ蝉の鳴き声も聞き納めですね。聞けなくなるのは残念です」
+							PRINTFORMW 「たとえ命はかなくとも生きる喜びを精一杯に表現している…」
+							PRINTFORMW 「私には鳴き声がそう聞こえてなりません」
+						ENDIF
+					;白露
+					ELSEIF DAY:3 < 16
+						IF	RAND:2 == 1
+							PRINTFORMW 「朝晩とだいぶ過ごしやすくなってきましたね」
+							PRINTFORMW 「読書に勉学、鍛錬と自分を磨くのに良い期間ですよ」
+						ELSE
+							PRINTFORML 「朝晩はすっかり秋の空気になりましたね。でも、気をつけてくださいよ」
+							PRINTFORMW 「これぐらいの時に油断してると真夏の疲れが出てきます」
+							PRINTFORMW 「体調を崩しては満足に善行も積めませんから」
+						ENDIF
+					;秋分
+					ELSEIF DAY:3 < 23
+						IF RAND:2 == 1
+							PRINTFORMW 「そろそろ収穫の季節がやってきますが」
+							IF FLAG:地主
+								PRINTFORMW 「こんなところで油を売っていて大丈夫ですか？」
+							ELSE
+								PRINTFORMW 「もしすることがないなら、秋神様のお手伝いでもしてきたらどうですか？」
+							ENDIF
+						ELSE
+							PRINTFORMW 「そろそろ彼岸花のが咲きますね。私はあの花が好きなんです」
+							PRINTFORMW 「稲穂の黄色と対称的に赤色に染まる風景はとても綺麗ですよね」
+						ENDIF
+					;秋の彼岸
+					ELSEIF DAY:3 == 23
+						PRINTFORML 「貴方はお墓参りには行けないと思いますが」
+						PRINTFORMW 「今日はそういう日なんですから」
+						PRINTFORMW 「ご先祖様への感謝、忘れてはいけませんよ」
+					;お祭り前
+					ELSEIF INRANGE(DAY:3, 24, 26)
+						PRINTFORMW 「収穫祭を前にして人里の皆がなんだかそわそわしています」
+						PRINTFORMW 「おかげでいつも以上に私の話が上の空で困ります…」
+					;ハロウィン前
+					ELSEIF INRANGE(DAY:3, 28, 29)
+						PRINTFORML 「ハロウィンを前にして里の子供たちがすっかり浮かれてしまって…」
+						PRINTFORMW 「しかもなぜか妖怪たちまで一緒に浮かれてます」
+						PRINTFORMW 「そんなにお菓子が欲しいのでしょうか…」
+					;冬目前
+					ELSE
+						PRINTFORMW 「冬の支度は万全ですか？外の世界はどのようにしているかわかりませんが」
+						PRINTFORMW 「ここは幻想郷。生半可な準備では後悔しますよ」
+						SIF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置
+							PRINTFORMW 「…後で一緒に冬物の確認をしましょうね」
+					ENDIF
+				;冬
+				CASE 4
+					;虹 =死に分岐
+					IF TIME:7 == 1 
+						PRINTFORMW 「虹…………！」
+						PRINTFORMW 「…いいものを\@ TALENT:恋慕 ? 貴方と一緒に # \@見ることが出来てよかったです」
+					;ダイヤモンドダスト =死に分岐
+					ELSEIF TIME:7 == 2
+						PRINTFORMW 「周りがキラキラと光って、綺麗ですね…」
+						PRINTFORMW 「私も長年生きてますがほとんど見たことはありません」
+						SIF TALENT:恋慕
+							PRINTFORMW 「それを貴方と一緒に見られるのは幸せですね…」
+					;晴れ
+					ELSEIF TIME:5 < 2
+						PRINTFORMW 「貴重な冬の晴れ間です。貴方には色々片付ける事がありませんか」
+						PRINTFORMW 「それを終わらせてから善行に励みましょう」
+					;薄曇り
+					ELSEIF TIME:5 == 2
+						PRINTFORMW 「このまま晴れてくれるといいんですが」
+						PRINTFORMW 「いくら私でもやっぱり日差しは恋しいものです」
+					;曇り
+					ELSEIF TIME:5 == 3
+						PRINTFORMW 「この時季らしい天気といえばそうなんですが」
+						PRINTFORMW 「どんよりと曇っていると余計に肌寒さを感じます」
+					;雨とみぞれとあられ
+					ELSEIF GROUPMATCH(TIME:5, 4, 5, 6, 12, 13)
+						PRINTFORMW 「雪が積もるのとで、どっちがましかは微妙ですね」
+						PRINTFORMW 「足元が悪くて靴がぐしゃぐしゃになりそうで困ります」
+					;雪
+					ELSEIF INRANGE(TIME:5, 8, 10)
+						PRINTFORMW 「積もる雪も春になれば田畑を潤す大きな恵みとなります」
+						PRINTFORMW 「確かに今は大変ですが自然の恵みに感謝を忘れてはいけませんよ」
+					;霧と霧雪
+					ELSEIF GROUPMATCH(TIME:5, 7, 11)
+						PRINTFORMW 「これだけ視界が悪い時には、貴方も充分に気をつけてくださいね」
+						PRINTFORMW 「気付いたときには妖怪の腹の底…なんて事もあり得ますから」
+					ENDIF
+			ENDSELECT
+		ENDIF
+	ELSE
+		;通常会話をお招き部屋でも使うため別ルーチン
+		CALL K30_TALK_NORMAL
+	ENDIF
+ENDIF
+RETURN 1
+;-------------------------------------------------
+;通常会話
+@K30_TALK_NORMAL
+;-------------------------------------------------
+;恋人＠パターン少ないので1/3で下へ
+IF TALENT:恋人 && RAND:3 != 0
+	SELECTCASE RAND:7
+		CASE 0
+			PRINTFORML 「%CALLNAME:MASTER%は私のどこが好きになったのかしら？」
+			PRINTFORMW 「最初に会った時の印象、私ってあまり良くなかったと思うのよ」
+			PRINTFORML 「…正直私も貴方のこと、胡散臭い人間と見てましたし」
+			PRINTFORMW 「ねえ、教えてくれる？」
+		CASE 1
+			PRINTFORML 「たとえ閻魔と恋人になったからって、嘘つき放題とかないですよ」
+			PRINTFORMW 「そこは贔屓出来ませんから」
+		CASE 2
+			PRINTFORML 「ふふっ……私が人と恋に落ちるなんて、思ってもみなかったけど」
+			PRINTFORMW 「貴方と話しているだけでとても幸せ。何だか不思議ね…」
+		CASE 3
+			PRINTFORML 「この制服私は好きですよ。着ていると身が引き締まります」
+			PRINTFORMW 「………あと」
+			PRINTFORMW 「%CALLNAME:MASTER%に、脱がしてもらう時の……」
+			PRINTFORMW 「解放感が……たまらなくて……%UNICODE(0x2665)%」
+		CASE 4
+			PRINTFORML 「貴方と私では歩む時間が違うけれど」
+			PRINTFORMW 「だからこそこの時間を大切にしないといけません」
+		CASE 5
+			PRINTFORML 「貴方に出会って私もずいぶんと変わったのよ」
+			PRINTFORMW 「他人と同調して誰かに染められるなんてこと、昔の私なら想像もしなかったわ」
+			PRINTFORMW 「でも今ではそれが嬉しくてたまらないの。%CALLNAME:MASTER%、本当にありがとう」
+		CASE 6
+			PRINTFORMW 「満たされる喜びを知ってしまうと、失ってしまうことの恐れにも気付いてしまいます」
+			PRINTFORMW 「それでも、%CALLNAME:MASTER%。貴方に出会えたことは本当に幸せなことなのよ」
+	ENDSELECT
+;恋慕＠1/2で下へ恋人ならここまで
+	ELSEIF TALENT:恋慕 && RAND:2 == 1 || TALENT:恋人
+		SELECTCASE RAND:5
+			CASE 0
+			PRINTFORML 「%K30_C_NAME(MASTER)%ってとてもきれい好きだそうで」
+			PRINTFORMW 「何でも行く先々で掃除されてるとか。良い心掛けですね」
+		CASE 1
+			IF TCVAR:30:361 == 0 && K30_FIND_LOVER() != 2
+				TCVAR:30:361 = 1
+				SELECTCASE TIME:2
+					CASE 1, 2
+						PRINTFORML 「%K30_C_NAME(MASTER)%、今日はどうします？」
+						PRINTFORMW 「お出かけなら、できればついて行きたいけれど…」
+					CASE 3, 4
+						PRINTFORML 「%K30_C_NAME(MASTER)%、良かったらお出かけしません？」
+						PRINTFORMW 「行きたい場所？二人一緒ならどこでも楽しみですよ」
+					CASEELSE
+						PRINTFORML 「あー、もうこんな時間……」
+						PRINTFORMW 「%K30_C_NAME(MASTER)%、\@ GETBIT(CFLAG:30:既成事実, 1) ? 夜もまだ # 話すくらいの \@時間ありますよね？」
+				ENDSELECT
+			ELSE
+				PRINTFORML 「%K30_C_NAME(MASTER)%は此岸と彼岸を行ったり来たりしてるけど」
+				PRINTFORMW 「本当にこれ大丈夫なのかしら……」
+			ENDIF
+		CASE 2
+			PRINTFORMW 「なんで説教ばかりしてるのって、失礼ですね」
+			PRINTFORMW 「……死後の裁きは一回限りの審判。誰にも覆せません」
+			PRINTFORML 「生きているうちに善行を積めば、それだけ罪も減ります」
+			PRINTFORMW 「だから罪が少しでも軽くなるよう、私は教えを説いてます」
+			PRINTFORMW 「どんな罪人でも見捨てるなんてこと、私はしたくないんです」
+		CASE 3
+			PRINTFORML 「死者を裁き地獄へ送る事、それ自体もまた罪なのです」
+			PRINTFORMW 「閻魔でも罪からは逃れられません。まして人間や妖怪ならなおさらです」
+			PRINTFORMW 「だから常に善行を心がけるのですよ」
+		CASE 4
+			PRINTFORML 「この制服を私は気に入ってます」
+			PRINTFORMW 「この服を着て公明正大に振る舞う事を私は誇りに思ってますよ」
+			PRINTFORMW 「…ただ、このスカートってやっぱり短すぎますよね？」
+	ENDSELECT
+;思慕＠1/4で下へ恋慕付いてたらここまでで選ぶ
+ELSEIF (TALENT:思慕 && !RAND:4 ==0) || TALENT:恋慕
+	SELECTCASE RAND:6
+		CASE 0
+			PRINTFORML 「休日？ええ、閻魔にだってお休みはありますよ」
+			PRINTFORMW 「私も是非曲直庁に仕える身ですから。仕事は交代制です」
+			PRINTFORML 「休んでいるように見えないとは心外です」
+			PRINTFORMW 「今の時間だって裁きはお休みで、教えを説く趣味の時間ですよ？」
+		CASE 1
+			PRINTFORML 「死神には自ら人を死に導く存在もいます」
+			PRINTFORMW 「貴方はうちの小町が死神の標準だと思ってませんか？あれは例外」
+			PRINTFORML 「やれば出来る子なんですが、仕事をさぼってはふらふらとして…」
+			PRINTFORMW 「全く困ったものです」
+		CASE 2
+			PRINTFORML 「なるほど、きちんと教養を積めばどんな人間も彼岸へ行き帰りできると……」
+			PRINTFORMW 「………うん？」
+		CASE 3
+			PRINTFORML 「久侘歌は真面目に仕事をこなし、気配りもできる本当に良い子です」
+			PRINTFORMW 「無理を言って困らせたりしないで下さいね」
+		CASE 4
+			PRINTFORML 「畜生界には立ち入らない方が賢明です。どんな影響があるか分かりませんよ？」
+			PRINTFORMW 「……でも平気で彼岸に出入りする貴方には関係ないのかしら」
+		CASE 5
+			PRINTFORML 「たまには褒めてもらいたいと言われても困りますね」
+			PRINTFORMW 「貴方みたいに毎日ふらふらしてる人を褒める…うーん……」
+			PRINTFORMW 「褒める…労う……あっ、渡せる賞ならありますが…」
+			PRINTFORMW 「罪深賞、いりますか？」
+	ENDSELECT
+ELSE
+	SELECTCASE RAND:8
+		CASE 0
+			PRINTFORML 「お説教ばかり？私は正しい道の在り方を説くだけです」
+			PRINTFORMW 「罪を重ねる疚しさがあるからこそ、それが説教に聞こえるのですよ」
+		CASE 1
+			IF FLAG:地主
+				PRINTFORML 「貴方、きちんと畑の手入れはしてますか？
+			ELSE
+				PRINTFORML 「貴方、きちんと仕事に就いてますか？」
+			ENDIF
+			PRINTFORMW 「私には毎日ふらふらしているようにしか見えませんが」
+		CASE 2
+			IF 拠点_大家 == 30 || 拠点_大家 == 66
+				PRINTFORML 「できれば貴方には引っ越してもらいたいところですが…」
+				PRINTFORMW 「彼岸に住むだなんてどんな影響があるか分かりませんから」
+			ELSE
+				PRINTFORML 「貴方、ちゃんと家主の%CALLNAME:拠点_大家%さんに感謝を伝えてますか？」
+				PRINTFORML 「仕事を手伝うなどやれることはいくらでもあります」
+				PRINTFORMW 「少なくとも挨拶くらいは毎日しないとダメですよ」
+			ENDIF
+		CASE 3
+			PRINTFORML 「………そうですか。外の世界は最近そんなことに」
+			PRINTFORMW 「嘆かわしい。私が直接教えを説きに行きたいぐらいです」
+		CASE 4
+			PRINTFORML 「私は舌を抜いたりしません。それは別の閻魔様のおはなしです」
+			PRINTFORML 「代わりに私はこの棒を使います。これに打たれると罪の重さに痛みが比例しますから……」
+			PRINTFORMW 「舌を抜かれるより辛いかもしれませんよ」
+		CASE 5
+			PRINTFORML 「貴方、きちんと自分の部屋を掃除出来てますか？」
+			PRINTFORMW 「身の回りから片付けるのも、立派な善行ですよ」
+		CASE 6
+			PRINTFORML 「貴方は今が良ければいいやと思って日々を過ごしていませんか」
+			PRINTFORML 「人間は死んでからの方がずっと長い時間を過ごすのです」
+			PRINTFORMW 「今は理解出来なくても、死後の準備をする為に善行を積まなければいけません」
+		CASE 7
+			PRINTFORML 「私にわざわざ話しかけるなんて、もしかして貴方……」
+			PRINTFORMW 「そんなに私に教えを聞きたいのですね。実に良い心掛けです」
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;301,お茶を淹れる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_301
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_301
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_301_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_301_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;初回
+	IF FIRSTTIME(SELECTCOM)
+		TCVAR:30:370 ++
+		PRINTFORMW 「私にお茶……？お供え物のかわりですか？」
+		PRINTFORML 「閻魔に物を施しても、意味はありません」
+		PRINTFORMW 「日頃お世話になってる方へお手伝いするほうが余程の善行ですよ？」
+		PRINTFORMW 
+		PRINTFORML 「……こう言いたいのですね。私の教えを聞きたいので」
+		PRINTFORMW 「お茶で喉を潤してから、十二分に話してくれ、と」
+		PRINTFORMW 「それならば良い心掛けです。頂きましょう」
+		PRINTFORMW 
+		;お茶淹れ失敗
+		IF TFLAG:193 == -1
+			PRINTFORML 「……ん。……。……苦すぎます」
+			PRINTFORML 「人様にきちんと出したことはありますか？」
+			PRINTFORMW 「もてなしの心は大変結構ですが、そのための練習や努力は必要です」
+			PRINTFORML 「蒔かぬ種は生えてはきません。きちんと努力を続けることで…………」
+			PRINTFORMDW 映姫のお説教が始まった…
+		;それ以外(=成功 or 大成功)
+		ELSE
+			PRINTFORML 「……ほう。上出来ですね」
+			PRINTFORML 「………ごちそうさまでした」
+			PRINTFORMW 「これはぜひお礼をしなければいけません」
+			PRINTFORML 「では貴方が成すべき善行についてお話ししましょう。そもそもですね……」
+			PRINTFORMDW 映姫のお説教が始まった…
+		ENDIF
+	;二回目以降
+	ELSE
+		;酔いどれ以上
+		IF K30_DRUNK() > 1
+			IF RAND:2 == 1
+				PRINTFORMW 「ありがとう、よいざましね…」
+			ELSE
+				PRINTFORMW 「ちょっとのみすぎたわね…」
+			ENDIF
+		ELSEIF TALENT:恋慕
+				;お茶入れ大成功
+			IF TFLAG:193 == 1
+				PRINTFORML 「ありがとうございます。とても美味しいですよ」
+				PRINTFORMW 「ふふふっ……私の好みに合わせてますね」
+				;お茶淹れ失敗
+			ELSEIF TFLAG:193 == -1
+				PRINTFORML 「んっ、あら……？ちょっと薄い……？」
+				;それ以外(=成功)
+			ELSE
+				TCVAR:30:370 ++
+				IF TCVAR:30:370 == 1
+					PRINTFORML 「ちょうど喉が渇いていたんです。気付きました？」
+					PRINTFORMW 「……ふぅ。これはお礼をしなきゃだめですね」
+					PRINTFORMW 「私が出来ることといえば、やっぱりこれでしょうか」
+					CALL K30_LECTURE_BENEFIT
+				ELSE
+					PRINTFORMW 「ふふっ、貴方の淹れたお茶なら何度でも頂くわ」
+				ENDIF
+			ENDIF
+		ELSEIF TALENT:思慕
+				;お茶入れ大成功
+			IF TFLAG:193 == 1
+				PRINTFORML 「……見事なお点前ですね。ごちそうさまです」
+				PRINTFORMW 「ここまで美味しさを引き出すのに、ずいぶん努力してらっしゃるかと」
+				PRINTFORMW 「良い心掛けです」
+				;お茶淹れ失敗
+			ELSEIF TFLAG:193 == -1
+				PRINTFORML 「ん…？ずいぶんと苦いお茶がでてきましたね」
+				PRINTFORMW 「失敗ですか？確かに失敗は誰にでもあることです」
+				PRINTFORMW 「それが許されない時に備え、何事も日々の精進が必要ですよ」
+				;それ以外(=成功)
+			ELSE
+				TCVAR:30:370 ++
+				IF TCVAR:30:370 == 1
+					PRINTFORML 「ちょうど喉が渇いていたので助かります」
+					PRINTFORMW 「……ふぅ。これはお礼をしなければいけませんね」
+					PRINTFORMW 「ごちそうさまです。ではちょっと聞いてもらえますか」
+					CALL K30_LECTURE_BENEFIT
+				ELSE
+					PRINTFORMW 「おや、何杯もありがとうございます」
+				ENDIF
+			ENDIF
+		ELSE
+				;お茶入れ大成功
+			IF TFLAG:193 == 1
+				PRINTFORML 「良いお点前です」
+				;お茶淹れ失敗
+			ELSEIF TFLAG:193 == -1
+				PRINTFORML 「ふむ、外来人はこのようなお茶も飲む習慣があるんですね」
+				PRINTFORMW 「あら、違います？ただの失敗？」
+				PRINTFORMW 「…余計に駄目ですね」
+				;それ以外(=成功)
+			ELSE
+				TCVAR:30:370 ++
+				IF TCVAR:30:370 == 1
+					PRINTFORML 「貴方がお茶をだし、私が善行について教授する。うん、良い関係が築けました」
+					PRINTFORMW 「ふぅ…では始めましょうか」
+					CALL K30_LECTURE_BENEFIT
+				ELSE
+					PRINTFORMW 「すみません。頂いてばっかりで」
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;302,スキンシップ＠ナズ構文コピペです
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_302
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_302
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_302_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_302_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;初回
+	IF FIRSTTIME(SELECTCOM)
+		PRINTFORML 「……私と触れ合いたい……？」
+		PRINTFORMW 「…………？」
+		PRINTFORMDL 映姫は呆れたといった様子で%CALLNAME:MASTER%を見ている。
+		PRINTFORML 「…私は願掛け地蔵ではないので、触って御利益なんてありません」
+		PRINTFORMW 「そもそも女性へみだりに触れようとは、感心しませんね」
+		PRINTFORMW 「その罪の重さ、身に沁みますよ？」
+		PRINTFORMDW 映姫は悔悟棒を持ち直した。
+	;二回目以降
+	;◆怒り
+	ELSEIF CFLAG:ブチギレ
+		PRINTFORMW 「……今すぐに断罪されたいと？」
+	;◆お招き部屋とラブホ
+	ELSEIF (CFLAG:TARGET:現在位置 == 連れ込み宿 || CFLAG:TARGET:現在位置 == ラブホ || CFLAG:TARGET:現在位置 == OMANEKIBEYA())
+		IF TFLAG:193 == -1 && CFLAG:30:現在位置 == OMANEKIBEYA()
+			PRINTFORMDL …スキンシップを始める直前に部屋をノックする音が聞こえた
+			PRINTFORMDW 「四季様～この書類で伺いたいことが～……」
+			PRINTFORMW 「……は、はい！今出ますから！」
+			PRINTFORMDW 閻魔様の仕事はとても大変そうだ…
+		ELSEIF K30_DRUNK() > 1
+			PRINTFORMW 「%K30_C_NAME(MASTER)%～、んふふふふ～っ♪」
+			PRINTFORMDW 酔っ払った映姫は%CALLNAME:MASTER%に\@ TALENT:恋慕 ? 抱きついたまま離れて # もたれかかって動いて \@くれない…
+		ELSEIF TALENT:恋人
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMDL %CALLNAME:MASTER%は映姫をくすぐってみた。
+					PRINTFORMW 「きゃっ！ちょ、ちょっと…くすぐっ、きゃっ、きゃはは…」
+					PRINTFORMW 「えいっ……お返しよ♪」
+					PRINTFORMDW 映姫もやり返しきたので、しばらく子供のようにじゃれ合った…
+				CASE 1 
+					PRINTFORMDL %CALLNAME:MASTER%は映姫の手を握り、じっと見つめてみた
+					PRINTFORMW 「急にどうしたんですか？今さらこんなことで恥ずかしがったりは……」
+					PRINTFORMDW さらに映姫と指を絡み合わせるように手を握り直し、愛の言葉もささやいてみた…
+					PRINTFORMW 「……ごめん…なさい。やっぱり、貴方には…かなわないわ……」
+					
+				CASE 2
+					PRINTFORMW 「ねえ、%CALLNAME:MASTER%…ここ、いいかしら？」
+					PRINTFORMDW 映姫は椅子に腰掛けた%CALLNAME:MASTER%の膝の上に座ってきた
+					PRINTFORML 「ふふっ……こうしていると、とっても落ち着くの……」
+					PRINTFORMDW ほのかに甘い映姫の香りが%CALLNAME:MASTER%の鼻をくすぐった……
+					IF BASE:MASTER:勃起 > 1000
+						PRINTFORMW 「でも、どうしましょうか……貴方は、落ち着かないようね……%UNICODE(0x2665)%」
+						PRINTFORMDW 尻にあたる固い感触に気付き、映姫が艶然と微笑みかける…
+					ENDIF
+			ENDSELECT
+		;恋慕
+		ELSEIF TALENT:恋慕
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMDL %CALLNAME:MASTER%は映姫の腰をマッサージしてあげた 
+					PRINTFORMDW ………
+					PRINTFORMDL ……
+					PRINTFORMW 「ん～気持ちいい…」
+					PRINTFORMW 「ここ最近も仕事は増えていく一方で…」
+				CASE 1 
+					PRINTFORML 「%CALLNAME:MASTER%さん、ここでだったら遠慮なく甘えてもらっていいですよ」
+					PRINTFORMW 「それに……そうしてくれないと、私もちょっと物足りなくて…」
+				CASE 2
+					PRINTFORMDW %CALLNAME:MASTER%は映姫の耳に息を吹きかけてみた。
+					PRINTFORML 「きゃっ…！？……もう、見られてないからってやりすぎよ……」
+					PRINTFORMDW そうは言いつつも、映姫は満更でもない様子だ…。
+			ENDSELECT
+		;思慕
+		ELSEIF TALENT:思慕
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「こんなこと楽しいんですか？………楽しそうですね………」
+					PRINTFORMDW 映姫はあきれてはいるが振り払う素振りはない。
+				CASE 1 
+					PRINTFORMDL %CALLNAME:MASTER%は映姫の手を握ってみた。
+					PRINTFORMW 「ええ、まあこれくらいなら…」
+				CASE 2 
+					PRINTFORMW 「きゃっ……もう、なにするんですか！」
+					PRINTFORMDL 映姫が悔悟棒でペシペシと叩いてきた。
+					PRINTFORMDW 何も書かれてなかったので、痛くなかった。
+			ENDSELECT
+		;陥落なし
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「…気が済みましたか？」
+					PRINTFORMDW 映姫は%CALLNAME:MASTER%に手を握られても無反応だった
+				CASE 1 
+					PRINTFORMDW %CALLNAME:MASTER%は映姫の肩を抱こうとしたが、さっと距離を取られた…
+				CASE 2 
+					PRINTFORMW 「ここで人を呼べばすぐに誰か来ます」
+					PRINTFORMW 「こんなことをする罰もすぐ受けられますがいいんですか？」
+			ENDSELECT
+		ENDIF
+	;◆デート中
+	ELSEIF CHK_DATENOW(CFLAG:TARGET:デート中)
+		;恋人
+		IF TALENT:恋人
+			IF K30_DRUNK() > 1
+				PRINTFORMW 「%CALLNAME:MASTER%～、こんなことして、みんなみてますよ～%UNICODE(0x2665)%」
+				PRINTFORMW 「あっ、それとも～みせつけたいの～？」
+				PRINTFORMW 「んふふっ、わたしもそ～なの～%UNICODE(0x2665)%」
+			ELSEIF TFLAG:193 == 1
+				PRINTFORMDL 映姫の方から積極的に抱きついてきた…
+				PRINTFORMW 「ふふっ、たまにはお返ししないとね？」
+				PRINTFORMW 「愛するもの同士が仲睦まじいこと」
+				PRINTFORMW 「これも立派な善行ですよ」
+			ELSEIF TFLAG:193 == -1
+				PRINTFORMW 「……ごめんなさい、やっぱり…恥ずかしい…顔…見ないで…」
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMDW %CALLNAME:MASTER%は映姫の髪を撫でた。
+						PRINTFORMW 「……ふふふ%UNICODE(0x2665)%」
+					CASE 1
+						PRINTFORMDW %CALLNAME:MASTER%は映姫の手を取って恋人つなぎをした。
+						PRINTFORMW 「これ…すごい恥ずかしい……けど…やめないで…%UNICODE(0x2665)%」
+					CASE 2
+						PRINTFORMDW %CALLNAME:MASTER%は映姫と腕を組んだ。
+						PRINTFORMW 「ねぇ、あっちの方も見に行きましょう！」
+						PRINTFORMDW 映姫はずいぶんとはしゃいでいる。
+				ENDSELECT
+			ENDIF
+		;恋慕
+		ELSEIF TALENT:恋慕
+			IF K30_DRUNK() > 1
+				PRINTFORMW 「%CALLNAME:MASTER%さ～ん、ぎゅ～ってしてくれるの？ぎゅ～って%UNICODE(0x2665)%」
+				PRINTFORMW 「うふふふっ、じゃぁ、わたしからも～、ぎゅ～っ%UNICODE(0x2665)%」
+				PRINTFORMDW 映姫がハグし返してくれた…
+			ELSEIF TFLAG:193 == 1
+				PRINTFORMDL 珍しく映姫の方から積極的に抱きついてきた。
+				PRINTFORMW 「ふふっ、私だってこういうこと出来るんですよ」
+					SIF TALENT:MASTER:恋人
+					PRINTFORMW （だから今だけは、私だけを恋人に…）
+			ELSEIF TFLAG:193 == -1
+			PRINTFORMW 「……ごめんなさい、やっぱり…恥ずかしい…顔…見ないで…」
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMDL %CALLNAME:MASTER%は映姫の髪を撫でた。
+						PRINTFORMW 「ふふ、やっぱり気になります？この髪型」
+						PRINTFORMW 「私は結構気に入ってるんですよ」
+					CASE 1
+						PRINTFORMDW %CALLNAME:MASTER%は映姫の手を取って恋人つなぎをした。
+						PRINTFORMW 「これは…すごい…恥ずかしいですね…」
+					CASE 2
+						PRINTFORMDW %CALLNAME:MASTER%は映姫と腕を組んだ
+						PRINTFORMW 「……このまま向こうまで歩きましょうか」
+				ENDSELECT
+			ENDIF
+		;思慕
+		ELSEIF TALENT:思慕
+			IF K30_DRUNK() > 1
+				PRINTFORML 「%CALLNAME:MASTER%さん、きょうはとくべつよ～」
+				PRINTFORMW 「ほらっ、あたま、だしなさいっ！」
+				PRINTFORML 「んふふふ♪…いいこ、いいこ…」
+				PRINTFORMDW 映姫がなぜか頭を撫でてくれた…
+			ELSEIF TFLAG:193 == 1
+				PRINTFORMW 「しょうがないですね。今だけですよ」
+			ELSEIF TFLAG:193 == -1
+				PRINTFORMW 「……親しき仲にも礼儀あり、です」
+			ELSE
+				SELECTCASE  RAND:3
+					CASE 0
+						PRINTFORMW 「人目、気になりませんか？」
+					CASE 1
+						PRINTFORMW 「これ、\@ DAY:2 == 2 ? 暑い # 歩きづらい \@だけですよ…」
+					CASE 2
+						PRINTFORMW 「…誰にでも……こういうことしてるんですよね？」
+				ENDSELECT
+			ENDIF
+		ELSE
+			IF K30_DRUNK() > 1
+				PRINTFORML 「あなた、よっぱらわせて、さわってくるなんて」
+				PRINTFORMW 「とんでもないつみびとです、しっかりおしえをといてあげなきゃだめですね」
+			ELSEIF TFLAG:193 == 1
+				PRINTFORMW 「あまりベタベタされても…その…」
+				PRINTFORML 「いや…じゃなくて…」
+				PRINTFORMW 「見られたら…恥ずかしいので…」
+			ELSEIF TFLAG:193 == -1
+				PRINTFORMW 「………節度をわきまえなさい」
+			ELSE
+				IF RAND:2 == 0
+					PRINTFORML 「はぁ…。ではこの一回で…」
+					PRINTFORMW 「…これで満足しましたか？」
+				ELSE
+					PRINTFORMW 「……あんまり…こういうことは慣れてないので……」
+				ENDIF
+			ENDIF
+		ENDIF
+	ELSE
+		;恋人
+		IF TALENT:恋人
+				;浴場
+			IF BATHROOM(CFLAG:現在位置)
+				IF K30_DRUNK() > 1
+				;成功
+				ELSEIF TFLAG:193 == 1
+					PRINTFORMW 「きゃっ……お背中これじゃあ流せませんよ」
+					PRINTFORMW 「あぅぅ、どこを触ってるんですか、もう……%UNICODE(0x2665)%」
+				;失敗
+				ELSEIF TFLAG:193 == -1
+					PRINTFORMW 「きゃっ…もう…手つき、いやらしいわ」
+					PRINTFORMDW 映姫にピシャリと手をはたかれた。
+				;標準
+				ELSE
+					IF RAND:3 == 0 
+						PRINTFORMDL 石鹸をたっぷり泡立てて、映姫の身体を手で直接洗った。
+						PRINTFORMW 「ちょっ、と…これ、もうのぼせそう…%UNICODE(0x2665)%」
+					ELSE
+						PRINTFORMW 「ふふ、気持ちいい…」
+					ENDIF
+				ENDIF
+			ELSE
+				;成功
+				IF K30_DRUNK() > 1
+					PRINTFORMW 「%CALLNAME:MASTER%～、こんなことして、みられちゃいますよ～っ%UNICODE(0x2665)%」
+					PRINTFORMW 「あっ、それとも～みせつけたいの～？」
+					PRINTFORMW 「んふふっ、わたしもそ～なの～%UNICODE(0x2665)%」
+				ELSEIF TFLAG:193 == 1
+					PRINTFORMW 「んっ……」
+					PRINTFORMDW 映姫は後ろから抱き付いてくると背中に顔をうずめてきた。
+					PRINTFORMW 「もう少し…このまま……」
+				;失敗
+				ELSEIF TFLAG:193 == -1
+					PRINTFORMDW 映姫は%CALLNAME:MASTER%をやんわりと押し留めた。
+					PRINTFORMW 「……親しき仲にも礼儀あり、です」
+				;標準
+				ELSE
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMDL %CALLNAME:MASTER%は映姫の肩を揉んであげた 
+							PRINTFORML 「最近肩こりも減ったんです」
+							PRINTFORMW 
+							PRINTFORMW 「ん？いえ、仕事の量はそんなに減ってませんよ」
+							PRINTFORMW 「ほら、その、身体の隅々まで…揉みほぐしてくれる方が…」
+						CASE 1
+							PRINTFORMDL %CALLNAME:MASTER%は映姫の髪に触れた。
+							PRINTFORMW 「気付きました？以前より手入れに気遣ってるんですよ」
+						CASE 2 
+							PRINTFORMDL %CALLNAME:MASTER%は映姫の脇腹をつついてみた。
+							PRINTFORMW 「きゃっ！……もう、急になにするんです」
+							PRINTFORMW 「か、可愛い反応だなんて言われても……」
+					ENDSELECT
+				ENDIF
+			ENDIF
+		;恋慕
+		ELSEIF TALENT:恋慕
+			;浴場
+			IF BATHROOM(CFLAG:現在位置)
+				IF K30_DRUNK() > 1
+				ELSEIF TFLAG:193 == 1
+					PRINTFORML 「背中を流すまではいいんですが」
+					PRINTFORMW 「あまりこちらを見ないでください…」
+				ELSEIF TFLAG:193 == -1
+					PRINTFORMW 「ひっ…一人で…洗えますから！」
+					PRINTFORMDW 映姫にピシャリと手をはたかれた。
+				ELSE
+					IF RAND:3 == 0 
+						PRINTFORML 「く、くすぐったいですね、これ」
+						PRINTFORMW 「変な所触ったら…だめですよ」
+					ELSE
+						PRINTFORMW 「ま、前は結構です！自分で洗えます！！」
+					ENDIF
+				ENDIF
+			ELSE
+				IF K30_DRUNK() > 1
+					PRINTFORMW 「%CALLNAME:MASTER%さ～ん、ぎゅ～ってしてくれるの？ぎゅ～って%UNICODE(0x2665)%」
+					PRINTFORMW 「うふふふっ、じゃぁ、わたしからも～、ぎゅ～っ%UNICODE(0x2665)%」
+					PRINTFORMDW 映姫がハグし返してくれた…
+				;失敗
+				ELSEIF TFLAG:193 == -1
+					PRINTFORMW 「……親しき仲にも礼儀あり、です」
+				;成功	
+				ELSEIF TFLAG:193 == 1
+					PRINTFORMDW %CALLNAME:MASTER%は映姫の頬に触れた。
+					PRINTFORMW 「あ、あの……恥ずかし…い……何を…」
+				ELSE
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMDW 映姫はびくっと肩を震わせたが、その後は大人しく撫でられた
+						CASE 1 
+							PRINTFORMW 「まるで、恋人同士ですね…」
+							PRINTFORMW （\@ TALENT:MASTER:恋人 ? でも、貴方にはもうあの人が… # もしかして…私を…？ \@）
+						CASE 2
+							PRINTFORMDL %CALLNAME:MASTER%は映姫の肩を揉んだ。
+							PRINTFORMDW 仕事の疲れか映姫はひどく肩がこっている
+							PRINTFORMW 「…考え込むことが、最近多くて…」
+							PRINTFORMDW 一言だけ言うと、後は黙ってしまった。
+					ENDSELECT
+				ENDIF
+			ENDIF
+		;思慕
+		ELSEIF TALENT:思慕
+			IF K30_DRUNK() > 1
+				PRINTFORML 「%CALLNAME:MASTER%さん、きょうはとくべつよ～」
+				PRINTFORMW 「ほらっ、あたま、だしなさいっ！」
+				PRINTFORML 「んふふふ♪…いいこ、いいこ…」
+				PRINTFORMDW 映姫がなぜか頭を撫でてくれた…
+			ELSEIF TFLAG:193 == -1
+				PRINTFORML 「…親しみと馴れ馴れしいを区別できてますか？」
+				PRINTFORMW 「はっきり言って、不愉快です」
+				CALL K30_LECTURE_CHECK(24 + RAND:10, 1)
+			ELSEIF TFLAG:193 == 1
+				PRINTFORMDL 不意をついて映姫をくすぐってみた。
+				PRINTFORMW 「え、ちょっ…ちょっと…ふふっ…くすぐったい…きゃははっ…」
+				PRINTFORMW 「…………い、今のは、忘れてください…」
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「楽しいんですか？………楽しそうですね………」
+						PRINTFORMDW 映姫はあきれてはいるが振り払う素振りはない。
+					CASE 1 
+						PRINTFORMDL %CALLNAME:MASTER%は映姫の手を握ってみた。
+						PRINTFORMW 「ええ、まあこれくらいなら…」
+					CASE 2 
+						PRINTFORMW 「きゃっ……もう、なにするんですか！」
+						PRINTFORMDL 映姫が悔悟棒でペシペシと叩いてきた。
+						PRINTFORMDW 何も書かれてなかったので、痛くはなかった。
+				ENDSELECT
+			ENDIF
+		;陥落なし
+		ELSE
+			IF K30_DRUNK() > 1
+				PRINTFORML 「あなた、よっぱらわせて、さわってくるなんて」
+				PRINTFORMW 「とんでもないつみびとです、しっかりおしえをといてあげなきゃだめですね」
+			ELSEIF TFLAG:193 == -1
+				PRINTFORMDL 悔悟棒で手を打ち据えられた。
+				PRINTFORML 「私も欲そのものは否定しません」
+				PRINTFORMW 「けれど…」
+				PRINTFORMW 「欲望の赴くまま動くのは大きな罪です」
+				CALL K30_LECTURE_CHECK(29 + RAND:10, 1)
+			ELSEIF TFLAG:193 == 1
+				PRINTFORMW 「親しみやすい閻魔なんて、居ても困るでしょうに」
+				PRINTFORMW 「…しかたありません。少しだけ許可します」
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「…気が済みましたか？」
+						PRINTFORMDW 映姫は%CALLNAME:MASTER%に手を握られても無反応だった
+					CASE 1 
+						PRINTFORMDW %CALLNAME:MASTER%は映姫の肩を抱こうとしたが、さっと距離を取られた…
+					CASE 2 
+						PRINTFORMW 「閻魔に媚びを売っても罪は軽くなりません」
+						PRINTFORMW 「むしろ心証は最悪ですが良いのですか？」
+				ENDSELECT
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;303,謝る
+;TFLAG:193(2=菓子折成功 1=大成功 0=成功 -1=失敗 -2=菓子折失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_303
+;成否判定＠閻魔様は徳が高いのできちんと謝れば許してくれる(=1/2で強制成功)
+;菓子折りも返してくれる。ただし私情が交じる(思慕がつく)と通常になる
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+IF  !TALENT:恋慕 && !TALENT:思慕 && RAND:2 == 1 && MARK:30:反発刻印 == 1
+	TFLAG:192 = 1
+ELSE
+	TFLAG:192 = 0
+ENDIF
+@M_KOJO_MESSAGE_COM_K30_303
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_303_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_303_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 2, 1
+			;謝るようなことをしたフラグ
+			TCVAR:30:372 = 0
+			PRINTFORML 「分かりました。謝罪を受け入れましょう」
+			PRINTFORMW 「『罪を犯すことを認めてはならない』なんて言い出したら」
+			PRINTFORML 「それでは誰も生きてはいけません」
+			PRINTFORMW 「罪を反省し善行を積むことで罪を打ち消しなさい」
+			PRINTFORMW 「それがこの謝罪における誠意というものですよ」
+			PRINTFORMW 「よいですね？」
+			IF TFLAG:193 == 2
+				PRINTFORML 
+				PRINTFORMW 「…それと、この菓子折りなんですが」
+				IF TALENT:恋慕 || TALENT:思慕
+					PRINTFORML 「こちらは二人で一緒に食べませんか？」
+					PRINTFORMW 「それと、食べながらで構いませんので」
+					PRINTFORML 「私が%TEXTR("反省/誠意/善行/謝罪")%ついてしっかり教えてあげますから」
+					PRINTFORMW 「ちゃんと聞くのですよ」
+					PRINTFORMDW …しっかりとお説教をされた。
+				ELSE
+					PRINTFORMW 「受け取るわけにはいきません。お返しします」
+					PRINTFORMW 「閻魔がもので釣られた、なんて言われたら大変ですから」
+					ITEM:菓子折り ++
+				ENDIF
+			ENDIF
+		CASE 0
+			TCVAR:30:372 = 0
+			PRINTFORML 「素直に謝ることは勇気のいることですし」
+			PRINTFORMW 「謝るという行為自体も善行に数えられます」
+			PRINTFORMW 「今回はそれに免じて許してあげましょう」
+			PRINTFORML 「大事なのは同じ罪を繰り返さないこと」
+			PRINTFORMW 「もうあのような事は止めてください」
+			PRINTFORMW 「よいですね？」
+		CASEELSE
+			IF MARK:30:反発刻印 >= 2
+				PRINTFORMW 「貴方の所為は我慢の限界を越えています」
+				PRINTFORMW 「謝罪は言葉でなく行動で示してください」
+				PRINTFORMW 「どうすればいいかは自分で考えることです」
+			ELSEIF TALENT:恋慕 || TALENT:思慕
+				PRINTFORML 「………………………………」
+				PRINTFORMW 「……困りました」
+				PRINTFORML 「閻魔が言っていいことではないんですが」
+				PRINTFORMW 「貴方の罪は打ち消されました、けれど」
+				PRINTFORML 「私の気持ちが貴方を許せません」
+				PRINTFORMW 「白黒はっきりつけられないんです」
+				PRINTFORMW 「少し…時間をおいてもらっていいですか…」
+			ELSE
+				PRINTFORML 「許しを乞うにも誠意が足りません」
+				PRINTFORMW 「貴方からの謝罪、今は受けられません」
+			ENDIF
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;304,仕事を手伝う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:350(仕事内容(JOB_仕事内容.ERB参照のこと
+;TCVAR:手伝えない(=2 手伝っても早くは終わらない、時間停止中不可 永琳の診察等)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_304
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_304
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_304_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_304_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	;通常
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;305,膝枕してもらう
+;TFLAG:193(-5=MASTERがTARGETよりも巨体の場合(TALENT:MASTER:体型 > TALENT:体型 + 2) 1=大成功 0=成功 -1=失敗)(-5以外は地の文分岐無し)
+;ABL:親密(6以上=顔をのぞき込みながら頭を撫でてくれる 3以上=ただ頭を撫でてくれる 2以下=縮こまっている)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_305
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_305
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_305_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_305_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:318 == 1
+		PRINTFORMW 「……我慢も限界にきそうです」
+	ELSEIF TALENT:TARGET:妊娠
+	ELSEIF K30_DRUNK() > 1
+	ELSE
+		IF ABL:TARGET:親密 > 2
+			IF TALENT:恋人
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMDL ふと思いついて%CALLNAME:MASTER%はうつ伏せになってみる。
+						PRINTFORMDW 映姫の甘い香りを顔面いっぱいに受け止めた……
+						SIF PALAM:潤滑 > PALAMLV:2
+							PRINTFORMDL さらに欲情の蜜が放つ芳醇な香りも十分に堪能した……
+						PRINTFORMW 「な、何やってるの！！恥ずかしいから…やめて……」
+					CASE 1	
+						PRINTFORMDL ふと頭を撫でていた手が止まり、映姫は首すじと耳元を撫でてきた。
+						PRINTFORMW 「ふふっ、どうです…気分は落ち着きますか？それとも……%UNICODE(0x2665)%」
+					CASE 2
+						PRINTFORML 「……愛しい人を見守るのは、私も心が落ち着きます」
+						PRINTFORMDW 映姫はめったに見せない柔和な笑顔を浮かべている
+				ENDSELECT
+			ELSEIF TALENT:恋慕
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「……こんな姿勢ですし、たまには昔話なんて聞いてもらえますか？」
+						PRINTFORMW 「ええ、まだ私が地蔵だった頃の話です」
+						PRINTFORMW 「そうですね、あれは確か十王の皆様に会う少し前………」
+					CASE 1	
+						PRINTFORML 「ええ、甘やかすのもたまにはいいでしょう」
+						PRINTFORMW 「……甘えられるというのも悪くはありませんね」
+					CASE 2
+						PRINTFORML 「私に癒やしを求めるなんて、本当に貴方は変な人です」
+						PRINTFORMW 「……ダメとは言ってませんよ。もう少しこうしていましょうか」
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「……お疲れですか？」
+					CASE 1	
+						PRINTFORMW 「……ええ、たまには甘やかすのもいいでしょう」
+					CASE 2
+						PRINTFORMW 「……この姿勢なら、私のお話しから逃げられませんね？」
+				ENDSELECT
+			ENDIF
+		ELSE
+			IF K30_BE_SEEN()
+				PRINTFORMW 「見られてますし、すぐにでもやめたいんですが……」
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「……そろそろ気が済みましたか？」
+					CASE 1
+						PRINTFORMW （……気まずいわね）
+					CASE 2
+						PRINTFORMW 「……こんな事する必要ありますか？」
+				ENDSELECT
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;306,お腹を撫でる
+;TFLAG:193(1=ABL:親密6以上かつ妊娠時 0=成功 -1=ABL:親密5以下)
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_306
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_306_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_306_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+;時間停止
+	IF FLAG:時間停止
+		RETURN 1
+	ENDIF
+	;初回/
+	IF FIRSTTIME(SELECTCOM)
+		PRINTFORML 「貴方、その手をすぐに引っ込めないと」
+		PRINTFORMW 「己の腹さえ触れなくなりますよ？」
+		PRINTFORMDW 映姫は%CALLNAME:MASTER%の手を振り払った。
+	ELSEIF CFLAG:睡眠 || TCVAR:泥酔 == 1
+	ELSEIF CFLAG:添い寝中
+		PRINTFORMW 「そんなところ、なでないで…………」
+	ELSEIF CFLAG:318 == 1
+		PRINTFORMW 「やめて。手を引っ込めて」
+	ELSEIF 充填率(30, 3) >= 100
+		PRINTFORML 「ひっ！！だめっ！だめよ…」
+		PRINTFORMW 「触らないで…恥ずかしいから…」
+		PRINTFORMDW 映姫は膨れてしまったお腹を隠すように%CALLNAME:MASTER%の手を振り払った。
+	ELSE
+		SELECTCASE TFLAG:193
+			CASE 1
+			CASE 0
+				IF TALENT:恋慕 && 充填率(30, 1) > 30 && CFLAG:生解禁 == 2 && TCVAR:30:378 == 0
+					PRINTFORMW 「…%TEXTR("できてたら、どうしますか/本当に、いいんですよね")%？」
+				ELSE
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMW 「へ、変なところ撫で回すのね…」
+						CASE 1
+							PRINTFORMW 「…そんなところ撫でてたら、変な誤解をされますよ」
+						CASE 2
+							PRINTFORML 「また突拍子もないことを…意味が分かりません」
+					ENDSELECT
+				ENDIF
+			CASE -1
+				IF TALENT:恋慕
+					PRINTFORML 「……なんでしょうか、私が太っているとでも言いたいのですか？」
+					PRINTFORMW 「あまりいい気分はしませんね」
+				ELSE
+					PRINTFORMW 「噛んで含めるように言い聞かせないと駄目なんですか？」
+					PRINTFORMW 「手を引っ込めなさい」
+					CALL K30_LECTURE_CHECK(27 + RAND:13, 1)
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;307,頬をつまむ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+	;以下は先に書いた条件が優先される
+	;TALENT:恋慕(受け入れつつ笑顔でやり返す
+	;ABL:親密(6以上=おずおずとやり返す
+	;ABL:従順(5以上=されるがまま
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_307
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_307
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_307_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_307_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	;睡眠中
+	ELSEIF CFLAG:睡眠 || TCVAR:泥酔 == 1
+	;通常
+	ELSE
+		SELECTCASE TFLAG:193
+			CASE 0, 1
+				IF TALENT:恋慕
+					PRINTFORML 「むぅ……閻魔様ですよ？怖いんですよー♪」
+					PRINTFORMDW 映姫のしなやかな指にやり返されて、ちょっと気持ち良かった…
+				ELSEIF ABL:親密 > 5
+					PRINTFORMW 「えっと…こういう場合やり返せばいいんでしょうか…」
+				ELSEIF ABL:従順 >= 5
+					PRINTFORMW 「もう……好きにしてください」
+				ELSE
+					PRINTFORML 「女性の顔で遊ぶのはよくないですよ」
+					PRINTFORMDW 映姫にそっとたしなめられた。
+				ENDIF
+			CASE -1
+				IF TALENT:恋慕
+					PRINTFORML 「はいはい……」
+					PRINTFORMDW タイミングが悪かったのか、映姫はあまり乗り気ではないようすだ
+				ELSEIF ABL:親密 > 5
+					PRINTFORML 「はぁ……、まったく…」
+					PRINTFORMDW すこし苛立っているのか、つまみ方にトゲがある…
+				ELSEIF ABL:従順 >= 5
+					PRINTFORML 「…………」
+					PRINTFORMDW 照れくさいというより呆れたといった表情だ。%CALLNAME:MASTER%はすぐに手を離した。
+					CALL K30_LECTURE_CHECK(5 + RAND:35, 1)
+				ELSE
+					PRINTFORML 「良いお付き合いには距離感が大事です」
+					PRINTFORMW 「何か勘違いしてませんか？」
+					CALL K30_LECTURE_CHECK(15 + RAND:25, 1)
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;308,頬をつつく
+;添い寝中or睡眠中限定
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_308
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_308
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_308_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_308_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+ENDIF
+RETURN 1
+;==================================================
+;309,頭を撫でる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:親密(6以上=通常成功時分岐
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_309
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_309
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_309_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_309_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	ELSEIF CFLAG:30:睡眠 || TCVAR:泥酔 == 1
+	ELSEIF CFLAG:30:ブチギレ
+		PRINTFORMW 「……触らないで」
+	;初回
+	ELSEIF FIRSTTIME(309)
+		PRINTFORML 「……人の頭に何か気になるところでも？」
+		PRINTFORMW 「むしろ私が、貴方の頭、というかその中身が気になります」
+		PRINTFORML 「何かが足りないに違いありません」
+		PRINTFORMW 「まずは罪の重さから直接叩き込みましょうか？」
+		PRINTFORMDW 映姫は%CALLNAME:MASTER%の手を払い、悔悟棒を握った。
+	;通常
+	ELSEIF CFLAG:添い寝中
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORMW 「あなたに、かみをといて…もらいたいな……」
+			CASE 1
+				PRINTFORMW 「んー…んふふ♪……きもちいい…」
+			CASE 2
+				PRINTFORML 「子ども、あつかい？……ん、それもいいかな……」
+		ENDSELECT
+	ELSEIF TALENT:恋人
+		IF RAND:2 == 0
+			PRINTFORMW 「……%UNICODE(0x2665)%%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「こちら側も…撫ででください…」
+		ENDIF
+	ELSEIF TALENT:恋慕
+		IF TFLAG:193 > -1
+			IF RAND:2 == 0
+				PRINTFORMW 「………髪型」
+				PRINTFORMW 「…崩さないならいいですよ…」
+			ELSE
+				PRINTFORMW 「もう少し、もう少しだけ続けてください…」
+			ENDIF
+		ELSE
+			PRINTFORMW 「これ以上は閻魔の威厳に関わるので…」
+		ENDIF
+	ELSEIF ABL:30:親密 > 5
+		IF TFLAG:193 > -1
+			IF RAND:2 == 0
+				PRINTFORMW 「………あっ、帽子が……」
+			ELSE
+				PRINTFORML 「…子供じゃありません」
+				PRINTFORML 「そんなことで喜びませんよ」
+				PRINTFORMDW 映姫は%CALLNAME:MASTER%から顔を隠しながら言った。
+			ENDIF
+		ELSE
+			PRINTFORMDW 映姫は無言で%CALLNAME:MASTER%の手を払った。
+			CALL K30_LECTURE_CHECK(10 + RAND:25, 1)
+		ENDIF
+	ELSE
+		IF TFLAG:193 > -1
+			PRINTFORML 「頭が撫でたいのなら、%TEXTR("化け傘/ハクタク")%の手伝いでもしてきなさい」
+			PRINTFORMW 「働いて稼ぎ、子供達が喜び、雇い主に感謝される」
+			PRINTFORMW 「こんなことするより余程善行が積めますよ」
+		ELSE
+			PRINTFORMW 映姫は無言で手を払い、%CALLNAME:MASTER%を睨みつけた。
+			CALL K30_LECTURE_CHECK(20 + RAND:12, 1)
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;331,お茶を淹れる（薬入り）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_331
+;成否判定
+;TFLAG:192(-2=強制失敗(注、非コマンド終了）、-1＝強制失敗、0=COM依存、1=強制成功or大成功(注、睡眠薬アイスティーは眠気を感じていると飲まない)
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_331
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_331_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_331_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:193 == -1
+		PRINTFORML 「はぁ……まったく……」
+		IF TALENT:恋人
+			PRINTFORMW 「%CALLNAME:MASTER%のやりたい事が分かるのは嬉しいけれど…」
+			PRINTFORMW 「それを叶えてあげるかはまた別の話よ」
+		ELSEIF TALENT:恋慕
+			PRINTFORMW 「貴方が突拍子もない事をするのは、知ってたつもりだけど…」
+			PRINTFORMW 「まさかこんなくだらない事するなんて、さすがに予想外です」
+		ELSEIF TALENT:思慕
+			PRINTFORMW 「少しずつでも善行を積んでるかと思えばこんな事を…」
+			PRINTFORMW 「私も性根を据えて、貴方に教えを叩き込まないといけませんね」
+		ELSE
+			PRINTFORMW 「閻魔をこんな手段で騙そうなんて、ずいぶん安く見られたものです」
+			PRINTFORMW 「これは…『今』『ここで』貴方の罪の重さ教えなくてはいけませんか」
+		ENDIF
+	ELSE
+		IF TCVAR:30:媚薬 == 210
+			PRINTFORML 「う………んっ？………なに…これ……？」
+			PRINTFORMW 「身体が……熱っぽくて……んっ」
+		ELSEIF TCVAR:30:利尿剤 == 210
+			PRINTFORMW （あれ……お手洗い……急に……）
+		ELSEIF TCVAR:30:惚れ薬 == 210
+			PRINTFORML 「………？…………ごめんなさい、なにか目がかすんで……」
+			PRINTFORMW （………困ったわ……考えがまとまらない………疲れてるのかしら……）
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;332,お酒をふるまう
+;TFLAG:193(0=下戸飲み成功 -1=下戸飲み失敗 -2=下戸飲み大失敗 -5=下戸飲みあきらめ)
+;TFLAG:194(51=どぶろく 52=清酒 53=鬼殺し)
+;ALCOHOL_TASTE(TFLAG:194)(15以上=気に入る 9以下=口に合わない)
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_332
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_332_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_332_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TALENT:30:機嫌 == -1
+		PRINTFORMW 「……ありがとう」
+		RETURN 1
+	ELSEIF TALENT:恋慕
+		SELECTCASE ALCOHOL_TASTE(TFLAG:194)
+			;口には合わなかったようだ
+			CASE IS < 10
+				IF K30_DRUNK() > 1
+					PRINTFORML 「……おいしくない！」
+					PRINTFORMW 「ほらほら、もっといいおさけ、もってるんでしょ～？」
+				ELSE
+					PRINTFORML 「ん、少し口に合わないかな……」
+					PRINTFORMW 「頂き物なのにごめんなさいね」
+				ENDIF
+			;普通
+			CASE 11 TO 14
+				IF K30_DRUNK() > 1
+					PRINTFORML 「うん、これくらいのでいいのよ、これくらいで」
+					PRINTFORMW 「これなら、まだまだ、いけそうね！」
+				ELSE
+					PRINTFORML 「いいわね、おいしいお酒よ」
+					PRINTFORMW 「貴方もほら、飲んで」
+				ENDIF
+			;気に入ってくれたようだ
+			CASE IS >= 15
+				IF K30_DRUNK() > 1
+					PRINTFORML 「んんっ！これ、おいし～♪」
+					PRINTFORML 「えらいじゃない、%CALLNAME:MASTER%。これはごほうびね、ごほうび」
+					PRINTFORMDW ………笑顔の映姫が%TEXTR("ハグして/頭を撫でて/肩を揉んで")%くれた
+				ELSE
+					PRINTFORML 「んー、これはいいお酒……」
+					PRINTFORML 「一人で飲むのはもったいないわ」
+					PRINTFORMW 「%K30_C_NAME(MASTER)%も一緒に飲んで、飲んで」
+				ENDIF
+			;お神酒
+			CASE 30
+				IF K30_DRUNK() > 1
+					PRINTFORML 「！……これはとっておきのやつじゃない♪」
+					PRINTFORMW 「これはなにかお返しを、なにか……なにか……」
+					PRINTFORML 「わたしからとく別によい教えをきかせてあげるわ！」
+					PRINTFORMDW ……丁寧に辞退することを告げた。
+				ELSE
+					PRINTFORML 「これは……秘蔵の一品を持ってきたわね」
+					PRINTFORML 「私しか楽しめない味だけどいいのかしら？」
+					PRINTFORMW 「……ふふっ、ありがと♪」
+				ENDIF
+		ENDSELECT
+	ELSE
+		SELECTCASE ALCOHOL_TASTE(TFLAG:194)
+			;口に合わない
+			CASE IS < 10
+				IF K30_DRUNK() > 1
+					PRINTFORML 「んん、ちょっとくちに合わないわ」
+					PRINTFORMW 「せっかくもらったのに、ごめんなさいね」
+				ELSE
+					PRINTFORML 「ええ、ありがとうございます」
+					PRINTFORMW 「私はこれだけで十分ですから、後は貴方がどうぞ」
+				ENDIF
+			;普通
+			CASE 11 TO 14
+				IF K30_DRUNK() > 1
+					PRINTFORML 「ふつーですね、ふつう」
+					PRINTFORML 「でもだれかと飲むならこれで充ぶんよ」
+					PRINTFORMW 「だから、いっしょに飲みましょ」
+				ELSE
+					PRINTFORML 「はい、ありがとうございます」
+					PRINTFORMW 「ええ、美味しいお酒ですね」
+				ENDIF
+			;気に入る
+			CASE IS >= 15
+				IF K30_DRUNK() > 1
+					PRINTFORML 「わぁ、よいお酒をもってきたじゃないの」
+					PRINTFORML 「これは、ぜん行にかぞえても良いくらいね」
+				ELSE
+					PRINTFORML 「ほう、これは良いお酒です」
+					PRINTFORMW 「ありがたくいただきます」
+				ENDIF
+			;お神酒
+			CASE 30
+				IF K30_DRUNK() > 1
+					PRINTFORML 「……おいしい。飲んででくらっときちゃいそうよ」
+					PRINTFORMW 「こんなにいいお酒をありがとうね」
+				ELSE
+					PRINTFORML 「これは……わざわざ私に用意してくれたんですか」
+					PRINTFORMW 「滅多にない良いものを頂きました。ありがとうございます」
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;333,愚痴を聞く
+;TFLAG:193(6=大成功(酔い) 5=成功(酔い) 4=失敗(酔い) 3=大成功 2=成功 1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_333
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_333
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_333_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_333_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 6
+		;大成功（酔い）
+			PRINTFORML 「ふっふっふっ♪そうだったのよ～」
+			PRINTFORMDW ついでに肩をばんばんと叩いてくる。結構痛い…
+		CASE 5
+		;成功（酔い）
+			PRINTFORML 「ん～と、そうね、やっぱりそれはちがうとおもうのよ」
+		CASE 4
+		;失敗（酔い）
+			PRINTFORML 「そ～よ、わたしはみんなのためにおはなししてるのよ」
+			PRINTFORMW 「それを、まったく～……ねぇ、きいてる？あなたもちゃんときいてるの～？！」
+		CASE 3
+		;大成功
+			IF TCVAR:30:372 == 0
+				PRINTFORMW 「貴方の何が悪かったのか、やっと分かってくれましたね」
+			ELSE
+				PRINTFORML 「くだらない愚痴に付き合わせて、ごめんなさい」
+			ENDIF
+			PRINTFORMW 「ちゃんと聞いてくれてありがとうございます」
+		CASE 2
+		;成功
+			IF TCVAR:30:372 == 0
+				PRINTFORMW 「ええ、貴方への不満はこれぐらいです」
+			ELSE
+				PRINTFORMW 「ええ、そうなのよ。理解してくれて嬉しいわ」
+			ENDIF
+		CASE 1
+		;失敗
+			IF TCVAR:30:372 == 0
+				PRINTFORMW 「貴方、何で私が怒っているのか理解してませんね」
+				PRINTFORMW 「もう一度自分の行動を見直したらどうですか」
+			ELSE
+				PRINTFORML 「残念です。貴方もそんなふうに思っていたとは」
+				PRINTFORMW 「もう結構です」
+			ENDIF
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;334,杯を交わす
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:妊娠自覚状態(1=食事)
+;TALENT:酒耐性(-2=食事)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_334
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_334
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_334_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_334_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:30:妊娠自覚状態 == 1
+		PRINTFORMW 「ありがとうございます……これ、美味しいですね」
+	ELSE
+		SELECTCASE TFLAG:193
+			CASE 0
+				IF K30_DRUNK() > 1
+					PRINTFORMW 「はいっ、かんぱーい」
+				ELSE
+					PRINTFORMW 「ええ、乾杯しましょう」
+				ENDIF
+			;大成功
+			CASE 1
+				IF K30_DRUNK() > 1
+					PRINTFORMW 「うふふふっ、では、かんぱ～い♪」
+				ELSE
+					PRINTFORMW 「では、乾杯～」
+				ENDIF
+			CASE -1
+			;失敗
+				IF K30_DRUNK() > 1
+					PRINTFORMW 「ん～、もっとはっきりしゃべりなさいね」
+				ELSE
+					PRINTFORMW 「えっと……そ、そうですか……」
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;-------------------------------------------------
+;酒気帯びトーク
+@K30_TALK_DRUNK(ARG)
+;-------------------------------------------------
+;酔度 ぐで・酔いどれ・ほろ酔い
+;酔ってフキゲンもこっちで拾う
+;ARG:成否判定 -2,-1,0,1
+;-------------------------------------------------
+;酔うと沸点が低くなる
+IF MARK:30:反発刻印 > 0
+	IF K30_DRUNK() > 1
+		PRINTFORMW 「おさけがまずくなるわ！あっちいって！」
+	ELSE
+		PRINTFORMW 「話すことなんて、なにもないわ…」
+	ENDIF
+	RETURN 1
+ELSEIF TALENT:機嫌 == -1
+	;MASTERが悪くない時
+	IF TCVAR:30:372 == 1
+		IF K30_DRUNK() > 1
+			PRINTFORMW 「あっ、あなたもわたしのこと、がみがみうるさいっておもってるんでしょ！」
+			PRINTFORMW 「まったく、も～…わたしがどれだけあなたたちのことをかんがえて……」
+			PRINTFORMDW とんでもない絡み酒だ…
+		ELSE
+			PRINTDATAW
+				DATAFORM 「全く近頃の若い子ときたら…」
+				DATAFORM 「全くあの子はさぼってばかりで、少しは久侘歌を見習って…」
+				DATAFORM 「どうして私の言うことちゃんと聞かないのかしら…」
+				DATAFORM 「ちょっとおっぱいが大きいからって、あのスキマ妖怪ときたら…」
+			ENDDATA
+			PRINTFORMDW 何かひとりでぶつぶつと言っている…
+		ENDIF
+	;あなたが悪い時＠反発刻印を今日付けた
+	ELSE
+		IF K30_DRUNK() > 1
+			PRINTFORMW 「さっきのこと、わたしちゃんとおぼえてるんだから！」
+		ELSE
+			PRINTFORMW 「ごめんなさい、今はちょっと…」
+		ENDIF
+	ENDIF
+	RETURN 1
+ELSEIF TCVAR:30:会話不能 && !TALENT:恋慕
+	CALL M_KOJO_COLOR_K30
+	IF K30_DRUNK() > 1
+		PRINTFORMW 「な～に～？なにいってるの～？」
+	ELSE
+		PRINTFORMW 「言いたいことぐらいはっきり言ったらどうですか」
+	ENDIF
+	RESETCOLOR
+	RETURN 1
+ENDIF
+SELECTCASE ARG
+	;酔い＆会話教養レベル差あり＠多分死に分岐なので適当
+	CASE -2
+		PRINTFORML 「このむみょうが……しめつして……もうねんをはなれて……」
+		PRINTFORMDW 映姫は何やら呟いているが、さっぱり理解できない……
+	;酔い＆会話失敗（ほろ酔いのみ？）
+	CASE -1
+		PRINTFORMW 「んー、貴方……もう酔っ払っているの？」
+	;会話成功
+	CASE 0, 1
+		;ぐでぐで
+		IF K30_DRUNK() == 3
+			IF TALENT:恋慕
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「うふふふっ、ねぇ%CALLNAME:MASTER%～」
+						PRINTFORMW 「ちゅ～しましょ、ちゅっ♪ってしましょうよ～」
+					CASE 1
+						PRINTFORML 「%CALLNAME:MASTER%っ、%CALLNAME:MASTER%～。わたしのどこがすき～？」
+						PRINTFORMW 「わたしわぁ、あなたのことぜ～んぶすきよ～%UNICODE(0x2665)%」
+					CASE 2
+						PRINTFORML 「あっははは、%CALLNAME:MASTER%がふたりもいる～どっちがほんもの～？」
+						PRINTFORMDL 酔い過ぎて物が二重に見えるらしい。大丈夫だろうか……
+						PRINTFORMW 「ん～、ん～…んふふふ♪どっちもだいすきよ～%UNICODE(0x2665)%」
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「あっははははは！なにそれ～」
+						PRINTFORMDW 映姫は爆笑している……
+					CASE 1
+						PRINTFORML 「%CALLNAME:MASTER%もっ、のめのめ～」
+						PRINTFORMW 「ちゃんとのまなきゃだめよ～」
+					CASE 2
+						PRINTFORML 「うふふふっ、わたしはうらないがとくいなのよ～」
+						PRINTFORML 「あなたのうんめいわぁ～、ずばり！じごくいき～」
+						PRINTFORMDW 閻魔様が言うとシャレにならないのでやめてほしい……
+				ENDSELECT
+			ENDIF
+		;酔いどれ
+		ELSEIF K30_DRUNK() == 2
+			IF TALENT:恋慕
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「まーたえっちな事かんがえてますねーその顔は～」
+						PRINTFORMW 「や～っぱりあなたはえっちな人なんですね～」
+					CASE 1
+						PRINTFORML 「%CALLNAME:MASTER%さんっ！…あなたぜん行をつんでますか？」
+						PRINTFORMW 「……いますぐわたしを抱きしめること、それが今のあなたがつめるぜん行よ♪」
+					CASE 2
+						PRINTFORMW 「%CALLNAME:MASTER%さん…%UNICODE(0x2665)%んふふっ、呼んでみただけよ%UNICODE(0x2665)%」
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「それで小まちがいないと思ったら、やっぱりさとの方へさぼりに行って……？」
+						PRINTFORMW 「ねぇ、ちゃんときいてます？ひとの話しはちゃんときくこと！いい？」
+						PRINTFORMDW ３回は同じ話しを聞いたので、ばっちり大丈夫だ……
+					CASE 1
+						PRINTFORMW 「うーん、ちょっとのみすぎたかも…」
+					CASE 2
+						PRINTFORML 「私がよっぱらっているって、なんて失れいなこというんですか」
+						PRINTFORMW 「組しきのうえに立つわたしが、よっ払ってぜん後不かくになるなど……」
+						PRINTFORMDW 呂律が回らぬままお説教を始めるのを、%CALLNAME:MASTER%はなんとか止めた……
+				ENDSELECT
+			ENDIF
+		;ほろ酔い
+		ELSE
+			IF TCVAR:泥酔
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「は、話しかけないで…」
+						PRINTFORMW 「頭が、がんがんするの…」
+					CASE 1
+						PRINTFORML 「完全に…飲みすぎました…」
+						PRINTFORMW 「私、変なこと…してませんでした…？
+					CASE 2
+						PRINTFORML 「身体は熱いし、妙に疲れているし…」
+						PRINTFORMW 「飲みすぎは、だめですね…」」
+				ENDSELECT
+			ELSEIF TALENT:恋慕
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「ふふっ…身体がちょっとふわふわします」
+						PRINTFORMW 「%K30_C_NAME(MASTER)%、一緒に座りましょうよ」
+					CASE 1
+						PRINTFORML 「～♪～～♪～♪」
+						PRINTFORMDW 映姫が鼻歌を歌っている。ずいぶんとリラックスしているようだ
+					CASE 2
+						PRINTFORML 「もう少しお酒はあるかしら？」
+						PRINTFORMW 「……でも貴方とこのまま話してるほうが楽しいわね」
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「私がお酒を嗜むのが意外ですか？確かに宴会にはほとんど出ませんが……」
+						PRINTFORMW 「羽目を外さないだけで、飲むのが嫌いなのではありませんよ」
+					CASE 1
+						PRINTFORMW 「んっ……慌てないでください。お酒はゆっくり嗜みましょう」
+					CASE 2
+						PRINTFORMW 「お酒はこれぐらいで控えるのが、ちょうどよさそうです」
+				ENDSELECT
+			ENDIF
+		ENDIF
+ENDSELECT
+RETURN 1
+;==================================================
+;335,介抱する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_335
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_335
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_335_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_335_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 1
+		;大成功
+		CASE 0
+		;成功
+		CASE -1
+		;失敗
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;336,膝枕する
+;ABL:親密(4以下=居心地悪げ 9以下=恥ずかしげ それ以上=幸せそう
+;TIME_PROGRESS(TFLAG:膝枕した)(44以下=失敗
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_336
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =1
+
+@M_KOJO_MESSAGE_COM_K30_336
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_336_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_336_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF K30_DRUNK() > 1
+	ELSEIF TFLAG:193 > 0
+	;寝ちゃった
+		PRINTFORMW 「………すぅ………すぅ……」
+	ELSE
+		SELECTCASE ABL:親密
+			CASE IS < 5
+				IF K30_BE_SEEN()
+					PRINTFORML 「見られてますね……」
+					PRINTFORMW 「…もうやめましょう」
+					PRINTFORMDW 映姫は人目を気にしてさっさと起き上がった
+				ELSEIF RAND:2 == 1
+					PRINTFORMW （全然落ち着けない…）
+				ELSE
+					PRINTFORML 「すみません…もう起きてもいいですか？」
+					PRINTFORMW 「こういうことは、あまり慣れてませんので…」
+				ENDIF
+			CASE 5 TO 9
+				IF K30_BE_SEEN()
+					PRINTFORML 「これは、ちょっと…恥ずかしい…」
+					PRINTFORMW 「閻魔がこんなところ見せていいのかしら…」
+				ELSEIF RAND:2 == 1
+					PRINTFORML 「いえ、思ったほど悪くないですよ」
+					PRINTFORMW 「ただ、人には見せられないなと…」
+				ELSE
+					PRINTFORML 「子供みたい……あ、嫌というわけではありませんよ」
+					PRINTFORMW 「私はどうしても体面とか気にしてしまうもので…」
+				ENDIF
+			CASEELSE
+				IF TALENT:恋人
+					IF K30_BE_SEEN() 
+						PRINTFORML 「のんびりした閻魔様を見て…」
+						PRINTFORMW 「みんな…なんて思うかしら…」
+						PRINTFORMW 「幸せなら…いいかな…」
+					ELSEIF BASE:MASTER:勃起 >= 1000 && CFLAG:既成事実 & 合意_うふふ && RAND:3 == 1
+							PRINTFORML 「ねえ、%CALLNAME:MASTER%……枕が…硬い…かも」
+							PRINTFORMDW 映姫は顔のすぐ横にある膨らみに目をやって、顔が赤くなっている…
+							PRINTFORMW 「どうしても我慢できないなら…その、ね…%UNICODE(0x2665)%」
+					ELSE
+						SELECTCASE RAND:3 
+							CASE 0
+								PRINTFORML 「こうやって…身を委ねて幸せなんて…」
+								PRINTFORMW 「以前は…想像したこともなかった…」
+							CASE 1
+								PRINTFORML 「ねぇ、%CALLNAME:MASTER%……えいっ♪」
+								PRINTFORMDW リラックスした映姫が%CALLNAME:MASTER%の脇腹をつついてきた…
+								PRINTFORMW 「ふふっ…こんな無防備な女性に、反撃なんてしたらダメよ%UNICODE(0x2665)%」
+							CASE 2
+								PRINTFORML 「貴方の話しをもっと聞かせてほしいな…」
+								PRINTFORMW 「いつも私が上から下へ、一方的に話してばかりよね」
+								PRINTFORMW 「たまにはこんな姿勢で…のんびりお話を聞きたいの…」
+						ENDSELECT
+					ENDIF
+				ELSE
+					IF K30_BE_SEEN() 
+						PRINTFORML 「恥ずかしいけど…いやじゃないの…」
+						PRINTFORMW 「このままがいいな…」
+					ELSE
+						IF RAND:2 == 1
+							PRINTFORML 「大丈夫？…シビレたりしない？
+							PRINTFORMW 「そう…それならこうしていますね…」
+						ELSE
+							PRINTFORML 「頭、撫でても…いいですよ」
+							PRINTFORMDW リクエストに応え映姫の頭を撫でてあげた…
+							PRINTFORMW 「……%UNICODE(0x2665)%」
+						ENDIF
+					ENDIF
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;350,押し倒す（時姦時イタズラする
+;TFLAG:194 (0=成功 1=人目がある　2=野外は嫌でござりまする　3=多人数プレイは勘弁　4=合意があってもムードが足りぬ　100=合意はあるが口上内特殊判定によって失敗）
+;TCVAR:抱き寄せ初回　1=普通に合意ゲット　2=先にキスぐらいしろよ　3=媚薬or発情には勝てなかったよお…　4=悔しい…刻印さえなければﾋﾞｸﾋﾞｸﾝ
+;5=強引に迫られると断れぬ(素質臆病持ち専用) 6=まんざらでもない　7=駄目　8=論外 98=口上内特殊判定による失敗 99=口上内特殊判定による成功
+;口上内特殊判定は該当するCFLAGが0だと無効
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_350
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_350_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_350_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+;まぐろフラグリセット
+CFLAG:1501 = 0
+IF LOCAL
+	IF FLAG:70
+	;押し倒され中にやり返した
+	ELSEIF TCVAR:30:376 == 1
+		TCVAR:30:376 = 0
+		IF TALENT:恋慕
+			PRINTDATAW
+				DATAFORM 「ま、まだ…私からしてあげたいのに…」
+				DATAFORM 「私からじゃ…満足してもらえないの？」
+				DATAFORM 「このまま楽しみたかったのに…」
+			ENDDATA
+		ELSE
+			PRINTDATAW
+				DATAFORM 「そ、そんなやる気にならなくてもいいのよ？」
+				DATAFORM 「…お手柔らかに、ね？」
+			ENDDATA
+		ENDIF
+	ELSEIF TCVAR:泥酔
+		PRINTFORMW 「ん、んんっ…な～に～？」
+	ELSE
+		SELECTCASE TFLAG:194
+			;成功
+			CASE 0
+				SELECTCASE TCVAR:30:181
+					;初回限定
+					CASE 1
+						IF TALENT:恋人
+							PRINTFORML 「………待たしてしまって、ごめんなさい」
+							PRINTFORMW 「こんなに待ってくれて、本当にありがとう」
+							PRINTFORML 「好きよ%CALLNAME:MASTER%。私を、抱いて…ください」
+							PRINTFORMW 「私を……貴方のものにして……」
+						ELSEIF TALENT:恋慕
+							SELECTCASE K30_FIND_LOVER()
+								;MASTERに恋人なし
+								CASE 0
+									PRINTFORML 「貴方とこうやって抱き合うことが出来るのがとっても嬉しいの」
+									PRINTFORMW 「だから、%CALLNAME:MASTER%さん」
+									PRINTFORML 「すぐじゃなくてもいいんです。貴方からの答えを待ってます」
+									PRINTFORMW 「私だけを見ていて欲しいんです……」
+								;恋人あり
+								CASE 1
+									PRINTFORML 「………本当にいけないことだとは分かっています」
+									PRINTFORMW 「でも……こうしていると、とても幸せなんです……」
+									PRINTFORMW 「%CALLNAME:MASTER%さん。今だけは……私の恋人に…なってください」
+								;恋人同伴＠無理だったはずだけど一応
+								CASE 2
+									PRINTFORML 「あ、貴方達は、本当にそれでいいんですか……？」
+									PRINTFORMDW 映姫は想定外の事態に混乱している……
+									IF CFLAG:1801
+										CFLAG:1601 = 1
+										CFLAG:1501 = 1
+									ENDIF
+							ENDSELECT
+						;属性が複雑骨折してる
+						ELSEIF TALENT:ヤリマン
+							PRINTFORML 「おかしい、絶対おかしいわ……こんなのは…」
+							PRINTFORMW 「私が貴方に抱かれたいだなんて…そんな…」
+							PRINTFORMW 「私にそんなつもりは……これって…違う…何か…いじって…」
+							CFLAG:1501 = 1
+						ELSEIF TALENT:思慕
+							PRINTFORML 「えっ…貴方…どうしたの…急に、やめっ」
+							PRINTFORMW 「そんなに…私が欲しいって…でも、まだ……えっ」
+							PRINTFORML 「貴方となら…でも、私はっ………」
+							PRINTFORMDW 逡巡する映姫から了承を得たとみなし、強引に押し倒した。
+							CFLAG:1501 = 1
+						;映姫様に真っ当な手段で陥落素質無しの合意＠多分死に分岐
+						ELSE
+							PRINTFORML 「貴方、あなたが何かしたんでしょ？！」
+							PRINTFORMW 「おかしい、絶対おかしいわ…違う…こんなの…」
+							PRINTFORML 「私にそんなつもりは……これって…違う…何か…いじって…」
+							PRINTFORMDW 混乱する映姫から了承を得たことにして抱き寄せた。
+							CFLAG:1501 = 1
+						ENDIF
+					;キスしてないじゃん
+					CASE 2
+						IF TALENT:ヤリマン
+							PRINTFORML 「口づけすら許してないのに…」
+							PRINTFORMW 「私が貴方に抱かれたいだなんて…そんな…」
+							PRINTFORMW 「私にそんなつもりは……これって…違う…何か…いじって…」
+						ELSE
+							PRINTFORML 「えっ…貴方…どうしたの…急に、やめっ」
+							PRINTFORMW 「そんなに…私が欲しいだなんて…でも、まだ……えっ」
+							PRINTFORML 「でも、私…口づけもまだ…貴方に…」
+							PRINTFORMDW 迷っている映姫から何とか了承を得て押し倒した。
+						ENDIF
+						SIF CFLAG:1801 && !TALENT:恋慕
+							CFLAG:1501 = 1
+					;お薬にはかてなかったよ
+					CASE 3
+						PRINTFORMDL 顔を紅潮させ息遣いも荒い映姫の衣服をはだけさせる。
+						PRINTFORMW 「！！…………ええ、そうね…今…私には……」
+						PRINTFORML 「このうずきを…止めてもらえるなら…」
+						PRINTFORMDW 映姫は薬で理性が蕩けたのか、全く抵抗をしなかった。
+						SIF CFLAG:1801 && !TALENT:恋慕
+							CFLAG:1501 = 1
+					;刻印にはかてなかったよ
+					CASE 4
+						PRINTFORML 「えっ…貴方…私が欲しいって…でも、まだ……」
+						PRINTFORMW 「でも…私も……なんで？…貴方が…」
+						PRINTFORMDL 映姫は無意識に刻まれた快楽への誘惑に抗えず混乱している。
+						PRINTFORMDW 逡巡する間に%CALLNAME:MASTER%に押し倒されてしまった…
+						SIF CFLAG:1801 && !TALENT:恋慕
+							CFLAG:1501 = 1
+					;まんざらでもない
+					CASE 6
+						IF TALENT:恋人
+							PRINTFORML 「私達は……もう、そういう間柄ですが……」
+							PRINTFORMW 「少し……もう少しだけ…待ってください……」
+						ELSE
+							PRINTFORML 「い、いきなり何ですか！急に抱きついてきて……えっ？」
+							PRINTFORMW 「したい…って、そんな……私は………」
+							PRINTFORMDW 機嫌を損ねても不味いので%CALLNAME:MASTER%は一旦身を引いた…
+						ENDIF
+					;いやだ
+					CASE 7
+						PRINTFORML 「止めて下さい。そんなつもりはありませんよ」
+						PRINTFORMW 「色欲を断ち切れとはいませんが」
+						PRINTFORMW 「貴方はそれに振り回されすぎです」
+					;論外
+					CASE 8
+						PRINTFORML 「貴方何に手を出そうとしてるか分かってますか？」
+						PRINTFORMW 「過ぎたる欲は身を滅ぼす、といいますが…」
+						PRINTFORMW 「いまここで証明してみせますよ？」
+					;二回目以降
+					CASEELSE
+						IF TALENT:恋人
+							PRINTFORMW 「ええ、いいわよ…」
+							PRINTFORMW 「もっともっと、私を可愛がってね…%UNICODE(0x2665)%」
+						ELSEIF TALENT:恋慕
+							SELECTCASE K30_FIND_LOVER()
+								CASE 0
+									PRINTFORML 「私はこの手の駆け引きには疎いので……」
+									PRINTFORMW 「どう振る舞えばいいか分かりません」
+									PRINTFORMW 「貴方を、信じてますよ……」
+								CASE 1
+									PRINTFORML 「こうしていると、とっても落ち着きます……」
+									PRINTFORMW 「許されないことだと分かっていても、今は私達、恋人同士ですよね……」
+									PRINTFORMW 「%CALLNAME:MASTER%さん、優しく…して下さい……」
+								CASE 2
+									PRINTFORML 「……貴方達が良いと言うなら、私からは何も……」
+									PRINTFORMW 「何も言うことはありません……」
+									IF CFLAG:1801
+										CFLAG:1501 = 1
+										CFLAG:1601 = 1
+									ENDIF
+							ENDSELECT
+						ELSEIF TALENT:セフレ || TALENT:愛欲 || TALENT:ヤリマン
+							PRINTFORML 「………ええ、いいわよ。早くしましょ……」
+							PRINTFORMW 映姫の短い答えの中には、葛藤や自責の念が滲み出ている……
+							CFLAG:1501 = 1
+						ELSEIF TALENT:思慕
+							PRINTFORML 「……え、…あれは……あれは……何かの間違いなんです……」
+							PRINTFORMW 「確かに…私は、貴方に惹かれてる…かもしれませんが……」
+							PRINTFORML 「こんな関係を……望んでは……」
+							PRINTFORMW 面倒くさい女だなと思いつつ、%CALLNAME:MASTER%は映姫をどうにか宥めて抱き寄せた
+							CFLAG:1501 = 1
+						ELSE
+							PRINTFORML 「おかしい…やっぱり…おかしいわ…なにか…ぜったい……」
+							PRINTFORMW 「……………………」
+							CFLAG:1501 = 1
+						ENDIF
+				ENDSELECT
+			CASE 1
+				PRINTFORML 「えっ…だめっ…ダメ！そんなの出来ません！」
+				PRINTFORMW 「誰かに…見られてるなんて…私……」
+			CASE 2
+				PRINTFORML 「こ、ここでだなんて、貴方何を言いだすの……」
+				PRINTFORMW 「『秘め事』ですよ！？」
+				PRINTFORMW 「外でだなんて無理よ……」
+			CASE 3
+				PRINTFORML 「貴方は……」
+				PRINTFORMW 「…ごめんなさい…私は、私には無理です……」
+				PRINTFORMW 「二人っきりでは……駄目なんですか……？」
+			CASE 4
+				IF TALENT:恋慕
+					PRINTFORMW 「ごめんなさい。今はまだそんな気になれないの…」
+				ELSE
+					PRINTFORMW 「私がそんな気分に見えますか？」
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;351,連れ出す
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_351
+;連れ出しにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K30_351_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_351_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;TARGET連れ出し
+	IF CFLAG:同行 == 60
+	;TARGET以外連れ出し(TARGET同行中のみ
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;352,告白する
+;FLAG:甲斐性無(1=失敗)
+;TFLAG:193 (1=成功 0=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_352
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_352
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_352_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_352_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:193
+		PRINTFORML 「………」
+		PRINTFORMDW 告白を受け映姫はびっくりしたようだが、しばらくして口を開く。
+		PRINTFORML 
+		PRINTFORML 「…私も貴方が好きよ、%CALLNAME:MASTER%」
+		PRINTFORMW 
+		PRINTFORMW 「ふふ、素直に言われて貴方もびっくりしてくれた？」
+		PRINTFORMDW 晴れやかな笑顔で映姫は語る
+		PRINTFORMW 「私も貴方と一緒にいるときが一番だって」
+		PRINTFORMW 「最近やっと気付いたの」
+		PRINTFORMW 「自分の務めの事もあって悩んだりもしたけど」
+		PRINTFORMW 「はっきりさせることか出来て本当に良かった」
+		PRINTFORMW 「ありがとう、%CALLNAME:MASTER%」
+		PRINTFORMW 「これからも、よろしくね」
+	ELSE
+		PRINTFORML 「あら、貴方…どうしたのかしら？」
+		PRINTFORMW 「閻魔様に隠し事なんて良くないわよ？」
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;353,イタズラする
+;FLAG:甲斐性無(1=失敗)
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_353
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_353_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_353_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	CFLAG:1501 = 1
+ENDIF
+RETURN 1
+;==================================================
+;354,添い寝する（相手は起きて布団に招く感じ）
+;CFLAG:衰弱(1以上=起きない
+;CFLAG:お招き(0以外=起きない
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_354
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_354_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_354_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:TARGET:衰弱 > 0 || CFLAG:TARGET:お招き != 0
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ん……こっちよ……」
+				PRINTFORMW 「ふふ……抱きまくら…ね……%UNICODE(0x2665)%」
+			CASE 1
+				PRINTFORMW 「んー……こういう時かんも……すてきね……」
+			CASE 2
+				PRINTFORML 「じゃあ、あなたはここにね……」
+				PRINTFORMW 映姫は身体をちょっとずらし、布団をぽんぽんと叩いた
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;355,時止め（地の文の改変程度に留めるべき
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_355
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_355_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_355_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;360,身を任せる＠とりあえずEVENT_MESSAGE_COM.300とCOUNTER_MESSAGEの分岐を拾ってみる
+;使われてないやつ書いてたら泣ける
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_360
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_360_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_360_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+SELECTCASE TCVAR:20
+	;キス
+	CASE 30
+		IF RAND:2 == 1
+			PRINTFORMW 「ちゅっ…ちゅぷっ…あむっ、……ちゅっ%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORML 「あむっ…ちゅっ%UNICODE(0x2665)%…ちゅっ、れろ…ぷはっ」
+			PRINTFORMW 「…貴方とのキスって、何回しても、すてき…%UNICODE(0x2665)%」
+		ENDIF
+	;後ろから抱きつく
+	CASE 31
+		PRINTFORMW 「このまま、離したくないかも…」
+	;前から抱きつく
+	CASE 32
+		IF RAND:2 == 1
+			PRINTFORMW 「身体が火照って、たまらないの……」
+			PRINTFORMW 「鎮めるの、手伝って…くれますよね…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「そう、貴方は力を抜いていれば、いいのよ…」
+			PRINTFORMW 「私に、まかせて…」
+		ENDIF
+	;胸を揉ませる
+	CASE 33
+		IF RAND:2 == 1
+			PRINTFORMW 「ドキドキしてるの、分かります……？」
+			PRINTFORMW 「貴方と、する時は、いつも…こうなの…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「分かるでしょ？すごくドキドキしてるって…」
+			PRINTFORMW 「貴方は、どうかしら…」
+		ENDIF
+	;股間をまさぐる
+	CASE 34
+		PRINTFORMW 「%K30_C_NAME(MASTER)%の『ここ』は、とっても素直ね…%UNICODE(0x2665)%」
+	;スカートの中を見せる
+	CASE 35
+		IF TEQUIP:TARGET:50 == MASTER
+			PRINTFORMW 「んっ…よく、見えるでしょう……」
+			PRINTFORMW 「私の、ここが…貴方のを、しっかり飲み込んでるの…%UNICODE(0x2665)%」
+		ELSEIF !EQUIP:下半身下着２
+			IF PALAM:潤滑 < PALAMLV:7
+				PRINTFORMW 「どう？興奮してきたかしら……？」
+			ELSE
+				PRINTFORMW 「見えるでしょ……私の、ここ」
+				PRINTFORMW 「こんなに…ぬるぬるして…いやらしくなって…%UNICODE(0x2665)%」
+			ENDIF
+		ELSE
+			IF CFLAG:1700 != 0 && RAND:2 == 1
+				PRINTFORMW 「私の%PANTSNAME(EQUIP:下半身下着２, TARGET)%、今は見るだけよ…」
+				PRINTFORMW 「欲しくても、我慢してね」
+			;関係ないけど、ランダムでたまにとんでもないやつはいてるよね
+			ELSE
+				PRINTFORMW 「今日の%PANTSNAME(EQUIP:下半身下着２, TARGET)%、似合ってます？」
+			ENDIF
+		ENDIF
+	;後ろから胸もみ
+	CASE 36
+		GOTO OTHER_COUNTER
+	;飴強奪＠なんだこれ
+	CASE 39
+		GOTO OTHER_COUNTER
+	;おねだり
+	CASE 41, 43
+		IF RAND:2 == 1
+			PRINTFORMW 「ほら、ここ……とっても、熱いのよ…%UNICODE(0x2665)%」
+			PRINTFORMW 「とっても、気持ちいいですよ…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「我慢します？それとも……挿れますか……%UNICODE(0x2665)%」
+		ENDIF
+	;後背位Ａ挿入おねだり
+	CASE 44
+		IF RAND:2 == 1
+			PRINTFORMW 「…閻魔様のお尻、味わってみます？」
+			PRINTFORMW 「いいのよ、来て…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「%K30_C_NAME(MASTER)%のせいで、私のお尻、すっかりこんなふうに…」
+			PRINTFORMW 「とっても、気持ち良いところになったのよ…%UNICODE(0x2665)%」
+		ENDIF
+	;手淫
+	CASE 50
+		IF NOWEX:MASTER:11
+			PRINTFORMW 「ほら、こんなにぬるぬる…」
+			PRINTFORMW 「もう、出しちゃいなさい…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「貴方は、楽にしてて…」
+			PRINTFORMW 「私の手で、気持ちよくなれば、それでいいのよ…」
+		ENDIF
+	;フェラチオ、クンニ
+	CASE 51
+		IF TALENT:PLAYER:2 & 2
+			IF NOWEX:MASTER:11
+				PRINTFORMW 「ねえ…このまま、出して…%UNICODE(0x2665)%」
+			ELSE
+				PRINTFORMW 「ちゅっ…ちゅぱっ…」
+				PRINTFORMW 「…何度でもしてあげるから」
+				PRINTFORMW 「我慢しちゃだめですよ…%UNICODE(0x2665)%」
+			ENDIF
+		ELSE
+			GOTO OTHER_COUNTER
+		ENDIF
+	;素股
+;	CASE 52
+;		PRINTFORMW 
+	;素股,パイズリ＠手抜き
+	CASE 52, 53
+		IF NOWEX:MASTER:11
+			PRINTFORMW 「ほらっ%UNICODE(0x2665)%ほらっ%UNICODE(0x2665)%もう、出して、いいのよ%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「どうかしら？気持ちいいでしょ…%UNICODE(0x2665)%」
+			PRINTFORMW 「私も、こすれて…気持ちいいの%UNICODE(0x2665)%」
+		ENDIF
+	;足コキ
+	CASE 54
+		IF NOWEX:MASTER:11
+			PRINTFORMW 「いい顔してますよ…%UNICODE(0x2665)%」
+			PRINTFORMW 「そのまま床に、出しちゃいましょうね…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「可愛らしい声ね、もっと聞かせて…%UNICODE(0x2665)%」
+		ENDIF
+	;アナル愛撫,アナル舐め
+	CASE 55, 56
+		IF ABL:30:Ａ感覚 >= 2
+			PRINTFORMW 「貴方も、ここで…気持ちよくなれるの？」
+			PRINTFORMW 「いいわよ、もっと…してあげる…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「本当に、貴方って…変態さんね」
+		ENDIF
+	;指挿入
+	CASE 57
+		GOTO OTHER_COUNTER
+	;胸愛撫
+	CASE 58
+		IF TALENT:PLAYER:2 & 1
+			GOTO OTHER_COUNTER
+		ELSE
+			IF RAND:2 == 1
+				PRINTFORMW 「男の人でも、ここは…気持ちよさそうね…」
+			ELSE
+				PRINTFORMW 「どうしたの？こんなところまで固くしちゃって…%UNICODE(0x2665)%」
+			ENDIF
+		ENDIF
+	;ディープキス
+	CASE 60
+		IF RAND:2 == 1
+			PRINTFORMW 「ちゅっ、んっ……じゅる…れろっ、ずずっ……じゅる…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「あむ…れろっ、ずずっ%UNICODE(0x2665)%…じゅぷっ、じゅる…」
+			PRINTFORMW 「ぷはっ……」
+			PRINTFORMW 「…ずっと、していたいの。貴方もそう思いません？」
+		ENDIF
+	;クンニ強制
+	CASE 70
+		PRINTFORMW 「あっ%UNICODE(0x2665)%、そう…そこなのっ%UNICODE(0x2665)%」
+		PRINTFORMW 「そこっ…しっかり、舐めて…%UNICODE(0x2665)%」
+	;アナル奉仕
+	CASE 72
+		IF RAND:2 == 1
+			PRINTFORMW 「あぁんっ%UNICODE(0x2665)%おしりぃ…きもち、いいの%UNICODE(0x2665)%」
+			PRINTFORMW 「あっ%UNICODE(0x2665)% あっ%UNICODE(0x2665)%ちから、ぬけちゃうぅ%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「んんっ%UNICODE(0x2665)%上手よ、%K30_C_NAME(MASTER)%…」
+			PRINTFORMW 「…そこ！いいのっ、おくっ%UNICODE(0x2665)%おくまで、なめてっ%UNICODE(0x2665)%」
+		ENDIF
+	;ぱふぱふ
+	CASE 73
+		PRINTFORMW 「聞こえるかしら…こんなに、ドキドキしてるの…」
+	;強制アソコ愛撫
+	CASE 76
+		IF TALENT:TARGET:処女
+			PRINTFORMW 「まだ、ちょっと怖いけど……ゆっくり、動かして…」
+			PRINTFORMW 「貴方と、繋がりたいから…」
+		ELSE
+			IF RAND:2 == 1
+				PRINTFORMW 「そこ、いいの…いいのぉ%UNICODE(0x2665)%」
+				PRINTFORMW 「貴方にも、してあげるから…ね%UNICODE(0x2665)%」
+			ELSE
+				PRINTFORMW 「あっ%UNICODE(0x2665)% あっ%UNICODE(0x2665)%すごいっ…%UNICODE(0x2665)%」
+			ENDIF
+		ENDIF
+	;乳を吸わせる
+	CASE 77
+		PRINTFORMW 「あぁん%UNICODE(0x2665)%もっと、すって、いいのよ…%UNICODE(0x2665)%」
+	;Ｖ挿入する 89=腰振りＡ
+	CASE 85
+		PRINTFORML 「好きよ…好きなの、%K30_C_NAME(MASTER)%…」
+		PRINTFORMW 「二人で、いっしょに…気持ちよく、なりたいの…%UNICODE(0x2665)%」
+	;だいしゅきホールド
+	CASE 86
+		PRINTFORML 「はあっ%UNICODE(0x2665)%はあぁ…%UNICODE(0x2665)%んんっ！…%CALLNAME:MASTER%っ、%CALLNAME:MASTER%っ！」
+		PRINTFORMW 「わたしに、だしてっ%UNICODE(0x2665)%、いっぱい、いっぱい！だしてぇ%UNICODE(0x2665)%%UNICODE(0x2665)%」
+	;Ａ挿入する
+	CASE 87
+		IF RAND:2 == 1
+			PRINTFORML 「貴方のせいよ…私がこんなことするのも…」
+			PRINTFORMW 「責任をとって、気持ちよくして、ね…%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORML 「自分から、こんな事して…だめなのに…」
+			PRINTFORMW 「気持ちいいの、とめられないの…%UNICODE(0x2665)%」
+		ENDIF
+	;腰振りＶ
+	CASE 88 
+		PRINTFORML 「%CALLNAME:MASTER%っ%UNICODE(0x2665)%%CALLNAME:MASTER%っ%UNICODE(0x2665)%」
+		PRINTFORMW 「これっ、すごいのっ%UNICODE(0x2665)%とめられないのっ%UNICODE(0x2665)%」
+	;腰振りＡ
+	CASE 89
+		IF RAND:2 == 1
+			CALL HPH_PRINT("「ああぁっ、おしりぃっHPHおくぅHPHすごいのおぉHPH」", "L")
+			CALL HPH_PRINT("「おくうぅうHPHおくぅ、はいってるうぅHPH」", "W")
+		ELSE
+			CALL HPH_PRINT("「こしがHPHとまらないのっHPHこんなのっ、こんなのっHPH」", "L")
+			CALL HPH_PRINT("「だめなのにっ、すごいのっHPHすごいのっHPHHPH」", "W")
+		ENDIF
+		
+	CASEELSE
+		$OTHER_COUNTER
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「そう…そのまま、おとなしくしてるの…」
+				PRINTFORMW 「気持ちいいでしょ？…それだけで、いいのよ…」
+			CASE 1
+				PRINTFORML 「ほら、私に全部まかせて…」
+				PRINTFORML 「貴方はおとなしくしていれば」
+				PRINTFORMW 「それだけで気持ちよくなれるのよ…%UNICODE(0x2665)%」
+		ENDSELECT
+ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;361,抵抗する
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_361
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_361_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_361_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;363,読み聞かせ（[幼稚]持ち専用）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;CFLAG:添い寝中(1=布団orベッドの中で本を読む
+;MASTERがTARGETより大柄の場合、膝の上にTARGETを乗せる
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_363
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_363
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_363_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_363_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;364,豆まき(萃香、勇儀、スカーレット姉妹用
+;TFLAG:193(豆まきに参加してる人数
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_364
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_364_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_364_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;365,守矢神社へ移動(早苗、神奈子、諏訪子用
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_365
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_365_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_365_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;402,就寝
+;TFLAG:193(0=通常 1=子供と一緒に川の字で寝る)
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_402
+;就寝にTRAIN_MESSAGEは無い
+CALL M_KOJO_COLOR_K30
+CALL M_KOJO_MESSAGE_COM_K30_402_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_402_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠
+		CFLAG:1605 = 1
+		PRINTFORMDW 映姫の穏やかな寝顔を眺めながら%CALLNAME:MASTER%は眠りについた
+	ELSEIF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置 || CFLAG:MASTER:現在位置 == OMANEKIBEYA() || FLAG:一時滞在 == 30
+		CFLAG:1605 = 1
+		IF CFLAG:318 == 1
+			PRINTFORMW 「…ふんっ！」
+			PRINTFORMDW 映姫は寝るときまでそっぽを向いたままだった
+		ELSE
+			SELECTCASE RAND:3
+				CASE 1
+					PRINTFORML 「…明日も良い一日にしましょうね」
+				CASE 2
+					PRINTFORML 「…%K30_C_NAME(MASTER)%、もう寝ちゃったの？」
+					PRINTFORMW 「………」
+					PRINTFORML …ちゅ%UNICODE(0x2665)%
+				CASE 3
+					PRINTFORML 「そうですね、もう寝ましょうか」
+			ENDSELECT
+			PRINTFORMW 「おやすみ\@ TALENT:恋人 ? # なさい \@、%K30_C_NAME(MASTER)%」
+		ENDIF
+	ELSE
+		PRINTFORML 「そうですか、では失礼します」
+		PRINTFORMW 「%K30_C_NAME(MASTER)%、おやすみなさい」
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;403,休憩
+;CFLAG:TARGET:睡眠(1=TARGETが寝てる隣で休憩
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_403
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_403_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_403_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;浴場にいる
+	IF BATHROOM(CFLAG:現在位置)
+		IF TCVAR:泥酔 == 1
+			PRINTFORMW 「のぼせる～」
+		ELSEIF TALENT:恋人
+			PRINTFORMW 「ふふふ、もう少しゆっくりしましょうか」
+		ELSEIF TALENT:恋慕
+			PRINTFORMW 「はぁ～、温まる……」
+		ELSE
+			PRINTFORML 「……何を見てるんですか？失礼ですよ？」
+			PRINTFORMDW 映姫はこちらを警戒するように胸元を隠した。
+		ENDIF
+	ELSEIF CFLAG:睡眠
+	ELSEIF TCVAR:泥酔 == 1
+		PRINTFORMW 「う～ん、やすまないと…」
+	ELSE
+		;映姫様体力半分以下
+		IF BASE:TARGET:体力 <= (MAXBASE:TARGET:体力 / 2)
+			IF TALENT:恋慕
+				PRINTFORML 「…私も疲れているみたいです」
+				PRINTFORMW 「いっしょに休みましょう」
+			ELSE
+				PRINTFORMW 「そうですか。では私も一息つきましょう」
+			ENDIF
+		ELSE
+		;MASTER体力半分以下
+			IF BASE:MASTER:体力 <= (MAXBASE:MASTER:体力 / 2)
+				PRINTFORML 「ずいぶんとお疲れのようですね」
+				PRINTFORMW 「どうぞゆっくりなさってください」
+			ELSE
+				PRINTFORMW 「それほどお疲れには見えませんが、時間が空いてしまったのですか？」
+				PRINTFORMW 「せっかくですからこの時間は私が教えを説いて上げましょう」
+				PRINTFORMDW ……お説教を受ける合間に休憩ができた。
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;405,出掛ける(同行時デート
+;条件が厄介なので、COMF405 出掛ける.ERBを参照のこと
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_405
+;出掛けるにTRAIN_MESSAGEは無い
+CALL M_KOJO_MESSAGE_COM_K30_405_1
+;デートお誘いスイッチオフ
+TCVAR:30:358 = 0 
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_405_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;TARGETとデート
+	IF CFLAG:同行
+	;TARGET以外とデート
+	ELSEIF CFLAG:MASTER:同行
+	;お出かけお見送り
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;410,掃除
+;FLAG:70(1=時間停止中
+;TFLAG:193(0=見てるだけ 1=一緒に掃除)
+;TFLAG:194(3=汚れ高 2=汚れ中 1=汚れ低 0=汚れ最小
+;OUTROOF(CFLAG:現在位置)(野外掃除（冬は雪かき
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_410
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_410_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_410_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時間停止
+	IF FLAG:70
+		PRINTFORMDW 作業を終え仕上げに映姫が被った\@ (OUTROOF(CFLAG:現在位置)&& DAY:2 == 4) ? 雪 # ホコリ \@を静かに払った。
+	;ウフフ中
+	ELSEIF CFLAG:317 > 0
+		PRINTFORMW 「…………？」
+		PRINTFORMW 「それって、今やる事ですか…？」
+	ELSEIF TCVAR:泥酔 == 1
+		PRINTFORMW 「あはは～がんばってる～？」
+			IF TFLAG:193 == 1
+				PRINTFORMW 「しょうがないわね～わたしもがんばっちゃうわよ～」
+			ENDIF
+	ELSEIF CFLAG:TARGET:睡眠
+	;見てるだけ
+	ELSEIF TFLAG:193 == 0
+		;映姫様の部屋
+		IF CFLAG:MASTER:現在位置 == CFLAG:30:初期位置
+			PRINTFORML 「えっ、掃除をしたいんですか？」
+			PRINTFORMW 「あまり手を付けてほしくありませんが…」
+			PRINTFORMW 「では私の指示した物以外、触らないようにしてください」
+		ELSE
+			PRINTFORMW 「良い心掛けですね」
+			;雪かき
+			IF 	OUTROOF(CFLAG:現在位置)&& DAY:2 == 4
+				PRINTFORML 「奉仕の心をもって他の人を益する」
+				PRINTFORML 「これを積み重ねて善行といえます」
+			ELSE
+				PRINTFORML 「掃除とは心の内面を磨くことに通じます」
+				PRINTFORML 「その心持ち忘れないようにしなさい」
+			ENDIF
+			PRINTFORMDW 映姫は満足げにうなずいている。
+		ENDIF
+	;手伝う
+	ELSE
+		;雪かき
+		IF OUTROOF(CFLAG:現在位置)&& DAY:2 == 4
+			PRINTFORML 「皆の為にする行動はきっと皆に感謝されますよ」
+			PRINTFORMW 「ましてや雪かきのような大変な作業ならなおさらです」
+			PRINTFORMW 「ぜひ私にもお手伝いさせてください」
+		;同棲中の部屋
+		ELSEIF CFLAG:MASTER:初期位置 == CFLAG:30:初期位置 && CFLAG:MASTER:現在位置 == CFLAG:30:初期位置
+			;汚部屋になるのはMASTERのせい
+			IF TFLAG:194 > 1
+				PRINTFORMW 「何でこんなに汚いのかって…」
+				PRINTFORMW 「それは…貴方と、私で…すると、いっぱい汚すからよ…」
+				PRINTFORMW 「なんか色々と飛び散りますし…」
+				PRINTFORMW 「拭き掃除も始めましょうか…」
+			ELSE
+				PRINTFORMW 「二人で過ごす大切な場所ですから」
+				PRINTFORMW 「綺麗にするのは当たり前ですね…%UNICODE(0x2665)%」
+			ENDIF
+		;映姫様の部屋
+		ELSEIF CFLAG:MASTER:現在位置 == CFLAG:30:初期位置
+			IF TALENT:恋慕
+				PRINTFORMW 「あっ…そんなに部屋が汚く見えます？」
+				PRINTFORMW 「ごめんなさい、ちょっと恥ずかしいですね…」
+				PRINTFORMW 「二人で綺麗にしましょうか」
+			ELSE
+				PRINTFORMW 「ここの掃除ですか？したいというのなら構いませんが…」
+				PRINTFORMW 「では私の片付けたものを運び出してもらえますか」
+			ENDIF
+		ELSE
+			IF INROOM(CFLAG:現在位置)
+				PRINTFORML 「掃除ですか？いっしょにやりましょう」
+				PRINTFORMW 「部屋が乱れていては心も乱れてしまいます」
+				PRINTFORML 「善行を積もうとしても、それではうまくいきません」
+				PRINTFORMW 「なので常日頃から掃除に励むのは、誰にとっても大切なことです」
+			ELSE
+				PRINTFORML 「寺の小僧も読経を覚えるより、まずは掃除から修行が始まります」
+				PRINTFORMW 「掃除は善行を積む一歩として、簡単なようでとても重要なんです」
+				PRINTFORMW 「もちろん私もお手伝いしますね」
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;411,戦闘訓練
+;TFLAG:194(3=夏の昼間 2=ヤバい天気 1=悪天候 0=屋内or通常天気
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_411
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_411_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_411_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 「鍛錬を怠らないのは良い心掛けです」
+	PRINTFORMW 「では始めましょうか。頑張って下さい」
+	CALL K30_D_LINE
+	PRINTFORMW
+	IF ABL:MASTER:戦闘能力 < ABL:30:戦闘能力
+		PRINTFORMW 「そこっ！まだまだ甘いですよ！」
+		PRINTDATAW
+			DATAFORM 「自分の意識と被弾箇所のズレに注意しなさい！」
+			DATAFORM 「自分を狙う弾とばらまかれる弾の違いを見極めなさい！」
+			DATAFORM 「相手の癖を見抜きなさい！避けられる場所は必ずあります！」
+			DATAFORM 「抱え落ちなんて最低の悪手ですよ？！さあもう一回！」
+			DATAFORM 「その弾は動かなければ当たりません！判断力の勝負です！」
+			DATAFORM 「動きに緩急をつけなさい！縮こまっていては追い詰められるだけです！」
+		ENDDATA
+		PRINTFORMDW %CALLNAME:MASTER%は映姫に目一杯しごかれた……
+	ELSEIF ABL:MASTER:戦闘能力 == 6 && RAND:2
+		PRINTFORMW 「……！これは……やられましたね」
+		PRINTFORMW 「参りました。貴方の勝ちです」
+		PRINTFORMW 
+		PRINTFORML 「まさか私が指導される側になるとは……凄まじい限りです」
+		PRINTFORMW 「でも慢心してはいけませんよ？特に貴方は心を磨かないとだめですから」
+	ELSE
+		PRINTFORMW 「素晴らしい実力です！ですが私も負けませんよ」
+		PRINTFORMW 
+		PRINTFORMW 「……これはいわゆる千日手、ですね」
+		PRINTFORMW 「ここは引き分けとしませんか」
+		PRINTFORMW 
+		PRINTFORMW 「ここまで互角の勝負だと最後は運次第かもしれません」
+		PRINTFORMW 「そして運を引き寄せる鍵となるのは普段の心掛け」
+		PRINTFORMW 「…つまり常日頃から善行を積んでいるかが重要なんですよ」」
+		IF ABL:MASTER:戦闘能力 == 6
+			PRINTFORMW 「実際力量は貴方が少し上ですが」
+			PRINTFORMW 「それでも私が引き分けに持ち込めましたからね」
+		ENDIF
+	ENDIF
+	PRINTFORMW 
+	CALL K30_D_LINE
+	PRINTFORMW 「お疲れさまでした。なにか収穫はありましたか？」
+ENDIF
+RETURN 1
+;==================================================
+;412,勉強
+;ABL:教養(ABL:MASTER:教養より大=MASTERが教えてもらう ABL:MASTER:教養より小=TARGETが教えてもらう
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_412
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_412_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_412_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠 || FLAG:70 || TCVAR:泥酔
+	ELSEIF ABL:MASTER:教養 > ABL:30:教養
+		IF TALENT:恋慕
+			PRINTFORMW 「%K30_C_NAME(MASTER)%、ちょっと教えてほしいところがあって」
+		ELSE
+			PRINTFORMW 「貴方に少し聞きたいのですが」
+		ENDIF
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORMW 「外の世界の司法制度について―――」
+				CALL K30_D_LINE
+				PRINTFORMW 
+				PRINTFORMW 「……人が人を裁く事は、やはりどこかに歪みがでますね」
+			CASE 1
+				PRINTFORMW 「外の世界の歴史について―――」
+				CALL K30_D_LINE
+				PRINTFORMW 
+				PRINTFORMW 「……花の異変はおそらくそれが原因ですね。悲しいことです」
+		ENDSELECT
+		PRINTFORMW 「ありがとうございます。とても勉強になりました」
+	ELSE
+		PRINTFORML 「知識は人に欠かせません。日々勉強ですね」
+		PRINTFORMW 「ただし目的があってこその知識です。詰め込むだけではいけませんよ」
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;413,料理
+;TFLAG:194(100以上=禁断のメニュー 3=デザート 2=主食 1=軽食
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_413
+;TFLAG:194が100以上の場合のみ
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_413_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_413_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;料理したフラグ
+	TCVAR:30:377 = 1
+	IF CFLAG:睡眠 || FLAG:70 || TCVAR:泥酔
+	ELSEIF TALENT:恋慕
+		IF ABL:料理技能 < 2
+			PRINTFORMW 「%K30_C_NAME(MASTER)%、私\@  ABL:MASTER:料理技能 > 1 ? に料理を教えて下さい # といっしょに料理の勉強をしませんか \@」
+			PRINTFORMW 「せっかく作るなら美味しいお弁当を作ってあげたいんです…」
+		ELSE
+			IF ABL:MASTER:料理技能 < 2
+				PRINTFORMW 「あら？貴方ってこんなに料理苦手でしたっけ……」
+			ELSEIF ABL:MASTER:料理技能 < 4
+				PRINTFORMW 「なかなか美味しそうに出来ましたね」
+				PRINTFORMW 「出来たてのうちに頂きましょうか」
+			ELSE
+				PRINTFORMW 「貴方ってやっぱりすごい料理上手よね」
+				SIF TALENT:恋人
+					PRINTFORMW 「…私も頑張ります」
+			ENDIF
+		ENDIF
+	ELSE
+		PRINTFORMW 「%K30_C_NAME(MASTER)%、お料理をされるんですか？」
+		IF  ABL:MASTER:料理技能 >  ABL:30:料理技能
+			PRINTFORMW 「良かったら私に作り方を教えてもらえますか」
+		ELSE
+			PRINTFORMW 「せっかくですし、なにかお手伝いしますよ」
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;414,食事を取る
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:194(1=ノーパンしゃぶしゃぶ 2=禁断のメニュー 31=ドーピングコンソメスープ 30=モッツァレラチーズとトマトのサラダ 34=ギンギー料理
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_414
+;成否判定
+;TFLAG:192(-2=コマンド終了(非TARGET時強制失敗)、-1＝強制失敗、0=COM依存(非TARGET時強制成功)、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_414
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_414_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_414_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠 || FLAG:70 || TCVAR:泥酔
+		RETURN 1
+	ENDIF
+	IF TALENT:恋慕
+		IF TCVAR:30:377 == 1
+			PRINTFORMW 「貴方と作った料理、美味しくできたかしら」
+			SIF  ABL:30:料理技能 < 2 && ABL:MASTER:料理技能 < 2
+				PRINTFORMW 「見た目は普通だから、味も普通…になりますよね…？」
+		ELSE
+			PRINTFORMW 「%K30_C_NAME(MASTER)%の手料理ですか？ありがとうございます」
+			SIF ABL:MASTER:料理技能 > 3
+				PRINTFORMW 「貴方の料理って本当に美味しいから、楽しみね」
+		ENDIF
+	ELSE
+		IF TCVAR:30:377 == 1
+			PRINTFORML 「食事の前には\@ GET_TARGETNUM() > 1 ? 皆さんも # \@ちゃんと手を合わせてくださいね」
+		ELSE
+			PRINTFORMW 「あら、私\@ GET_TARGETNUM() > 1 ? 達 # \@にお料理を作ってくれたんですか？ありがとうございます」
+			SIF GET_TARGETNUM() > 1
+				PRINTFORMW 「皆さんも食事の前にはちゃんと手を合わせてくださいね」
+		ENDIF
+	ENDIF
+	PRINTFORMW 「では、いただきます」
+	CALL K30_TASTE_DISH
+	TCVAR:30:377 = 0
+ENDIF
+RETURN 1
+;==================================================
+;415,食事をふるまう
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_415
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_415
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_415_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_415_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠 || FLAG:70 || TCVAR:泥酔
+		RETURN 1
+	ENDIF
+	IF TALENT:恋慕
+		IF TCVAR:30:377 == 1
+			IF ABL:30:料理技能 < 2 &&  ABL:MASTER:料理技能 < 2
+				PRINTFORMW 「見た目は普通だから、味も普通…になりますよね…？」
+				PRINTFORMW 「えっ、貴方は食べないの？……ずるくないですか？」
+			ELSE
+				PRINTFORMW 「貴方と作った料理、美味しくできたかしら」
+				PRINTFORMW 「あら、貴方は食べないの？ちょっと寂しいかも…」
+			ENDIF
+		ELSE
+			PRINTFORMW 「%K30_C_NAME(MASTER)%の手料理ですか？ありがとうございます」
+			SIF ABL:MASTER:料理技能 > 3
+				PRINTFORMW 「貴方の料理って本当に美味しいから、楽しみよ」
+			PRINTFORMW 「あら、貴方は食べないの？何だか申し訳ないですね…」
+		ENDIF
+	ELSE
+		IF TCVAR:30:377 == 1
+			PRINTFORML 「食事の前には\@ GET_TARGETNUM() > 1 ? 皆さんも # \@ちゃんと手を合わせてくださいね」
+			PRINTFORMW 「ん？せっかく作った料理食べないんですか」
+			PRINTFORMW 「……貴方、食材への感謝の気持ちが足りませんよ？」
+		ELSE
+			PRINTFORMW 「あら、私\@ GET_TARGETNUM() > 1 ? 達 # \@にお料理を作ってくれたんですか？ありがとうございます」
+			SIF GET_TARGETNUM() > 1
+				PRINTFORMW 「皆さんも食事の前にはちゃんと手を合わせてくださいね」
+			PRINTFORMW 「おや、貴方は食べないんですね？では、私\@ GET_TARGETNUM() > 1 ? 達 # \@だけで頂きます」
+		ENDIF
+	ENDIF
+	CALL K30_TASTE_DISH
+	TCVAR:30:377 = 0
+ENDIF
+RETURN 1
+;-------------------------------------------------
+;食事の反応＠エレン・影狼口上参考にしています
+;-------------------------------------------------
+@K30_TASTE_DISH
+;イタズラ料理の処理
+;食事前の前フリ
+;辛い
+PRINTFORML 
+IF TCVAR:MASTER:308 & 8
+	PRINTFORMW 「……%DISHNAME%ってこんなに赤い色してましたか？」
+	PRINTFORMW 「それとも外の世界ではこれが普通……？」
+;わさび
+ELSEIF TCVAR:MASTER:308 & 32
+	PRINTFORMW 「……%K30_C_NAME(MASTER)%、この%DISHNAME%を口に近づけると…」
+	PRINTFORMW 「なぜだか涙がでてくるんですが……」
+ENDIF
+;イタズラ料理食べた
+;辛い
+IF TCVAR:MASTER:308 & 8
+	PRINTFORML 「ひゃっ！！？」
+	PRINTFORMW 「水！！お水！！ください！！」
+	RETURN 1
+;甘い
+ELSEIF TCVAR:MASTER:308 & 16
+	PRINTFORMW 「うわぁ……」
+	;デザート
+	IF TCVAR:MASTER:305 & 4
+		PRINTFORMW 「いくら%DISHNAME%だからって甘いのにも限度がありますよ……」
+	ELSE
+		PRINTFORMW 「普通の%DISHNAME%でいいのに、なんでここまで甘くする必要が……」
+	ENDIF
+	RETURN 1
+;わさび
+ELSEIF TCVAR:MASTER:308 & 32
+	PRINTFORMW 「っ～～～～～！！？」
+	PRINTFORMW 「しみ…る…水、ください……」
+	RETURN 1
+;レモン
+ELSEIF TCVAR:MASTER:308 & 64
+	PRINTFORMW 「すっぱい……」
+	PRINTFORMW 「…保存食ですか？意味が分かりません…」
+	RETURN 1
+ENDIF
+;ここから通常
+;失敗時
+IF TFLAG:193 == -1
+	;一緒に作った
+	IF TCVAR:377 == 1
+		IF TALENT:恋慕
+			IF  ABL:30:料理技能 < 2
+				PRINTFORMW 「……ちゃんと勉強してから作らないとだめですね」
+			ELSE
+				PRINTFORMW 「おかしいわね……私も見ていたのに…」
+				PRINTFORMW 「どこかで作り間違えたのかしら」
+			ENDIF
+		ELSE
+			PRINTFORMW 「変ね…何か間違えたかしら」
+		ENDIF
+		PRINTFORMW 「…次に作る時はもっと頑張りましょう」
+	ELSE
+		IF TALENT:恋慕
+			PRINTFORMW 「ちょっと微妙な味ですね…」
+			IF ABL:30:料理技能 < 2
+				PRINTFORMW 「私といっしょに料理を勉強しませんか？」
+			ELSE
+				PRINTFORMW 「今度私が料理教えてあげますよ」
+			ENDIF
+		ELSE
+			PRINTFORMW 「ごめんなさい。せっかく料理を頂いたのに…」
+			PRINTFORMW 「ちょっと口に合わなくて…」
+		ENDIF
+	ENDIF
+;成功と通常まとめて感想
+ELSE
+	PRINTFORMW 「ごちそうさまでした。\@ TFLAG:193 == 1 ? とっても # \@美味しかったですよ」
+	;一緒に作ってなければ料理の感想
+	IF TCVAR:377 == 0
+		;映姫様はローター料理苦手
+		IF STRCOUNT(DISHTASTE, ESCAPE("禁断/"))
+			PRINTFORMW 「ただ…あの食材はどうかと……」
+		;助手効果＠小町のみ
+		ELSEIF STRCOUNT(DISHTASTE, ESCAPE("冥界風/"))
+			PRINTFORMW 「それになんだか懐かしい味わいがして」
+			PRINTFORMW 「私の口にとても合いました」
+			PRINTFORMW 「どなたが作ったのでしょうか…」
+			PRINTFORMW 「え！？小町ですか？…そう、あの子が……」
+		;助手効果
+		ELSEIF STRCOUNT(DISHTASTE, ESCAPE("慈悲/"))
+			PRINTFORMW 「それにとても優しい味わいがして」
+			PRINTFORMW 「作った方の心遣いが感じられます」
+		;古米で付く
+		ELSEIF STRCOUNT(DISHTASTE, ESCAPE("質素/"))
+			PRINTFORMW 「華やかな食事ももちろんいいですが」
+			PRINTFORMW 「こういった質素な食事を摂ることで」
+			PRINTFORMW 「日々の恵みをより有り難く感じることができます」
+		ELSE
+			SELECTCASE ABL:MASTER:料理技能
+				CASE 0, 1
+					PRINTFORMW 「見栄えは良いとは決して言えませんが」
+					PRINTFORMW 「作る方の心がこもったとても良い料理でした」
+				CASE 2, 3
+					PRINTFORMW 「それに見た目も良くて楽しませてもらえました」
+					PRINTFORMW 「ありがとうございます」
+				CASE IS >= 4
+					PRINTFORMW 「いつもこんな美味しい食事を作ってるんですか？」
+					PRINTFORMW 「これなら専属の料理人としてどこでもやっていけますよ」
+			ENDSELECT
+		ENDIF
+	;一緒に作ったら出来栄えの感想
+	ELSE
+		IF TALENT:恋慕
+			IF ABL:30:料理技能 < 2 && ABL:MASTER:料理技能 < 2
+				PRINTFORMW 「上手く出来るか心配だったけど良かったわ」
+				PRINTFORMW 「これからもいっしょに勉強しましょうね」
+			ELSE
+				PRINTFORMW 「でも貴方と作ったんだから、美味しくなって当たり前よね」
+				PRINTFORMW 「…またいっしょに作りましょう%UNICODE(0x2665)%」
+			ENDIF
+		ELSE
+			IF ABL:MASTER:料理技能 >  ABL:30:料理技能
+				PRINTFORMW 「私も少しずつ料理を覚えることが出来てます」
+				PRINTFORMW 「改めてありがとうございました」
+			ELSE
+				PRINTFORMW 「手伝った甲斐がありましたね」
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;416,演奏する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:使用楽器(1=キーボード 2=ピアノ 3=ギター 4=トランペット 5=ヴァイオリン)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_416
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_416
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_416_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_416_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;417,昼寝をする
+;TFLAG:193(0=MASTERを抱き枕にして寝ている 1=MASTERの膝を枕にして寝ている 2=寝顔にキスされた 3=寝顔をのぞき込まれた 4=MASTERが膝枕されてる 5=秘処orペニス揉み
+;CFLAG:添い寝中(1=一緒に寝ている
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_417
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_417_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_417_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;421,願掛けする
+;条件が複雑なので、COMF421 願掛け.ERBおよび、EVENT_MESSAGE_COM400.ERBの願掛けするの項を参照のこと
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_421
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_421_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_421_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;縁結びを願ったらフラグ
+	SIF CFLAG:30:翌日来訪 == 1
+		CFLAG:1603 = 1
+ENDIF
+RETURN 1
+
+;==================================================
+;422～430は、特殊コマンドなのでテンプレでは対応しません
+;==================================================
+
+;==================================================
+;431,お風呂でくつろぐ
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;TFLAG:194(1=連続入浴不可(表示しない可能性あり？
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_431
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_431_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_431_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;432,お風呂でくつろぐ
+;表示タイミングは入浴後なので、お風呂上がりでの
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_432
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_432_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_432_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;436,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_436
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_436_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_436_1
+;==================================================
+;440,待つ
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_440
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_440_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_440_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;441,授業を受ける(慧音専用
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_441
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_441_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_441_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;442,伐採する（未実装
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_442
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_442_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_442_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;442以降のコマンドは、実行しても口上はおそらく表示されないのでテンプレでもスルー
+;==================================================
+
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;デート系コマンド
+;デート系口上は文字通り外出先で発生
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+[SKIPSTART]
+;現状未実装
+;==================================================
+;600,デート会話
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_600
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_600_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_600_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;601,デートスキンシップ
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_601
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_601_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_601_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;602,デートキス
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_602
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_602_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_602_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+[SKIPEND]
+;==================================================
+;603,手を繋ぐ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗でもふりほどかれたりはしません
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_603
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_603
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_603_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_603_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TALENT:恋慕 
+		PRINTFORMW 「じゃあ、ほらもっとこっちに来て……ふふっ」
+	ELSE
+		PRINTFORMW 「しょうがないですね……」
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;604,散策する
+;デート中の場合、CFLAG:現在位置に移動先の場所が既に入ってる
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_604
+;散策するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K30_604_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_604_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;605,寄り道する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文無し
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_605
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_605
+;寄り道するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_COLOR_K30
+CALL M_KOJO_MESSAGE_COM_K30_605_1
+RESETCOLOR
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_605_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TALENT:恋慕
+		SIF TCVAR:30:358 == 0
+			PRINTFORML 「誘っておいて行く場所も決めてないとか無しですよ？……でも」
+		PRINTFORMW 「ぶらぶらとどこかに行くのも、楽しいものなんですね」
+	ELSEIF TALENT:思慕
+		PRINTFORMW 「しょうがないですね……」
+	ELSE
+		PRINTFORMW 「…時間の無駄よ」
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;610,食事に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_610
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_610
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_610_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_610_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;613,お金稼ぎする（オミットされました
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_613
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_613
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_613_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_613_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;614,食材の買い出し
+;TFLAG:193(1=購入＆デート経験アップ 0=購入 -1=非購入)
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_614
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_614_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_614_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;615,お弁当を食べる
+;実行可能場所　お地蔵通り,枝垂れ柳の下,霧の湖,玄武の沢,大蝦蟇の池,絶景の丘,山の湖,天界
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:料理技能(2未満=微妙な出来 4未満=そこそこ美味しい 4以上=絶品)
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_615
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_615_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_615_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF FIRSTTIME(SELECTCOM)
+		PRINTFORML 「お弁当を作るの、これが初めてなんです」
+		PRINTFORMW 「ごめんなさい、自分でも上手く出来なかったと思います…」
+		PRINTFORMW 「良かったら今度料理を教えてもらえますか？」
+	ELSE
+		SELECTCASE ABL:30:料理技能
+			CASE IS < 2
+				PRINTDATAW
+					DATAFORM 「まだあまり自信は無いですが…どうでした？」
+					DATAFORM 「一応練習はしているんですが…どうでしょうか？」
+					DATAFORM 「頑張ってはみたんですが、おいしいですか？」
+				ENDDATA
+				CALL K30_D_LINE
+				IF TFLAG:193 == -1
+					PRINTFORMW 「あら…微妙な顔してる…ええっと、私にも一口…」
+					PRINTDATAW
+						DATAFORM 「………ごめんなさい。何でこんなに酸っぱいか私にも分かりません…」
+						DATAFORM 「……甘い、ですね…」
+						DATAFORM 「……に、苦い…なんでこんなに…」
+					ENDDATA
+				ELSE
+					PRINTDATAW
+						DATAFORM 「………ごめんなさい、気を使わせてしまって」
+						DATAFORM 「……ええ、食べてくれてありがとうございます。次はもっと頑張ります」
+						DATAFORM 「……そうね、急に上達なんてしませんよね。もっと練習します」
+					ENDDATA
+				ENDIF
+			CASE IS < 4
+				PRINTDATAW
+					DATAFORM 「最近自分で料理するのが楽しくて…お味はどうですか？」
+					DATAFORM 「今日作ってきたのは結構自信作です、美味しいでしょう？」
+					DATAFORM 「自分でも料理が上達したなって気がします、そう思いません？」
+				ENDDATA
+				CALL K30_D_LINE
+				PRINTDATAW
+					DATAFORM 「……良かった。やっぱり料理は美味しく食べてもらうのが一番ですね」
+					DATAFORM 「……ふふっ、頑張って作ってきた甲斐がありました」
+					DATAFORM 「……喜んでもらえて何よりです。次も期待してください」
+				ENDDATA
+			CASEELSE
+				IF RAND:2 == 1
+					PRINTFORML 「美味しいでしょう？当然貴方の好みに合わせて作ってきましたから」
+					PRINTFORMW 「料理が上手く出来るようになったのも、貴方のおかげです」
+					PRINTFORMW 「ありがとう、%K30_C_NAME(MASTER)%」
+				ELSE
+					PRINTFORML 「…すごい食べっぷりですね。ちょっとびっくりしました」
+					PRINTFORMW 「でも貴方に気に入って貰える料理が作れて嬉しいです」
+					PRINTFORMW 「私もこれなら料理上手って言えますよね」
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;617,甘味処に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐は大成功のみ追加
+;==================================================
+@M_KOJO_SUCCESS_COM_K30_617
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_COM_K30_617
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_617_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_617_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:193 == 1
+		IF TALENT:恋慕
+			PRINTFORMW 「美味しかったわ、ごちそうさま」
+			PRINTFORMW 「%K30_C_NAME(MASTER)%、また一緒に来ましょうね」
+		ELSE
+			PRINTFORMW 「私一人ではこういった店に入りづらくて…」
+			PRINTFORMW 「誘っていただいてありがとうございます」
+		ENDIF
+	ELSEIF TFLAG:193 == -1
+		PRINTFORMW 「甘味に冒険心は不必要ですね」
+		PRINTFORMW 「失敗しました。普通のあんみつを頼むべきでした…」
+	ELSE
+		PRINTFORMW 「差し入れでたまに頂きますが、やっぱり甘いものはいいですね」
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;618,花屋（口上は表示されない模様？
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_618
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_618_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_618_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;620,鈴奈庵
+;TFLAG:193(1=貸し出しOK 0=貸し出し不可
+;ITEM:10X (X=1戦術指南書 X=2調理指南書 X=3字引 X=4御伽草子
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_620
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_620_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_620_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;621,釣りをする
+;TFLAG:193(0=釣れない 1～4=魚 11～15=うまい魚 610=木材 131=守矢の守札 21=ローター 609=氷の鱗 606=龍の爪)
+;TFLAG:194(1000以上ならTARGETが釣った)
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_621
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_621_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_621_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;660,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_660
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_660_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_660_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;698,部屋に入る 
+;TARGETの部屋に入る場合のみ表示
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_698
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_698_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_698_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF FIRSTTIME(SELECTCOM)
+		PRINTFORML 「さあこっちよ、どうぞ入って」
+		PRINTFORMDL 映姫の私室は予想どおりきれいに片付けられていた。
+		PRINTFORMDW むしろ整いすぎて生活感が無いようにも見える…
+		PRINTFORMW 
+		PRINTFORMW 「仕事は執務室がありますから、ここではほぼ寝るだけです」
+		PRINTFORMW 「お休みの時ですか？休みも趣味で出掛けてばかりですね」
+		PRINTFORMW 「教えを守ってるか、どうしても貴方達が気になってしまって」
+	ELSE
+		IF TALENT:恋人		
+			PRINTFORML 「%CALLNAME:MASTER%♪……ふふっ」
+			PRINTFORML 二人きりになると早速映姫が腕に絡みついてきた
+			PRINTFORMW 「皆の前だとさすがに気をつかうから…」
+			PRINTFORMW 「二人でのんびりしましょうよ♪」
+		ELSEIF TALENT:恋慕
+			PRINTFORML 「それでは、私がお茶を用意しますね」
+			PRINTFORMW 「いつものお返しです。たまにはいいじゃないですか」
+		ELSE
+			PRINTFORML 「えっと、ではこちらに…」
+			PRINTFORMDL 映姫は少し緊張しているように見える。
+			PRINTFORMW （お話しだけなら、他の場所でしたほうが良かったかしら…）
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;699,外に出る
+;==================================================
+@M_KOJO_MESSAGE_COM_K30_699
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_COM_K30_699_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K30_699_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;派生コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;60,耳かき
+;前ターン膝枕後スキンシップコマンド
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗するのはTARGET
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K30_60
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_SCOM_K30_60
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_SCOM_K30_60_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K30_60_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;61,抱きまくら
+;(TARGET睡眠時間or衰弱)添い寝中、前ターン抱きつく後就寝コマンド
+;分岐無し
+;==================================================
+@M_KOJO_MESSAGE_SCOM_K30_61
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_SCOM_K30_61_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K30_61_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;62,デコちゅー＠ガード不能攻撃を文だけ改変
+;前ターン頭撫で後キスする
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;ABL:欲望(5以上=物足りない
+;ABL:親密(5以上=照れる
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K30_62
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+SIF RAND:3 ==1 && CFLAG:1801 == 1
+	TFLAG:192 = -1
+@M_KOJO_MESSAGE_SCOM_K30_62
+SIF CFLAG:1801 == 0 || CFLAG:TARGET:睡眠 || FLAG:70 || TCVAR:泥酔 || CFLAG:うふふ == 2
+	CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_SCOM_K30_62_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K30_62_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+SIF CFLAG:1801 == 0 || CFLAG:睡眠 || FLAG:70 || TCVAR:泥酔 == 1
+	GOTO K30_62_1
+DRAWLINE
+RESULT = 1
+IF TFLAG:193 == -1
+	PRINTFORML %CALLNAME:PLAYER%は%CALLNAME:TARGET%のおでこに軽く…
+	PRINTFORML キスしようとしたら、映姫の指先で防がれた…
+ELSE
+	PRINTFORML %CALLNAME:PLAYER%は%CALLNAME:TARGET%のおでこに軽くキスした…
+	IF TALENT:恋慕
+		PRINTFORML %CALLNAME:TARGET%は物足りなそうに%CALLNAME:PLAYER%を見つめている…
+	ELSE
+		PRINTFORM %CALLNAME:TARGET%は
+		PRINTFORML 顔を真っ赤にして照れている…
+	ENDIF
+ENDIF
+CALL K30_COMPENSATE_MESSAGE
+IF LOCAL
+	IF FLAG:70
+	ENDIF
+	;失敗
+	IF TFLAG:193 == -1
+		PRINTFORML 「いつも女性に不意打ちばかりして……」
+		PRINTFORMW 「そうはうまくいきませんよ？」
+	ELSEIF TALENT:恋人
+	PRINTFORML 「……ここも、空いてますよ？」
+	PRINTFORMDW 映姫は人差し指で自分の唇を指差した…
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 「……それだけで、いいんですか？」
+	ELSEIF ABL:親密 >= 5
+		PRINTFORMW 「これぐらいなら親愛の印で許してあげますか……」
+		PRINTFORMDW 映姫は真っ赤な顔のまま額をさすっている…
+	ELSE
+		PRINTFORMW 「そんな仲じゃないはずですが……」
+	ENDIF
+ENDIF
+RETURN 1
+$K30_62_1
+IF FLAG:70
+ELSEIF CFLAG:TARGET:睡眠
+ELSEIF TCVAR:泥酔 == 1
+	PRINTFORMW 「ふぇ……いきなり、なにするのよ～」
+ELSEIF TALENT:恋慕
+	PRINTFORML 「……ここも、空いてますよ？」
+	PRINTFORMDW 映姫は人差し指で自分の唇を指差した…
+ELSEIF ABL:欲望 >= 5
+	PRINTFORMW 「……それだけで、いいんですか？」
+ELSEIF ABL:親密 >= 5
+	PRINTFORML 「……これぐらいなら親愛の印で許してあげますか…」
+	PRINTFORMDW 映姫は真っ赤な顔のまま額をさすっている…
+ELSE
+	PRINTFORMW 「そんな仲じゃないはずですが…」
+ENDIF
+RETURN 1
+	;==================================================
+;63,もっとキスする
+;前ターンキスする後キスする
+;分岐条件はEVENT_MESSAGE_COM500.ERB参照
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K30_63
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+@M_KOJO_MESSAGE_SCOM_K30_63
+SIF FLAG:70 || CFLAG:睡眠 || CFLAG:1801 == 0 || TCVAR:泥酔 == 1
+	CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_SCOM_K30_63_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_SCOM_K30_63_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+SIF FLAG:70 || CFLAG:睡眠 || CFLAG:1801 == 0 || TCVAR:泥酔 == 1
+	GOTO K30_63_1
+DRAWLINE
+RESULT = 1
+IF CFLAG:添い寝中
+	PRINTFORMDL %CALLNAME:PLAYER%は%CALLNAME:TARGET%の口を起こさないようにそっと塞いだ…
+	PRINTFORMDL %CALLNAME:TARGET%はうとうとしながら、微かに微笑んでくれた
+ELSEIF K30_TRY_HARASS() && TFLAG:193 > -1
+	PRINTFORMDL %CALLNAME:PLAYER%は%CALLNAME:TARGET%の口を、自分の口でもっと塞いだ…
+	IF TALENT:恋慕
+		PRINTFORMDL %CALLNAME:TARGET%は顔を真っ赤にしながらも唇を押し付けてきた…
+	ELSEIF ABL:親密 >= 5
+		PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:MASTER%の肩を遠慮がちにとんとんと叩いている…
+	ELSE
+		PRINTFORMDL %CALLNAME:TARGET%は息を乱している…
+	ENDIF
+ELSE
+	PRINTFORM %CALLNAME:TARGET%は再度近づいてくる%CALLNAME:PLAYER%の口を
+	IF TALENT:恋慕
+		PRINTFORMDL 、指でつまんでからくすくすと笑い出した…
+	ELSEIF ABL:親密 >= 5
+		PRINTFORMDL 寸前のところで、さっとかわしてみせた…
+	ELSE
+		PRINTFORMDL 手のひらで止めてしまった…
+	ENDIF
+	;SOURCEは入るけど気にしない方向で
+	EXP:キス経験 --
+	EXP:MASTER:キス経験 --
+	CFLAG:1602 = 2
+ENDIF
+TFLAG:400 = RAND:2
+SIF TFLAG:400 && (DATE_HITOGOMI() || WITH_MOB() == 9)
+	CALL DATE_HITOGOMI_MESSAGE(CFLAG:PLAYER:現在位置)
+CALL K30_COMPENSATE_MESSAGE
+$K30_63_1
+IF LOCAL
+	IF FLAG:70
+	ELSEIF CFLAG:睡眠 || TCVAR:泥酔 == 1
+	ELSEIF CFLAG:添い寝中
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORMW 「んー…………%UNICODE(0x2665)%」
+			CASE 1
+				PRINTFORMW 「んっ……あしたも……いっぱい、しようね%UNICODE(0x2665)%……」
+			CASE 2
+				PRINTFORMW 「………しあわせ%UNICODE(0x2665)%………」
+		ENDSELECT
+	ELSEIF CFLAG:1602 == 2
+		 CFLAG:1602 = 1
+		IF TALENT:恋慕
+			PRINTFORML 「ふふっ、貴方とっても変な顔してるわよ♪」
+			PRINTFORMDW 映姫に軽くあしらわれてしまった。
+			IF K30_BE_SEEN()
+				PRINTDATAW
+					DATAFORM 「……続きがしたいなら、分かりますよね%UNICODE(0x2665)%」
+					DATAFORM 「…怒らないでね？…ほら、そこに%K30_C_NAME(K30_FIND_AROUND(),1)%がいるでしょ？」
+				ENDDATA
+			ENDIF
+		ELSEIF ABL:親密 >= 5
+			PRINTFORMW 「ごめんなさい。\@ K30_BE_SEEN() ? 見られている # そんな気分じゃない \@からまた今度ね」
+		ELSE
+			PRINTFORML 「いやとは言ってないですが、そう何度もされても困ります……」
+		ENDIF
+	ELSE
+		IF TALENT:恋慕
+			PRINTFORMW 「もう…相変わらず強引なんだから…%UNICODE(0x2665)%」
+		ELSEIF ABL:親密 >= 5
+			PRINTFORMW 「ぷはっ……、心の準備が…出来てないのに…」
+		ELSE
+			PRINTFORMW 「はぁ、はぁ……恋人でもないのに…こんな……」
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;80,手を引く
+;デート出発後目的地に着くまでの間
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K30_80
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+@M_KOJO_MESSAGE_SCOM_K30_80
+CALL TRAIN_MESSAGE
+CALL M_KOJO_MESSAGE_SCOM_K30_80_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K30_80_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+

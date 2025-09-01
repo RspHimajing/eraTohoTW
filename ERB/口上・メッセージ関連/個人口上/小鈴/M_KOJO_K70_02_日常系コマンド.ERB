@@ -5380,16 +5380,38 @@ RETURN RESULT
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
+;地の文をカットしてるのでMESSAGE処理を内蔵する
 IF LOCAL
 	CALL M_KOJO_COLOR_K70
 	SELECTCASE TFLAG:193
+	;釣れない
 	CASE 0
-		IF !RAND:2
-			PRINTFORMW 「こうやって待ってるのが醍醐味なんですよねー」
+		PRINTFORMDW 何も釣れなかった……
+		IF TALENT:70:恋慕
+			SELECTCASE RAND:5
+			CASE 1
+				PRINTFORMW 「のんびり待ちましょう」
+			CASE 2
+				PRINTFORMW 「こうしてる時間も好きですよ♪」
+			CASE 3
+				PRINTFORMW 「釣りの本ってあったかなぁ……？」
+			CASE 4
+				PRINTFORMW 「こうやって待ってるのが醍醐味なんですよねー」
+			CASEELSE
+				PRINTFORMW 「うーん、なんにも釣れないですねー……」
+			ENDSELECT
 		ELSE
-			PRINTFORMW 「うーん、なんにも釣れないですねー……」
+			SELECTCASE RAND:3
+			CASE 1
+				PRINTFORMW 「……本読んでてもいいですか？」
+			CASE 2
+				PRINTFORMW 「こうやって待ってるのが醍醐味なんですよねー」
+			CASEELSE
+				PRINTFORMW 「うーん、なんにも釣れないですねー……」
+			ENDSELECT
 		ENDIF
 		RETURN 1
+	;木片
 	CASE 610
 		IF TFLAG:194 > 1000
 			PRINTFORMW 「あっ！」
@@ -5403,6 +5425,7 @@ IF LOCAL
 			PRINTFORMW 「クスクス… 残念でしたね」
 		ENDIF
 		RETURN 1
+	;紙切れ
 	CASE 131
 		IF TFLAG:194 > 1000
 			PRINTFORML 「あっ！」
@@ -5424,64 +5447,111 @@ IF LOCAL
 		PRINTW 
 		PRINTFORMW 「えーっと…これは……」
 		RETURN 1
-	CASE 1
-		LOCALS = ウグイ
-	CASE 2
-		LOCALS = アマゴ
-	CASE 3
-		LOCALS = ヤマメ
-	CASE 4
-		LOCALS = イワナ
-	CASE 11
-		LOCALS = サケ
-	CASE 12
-		LOCALS = ワカサギ
-	CASE 13
-		LOCALS = ニジマス
-	CASE 14
-		LOCALS = ヤツメウナギ
-	CASE 15
-		LOCALS = カムルチー
+	CASE 1 TO 20, 22 TO 60
+		LOCALS = %FISH_NAME(TFLAG:193)%
 	CASE 21
 		LOCALS = ローター
 	CASEELSE
 		LOCALS = %ITEMNAME:(TFLAG:193)%
 	ENDSELECT
-
+	;小鈴が釣った
 	IF TFLAG:194 > 1000
 		PRINTFORMW 「あっ！」
 		PRINTL 
 		PRINTFORMDL %CALLNAME:TARGET%が%LOCALS%を釣った！
-		PRINTW 
+		RESETCOLOR
+		;説明を流す
 		SELECTCASE TFLAG:193
-		CASE 15
-			PRINTFORMW 「お、重い～！ %CALLNAME:MASTER%さん手伝ってください～！」
-		CASE 21
+		CASE 1 TO 20, 22 TO 60
+			DRAWLINE
+			PRINTFORML %LOCALS%
+			CALL FISHING_EXPLANATION(TFLAG:193)
+		CASE IS > 61
+			DRAWLINE
+			PRINTFORML %LOCALS%
+			PRINTFORML 　　%ITEM_EXPLANATION(TFLAG:193)%
+		ENDSELECT
+		PRINTW 
+		CALL M_KOJO_COLOR_K70
+		SELECTCASE LOCALS
+		CASE "ローター"
 			PRINTFORML 「えっ、こっ、これは……\/\/\/」
 			PRINTFORMW 「ちがいますよ！ つ、釣れてしまったんです！」
-		;カエル
-		CASE 700
+		CASE "カエル"
 			PRINTFORMW 「げぇ～！ 気持ち悪い……」
-		;お宝
-		CASE 609, 606
+		CASE "氷の鱗", "龍の爪"
 			PRINTFORMW 「わぁ～！ 綺麗～！ なんでしょうこれ？」
+		CASE "龍涎香"
+			PRINTFORMW 「あれ？ この石ってたしかレアアイテムだったような……」
+		CASE "ガーパイク", "カムルチー", "チョウザメ", "イトウ", "ピラルクー", "タキタロウ"
+			PRINTFORMW 「お、重い～！ %CALLNAME:MASTER%さん手伝ってください～！」
+		CASE "ピラニア"
+			PRINTFORMW 「きゃー！！ なんでこんなのがー！」
+		CASE "シーラカンス"
+			PRINTFORMW 「これは幻の古代魚！ って、幻想郷じゃ"幻"なんて普通でしたね……」
+		CASE "ウナギ", "ヤツメウナギ", "ナマズ"
+			PRINTFORMW 「きゃっ！ ぬるぬるしてて気持ち悪いです……」
 		CASEELSE
 			PRINTFORMW 「やったぁ！ どうですかこれー！？」
 		ENDSELECT
+	;MASTERが釣った
 	ELSE
+		RESETCOLOR
 		PRINTFORMDL %LOCALS%が釣れた！
-		PRINTW 
+		;ローター以降を弾いてサイズと漁獲数の処理
+		IF INRANGE(TFLAG:193, 1, 60) && TFLAG:193 != 21
+			;サイズの出力
+			LOCAL:1 = FISHING_SIZE(TFLAG:193)
+			PRINTFORML 　サイズ：{LOCAL:1}cm
+			;ここまでの最高サイズと比較して大きければ記録
+			IF LOCAL:1 > FISHSIZE_RECORD:(TFLAG:193)
+				SETCOLOR C_YELLOW
+				SIF FISH_EXP:(TFLAG:193)
+					PRINTFORML 　今まで釣った%LOCALS%の中でも最大サイズだ！
+				RESETCOLOR
+				FISHSIZE_RECORD:(TFLAG:193) = LOCAL:1
+			ENDIF
+			;漁獲数の加算
+			FISH_EXP:(TFLAG:193) ++
+		ENDIF
+		;説明を流す
 		SELECTCASE TFLAG:193
-		CASE 21
+		CASE 1 TO 20, 22 TO 60
+			DRAWLINE
+			PRINTFORML %LOCALS%
+			CALL FISHING_EXPLANATION(TFLAG:193)
+		CASE IS > 61
+			DRAWLINE
+			PRINTFORML %LOCALS%
+			PRINTFORML 　　%ITEM_EXPLANATION(TFLAG:193)%
+		ENDSELECT
+		PRINTW 
+		CALL M_KOJO_COLOR_K70
+		SELECTCASE LOCALS
+		CASE "ローター"
 			PRINTFORMW 「えっ、こっ、これは……\/\/\/」
-		;カエル
-		CASE 700
+		CASE "カエル"
 			PRINTFORMW 「げぇ～！ 気持ち悪い……」
-		;お宝
-		CASE 609, 606
+		CASE "氷の鱗", "龍の爪"
 			PRINTFORMW 「わぁ～！ 綺麗～！ なんでしょうこれ？」
+		CASE "龍涎香"
+			PRINTFORMW 「あれ？ この石ってたしかレアアイテムだったような……」
+		CASE "ピラニア"
+			PRINTFORMW 「きゃー！！ それピラニアですよー！」
+		CASE "シーラカンス"
+			PRINTFORMW 「それは幻の古代魚！ って、幻想郷じゃ"幻"なんて普通でしたね……」
+		CASE "ウナギ", "ヤツメウナギ", "ナマズ"
+			PRINTFORMW 「う……ぬるぬるしてて気持ち悪いです……」
 		CASEELSE
-			PRINTFORMW 「おぉ～！ やりましたね～！」
+			IF LOCAL:1 >= 80
+				PRINTFORMW 「ひゃ～！ おっきいですね～！」
+			ELSEIF INRANGE(TFLAG:193, 11, 20) || INRANGE(TFLAG:193, 24, 60)
+				PRINTFORMW 「わぁ～！ レア魚ですね～！」
+			ELSEIF TALENT:70:恋慕 || TALENT:70:思慕
+				PRINTFORMW 「おぉ～！ さすがです～！」
+			ELSE
+				PRINTFORMW 「おぉ～！ やりましたね～！」
+			ENDIF
 		ENDSELECT
 	ENDIF
 ENDIF

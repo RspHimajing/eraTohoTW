@@ -157,3 +157,48 @@ SIF FLAG:70
 	RETURN 0
 RETURN 1
 
+;FileName_DATE_CMN.ERB ----------------------------- Rev1.00
+;デート先食事可否
+;CALL		USER
+;ARG		現在位置
+;RETURN		食事場所種類
+;COMMENT	
+;-----------------------------------------------------------
+@DATE_PARTY(ARG)
+#FUNCTION
+IF !IN_HOME(ARG)
+	SELECTCASE ARG
+		;特殊食事先
+	;	CASE 230,340,350
+	;		RETURNF ARG
+		;%デート地点%の宴会に～…
+	;	CASE 450,650,740,830
+	;		RETURNF 2
+		;%デート地点%で食事を～…
+		;CASE 商家町,竹林入り口,永遠亭,白玉楼,旧地獄街道
+		;白玉楼or永遠亭で、デート中に食事って変じゃない？　ってことで、店があるところに勝手に変更
+		CASE 商家町,竹林入り口,中有の道,旧地獄街道
+			IF (ARG == 竹林入り口 && BASE:28:仕事量 > 3000 && CFLAG:28:行動 == 5)
+				RETURNF 0
+			ELSE
+				RETURNF 1
+			ENDIF
+	ENDSELECT
+ELSE
+	;現在のところは死に分岐
+	SELECTCASE ARG
+		;地底酒場＝旧地獄街道
+		CASE 933
+			RETURNF 1
+		;みすちー屋台＝竹林入り口
+		;CASE 444
+		;	SIF BASE:28:仕事量 <= 3000 && CFLAG:28:行動 == 5
+		;		RETURNF 1
+		;まだ無し＝中有の道
+
+		;人里小料理屋＝商家町
+		CASE 218
+			RETURNF 1
+	ENDSELECT
+ENDIF
+RETURNF 0

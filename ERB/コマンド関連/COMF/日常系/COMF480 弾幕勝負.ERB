@@ -5,9 +5,12 @@
 @COM480
 
 #DIM OPPONENT_REMAIN
+#DIM FirstWinBonus
+#DIM BattleEXP
 
 HANDICAP_FIXED = 0
 HANDICAP_RAND = 0
+TFLAG:GipsLV = 0
 
 IF TCVAR:TARGET:弾幕勝負不能
 	PRINTFORML %CALLNAME:TARGET%はもう疲れているようだ。また明日にしよう
@@ -17,18 +20,22 @@ ENDIF
 $INPUT_LOOP
 CALL DANMAKU_OPPONENT_STATUS(TARGET)
 
-PRINTFORM %CALLNAME:TARGET%に弾幕勝負を挑む？
+PRINTFORM %CALLNAME:TARGET%に弾幕勝負を挑む？ \@ TFLAG:GipsLV ? ギプス強度:{TFLAG:GipsLV}# \@
 SIF CFLAG:TARGET:弾幕勝負勝利 == 1
 	PRINTFORM 　★勝利済み
 PRINTL 
-CALL ASK_M("やっぱやめる", 1, "挑む", 1, "ルール説明", 1)
+CALL ASK_M("やっぱやめる", 1, "挑む", 1, "ルール説明", 1, "ギプス装着", (ITEM:シューターギプス || ITEM:ルナシューター養成ギプス))
 SELECTCASE RESULT
 	CASE 0
+		TFLAG:GipsLV = 0
 		RETURN -1
 	CASE 1
 		
 	CASE 2
 		CALL SHOW_DANMAKU_RULE
+		GOTO INPUT_LOOP
+	CASE 3
+		CALL DANMAKU_GipsEquip
 		GOTO INPUT_LOOP
 ENDSELECT
 
@@ -61,12 +68,35 @@ DOWNBASE:MASTER:体力 += 500
 SOURCE:歓楽 += (3000 + ABL:親密 * 100) / (OPPONENT_REMAIN + 1)
 
 IF !CFLAG:TARGET:弾幕勝負勝利 && OPPONENT_REMAIN == 0
+	CALL COLORMESSAGE(@"【%CALLNAME:TARGET%に初勝利】",C_YELLOW,1)
 	TFLAG:好感度ボーナス = 400 / (OPPONENT_REMAIN + 1)
 	TFLAG:信頼度管理 = 3 - OPPONENT_REMAIN
 	CFLAG:TARGET:弾幕勝負勝利 = 1
+	SELECTCASE ABL:TARGET:戦闘能力
+		CASE 0
+			FirstWinBonus = 1
+		CASE 1
+			FirstWinBonus = 3
+		CASE 2
+			FirstWinBonus = 5
+		CASE 3
+			FirstWinBonus = 10
+		CASE 4
+			FirstWinBonus = 20
+		CASE 5
+			FirstWinBonus = 30
+		CASEELSE
+			FirstWinBonus = 50
+	ENDSELECT
+	EXP:MASTER:戦闘経験 += FirstWinBonus
 ENDIF
-EXP:MASTER:戦闘経験 += 5 - OPPONENT_REMAIN
 
+BattleEXP = 5 - OPPONENT_REMAIN
+IF ABL:MASTER:戦闘能力 <= ABL:TARGET:戦闘能力
+	BattleEXP *= 2
+	CALL COLORMESSAGE(@"【強敵ボーナスにより取得経験がアップ】",C_YELLOW,1)
+ENDIF
+EXP:MASTER:戦闘経験 += BattleEXP
 TIME += 60
 
 SIF AT_HOME(MASTER)

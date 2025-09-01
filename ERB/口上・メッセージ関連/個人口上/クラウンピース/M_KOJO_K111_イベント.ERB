@@ -12,6 +12,7 @@
 ;TCVAR:111:355	満足フラグ（TCVAR）
 ;TCVAR:111:356	ハンバーガー食べたい
 ;TCVAR:111:357	料理アレンジ
+;TCVAR:111:358	一日一回挨拶
 ;CFLAG:111:1001	満足フラグ
 ;CFLAG:111:1002	最後に会った日
 ;CFLAG:111:1003	昨日会ってない
@@ -62,7 +63,7 @@ ENDIF
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAGを使う場合、キャラ番号の指定が必要になります
-VERSION = 112
+VERSION = 114
 CALL M_KOJO_COLOR_K111
 IF !TALENT:111:キス未経験 || EXP:111:キス経験
 	SIF FIRSTTIME("ファーストキス", 0, 111)
@@ -308,93 +309,9 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && (ARG == 1 || ARG == 2) && !TCVAR:111:今日会ったか
-		;バレンタイン機嫌補正
-		SIF DAY:2 == 4 && DAY:3 == 14
-			;機嫌補正
-			TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
-		;ハロウィン
-		IF DAY:2 == 3 && DAY:3 == 30
-			$HALLOWEEN
-			PRINTFORMW 「トリック ☆ オア ☆ トリート！！」
-			PRINTFORMW 「お菓子ちょーだいっ♪」
-			PRINTFORMW 「それとも%CALLNAME:MASTER%はイタズラの方がいいのかな～？」
-			PRINTFORMW 「……どっちもじゃダメ？」
-			TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
-		;不機嫌
-		ELSEIF TALENT:111:機嫌 == -1 || CFLAG:111:ブチギレ || MARK:111:反発刻印 >= 3
-			IF ARG == 1
-				PRINTFORMW 「あ、%CALLNAME:MASTER%……」
-			ELSEIF ARG == 2
-				PRINTFORMW 「ふーんふーん」
-			ENDIF
-		;12日以上会ってない
-		ELSEIF DAY - CFLAG:111:1002 >= 12
-			PRINTFORML 「あ、%CALLNAME:MASTER%！」
-			;恋人or恋慕
-			IF TALENT:111:恋人 || TALENT:111:恋慕
-				PRINTFORMW 「最近見かけなかったから寂し…じゃなくて、心配だったよ！」
-				PRINTFORMW 「ねえ、ぎゅってしていい……？」
-			ELSE
-				PRINTFORMW 「久しぶりだね、元気してた？」
-			ENDIF
-		;MASTERが入ってきた
-		ELSEIF ARG == 1
-			PRINTFORML 「あ、%CALLNAME:MASTER%！」
-			;？
-			IF !RAND:100
-				PRINTFORML 「あたっ！！」
-				PRINTFORMW クラウンピースは駆け寄ってこようとして盛大にすっ転んだ
-			ELSE
-				SELECTCASE RAND:4
-				CASE 0
-					PRINTFORMW 「およ？ ほっぺにごはんつぶが付いてるよっ！」
-				CASE 1
-					PRINTFORMW 「今日は何して遊ぼうかな～」
-				CASE 2
-					PRINTFORMW 「いまひま？ ねえひま？？」
-				CASEELSE
-					PRINTFORMW 「ねえねえ遊ぼー！」
-				ENDSELECT
-			ENDIF
-		;TARGETが入ってきた
-		ELSE
-			SELECTCASE RAND:4
-			CASE 0
-				PRINTFORMW 「やっほー、お散歩してたの！」
-			CASE 1
-				PRINTFORMW 「やっほー、なにしてたの？」
-			CASE 2
-				PRINTFORMW 「やっほー、あ、お取り込み中だった？」
-			CASEELSE
-				PRINTFORMW 「やっほー、きちゃった」
-			ENDSELECT
-		ENDIF
-		;バレンタインチョコ
-		IF DAY:2 == 4 && DAY:3 == 14
-			$VALENTINE
-			SELECTCASE CFLAG:111:好感度
-			CASE 1000 TO 3000
-				;ブラックサンダー
-				PRINTFORMW 「はいこれ！」
-			CASE 3001 TO 5000
-				;チョコレート
-				PRINTFORMW 「はいこれ、チョコレート！」
-			CASE IS > 5000
-				IF EXP:111:愛情経験 < 100
-					;高級チョコ
-					PRINTFORMW 「はいこれ、ハッピ～バレンタイ～ン！」
-				ELSE
-					;手作りチョコ
-					PRINTFORMW 「はいこれ！ ご主人様と一緒に作ってきたの！」
-					PRINTFORMW 「ハッピ～バレンタインっ☆」
-				ENDIF
-			ENDSELECT
-		;上機嫌
-		ELSEIF TALENT:111:機嫌 == 1 && TALENT:111:恋慕
-			PRINTFORMW 「えへへ～、今朝ご主人様に褒められちゃった～♪」
-		ENDIF
-		GOTO FINISH
+	IF LOCAL:1 && (ARG == 1 || ARG == 2) && !TCVAR:111:358
+		CALL M_KOJO_EVENT_K111_1_MAINMAP(ARG)
+		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;TARGETが入ってきた
@@ -413,7 +330,8 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 3
 		PRINTFORML 「あ！ %CALLNAME:MASTER%入ってたの！」
 		PRINTFORMW 「えへ\/\/\/ じゃあ一緒に入ろっ\/\/\/」
-		GOTO FINISH
+		CALL M_KOJO_EVENT_K111_1_END
+		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;TARGETが風呂に入ってきて出て行った
@@ -423,7 +341,8 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 4
 		PRINTFORML 「あ！ %CALLNAME:MASTER%入ってたの！」
 		PRINTFORMW 「ごめんねー、お邪魔しましたー」
-		GOTO FINISH
+		CALL M_KOJO_EVENT_K111_1_END
+		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;TARGETが風呂に入ってきて追い出された
@@ -433,48 +352,52 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 5
 		PRINTFORML 「あ！ %CALLNAME:MASTER%入ってたの！」
 		PRINTFORMW 「ふふーん♪ あたいが入るから%CALLNAME:MASTER%は出てってね♪」
-		GOTO FINISH
+		CALL M_KOJO_EVENT_K111_1_END
+		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;外出先で遭遇した
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 6 && !TCVAR:111:今日会ったか
+	IF LOCAL:1 && ARG == 6 && !TCVAR:111:358
 		;ハロウィン優先
-		SIF DAY:2 == 3 && DAY:3 == 30
-			GOTO HALLOWEEN
-		PRINTFORML 「あ！ %CALLNAME:MASTER%！」
-		IF TALENT:111:恋慕
-			;月
-			IF CFLAG:111:現在位置 >= 1000 && CFLAG:111:現在位置 < 1100
-				;恋人
-				IF TALENT:111:恋人
-					PRINTFORMW 「会いに来てくれたの！？」
-					PRINTFORMW 「わーい♪ %CALLNAME:MASTER%大好きー%UNICODE(0x2764)%」
+		IF DAY:2 == 3 && DAY:3 == 30
+			CALL M_KOJO_EVENT_K111_1_HALLOWEEN
+		ELSE
+			PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+			IF TALENT:111:恋慕
+				;月
+				IF CFLAG:111:現在位置 >= 1000 && CFLAG:111:現在位置 < 1100
+					;恋人
+					IF TALENT:111:恋人
+						PRINTFORMW 「会いに来てくれたの！？」
+						PRINTFORMW 「わーい♪ %CALLNAME:MASTER%大好きー%UNICODE(0x2764)%」
+					ELSE
+						PRINTFORMW 「なにしにきたの？」
+						PRINTFORMW 「せっかくだし遊ぼうよー！」
+					ENDIF
 				ELSE
-					PRINTFORMW 「なにしにきたの？」
-					PRINTFORMW 「せっかくだし遊ぼうよー！」
+					SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMW 「こんなところで会うとは奇遇ね！」
+					CASE 1
+						PRINTFORMW 「ねえねえ、一緒にどこか行かない？」
+					CASE 2
+						PRINTFORMW 「ひとりでおでかけ？ あたいと遊ぼうよ～」
+					CASEELSE
+						PRINTFORMW 「遊ぼっ遊ぼっ♪」
+					ENDSELECT
 				ENDIF
 			ELSE
-				SELECTCASE RAND:4
-				CASE 0
-					PRINTFORMW 「こんなところで会うとは奇遇ね！」
-				CASE 1
-					PRINTFORMW 「ねえねえ、一緒にどこか行かない？」
-				CASE 2
-					PRINTFORMW 「ひとりでおでかけ？ あたいと遊ぼうよ～」
-				CASEELSE
-					PRINTFORMW 「遊ぼっ遊ぼっ♪」
-				ENDSELECT
+				PRINTFORMW 「ねえねえ、なにしてるのー？」
 			ENDIF
-		ELSE
-			PRINTFORMW 「ねえねえ、なにしてるのー？」
+			;バレンタイン
+			SIF DAY:2 == 4 && DAY:3 == 14
+				CALL M_KOJO_EVENT_K111_1_VALENTINE
 		ENDIF
-		;バレンタイン
-		SIF DAY:2 == 4 && DAY:3 == 14
-			GOTO VALENTINE
-		GOTO FINISH
+		CALL M_KOJO_EVENT_K111_1_END
+		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;他キャラとデート中に遭遇した
@@ -482,52 +405,279 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 7 && !TCVAR:111:今日会ったか
+	IF LOCAL:1 && ARG == 7 && !TCVAR:111:358
 		;ハロウィン優先
-		SIF DAY:2 == 3 && DAY:3 == 30
-			GOTO HALLOWEEN
-		PRINTFORML 「あ！ %CALLNAME:MASTER%！」
-		IF TALENT:111:恋慕
-			;ヘカーティアとデート
-			IF FLAG:デート相手 == 113
-				PRINTFORML 「ご、ご主人様……！」
-				PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
-			;純狐とデート
-			ELSEIF FLAG:デート相手 == 112
-				PRINTFORML 「ゆ、友人様……！」
-				PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
-			;妖精とデート
-			ELSEIF TALENT:(FLAG:デート相手):妖精
-				PRINTFORMW 「なによそいつ、仲良いの？」
-			;それ以外
-			ELSE
-				PRINTFORMW 「むっ、だーれその娘？」
-			ENDIF
+		IF DAY:2 == 3 && DAY:3 == 30
+			CALL M_KOJO_EVENT_K111_1_HALLOWEEN
 		ELSE
-			;ヘカーティアとデート
-			IF FLAG:デート相手 == 113
-				PRINTFORML 「ご主人様も！」
-				PRINTFORMW 「お二人でなにしてたんですか？」
-			;純狐とデート
-			ELSEIF FLAG:デート相手 == 112
-				PRINTFORML 「友人様も！」
-				PRINTFORMW 「お二人でなにしてたんですか？」
+			PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+			IF TALENT:111:恋慕
+				;ヘカーティアとデート
+				IF FLAG:デート相手 == 113
+					PRINTFORML 「ご、ご主人様……！」
+					PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+				;純狐とデート
+				ELSEIF FLAG:デート相手 == 112
+					PRINTFORML 「ゆ、友人様……！」
+					PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+				;三月精とデート
+				ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+					PRINTFORML 「ゲッ！ %NAME:(FLAG:デート相手)%！」
+					PRINTFORMW 「%CALLNAME:MASTER%は私と遊ぶんだから！ 離れなさいよ！」
+				;妖精とデート
+				ELSEIF TALENT:(FLAG:デート相手):妖精
+					PRINTFORMW 「なによそいつ、仲良いの？」
+				;それ以外
+				ELSE
+					PRINTFORMW 「むっ、だーれその娘？」
+				ENDIF
 			ELSE
-				PRINTFORMW 「ねえねえ、なにしてるのー？」
+				;ヘカーティアとデート
+				IF FLAG:デート相手 == 113
+					PRINTFORML 「ご主人様も！」
+					PRINTFORMW 「お二人でなにしてたんですか？」
+				;純狐とデート
+				ELSEIF FLAG:デート相手 == 112
+					PRINTFORML 「友人様も！」
+					PRINTFORMW 「お二人でなにしてたんですか？」
+				;三月精とデート
+				ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+					PRINTFORML 「おっ、%CALLNAME:(FLAG:デート相手)%もいるじゃん！」
+					PRINTFORMW 「なにしてるの？ あたいも混ぜてよー！」
+				ELSE
+					PRINTFORMW 「ねえねえ、なにしてるのー？」
+				ENDIF
 			ENDIF
+			;バレンタイン
+			SIF DAY:2 == 4 && DAY:3 == 14
+				CALL M_KOJO_EVENT_K111_1_VALENTINE
 		ENDIF
-		;バレンタイン
-		SIF DAY:2 == 4 && DAY:3 == 14
-			GOTO VALENTINE
-		GOTO FINISH
+		CALL M_KOJO_EVENT_K111_1_END
+		RETURN 1
 	ENDIF
+	;-------------------------------------------------
+	;MAIN_MAP上で一日最初の挨拶
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARG == 8
+		;▼とりあえず封印
+;		CALL M_KOJO_EVENT_K111_1_MAINMAP
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;外出先で一日最初の挨拶
+	;ARG:1にデート相手
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+;一時凍結
+;	IF LOCAL:1 && ARG == 9
+;		;デート相手なし
+;		IF !ARG:1
+;			;ハロウィン優先
+;			IF DAY:2 == 3 && DAY:3 == 30
+;				CALL M_KOJO_EVENT_K111_1_HALLOWEEN
+;			ELSE
+;				PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+;				IF TALENT:111:恋慕
+;					;月
+;					IF CFLAG:111:現在位置 >= 1000 && CFLAG:111:現在位置 < 1100
+;						;恋人
+;						IF TALENT:111:恋人
+;							PRINTFORMW 「会いに来てくれたの！？」
+;							PRINTFORMW 「わーい♪ %CALLNAME:MASTER%大好きー%UNICODE(0x2764)%」
+;						ELSE
+;							PRINTFORMW 「なにしにきたの？」
+;							PRINTFORMW 「せっかくだし遊ぼうよー！」
+;						ENDIF
+;					ELSE
+;						SELECTCASE RAND:4
+;						CASE 0
+;							PRINTFORMW 「こんなところで会うとは奇遇ね！」
+;						CASE 1
+;							PRINTFORMW 「ねえねえ、一緒にどこか行かない？」
+;						CASE 2
+;							PRINTFORMW 「ひとりでおでかけ？ あたいと遊ぼうよ～」
+;						CASEELSE
+;							PRINTFORMW 「遊ぼっ遊ぼっ♪」
+;						ENDSELECT
+;					ENDIF
+;				ELSE
+;					PRINTFORMW 「ねえねえ、なにしてるのー？」
+;				ENDIF
+;				;バレンタイン
+;				SIF DAY:2 == 4 && DAY:3 == 14
+;					CALL M_KOJO_EVENT_K111_1_VALENTINE
+;			ENDIF
+;		;デート相手あり
+;		ELSE
+;			;ハロウィン優先
+;			IF DAY:2 == 3 && DAY:3 == 30
+;				CALL M_KOJO_EVENT_K111_1_HALLOWEEN
+;			ELSE
+;				PRINTFORML 「あ！ %CALLNAME:MASTER%！」
+;				IF TALENT:111:恋慕
+;					;ヘカーティアとデート
+;					IF FLAG:デート相手 == 113
+;						PRINTFORML 「ご、ご主人様……！」
+;						PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+;					;純狐とデート
+;					ELSEIF FLAG:デート相手 == 112
+;						PRINTFORML 「ゆ、友人様……！」
+;						PRINTFORMW 「えっと、あの、あたいはここに居ても良いですか……？」
+;					;三月精とデート
+;					ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+;						PRINTFORML 「ゲッ！ %CALLNAME:(FLAG:デート相手)%！」
+;						PRINTFORMW 「%CALLNAME:MASTER%は私と遊ぶんだから！ 離れなさいよ！」
+;					;妖精とデート
+;					ELSEIF TALENT:(FLAG:デート相手):妖精
+;						PRINTFORMW 「なによそいつ、仲良いの？」
+;					;それ以外
+;					ELSE
+;						PRINTFORMW 「むっ、だーれその娘？」
+;					ENDIF
+;				ELSE
+;					;ヘカーティアとデート
+;					IF FLAG:デート相手 == 113
+;						PRINTFORML 「ご主人様も！」
+;						PRINTFORMW 「お二人でなにしてたんですか？」
+;					;純狐とデート
+;					ELSEIF FLAG:デート相手 == 112
+;						PRINTFORML 「友人様も！」
+;						PRINTFORMW 「お二人でなにしてたんですか？」
+;					;三月精とデート
+;					ELSEIF GROUPMATCH(FLAG:デート相手, [[サニー]], [[ルナ]], [[スター]])
+;						PRINTFORML 「おっ、%CALLNAME:(FLAG:デート相手)%もいるじゃん！」
+;						PRINTFORMW 「なにしてるの？ ねぇねぇなにしてるのー？？」
+;					ELSE
+;						PRINTFORMW 「ねえねえ、なにしてるのー？」
+;					ENDIF
+;				ENDIF
+;				;バレンタイン
+;				SIF DAY:2 == 4 && DAY:3 == 14
+;					CALL M_KOJO_EVENT_K111_1_VALENTINE
+;			ENDIF
+;		ENDIF
+;		CALL M_KOJO_EVENT_K111_1_END
+;		RETURN 1
+;	ENDIF
 ENDIF
-$FINISH
+
+@M_KOJO_EVENT_K111_1_MAINMAP(ARG)
+;バレンタイン機嫌補正
+SIF DAY:2 == 4 && DAY:3 == 14
+	TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
+;ハロウィン
+IF DAY:2 == 3 && DAY:3 == 30
+	CALL M_KOJO_EVENT_K111_1_HALLOWEEN
+;不機嫌
+ELSEIF TALENT:111:機嫌 == -1 || CFLAG:111:ブチギレ || MARK:111:反発刻印 >= 3
+	PRINTFORMW 「あ、%CALLNAME:MASTER%……」
+;12日以上会ってない
+ELSEIF DAY - CFLAG:111:1002 >= 12
+	PRINTFORML 「あ、%CALLNAME:MASTER%！」
+	;恋人or恋慕
+	IF TALENT:111:恋人 || TALENT:111:恋慕
+		PRINTFORMW 「最近見かけなかったから寂し…じゃなくて、心配だったよ！」
+		PRINTFORMW 「ねえ、ぎゅってしていい……？」
+	ELSE
+		PRINTFORMW 「久しぶりだね、元気してた？」
+	ENDIF
+;MASTERが入ってきた or 同じ拠点
+ELSEIF ARG == 2  || CFLAG:MASTER:初期位置 / 100 == CFLAG:111:初期位置 / 100
+	PRINTFORML 「あ、%CALLNAME:MASTER%！」
+	;？
+	IF !RAND:100
+		PRINTFORML 「あたっ！！」
+		PRINTFORMW クラウンピースは駆け寄ってこようとして盛大にすっ転んだ
+	ELSE
+		SELECTCASE RAND:4
+		CASE 0
+			PRINTFORMW 「およ？ ほっぺにごはんつぶが付いてるよっ！」
+		CASE 1
+			PRINTFORMW 「今日は何して遊ぼうかな～」
+		CASE 2
+			PRINTFORMW 「いまひま？ ねえひま？？」
+		CASEELSE
+			PRINTFORMW 「ねえねえ遊ぼー！」
+		ENDSELECT
+	ENDIF
+;TARGETが入ってきた or それ以外
+ELSE
+	SELECTCASE RAND:4
+	CASE 0
+		PRINTFORMW 「やっほー、お散歩してたの！」
+	CASE 1
+		PRINTFORMW 「やっほー、なにしてたの？」
+	CASE 2
+		PRINTFORMW 「やっほー、あ、お取り込み中だった？」
+	CASEELSE
+		PRINTFORMW 「やっほー、きちゃった」
+	ENDSELECT
+ENDIF
+;バレンタインチョコ
+IF DAY:2 == 4 && DAY:3 == 14
+	CALL M_KOJO_EVENT_K111_1_VALENTINE
+;上機嫌
+ELSEIF TALENT:111:機嫌 == 1 && TALENT:111:恋慕
+	PRINTFORMW 「えへへ～、今朝ご主人様に褒められちゃった～♪」
+ENDIF
+CALL M_KOJO_EVENT_K111_1_END
+
+;ハロウィン挨拶
+@M_KOJO_EVENT_K111_1_HALLOWEEN
+PRINTFORMW 「トリック ☆ オア ☆ トリート！！」
+PRINTFORMW 「お菓子ちょーだいっ♪」
+PRINTFORMW 「それとも%CALLNAME:MASTER%はイタズラの方がいいのかな～？」
+PRINTFORMW 「……どっちもじゃダメ？」
+;機嫌補正
+TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
+
+;バレンタイン挨拶（通常挨拶後に追加）
+@M_KOJO_EVENT_K111_1_VALENTINE
+SELECTCASE CFLAG:111:好感度
+CASE 1000 TO 3000
+	;ブラックサンダー
+	PRINTFORMW 「はいこれ！」
+CASE 3001 TO 5000
+	;チョコレート
+	PRINTFORMW 「はいこれ、チョコレート！」
+CASE IS > 5000
+	IF EXP:111:愛情経験 < 100
+		;高級チョコ
+		PRINTFORMW 「はいこれ、ハッピ～バレンタイ～ン！」
+	ELSE
+		;手作りチョコ
+		PRINTFORMW 「はいこれ！ ご主人様と一緒に作ってきたの！」
+		PRINTFORMW 「ハッピ～バレンタインっ☆」
+	ENDIF
+ENDSELECT
+;機嫌補正
+TALENT:111:機嫌 = MAX(TALENT:111:機嫌, 0)
+
+;挨拶口上終了処理
+;口上が表示されなくても処理されます
+@M_KOJO_EVENT_K111_1_END
 ;最後に会った日
 CFLAG:111:1002 = DAY
-;TCVAR:111:今日会ったか = 1
+;一日一回
+TCVAR:111:358 = 1
+;恋慕で、不機嫌ではなく、デート中ではなく、欲求不満が75%以上
+IF TALENT:111:恋慕 && TALENT:111:機嫌 >= 0 && !FLAG:デート相手 && CFLAG:111:溜まってる度 >= 750
+	PRINTFORMDW クラウンピースは頬を染めてもじもじしている……
+	SELECTCASE RAND:4
+	CASE 1
+		PRINTFORMW 「は！？ べ、べつに会いたかったとか思ってないしー！！」
+	CASE 2
+		PRINTFORMW 「な、なんでもないよ！ きょ、今日は暑いな～って！」
+	CASE 3
+		PRINTFORMW 「ねぇデートしようよー！ デート%UNICODE(0x2764)% デート%UNICODE(0x2764)%」
+	CASEELSE
+		PRINTFORMW 「うぅ～、今日はなんだか身体が疼くの～……」
+	ENDSELECT
+ENDIF
 RETURN 1
-
 
 ;==================================================
 ;朝起きたとき（おはよう口上）

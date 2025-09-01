@@ -86,25 +86,27 @@ SIF !RAND:5 && TALENT:TARGET:無知 && TFLAG:193 >= 6 && TFLAG:193 <= 8 && ABL:MAS
 
 SELECTCASE TFLAG:193
 	CASE 1
-		EXP:MASTER:74 += 5
+		EXP:MASTER:戦闘経験 += 5
 	CASE 3
 	;文学
-		EXP:MASTER:75 ++
+		EXP:MASTER:学習経験 ++
 	CASE 5
 	;実用
-		SELECTCASE RAND:6
+		SELECTCASE RAND:7
 			CASE 0
-				EXP:MASTER:71 ++
+				EXP:MASTER:会話経験 ++
 			CASE 1
-				EXP:MASTER:72 ++
+				EXP:MASTER:撮影経験 ++
 			CASE 2
-				EXP:MASTER:76 ++
+				EXP:MASTER:料理経験 ++
 			CASE 3
-				EXP:MASTER:82 ++
+				EXP:MASTER:釣り経験 ++
 			CASE 4
-				EXP:MASTER:84 ++
+				EXP:MASTER:採集経験 ++
+			CASE 5
+				EXP:MASTER:調合経験 ++
 			CASEELSE
-				EXP:MASTER:85 ++
+				EXP:MASTER:伐採経験 ++
 		ENDSELECT
 	CASE 6
 		CALL RECOVER(MASTER,100,"精力")
@@ -184,3 +186,381 @@ SIF FLAG:70
 	RETURN 0
 RETURN 1
 
+;蔵書閲覧判定・改＠下見パッチ
+;戻り値はPLACE_IDにすること
+;MASTERの現在位置に関係なく判定可能に
+;PERMISSIONが真なら許可フリー
+@IS_LIBRARY(PLACE_ID, PERMISSION)
+#FUNCTION
+#DIM PLACE_ID
+#DIM PERMISSION
+;外にいる場合、拠点用のPLACE_IDに置換
+IF !IN_HOME(PLACE_ID)
+	SELECTCASE PLACE_ID
+		CASE 60
+			PLACE_ID = 49
+		CASE 命蓮寺境内
+			PLACE_ID = 105
+		CASE 聖徳道場
+			PLACE_ID = 126
+		CASE 商家町
+			PLACE_ID = 213
+		CASE 寺子屋
+			PLACE_ID = 222
+		CASE 長屋街
+			PLACE_ID = 221
+		CASE 大図書館
+			PLACE_ID = 310
+		CASE 永遠亭奥ノ院
+			PLACE_ID = 414
+		CASE 霧雨魔法店
+			PLACE_ID = 513
+		CASE 人形の洋館
+			PLACE_ID = 524
+		CASE マヨヒガ
+			PLACE_ID = 633
+		CASE 白玉楼
+			PLACE_ID = 623
+		CASE 仙人の屋敷
+			PLACE_ID = 724
+		CASE 天界
+			PLACE_ID = 842
+		CASE 地霊殿
+			PLACE_ID = 920
+;		CASE 綿月亭
+;			PLACE_ID = 
+	ENDSELECT
+ENDIF
+;PLACE_IDを返す
+SELECTCASE PLACE_ID
+	;夢幻遺跡・第一資料室, 夢幻遺跡・研究室, 夢幻遺跡・第二資料室
+	CASE 48, 49, 50
+		RETURNF PLACE_ID
+	;経堂, 道場
+	CASE 105, 126
+		RETURNF PLACE_ID
+	;鈴奈庵, 寺子屋
+	CASE 213, 222
+		RETURNF PLACE_ID
+	;阿求の屋敷
+	CASE 221
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/思慕/恋慕で開放
+		SIF FLAG:なりきり == [[阿求]]
+			RETURNF PLACE_ID
+		SIF TALENT:[[阿求]]:恋慕 || TALENT:[[阿求]]:思慕
+			RETURNF PLACE_ID
+	;慧音宅
+	CASE 224
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/信頼度30以上同室で許可
+		SIF FLAG:なりきり == [[慧音]]
+			RETURNF PLACE_ID
+		SIF CFLAG:[[慧音]]:同室 && CFLAG:[[慧音]]:信頼度 >= 30
+			RETURNF PLACE_ID
+	;図書館
+	CASE 310
+		RETURNF PLACE_ID
+	;輝夜私室
+	CASE 414
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/思慕以上同室で許可
+		SIF GROUPMATCH(FLAG:なりきり, [[鈴仙]], [[てゐ]], [[輝夜]], [[永琳]])
+			RETURNF PLACE_ID
+		SIF CFLAG:[[輝夜]]:同室 && (TALENT:[[輝夜]]:恋慕 || TALENT:[[輝夜]]:思慕)
+			RETURNF PLACE_ID
+	;物置, 倉庫
+	CASE 424, 427
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/同室で許可
+		SIF GROUPMATCH(FLAG:なりきり, [[鈴仙]], [[てゐ]], [[輝夜]], [[永琳]])
+			RETURNF PLACE_ID
+		SIF CFLAG:[[鈴仙]]:同室 || CFLAG:[[てゐ]]:同室 || CFLAG:[[輝夜]]:同室 || CFLAG:[[永琳]]:同室
+			RETURNF PLACE_ID
+	;魔理沙宅・研究部屋
+	CASE 513
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/信頼度30以上同室で許可
+		SIF FLAG:なりきり == [[魔理沙]]
+			RETURNF PLACE_ID
+		SIF CFLAG:[[魔理沙]]:同室 && CFLAG:[[魔理沙]]:信頼度 >= 30
+			RETURNF PLACE_ID
+	;人形の館・研究室
+	CASE 524
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/住んでる/思慕以上同室で許可
+		SIF GROUPMATCH(FLAG:なりきり, [[アリス]], [[神綺]])
+			RETURNF PLACE_ID
+		SIF INRANGE(CFLAG:MASTER:初期位置, 521, 531)
+			RETURNF PLACE_ID
+		SIF (CFLAG:[[アリス]]:同室 || CFLAG:[[神綺]]:同室) && (TALENT:[[アリス]]:恋慕 || TALENT:[[アリス]]:思慕 || TALENT:[[神綺]]:恋慕 || TALENT:[[神綺]]:思慕)
+			RETURNF PLACE_ID
+	;幽々子私室
+	CASE 623
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/思慕以上同室で許可
+		SIF GROUPMATCH(FLAG:なりきり, [[妖夢]], [[幽々子]])
+			RETURNF PLACE_ID
+		SIF CFLAG:[[幽々子]]:同室 && (TALENT:[[幽々子]]:恋慕 || TALENT:[[幽々子]]:思慕)
+			RETURNF PLACE_ID
+	;紫私室
+	CASE 633
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/思慕以上同室で許可
+		SIF GROUPMATCH(FLAG:なりきり, [[橙]], [[藍]], [[紫]])
+			RETURNF PLACE_ID
+		SIF CFLAG:[[紫]]:同室 && (TALENT:[[紫]]:恋慕 || TALENT:[[紫]]:思慕)
+			RETURNF PLACE_ID
+	;仙人の屋敷・書斎
+	CASE 724
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/住んでる/思慕以上同室で許可
+		SIF FLAG:なりきり == [[華扇]]
+			RETURNF PLACE_ID
+		SIF INRANGE(CFLAG:MASTER:初期位置, 720, 730)
+			RETURNF PLACE_ID
+		SIF CFLAG:[[華扇]]:同室 && (TALENT:[[華扇]]:恋慕 || TALENT:[[華扇]]:思慕)
+			RETURNF PLACE_ID
+	;比那名居邸物置
+	CASE 842
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/住んでる/同室で許可
+		SIF GROUPMATCH(FLAG:なりきり, [[天子]], [[衣玖]])
+			RETURNF PLACE_ID
+		SIF INRANGE(CFLAG:MASTER:初期位置, 834, 842)
+			RETURNF PLACE_ID
+		SIF CFLAG:[[天子]]:同室 || CFLAG:[[衣玖]]:同室
+			RETURNF PLACE_ID
+	;書斎
+	CASE 920
+		SIF PERMISSION
+			RETURNF PLACE_ID
+		;なりきり/住んでる/思慕以上同室で許可,ただし信頼度50未満はダメ
+		SIF FLAG:なりきり == [[さとり]]
+			RETURNF PLACE_ID
+		SIF CFLAG:[[さとり]]:信頼度 < 50
+			RETURNF 0
+		SIF INRANGE(CFLAG:MASTER:初期位置, 902, 926)
+			RETURNF PLACE_ID
+		SIF CFLAG:[[さとり]]:同室 && (TALENT:[[さとり]]:恋慕 || TALENT:[[さとり]]:思慕)
+			RETURNF PLACE_ID
+ENDSELECT
+RETURNF 0
+
+;旧関数も一応残しておく
+[SKIPSTART]
+
+;蔵書閲覧判定
+;
+;拠点/散策MAP両方使えます
+;MASTERの現在位置を放り込むと資料を見せてくれるかどうかを判定
+;戻り値は0もしくは「拠点MAPの場所ID」です
+;散策マップでどこそこで資料見たよってやる用
+;PLACE_IDとMASTERの現在位置が違う場合は想定していません
+;つまり、博麗神社にいる時に阿求のお屋敷の判定しちゃダメ
+@IS_LIBRARY(PLACE_ID)
+#FUNCTION
+#DIM PLACE_ID              ;かならずMASTERの現在位置を渡すこと
+#DIM DYNAMIC PLACE_LIBRARY
+IF GET_MAPID(PLACE_ID) == MAIN_MAP
+	SELECTCASE GET_MAPNAME(GET_MAPID(PLACE_ID))
+	CASE "博麗神社"
+	;MAP_博麗神社　研究助手を毎日やってたせいで誰でも資料閲覧できそうなイメージ
+		SIF GROUPMATCH(NAME_FROM_PLACE(PLACE_ID), "夢幻遺跡・第一資料室", "夢幻遺跡・研究室", "夢幻遺跡・第二資料室")
+			PLACE_LIBRARY = PLACE_ID
+	CASE "命連寺"
+	;MAP_命連寺、寺/道場ともに頼めば資料を見せてくれそう
+		SIF GROUPMATCH(NAME_FROM_PLACE(PLACE_ID), "経堂", "道場")
+			PLACE_LIBRARY = PLACE_ID
+	CASE "人間の里"
+	;MAP_人里、貸本屋と個人宅
+		SIF GROUPMATCH(NAME_FROM_PLACE(PLACE_ID), "鈴奈庵", "寺子屋", "慧音宅", "阿求の屋敷")
+			PLACE_LIBRARY = PLACE_ID
+	CASE "霧の湖～紅魔館"
+	;MAP_紅魔館、とりあえず使用条件とかないので素通し
+		SIF NAME_FROM_PLACE(PLACE_ID) == "図書館"
+			PLACE_LIBRARY = PLACE_ID
+	CASE "迷いの竹林"
+	;MAP_迷いの竹林、このマップ特に図書室的なものが無い
+		;永遠亭はたくさん蔵書がありそうなイメージ
+		SIF GROUPMATCH(NAME_FROM_PLACE(PLACE_ID), "輝夜私室", "物置", "倉庫")
+			PLACE_LIBRARY = PLACE_ID
+	CASE "魔法の森"
+	;MAP_魔法の森、魔法使いたちは資料持ってるでしょう
+		SIF GROUPMATCH(NAME_FROM_PLACE(PLACE_ID), "魔理沙宅・研究部屋", "人形の館・研究室")
+			PLACE_LIBRARY = PLACE_ID
+	CASE "妖怪の山 (山麓)"
+	;MAP_魔法の森、華扇屋敷のみ
+		SIF NAME_FROM_PLACE(PLACE_ID) == "仙人の屋敷・書斎"
+			PLACE_LIBRARY = PLACE_ID
+	CASE "地底"
+	;MAP_地底、さとりの書斎のみ
+		SIF NAME_FROM_PLACE(PLACE_ID) == "書斎"
+			PLACE_LIBRARY = PLACE_ID
+	ENDSELECT
+ELSE
+	SELECTCASE GET_MAPNAME(GET_MAPID(PLACE_ID))
+	CASE "博麗神社"
+		SIF STR:(6000 + PLACE_ID / 10) == "夢幻遺跡"
+			PLACE_LIBRARY = 49
+	CASE "命蓮寺"
+		SIF STR:(6000 + PLACE_ID / 10) == "命蓮寺境内"
+			PLACE_LIBRARY = 105
+		SIF STR:(6000 + PLACE_ID / 10) == "聖徳道場"
+			PLACE_LIBRARY = 126
+	CASE "人間の里"
+		SIF STR:(6000 + PLACE_ID / 10) == "商家町"
+			PLACE_LIBRARY = 213
+		SIF STR:(6000 + PLACE_ID / 10) == "寺子屋"
+			PLACE_LIBRARY = 222
+		SIF STR:(6000 + PLACE_ID / 10) == "長屋街"
+			PLACE_LIBRARY = 221
+	CASE "霧の湖～紅魔館"
+		SIF STR:(6000 + PLACE_ID / 10) == "大図書館"
+			PLACE_LIBRARY = 310
+	CASE "迷いの竹林"
+		SIF STR:(6000 + PLACE_ID / 10) == "永遠亭奥ノ院"
+			PLACE_LIBRARY = 427
+	CASE "魔法の森"
+		SIF STR:(6000 + PLACE_ID / 10) == "霧雨魔法店"
+			PLACE_LIBRARY = 513
+		SIF STR:(6000 + PLACE_ID / 10) == "人形の洋館"
+			PLACE_LIBRARY = 524
+	CASE "三途の川～冥界"
+;		[SKIPSTART]
+;		IF STR:(6000 + PLACE_ID / 10) == "マヨヒガ"
+;			PLACE_LIBRARY = 630
+;		ENDIF
+;		IF STR:(6000 + PLACE_ID / 10) == "白玉楼"
+;			PLACE_LIBRARY = 690
+;		ENDIF
+;		[SKIPEND]
+	CASE "妖怪の山 (山麓)"
+		IF STR:(6000 + PLACE_ID / 10) == "仙人の屋敷"
+			PLACE_LIBRARY = 724
+		ENDIF
+	CASE "妖怪の山 (山頂)"
+;		[SKIPSTART]
+;		IF STR:(6000 + PLACE_ID / 10) == "天界"
+;			PLACE_LIBRARY = 890
+;		ENDIF
+;		[SKIPEND]
+	CASE "地底"
+		IF STR:(6000 + PLACE_ID / 10) == "地霊殿"
+			PLACE_LIBRARY = 920
+		ENDIF
+	CASE "夢の世界～月"
+;		[SKIPSTART]
+;		IF STR:(6000 + PLACE_ID / 10) == "綿月亭"
+;			PLACE_LIBRARY = 1060
+;		ENDIF
+;		[SKIPEND]
+	ENDSELECT
+ENDIF
+RETURNF CAN_READ_BOOK_COLLECTION(PLACE_LIBRARY)
+
+
+
+
+;蔵書閲覧許諾判定
+;・かならず拠点マップの場所ID（詳細な地点の方）を渡すこと
+;・MASTERがその場所にいるのが前提で処理を組んでます
+@CAN_READ_BOOK_COLLECTION(PLACE_ID)
+#FUNCTION
+#DIM PLACE_ID
+SELECTCASE PLACE_ID
+;夢幻遺跡は素通し
+CASE 48, 49, 50
+	RETURNF PLACE_ID
+;寺と聖徳道場は素通し
+CASE 105, 126
+	RETURNF PLACE_ID
+;鈴奈庵と寺子屋は素通し
+CASE 213, 222
+	RETURNF PLACE_ID
+;阿求の屋敷
+;思慕/恋慕で解放
+CASE 221
+	SIF !TALENT:80:恋慕 && !TALENT:80:思慕
+		RETURNF 0
+	RETURNF PLACE_ID
+;慧音宅
+CASE 224
+	SIF FLAG:なりきり == 67
+		RETURNF PLACE_ID
+	SIF CFLAG:67:信頼度 < 30
+		RETURNF 0
+	SIF CFLAG:67:現在位置 == CFLAG:MASTER:現在位置
+		RETURNF PLACE_ID
+;図書館は素通し
+CASE 310
+	RETURNF PLACE_ID
+;輝夜私室
+CASE 414
+	SIF GROUPMATCH(FLAG:なりきり, 52, 53, 62, 72)
+		RETURNF PLACE_ID
+	SIF !TALENT:62:恋慕 && !TALENT:62:思慕
+		RETURNF 0
+	SIF CFLAG:62:現在位置 == CFLAG:MASTER:現在位置
+		RETURNF PLACE_ID
+;物置/倉庫の捜索はゆるく
+;誰か一人同席してればよし
+CASE 424, 427
+	SIF GROUPMATCH(FLAG:なりきり, 52, 53, 62, 72)
+		RETURNF PLACE_ID
+	SIF GROUPMATCH(CFLAG:MASTER:現在位置, CFLAG:52:現在位置, CFLAG:53:現在位置, CFLAG:62:現在位置, CFLAG:72:現在位置)
+		RETURNF PLACE_ID
+;魔理沙宅の研究室
+;多少の信頼度でおｋ
+CASE 513
+	SIF FLAG:なりきり == 11
+		RETURNF PLACE_ID
+	SIF CFLAG:11:信頼度 < 30
+		RETURNF 0
+	SIF CFLAG:11:現在位置 == CFLAG:MASTER:現在位置
+		RETURNF PLACE_ID
+;人形館の研究室
+CASE 524
+	SIF GROUPMATCH(FLAG:なりきり, 17, 102)
+		RETURNF PLACE_ID
+	SIF INRANGE(CFLAG:MASTER:初期位置, 521, 531)
+		RETURNF PLACE_ID
+	SIF !TALENT:17:恋慕 && !TALENT:17:思慕 && !TALENT:102:恋慕 && !TALENT:102:思慕
+		RETURNF 0
+	SIF GROUPMATCH(CFLAG:MASTER:現在位置, CFLAG:17:現在位置, CFLAG:102:現在位置)
+		RETURNF PLACE_ID
+;仙人屋敷の書斎
+CASE 724
+	SIF FLAG:なりきり == 43
+		RETURNF PLACE_ID
+	SIF INRANGE(CFLAG:MASTER:初期位置, 720, 730)
+		RETURNF PLACE_ID
+	SIF !TALENT:43:恋慕 && !TALENT:43:思慕
+		RETURNF 0
+	SIF CFLAG:43:現在位置 == CFLAG:MASTER:現在位置
+		RETURNF PLACE_ID
+;さとりの書斎
+;同居してても信頼度50必要
+CASE 920
+	SIF FLAG:なりきり == 49
+		RETURNF PLACE_ID
+	SIF CFLAG:49:信頼度 < 50
+		RETURNF 0
+	SIF INRANGE(CFLAG:MASTER:初期位置, 902, 926)
+		RETURNF PLACE_ID
+	SIF !TALENT:49:恋慕 && !TALENT:49:思慕
+		RETURNF 0
+	SIF CFLAG:49:現在位置 == CFLAG:MASTER:現在位置
+		RETURNF PLACE_ID
+ENDSELECT
+[SKIPEND]

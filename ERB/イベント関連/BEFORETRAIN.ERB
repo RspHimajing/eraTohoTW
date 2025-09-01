@@ -215,17 +215,8 @@ ELSE
 	PRINTFORMW {睡眠時間 / 60}時間寝た
 ENDIF
 
-IF ITEM:スイート安眠枕 && !FLAG:気絶中断 && !CFLAG:MASTER:徹夜
-	安眠補正 = MIN(RAND:(SQRT(FLAG:チュート文累計 + 1)), 40)
-	SELECTCASE 安眠補正
-		CASE IS > 30
-			PRINTFORMW 枕のおかげか、すこぶる快調な目覚めだ！
-		CASE IS > 20
-			PRINTFORMW 枕のおかげか、ぐっすり眠れて疲れがとれた…
-	ENDSELECT
-ELSE
-	安眠補正 = 0
-ENDIF
+CALL SleepSoundly
+安眠補正 = RESULT
 快眠係数 = 480 - (60 * TALENT:MASTER:回復速度) - 安眠補正
 BASE:MASTER:体力 += MAXBASE:MASTER:体力 * 睡眠時間 / 2 / 快眠係数
 BASE:MASTER:気力 += MAXBASE:MASTER:気力 * 睡眠時間 / 快眠係数
@@ -647,3 +638,37 @@ ENDIF
 SIF IN_HOME(CFLAG:ARG:初期位置) != 1 & CFLAG:ARG:睡眠
 	CALL SET_SLEEP(0,ARG,0)
 RESET_STAIN ARG
+
+@SleepSoundly
+#DIM 安眠補正
+SIF FLAG:気絶中断
+	RETURN 0
+SIF CFLAG:MASTER:徹夜
+	RETURN 0
+SIF CFLAG:MASTER:お招き
+	RETURN 0
+;安眠枕の補正
+IF ITEM:スイート安眠枕
+	安眠補正 = MIN(RAND:(SQRT(FLAG:チュート文累計 + 1)), 40)
+	SELECTCASE 安眠補正
+		CASE IS > 30
+			PRINTFORMW 枕のおかげか、すこぶる快調な目覚めだ！
+		CASE IS > 20
+			PRINTFORMW 枕のおかげか、ぐっすり眠れて疲れがとれた…
+	ENDSELECT
+ELSE
+	安眠補正 = 0
+ENDIF
+;ベッドの補正
+IF ITEM:キリのベッド
+	SELECTCASE ITEM:キリのベッド
+		CASE 1
+			安眠補正 += RAND:20 + RAND:20
+		CASE 2
+			安眠補正 += RAND:30 + RAND:30
+		CASE 3
+			安眠補正 += RAND:40 + RAND:40
+	ENDSELECT
+ENDIF
+
+RETURN 安眠補正

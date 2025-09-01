@@ -1434,6 +1434,7 @@ RETURN 1
 ;TFLAG:193(0=下戸飲み成功 -1=下戸飲み失敗 -2=下戸飲み大失敗 -5=下戸飲みあきらめ)
 ;TFLAG:194(51=どぶろく 52=清酒 53=鬼殺し)
 ;ALCOHOL_TASTE(TFLAG:194)(15以上=気に入る 9以下=口に合わない)
+;さとりのお気に入り、清酒orクシナダしかないので分岐させない
 ;==================================================
 @M_KOJO_MESSAGE_COM_K49_332
 IF CFLAG:1496 == 2 && !RAND:2
@@ -1442,16 +1443,85 @@ ELSEIF CFLAG:1496 == 1 && !RAND:2
 	CALL ONRYO49()
 ENDIF
 CALL TRAIN_MESSAGE
+
 CALL M_KOJO_MESSAGE_COM_K49_332_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K49_332_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
+		CALL DRUNKER49()
+	ELSEIF 陥落状態() >= 4
+		IF 陥落状態() == 5
+			IF ALCOHOL_TASTE(TFLAG:194) <10
+				PRINTFORML 「んー、このお酒、あんまり美味しくないです。……あ、こうすれば、美味しくなりますよね」
+				PRINTFORMDL にっこりと笑顔になったさとりが、%ITEMNAME:(TFLAG:194)%を口に含み、キスしてきた
+				PRINTFORMW 「ん、れろちゅる……、ぷは……、どーです主様？」
+				PRINTFORMDL 確かにこの飲み方は良いと内心でおもいつつ、今度はこちらが%ITEMNAME:(TFLAG:194)%を口に含む
+				PRINTFORML 「あ、ちゅぱ、ちゅぽ……こくん…………はぁ、美味しいです」
+				PRINTFORMDW トロンとした表情のさとりに、そのまま飲ませ合いを続ける%CALLNAME:MASTER%だった
+			ELSE
+				PRINTFORMDL くっ、と\@ TFLAG:194 == 58 ? グラス # 杯 \@を傾けたさとりが顔を寄せてくる
+				PRINTFORMDL そのまま唇を重ね、さとりの甘さが乗った%ITEMNAME:(TFLAG:194)%
+				PRINTFORMW 「……ぷはっ、美味しいですか、主様？」
+				PRINTFORMDL 満面の笑みを浮かべるさとりに、頷きを返して今度はこちらが同じように返杯する
+				PRINTFORML 「ん、こく……れろ……っちゅる……ぷはっ」
+				PRINTFORMW 「主様、もっとほしーです、ぬしさまぁ」
+			ENDIF
+		;さすがに思慕無しで恋人はつかないでしょ
+		ELSE
+			IF ALCOHOL_TASTE(TFLAG:194) <10
+				PRINTFORML 「……あまり私の口に合わないですね」
+				PRINTFORMDL せっかく出した%ITEMNAME:(TFLAG:194)%の事をそう言われて、%CALLNAME:MASTER%はため息をつく
+				PRINTFORMW 「嘘をついた方がよかったですか？」
+				PRINTFORMDL さとりの問いかけに、首を横に振り、軽く肩をすくめてみせる
+				PRINTFORML 「……でもまあ、主様に頂いたものですからね」
+				PRINTFORMDW 嬉しげに笑って、さとりが\@ TFLAG:194 == 58 ? グラス # 杯 \@を乾して見せた
+			ELSE
+				PRINTFORML 「あ、美味しい。ふふ、ありがとうございます主様」
+				PRINTFORMDL そう言いながら、\@ TFLAG:194 == 58 ? グラス # 杯 \@に唇を寄せるさとり
+				PRINTFORMW 「『酔ったところがみたいし』？　……はぁ、あの醜態はあまり見せたくはないのですが」
+				PRINTFORMDL 醜態というあたり、泥酔時の記憶があるのだろうかと疑問を抱く%CALLNAME:MASTER%
+				PRINTFORML 「……もやが掛かったようなうっすらとした記憶ですけどね」
+				PRINTFORMDW 照れくさそうな表情のさとりに、自然と苦笑が浮かんだ
+			ENDIF
+		ENDIF
+	ELSEIF 陥落状態() == 3
+		IF ALCOHOL_TASTE(TFLAG:194) <10
+			PRINTFORML 「……できたら、美味しいお酒を出して欲しいですね」
+			PRINTFORMDL 苦笑を浮かべつつ、さとりがちびちびと%ITEMNAME:(TFLAG:194)%を飲んでいる
+			PRINTFORML 「『前は一気に飲んでただろう』？　まあ、以前は以前、今は今、です」
+			PRINTFORMDW クスクスと笑いながらも、楽しげなさとりにこちらも笑みが浮かんだ
+		ELSE
+			PRINTFORML 「ふぅ、美味しいですね、これ」
+			PRINTFORMDL うっとりした表情で、手にした\@ TFLAG:194 == 58 ? グラス # 杯 \@を干していくさとり
+			PRINTFORML 「『気に入ったか』？　さあ、どうでしょう。でも美味しいです」
+			PRINTFORMDW そう言って頬を朱に染めてるさとりに、%CALLNAME:MASTER%は見とれてしまった
+		ENDIF
+	;酔わない
+	ELSEIF 陥落状態() == 2
+		PRINTFORML 「……不味いですね。%CALLNAME:MASTER%の顔を見ながら呑む酒は特に」
+		PRINTFORMDL そう言いながら、まるで水でもあるかのように、平然と一気に飲み干すさとり
+		PRINTFORML 「『色気のない飲み方』？　%CALLNAME:MASTER%に色気を見せるつもりはありませんから」
+		PRINTFORMDW 酒を損したと内心で嘆きつつ、なぜか口元を緩めるさとりを見つめた
+	ELSEIF 陥落状態() == 1
+		PRINTFORM 「いきなりお酒を出すのはどうかと、おもいますけど……、
+		IF ALCOHOL_TASTE(TFLAG:194) <10
+			PRINTFORML お、美味しいです、ね」
+			PRINTFORMDW 口元を引きつらせるさとりに、素直に言えば良いのにと思う%CALLNAME:MASTER%だった
+		ELSE
+			PRINTFORML あら美味しい」
+			PRINTFORMDW 不審そうな表情で杯を受けたさとりだが、飲み干すと同時に頬を緩ませた
+		ENDIF
+	;酔わない
+	ELSE
+		PRINTFORML 「さほど親しくもない相手に酒をふるまうのはどうかと思いますよ」
+		PRINTFORMDW 呆れた表情のさとりが平然と飲み干した
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -1469,8 +1539,10 @@ IF 陥落状態() != 2
 ELSE
 	PRINTFORML さとりの愚痴を聞こうとして、思い切り睨まれてしまった
 ENDIF
+;成功時だけ喋る
 IF !GROUPMATCH(TFLAG:193,1,4)
 	CALL M_KOJO_MESSAGE_COM_K49_333_1
+;失敗時は喋らない
 ELSE
 	PRINTFORML さとりは不機嫌そうなままだ
 	SETBIT CFLAG:1490,11
@@ -1486,75 +1558,58 @@ LOCAL = 1
 IF LOCAL
 	IF 陥落状態() >= 4
 		IF 陥落状態() == 5
-			PRINTFORML 「はぁ……、すっきりしました」
-			PRINTFORMDL そう言いながらも、さとりの口元にはまだ不満が後を残している
-			PRINTFORMW 「『聞くだけならタダ』？　そうですね。でも、主様に甘えてばかりと言うのもアレですし」
-			PRINTFORMDL するりと近寄ったさとりがぎゅっと抱きついてくる
-			PRINTFORML 「だから、今は、主様の体温を感じさせてください」
-			PRINTFORMDW ぐりぐりと頭を押しつけてくるさとりに、口元が勝手に緩んでしまった
 			SELECTCASE TFLAG:193
-				CASE 1
 				CASE 2
+					PRINTFORML 「はぁ……、すっきりしました」
+					PRINTFORMDL そう言いながらも、さとりの口元にはまだ不満が後を残している
+					PRINTFORMW 「『聞くだけならタダ』？　そうですね。でも、主様に甘えてばかりと言うのもアレですし」
+					PRINTFORMDL するりと近寄ったさとりがぎゅっと抱きついてくる
+					PRINTFORML 「だから、今は、主様の体温を感じさせてください」
+					PRINTFORMDW ぐりぐりと頭を押しつけてくるさとりに、口元が勝手に緩んでしまった
 				CASE 3
-				CASE 4
-					IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-					ELSE
-					ENDIF
-				CASE 5
-					IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-					ELSE
-					ENDIF
-				CASE 6
-					IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-					ELSE
-					ENDIF
+					PRINTFORML 「うふふ、ありがとうございます、主様」
+					PRINTFORMDL ぎゅっと抱きついてくるさとりが、すりすりとほおずりしてくる
+					PRINTFORMW 「『この程度ならいつでも良い』？　そう言ってくれるのは嬉しいです」
+					PRINTFORMDL そこまで言ってから、困ったような表情で見上げてくるさとり
+					PRINTFORML 「でも、愚痴の原因とか遠因は、大抵主様なんですけどねー」
+					PRINTFORMDW その言葉に、わざとしている訳ではない、としか答えようがなかった
+				CASE 5,6
+					GOTO 酔い愚痴
 			ENDSELECT
 		ELSE
-			PRINTFORML 「だいたい、主様も悪いんですからね」
-			PRINTFORMDL 唇をとがらせて呟くさとり
-			PRINTFORMW 「いつもいつも、気まぐれ気まぐれ、って少しは主様も本音でしゃべってください」
-			PRINTFORMDL そんなさとりに、本音を隠した事はないと答える
-			PRINTFORML 「……ですから、隠してないのと、しゃべってないのは、別ものなんです」
-			PRINTFORMDW 眦を決して、見つめてくるさとりに、思わず%CALLNAME:MASTER%は頭を下げた
 			SELECTCASE TFLAG:193
-				CASE 1
 				CASE 2
+					PRINTFORML 「だいたい、主様も悪いんですからね」
+					PRINTFORMDL 唇をとがらせて呟くさとり
+					PRINTFORMW 「いつもいつも、気まぐれ気まぐれ、って少しは主様も本音でしゃべってください」
+					PRINTFORMDL そんなさとりに、本音を隠した事はないと答える
+					PRINTFORML 「……ですから、隠してないのと、しゃべってないのは、別ものなんです」
+					PRINTFORMDW 眦を決して、見つめてくるさとりに、思わず%CALLNAME:MASTER%は頭を下げた
 				CASE 3
-				CASE 4
-					IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-					ELSE
-					ENDIF
-				CASE 5
-					IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-					ELSE
-					ENDIF
-				CASE 6
-					IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-					ELSE
-					ENDIF
+					PRINTFORML 「聞いてくれてありがとうございます、主様」
+					PRINTFORMDL ただの気まぐれだと答える%CALLNAME:MASTER%に、さとりが苦笑を浮かべる
+					PRINTFORMW 「行動自体は気まぐれでも、聞くという行為には真摯さがありましたから」
+					PRINTFORMDL そう言って身を寄せてきたさとりが、唇を捧げてきた
+					PRINTFORML 「『気まぐれの対価か』？　いいえ、それこそただの気まぐれ、ですよ」
+					PRINTFORMDW くすくすと笑うさとりの頭を、なんとなくなで回してやった
+				CASE 5,6
+					GOTO 酔い愚痴
 			ENDSELECT
 		ENDIF
 	ELSEIF 陥落状態() == 3
-		PRINTFORML 「……まあ、%CALLNAME:MASTER%も愚痴の原因の一つなんですが」
-		PRINTFORMW 胡乱げな瞳で見つめられ、冷や汗が湧いた
-		PRINTFORML 「『心当たりはあるが』？　が？　自分は悪くないとでも？」
-		PRINTFORMW さとりの言葉にトゲを感じて、冷や汗を浮かべつつ愚痴を聞き続けた
 		SELECTCASE TFLAG:193
-			CASE 1
 			CASE 2
+				PRINTFORML 「……まあ、%CALLNAME:MASTER%も愚痴の原因の一つなんですが」
+				PRINTFORMW 胡乱げな瞳で見つめられ、冷や汗が湧いた
+				PRINTFORML 「『心当たりはあるが』？　が？　自分は悪くないとでも？」
+				PRINTFORMW さとりの言葉にトゲを感じて、冷や汗を浮かべつつ愚痴を聞き続けた
 			CASE 3
-			CASE 4
-				IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-				ELSE
-				ENDIF
-			CASE 5
-				IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-				ELSE
-				ENDIF
-			CASE 6
-				IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-				ELSE
-				ENDIF
+				PRINTFORML 「……ありがとうございました」
+				PRINTFORMDW ふぅ、と一息ついてからさとりが頭を下げてくる
+				PRINTFORMDL 思わず珍しいと思った瞬間、ジロリと顔を上げたさとりが睨んできた
+				PRINTFORMW 「尤も、愚痴の原因はほとんど%CALLNAME:MASTER%なんですけどね」
+			CASE 5,6
+				GOTO 酔い愚痴
 		ENDSELECT
 	ELSEIF 陥落状態() == 2
 		PRINTFORML 「愚痴の原因が、近寄らないでください迷惑な」
@@ -1562,24 +1617,15 @@ IF LOCAL
 		PRINTFORML 「『少しは機嫌良さそうにすべき』…………、%CALLNAME:MASTER%が存在することが不愉快なんですが」
 		PRINTFORMW そんなさとりの言葉に、にやにやと笑って見せた
 	ELSEIF 陥落状態() == 1
-		PRINTFORML 「と、まあ、そういうことです」
-		PRINTFORMW 愚痴を垂れ流すさとりに、ただ黙って頷きを返した
 		SELECTCASE TFLAG:193
-			CASE 1
 			CASE 2
+				PRINTFORML 「……はぁ、本当に困ったものです」
+				PRINTFORMDW やっと終わったさとりの愚痴に、ほっとした瞬間睨まれた
 			CASE 3
-			CASE 4
-				IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-				ELSE
-				ENDIF
-			CASE 5
-				IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-				ELSE
-				ENDIF
-			CASE 6
-				IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
-				ELSE
-				ENDIF
+				PRINTFORML 「……ふぅ、すみません。ありがとうございました」
+				PRINTFORMDW 丁寧に頭を下げるさとりに自然と苦笑が浮かんだ
+			CASE 5,6
+				GOTO 酔い愚痴
 		ENDSELECT
 	ELSE
 		PRINTFORML 「……%CALLNAME:MASTER%が原因なんですから、さっさと向こうに行ってください」
@@ -1587,6 +1633,32 @@ IF LOCAL
 	ENDIF
 ENDIF
 RETURN 1
+
+$酔い愚痴
+IF TFLAG:193 == 5
+	IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
+		PRINTFORML 「らいらい\@ 陥落状態() >= 4 ? ぬししゃま # あにゃら \@はわるいんれしゅきいれましゅか」
+		PRINTFORML 「『わかっらわかっら』？　れんれんわかっれないれしょ」
+		PRINTFORMDL 「ほんろに\@ 陥落状態() >= 4 ? ぬししゃま # あなら \@ろいうひろは……」
+	ELSE
+		PRINTFORML 「ふらふらしますね……それもこれも全部、ひくっ、あなたがわるいんですけど」
+		PRINTFORML 「『どうしてそうなる』？　さあどうしてでしょう」
+		PRINTFORMDL 「でも、あなたが悪いんです」
+	ENDIF
+ELSE
+	IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 6)
+		PRINTFORML 「そーれすそーれす、みーんな\@ 陥落状態() >= 4 ? ぬししゃま # あにゃら \@のせーなんれすー」
+		PRINTFORML 「あははは、\@ 陥落状態() >= 4 ? ぬししゃま # あなら \@、いちゅからふらりにふえらんれすかー？」
+		PRINTFORMDL 「にゃはははは、ほんろ\@ 陥落状態() >= 4 ? ぬししゃま # あなら \@はすれきれすー、あはははは」
+	ELSE
+		PRINTFORML 「ふふ、なんだか、全部どうでもよくなってきましたね」
+		PRINTFORML 「うふふ、うごかないでくださいね。ふふ」
+		PRINTFORMDL 「『どうしたんだ』？　いいじゃないですかどうでも、ふふ」
+	ENDIF
+ENDIF
+RETURN 1
+
+
 ;==================================================
 ;334,杯を交わす
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
@@ -1732,20 +1804,94 @@ RETURN 1
 TFLAG:192 =0
 
 @M_KOJO_MESSAGE_COM_K49_336
+IF CFLAG:1496 == 2 && !RAND:2
+	CALL PET49()
+ELSEIF CFLAG:1496 == 1 && !RAND:2
+	CALL ONRYO49()
+ENDIF
 CALL TRAIN_MESSAGE
-CALL M_KOJO_MESSAGE_COM_K49_336_1
+SIF TIME_PROGRESS(TFLAG:膝枕した) >= 45
+	CALL M_KOJO_MESSAGE_COM_K49_336_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K49_336_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF TFLAG:193 > 0
 	;寝ちゃった
-	ELSE
+	IF TFLAG:193 > 0
+		IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
+			CALL DRUNKER49()
+		ELSEIF 陥落状態() >= 4
+			IF 陥落状態() == 5
+				PRINTFORML 「……ぅん、おはよーございます、主様」
+				PRINTFORMDL 可愛い寝顔だったと呟く%CALLNAME:MASTER%に、さとりが珍しく羞じらいを浮かべる
+				PRINTFORMW 「『珍しく』ってヒドいです。でも、寝言とか寝顔は、自分で自由に出来ないですし」
+				PRINTFORMDL その言葉に、先ほどの寝言を思い出す
+				PRINTFORML 「『好き好き大好きって姦しかった』？　……寝言は真実しか出ないですからねー」
+				PRINTFORMDW くすりと笑うさとりに、照れくささを悟られたことを知って、%CALLNAME:MASTER%はため息をついた
+			ELSE
+				PRINTFORMDL くーすーと可愛らしい寝息を立てるさとりの頭を、軽く撫でてやると、ぱちりと目を開いた
+				PRINTFORML 「…………あ、おはようございます」
+				PRINTFORMDW 照れくさそうに視線を逸らすさとりに、可愛い寝顔だったと呟く%CALLNAME:MASTER%
+				PRINTFORML 「……意思を乗せられない寝顔にそう言われると、恥ずかしいです」
+				PRINTFORML 「でも、嬉しいです」
+				PRINTFORMDW 思わず見とれてしまうほど、良い笑顔を浮かべるさとりに、思わず%CALLNAME:MASTER%が視線を逸らした
+			ENDIF
+		ELSEIF 陥落状態() == 3
+			PRINTFORML 「……ん、思わず寝てしまいました」
+			PRINTFORMDL ゆっくりと瞼を開いたさとりが、まぶしげにこちらを見つめてくる
+			PRINTFORML 「でも、目を覚まして最初に%CALLNAME:MASTER%の顔が見られるというのは良いことです」
+			PRINTFORMDW 嬉しげに笑うさとりに、こちらも笑顔を返した
+		ELSEIF 陥落状態() == 2
+			PRINTFORML 「……ぁ、%CALLNAME:MASTER%」
+			PRINTFORMDL 寝ぼけ眼でうっとりとした表情を浮かべるさとりに、思わず小首を傾げる
+			PRINTFORML 「…………っっ！　なな、何でもありません」
+			PRINTFORMDW 顔を真っ赤にしたさとりに突き飛ばされた
+		ELSEIF 陥落状態() == 1
+			PRINTFORML 「女性の寝顔を眺めて悦に入るとか、不埒ですね」
+			PRINTFORMDW 唇を尖らせながらさとりが身を起こした
+		ENDIF
 	;それ以外
+	ELSE
+		IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
+			CALL DRUNKER49()
+		ELSEIF 陥落状態() >= 4
+			IF 陥落状態() == 5
+				PRINTFORML 「うふふ、主様の膝枕気持ちいいです」
+				PRINTFORMDL そう言って、さとりがじっと見つめてくる
+				PRINTFORMDW その無言のおねだりに苦笑しながら、%CALLNAME:MASTER%はさとりの頭を撫でてやる
+				PRINTFORML 「んー、ごろごろ、って言った方が良いですか？」
+				PRINTFORMDL 猫のようだと思ったことを読まれたと気付いて、特に何も言わずただなで続ける
+				PRINTFORMW 「うふふ、主様にされるの、本当に嬉しいです」
+			ELSE
+				PRINTFORML 「主様、その、重くないですか？」
+				PRINTFORMDL おずおずと問いかけてくるさとりに重いと言葉で返す
+				PRINTFORMW 「そう言う嘘は、どうかと思いますけど？」
+				PRINTFORMDL クスクスと笑いながら見上げてくるさとりに、何も言い返さず頭を撫でてやる
+				PRINTFORML 「でもまあ、反対のことを言われる方が嬉しいとか思ってもみませんでしたね」
+				PRINTFORMDW 嬉しそうな表情のさとりに、そのまま身をかがめて軽く額に唇を落とした
+			ENDIF
+		ELSEIF 陥落状態() == 3
+			PRINTFORML 「ふふ、たまにはこういうのもいいものですね」
+			PRINTFORMDL 嬉しそうに笑ったさとりが手をのばして、そっとこちらの頬に触れてきた
+			PRINTFORML 「こうして、主様に触れることも出来ますし」
+			PRINTFORMDW さとりの指の動きに、くすぐったさを覚えつつ、されるがままになる%CALLNAME:MASTER%だった
+		ELSEIF 陥落状態() == 2
+			PRINTFORML 「……不快です、本当に不快です」
+			PRINTFORMDL 唇を尖らせて文句を言いながら、さとりがこちらの太ももに重みをかけてくる
+			PRINTFORML 「『イヤなら起きれば良い』？　ただの嫌がらせですから」
+			PRINTFORMDW 嫌がらせにはなっていないと思いつつ、さとりの嫌みと詈言は聞き流した
+		ELSEIF 陥落状態() == 1
+			PRINTFORML 「……重く、ないですか？」
+			IF ABL:親密 <= 4
+				PRINTFORMDW 眉根を寄せて困ったような表情を浮かべるさとりを、しばらく眺めた
+			ELSE
+				PRINTFORMDW 恥ずかしげに視線を逸らすさとりに、そんなことはないと%CALLNAME:MASTER%は返した
+			ENDIF
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1
@@ -2506,7 +2652,7 @@ IF LOCAL && !FLAG:70 && !CFLAG:睡眠
 					PRINTFORMDW 困ったように視線をそらすさとりに答えず、%CALLNAME:MASTER%は掃除を始めた
 				ENDIF
 				;まず見れないだろう、超趣味に則った分岐を仕込んでみる
-				IF !RAND:10 && !CFLAG:うふふ
+				IF !RAND:10 && !CFLAG:うふふ && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
 					PRINTFORMDL	ゴミの山をかたづける際、そこらに置かれた書物とは明らかに違う物を見つけた
 					PRINTFORMDL 全く装丁されてない単なるノート
 					PRINTFORMDL ソレを開いた瞬間、さとりの声にならない悲鳴が聞こえた

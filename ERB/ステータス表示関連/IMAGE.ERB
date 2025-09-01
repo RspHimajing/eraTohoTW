@@ -52,7 +52,7 @@ ENDIF
 IF FLAG:‰æ‘œ•\Ž¦ != 1
 	IF Œ»Ýƒ^[ƒQƒbƒg >= (iPrintStart + FLAG:‰æ‘œ•\Ž¦) || Œ»Ýƒ^[ƒQƒbƒg < iPrintStart
 		;‰æ–ÊŠO
-		iPrintStart = Œ»Ýƒ^[ƒQƒbƒg -1
+		iPrintStart = Œ»Ýƒ^[ƒQƒbƒg - (FLAG:‰æ‘œ•\Ž¦ / 2)
 	ELSEIF iPrintStart == Œ»Ýƒ^[ƒQƒbƒg
 		;‰æ–Ê¶’[
 		iPrintStart--
@@ -62,7 +62,7 @@ IF FLAG:‰æ‘œ•\Ž¦ != 1
 	ENDIF
 	
 	;Žn’[I’[
-	iPrintStart = LIMIT(iPrintStart, 1, MAX(ƒ^[ƒQƒbƒgl”-FLAG:‰æ‘œ•\Ž¦+1, FLAG:‰æ‘œ•\Ž¦))
+	iPrintStart = LIMIT(iPrintStart, 1, MAX(ƒ^[ƒQƒbƒgl”-FLAG:‰æ‘œ•\Ž¦+1, 1) )
 ELSEIF FLAG:‰æ‘œ•\Ž¦ == 1
 	iPrintStart = Œ»Ýƒ^[ƒQƒbƒg
 ENDIF
@@ -90,10 +90,15 @@ FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 	ENDIF
 	sPrint_Text += @"<shape type = 'space' param = '{iSpaceSize * ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä / 100}'>"
 	
-	SIF ƒ^[ƒQƒbƒg == ƒ^[ƒQƒbƒg:LOCAL
+	IF ƒ^[ƒQƒbƒg:LOCAL == ƒ^[ƒQƒbƒg
 		sPrint_Text += @"<font color='#%CONVERT(C_AQUA,16)%'>"
+	ELSEIF CFLAG:(ƒ^[ƒQƒbƒg:LOCAL):“¯s
+		sPrint_Text += @"<font color='#0xffC864'>"
+	ENDIF
+		
 	sPrint_Text += @"<button value='{1000+ƒ^[ƒQƒbƒg:LOCAL}' title='ƒ^[ƒQƒbƒg{LOCAL}'>[%CALLNAME:(ƒ^[ƒQƒbƒg:LOCAL)%]</button>"
-	SIF ƒ^[ƒQƒbƒg == ƒ^[ƒQƒbƒg:LOCAL
+	
+	SIF (ƒ^[ƒQƒbƒg:LOCAL == ƒ^[ƒQƒbƒg) || CFLAG:(ƒ^[ƒQƒbƒg:LOCAL):“¯s
 		sPrint_Text += @"</font>"
 	
 	sPrint_Text += @"<shape type = 'space' param = '{iSpaceSize * ƒLƒƒƒ‰‰æ‘œ•\Ž¦ƒTƒCƒY”ä / 100}'>"
@@ -115,7 +120,8 @@ FOR LOCAL, iPrintStart, FLAG:‰æ‘œ•\Ž¦ + iPrintStart
 			CALL ƒ‚ƒuŽq¶¬(CHARA, 1)
 		ENDIF
 		;Œ`Ž®‚ð‚Ð‚Æ‚Â‚¸‚ÂŒˆ‚ß‚Ä‚¢‚­,•\î•Ï‰»‚ÍŽ®“àŠÖ”‰»‚µAƒ}ƒEƒXƒI[ƒo[Žž‚ÍRESULTS:1‚ðŽg—p
-		IF FLAG:—§‚¿ŠGŽí—Þ
+		;ƒ‚ƒuŽq‚Í‹­§“I‚É—§‚¿ŠG
+		IF FLAG:—§‚¿ŠGŽí—Þ && !TALENT:CHARA:s‚«‚¸‚è
 			•\Ž¦Œ`Ž® = ŠçŠG
 		ELSE
 			•\Ž¦Œ`Ž® = —§‚¿ŠG
@@ -268,7 +274,7 @@ IF TARGET_BLUSH_EXCEPTION(ARG)
 ;‡–°—p
 ELSEIF CFLAG:ARG:‡–° && FLAG:—§‚¿ŠGŽí—Þ
 	SELECTCASE ARG
-	CASE [[‰f•P]], [[‚³‚Æ‚è]], [[–²Žq]], [[ƒhƒŒƒ~[]]
+	CASE [[‰f•P]], [[‚³‚Æ‚è]], [[–²Žq]], [[ƒhƒŒƒ~[]], [[”ü]], [[‹v˜Ì‰Ì]], [[”ªçŒd]], [[‘‹S]]
 		RESULTS:0 = ‡–°
 		RESULTS:1 = ‡–°
 	ENDSELECT
@@ -308,6 +314,11 @@ CASEELSE
 		RESULTS:1 = ’Êí
 	ENDIF
 ENDSELECT
+;”­î—p
+IF TCVAR:ARG:”­î && FLAG:—§‚¿ŠGŽí—Þ
+	RESULTS:0 = ”­î
+	RESULTS:1 = ”­î
+ENDIF
 ;ê—p‚Ì“ÁŽê•\î•Ï‰»
 IF ARG == [[‚³‚Æ‚è]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡"
 	;ƒ}ƒEƒXƒI[ƒo[‚Ì‚Ý•Ï‰»
@@ -316,6 +327,8 @@ IF ARG == [[‚³‚Æ‚è]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡"
 		RESULTS:1 = —‡ÎŠç
 	CASE "“{‚è"
 		RESULTS:1 = —‡“{‚è
+	CASE "”­î"
+		RESULTS:1 = —‡”­î
 	CASEELSE
 		RESULTS:1 = —‡’Êí
 	ENDSELECT
@@ -325,6 +338,8 @@ ELSEIF ARG == [[ˆË•P]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡" && MARK:ARG:‰õŠyˆó <
 		RESULTS:0 = ’pÎŠç
 	CASE "“{‚è"
 		RESULTS:0 = ’p“{‚è
+	CASE "”­î"
+		RESULTS:0 = ’p”­î
 	CASEELSE
 		RESULTS:0 = ’p’Êí
 	ENDSELECT
@@ -333,6 +348,8 @@ ELSEIF ARG == [[ˆË•P]] && FLAG:—§‚¿ŠGŽí—Þ && •ž‘• == "—‡" && MARK:ARG:‰õŠyˆó <
 		RESULTS:1 = ’pÎŠç
 	CASE "“{‚è"
 		RESULTS:1 = ’p“{‚è
+	CASE "”­î"
+		RESULTS:1 = ’p”­î
 	CASEELSE
 		RESULTS:1 = ’p’Êí
 	ENDSELECT
@@ -343,6 +360,11 @@ RETURNF RESULTS:0
 ;Ô–Ê‚·‚éðŒ
 @BLUSH(ARG)
 #FUNCTION
+SELECTCASE NO:ARG
+	CASE 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133
+	SIF TCVAR:ARG:”­î
+	RETURNF 0
+ENDSELECT
 SIF TCVAR:ARG:“DŒ || TCVAR:ARG:›Z–ò || TCVAR:ARG:”­î
 	RETURNF 1
 SIF GETPALAMLV(PALAM:ARG:DˆÓ, 15) >= 10
@@ -387,7 +409,11 @@ CASE [[ƒTƒj[]], [[ƒ‹ƒi]], [[ƒXƒ^[]], [[‚¨—Ó]], [[‚É‚Æ‚è]], [[ƒpƒ`ƒ…ƒŠ[]], [[–
 	;‰Ä•ž
 	SIF DAY:2 == 2
 		LOCALS = 1
-CASE [[–‚—¹]], [[Ã—t]], [[õŽq]], [[ˆ¢‹]]
+CASE [[–‚—¹]]
+	;ƒf[ƒg’†
+	SIF FLAG:ƒf[ƒg‘ŠŽè == ARG
+		LOCALS = 1
+CASE [[Ã—t]], [[õŽq]], [[ˆ¢‹]]
 	;ƒf[ƒg’†
 	SIF FLAG:ƒf[ƒg‘ŠŽè == ARG
 		LOCALS = 1
@@ -418,6 +444,10 @@ CASE [[—HXŽq]]
 CASE [[—H]]
 	;ƒpƒWƒƒƒ}
 	SIF EQUIP:ARG:ã”¼gã’…‚Q == 3
+		LOCALS = 1
+CASE [[‰f•P]]
+	;‘f“G‚È‚sƒVƒƒƒcƒZƒbƒg
+	SIF CFLAG:ARG:ˆß‘•ˆêŽž•ÏX == 62
 		LOCALS = 1
 CASE [[‹¿Žq]]
 ;	SIF –¢’èH
@@ -472,31 +502,24 @@ SELECTCASE ARG
 CASE [[ƒ}ƒ~ƒ]ƒE]]
 	SIF !—‡•\Ž¦(ARG)
 		LOCALS = Šá‹¾
-CASE [[ä¿Žq]]
-;	’E‚¢‚Å‚àŠá‹¾‚©‚¯‚Ä‚é
-;	SIF !—‡•\Ž¦(ARG)
-		LOCALS = Šá‹¾
 CASE [[–£–‚]], [[‚¿‚ä‚è]], [[–‚—¹]], [[ƒ‹[ƒ~ƒA]], [[ƒŒƒ~ƒŠƒA]], [[ƒŠƒŠƒJ]], [[ƒƒ‹ƒ‰ƒ“]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
 CASE [[ƒ‹ƒiƒT]], [[žò]], [[—•]], [[ƒŠƒOƒ‹]], [[‰f•P]], [[_“ÞŽq]], [[“VŽq]], [[‚±‚¢‚µ]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
-CASE [[ƒiƒY[ƒŠƒ“]], [[¬ŽP]], [[‚Ê‚¦]], [[ƒGƒŒƒ“]], [[—Žq]], [[–¾—…]], [[ƒ‹ƒCƒY]], [[‚É‚Æ‚è]]
+CASE [[ƒiƒY[ƒŠƒ“]], [[‚Ê‚¦]], [[ƒGƒŒƒ“]], [[—Žq]], [[–¾—…]], [[ƒ‹ƒCƒY]], [[‚É‚Æ‚è]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
 CASE [[”’˜@]], [[_Žq]], [[–…g]], [[—E‹V]], [[—HXŽq]], [[Œd‰¹]], [[ƒŒƒeƒB]], [[ˆê—Ö]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
-CASE [[ƒ€ƒ‰ƒT]], [[¯]], [[–F]], [[Â›M]], [[“jŽ©ŒÃ]], [[•z“s]], [[ˆË•P]], [[–L•P]], [[_ãY]], [[–²Žq]]
+CASE [[ƒ€ƒ‰ƒT]], [[¯]], [[Â›M]], [[ˆË•P]], [[–L•P]], [[_ãY]], [[–²Žq]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
 CASE [[ƒ†ƒL]], [[—éŒè]], [[ƒTƒOƒ]]
 	SIF —‡•\Ž¦(ARG)
 		LOCALS = —‡
-CASE [[‚¨—Ó]], [[Š‘]]
-	SIF TCVAR:ARG:”­î
-		LOCALS = ”­î
 CASE [[ƒ‹ƒi]], [[Ã—t]], [[õŽq]], [[‹¿Žq]]
 	IF —‡•\Ž¦(ARG)
 		LOCALS = —‡

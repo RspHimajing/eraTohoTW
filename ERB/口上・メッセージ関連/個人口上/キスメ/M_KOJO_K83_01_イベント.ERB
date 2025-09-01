@@ -7,6 +7,7 @@
 ;本口上にて使用しているCFLAG・TCVAR等
 ;
 ;TCVAR:[[キスメ]]:351	押し倒されたフラグ
+;TCVAR:[[キスメ]]:352	一日一回挨拶
 ;CFLAG:[[キスメ]]:1001	びっくりさせられた
 ;CFLAG:[[キスメ]]:1100	バージョン
 ;
@@ -259,7 +260,7 @@ SETCOLOR 0x32cd32
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
-VERSION = 101
+VERSION = 113
 CALL M_KOJO_COLOR_K83
 IF !TALENT:[[キスメ]]:キス未経験 || EXP:[[キスメ]]:キス経験
 	SIF FIRSTTIME("ファーストキス", 0, [[キスメ]])
@@ -695,7 +696,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && (ARG == 1 || ARG == 2) && !TCVAR:[[キスメ]]:今日会ったか
+	IF LOCAL:1 && (ARG == 1 || ARG == 2) && !TCVAR:[[キスメ]]:352
 		;バレンタイン機嫌補正（先に処理）
 		SIF DAY:2 == 4 && DAY:3 == 14
 			TALENT:[[キスメ]]:機嫌 = MAX(TALENT:[[キスメ]]:機嫌, 0)
@@ -704,21 +705,21 @@ IF LOCAL
 			CALL M_KOJO_K83_ENCOUNT("ハロウィン")
 		;不機嫌
 		ELSEIF M_KOJO_K83_FUKIGEN([[キスメ]])
-			PRINTFORMW 「こんにちわ……」
-;		;地底
-;		ELSEIF INRANGE(CFLAG:[[キスメ]]:現在位置, 900, 1000)
+			SIF !TCVAR:[[キスメ]]:352
+				PRINTFORMW 「こんにちわ……」
 		ELSE
 			CALL M_KOJO_K83_ENCOUNT("通常")
 		ENDIF
 		;バレンタインチョコ
 		SIF DAY:2 == 4 && DAY:3 == 14
 			CALL M_KOJO_K83_ENCOUNT("バレンタイン")
+		CALL M_KOJO_EVENT_K83_1_END
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;TARGETが入ってきた
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 1
+	LOCAL:1 = 0
 	;-------------------------------------------------
 
 	;統合しました
@@ -758,7 +759,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 6 && !TCVAR:[[キスメ]]:今日会ったか
+	IF LOCAL:1 && ARG == 6 && !TCVAR:[[キスメ]]:352
 		;ハロウィン
 		IF DAY:2 == 3 && DAY:3 == 30
 			CALL M_KOJO_K83_ENCOUNT("ハロウィン")
@@ -768,6 +769,7 @@ IF LOCAL
 			SIF DAY:2 == 4 && DAY:3 == 14
 				CALL M_KOJO_K83_ENCOUNT("バレンタイン")
 		ENDIF
+		CALL M_KOJO_EVENT_K83_1_END
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -776,7 +778,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 7 && !TCVAR:[[キスメ]]:今日会ったか
+	IF LOCAL:1 && ARG == 7 && !TCVAR:[[キスメ]]:352
 		;ハロウィン優先
 		IF DAY:2 == 3 && DAY:3 == 30
 			CALL M_KOJO_K83_ENCOUNT("ハロウィン")
@@ -800,10 +802,65 @@ IF LOCAL
 			SIF DAY:2 == 4 && DAY:3 == 14
 				CALL M_KOJO_K83_ENCOUNT("バレンタイン")
 		ENDIF
+		CALL M_KOJO_EVENT_K83_1_END
 		RETURN 1
 	ENDIF
-	;その他
-	PRINTFORML  
+	;-------------------------------------------------
+	;MAIN_MAP上で一日最初の挨拶
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARG == 8
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;外出先で一日最初の挨拶
+	;ARG:1にデート相手
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+;一時凍結
+;	IF LOCAL:1 && ARG == 9
+;		;デート相手なし
+;		IF !ARG:1
+;			;ハロウィン
+;			IF DAY:2 == 3 && DAY:3 == 30
+;				CALL M_KOJO_K83_ENCOUNT("ハロウィン")
+;			ELSE
+;				CALL M_KOJO_K83_ENCOUNT("通常")
+;				;バレンタイン
+;				SIF DAY:2 == 4 && DAY:3 == 14
+;					CALL M_KOJO_K83_ENCOUNT("バレンタイン")
+;			ENDIF
+;		;デート相手あり
+;		ELSE
+;			;ハロウィン優先
+;			IF DAY:2 == 3 && DAY:3 == 30
+;				CALL M_KOJO_K83_ENCOUNT("ハロウィン")
+;			ELSE
+;				IF TALENT:[[キスメ]]:恋人
+;					PRINTFORMW 「えっ、%CALLNAME:MASTER%……その人は……」
+;					;泣く
+;					TALENT:[[キスメ]]:機嫌 = -1
+;				ELSEIF TALENT:[[キスメ]]:恋慕
+;					PRINTFORMW 「あっ、%CALLNAME:MASTER%……こ、こんにち…わ……」
+;					;良くならない
+;					TALENT:[[キスメ]]:機嫌 = MIN(TALENT:[[キスメ]]:機嫌, 0)
+;				ELSEIF TALENT:[[キスメ]]:思慕
+;					PRINTFORMW 「あっ、%CALLNAME:MASTER%……」
+;					;良くならない
+;					TALENT:[[キスメ]]:機嫌 = MIN(TALENT:[[キスメ]]:機嫌, 0)
+;				ELSE
+;					PRINTFORMW 「あっ！ こ、こんにちわ……」
+;				ENDIF
+;				;バレンタイン
+;				SIF DAY:2 == 4 && DAY:3 == 14
+;					CALL M_KOJO_K83_ENCOUNT("バレンタイン")
+;			ENDIF
+;		ENDIF
+;		CALL M_KOJO_EVENT_K83_1_END
+;		RETURN 1
+;	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -849,16 +906,64 @@ CASE "バレンタイン"
 	ENDSELECT
 ;通常
 CASEELSE
-	IF TALENT:[[キスメ]]:恋人
-		PRINTFORMW 「あっ、%CALLNAME:MASTER%っ！」
-	ELSEIF TALENT:[[キスメ]]:恋慕
-		PRINTFORMW 「あっ、%CALLNAME:MASTER%……！」
-	ELSEIF TALENT:[[キスメ]]:思慕
-		PRINTFORMW 「あっ、%CALLNAME:MASTER%……」
+	;地底 or 同じ拠点
+	IF INRANGE(CFLAG:[[キスメ]]:現在位置, 900, 1000) || CFLAG:MASTER:初期位置 / 100 == CFLAG:[[キスメ]]:初期位置 / 100
+		IF TALENT:[[キスメ]]:恋人 || TALENT:[[キスメ]]:恋慕
+			PRINTFORML 「あっ、%CALLNAME:MASTER%\@ TALENT:[[キスメ]]:恋人 ? っ # …… \@！」
+			SELECTCASE RAND:6
+			CASE 0
+				PRINTFORMW 「会いたいなって思ってた……\/\/\/」
+			CASE 1
+				PRINTFORMW 「いまヒマ……？」
+			CASE 2
+				PRINTFORMW 「さ、最近忙しそうだね……」
+			CASE 3
+				PRINTFORMW 「……桶占いでもしてく？」
+			CASE 4
+				PRINTFORMW 「さっきヤマメちゃんと%CALLNAME:MASTER%の話してた……」
+			CASEELSE
+				PRINTFORMW 「えと……地底はいつもいい天気です……！」
+			ENDSELECT
+		ELSEIF TALENT:[[キスメ]]:思慕
+			PRINTFORMW 「あっ、%CALLNAME:MASTER%……」
+			PRINTFORMW 「えっと、こ、こんにちわ……」
+		ELSE
+			PRINTFORMW 「あっ！ こ、こんにちわ……」
+		ENDIF
 	ELSE
-		PRINTFORMW 「あっ！ こ、こんにちわ……」
+		IF TALENT:[[キスメ]]:恋人
+			PRINTFORMW 「あっ、%CALLNAME:MASTER%っ！」
+		ELSEIF TALENT:[[キスメ]]:恋慕
+			PRINTFORMW 「あっ、%CALLNAME:MASTER%……！」
+		ELSEIF TALENT:[[キスメ]]:思慕
+			PRINTFORMW 「あっ、%CALLNAME:MASTER%……」
+		ELSE
+			PRINTFORMW 「あっ！ こ、こんにちわ……」
+		ENDIF
 	ENDIF
 ENDSELECT
+;==================================================
+;挨拶口上終了処理
+;口上が表示されなくても処理されます
+;==================================================
+@M_KOJO_EVENT_K83_1_END
+;一日一回
+TCVAR:[[キスメ]]:352 = 1
+;恋慕で、不機嫌ではなく、デート中ではなく、欲求不満が75%以上
+IF TALENT:[[キスメ]]:恋慕 && TALENT:[[キスメ]]:機嫌 >= 0 && !FLAG:デート相手 && CFLAG:[[キスメ]]:溜まってる度 >= 750
+	PRINTFORMDW キスメは頬を染めてもじもじしている……
+	SELECTCASE RAND:4
+	CASE 1
+		PRINTFORMW 「ねぇ、%CALLNAME:MASTER%……きょ、今日は一緒に……」
+	CASE 2
+		PRINTFORMW 「ねぇ、%CALLNAME:MASTER%……ふ、二人で何処かに……」
+	CASE 3
+		PRINTFORMW 「あ、あのさ、%CALLNAME:MASTER%……ぎゅってして……\/\/\/」
+	CASEELSE
+		PRINTFORMW 「うぅ……%CALLNAME:MASTER%……わ、私……\/\/\/」
+	ENDSELECT
+ENDIF
+RETURN 1
 
 ;==================================================
 ;朝起きたとき（おはよう口上）

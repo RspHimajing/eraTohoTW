@@ -145,6 +145,11 @@ ENDIF
 SIF TARGET
 	CALL SHOW_INFO_PALAM
 
+IF !TARGET && TFLAG:抱きつきモード
+	TFLAG:抱きつきモード = 0
+	TFLAG:102 = 1
+ENDIF
+
 IF CFLAG:MASTER:うふふ == 2
 	SIF !TFLAG:PALAM非表示
 		PRINTL 
@@ -1188,6 +1193,18 @@ ELSEIF CHK_DATENOW(CFLAG:MASTER:デート中) && CFLAG:MASTER:現在位置 != OMANEKIBEY
 	PRINTFORMS "%DATENAME_PLACE()%  - %DATENAME_SPOT()% -"
 ELSE
 	PRINTFORMS NAME_FROM_PLACE(CFLAG:MASTER:現在位置)
+	;ヒノキ風呂設置場所はそれとわかるように
+	SIF NEAR_BATH() == CFLAG:MASTER:現在位置
+		PRINTFORMS " <ヒノキ風呂Lv{ITEM:ヒノキ風呂}>"
+	;私室にいる時、家具シリーズの表記
+	IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置
+		SIF ITEM:キリのベッド
+			PRINTFORMS " <キリのベッドLv{ITEM:キリのベッド}>"
+		SIF ITEM:ケヤキの机椅子
+			PRINTFORMS " <ケヤキの机椅子Lv{ITEM:ケヤキの机椅子}>"
+		SIF ITEM:ナラのソファー
+			PRINTFORMS " <ナラのソファーLv{ITEM:ナラのソファー}>"
+	ENDIF
 ENDIF
 ;ウフフ中は気が散るので表示させない,お招き部屋98は表示させるので99未満
 IF TFLAG:102 != 2 && !FLAG:1002 && AT_HOME(MASTER) == 1

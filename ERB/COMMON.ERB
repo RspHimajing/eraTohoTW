@@ -547,7 +547,7 @@ IF ARGS != "" && CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置
 	IF 回復量 > 0
 		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%＋{回復量} （%CALLNAME:ARG%）(%ARGS:1%)",C_GREEN,1)
 	ELSEIF 回復量 < 0
-		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%－{回復量 * -1} （%CALLNAME:ARG%）",C_RED,1)
+		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%－{回復量 * -1} （%CALLNAME:ARG%）(%ARGS:1%)",C_RED,1)
 	ENDIF
 ENDIF
 
@@ -616,6 +616,25 @@ IF 変動数 > 0
 ELSE
 	CALL COLORMESSAGE(@"%CFLAGNAME:変動フラグ%－{-変動数}（%CALLNAME:対象%）",C_RED,2,1)
 ENDIF
+
+;-------------------------------------------------
+;関数名:AddEXP
+;概　要:メッセージ付きEXP加算
+;マイナスにはならないようになってるので注意
+;-------------------------------------------------
+@AddEXP(VAR_NAME,C_ID,変動数)
+#DIMS VAR_NAME
+#DIM VAR_ID
+#DIM C_ID
+#DIM 変動数
+
+SIF 変動数 == 0
+	RETURN
+
+VAR_ID = FINDELEMENT(EXPNAME, VAR_NAME)
+EXP:C_ID:VAR_ID += 変動数
+CALL COLORMESSAGE(@"%VAR_NAME%＋{変動数}（%CALLNAME:C_ID%）",C_YELLOW,2,1)
+
 ;-------------------------------------------------
 ;関数名:SHIRAHU
 ;概　要:普通に意識がある状態か　2だとウフフ中
@@ -721,7 +740,7 @@ ENDIF
 SIF TARGET != TFLAG:103
 	RETURNF 0
 SELECTCASE PREVCOM
-	CASE 1,60,61,65,67,68,300,304,410,604,621
+	CASE 1,60,61,65,67,68,300,304,410,442,445,446,604,621
 		RETURNF 0
 	CASEELSE
 		RETURNF 1

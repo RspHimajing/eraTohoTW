@@ -331,12 +331,13 @@ RETURN 1
 ;-----------------------------------------------------------
 ;現在位置から採集スポットを割り出す関数
 ;ARG		現在位置
+;ARG:1		@ShowGatheringSpotsからの参照用
 ;RETURN		0 該当なし	1～30 森、草原	31～60 水系		61～ 特殊
 ;COMMENT	場所を追加した場合、CASEを変更の事
 ;-----------------------------------------------------------
-@GATHERING_SPOT(ARG)
+@GATHERING_SPOT(ARG, ARG:1)
 #FUNCTION
-IF !AT_HOME(MASTER)
+IF !IN_HOME(ARG) && !ARG:1
 ;サブマップなどでの判定
 	SELECTCASE ARG
 		CASE 50				;妖精の大樹
@@ -407,75 +408,60 @@ IF !AT_HOME(MASTER)
 	ENDSELECT
 ELSE
 	;メインマップでの判定
-	SELECTCASE MAIN_MAP
-		CASE 0
-			;博霊神社：鎮守の森
-			SIF ARG == 25
-				RETURNF 1
-		CASE 1
-			;命蓮寺：墓地
-			SIF ARG == 121
-				RETURNF 61
-		CASE 3
-			;紅魔館：湖畔
-			SIF ARG == 343
-				RETURNF 31
-		CASE 4
-			;永遠亭：斜角の竹林、無名の丘、太陽の畑
-			SELECTCASE ARG
-				CASE 433
-					RETURNF 2
-				CASE 436
-					RETURNF 3
-				CASE 438
-					RETURNF 4
-			ENDSELECT
-		CASE 5
-			;魔法の森：無縁塚、キノコ群生地、再思の道、古木の大樹
-			SELECTCASE ARG
-				CASE 506
-					RETURNF 62
-				CASE 507
-					RETURNF 63
-				CASE 509
-					RETURNF 5
-				CASE 540
-					RETURNF 6
-			ENDSELECT
-		CASE 7
-			;妖怪の山山麓：沢へ続く道、玄武の沢、中腹、大蝦蟇の池
-			SELECTCASE ARG
-				CASE 702
-					RETURNF 9
-				CASE 703
-					RETURNF 33
-				CASE 705
-					RETURNF 10
-				CASE 708
-					RETURNF 34
-			ENDSELECT
-		CASE 8
-			;妖怪の山山頂：頂上、滝の裏、湖畔、桃園
-			SELECTCASE ARG
-				CASE 805
-					RETURNF 12
-				CASE 806
-					RETURNF 35
-				CASE 814
-					RETURNF 36
-				CASE 833
-					RETURNF 13
-			ENDSELECT
-		CASE 9
-			;地底：灼熱地獄跡、川岸、縦穴の底
-			SELECTCASE ARG
-				CASE 928
-					RETURNF 65
-				CASE 945
-					RETURNF 37
-				CASE 948
-					RETURNF 66
-			ENDSELECT
+	SELECTCASE ARG
+		;博霊神社：鎮守の森
+		CASE 25
+			RETURNF 1
+		;命蓮寺：墓地
+		CASE 121
+			RETURNF 61
+		;紅魔館：湖畔
+		CASE 343
+			RETURNF 31
+		;永遠亭：斜角の竹林、無名の丘、太陽の畑
+		CASE 433
+			RETURNF 2
+		CASE 436
+			RETURNF 3
+		CASE 438
+			RETURNF 4
+		;魔法の森：無縁塚、キノコ群生地、再思の道、古木の大樹
+		CASE 506
+			RETURNF 62
+		CASE 507
+			RETURNF 63
+		CASE 509
+			RETURNF 5
+		CASE 540
+			RETURNF 6
+		;冥界：彼岸
+		CASE 604
+			RETURNF 8
+		;妖怪の山山麓：沢へ続く道、玄武の沢、中腹、大蝦蟇の池
+		CASE 702
+			RETURNF 9
+		CASE 703
+			RETURNF 33
+		CASE 705
+			RETURNF 10
+		CASE 708
+			RETURNF 34
+		;妖怪の山山頂：頂上、滝の裏、湖畔、桃園
+		CASE 805
+			RETURNF 12
+		CASE 806
+			RETURNF 35
+		CASE 814
+			RETURNF 36
+		CASE 833
+			RETURNF 13
+		;地底：灼熱地獄跡、川岸、縦穴の底
+		CASE 928
+			RETURNF 65
+		CASE 945
+			RETURNF 37
+		CASE 948
+			RETURNF 66
 	ENDSELECT
 ENDIF
 RETURNF 0
@@ -670,48 +656,24 @@ CALL COLORMESSAGE(@"高級素材　",C_P_GREEN)
 CALL COLORMESSAGE(@"最高級素材",C_AQUA)
 PRINTFORML 
 DRAWLINE
-PRINTFORMLC [1] 鎮守の森・妖精の大樹
-PRINTFORMLC [2] 斜角の竹林
-PRINTFORMLC [3] 無名の丘
-PRINTFORMLC [4] 太陽の畑
-PRINTFORMLC [5] 再思の道
-PRINTFORMLC [6] 古木の大樹
-PRINTFORMLC [7] マヨヒガ
-PRINTFORMLC [8] 彼岸
-PRINTFORMLC [9] 山道・沢へ続く道
-PRINTFORMLC [10] 山道・中腹
-PRINTFORMLC [11] 麓の樹海
-PRINTFORMLC [12] 絶景の丘、頂上
-PRINTFORMLC [13] 天界、桃園
-PRINTFORMLC [14] 桃林～砂浜
-PRINTFORMLC [31] 霧の湖、湖畔(紅魔館)
-PRINTFORMLC [32] 三途の川
-PRINTFORMLC [33] 玄武の沢
-PRINTFORMLC [34] 大蝦蟇の池
-PRINTFORMLC [35] 九天の滝、滝の裏
-PRINTFORMLC [36] 山の湖、湖畔（妖怪の山山頂）
-PRINTFORMLC [37] 地獄の深道、川岸
-PRINTFORMLC [61] 墓地
-PRINTFORMLC [62] 無縁塚
-PRINTFORMLC [63] キノコ群生地
-PRINTFORMLC [64] 間欠泉地下センター
-PRINTFORMLC [65] 灼熱地獄跡
-PRINTFORMLC [66] 幻想風穴、縦穴の底
-PRINTFORMLC [67] 静かの海
+FOR LOCAL,1, 90
+	IF ForagePlaceName(LOCAL) != ""
+		PRINTFORMLC [{LOCAL}] %ForagePlaceName(LOCAL)%
+	ENDIF
+NEXT
 PRINTFORML 
 DRAWLINE
 PRINTFORML [99] やめる
 INPUT
 PLACE = RESULT
-SELECTCASE PLACE
-	CASE 99
-		RETURN -1
-	CASEELSE
-		CALL SHOW_GATHERING_ITEM(PLACE)
-		PRINTFORMW 
-		CLEARLINE 1
-		RESTART
-ENDSELECT
+IF ForagePlaceName(PLACE) != ""
+	CALL SHOW_GATHERING_ITEM(PLACE)
+	PRINTFORMW 
+	CLEARLINE 1
+	RESTART
+ELSE	
+	RETURN -1
+ENDIF
 
 @SHOW_GATHERING_LIST_SELECT(PLACE)
 #DIM PLACE
@@ -795,3 +757,68 @@ FOR LOCAL,0,QYT
 	ITEM:(cArray:Chosen) ++
 	CALL COLORMESSAGE(@"%ITEMNAME:(cArray:Chosen)%を手に入れた",C_YELLOW,1)
 NEXT
+
+@ForagePlaceName(ARG)
+#FUNCTIONS
+SELECTCASE ARG
+CASE 1
+	LOCALS = 鎮守の森・妖精の大樹
+CASE 2
+	LOCALS = 斜角の竹林
+CASE 3
+	LOCALS = 無名の丘
+CASE 4
+	LOCALS = 太陽の畑
+CASE 5
+	LOCALS = 再思の道
+CASE 6
+	LOCALS = 古木の大樹
+CASE 7
+	LOCALS = マヨヒガ
+CASE 8
+	LOCALS = 彼岸
+CASE 9
+	LOCALS = 山道・沢へ続く道
+CASE 10
+	LOCALS = 山道・中腹
+CASE 11
+	LOCALS = 麓の樹海
+CASE 12
+	LOCALS = 絶景の丘、頂上
+CASE 13
+	LOCALS = 天界、桃園
+CASE 14
+	LOCALS = 桃林～砂浜
+CASE 31
+	LOCALS = 霧の湖、湖畔(紅魔館)
+CASE 32
+	LOCALS = 三途の川
+CASE 33
+	LOCALS = 玄武の沢
+CASE 34
+	LOCALS = 大蝦蟇の池
+CASE 35
+	LOCALS = 九天の滝、滝の裏
+CASE 36
+	LOCALS = 山の湖、湖畔（妖怪の山山頂）
+CASE 37
+	LOCALS = 地獄の深道、川岸
+CASE 61
+	LOCALS = 墓地
+CASE 62
+	LOCALS = 無縁塚
+CASE 63
+	LOCALS = キノコ群生地
+CASE 64
+	LOCALS = 間欠泉地下センター
+CASE 65
+	LOCALS = 灼熱地獄跡
+CASE 66
+	LOCALS = 幻想風穴、縦穴の底
+CASE 67
+	LOCALS = 静かの海
+CASEELSE
+	LOCALS =
+ENDSELECT
+
+RETURNF LOCALS

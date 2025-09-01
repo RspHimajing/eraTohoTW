@@ -31,7 +31,24 @@ DRAWLINE
 PRINTFORML 
 ;SETCOLOR C_PINK
 ;FONTBOLD
-FOR LOCAL,1,CHARANUM
+FOR LOCAL,0,CHARANUM
+	;この3つはあなたも取得可能
+	IF EXP:LOCAL:キス経験 > 300 && ABL:LOCAL:Ｍ感覚 > 5 && !TALENT:LOCAL:キス魔
+		PRINTFORMW %CALLNAME:LOCAL%は[キス魔]を得た
+		TALENT:LOCAL:キス魔 = 1
+	ENDIF
+	IF EXP:LOCAL:調教自慰経験 > 200 && EXP:LOCAL:自慰経験 > 500 && !TALENT:LOCAL:自慰狂い
+		PRINTFORMW %CALLNAME:LOCAL%は[自慰狂い]を得た
+		TALENT:LOCAL:自慰狂い = 1
+	ENDIF
+	IF EXP:LOCAL:子宮口開発経験 > 50 && !TALENT:LOCAL:ポルチオ性感
+		PRINTFORML 繰り返し子宮口を攻められた%CALLNAME:LOCAL%は、苦痛よりも快楽を感じるようになってきたようだ…
+		PRINTFORMW %CALLNAME:LOCAL%は[ポルチオ性感]を得た
+		TALENT:LOCAL:ポルチオ性感 = 1
+	ENDIF
+	;以下はあなたはスキップ
+	SIF LOCAL == MASTER
+		CONTINUE
 	;恋慕取得
 	IF 恋慕取得条件(LOCAL)
 		;面霊気は特別あつかい
@@ -120,20 +137,6 @@ FOR LOCAL,1,CHARANUM
 			CALL KOJO_MESSAGE_SEND("EVENT",21,LOCAL,5,0)
 		ENDIF
 	ENDIF
-
-	IF EXP:LOCAL:キス経験 > 300 && ABL:LOCAL:Ｍ感覚 > 5 && !TALENT:LOCAL:キス魔
-		PRINTFORMW %CALLNAME:LOCAL%は[キス魔]を得た
-		TALENT:LOCAL:キス魔 = 1
-	ENDIF
-	IF EXP:LOCAL:調教自慰経験 > 200 && EXP:LOCAL:自慰経験 > 500 && !TALENT:LOCAL:自慰狂い
-		PRINTFORMW %CALLNAME:LOCAL%は[自慰狂い]を得た
-		TALENT:LOCAL:自慰狂い = 1
-	ENDIF
-	IF EXP:LOCAL:子宮口開発経験 > 50 && !TALENT:LOCAL:ポルチオ性感
-		PRINTFORML 繰り返し子宮口を攻められた%CALLNAME:LOCAL%は、苦痛よりも快楽を感じるようになってきたようだ…
-		PRINTFORMW %CALLNAME:LOCAL%は[ポルチオ性感]を得た
-		TALENT:LOCAL:ポルチオ性感 = 1
-	ENDIF
 	IF EXP:LOCAL:演奏経験 >= 1000 && ABL:LOCAL:技巧 > 3 && !TALENT:LOCAL:音楽知識
 		PRINTFORMW %CALLNAME:LOCAL%は楽器演奏に造詣が深くなった
 		PRINTFORMW %CALLNAME:LOCAL%は[楽器知識]を得た
@@ -153,7 +156,7 @@ FOR LOCAL,1,CHARANUM
 		ENDIF
 	ENDIF
 	;EXキャラの恋慕時はメンバー追加イベントフラグを立てる
-	IF LOCAL >= 11 && LOCAL <= CHARANUM && LOCAL != 57 && LOCAL != 71
+	IF !CFLAG:LOCAL:神社在住
 		SIF TALENT:LOCAL:恋慕 && EXP:LOCAL:愛情経験 >= 200
 			FLAG:1 = 3
 	ENDIF

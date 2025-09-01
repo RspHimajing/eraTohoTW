@@ -56,7 +56,6 @@ ENDIF
 
 \@ 陥落状態() >= 4 ? 主様 # %CALLNAME:MASTER% \@
 \@ FLAG:なりきり == 38 ? おねえちゃん # さとり様 \@
-\@ 陥落状態() >= 4 ? %MASTERNAME:49% # あなた \@
 [SKIPEND]
 ;
 ;
@@ -97,7 +96,7 @@ FOR LOCAL,36,39
 NEXT
 
 ;家族に手出して怒ってる場合or思慕以上がつくまでは、五帝の一人・舜が使った呑んでも絶対酔わない薬を使ってます(アイテムの酔い止め薬とは関係ありません
-IF !TALENT:49:恋人 && !TALENT:49:恋慕 && !TALENT:49:184 && !TALENT:49:185 && ((!GETBIT (CFLAG:49:1 ,0) && !TALENT:49:思慕) || GETBIT (CFLAG:49:1490,0))
+IF 陥落状態(49) == 2 || !陥落状態(49)
 	BASE:酒気 = 0
 ENDIF
 
@@ -811,7 +810,7 @@ RETURN 1
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
-IF GETBIT(CFLAG:1492,1)
+IF GETBIT(CFLAG:1492,1) && TCVAR:今日会ったか
 	LOCAL = 0
 	CLEARBIT CFLAG:1492,1
 ENDIF
@@ -842,7 +841,7 @@ IF LOCAL
 			ENDIF
 			PRINTFORMDL %ANIMALNAME()%を、さとりが優しい表情で撫でている
 			PRINTFORMD %CALLNAME:MASTER%に気づいたさとりが
-			IF GETBIT (CFLAG:1492,1) && CFLAG:1493 > 7
+			IF GETBIT (CFLAG:1491,1) || GETBIT(CFLAG:1491,0) || CFLAG:1493 > 7
 				IF 陥落状態() >= 4
 					PRINTFORMD 唇をとがらせ
 				ELSE
@@ -945,7 +944,7 @@ IF LOCAL
 					IF 陥落状態() == 5
 						PRINTFORMDL いきなりさとりが胸元に飛び込んできた
 						PRINTFORML 「主様主様主様主様、やっと逢えたやっと逢えた」
-						PRINTFORMDL そう言って顔をボロボロと涙をこぼして見つめてくるさとり
+						PRINTFORMDL そう言ってボロボロと涙をこぼして見つめてくるさとり
 						PRINTFORML 「寂しかったです、哀しかったです」
 						PRINTFORML 「主様に嫌われたとおもって、それでそれで」
 						PRINTFORMDL 嗚咽で言葉を失ったさとりに、ちりちりと胸の奥に痛みが走った
@@ -979,7 +978,7 @@ IF LOCAL
 						PRINTFORMDL ちゅ、と頬に唇を押しつけてくるさとりに、%CALLNAME:MASTER%は善処すると答えた
 					ELSE
 						PRINTFORML 「主様、{CFLAG:1493 / 7}週間も恋人を放置して楽しかったですか？」
-						PRINTFORMDL 別段楽しくも辛くもないと答え%CALLNAME:MASTER%に、さとりが唇を尖らせる
+						PRINTFORMDL 別段楽しくも辛くもないと答える%CALLNAME:MASTER%に、さとりが唇を尖らせる
 						PRINTFORML 「私は、とても辛かったです。いくらでも相手がいる主様とは違って」
 						PRINTFORMDL 険のある視線を向けてくるさとりに、思わず苦笑を浮かべてしまう
 						PRINTFORML 「『可愛い奴』？　……妬心を抱くのが可愛いと言われても」
@@ -1005,19 +1004,41 @@ IF LOCAL
 				PRINTFORMDL 嬉しげな表情に、%CALLNAME:MASTER%は小首をかしげた
 				SETBIT CFLAG:49:1490,10
 			ELSEIF 陥落状態() == 5
-				PRINTFORML 「あ、主様。主様主様、今日はなにをします？」
-				PRINTFORMDL 満面の笑顔で問いかけてきたさとりが、そのまま抱きついてくる
-				PRINTFORML 「うふふ、主様に会えるだけで、すごく嬉しい気分になれます」
-				PRINTFORMDL すりすりとこちらの胸元にほおずりするさとり
-				PRINTFORML 「今日はこのままお相手してくれますよね？　あ、Ｈのお相手でもいーですよ？」
-				PRINTFORMDL 目をきらきらさせるさとりに、それはイヤだとわざと考えて、さとりのふくれっ面を堪能した
+				IF GETBIT(CFLAG:1491,0)
+					PRINTFORML 「……主様、主様は私の事嫌いですか？」
+					PRINTFORMDL 唐突にそんなコトを言い出すさとりに首を傾げる
+					PRINTFORML 「『この前の時止めか』？　そう、です」
+					PRINTFORMDL さとりの目尻に涙が溜まっていく様子に、言葉が見つからない
+					PRINTFORML 「主様、恋人になるまでしなかったのに、どうして、どうしてなんですか、ぐす、どうして」
+					PRINTFORMDL ぼろぼろと涙をこぼすさとりに、ない筈の罪悪感を刺激される%CALLNAME:MASTER%
+					PRINTFORMDL さとりの嗚咽が止まるまで、%CALLNAME:MASTER%はそっと抱きしめ続けた
+					CLEARBIT CFLAG:1491,0
+				ELSE
+					PRINTFORML 「あ、主様。主様主様、今日はなにをします？」
+					PRINTFORMDL 満面の笑顔で問いかけてきたさとりが、そのまま抱きついてくる
+					PRINTFORML 「うふふ、主様に会えるだけで、すごく嬉しい気分になれます」
+					PRINTFORMDL すりすりとこちらの胸元にほおずりするさとり
+					PRINTFORML 「今日はこのままお相手してくれますよね？　あ、Ｈのお相手でもいーですよ？」
+					PRINTFORMDL 目をきらきらさせるさとりに、それはイヤだとわざと考えて、さとりのふくれっ面を堪能した
+				ENDIF
 			ELSE
-				PRINTFORML 「ふふ、こんにちは、主様」
-				PRINTFORMDL 嬉しげな表情ですり寄ってくるさとりの、胸や股間のあたりに視線が行く
-				PRINTFORML 「また、そうやって、Ｈな事ばかり考えるんですから」
-				PRINTFORMDL さとりが可愛いんだから仕方がないと、%CALLNAME:MASTER%が考えると同時
-				PRINTFORML 「……はずかしい、です」
-				PRINTFORMDL 頬を赤らめて、さとりが視線を逸らした
+				IF GETBIT(CFLAG:1491,0)
+					PRINTFORML 「……主様は、意地悪ですね」
+					PRINTFORMDL こちらを見つめるさとりが、ぽつりと呟く
+					PRINTFORML 「時を止めて、声も表情も心も凍らせた私を犯すのはそんなに楽しいですか」
+					PRINTFORMDL さとりの問いかけに、楽しいと答えつつ妙な違和感を覚えた
+					PRINTFORML 「その違和感の理由、私が口にしなければ解りませんか？」
+					PRINTFORMDL 答えを返そうとしてなぜか口が開けない%CALLNAME:MASTER%
+					PRINTFORML 「『罪悪感か』？　多少は自覚があったんですね。できれば時止めなしで睦み合いたいです」
+					CLEARBIT CFLAG:1491,0
+				ELSE
+					PRINTFORML 「ふふ、こんにちは、主様」
+					PRINTFORMDL 嬉しげな表情ですり寄ってくるさとりの、胸や股間のあたりに視線が行く
+					PRINTFORML 「また、そうやって、Ｈな事ばかり考えるんですから」
+					PRINTFORMDL さとりが可愛いんだから仕方がないと、%CALLNAME:MASTER%が考えると同時
+					PRINTFORML 「……はずかしい、です」
+					PRINTFORMDL 頬を赤らめて、さとりが視線を逸らした
+				ENDIF
 			ENDIF
 		ELSEIF 陥落状態() == 3
 			IF FIRSTTIME("恋慕遭遇")
@@ -1032,10 +1053,19 @@ IF LOCAL
 				PRINTFORML 「『好きになったのか』？　ふふ、さあどうでしょうね」
 				PRINTFORMDL それ以上、問いかけるのはやめた
 			ELSE
-				PRINTFORML 「ああ、%CALLNAME:MASTER%ですか」
-				PRINTFORMDL 音も無く身近に侍ったさとりが、まぶしげな表情でこちらを見つめてくる
-				PRINTFORML 「ふふ、気にしないで下さい。%CALLNAME:MASTER%を見ていると愉しいだけですから」
-				PRINTFORMDL そう呟くさとりの笑顔に、なんとなく毒気が抜かれてしまった
+				IF GETBIT(CFLAG:1491,0)
+					PRINTFORML 「……はぁ、自分を嫌いになりそうです」
+					PRINTFORMDL こちらを睨みながらの呟きに、小首を傾げる%CALLNAME:MASTER%
+					PRINTFORML 「『理由は』？　時止めで嬲るような%CALLNAME:MASTER%を嫌いになれないからです」
+					PRINTFORML 「……時止めで一方的にされるより、私の方から気持ち良くしたいのですが」
+					PRINTFORMDL ジト目で睨んでくるさとりに、答える言葉は出てこなかった
+					CLEARBIT CFLAG:1491,0
+				ELSE
+					PRINTFORML 「ああ、%CALLNAME:MASTER%ですか」
+					PRINTFORMDL 音も無く身近に侍ったさとりが、まぶしげな表情でこちらを見つめてくる
+					PRINTFORML 「ふふ、気にしないで下さい。%CALLNAME:MASTER%を見ていると愉しいだけですから」
+					PRINTFORMDL そう呟くさとりの笑顔に、なんとなく毒気が抜かれてしまった
+				ENDIF
 			ENDIF
 		ELSEIF GETBIT (CFLAG:1491,0)
 			PRINTFORML 「不愉快ですね。身動きできない相手を嬲って満足ですか」
@@ -1067,6 +1097,7 @@ IF LOCAL
 			PRINTFORML 「……」
 			PRINTFORMDL 冷めた表情のさとりに、ただ頭を下げた
 		ENDIF
+		CFLAG:1493 = 0
 		PRINTFORML
 		RETURN 1
 	ENDIF
@@ -1094,7 +1125,7 @@ IF LOCAL
 			ENDIF
 			PRINTFORMDL %ANIMALNAME()%に近寄ったさとりが、優しい表情でかるく撫でる
 			PRINTFORMD %CALLNAME:MASTER%に向かって、
-			IF GETBIT (CFLAG:1492,1)
+			IF GETBIT (CFLAG:1491,1)
 				IF 陥落状態() >= 4
 					PRINTFORMD 唇をとがらせ
 				ELSE
@@ -1214,7 +1245,7 @@ IF LOCAL
 					PRINTFORML 「久しぶりですね。ふふ、やはり%CALLNAME:MASTER%と会えると気分が良くなります」
 					PRINTFORMDL 朗らかに笑うさとりだが、目だけは獲物を狙う肉食獣のように爛々としている
 					PRINTFORML 「『怒っているのか』……、いえ、釣った魚に餌をやらない人間が多々いるとは聞いていましたので」
-					PRINTFORMDL 明らかに拗ねているさとりの頭を撫でて、宥める%CALLNAME:MASTER%
+					PRINTFORMDL 明らかに拗ねているさとりの頭を撫でて、宥める%CALLNAME:MASTER%だった
 				ELSEIF 陥落状態() == 2
 					PRINTFORML 「あら、生きていたんですか。死んでくれてても良かったのですが」
 					PRINTFORMDL 辛辣な言葉を口にして睨んでくるさとりだが、どこか機嫌がよさそうに見えた
@@ -1258,19 +1289,41 @@ IF LOCAL
 				PRINTFORMDL 嬉しげな表情に、%CALLNAME:MASTER%は小首をかしげた
 				SETBIT CFLAG:49:1490,10
 			ELSEIF 陥落状態() == 5
-				PRINTFORML 「あ、主様」
-				PRINTFORMDL 入ってきたさとりが、そのまま胸元に飛び込んできた
-				PRINTFORML 「うふふ、主様はなにをしてたんですか？　『あいかわらずおっぱいやわらかい』、すけべ」
-				PRINTFORMDL 口で咎めながら、さとりがさらに強く抱きつき乳房を押しつけてくる
-				PRINTFORML 「ねぇ主様、このままいますぐＨします？　それともいちゃいちゃちゅっちゅします？」
-				PRINTFORMDL 朗らかな笑顔でそんな言葉を口にして、下腹部も押しつけてきた
+				IF GETBIT(CFLAG:1491,0)
+					PRINTFORML 「……主様、主様は私の事嫌いですか？」
+					PRINTFORMDL 唐突にそんなコトを言い出すさとりに首を傾げる
+					PRINTFORML 「『この前の時止めか』？　そう、です」
+					PRINTFORMDL さとりの目尻に涙が溜まっていく様子に、言葉が見つからない
+					PRINTFORML 「主様、恋人になるまでしなかったのに、どうして、どうしてなんですか、ぐす、どうして」
+					PRINTFORMDL ぼろぼろと涙をこぼすさとりに、ない筈の罪悪感を刺激される%CALLNAME:MASTER%
+					PRINTFORMDL さとりの嗚咽が止まるまで、%CALLNAME:MASTER%はそっと抱きしめ続けた
+					CLEARBIT CFLAG:1491,0
+				ELSE
+					PRINTFORML 「あ、主様」
+					PRINTFORMDL 入ってきたさとりが、そのまま胸元に飛び込んできた
+					PRINTFORML 「うふふ、主様はなにをしてたんですか？　『あいかわらずおっぱいやわらかい』、すけべ」
+					PRINTFORMDL 口で咎めながら、さとりがさらに強く抱きつき乳房を押しつけてくる
+					PRINTFORML 「ねぇ主様、このままいますぐＨします？　それともいちゃいちゃちゅっちゅします？」
+					PRINTFORMDL 朗らかな笑顔でそんな言葉を口にして、下腹部も押しつけてきた
+				ENDIF
 			ELSE
-				PRINTFORML 「主様、こんなところにいたのですね」
-				PRINTFORMDL 嬉しげに囁くさとりのスカートの裾がふわりと揺れた
-				PRINTFORML 「ふふ、中を覗きたいのですか？　仰れば、いくらでもお見せしてもよろしいのですが」
-				PRINTFORMDL 見たいのであって見せて欲しいわけではない、そう言葉にしようとして
-				PRINTFORML 「あら、残念です」
-				PRINTFORMDL 苦笑を浮かべたさとりが、じっと見つめてきた
+				IF GETBIT(CFLAG:1491,0)
+					PRINTFORML 「……主様は、意地悪ですね」
+					PRINTFORMDL こちらを見つめるさとりが、ぽつりと呟く
+					PRINTFORML 「時を止めて、声も表情も心も凍らせた私を犯すのはそんなに楽しいですか」
+					PRINTFORMDL さとりの問いかけに、楽しいと答えつつ妙な違和感を覚えた
+					PRINTFORML 「その違和感の理由、私が口にしなければ解りませんか？」
+					PRINTFORMDL 答えを返そうとしてなぜか口が開けない%CALLNAME:MASTER%
+					PRINTFORML 「『罪悪感か』？　多少は自覚があったんですね。できれば時止めなしで睦み合いたいです」
+					CLEARBIT CFLAG:1491,0
+				ELSE
+					PRINTFORML 「主様、こんなところにいたのですね」
+					PRINTFORMDL 嬉しげに囁くさとりのスカートの裾がふわりと揺れた
+					PRINTFORML 「ふふ、中を覗きたいのですか？　仰れば、いくらでもお見せしてもよろしいのですが」
+					PRINTFORMDL 見たいのであって見せて欲しいわけではない、そう言葉にしようとして
+					PRINTFORML 「あら、残念です」
+					PRINTFORMDL 苦笑を浮かべたさとりが、じっと見つめてきた
+				ENDIF
 			ENDIF
 		ELSEIF 陥落状態() == 3
 			IF FIRSTTIME("恋慕遭遇")
@@ -1285,10 +1338,19 @@ IF LOCAL
 				PRINTFORML 「%CALLNAME:MASTER%も嫌われている自覚はあったんですね」
 				PRINTFORML 「実際のところは、どうでしょうかね？」
 			ELSE
-				PRINTFORML 「ああ、%CALLNAME:MASTER%ですか」
-				PRINTFORMDL ちらりとこちらを見てきたさとりが、そのまま隣に侍った
-				PRINTFORML 「不審な態度、ですか？　さあ、実際はどうでしょうね？」
-				PRINTFORMDL くすりと愉しげに笑うさとりに、反論の言葉は見つからなかった
+				IF GETBIT(CFLAG:1491,0)
+					PRINTFORML 「……はぁ、自分を嫌いになりそうです」
+					PRINTFORMDL こちらを睨みながらの呟きに、小首を傾げる%CALLNAME:MASTER%
+					PRINTFORML 「『理由は』？　時止めで嬲るような%CALLNAME:MASTER%を嫌いになれないからです」
+					PRINTFORML 「……時止めで一方的にされるより、私の方から気持ち良くしたいのですが」
+					PRINTFORMDL ジト目で睨んでくるさとりに、答える言葉は出てこなかった
+					CLEARBIT CFLAG:1491,0
+				ELSE
+					PRINTFORML 「ああ、%CALLNAME:MASTER%ですか」
+					PRINTFORMDL ちらりとこちらを見てきたさとりが、そのまま隣に侍った
+					PRINTFORML 「不審な態度、ですか？　さあ、実際はどうでしょうね？」
+					PRINTFORMDL くすりと愉しげに笑うさとりに、反論の言葉は見つからなかった
+				ENDIF
 			ENDIF
 		ELSEIF GETBIT (CFLAG:1491,0)
 			PRINTFORML 「……そんなに時を止めて、女体を貪るのは愉しいですか？」
@@ -1321,6 +1383,7 @@ IF LOCAL
 			PRINTFORML 「……」
 			PRINTFORMDL 冷めた表情のさとりに、ただ頭を下げた
 		ENDIF
+		CFLAG:1493 = 0
 		PRINTFORML
 		RETURN 1
 	ENDIF
@@ -1396,7 +1459,7 @@ IF LOCAL
 			ENDIF
 			PRINTFORMDL %ANIMALNAME()%を、さとりが優しい表情で撫でている
 			PRINTFORMD %CALLNAME:MASTER%に気づいたさとりが
-			IF GETBIT (CFLAG:1492,1)
+			IF GETBIT (CFLAG:1491,1)
 				IF 陥落状態() >= 4
 					PRINTFORMD 唇をとがらせ
 				ELSE
@@ -1418,7 +1481,7 @@ IF LOCAL
 		PRINTL
 		IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
 			CALL DRUNKER49(25)
-		ELSEIF GETBIT (CFLAG:1492,1)
+		ELSEIF GETBIT (CFLAG:1491,1)
 			IF 陥落状態() >= 4
 				IF 陥落状態() == 5
 					PRINTFORML 「主様の馬鹿、なんであんなことするんですか」
@@ -1510,6 +1573,7 @@ IF LOCAL
 			PRINTFORML 「……あら、何のようです？」
 			PRINTFORMDL 特に用は無い、そう答えながらなんとなく立ち止まった
 		ENDIF
+		CFLAG:1493 = 0
 		PRINTFORML 
 		RETURN 1
 	ENDIF
@@ -1528,7 +1592,7 @@ IF LOCAL
 			ENDIF
 			PRINTFORMDL %ANIMALNAME()%を、さとりが優しい表情で撫でている
 			PRINTFORMD %CALLNAME:MASTER%に気づいたさとりが
-			IF GETBIT (CFLAG:1492,1)
+			IF GETBIT (CFLAG:1491,1)
 				IF 陥落状態() >= 4
 					PRINTFORMD 唇をとがらせ
 				ELSE
@@ -1554,7 +1618,7 @@ IF LOCAL
 		PRINTL
 		IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
 			CALL DRUNKER49(26,ARG:1)
-		ELSEIF GETBIT (CFLAG:1492,1)
+		ELSEIF GETBIT (CFLAG:1491,1)
 			IF 陥落状態() >= 4
 				PRINTFORMDL 袖を引っ張られ、%CALLNAME:(ARG:1)%から離れたところに誘導される%CALLNAME:MASTER%
 				IF 陥落状態() == 5
@@ -1662,6 +1726,7 @@ IF LOCAL
 			PRINTFORML 「……仲がよくて結構ですね」
 			PRINTFORMDL それだけを告げて、わずかに下がるさとりに、%CALLNAME:(ARG:1)%がほっとした表情を浮かべた
 		ENDIF
+		CFLAG:1493 = 0
 		PRINTFORML 
 		RETURN 1
 	ENDIF
@@ -3782,6 +3847,27 @@ IF LOCAL
 			ENDIF
 		ELSEIF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
 			CALL DRUNKER49(130)
+		ELSEIF GETBIT(CFLAG:1491,0)
+			IF 陥落状態() >= 4
+				IF 陥落状態() == 5
+					PRINTFORML 「……ヒドいです、主様ひどいです……」
+					PRINTFORML 「わた、し、わたしおもちゃなんですか？」
+					PRINTFORML 「主様、ひどい、です、ぐすっ、ひくっ……」
+				ELSE
+					PRINTFORML 「ひどいひとです、主様は」
+					PRINTFORML 「はぁ……、んっ、主様のバカ、ばかぁ」
+					PRINTFORML 「愛し合いたいのに……、一方的だなんて……」
+				ENDIF
+			ELSEIF 陥落状態() == 3
+				PRINTFORML 「はぁ……、時止めでして楽しいのでしょうかね」
+				PRINTFORML 「ちゃんと睦み合いたいです」
+			ELSEIF 陥落状態() == 2
+				PRINTFORML 「最っっ低」
+			ELSEIF 陥落状態() == 1
+				PRINTFORML 「ヒドい人」
+			ELSE
+				PRINTFORML 「……卑怯者」
+			ENDIF
 		ELSEIF 陥落状態() >= 4
 			IF 陥落状態() == 5
 				PRINTFORML 「……やーです、もっとシテほしいです」
@@ -7370,7 +7456,7 @@ IF LOCAL
 					ELSE
 						PRINTFORML 「……主様、私の事、嫌いになりましたか？」
 						PRINTFORML 「恋人を一月以上も顔を合わせてくれないなんて、そういうことですよね」
-						PRINTFORML 「違うと、せめて一目だけでも会いたいです」
+						PRINTFORML 「違うと言うなら、せめて一目だけでも会いたいです」
 					ENDIF
 				ELSEIF 陥落状態() == 3
 					PRINTFORML 「逢いに行っても避けられる、そんな相手に懸想するなんてね」
@@ -7381,6 +7467,7 @@ IF LOCAL
 				ENDIF
 			ENDIF
 		ENDIF
+		PRINTFORML 
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------

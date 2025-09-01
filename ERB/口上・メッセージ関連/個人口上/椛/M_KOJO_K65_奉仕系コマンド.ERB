@@ -32,16 +32,33 @@ IF LOCAL
 		PRINTFORMW 
 		RETURN 1
 	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
+	ELSEIF TALENT:恋慕 && RAND:2
+		IF TCVAR:発情
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 
+				CASE 1
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+				CASE 1
+			ENDSELECT
+		ENDIF
 		RETURN 1
 	;それ以外
 	ELSE
-		PRINTFORMW 
+		IF TCVAR:発情
+			SELECTCASE RAND:2
+				CASE 0
+				CASE 1
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+				CASE 1
+			ENDSELECT
+		ENDIF
 		RETURN 1
 	ENDIF
 ENDIF
@@ -98,6 +115,9 @@ IF LOCAL
 	;時姦中
 	IF FLAG:70
 		PRINTFORMW 
+		RETURN 1
+	ELSEIF STAIN:MASTER:Ｐ & 4 && !NOWEX:MASTER:11
+		PRINTFORMW 「きれいにしますね…」
 		RETURN 1
 	;発情中
 	ELSEIF TCVAR:発情
@@ -672,7 +692,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K65_83_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -680,10 +700,18 @@ IF LOCAL
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
-		PRINTFORMW 
+		PRINTFORML 「きゃっ……」
+		PRINTFORML 「…えっと、入れないで、擦るだけなんですか…？わかりました、やってみます」
+		PRINTFORML 椛はおずおずと腰を動かし始めた。
+		PRINTFORML カリ首が陰核に触れるたびに、椛は鼻にかかったような吐息を漏らしている…
+		IF TCVAR:発情
+			CALL HPH_PRINT,@"「おちんちんが、足の間から出たり入ったりしてます……HPHんくっ…えっち、ですね…HPH」","W"
+		ELSE
+			PRINTFORMW （なんだか…これはこれで、凄くいやらしい事をさせられてませんかね）
+		ENDIF
 		RETURN 1
 	ENDIF
 	;基本セット
@@ -691,18 +719,70 @@ IF LOCAL
 	IF FLAG:70
 		PRINTFORMW 
 		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
+	;発情
+	ELSEIF TCVAR:発情
+		IF ABL:膣射中毒 > 3 && RAND:2
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 奉仕の最中、椛は不意に腰を止めて%CALLNAME:MASTER%のペニスをお腹にあてがった。
+					PRINTFORMW 「ね、見てください…」
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%さんのおちんちん、私のお腹のこんなところまで届いちゃうんですね…HPH」","L"
+					CALL HPH_PRINT,@"「こんな凶悪なモノを奥にぎゅぅ～HPHって押し付けられて、びゅるびゅる～HPHってされちゃったら、私…」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「%K65_AEGI()%」","L"
+					CALL HPH_PRINT,@"「%K65_AEGI("控えめ",2)%…こんな、こするだけなんて…せつないです…」","L"
+					CALL HPH_PRINT,@"「はやくっ…%K65_AEGI("控えめ",1)%…いれてくださいよおっ…HPH」","W"
+			ENDSELECT
+		ELSE 
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%さんのおちんちん、私のイイところに当たってっHPH」","L"
+					CALL HPH_PRINT,@"「入れてないのに、感じすぎちゃいますよぉ…HPH」","L"
+					PRINTFORMW 椛は小刻みに腰をくねらせ、陰核をペニスと擦り合わせている…
+				CASE 1
+					PRINTFORML 「私のおつゆと%CALLNAME:MASTER%さんのおつゆが混ざって、すごい音しちゃってます…HPH」
+					CALL HPH_PRINT,@"「耳まで、犯されちゃってるみたいで…%K65_AEGI(,3)%…興奮しちゃう…HPH」","W"
+			ENDSELECT 
+		ENDIF
 		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	;非発情
 	ELSE
-		PRINTFORMW 
+		IF TALENT:処女
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「あっ、くっ、うぅ…」
+					PRINTFORMW 「こ、擦るだけです\@ TALENT:恋慕 ? か…？ # からね…\@」
+				CASE 1
+					CALL HPH_PRINT,@"「%K65_AEGI()%」","L"
+					PRINTFORMW （気を抜いたら、はいっちゃいそう…）
+			ENDSELECT
+		ELSEIF ABL:膣射中毒 > 3 && RAND:2
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「%K65_AEGI(,4)%…あの、%CALLNAME:MASTER%さん…」","L"
+					CALL HPH_PRINT,@"「入れなくて、いいんですか…？%K65_AEGI(,2)%」","L"
+					PRINTFORML 「……えっ…そ、その、欲しがってるとかじゃ…」
+					PRINTFORMW 「…いじわるです」
+				CASE 1
+					CALL HPH_PRINT,@"「%K65_AEGI()%」","L"
+					PRINTFORML %CALLNAME:MASTER%が腰をしゃくり上げてクリトリスをなぞるたびにあふれ出る秘蜜が、肉竿をしとどに濡らす。
+					PRINTFORML 「は、んんっ…ちょ、ちょっと待ってくださいっ」
+					CALL HPH_PRINT,@"「あの…今、私がご奉仕してるんですよね…？えっと、その…」","W"
+					CALL HPH_PRINT,@"「気持ち良すぎちゃって…HPH」","W"
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「%K65_AEGI(,4)%」","L"
+					PRINTFORMW 椛は頬を赤く染めながら、熱心に%CALLNAME:MASTER%の陰茎を擦りあげている…
+				CASE 1
+					CALL HPH_PRINT,@"「%K65_AEGI()%」","L"
+					PRINTFORML 引き締まっていながらも女性らしい柔らかさを持った椛の腿はすべすべと肌触りが良く、
+					PRINTFORML 性器とはまた違った快楽を%CALLNAME:MASTER%へ送り込んでくる…
+					PRINTFORMW 「ん、どうでしょう…？もっと、コスってあげますね…」
+			ENDSELECT
 		RETURN 1
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1
@@ -718,7 +798,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K65_84_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -734,16 +814,69 @@ IF LOCAL
 	ENDIF
 	;基本セット
 	;恋慕
-	IF TALENT:恋慕
-		PRINTFORMW 
+	IF TALENT:恋慕 && RAND:2
+		IF TCVAR:発情
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「ん、ふっ…HPH%K65_AEGI(,2)%…%CALLNAME:MASTER%さん、%CALLNAME:MASTER%さんっ…大好きです…HPH」","L"
+					PRINTFORML 椛は小さくささやきながら、石鹸水と甘ったるい吐息を%CALLNAME:MASTER%の全身に撫でつけていく。
+					PRINTFORML 滑りの良い液汁が彼女の肢体のなめらかさを一層際立たせ、心地よい重みとともに快楽を与えてくる。
+					CALL HPH_PRINT,@"「ぁっHPHはぁっ…HPH%CALLNAME:MASTER%さん、ぴくぴくって震えちゃってる…HPHかわいい…HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%さんっHPH%CALLNAME:MASTER%さんんっHPHHPH」","L"
+					PRINTFORML 椛に掻き抱かれ、ひたすらに秘所を膝の頭に押し付けられる。
+					PRINTFORML 普段の彼女ならば、奉仕さえも忘れて自らの快楽に耽ることなどあり得ないだろう。
+					CALL HPH_PRINT,@"「%K65_AEGI(,4)%…んHPH……んっ♪」","L"
+					PRINTFORMW 蕩け切った表情を浮かべる椛の頭を撫でてやると、彼女は嬉しそうに鼻を鳴らして答えた。
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「んっ、ちゅ、はっ、ちゅ…」
+					PRINTFORML 椛は膝の裏にペニスを挟み込んで刺激しながら、%CALLNAME:MASTER%の乳首をチロチロと舌先で弄んでいる。
+					PRINTFORML 「こういうのはどうでしょうか……」
+					CALL HPH_PRINT,@"「ん、えへへ…おちんちん、ピクってしましたね…HPH喜んでもらえてるみたいで嬉しいですHPH」","W"
+					IF RAND:5
+						PRINTFORML
+						PRINTFORML 「…娼婦みたいに上手？」
+						PRINTFORML 「……ッ！！～～～～っ！」
+						PRINTFORMW 声にならない叫びをあげながら椛が悶絶している。可哀想なことをしてしまった。
+					ENDIF
+				CASE 1
+					CALL HPH_PRINT,@"「はぁっ、う、んっHPH%CALLNAME:MASTER%さん…HPH」","L"
+					PRINTFORML 椛は手足を絡ませるようにして%CALLNAME:MASTER%の全身を愛撫している。
+					PRINTFORML 泡立った粘液がクチュリと音を立てる間隙を縫うように、弾んだ吐息がに艶かしく浴場に響く。
+					CALL HPH_PRINT,@"「きもちいいです…HPHもっと、抱きしめてください…HPH」","W"
+			ENDSELECT
+		ENDIF
 		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
+	
 	ELSE
-		PRINTFORMW 
+		IF TCVAR:発情
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「んっ、あは……HPHおっぱいとおっぱいで、キスしちゃいましょ…HPH」","L"
+					PRINTFORML 椛はピンと尖った乳頭を%CALLNAME:MASTER%の乳頭に擦りつけた。
+					CALL HPH_PRINT,@"「はっ、んんっ…HPHくちゅくちゅ音が鳴って、ほんとにキスしてるみたい…HPHえっちですね…HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「%K65_AEGI(,3)%…%CALLNAME:MASTER%さんっ……HPH」","L"
+					CALL HPH_PRINT,@"「きもちいいですっ…HPHはぁっ…HPHはあぁっ…HPH」","L"
+					PRINTFORML 椛の柔らかな身体が押し付けられ、荒い吐息に肌をくすぐられる。
+					PRINTFORMW こそばゆいような感覚とともに湧きあがってくる快感に、思考がとろけそうになる…
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「%K65_AEGI("控えめ",3)%」
+					PRINTFORML 「こうして全身を使ってご奉仕するのって、なんだか凄くえっちですね…」
+					PRINTFORMW わずかに頬を上気させた椛の快い圧迫感が、%CALLNAME:MASTER%をゆるゆると昂ぶらせる…
+				CASE 1
+					PRINTFORML 「んしょ、ふっ…はぁっ…」
+					PRINTFORML 引き締まった椛の肢体が%CALLNAME:MASTER%の上を這い躍る。
+					PRINTFORML 滑らかな柔肌から伝わってくる体温が心地よい。
+					PRINTFORMW 「%K65_AEGI("控えめ",2)%…%CALLNAME:MASTER%さん、気持ちいいですか？」
+			ENDSELECT
+		ENDIF
 		RETURN 1
 	ENDIF
 ENDIF

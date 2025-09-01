@@ -4,6 +4,9 @@
 #DIM ŒoŒ±‘‰Á—Ê
 #DIM ‘ÌˆÊ•Û‘¶
 #DIM ‚uƒZƒbƒNƒX•Û‘¶
+#DIM PLAYER‘ÌˆÊ•Û‘¶
+#DIM PLAYER‚uƒZƒbƒNƒX•Û‘¶
+
 #DIM ’†“Å•â³
 VARSET LOCAL
 SELECTCOM = TFLAG:3
@@ -66,10 +69,12 @@ FOR LOCAL,0,CHARANUM
 		TEQUIP:LOCAL:‘ÌˆÊ = 0
 	;‚u«Œð’†‚©‚Â‘O‰ñ‚u«Œð‚È‚çTEQUIP‚Í•œ‹A
 	ELSEIF TEQUIP:LOCAL:50 >= 0 && TEQUIP:LOCAL:116
-		TEQUIP:LOCAL:106 = TEQUIP:LOCAL:116
+		SIF TEQUIP:LOCAL:116 != 3	;Žw‘}“ü‚Å‚È‚¢ê‡‚Ì‚Ý“K—p
+			TEQUIP:LOCAL:106 = TEQUIP:LOCAL:116
 	;‚`«Œð’†‚©‚Â‘O‰ñ‚`«Œð‚È‚çTEQUIP‚Í•œ‹A
 	ELSEIF TEQUIP:LOCAL:51 >= 0 && TEQUIP:LOCAL:117
-		TEQUIP:LOCAL:107 = TEQUIP:LOCAL:117
+		SIF TEQUIP:LOCAL:117 != 3	;Žw‘}“ü‚Å‚È‚¢ê‡‚Ì‚Ý“K—p
+			TEQUIP:LOCAL:107 = TEQUIP:LOCAL:117
 	ENDIF
 	;‚Â‚¢‚Å‚É–u‹N“x‚Ì•Û‘¶
 	CFLAG:LOCAL:–u‹N“x = BASE:LOCAL:–u‹N
@@ -87,6 +92,8 @@ CALL CALL_COM(TARGET)
 
 ‘ÌˆÊ•Û‘¶ = TEQUIP:‘ÌˆÊ
 ‚uƒZƒbƒNƒX•Û‘¶ = TEQUIP:‚uƒZƒbƒNƒX
+PLAYER‘ÌˆÊ•Û‘¶ = TEQUIP:MASTER:‘ÌˆÊ
+PLAYER‚uƒZƒbƒNƒX•Û‘¶ = TEQUIP:PLAYER:‚uƒZƒbƒNƒX
 
 TFLAG:‘O‰ñ‚ÌƒRƒ}ƒ“ƒhŒ‹‰Ê = RESULT
 ;RESULT‚ª|1‚È‚çƒLƒƒƒ“ƒZƒ‹”»’è
@@ -469,7 +476,18 @@ IF ‚uƒZƒbƒNƒX•Û‘¶ != -1 && GROUPMATCH(‘ÌˆÊ•Û‘¶,1,2,3,4,5) && !FLAG:‘}“üƒAƒjƒƒtƒ
 			CALL PRINT_IMAGE_ANIMATION_Œã”wˆÊ("Œã”wˆÊ_‘}“ü")
 	ENDSELECT
 ENDIF
-	
+
+IF PLAYER‚uƒZƒbƒNƒX•Û‘¶ != -1 && GROUPMATCH(PLAYER‘ÌˆÊ•Û‘¶,1,2,3,4,5) && !FLAG:‘}“üƒAƒjƒƒtƒBƒ‹ƒ^ & ƒAƒjƒƒtƒBƒ‹ƒ^_‘}“ü
+	SIF FLAG:‰æ‘œ•\Ž¦ && FLAG:‘}ŠG•\Ž¦
+		PRINTL
+	SELECTCASE PLAYER‘ÌˆÊ•Û‘¶
+		CASE 1,3,4
+			CALL PRINT_IMAGE_ANIMATION_³íˆÊ("³íˆÊ_‘}“ü")
+		CASE 2,5
+			CALL PRINT_IMAGE_ANIMATION_Œã”wˆÊ("Œã”wˆÊ_‘}“ü")
+	ENDSELECT
+ENDIF
+
 
 ;ƒJƒEƒ“ƒ^[
 IF TARGET
@@ -555,6 +573,18 @@ IF NOWEX:‚uâ’¸ && ‚uƒZƒbƒNƒX•Û‘¶ != -1 && GROUPMATCH(‘ÌˆÊ•Û‘¶,1,2,3,4,5)
 		ENDSELECT
 	ENDIF
 ENDIF
+
+;‘}ŠG@PALYER‘}“üÉâ’¸
+IF NOWEX:MASTER:‚uâ’¸ && PLAYER‚uƒZƒbƒNƒX•Û‘¶ != -1 && GROUPMATCH(PLAYER‘ÌˆÊ•Û‘¶,1,2,3,4,5)
+	IF NOWEX:TARGET:ŽË¸ == 0
+		SELECTCASE PLAYER‘ÌˆÊ•Û‘¶
+			CASE 1,3,4
+				CALL PRINT_IMAGE_ANIMATION_³íˆÊ("³íˆÊ_â’¸")
+			CASE 2,5
+				CALL PRINT_IMAGE_ANIMATION_Œã”wˆÊ("Œã”wˆÊ_â’¸")
+		ENDSELECT
+	ENDIF
+ENDIF
 ;DEBUG	CALL KOJO_MESSAGE_PALAMCNG_B
 
 
@@ -594,6 +624,18 @@ IF GETBIT(TCVAR:50,1) && TEQUIP:‚uƒZƒbƒNƒX != -1 && !TCVAR:PLAYER:ƒRƒ“ƒh[ƒ€ && 
 	ENDSELECT
 ENDIF
 
+;‘}ŠG@‘}“üŽË¸
+;‘ŠŽè‚ªƒRƒ“ƒh[ƒ€•t‚¯‚é‚±‚Æ‚ ‚é‚Ì‚©‚ÈH
+IF NOWEX:TARGET:ŽË¸ > 0 && PLAYER‚uƒZƒbƒNƒX•Û‘¶ != -1 && !TCVAR:TARGET:ƒRƒ“ƒh[ƒ€ && GROUPMATCH(PLAYER‘ÌˆÊ•Û‘¶,1,2,3,4,5)
+	SIF FLAG:‰æ‘œ•\Ž¦ && FLAG:‘}ŠG•\Ž¦
+		PRINTL
+	SELECTCASE PLAYER‘ÌˆÊ•Û‘¶
+		CASE 1,3,4
+			CALL PRINT_IMAGE_ANIMATION_³íˆÊ("³íˆÊ_ŽË¸")
+		CASE 2,5
+			CALL PRINT_IMAGE_ANIMATION_Œã”wˆÊ("Œã”wˆÊ_ŽË¸", 1)
+	ENDSELECT
+ENDIF
 
 ;-------------------------------------------------
 ;’²‹³Œã‚ÌŒûã
@@ -729,12 +771,26 @@ FOR LOCAL:1,0,CHARANUM
 	NEXT
 NEXT
 PRINTL
+
 IF GETBIT(TCVAR:50,1) && TEQUIP:‚uƒZƒbƒNƒX != -1 && !TCVAR:PLAYER:ƒRƒ“ƒh[ƒ€ && GROUPMATCH(‘ÌˆÊ•Û‘¶,1,2,3,4,5)
 	SELECTCASE ‘ÌˆÊ•Û‘¶
 		CASE 1,3,4
 			CALL PRINT_IMAGE_ANIMATION_ŽË¸Œã("³íˆÊ_’†o‚µ")
 		CASE 2,5
 			CALL PRINT_IMAGE_ANIMATION_ŽË¸Œã("Œã”wˆÊ_’†o‚µ")
+	ENDSELECT
+	IF FLAG:‰æ‘œ•\Ž¦ && FLAG:‘}ŠG•\Ž¦
+		WAIT
+		PRINTL
+	ENDIF
+ENDIF
+
+IF NOWEX:TARGET:ŽË¸ > 0 && PLAYER‚uƒZƒbƒNƒX•Û‘¶ != -1 && !TCVAR:TARGET:ƒRƒ“ƒh[ƒ€ && GROUPMATCH(PLAYER‘ÌˆÊ•Û‘¶,1,2,3,4,5)
+	SELECTCASE PLAYER‘ÌˆÊ•Û‘¶
+		CASE 1,3,4
+			CALL PRINT_IMAGE_ANIMATION_ŽË¸Œã("³íˆÊ_’†o‚µ")
+		CASE 2,5
+			CALL PRINT_IMAGE_ANIMATION_ŽË¸Œã("Œã”wˆÊ_’†o‚µ", 1)
 	ENDSELECT
 	IF FLAG:‰æ‘œ•\Ž¦ && FLAG:‘}ŠG•\Ž¦
 		WAIT

@@ -1,0 +1,451 @@
+;### 関数 ###################################
+;==================================================
+;人目があるか判定関数＠スカートめくり判定のをまとめただけ
+;人目がある =1 無い =0
+@K30_BE_SEEN()
+#FUNCTION
+SIF GET_TARGETNUM() > 1 || DATE_HITOGOMI(CFLAG:PLAYER:現在位置) || WITH_MOB()
+	RETURNF 1
+RETURNF 0 
+;==================================================
+;挨拶を返す式中関数
+;4時～10時前・10時～18時前・それ以外
+@K30_GREETING_EIKI()
+#FUNCTIONS
+SELECTCASE TIME
+	CASE 240 TO 599
+		SIF TALENT:恋人
+			RETURNF "おはよう"
+		RETURNF "おはようございます"
+	CASE 600 TO 1079
+		RETURNF "こんにちは"
+	CASEELSE
+		RETURNF "こんばんは"
+ENDSELECT
+;==================================================
+;MASTERの恋人がその場に居るかどうか返す式中関数
+;=-1 映姫様が恋人 =0 元から恋人なし =1 その場に居ない =2 恋人と同席
+;非恋人時の映姫様を面倒くさい女にさせる
+@K30_FIND_LOVER()
+#FUNCTION
+SIF TALENT:MASTER:恋人 == 0
+	RETURNF 0
+SIF TALENT:恋人
+	RETURNF -1
+LOCAL = TALENT:MASTER:恋人
+SIF CFLAG:LOCAL:現在位置 == CFLAG:MASTER:現在位置
+	RETURNF 2
+RETURNF 1
+;==================================================
+;酔っぱらい度を数字で返す式中関数
+;=0 素面 =1 ほろ酔い =2 酔いどれ 3=ぐでぐで
+@K30_DRUNK()
+#FUNCTION
+SIF BASE:30:酒気 <= 2
+	RETURNF 0
+SELECTCASE BASE:30:酒気
+	;ぐでぐで
+	CASE IS > (MAXBASE:30:酒気 / 10) * 8
+		RETURNF 3
+	;酔いどれ
+	CASE IS > (MAXBASE:30:酒気 / 10) * 5
+		RETURNF 2
+	;ほろ酔い
+	CASE IS <= (MAXBASE:30:酒気 / 10) * 5
+		RETURNF 1
+ENDSELECT
+;==================================================
+;キスその他を視線加味して通すか判断する式中関数 
+;フレーバーのだから辛めでもいいや
+;=0 失敗 =1 成功
+@K30_TRY_HARASS
+#FUNCTION
+;状態異常・うふふ時・お招き時は通す
+SIF SHIRAHU(30) != 1 || CFLAG:30:うふふ || CFLAG:30:お招き
+	RETURNF 1
+;キス魔がついたらキスは全通し
+SIF TALENT:キス魔 && SELECTCOM == 312
+	RETURNF 1
+LOCAL = RAND:110
+LOCAL:1 = 25 + GET_SUCCESS_RATE() / 8
+SIF LOCAL:1 > 109
+	LOCAL:1 = 109
+;キャップをかけた後に視線が通ってたら-33%、違ったら+20%
+IF K30_BE_SEEN() == 0
+	LOCAL:1 += 20
+ELSE
+	LOCAL:1 -= 33
+ENDIF
+;反発刻印1につき-20%
+LOCAL:1 -= MARK:30:反発刻印 * 20
+SIF LOCAL >= LOCAL:1
+	RETURNF 0
+RETURNF 1
+;==================================================
+;同部屋のキャラを拾う式中関数。探す順位は[恋人]持ち→知り合い→TARGET内ランダム
+;アリス口上の関数お借りして平文化しました。ERHだと動作が速かったり安定するのかな
+;丸コピはあれなので知り合い以外はランダムで選んでIDを返すように。誰もいなければ0を返す
+@K30_FIND_AROUND()
+#FUNCTION
+#DIM 知り合い, 7 = 76, 129, 49, 113, 80, 66, 26
+#DIM 総人数
+#DIM 抽選
+#LOCALSIZE 20
+;映姫様の知り合いは7人,小町>久侘歌>さとり>ヘカーティア>阿求>幽々子>紫の順に(勝手に)設定
+VARSET LOCAL
+抽選 = 0
+総人数 = GET_TARGETNUM() 
+;部屋に一人なら当然0
+SIF 総人数 == 1
+	RETURNF 0
+;[恋人]持ちがいたら優先してIDを返す
+SIF K30_FIND_LOVER() == 2
+	RETURNF TALENT:MASTER:恋人
+;知り合い優先度順に現在位置を調べMASTERと同じならIDを返す
+FOR COUNT, 0, 7
+	SIF CFLAG:(知り合い:COUNT):現在位置 == CFLAG:MASTER:現在位置
+		RETURNF 知り合い:COUNT
+NEXT
+;知り合いがいなければ同室のTARGET_ID全部を拾う
+FOR COUNT,1, 総人数 + 1
+	;地獄の断頭台withジェロニモ状態を防ぐため口上主はスキップ
+	SIF TARGET:COUNT == TARGET:0
+		CONTINUE
+	;MASTERと映姫様の現在位置にいなければスキップ
+	SIF (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:MASTER:現在位置) || (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:30:現在位置)
+		CONTINUE
+	;配列のカウントは別で取りながら代入
+	LOCAL:抽選 = TARGET:COUNT
+	抽選 ++
+NEXT
+;抽選してIDを決定
+RETURNF LOCAL:(RAND(抽選))
+;==================================================
+;映姫様が他のキャラを呼ぶ式中関数
+;呼び捨て =小町 久侘歌：敬称 =ヘカーティア「様」：他は皆「さん」づけ：0であなたの名前を返す
+;引数,1or2をとると行きずりキャラ/MASTER/対象キャラ無し(ARG=0)が指定されたら「だれか」「他の人」と呼ぶ＠セクハラが捗る
+@K30_C_NAME(ARG, ぼかす)
+#FUNCTIONS
+#DIM ぼかす
+LOCAL = ARG
+IF ぼかす && (LOCAL == RANDOM_CHARANUM || LOCAL == 0)
+	SIF ぼかす == 1
+		RETURNF "だれか"
+	SIF ぼかす == 2
+		RETURNF "他の人"
+ENDIF
+SELECTCASE LOCAL
+	CASE 0
+		IF TALENT:TARGET:恋人
+			RETURNF CALLNAME:MASTER
+		ELSE
+			RETURNF CALLNAME:MASTER + "さん"
+		ENDIF
+	CASE 76, 129
+		RETURNF CALLNAME:LOCAL
+	CASE 113
+		RETURNF CALLNAME:LOCAL + "様"
+	CASEELSE
+		RETURNF CALLNAME:LOCAL + "さん"
+ENDSELECT
+;==================================================
+;地の文改変時につじつま合わせる関数
+@K30_COMPENSATE_MESSAGE
+SIF CFLAG:MASTER:うふふ != 2 && SELECTCOM != 461
+	CALL カウンター呼び出し処理
+CALL M_KOJO_COLOR_K30
+RETURN 1
+;==================================================
+;白い線を引く。ただそれだけの関数
+@K30_D_LINE
+RESETCOLOR
+DRAWLINE
+SETCOLOR 0x337D5C
+RETURN 1
+;==================================================
+;汎用説教開始
+@K30_LECTURE_RAND(ARG, ARG:1)
+#DIM TEMP
+;--------------------------------------------------
+;ARG 説教の行数
+;ARG:1 説教内容(=0 ぱんつ盗み =1 セクハラ =2 強制わいせつ)
+;--------------------------------------------------
+PRINTFORML 「まずはそこに座りなさい」
+FORCEWAIT
+PRINTFORMDW 映姫が地面を指差した。%CALLNAME:MASTER%は大人しく正座をした…
+PRINTFORMW 
+LOCAL:1 = ARG:1
+SELECTCASE LOCAL:1
+	CASE 0
+		PRINTFORMW 「一体どれだけのパンツをくすねたんですか？ええ、拾ったなんて言い訳は全く信用してません」
+		PRINTFORMW 「そう、貴方は少し手癖が悪すぎる！」
+	CASE 1
+		PRINTFORMW 「そもそも女性にむやみに触って、自制心というものを持ってないんですか？」
+		PRINTFORMW 「そう、貴方は少し欲望に忠実すぎる！」
+	CASE 2
+		PRINTFORMW 「\@ TALENT:30:恋人 ? 例え恋人でも # どんなに仲が良くても \@やっていい事には限度があります！どれだけ人を辱めるんですか！」
+		PRINTFORMW 「そう、貴方は少し気遣いが無さすぎる！」
+	CASEELSE
+		PRINTFORMDW 想定外です。お手数おかけしますが、直前使用のコマンドと共にバグ報告願います。
+		PRINTFORMW 「K30_LECTURE_RAND、貴方の引数はおかしすぎる！…あら？」
+ENDSELECT
+PRINTFORML 
+LOCAL = ARG
+TEMP = ARG
+WHILE TEMP
+	;行頭の修飾。2行に1回確率でつける
+	IF  (((TEMP + LOCAL) % 2 == 0) && RAND:5 == 0) || (TEMP == LOCAL)
+		PRINTFORM 「%TEXTR("そもそも/考えてもみて下さい/はっきり言うと/よく聞きなさい/具体的に言うと/いいですか/")%………………
+	ELSE
+		PRINT 「……
+	ENDIF
+	;1行の長さは適当に
+REPEAT 4 + RAND:6
+	;雑に百分率
+	SELECTCASE RAND:100
+		CASE 0 TO 9
+			SELECTCASE ARG:1
+				CASE 0
+					PRINTFORM …%TEXTR("パンツ/少しは/貴方の/善行を/ぱんつ/だいたいあなたは…/おぱんつ/聞いてますか…？/何の為に")%…
+				CASE 1
+					PRINTFORM …%TEXTR("死後に/遠慮を/べたべたと/いやなのに/貴方の/善行を/自省を/他人の気持ちに…/恥ずかしい…/周りの目を…/遠慮もなしに…")%…
+				CASE 2
+					PRINTFORM …%TEXTR("死後に/意志の/ダメと/いやなのに/貴方の/善行を/自省を/他人の気持ちに…/恥ずかしい…/周りの目を…/遠慮もなしに…")%…
+				CASEELSE
+					PRINTFORM …%TEXTR("反省を/少しは/罪が/善行を/地獄に/だいたいあなたは/過ちを/聞いてますか…？/死後の")%…
+			ENDSELECT
+		CASE 10 TO 13
+			PRINTFORM ………!
+		CASEELSE
+			PRINTFORM ………
+	ENDSELECT
+REND
+PRINTW 」
+TEMP --
+WEND
+LOCAL *=2
+TIME += LOCAL
+BASE:MASTER:体力 = MAX(BASE:MASTER:体力 - 50, 0)
+BASE:MASTER:気力 = MAX(BASE:MASTER:気力 - MAXBASE:MASTER:気力 / 3, 0)
+CALL K30_D_LINE
+PRINTFORMW 
+SELECTCASE LOCAL:1
+	CASE 0
+		PRINTFORMW 「ため込んだパンツをきちんと処分すること。これが今の貴方が積める善行よ」
+	CASE 1
+		PRINTFORMW 「欲を満たす代償についてもっと考え反省すること。これが今の貴方が積める善行よ」
+	CASE 2
+		PRINTFORMW 「人の気持ちと思いやりについてしっかり学ぶこと。これが今の貴方が積める善行よ」
+	CASEELSE
+ENDSELECT
+PRINTFORMW 
+PRINTFORMDW ようやく終わった……
+PRINTFORMDL 映姫に{LOCAL}分間も説教されて、とても疲れた……
+PRINTFORMDW 正座で足もシビれた…
+FORCEWAIT
+;映姫様が趣味を満喫
+SOURCE:鬱屈 -= 1000
+SIF SOURCE:鬱屈 < 0
+	SOURCE:鬱屈 = 0
+SOURCE:歓楽 += ABL:30:親密 * 70
+SOURCE:情愛 += 300
+TEMP = RAND:5 - LOCAL:1
+SIF TEMP < 0
+	TEMP = 1
+CFLAG:30:信頼度 += TEMP
+PRINTFORMDW お説教を大人しく聞いたので映姫の信頼度がほんの少し上がった。
+RETURN 1
+;==================================================
+;汎用説教成否判定
+@K30_LECTURE_CHECK(説教長, 理由)
+;--------------------------------------------------
+#DIM 説教長
+#DIM 理由
+;TCVAR:30:363 汎用説教カウント＠ぱんつ
+;TCVAR:30:364 汎用説教カウント＠セクハラ
+;TCVAR:30:365 汎用説教カウント＠強制わいせつ
+;説教長= 説教の行数＝怒り具合
+;理由= 説教理由（=0 パンツ =1 セクハラコマンド失敗時 =2強制わいせつ）
+;--------------------------------------------------
+;ガード低下時・その他状態異常・うふふ時は判定なし無罪
+SIF CFLAG:1801 == 0 || SHIRAHU(30) != 1 || CFLAG:30:うふふ
+	RETURN 1
+;ラブホとお招き部屋にいても説教しない
+SIF (CFLAG:TARGET:現在位置 == 連れ込み宿 || CFLAG:TARGET:現在位置 == ラブホ || CFLAG:TARGET:現在位置 == OMANEKIBEYA())
+	RETURN 1
+SELECTCASE 理由
+	;パンツガサ入れ
+	CASE 0
+	TCVAR:30:363 ++
+	;１日につき２回までお説教
+		IF TCVAR:30:363 < 2
+			CFLAG:1700 = -1
+			CALL K30_LECTURE_RAND(説教長, 理由)
+	;３回目でぶん殴られる
+		ELSE
+			CALL K30_DISCIPLINE_HEAD
+		ENDIF
+	;セクハラ失敗時
+	CASE 1
+	;怒り具合30以下ノーカン
+		IF 説教長 > 30
+	;１日につき２回までお説教
+			IF TCVAR:30:364 < 2
+				TCVAR:30:364 ++
+				PRINTFORMW 
+				PRINTFORMW 「…少し目に余りますね」
+				CALL K30_LECTURE_RAND(説教長, 理由)
+	;３回目でぶん殴られる
+			ELSE
+				CALL K30_DISCIPLINE_HEAD
+			ENDIF
+		ENDIF
+	;通常時ＶＡコマンド確率で
+	CASE 2
+		TCVAR:30:365 ++
+	;最初は説教
+		IF TCVAR:30:365 == 1
+			PRINTFORMW 「…貴方、ひどすぎます」
+			CALL K30_LECTURE_RAND(説教長, 理由)
+	;我慢は一回だけ
+		ELSE
+			CALL K30_DISCIPLINE_HEAD
+		ENDIF
+ENDSELECT
+RETURN 0
+;==================================================
+;映姫様の折檻＠遠慮のない一撃
+@K30_DISCIPLINE_HEAD
+;--------------------------------------------------
+PRINTFORML 
+PRINTFORMW 「これだけ言ってもまだ通じないですか」
+PRINTFORMW 「……貴方は、少し痛い目にあって」
+SETCOLOR 206, 8, 21
+PRINTFORMW 「自分の生活を見つめ直すがいい！」
+CALL M_KOJO_COLOR_K30
+PRINTFORMDW 悔悟棒で思い切り張り倒された…
+FORCEWAIT
+BASE:MASTER:体力 = MAX(BASE:MASTER:体力 - 1200 , 0)
+TCVAR:30:371 ++
+RETURN 0
+;==================================================
+;映姫様の説法
+;お茶を飲みながらお話をのんびりと聞くイメージ
+@K30_LECTURE_BENEFIT
+;--------------------------------------------------
+;CFLAG:1701 良いお話の累計
+;--------------------------------------------------
+CFLAG:1701 ++
+PRINTFORMW 
+;お話し3種類しかないので累計して３で割った余りで振り分け
+LOCAL = (CFLAG:1701 + 3) % 3
+SELECTCASE LOCAL
+	CASE 0
+		PRINTFORMW 「そうですね…貴方は『欲望』についてどう考えますか？」
+		PRINTFORML 
+		PRINTFORML 「こんな昔ばなしがあります」
+		PRINTFORML 「むかし、あるところで、一人の禅僧が師の元で修業を続けていました」
+		PRINTFORML 「僧が自室で坐禅を組んでると、見知らぬ女性がいきなり禅僧にもたれかかり」
+		PRINTFORML 「『あなたはこうされるとどんな気持ちか』などと尋ねました」
+		PRINTFORML 「この女性は師の仕込みで一種の試験として彼を誘惑させたんです」
+		PRINTFORML 「僧は、顔色一つ動かさず、『枯木寒巌に倚る、三冬暖気無し』と言い放ちました」
+		PRINTFORMW 「『まるで枯木が冷え切った岩に寄りかかったようなものさ、冬の真最中吹きさらしの気持ちだ』と」
+		PRINTFORML 
+		PRINTFORMW 「貴方はこの僧侶をどうおもいますか？立派だと思いますか？」
+		PRINTFORML 
+		PRINTFORML 「いえいえ、師はこの答えに大変怒りまして『思いの外俗物の僧だった。わたしは見込み違いをしていた』」
+		PRINTFORMW 「と言って、その僧を追い出してしまいました。彼の何がいけなかったの分かりますか？」
+		PRINTFORML 
+		PRINTFORML 「実際には、一人の女性に恋された男性として取るべき態度はいかに、というのがこの問題解決の研究です」
+		PRINTFORML 「相手は見ず知らずの女性です。たとえ向うはこっちをよく知ってそれから恋したにもせよ」
+		PRINTFORML 「こっちははじめて会う女性です。こういう場合には、一人前の男性として、一旦は断るにしろあるいは永久に断るにしろ」
+		PRINTFORML 「相手の女性に恥をかかさず、さればといって自分の品位も堕さず、しかるべき人情味のある処置と言葉がありそうなものです」
+		PRINTFORMW 「枯木寒巌のごとしと言ってすまし返った僧のような態度、相手の女性は一生恨み切るか、反発的に自殺もしかねないあしらい方です」
+		PRINTFORML 
+		PRINTFORML 「同じ断り方でも、その女性の気持ちを汲みながらの断り方もあります。それを誘惑に負けまいと一生懸命、肩肘張って」
+		PRINTFORMW 「非人情に噛りついていなければならないとは、この僧に心に弱いところがあると師は見抜いたのです」
+		PRINTFORML 
+		PRINTFORML 「誘惑を避けて逃れるのは最上の人生でないと断定します」
+		PRINTFORML 「むしろ泥中の蓮の花のように、雑多な野心や誘惑や愛欲の真っただなかに生活しながらも」
+		PRINTFORML 「その汚れに染まずしかもその欲望、誘惑を」
+		PRINTFORML 「うまく消化善用して立派な人格完成、無上の幸福という花を咲かせるのべきなのです」
+		PRINTFORML 「先刻の僧も、この事を体得しなければ俗人に劣ると言わねばなりません」
+		PRINTFORMW 「浮世を隠遁したり誘惑を恐れて必死になって逃げようとするなどは間違っています」
+		PRINTFORML 
+		PRINTFORMW 「欲を持つのが罪ではありません。欲に溺れたり、欲を捨てたと虚勢を張るのが罪なのです」
+	CASE 1
+		PRINTFORMW 「そうですね、貴方は「涙の価値」についてどう考えますか？」
+		PRINTFORML 
+		PRINTFORML 「物事をいい加減にしていれば涙はありません。苦しくないからです」
+		PRINTFORML 「物事を真面目に考えて、まともに向うと涙があります。苦しいからです」
+		PRINTFORMW 「なぜ、いい加減にしていれば苦しくなく、真面目になると苦しいのでしょうか？」
+		PRINTFORML 
+		PRINTFORML 「いい加減にしていると、矛盾も矛盾に見えず、より良きものが眼につかないからです」
+		PRINTFORML 「今の状態でもどうやらお茶が濁せるからです。それで苦しくありません」
+		PRINTFORML 「反対に、真面目になって、まともに向うと、矛盾が目につき、より良きものが望まれ」
+		PRINTFORMW 「現状にひどい不満を感じて来るからです。それで苦しみます」
+		PRINTFORML 
+		PRINTFORML 「一番より良きものを望む心、仮にこれを『菩提心』と呼びましょうか」
+		PRINTFORMW 「『菩提心』とは、自分を良くし、人も良くしようという実直な願い心です」
+		PRINTFORML 
+		PRINTFORML 「例えば良心は時代によって変り、周囲の情勢によって変ることもあります」
+		PRINTFORML 「自分の肉体の貞操を売っても、夫へ心の貞操を捧げるのを良しと認めた」
+		PRINTFORMW 「封建時代の女性の良心は、もう今日の女性の良心ではありません」
+		PRINTFORML 
+		PRINTFORML 「しかし『菩提心』は、時代により情勢によって変るものではありません」
+		PRINTFORML 「人間がある限り、その中に在ってその発展の方向を示し、これを浄化推進して行く薬であります」
+		PRINTFORML 「ばい菌が潜入しても、心の内にある薬つまり『菩提心』がそれが居るとは知らず浄化されています」
+		PRINTFORML 「私たちは『菩提心』ありとは知らずに、心の清純を保たされています」
+		PRINTFORMW 「この場合のばい菌とは『菩提心』に相反する誘惑・悪心といったものですね」
+		PRINTFORML 
+		PRINTFORML 「ですが万能薬などこの世にはありません。薬が効く時には何か望まぬものも生まれます」
+		PRINTFORML 「悪心を『菩提心』が駆逐した時にでる残り滓、残骸が最初にいった涙であり苦しみです」
+		PRINTFORML 「人間を苦しみや涙が誘うとき、それを徒然にせず、その原因を深く辿って行くときは」
+		PRINTFORMW 「必ずこの『菩提心』の発露に出会います。そしてその心の指図によって新しく正しき人生の方向を執りなさい」
+		PRINTFORML 
+		PRINTFORML 「『生の苦しみ』という事があります。旧き生から新しき生を生み出すときには、必ず苦悩があります。涙があります」
+		PRINTFORML 「樹が芽を吹くとき、樹の皮に現れるものはまず疵です。苦悩です。次に樹脂――」
+		PRINTFORMW 「つまり涙です。そこからようやく新しい生なる五月の新緑が芽生えるのです」
+	CASE 2
+		PRINTFORMW 「そうですね…貴方は『好き嫌い』についてどう考えますか？」
+		PRINTFORML 
+		PRINTFORML 「人間に心があり、心に感情がある以上、だれにも好き嫌いの気持ちが働くのは当たり前です」
+		PRINTFORML 「それを叱ることはしません。桜や梅や竹、その百木千草の変化があって自然の風光が面白いように」
+		PRINTFORML 「人間に好き嫌いの気持ちの陰影があってこそ、むしろ人々の変化やリズムがあって面白く
+		PRINTFORMW 「世の中が単調に流れません。ですから好き嫌いは大いにあってよろしいのです」
+		PRINTFORML 
+		PRINTFORML 「ですがこういったあとで殊にも言い添えなければならないのは、くれぐれもその好き嫌いの気持ちに」
+		PRINTFORML 「捉われてはいけないということです。捉われて、それを意固地に通して行こうとするとき、その人は我儘者になるわけです」
+		PRINTFORML 「例えば『私はあの人は嫌いだから友達にしない』」
+		PRINTFORML 「『だからほかの誰でもみんなあの人を友達にしてはならない』というような、こんな嫌い方は絶対に我儘です」
+		PRINTFORML 「『私は松は嫌いだ。世の中から松なんか一本もなくしてしまえ』」
+		PRINTFORML 「『私は竹が好きだから竹ばかりにしてしまえ』というのと同じです」
+		PRINTFORMW 「これでは幻想郷も竹林ばかり増えて何とも面白くない風景になってしまいます」
+		PRINTFORML 
+		PRINTFORML 「それと同じように人間でも」
+		PRINTFORML 「『私はあの人は嫌いだけれど誰々さんにはよく見えるのかも知れないからお友達になっているのだろうからそれでよい』」
+		PRINTFORML 「とこう気を落ちつけて、自分が嫌いなものを自分だけで嫌っていればよいのです。自分の嫌いな気持ちでその人を追いかけて行って」
+		PRINTFORML 「その人の好かれる場所まで入って邪魔をするなどは我儘な仕業です」
+		PRINTFORML 「それは世の中の調和を乱す者でありまして許されざる勝手です」
+		PRINTFORMW 「この弊に落ち入ってしまった人は自分自身で身のあがきがつかぬ窮屈な境遇に立ち至らなければなりません」
+		PRINTFORML 
+		PRINTFORML 「私から見れば天地間のあらゆる生物草木に至るまで、どれ一つとして尊い生命の種子を備えておらぬものはありません」
+		PRINTFORML 「それ故、使い方によっては何一つとして捨てるもの、無駄なものはないのです」
+		PRINTFORML 「ですから何ものに対しても、そのものの価値を絶対に無視することは許されません。それは自然への冒涜です」
+		PRINTFORMW 「天地仏神への不敬に亘り、やがて私に罰せられなければなりません」
+		PRINTFORMW 
+		PRINTFORMW 「私が罰するといえばどうなることか分かりますね？貴方も気をつけてください」
+ENDSELECT
+CALL K30_D_LINE
+PRINTFORMW
+PRINTFORMW 「どうでしたか。この話しが善行を積む事への一助となれば私も嬉しいです」
+PRINTFORMDW 説法に付き合って、映姫の好感度と信頼度がすこし上がった
+CFLAG:30:信頼度 += RAND:4 + 2
+CFLAG:30:好感度 += RAND:7 + 7
+SOURCE:反感 = 0
+SOURCE:鬱屈 = 0
+SOURCE:歓楽 += ABL:30:親密 * 50
+SOURCE:情愛 += 1500
+BASE:MASTER:気力 = MAX(BASE:MASTER:気力 - 50 , 0)
+RETURN 0
+

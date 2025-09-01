@@ -105,11 +105,13 @@ RETURN RESULT
 ;	コマ数など変わったので別で
 ;
 ;	sRes_Name	：最後に表示する画像のリソース名
+;	iTarget		：射精した人物(0:あなた, 1:それ以外)
 ;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
 ;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
 ;=========================================================
-@PRINT_IMAGE_ANIMATION_後背位(sRes_Name,iSize=1000,sAlign="left")
+@PRINT_IMAGE_ANIMATION_後背位(sRes_Name,iTarget=0,iSize=1000,sAlign="left")
 #DIMS sRes_Name
+#DIM iTarget
 #DIM iSize
 #DIMS sAlign
 
@@ -156,8 +158,14 @@ IF sRes_Name == "後背位_射精"
 	CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,6,2,FLAG:アニメーション,1,,iSize,sAlign)
 	
 	;大量なら追加で
-	IF NOWEX:MASTER:射精 > 1
-		CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,8,2,FLAG:アニメーション,1,,iSize,sAlign)
+	IF iTarget == 0
+		IF NOWEX:MASTER:射精 > 1
+			CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,8,2,FLAG:アニメーション,1,,iSize,sAlign)
+		ENDIF
+	ELSE
+		IF NOWEX:TARGET:射精 > 1
+			CALL PRINT_IMAGE_ANIMATION(sAnime_Res_Name,8,2,FLAG:アニメーション,1,,iSize,sAlign)
+		ENDIF
 	ENDIF
 	
 ENDIF
@@ -168,11 +176,13 @@ RETURN RESULT
 ;	射精後のアニメーション画像表示
 ;
 ;	sRes_Name	：最後に表示する画像のリソース名
+;	iTarget		：射精した人物(0:あなた, 1:それ以外)
 ;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
 ;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
 ;=========================================================
-@PRINT_IMAGE_ANIMATION_射精後(sRes_Name="正常位_中出し",iSize=1000,sAlign="left")
+@PRINT_IMAGE_ANIMATION_射精後(sRes_Name="正常位_中出し",iTarget=0,iSize=1000,sAlign="left")
 #DIMS sRes_Name
+#DIM iTarget
 #DIM iSize
 #DIMS sAlign
 
@@ -192,7 +202,11 @@ SAVE_RESULT = RESULT
 SPLIT sRes_Name,"_",sType
 
 IF sType == "後背位"
-	sAnime_Res_Name = %sType%_射精_{FLAG:射精画像種類}_\@NOWEX:MASTER:射精>1?9#7\@
+	IF iTarget == 0
+		sAnime_Res_Name = %sType%_射精_{FLAG:射精画像種類}_\@NOWEX:MASTER:射精>1?9#7\@
+	ELSE
+		sAnime_Res_Name = %sType%_射精_{FLAG:射精画像種類}_\@NOWEX:TARGET:射精>1?9#7\@
+	ENDIF
 ELSE
 	sAnime_Res_Name = %sType%_射精_{FLAG:射精画像種類}_3
 ENDIF

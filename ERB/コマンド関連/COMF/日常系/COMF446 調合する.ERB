@@ -10,6 +10,8 @@
 #DIM CHARA
 #DIM R_ID
 #DIM PRODUCTION
+#DIM 体力消費
+#DIM 気力消費
 
 調合物 = 0
 調合候補 = 0
@@ -246,8 +248,25 @@ ENDIF
 TIME += PHARMACY_TIME(調合候補, 調合件数)
 
 ;⑩体力・気力減少処理
-DOWNBASE:MASTER:体力 = 30 * SQRT(調合件数)
-DOWNBASE:MASTER:気力 = MAX((((50 * PHARMACY_RANK(調合候補)) - (15 * TALENT:MASTER:調合知識 + 10 * TALENT:MASTER:調合Lv))), 30) * SQRT(調合件数)
+体力消費 = 30 * SQRT(調合件数)
+気力消費 = MAX((((50 * PHARMACY_RANK(調合候補)) - (15 * TALENT:MASTER:調合知識 + 10 * TALENT:MASTER:調合Lv))), 30) * SQRT(調合件数)
+;自室かつ机椅子があると体力気力消費低減
+IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置 && ITEM:ケヤキの机椅子
+	SELECTCASE ITEM:ケヤキの机椅子
+		CASE 1
+			TIMES 体力消費, 0.9
+			TIMES 気力消費, 0.9
+		CASE 2
+			TIMES 体力消費, 0.85
+			TIMES 気力消費, 0.85
+		CASE 3
+			TIMES 体力消費, 0.8
+			TIMES 気力消費, 0.8
+	ENDSELECT
+	PRINTFORML 机の上は常に整理整頓、効率よく調合を進めることができた
+ENDIF
+DOWNBASE:MASTER:体力 = 体力消費
+DOWNBASE:MASTER:気力 = 気力消費
 
 ;参加者のソース,同一コマンド制限を受けないので控えめに、調合失敗は半減
 IF CHARA > 0
@@ -386,6 +405,10 @@ SELECTCASE MAIN_MAP
 	CASE 5
 		;魔法の森：魔理沙宅・研究部屋、人形の館・研究室
 		SIF GROUPMATCH(ARG, 513, 524)
+			RETURNF 2
+	CASE 6
+		;冥界：袿姫の部屋
+		SIF GROUPMATCH(ARG, 644)
 			RETURNF 2
 	CASE 7
 		;妖怪の山山麓：河童のアジト
@@ -712,6 +735,17 @@ SELECTCASE PHARMACY_RANK(ARG:0)
 	CASE 5
 		LOCAL:0 = 80
 ENDSELECT
+;自室かつ机椅子があると時間短縮
+IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置 && ITEM:ケヤキの机椅子
+	SELECTCASE ITEM:ケヤキの机椅子
+		CASE 1
+			TIMES LOCAL:0, 0.90
+		CASE 2
+			TIMES LOCAL:0, 0.85
+		CASE 3
+			TIMES LOCAL:0, 0.80
+	ENDSELECT
+ENDIF
 ;√調合件数をかける
 SELECTCASE ARG:1
 	CASE 1

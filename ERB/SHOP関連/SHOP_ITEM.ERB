@@ -32,7 +32,8 @@ DO
 	CASE 200, 300, 400, 500, 600, 700
 		TFLAG:表示アイテム種類 = LOCAL / 100
 		RESTART
-	CASE IS < 0, IS > 100, 58, 59, 61, 71, 72, 74, 77, 78
+	CASE IS < 0, IS > 100,
+	CASE 26, 58, 59, 61, 71, 72, 74, 77, 78
 		; 無効範囲
 	CASEELSE
 		SIF !ITEM_TYPE(LOCAL, TFLAG:表示アイテム種類)
@@ -316,8 +317,10 @@ FOR LOCAL,LOOP_LO,LOOP_HI
 	;雑穀(48)を表示させていなかったのはなぜ？
 	;SIF LOCAL == 48
 	;	CONTINUE
-	;蒸留酒と薬酒を外しておく
+	;蒸留酒と薬酒、河童の店以外ではチェーンソーを外しておく
 	SIF GROUPMATCH(LOCAL, 55, 58, 59, 71, 72, 73, 74, 75, 76, 77, 78)
+		CONTINUE
+	SIF ARG:0 == 1 && GROUPMATCH(LOCAL, 26)
 		CONTINUE
 	SIF GROUPMATCH( ITEMSTOCK(LOCAL), 1, 4 )
 		CONTINUE
@@ -371,7 +374,7 @@ CASE "消耗品", "SHOP_消耗品", "3"
 	LO = 40
 	HI = 92
 CASE "日用品", "SHOP_日用品", "4"
-	LO = 30
+	LO = 20
 	HI = 100
 CASE "飲食物", "SHOP_飲食物", "5"
 	LO = 47
@@ -458,7 +461,7 @@ SELECTCASE ARG:1
 		SIF INRANGE(ARG, 40, 45 ) || GROUPMATCH(ARG, 49, 91)
 			RETURNF 1
 	CASE 4	;日用品
-		SIF INRANGE(ARG, 30, 39)
+		SIF INRANGE(ARG, 30, 39) || GROUPMATCH(ARG, 26, 29)
 			RETURNF 1
 		SIF GROUPMATCH(ARG, 94, 95)
 			RETURNF 1
@@ -477,8 +480,8 @@ SELECTCASE ARG:1
 
 	; 以下は重複する
 	CASE 10	;河童道具
-		;プールと調教道具
-		SIF ARG == 38 || INRANGE(ARG, 0, 23)
+		;プールとチェーンソーと調教道具
+		SIF ARG == 26 || ARG == 38 || INRANGE(ARG, 0, 23)
 			RETURNF 1
 	CASE 20	;うさぎ薬品
 		SIF GROUPMATCH( ARG, 40, 45, 49, 250, 252, 501, 502, 510, 520)
@@ -503,7 +506,7 @@ SELECTCASE ARG:1
 			RETURNF 1
 		SIF GROUPMATCH(ARG, 130, 131, 140)
 			RETURNF 1
-		SIF INRANGE(ARG, 101, 109)	;貸本を追加
+		SIF INRANGE(ARG, 101, 110)	;貸本を追加
 			RETURNF 1
 	CASE 90	;"専用"
 		SIF INRANGE(ARG, 399, 499)

@@ -3,8 +3,25 @@
 ;日常系コマンド、レベル1
 ;-------------------------------------------------
 @COM412
-DOWNBASE:MASTER:体力 = 100
-DOWNBASE:MASTER:気力 = 300
+
+;自室時かつ家具を持っている際は補正
+IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置 && ITEM:ケヤキの机椅子
+	SELECTCASE ITEM:ケヤキの机椅子
+		CASE 1
+			DOWNBASE:MASTER:体力 = 90
+			DOWNBASE:MASTER:気力 = 270
+		CASE 2
+			DOWNBASE:MASTER:体力 = 80
+			DOWNBASE:MASTER:気力 = 240
+		CASE 3
+			DOWNBASE:MASTER:体力 = 70
+			DOWNBASE:MASTER:気力 = 210
+	ENDSELECT
+	PRINTFORML 姿勢良く、背筋を伸ばしての読み書き算盤は学習の基本！
+ELSE
+	DOWNBASE:MASTER:体力 = 100
+	DOWNBASE:MASTER:気力 = 300
+ENDIF
 
 IF TARGET > 0 && !CFLAG:睡眠 && CFLAG:行動 != 5
 	;固定で獲得するソース
@@ -56,6 +73,8 @@ EXP:MASTER:学習経験 ++
 SIF ITEM:103 && !RAND:2
 	EXP:MASTER:学習経験 ++
 SIF ITEM:214 > 0
+	EXP:MASTER:学習経験 ++
+SIF ITEM:ケヤキの机椅子 && !RAND:2
 	EXP:MASTER:学習経験 ++
 RETURN 1
 

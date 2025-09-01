@@ -129,7 +129,7 @@ IF CAN_SEE(ARG) && !CFLAG:MASTER:睡眠
 	ENDIF
 ENDIF
 IF ROOMDATA:(CFLAG:ARG:現在位置 % 100) & 場所_ワンルーム
-	IF CFLAG:ARG:現在位置 == CFLAG:ARG:初期位置
+	IF CFLAG:ARG:現在位置 == CFLAG:ARG:初期位置 && TALENT:ARG:恋慕 == 0
 		ワンルーム人数カウント = 0
 		LOCAL:2 = FINDCHARA(CFLAG:現在位置, CFLAG:ARG:現在位置, 1)
 		WHILE INRANGE(LOCAL:2, 1, CHARANUM - 1)
@@ -241,6 +241,8 @@ IF 移動先 != CFLAG:ARG:初期位置 && CFLAG:ARG:現在位置 != MAXROOM
 			移動率 = 移動率 * 1 / 3
 	ENDIF
 	IF CFLAG:ARG:移動節度 >= -1
+		SIF 寝てる子がいる(移動先)
+			移動率 = 移動率 * 1 / 3
 		SIF ROOMDATA:(移動先 % 100) & 場所_プライベート && !CFLAG:ARG:神社在住
 			移動率 = 移動率 * 2 / 3
 		SIF ROOMDATA:(移動先 % 100) & 場所_トイレ
@@ -252,3 +254,10 @@ ENDIF
 ;留まり率
 移動率 = MAX(移動率 - ARG:2, 0)
 RETURN 移動率
+
+@寝てる子がいる(ARG)
+#FUNCTION
+FOR LOCAL, 1, CHARANUM
+	SIF CFLAG:LOCAL:現在位置 == ARG && CFLAG:LOCAL:睡眠
+		RETURNF 1
+NEXT

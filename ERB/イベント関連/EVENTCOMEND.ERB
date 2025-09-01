@@ -222,10 +222,13 @@ IF FLAG:70 == 1
 			BASE:MASTER:TSP = 0
 			CALL AFTER_AFFAIR
 			FOR LOCAL,0,CHARANUM
+				;MASTERがいなくなったあとなのに表示されるのがおかしいし、時間停止解除時にそぐわない口上が呼び出される危険性が高いし、口上ギミックを破壊する可能性が高いのでコメントアウト
+				[SKIPSTART]
 				IF CFLAG:LOCAL:うふふ == 1 && LOCAL != 0
 					;うふふ終了口上呼び出し
 					CALL KOJO_MESSAGE_SEND("EVENT",15,LOCAL,2,0)
 				ENDIF
+				[SKIPEND]
 				CALL ENDUFUFU(LOCAL)
 				CFLAG:LOCAL:デート中 = MAIN_MAP
 			NEXT
@@ -454,6 +457,7 @@ FOR LOCAL,0, CHARANUM
 	;ENDIF
 	SIF CFLAG:LOCAL:現在位置 == SUKIMA()
 		CONTINUE
+[SKIPSTART]
 	;今日の挨拶をしてなかった場合遭遇時挨拶口上を出す
 	IF LOCAL > 0 && !TCVAR:LOCAL:今日会ったか && CFLAG:MASTER:現在位置 == CFLAG:LOCAL:現在位置 && !FLAG:70
 		IF CFLAG:LOCAL:面識 == 0
@@ -465,6 +469,7 @@ FOR LOCAL,0, CHARANUM
 		ENDIF
 		CALL FirstMeetToday(LOCAL)
 	ENDIF
+[SKIPEND]
 	;衣装の着替え直しは@SHOW_STATUSに移動
 	[SKIPSTART]
 	LOCAL:1 = 0

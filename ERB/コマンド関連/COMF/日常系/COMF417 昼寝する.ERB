@@ -7,13 +7,34 @@
 #DIM 回復前気力,2
 #DIM 回復後体力,2
 #DIM 回復後気力,2
+#DIM 回復率_体力, 4
+#DIM 回復率_気力, 4
+#DIM 回復率_精力, 4
+
+回復率_体力:0 = 125
+回復率_気力:0 = 150
+回復率_精力:0 = 50
+
+回復率_体力:1 = 150
+回復率_気力:1 = 150
+回復率_精力:1 = 60
+
+回復率_体力:2 = 160
+回復率_気力:2 = 180
+回復率_精力:2 = 70
+
+回復率_体力:3 = 180
+回復率_気力:3 = 200
+回復率_精力:3 = 80
+
 回復前体力:0 = BASE:MASTER:体力
 回復前気力:0 = BASE:MASTER:気力
 IF TARGET > 0 && CFLAG:TARGET:6 > 0
 	回復前体力:1 = BASE:TARGET:体力
 	回復前気力:1 = BASE:TARGET:気力
-	CALL RECOVER_PERMIL(TARGET,125,"体力",1)
-	CALL RECOVER_PERMIL(TARGET,150,"気力",1)
+	CALL RECOVER_PERMIL(TARGET,回復率_体力:(ITEM:キリのベッド),"体力",1)
+	CALL RECOVER_PERMIL(TARGET,回復率_気力:(ITEM:キリのベッド),"気力",1)
+	CALL RECOVER_PERMIL(TARGET,回復率_精力:(ITEM:キリのベッド),"精力",1)
 	回復後体力:1 = BASE:TARGET:体力
 	回復後気力:1 = BASE:TARGET:気力
 		;ABL:親密をみる
@@ -48,26 +69,16 @@ IF TARGET > 0 && CFLAG:TARGET:6 > 0
 		CFLAG:333 += 90
 		TFLAG:98 += 3
 	TFLAG:194 = 1
-	PRINTFORM %CALLNAME:TARGET%と一緒に
-	IF TIME > 660 && TIME < 900
-		PRINT 昼寝
-	ELSE
-		PRINT 仮眠
-	ENDIF
-	PRINTL することにした
+	PRINTFORML %CALLNAME:TARGET%と一緒に\@ TIME > 660 && TIME < 900? 昼寝# 仮眠\@することにした
 ELSE
- 	PRINTFORM %CALLNAME:MASTER%は少し
-	IF TIME > 660 && TIME < 900
-		PRINT 昼寝
-	ELSE
-		PRINT 仮眠
-	ENDIF
-	PRINTL することにした
+ 	PRINTFORML %CALLNAME:MASTER%は少し\@ TIME > 660 && TIME < 900? 昼寝# 仮眠\@することにした
  	TFLAG:194 = 2
 ENDIF
-CALL RECOVER_PERMIL(MASTER,125,"体力",1)
-CALL RECOVER_PERMIL(MASTER,150,"気力",1)
-CALL RECOVER_PERMIL(MASTER,50,"精力",1)
+
+CALL RECOVER_PERMIL(MASTER,回復率_体力:(ITEM:キリのベッド),"体力",1)
+CALL RECOVER_PERMIL(MASTER,回復率_気力:(ITEM:キリのベッド),"気力",1)
+CALL RECOVER_PERMIL(MASTER,回復率_精力:(ITEM:キリのベッド),"精力",1)
+
 TIME += 90
 TFLAG:昼寝 = 90
 回復後体力:0 = BASE:MASTER:体力
