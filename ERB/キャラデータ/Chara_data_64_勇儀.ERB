@@ -60,6 +60,8 @@ CASE "普段着：上半身上着２"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("上半身上着２", "ブラウス"))
 CASE "普段着：その他１"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "拘束具"))
+CASE "普段着：アクセサリ"
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("アクセサリ", "盃"))
 
 CASE "固有下着形容詞"
 	CALLF MAKE_STR(V_NAME, "とっても強い")
@@ -91,6 +93,10 @@ CASE "感性：好き"
 	CALLF MAKE_STR(V_NAME, "赤/金/混沌/かっこいい/パワフル/壮大/" + "食器/鎖の/酒/" * 3 + "鬼の/華の/鬼力の/力の/" * 5)
 CASE "感性：嫌い"
 	CALLF MAKE_STR(V_NAME, "精神/ポップ/繊細/知的/ロリータ/" + "刃物/弾/書物/機械/" * 3 + "河童の/天狗の/" * 10)
+	
+;特殊衣装
+CASE "デート衣装", "人里デート衣装", "おうちデート衣装"
+	CALLF MAKE_INT(V_NAME, OBJNAME_TO_ID(ARG, "GET", "衣装セット", "勇儀着物セット"))
 ENDSELECT
 
 ;-------------------------------------------------
@@ -130,7 +136,7 @@ IF CFLAG:CHARA:差し替え適用
 		;立ち絵
 	ENDIF
 ELSE
-	SIF CFLAG:CHARA:1001
+	SIF (CFLAG:CHARA:1004 == 1) || (CFLAG:CHARA:1004 == 0 && (CURRENT_CLOTHES_SET(CHARA) == OBJNAME_TO_ID(CHARA, "GET", "衣装セット", "勇儀着物セット") && !CHECK_NUDE(CHARA)))
 		RESULTS = _黄昏
 ENDIF
 

@@ -147,14 +147,6 @@ FOR LOCAL,1,CHARANUM
 		ENDIF
 	ENDIF
 	RESETCOLOR
-	IF FLAG:妊娠スイッチ == 1
-			;Custom code, enable pregnancy check while pregnant if the character isn't using the normal or litters pregnancy type.
-		SIF (CFLAG:LOCAL:妊娠経過日数 == 0 || TALENT:LOCAL:PregnancyType > 1) && !FLAG:避妊 && !TCVAR:LOCAL:ピル && TALENT:LOCAL:行きずり != 2
-			CALL GET_CHILD(LOCAL)
-	ELSE
-	;
-	ENDIF
-	CALL 出産経過(LOCAL)
 	SIF CFLAG:LOCAL:600
 		CFLAG:LOCAL:600 = 0
 	IF CFLAG:LOCAL:面識
@@ -294,6 +286,19 @@ ENDIF
 
 BASE:MASTER:TSP = MAXBASE:MASTER:TSP
 
+CALL ONANISM
+
+FOR LOCAL,1,CHARANUM
+	IF FLAG:妊娠スイッチ == 1
+			;enable pregnancy check while pregnant if the character isn't using the normal or litters pregnancy type.
+		SIF (CFLAG:LOCAL:妊娠経過日数 == 0 || TALENT:LOCAL:PREGNANCY_TYPE > 1) && !FLAG:避妊 && !TCVAR:LOCAL:ピル && TALENT:LOCAL:行きずり != 2
+			CALL GET_CHILD(LOCAL)
+	ELSE
+	
+	ENDIF
+	CALL 出産経過(LOCAL)
+NEXT
+
 IF TALENT:MASTER:2 & 2
 	IF BASE:MASTER:精力 == MAXBASE:MASTER:精力 && !GETBIT(TFLAG:一日一回,8)
 		FLAG:71 ++
@@ -305,12 +310,12 @@ IF TALENT:MASTER:2 & 2
 			変動値 = MIN(MAXBASE:MASTER:気力 * 20 / 100, 500)
 			CALL BUFF_BASE(MASTER,BASE_気力,-変動値)
 		ELSEIF FLAG:71 >= 3
-			TALENT:MASTER:120 = 1
+			TALENT:MASTER:濃厚精液 = 1
 			PRINTL そういえばここのところ抜いていない…
 		ENDIF
 	ELSE
 		FLAG:71 = 0
-		TALENT:MASTER:120 = 0
+		TALENT:MASTER:濃厚精液 = 0
 	ENDIF
 	IF BASE:MASTER:精力 < MAXBASE:MASTER:精力 * 2 / 10 && BASE:MASTER:体力 > 500
 		DRAWLINE
@@ -324,9 +329,6 @@ IF TALENT:MASTER:2 & 2
 	ENDIF
 ENDIF
 
-
-
-CALL ONANISM
 
 CALL GIFT_FAVORITE
 
@@ -583,7 +585,7 @@ FOR LOCAL,1,CHARANUM
 				ELSE
 					PRINTFORM で秘所と尻穴を弄って
 				ENDIF
-				部位指定 = 3
+				部位指定 = 1
 				追加Ａ自慰 = 1
 			ELSE
 				IF TALENT:LOCAL:貞操 == -1 && TALENT:LOCAL:処女 == 0
@@ -594,7 +596,7 @@ FOR LOCAL,1,CHARANUM
 				ELSE
 					PRINTFORM で秘所を弄って
 				ENDIF
-				部位指定 = 1
+				部位指定 = 2
 			ENDIF
 			PRINTFORML 自慰に耽っている…
 			自慰タイプ = 6
@@ -701,10 +703,12 @@ SIF TALENT:ARG:自己愛 > 0
 	LOCAL = LOCAL * 5 / 4
 SIF TALENT:ARG:幼稚 && !TALENT:ARG:初潮
 	LOCAL /= 4
-SIF TALENT:ARG:妊娠
-	LOCAL /= 4
-SIF TALENT:ARG:育児中
-	LOCAL /= 2
+IF !TALENT:ARG:HYPERFERTILE
+	SIF TALENT:ARG:妊娠
+		LOCAL /= 4
+	SIF TALENT:ARG:育児中
+		LOCAL /= 2
+ENDIF
 SIF CFLAG:ARG:オナバレ
 	LOCAL /= 4
 RETURNF LOCAL

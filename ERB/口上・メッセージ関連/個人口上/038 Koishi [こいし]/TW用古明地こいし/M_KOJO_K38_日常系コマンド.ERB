@@ -1,4 +1,4 @@
-﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;日常系コマンド
 ;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
@@ -682,7 +682,7 @@ IF LOCAL
 			PRINTFORMW 「でもまぁ、すぐに忘れられちゃうんだけどね」
 		ENDSELECT
 	ELSE
-		SELECTCASE RAND:11
+		SELECTCASE RAND:20
 		CASE 0
 			IF TALENT:思慕
 				PRINTFORMW 「私に話しかけて面白い？」
@@ -2119,7 +2119,7 @@ LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;失敗
-	IF !TALENT:無知 && ABL:露出癖 + TALENT:羞恥心 < 3
+	IF (!TALENT:無知 && ABL:露出癖 + TALENT:羞恥心 < 3) || TFLAG:193 < 0
 		PRINTFORML 「えー、外でするのはちょっとないかなー」
 		PRINTFORMW ついムラムラと催してしまったので外でしようと提案したら断られてしまった
 	;成功
@@ -2523,10 +2523,9 @@ IF LOCAL
 			PRINTFORMW 「おやすみのキス……ほしいな%UNICODE(0x2764)%」
 			PRINTFORMW  ちゅ……%UNICODE(0x2764)%
 			EXP:38:Ｍ経験 += 1
-			EXP:38:キス経験 += 1
 			EXP:38:愛情経験 += 2
 			EXP:MASTER:Ｍ経験 += 1
-			EXP:MASTER:キス経験 += 1
+			CALL MUTUAL_KISS
 			PRINTFORML 「えへへ……」
 			PRINTFORML 「好きだよ%CALLNAME:MASTER%、愛してる%UNICODE(0x2764)%」
 			PRINTFORML こいしは頬を朱色に染め、けれども確かな声音で愛の言葉を紡ぎだしていた
@@ -2650,6 +2649,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF CFLAG:睡眠
+		RETURN 0
 	IF FLAG:時間停止
 		RETURN 0
 	ELSEIF RAND:3 == 0
@@ -2739,6 +2740,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止
+		RETURN 0
 	;睡眠中
 	IF CFLAG:TARGET:睡眠
 		RETURN 1
@@ -2778,6 +2781,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	IF TALENT:恋人
 		PRINTFORMW 「お、お料理？　私も手伝うよ～」
 	ELSEIF TALENT:恋慕
@@ -2806,6 +2811,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL && !CFLAG:TARGET:睡眠
+	SIF FLAG:時間停止
+		RETURN 0
 	IF TALENT:恋人
 		PRINTFORMW 「えへへ、一緒に食べよう？」
 	ELSEIF TALENT:恋慕
@@ -2833,6 +2840,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止
+		RETURN 0
 	IF TALENT:恋人
 		PRINTFORMW 「えへへ、ありがとう」
 		PRINTFORMW 「いただきまーす！」
@@ -3259,6 +3268,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠 || !CFLAG:同行
+		RETURN 0
 	;次の移動先で分岐
 	SELECTCASE CFLAG:MASTER:現在位置
 		;大衆浴場(人間の里)
@@ -3645,10 +3656,11 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K38_660_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	;436,読書と同じ
+	CALL M_KOJO_MESSAGE_COM_K38_436_1
 ENDIF
 RETURN 1
 ;==================================================

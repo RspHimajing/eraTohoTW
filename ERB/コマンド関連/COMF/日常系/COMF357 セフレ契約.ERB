@@ -14,7 +14,7 @@ IF GET_TARGETNUM() > 1
 ENDIF
 ;告白対象確認
 PRINTFORML %CALLNAME:TARGET%にセフレになるよう持ち掛けます。
-PRINTFORMW 一日一度しか行えず、成功すると【思慕】があれば消失します。
+PRINTFORML 一日一度しか行えず%COND_STR("、成功すると【思慕】があれば消失します", !FLAG:陥落路線変化)%。
 PRINTW よろしいですか？
 CALL ASK_YN("やめる","告白する")
 IF !RESULT
@@ -42,7 +42,7 @@ IF TCVAR:TARGET:発情 || TCVAR:TARGET:媚薬
 	欲望判定値 += 300
 	CALL SF_DESIRE_MOD(@"発情/媚薬補正", 欲望判定値)
 ENDIF
-WAIT
+
 
 理性判定値 = 1000 + BASE:TARGET:理性 / 2
 CALL SF_REASON_MOD(@"理性：{BASE:TARGET:理性}", 理性判定値)
@@ -55,7 +55,7 @@ IF 酒酔い
 	理性判定値 -= 酒酔い
 	CALL SF_REASON_MOD(@"酩酊補正", 理性判定値)
 ENDIF
-IF !CFLAG:TARGET:既成事実 & 合意_うふふ
+IF !(CFLAG:TARGET:既成事実 & 合意_うふふ)
 	理性判定値 += 300
 	CALL SF_REASON_MOD(@"【合意なし】補正", 理性判定値)
 ENDIF
@@ -122,7 +122,8 @@ ENDIF
 PRINTFORMW 
 IF 欲望判定値 > 理性判定値
 	TALENT:TARGET:セフレ = 1
-	TALENT:TARGET:思慕 = 0
+	SIF !FLAG:陥落路線変化
+		TALENT:TARGET:思慕 = 0
 	CALL KOJO_MESSAGE_SEND("SEX_FRIEND", 0, TARGET, 0, 0, "成功")
 	CALL COLORMESSAGE(@"%CALLNAME:TARGET%は%CALLNAME:MASTER%のセフレになってしまった……",C_PINK,1,1)
 	CALL ASK_DIARY(@"%CALLNAME:TARGET%にセフレ契約を持ち掛け、承諾させた")

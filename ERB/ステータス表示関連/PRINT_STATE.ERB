@@ -188,8 +188,7 @@ ENDIF
 #DIM LSTART
 DRAWLINE
 PRINTL
-PRINT □ 所持アイテム一覧
-PRINTL  □------------------------------------------------------------------------------------------------------
+CALL PRINTLINE, "所持アイテム一覧"
 LSTART = LINECOUNT
 PRINTL
 CALL LIST_ITEM("全て")
@@ -203,14 +202,12 @@ INPUT
 @SHOW_ALLITEM_INFO
 #DIM LSTART
 PRINTL
-PRINT □ 陥落情報
-PRINTL  □------------------------------------------------------------------------------------------------------
+CALL PRINTLINE, "陥落情報"
 PRINTL
 CALL COLORMESSAGE(@"主人公には所得できません",C_RED,1)
 PRINTL
 DRAWLINE
-PRINT □ 所持アイテム一覧
-PRINTL  □------------------------------------------------------------------------------------------------------
+CALL PRINTLINE, "所持アイテム一覧"
 LSTART = LINECOUNT
 PRINTL
 CALL LIST_ITEM("全て")
@@ -224,9 +221,7 @@ WEND
 #DIM 選択中キャラID
 #DIM 装備部位
 PRINTL
-PRINT □ 
-CALL PRINTBUTTON_EX("服装", 161, TFLAG:161)
-PRINTL  □---------------------------------------------------------------------------
+CALL PRINTBUTTON_EX("服装", 161, TFLAG:161, , , 1)
 IF TFLAG:服装表示
 	PRINTFORML 
 	RETURN
@@ -246,9 +241,7 @@ CALL SHOW_CLOTHES(選択中キャラID, "現在の衣装")
 @PRINT_STATE_ABL(選択中キャラID)
 #DIM 選択中キャラID
 #DIM 表示項目数
-PRINT □ 
-CALL PRINTBUTTON_EX("能力", 162, TFLAG:162)
-PRINTL  □---------------------------------------------------------------------------
+CALL PRINTBUTTON_EX("能力", 162, TFLAG:162, , , 1)
 IF !TFLAG:能力表示
 	表示項目数 = 0
 	FOR LOCAL, 0, 50
@@ -275,9 +268,7 @@ IF !TFLAG:能力表示
 ENDIF
 PRINTL
 PRINTL
-PRINT □ 
-CALL PRINTBUTTON_EX("性技",164,TFLAG:164)
-PRINTL  □---------------------------------------------------------------------------
+CALL PRINTBUTTON_EX("性技",164,TFLAG:164, , , 1)
 表示項目数 = 0
 IF !TFLAG:164
 	FOR LOCAL, 50, 60
@@ -299,9 +290,7 @@ ENDIF
 @PRINT_STATE_EXP(選択中キャラID)
 #DIM 選択中キャラID
 #DIM 表示項目数
-PRINT □ 
-CALL PRINTBUTTON_EX("経験",163,TFLAG:163)
-PRINTL  □---------------------------------------------------------------------------
+CALL PRINTBUTTON_EX("経験",163,TFLAG:163, , , 1)
 表示項目数 = 0
 IF !TFLAG:経験表示
 	FOR LOCAL, 0, 100
@@ -335,6 +324,7 @@ PRINTL
 #DIM CST_NO, 6, 100
 #DIM CAT
 #DIM ENTRY
+#DIMS CONST TALENT_TYPE, 6 = "  種族      :", "　性的特徴  :", "  身体的特徴:", "  精神的特徴:", "  技術的特徴:", "　その他    :"
 #DIMS 種族テキスト
 
 VARSET TLNT_CNT
@@ -342,12 +332,10 @@ VARSET TLNT_NO
 VARSET CST_CNT
 VARSET CST_NO
 
-PRINT □ 
-CALL PRINTBUTTON_EX("素質",165,TFLAG:165)
-PRINTL  □---------------------------------------------------------------------------
+CALL PRINTBUTTON_EX("素質",165,TFLAG:165, , , 1)
 IF !TFLAG:165
 	;TALENT:200(汎用キャラ)は表示させない
-	FOR LOCAL, 0, 300
+	FOR LOCAL, 0, 400
 		SIF !STRLENS(GET_TALENTNAME(LOCAL, TALENT:選択中キャラID:LOCAL))
 			CONTINUE
 		LOCALS = {LOCAL}/
@@ -359,7 +347,7 @@ IF !TFLAG:165
 			;性的特徴
 			TLNT_NO:1:(TLNT_CNT:1) = LOCAL
 			TLNT_CNT:1 ++
-		ELSEIF GROUPMATCH(LOCAL,2,16,17,40,41,54,56,57,92,100,101,102,103,104,105,106,121,130,132,133,134,137,138,143,146,149)
+		ELSEIF GROUPMATCH(LOCAL,2,16,17,40,41,54,56,57,92,100,101,102,103,104,105,106,108,121,130,132,133,134,137,138,143,146,149,310,311,312)
 			;身体的特徴
 			TLNT_NO:2:(TLNT_CNT:2) = LOCAL
 			TLNT_CNT:2 ++
@@ -367,7 +355,7 @@ IF !TFLAG:165
 			;精神的特徴
 			TLNT_NO:3:(TLNT_CNT:3) = LOCAL
 			TLNT_CNT:3 ++
-		ELSEIF GROUPMATCH(LOCAL,46, 47, 48, 49, 50,51,52,53,55,93,135,136,144,161,162,199)
+		ELSEIF GROUPMATCH(LOCAL,46, 47, 48, 49, 50,51,52,53,55,93,135,136,144,161,162,199,225)
 			;技術的特徴
 			TLNT_NO:4:(TLNT_CNT:4) = LOCAL
 			TLNT_CNT:4 ++
@@ -395,20 +383,7 @@ IF !TFLAG:165
 	NEXT
 	
 	FOR CAT, 0, 6
-		SELECTCASE CAT
-			CASE 0
-				PRINT 　 種族 　：
-			CASE 1
-				PRINT 　性的特徴：
-			CASE 2
-				PRINT 身体的特徴：
-			CASE 3
-				PRINT 精神的特徴：
-			CASE 4
-				PRINT 技術的特徴：
-			CASE 5
-				PRINT 　その他　：
-		ENDSELECT
+		PRINTFORM %TALENT_TYPE:CAT%
 		LOCALS = ""
 		FOR ENTRY, 0, TLNT_CNT:CAT
 			LOCAL = TLNT_NO:CAT:ENTRY

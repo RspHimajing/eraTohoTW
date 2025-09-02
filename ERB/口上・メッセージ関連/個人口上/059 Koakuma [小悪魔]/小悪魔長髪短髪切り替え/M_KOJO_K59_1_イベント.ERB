@@ -85,14 +85,24 @@ SIF !TALENT:59:恋慕
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
-IF !CFLAG:1002
-	PRINTFORML 小悪魔の髪は……
-	CALL ASK_M("腰まで届くロングヘア", 1, "すっきりとしたショートヘア" , 1, "肩より少し伸びたミディアムヘア", 1)
-	CFLAG:[[小悪魔]]:1001 = RESULT
-	PRINTFORMW %K59_HAIR()%になりました。
-	CFLAG:[[小悪魔]]:1002 = 1
-ENDIF
+
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_長短髪_OPTION_K59
+CALL KOJO_OPTION_ITEM(@"小悪魔の髪（現在: %K59_HAIR()%", 1)
+
+;process the input portion
+@KOJO_長短髪_OPTION_K59_RESULT_1
+PRINTFORML 小悪魔の髪は……
+CALL ASK_M("腰まで届くロングヘア", 1, "すっきりとしたショートヘア" , 1, "肩より少し伸びたミディアムヘア", 1)
+CFLAG:[[小悪魔]]:1001 = RESULT
+PRINTFORMW %K59_HAIR()%になりました。
+CFLAG:[[小悪魔]]:1002 = 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -111,10 +121,12 @@ PRINTFORML 「おや?」
 PRINTFORMW 赤髪の女性が、%CALLNAME:MASTER%に近づいてくる
 ;その内、この辺に恋慕特典で思慕・恋慕・恋人時の分岐を入れてみたい
 PRINTFORML 
-PRINTFORML その赤髪の女性の髪の長さは、特に何の変哲もない…
-CALL ASK_M("いや、よく見ると個性と言える程には、長い髪だった", 1, "短髪だったのだが、それが不思議と気になった", 1, "長髪だったのだが、それが不思議と気になった", 1)
-CFLAG:[[小悪魔]]:1001 = RESULT
-CFLAG:[[小悪魔]]:1002 = 1
+IF !CFLAG:1002
+	PRINTFORML その赤髪の女性の髪の長さは、特に何の変哲もない…
+	CALL ASK_M("いや、よく見ると個性と言える程には、長い髪だった", 1, "短髪だったのだが、それが不思議と気になった", 1, "長髪だったのだが、それが不思議と気になった", 1)
+	CFLAG:[[小悪魔]]:1001 = RESULT
+	CFLAG:[[小悪魔]]:1002 = 1
+ENDIF
 PRINTFORMW 客観的に見て、その%K59_HAIR()%が特別なものではない事は間違いないのだが、見た者すべてがそれを気にする雰囲気があった
 PRINTFORMW 「おやおや?私に、何か気になる事でも…っと、失礼、よく考えたら、私から近づいたのでしたね」
 IF CFLAG:MASTER:初期位置  == 304

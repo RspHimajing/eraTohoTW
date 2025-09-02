@@ -3,10 +3,9 @@
 #DIM 妊娠必要値
 #DIM 中毒補正
 #DIM 妊娠精液判定
-	;Addition custom code.
 #DIM DYNAMIC ConceptionCount
 
-	;Custom code, don't process if the character's womb or nest is at the child limit.
+	;don't process if the character's womb or nest is at the child limit.
 SIF CFLAG:ARG:WithChildCount >= MAXCHILD
 	RETURN
 
@@ -22,7 +21,7 @@ ENDSELECT
 EX:ARG:子宮内精液 += EX:ARG:膣内精液 / 中毒補正
 
 ;1≦出産経過日≦59の場合、子宮内精液リセット処理を追記
-SIF (TALENT:ARG:幼稚 && !TALENT:ARG:初潮) || INRANGE(CFLAG:ARG:出産経過日, 1, 59)
+SIF (TALENT:ARG:幼稚 && !TALENT:ARG:初潮) || IS_IN_RECOVERY(ARG)
 	EX:ARG:子宮内精液 = 0
 
 SIF !HAS_VAGINA(ARG) || (EX:ARG:子宮内精液 <= 0)
@@ -88,16 +87,16 @@ SIF FLAG:抱負 == 6
 	妊娠必要値 = 妊娠必要値 / 2
 SIF FLAG:抱負 == 9
 	妊娠必要値 = 妊娠必要値 * 9 / 10
-SIF TALENT:ARG:人間
-	妊娠必要値 /= 2
+;apply racial bonuses
+CALL RACIAL_PREGNANCY_BONUS(妊娠必要値, ARG)
 SIF TALENT:ARG:行きずり
 	妊娠必要値 /= 4
 SIF TALENT:MASTER:濃厚精液
 	妊娠必要値 /= 4
 SIF TALENT:ARG:妊娠願望
 	妊娠必要値 = 妊娠必要値 * 8 / 10
-		;Custom code, bonus while hyperfertile for second child with normal pregnancy type or under 7 children with litter type.
-SIF (TALENT:ARG:PregnancyType == 4 && CFLAG:ARG:WithChildCount == 1) || (TALENT:ARG:PregnancyType == 5 && CFLAG:ARG:WithChildCount < 7)
+		;bonus while hyperfertile for second child with normal pregnancy type or under 7 children with litter type.
+SIF TALENT:ARG:HYPERFERTILE && ((TALENT:ARG:PREGNANCY_TYPE == PREGNANCY_NORMAL && CFLAG:ARG:WithChildCount == 1) || (TALENT:ARG:PREGNANCY_TYPE == PREGNANCY_LITTERS && CFLAG:ARG:WithChildCount < 7))
 	妊娠必要値 = 妊娠必要値 * 9 / 10
 IF 充填率(ARG,4) > 20
 	DRAWLINE
@@ -138,7 +137,7 @@ ENDIF
 SETFONT
 IF MIN(充填率(ARG,4),100) * REAL_ESTRUS_CYCLE(ARG) / 100 > RAND:妊娠必要値
 	DRAWLINE
-		;Custom code, increase the number of unborn children, with a chance for twins or triplets if it's a live birth. Maximum of ten at one time, except for egg layers.
+		;increase the number of unborn children, with a chance for twins or triplets if it's a live birth. Maximum of ten at one time, except for egg layers.
 	ConceptionCount += CONCEPTION_COUNT(ARG,ConceptionCount)
 	CALL ADD_PREGNANCY_PROGRESS(ARG,ConceptionCount)
 	SIF FLAG:抱負 == 6
@@ -188,29 +187,29 @@ IF MIN(充填率(ARG,4),100) * REAL_ESTRUS_CYCLE(ARG) / 100 > RAND:妊娠必要�
 			PRINTFORMW %CALLNAME:ARG%は行きずりの%CALLNAME:MASTER%に孕まされてしまった……
 			FONTREGULAR
 		ENDIF
-	ENDIF
-		;Custom code, egg laying.
-	IF GROUPMATCH(TALENT:ARG:PregnancyType,2,3)
-		IF FLAG:EGGNANCY
-			IF TALENT:ARG:PregnancyType == 3
+			;egg laying.
+		IF GROUPMATCH(TALENT:ARG:PREGNANCY_TYPE, PREGNANCY_EGGS, PREGNANCY_CLUTCH)
+			IF TALENT:ARG:PREGNANCY_TYPE == PREGNANCY_CLUTCH
 					;Skip describing the hard shell because clutch layers are bugs and fish.
-				PRINTFORMDW The \@ ConceptionCount > 1 ? 卵塊 # 卵 \@は子宮内に留まった...
+				PRINTFORMDW \@ ConceptionCount > 1 ? 卵塊 # 卵 \@は子宮内に留まった...
 			ELSE
-				PRINTFORMDW The \@ ConceptionCount > 1 ? 卵塊が殻を形成した # 卵は殻を形成したが、子宮内に留まった \@...
+				PRINTFORMDW \@ ConceptionCount > 1 ? 卵塊が殻を形成した # 卵は殻を形成したが、子宮内に留まった \@...
 			ENDIF
-		ELSE
-			PRINTFORMDW %CALLNAME:ARG%は有精卵を産んだ
-			LOCAL:52 = 3
-			IF TALENT:ARG:恋慕
-				LOCAL:52 = 1
-			ELSEIF TALENT:ARG:愛欲
-				LOCAL:52 = 2
-			ENDIF
-			CALL KOJO_MESSAGE_SEND("EVENT", 0, ARG, LOCAL:52, ConceptionCount, "LAY_EGG")
-			IF TALENT:ARG:妊娠願望
-				TALENT:ARG:妊娠願望 = 0
-				PRINTFORMW %CALLNAME:ARG%は妊娠願望を失った
-			ENDIF
+		ENDIF
+	ENDIF
+		;egg laying.
+	IF GROUPMATCH(TALENT:ARG:PREGNANCY_TYPE, PREGNANCY_EGGS, PREGNANCY_CLUTCH) && !FLAG:EGGNANCY
+		PRINTFORMDW %CALLNAME:ARG%は有精卵を産んだ
+		LOCAL:52 = 3
+		IF TALENT:ARG:恋慕
+			LOCAL:52 = 1
+		ELSEIF TALENT:ARG:愛欲
+			LOCAL:52 = 2
+		ENDIF
+		CALL KOJO_MESSAGE_SEND("EVENT", 0, ARG, LOCAL:52, ConceptionCount, "LAY_EGG")
+		IF TALENT:ARG:妊娠願望
+			TALENT:ARG:妊娠願望 = 0
+			PRINTFORMW %CALLNAME:ARG%は妊娠願望を失った
 		ENDIF
 	ENDIF
 	SIF TALENT:ARG:行きずり == 1
@@ -239,13 +238,15 @@ IF CFLAG:ARG:妊娠経過日数 == 71
 	DRAWLINE
 	PRINTFORMW %CALLNAME:ARG%の出産が近くなった。
 	PRINTFORMW 激しい行為は避けた方が良さそうだ…
-	;CFLAG:産休タイプ=-1以外の仕事情報がCSV定義済キャラは産休に入る
-	IF CFLAG:ARG:産休タイプ > -1 && CFLAG:ARG:産休中 == 0 && CSTR:ARG:3 != ""
-		PRINTFORMW 母体に危険が出る可能性があるからと、%CALLNAME:ARG%を出産まで休養させる事にした…
-		CFLAG:ARG:産休中 = 1
+	IF !TALENT:ARG:HYPERFERTILE
+		;CFLAG:産休タイプ=-1以外の仕事情報がCSV定義済キャラは産休に入る
+		IF CFLAG:ARG:産休タイプ > -1 && CFLAG:ARG:産休中 == 0 && CSTR:ARG:3 != ""
+			PRINTFORMW 母体に危険が出る可能性があるからと、%CALLNAME:ARG%を出産まで休養させる事にした…
+			CFLAG:ARG:産休中 = 1
+		ENDIF
 	ENDIF
 		;Custom code, egg laying.
-ELSEIF CFLAG:ARG:妊娠経過日数 == 60 || TALENT:ARG:Nesting == 60
+ELSEIF CFLAG:ARG:妊娠経過日数 == 60 || TALENT:ARG:NESTING == 60
 	DRAWLINE
 	IF TALENT:ARG:バストサイズ < 2
 		TALENT:ARG:バストサイズ += 1
@@ -256,7 +257,7 @@ ELSEIF CFLAG:ARG:妊娠経過日数 == 60 || TALENT:ARG:Nesting == 60
 		PRINTFORMW %CALLNAME:ARG%は母乳が出るようになった
 		TALENT:ARG:母乳体質 = 1
 	ENDIF
-	SIF TALENT:ARG:Nesting
+	SIF TALENT:ARG:NESTING
 		RETURN
 	PRINTFORML もはや%CALLNAME:ARG%が妊娠していることは遠目にも明らかだ…
 	IF !CFLAG:ARG:無自覚妊娠 && CFLAG:ARG:産休タイプ == 2
@@ -303,15 +304,16 @@ ELSEIF CFLAG:ARG:妊娠経過日数 == 40
 ELSEIF CFLAG:ARG:妊娠経過日数 == 30
 	DRAWLINE
 	PRINTFORML %CALLNAME:ARG%のお腹の膨らみはまだ目立たない…
-	;PRINTFORMW %CALLNAME:ARG%の体は大分落ち着き安定期に入ったようだ…
-	IF !CFLAG:ARG:無自覚妊娠 && GROUPMATCH(ARG,4,10,11,36,43,56,58,65,75,87,129)
+	;SIF !TALENT:ARG:HYPERFERTILE
+		;PRINTFORMW %CALLNAME:ARG%の体は大分落ち着き安定期に入ったようだ…
+	IF !CFLAG:ARG:無自覚妊娠 && CFLAG:ARG:産休タイプ == 0 ;handle 0 for 産休タイプ like everything else, following the original documentation
 		PRINTFORM %CALLNAME:ARG%は身体の負担を避けるため、しばらく
 		IF ARG == 10 || ARG == 11
 			PRINTFORM トレーニング
 		ELSEIF ARG == 87
 			PRINTFORM 勤行
 		ELSE
-			PRINTFORM  %GET_JOBNAME(ARG)%
+			PRINTFORM %GET_JOBNAME(ARG)%
 		ENDIF
 		PRINTFORML を休む事にした…
 		CFLAG:ARG:産休中 = 1
@@ -337,7 +339,8 @@ ELSEIF CFLAG:ARG:妊娠経過日数 == 20
 	;自覚で分岐
 	IF CFLAG:ARG:身に覚え_母 == 1 && !CFLAG:ARG:無自覚妊娠
 		PRINTFORML %CALLNAME:ARG%の体が不安になって来た。
-		PRINTFORML 安定期まで無理な行為は避けた方が良さそうだ…
+		SIF !TALENT:ARG:HYPERFERTILE
+			PRINTFORML 安定期まで無理な行為は避けた方が良さそうだ…
 		IF TALENT:ARG:恋慕
 			PRINTFORMW %CALLNAME:ARG%ははにかみながら%CALLNAME:MASTER%の子を授かったことを報告してきた
 			CALL KOJO_MESSAGE_SEND("EVENT",24,ARG,1,0)

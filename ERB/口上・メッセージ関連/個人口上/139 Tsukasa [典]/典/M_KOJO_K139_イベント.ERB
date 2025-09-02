@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 菅牧典口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;原作では耳元で囁く邪悪な白狐という物騒な二つ名ですが、本作でのささやき戦術は主にエロ方面で生かされています
 ;からかい上手の典ちゃんとキャッキャウフフしてください（口上が上手というわけではない）
@@ -77,170 +77,163 @@ RETURN 1
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
+RETURN 1
 
-;椛口上を引用させていただきました
-IF !CFLAG:139:1999
-	PRINTFORML 典のバストサイズを変更できます。
-	PRINTFORML 変更しますか？
-	PRINTFORML
-	PRINTFORML [0] する (UPDATE時に再び変更できます)
-	PRINTFORML [1] 保留する
-	PRINTFORML [2] もう変更しない
-	$INPUT_LOOP_K139_BS
-	INPUT
-	IF RESULT == 0
-		PRINTFORML
-		PRINTFORML [0] 絶壁ですか、オッパイは決して怖くなーい　勇気をもってくださーい
-		PRINTFORML [1] 貧乳ですか、なくてもいいけどちょっとはあった方が…ですね(TWデフォルト)
-		PRINTFORML [2] 普通ですか、もっとも限りなく正解に近いですね
-		PRINTFORML [3] 巨乳ですか、大分お利口でいくらかＣＯＯＬですね
-		PRINTFORML [4] 爆乳ですか、自分に素直で思ったことを隠せていませんね
-		$INPUT_LOOP_K139_ENCOUNTER
-		INPUT 
-		IF RESULT == 0
-			PRINTFORMW 典は[絶壁]です
-			TALENT:139:105 = -2
-		ELSEIF RESULT == 1
-			PRINTFORMW 典は[貧乳]です
-			TALENT:139:105 = -1
-		ELSEIF RESULT == 2
-			PRINTFORMW 典は[貧乳]でも［巨乳］でもありません
-			TALENT:139:105 = 0
-		ELSEIF RESULT == 3
-			PRINTFORMW 典は[巨乳]です
-			TALENT:139:105 = 1
-		ELSEIF RESULT == 4
-			PRINTFORMW 典は[爆乳]です
-			TALENT:139:105 = 2
-		ELSE
-			GOTO INPUT_LOOP_K139_ENCOUNTER
-		ENDIF
-	ELSEIF RESULT == 1
-		PRINTFORMW 典のバストサイズ変更を保留します。
-	ELSEIF RESULT == 2
-		PRINTFORMW 今後、この選択肢は表示されません。
-		CFLAG:139:1999 = 1
-	ELSE
-		GOTO INPUT_LOOP_K139_BS
-	ENDIF
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K139
+IF TALENT:[[典]]:105 == -2
+	LOCALS = : 絶壁！
+ELSEIF TALENT:[[典]]:105 == -1
+	LOCALS = : 貧乳！
+ELSEIF TALENT:[[典]]:105 == 0
+	LOCALS = : 普通！
+ELSEIF TALENT:[[典]]:105 == 1
+	LOCALS = : 巨乳！！
+ELSE
+	LOCALS = : 爆乳！！！
+ENDIF
+CALL KOJO_OPTION_ITEM(@"典のバストサイズ%LOCALS%", 1)
+
+LOCALS = 
+IF CFLAG:[[典]]:1998 == 1
+	LOCALS = : 人妻
+ELSEIF CFLAG:[[典]]:1998 == -1
+	LOCALS = : 清い体
+ENDIF
+CALL KOJO_OPTION_ITEM(@"典の過去%LOCALS%", 2, "onetime", CFLAG:[[典]]:1998)
+
+LOCALS = 
+IF CFLAG:[[典]]:1997 == 1
+	LOCALS = : オン
+ELSEIF CFLAG:[[典]]:1997 == 3
+	LOCALS = : オン（同級生描写あり）
+ELSEIF CFLAG:[[典]]:1997 == 0
+	LOCALS = : オフ
+ENDIF
+CALL KOJO_OPTION_ITEM(@"娘が性に目覚めるフラグ%LOCALS%", 3, "cond", HAS_PENIS(MASTER) && CFLAG:139:1997 != 2)
+
+IF !HAS_PENIS([[典]])
+	LOCALS = : なし！
+ELSEIF TALENT:[[典]]:形状 == 1
+	LOCALS = : 幼チン！
+ELSEIF TALENT:[[典]]:形状 == 2
+	LOCALS = : 粗チン！
+ELSEIF TALENT:[[典]]:形状 == 0
+	LOCALS = : 普チン！
+ELSEIF TALENT:[[典]]:形状 == 6
+	LOCALS = : 巨チン！！
+ELSE
+	LOCALS = : 超巨チン！！！
+ENDIF
+CALL KOJO_OPTION_ITEM(@"典のペニスのサイズ%LOCALS%", 4, "cond", HAS_PENIS([[典]]))
+
+;process the input portion
+@KOJO_OPTION_K139_RESULT_1
+PRINTFORML [0] 絶壁ですか、オッパイは決して怖くなーい　勇気をもってくださーい
+PRINTFORML [1] 貧乳ですか、なくてもいいけどちょっとはあった方が…ですね(TWデフォルト)
+PRINTFORML [2] 普通ですか、もっとも限りなく正解に近いですね
+PRINTFORML [3] 巨乳ですか、大分お利口でいくらかＣＯＯＬですね
+PRINTFORML [4] 爆乳ですか、自分に素直で思ったことを隠せていませんね
+$INPUT_LOOP_K139_ENCOUNTER
+INPUT 
+IF RESULT == 0
+	PRINTFORMW 典は[絶壁]です
+	TALENT:139:105 = -2
+ELSEIF RESULT == 1
+	PRINTFORMW 典は[貧乳]です
+	TALENT:139:105 = -1
+ELSEIF RESULT == 2
+	PRINTFORMW 典は[貧乳]でも［巨乳］でもありません
+	TALENT:139:105 = 0
+ELSEIF RESULT == 3
+	PRINTFORMW 典は[巨乳]です
+	TALENT:139:105 = 1
+ELSEIF RESULT == 4
+	PRINTFORMW 典は[爆乳]です
+	TALENT:139:105 = 2
+ELSE
+	GOTO INPUT_LOOP_K139_ENCOUNTER
 ENDIF
 
-	IF CFLAG:139:1998 == 0
-		PRINTL 
-		PRINTFORML 実は典は過去につがいがいて出産したことが…
-		PRINTFORML （元つがいが本口上内で現れることはありません）
-		PRINTFORML （元夫が現れてＮＴＲ…なんて要素は一切ありません。数字で興奮できる方向け）
-		PRINTL 
-		CALL ASK_YN("管狐だしそりゃもうわんさと","んなわきゃないでしょ")
-		IF !RESULT
-			PRINTFORML 典の[処女]が失われます
-			PRINTFORML 典に[人妻]が付与されます
-			PRINTFORML 典の[出産経験]を73にします
-			PRINTFORML 典の他色々と経験がマシマシになります
-			EXP:139:出産経験 += 73
-			EXP:139:Ｖ経験 += 73
-			EXP:139:Ｖ性交経験 += 73
-			EXP:139:絶頂経験 += 30
-			EXP:139:精液経験 += 150
-			EXP:139:膣射経験 += 73
-			TALENT:139:処女 = 0
-			TALENT:139:人妻 = 1
-			ABL:腰 = 2
-			CFLAG:139:1998 = 1
-		ELSE
-			PRINTFORML 典は清い体のままです
-			PRINTFORML 典はあなたの手で孕ませてあげてください
-		ENDIF
-	ENDIF
+@KOJO_OPTION_K139_RESULT_2
+PRINTL 
+PRINTFORML 実は典は過去につがいがいて出産したことが…
+PRINTFORML （元つがいが本口上内で現れることはありません）
+PRINTFORML （元夫が現れてＮＴＲ…なんて要素は一切ありません。数字で興奮できる方向け）
+PRINTL 
+CALL ASK_YN("管狐だしそりゃもうわんさと","んなわきゃないでしょ")
+IF !RESULT
+	PRINTFORML 典の[処女]が失われます
+	PRINTFORML 典に[人妻]が付与されます
+	PRINTFORML 典の[出産経験]を73にします
+	PRINTFORML 典の他色々と経験がマシマシになります
+	EXP:139:出産経験 += 73
+	EXP:139:Ｖ経験 += 73
+	EXP:139:Ｖ性交経験 += 73
+	EXP:139:絶頂経験 += 30
+	EXP:139:精液経験 += 150
+	EXP:139:膣射経験 += 73
+	TALENT:139:処女 = 0
+	TALENT:139:人妻 = 1
+	CALL SET_ABL_AND_XP([[典]], "腰", 2)
+	CFLAG:139:1998 = 1
+ELSE
+	PRINTFORML 典は清い体のままです
+	PRINTFORML 典はあなたの手で孕ませてあげてください
+	CFLAG:139:1998 = -1
+ENDIF
+WAIT
 
-	;あなたがペニスを持っているときのみ発生する選択肢
-	IF (TALENT:MASTER:性別 == 2 || TALENT:MASTER:性別 == 3) && CFLAG:139:1997 != 2
-		IF CFLAG:139:1997 == 0
-			PRINTL 
-			PRINTFORML 典に娘が産まれたとき、娘が性に目覚めるフラグをオンにしますか？
-			PRINTL 
-			PRINTFORML ※娘が一定以上成長するとあなたを性的な目で見るようになります
-			PRINTFORML ※ハードな近親相姦（=挿入行為）はありませんが、意図せず娘と多少なりとも関係を持ってしまいます
-			PRINTFORML ※特定の手順を「意図的に」行った場合、娘と完全に肉体関係を持つようになります
-			PRINTFORML ※そういったものに嫌悪感を示される方はオフにしてください
-			PRINTFORML ※誤ってオンにしてもUPDATEですぐオフにできます
-			PRINTL 
-			CALL ASK_M("オンにする（同級生OFF）", 1,"オンにする（同級生ON）", 1,"オフのまま保留", 1,"二度と表示させない", 1)
-			SELECTCASE RESULT
-			CASE 0
-				PRINTFORML 娘が性に目覚めるフラグをオンにしました
-				PRINTFORML 同級生との描写はオフです
-				PRINTFORML UPDATEでオフにするか再び選択できます
-				CFLAG:139:1997 = 1
-			CASE 1
-				PRINTFORML 娘が性に目覚めるフラグ（同級生描写あり）をオンにしました
-				PRINTFORML UPDATEでオフにするか再び選択できます
-				CFLAG:139:1997 = 3
-			CASE 2
-				PRINTFORML 娘が性に目覚めるフラグはオフのままでです
-				PRINTFORML UPDATEでオンにするか再び選択できます
-			CASE 3
-				PRINTFORML 娘が性に目覚めるフラグをオフのまま、本周回中は選択肢が出ないようにします
-				CFLAG:139:1997 = 2
-			ENDSELECT
-			PRINTL 
-		ELSEIF CFLAG:139:1997 == 1 || CFLAG:139:1997 == 3
-			PRINTL 
-			PRINTFORML 娘が性に目覚めるフラグをオフにしますか？
-			PRINTL 
-			CALL ASK_M("オフにする", 1,"同級生フラグだけオフにする", 1,"同級生フラグをオンにする", 1,"オンのまま", 1)
-			SELECTCASE RESULT
-			CASE 0
-				PRINTFORML 娘が性に目覚めるフラグをオフにしました
-				CFLAG:139:1997 = 0
-			CASE 1
-				PRINTFORML 同級生フラグのみオフにします
-				CFLAG:139:1997 = 1
-			CASE 2
-				PRINTFORML 同級生フラグをオンにします
-				CFLAG:139:1997 = 3
-			CASE 3
-				IF CFLAG:139:1997 == 1
-					PRINTFORML 娘が性に目覚めるフラグはオンのままです
-					CFLAG:139:1997 = 1
-				ELSEIF CFLAG:139:1997 == 3
-					PRINTFORML 同級生フラグはオンのままです
-					CFLAG:139:1997 = 3
-				ENDIF
-			ENDSELECT
-			PRINTL 
-		ENDIF
-	ENDIF
-	
-	;典が男かふたなり時発生
-	IF TALENT:性別 == 2 || TALENT:性別 == 3
-		PRINTFORML 典のペニスのサイズは…
-		CALL ASK_M("超巨チン", 1,"巨チン", 1,"普チン", 1,"粗チン", 1,"幼チン", 1)
-		SELECTCASE RESULT
-		CASE 0
-			PRINTFORML 典のペニスサイズが[超巨チン]になりました
-			PRINTFORML 邪悪な管狐はたとえ相手が無知な幼女だろうが余命幾ばくもない老女だろうが凶器のようなおちんぽをねじ込むことに躊躇しません
-			TALENT:形状 = 10
-		CASE 1
-			PRINTFORML 「典のペニスサイズが[巨チン]になりました
-			PRINTFORML 勃起していなくても十分な太さと長さを兼ね備えたおちんぽです
-			TALENT:形状 = 6
-		CASE 2
-			PRINTFORML 「典のペニスサイズが[普チン]になりました
-			PRINTFORML それなりに立派な太さと長さのおちんちんです
-			TALENT:形状 = 0
-		CASE 3
-			PRINTFORML 「典のペニスサイズが[粗チン]になりました
-			PRINTFORML 小さすぎて一部から鼻で笑われるおちんちんです
-			TALENT:形状 = 2
-		CASE 4
-			PRINTFORML 典のペニスサイズが[幼チン]になりました
-			PRINTFORML まるで幼児のように愛らしいおちんちんです
-			TALENT:形状 = 1
-		ENDSELECT
-		PRINTL 
-	ENDIF
-RETURN 1
+@KOJO_OPTION_K139_RESULT_3
+PRINTFORML 典に娘が産まれたとき、娘が性に目覚めるフラグをオンにしますか？
+PRINTL 
+PRINTFORML ※娘が一定以上成長するとあなたを性的な目で見るようになります
+PRINTFORML ※ハードな近親相姦（=挿入行為）はありませんが、意図せず娘と多少なりとも関係を持ってしまいます
+PRINTFORML ※特定の手順を「意図的に」行った場合、娘と完全に肉体関係を持つようになります
+PRINTFORML ※そういったものに嫌悪感を示される方はオフにしてください
+PRINTL 
+CALL ASK_M("オンにする（同級生OFF）", 1,"オンにする（同級生ON）", 1,"オフ", 1)
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 娘が性に目覚めるフラグをオンにしました
+		PRINTFORMW 同級生との描写はオフです
+		CFLAG:139:1997 = 1
+	CASE 1
+		PRINTFORMW 娘が性に目覚めるフラグ（同級生描写あり）をオンにしました
+		CFLAG:139:1997 = 3
+	CASE 2
+		PRINTFORML 娘が性に目覚めるフラグをオフにしました
+ENDSELECT
+
+@KOJO_OPTION_K139_RESULT_4
+PRINTFORML 典のペニスのサイズは…
+CALL ASK_M("超巨チン", 1,"巨チン", 1,"普チン", 1,"粗チン", 1,"幼チン", 1)
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 典のペニスサイズが[超巨チン]になりました
+		PRINTFORMW 邪悪な管狐はたとえ相手が無知な幼女だろうが余命幾ばくもない老女だろうが凶器のようなおちんぽをねじ込むことに躊躇しません
+		TALENT:139:形状 = 10
+	CASE 1
+		PRINTFORML 「典のペニスサイズが[巨チン]になりました
+		PRINTFORMW 勃起していなくても十分な太さと長さを兼ね備えたおちんぽです
+		TALENT:139:形状 = 6
+	CASE 2
+		PRINTFORML 「典のペニスサイズが[普チン]になりました
+		PRINTFORMW それなりに立派な太さと長さのおちんちんです
+		TALENT:139:形状 = 0
+	CASE 3
+		PRINTFORML 「典のペニスサイズが[粗チン]になりました
+		PRINTFORMW 小さすぎて一部から鼻で笑われるおちんちんです
+		TALENT:139:形状 = 2
+	CASE 4
+		PRINTFORML 典のペニスサイズが[幼チン]になりました
+		PRINTFORMW まるで幼児のように愛らしいおちんちんです
+		TALENT:139:形状 = 1
+ENDSELECT
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -2404,7 +2397,7 @@ IF LOCAL
 					PRINTFORML 「ふふ、御存じないのですか？　今日はハロウィンでございますよ♪」
 					PRINTL 
 					IF (TALENT:MASTER:年齢 == -1 || TALENT:MASTER:幼児／幼児退行)
-						SELECTCASE RAND:2
+						SELECTCASE RAND:3
 						CASE 0
 							PRINTFORML 「お菓子はいらないのでイタズラさせてください♪」
 							PRINTFORML 判断が速い！
@@ -2474,7 +2467,7 @@ IF LOCAL
 								PRINTFORML 「！　ほ、ほほう、言うようになったではないですか…♪」
 								PRINTFORML 「そしたら、%CALLNAME:MASTER%どのにイタズラされちゃおうっかなぁ…%UNICODE(0x2665) *1%」
 								PRINTW 
-							ENDSELECt
+							ENDSELECT
 						ELSEIF TALENT:恋慕
 							PRINTFORML 「お菓子をくれなきゃイタズラしちゃいますよ～♪」
 						ELSEIF TALENT:愛欲 || TALENT:セフレ
@@ -6331,7 +6324,7 @@ IF LOCAL
 						CALL HPH_PRINT,@"「お・ま・ん・こHPH」","L"
 					ENDSELECT
 				ELSE
-					SELECTCASE RAND:3
+					SELECTCASE RAND:4
 					CASE 0
 						CALL HPH_PRINT,@"「とっても、気持ちいいこと…HPH」","L"
 					CASE 1
@@ -10322,7 +10315,7 @@ IF LOCAL
 							CALL K139_BLOWJOB_TARINING
 						ENDIF
 						
-					CASE 2
+					CASE 1
 						;典の腰振り千本ノック４（Ａ攻）
 						IF ABL:腰 < 4
 							CALL K139_SEX_TARINING4
@@ -10910,7 +10903,7 @@ IF LOCAL
 		PRINTFORML 「お金の価値を考えて、有効に使ってくださいね」
 		PRINTFORML 「オススメは、そのお金でお姉ちゃんに美味しい物を食べさせてあげることです♪」
 		PRINTW 
-		PRINTFORML %CALLNAME:MASTER%は\\{MAX(RAND:3000, 500)}もらった
+		PRINTFORML %CALLNAME:MASTER%は¥{MAX(RAND:3000, 500)}もらった
 		MONEY += MAX(RAND:3000, 500)
 	ENDIF
 

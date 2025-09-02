@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.782用 ドレミー口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -80,42 +80,57 @@ SETCOLOR 0xEC3860
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
-IF CFLAG:109:1000 == 0
-	PRINTL 
-	PRINTFORML ドレミーからの呼び名を変更しますか？
-	PRINTL 
-	CALL ASK_M("はい",1 , "いいえ",1 , "もう変更しない",1)
+RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K109
+CALL KOJO_OPTION_ITEM(@"ドレミーの呼び方%COND_STR(@"（現在: %MASTERNAME:109%）", MASTERNAME:109 != "")%", 1)
+CALL KOJO_OPTION_ITEM("ドレミーの設定", 2)
+
+;process the input portion
+@KOJO_OPTION_K109_RESULT_1
+PRINTFORMDL ドレミーからの呼び名を変更しますか？
+PRINTL 
+CALL ASK_YN
+SIF !RESULT
+	CALL NAME_SET_K109
+	
+@KOJO_OPTION_K109_RESULT_2
+PRINTFORMDL ついでに色々変更できます
+PRINTFORMDL ドレミーを………
+DO
+	CALL ASK_M(@"\@ TALENT:109:バストサイズ > 0 ? 母乳を抑える # 巨乳で母乳体質にする \@",1 , @"\@ CFLAG:109:生活時間補正 == -600 ? スケジュールを元に戻す # 朝型にする \@",1 , "変更を終了する",1)
 	SELECTCASE RESULT
 		CASE 0
-			CALL NAME_SET_K109
+			IF TALENT:109:バストサイズ > 0
+				PRINTFORMDW にょろん…
+				TALENT:109:バストサイズ = 0
+				TALENT:109:母乳体質 = 0
+			ELSE
+				PRINTFORMDW おっぱいおっぱい
+				TALENT:109:バストサイズ = 1
+				TALENT:109:母乳体質 = 2
+			ENDIF
 		CASE 1
-			PRINTFORMW 呼び名を変更する際はもう一度[UPDATE]を押してください
+			IF CFLAG:109:生活時間補正 == -600
+				CFLAG:109:生活時間補正 = 0
+				PRINTFORMDL デフォルトに戻しました
+			ELSE
+				CFLAG:109:生活時間補正 = -600
+				PRINTFORMDW ドレミーを６時起床２３時就寝に変更しました
+				PRINTFORMDW （口上に齟齬が発生する可能性があります）
+			ENDIF
+			PRINTFORMDW 変更は翌日開始時に反映されます！
 		CASE 2
-			PRINTFORMW 了解しました
-			CFLAG:109:1000 = 1
-	ENDSELECT
-	PRINTL 
-	PRINTFORML ついでに色々変更できます
-	PRINTFORML ドレミーを………
-	PRINTL 
-	$DOREMY_UPDATE
-	CALL ASK_M("巨乳で母乳体質にする",1 , "朝型にする",1 , "変更を終了する",1)
-	SELECTCASE RESULT
-		CASE 0
-			PRINTFORMW おっぱいおっぱい
-			TALENT:109:バストサイズ = 1
-			TALENT:109:母乳体質 = 2
-		CASE 1
-			CFLAG:109:生活時間補正 = -600
-			PRINTFORMW ドレミーを６時起床２３時就寝に変更しました
-			PRINTFORMW （口上に齟齬が発生する可能性があります）
-		CASE 2
-			PRINTFORMW 了解しました
+			PRINTFORMDW 了解しました
 			RETURN 1
 	ENDSELECT
-	GOTO DOREMY_UPDATE
-ENDIF
-RETURN 1
+	PRINTFORML
+LOOP 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -354,6 +369,9 @@ IF FLAG:周回数 && ITEM:スイート安眠枕
 			RETURN 1
 	ENDSELECT
 ENDIF
+PRINTFORMDL
+PRINTFORMDL
+CALL KOJO_OPTION_K109_RESULT_2
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -696,8 +714,7 @@ IF LOCAL
 					EXP:[[ドレミー]]:Ｃ経験 += 2
 					EXP:[[ドレミー]]:Ｂ経験 += 2
 					EXP:[[ドレミー]]:絶頂経験 += 1
-					EXP:[[ドレミー]]:キス経験 ++
-					EXP:MASTER:キス経験 ++
+					CALL MUTUAL_KISS(TARGET, 1, 0)
 					EXP:MASTER:手淫経験 += 2
 					PALAM:潤滑 += 1000
 			ENDSELECT
@@ -1331,7 +1348,7 @@ IF LOCAL
 							CASE 1,2
 								PRINTFORML 「おはようございます。%MASTERNAME:109%」
 								PRINTFORML 「うぅ……冷えますねぇ……」
-								PRINTFORMW %CALLNAME:TARGET%の手を優しく包んでやると、彼女は顔を赤くして微笑んだ
+								PRINTFORMDW %CALLNAME:TARGET%の手を優しく包んでやると、彼女は顔を赤くして微笑んだ
 							;昼
 							CASE 3,4
 								PRINTFORML 「こんにちは。%MASTERNAME:109%」
@@ -5694,7 +5711,7 @@ IF LOCAL
 					PRINTFORMDL あまりに下品な喘ぎ声をあげ蹲るドレミーに思わず吹き出しそうになる
 					PRINTFORMDL 表情を出さないようにしながら、大丈夫かと心配そうな声色で声を掛ける
 					CALL HPH_PRINT,@"「だ、だいじょう…ぶぅうう゛っっHPH」","L"
-					PRINTFORMW あまり笑わせないでほしい
+					PRINTFORMDW あまり笑わせないでほしい
 				CASE 1
 					PRINTFORML 「あ――――――」
 					PRINTFORMDL 呆けたような声を上げた後、ドレミーは倒れ込み芋虫のように這いつくばって動かなくなってしまった
@@ -6291,7 +6308,7 @@ IF LOCAL
 					PRINTFORML 「私はそろそろお暇させて頂きますね。それでは…」
 				CASE 1
 					PRINTFORMW 「さて、私はこの辺で」
-					PRINTFORMW ドレミーは去っていった
+					PRINTFORMDW ドレミーは去っていった
 				CASE 2
 					PRINTFORML 「それでは、良い夢を」
 					PRINTFORMDW いつの間にかドレミーは居なくなっていた
@@ -6365,7 +6382,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTL 
-		PRINTFORMW 長き夜に いくたび見たる夢のぬし 七世の後の君とこそ思へ
+		PRINTFORMDW 長き夜に いくたび見たる夢のぬし 七世の後の君とこそ思へ
 		PRINTW 
 		PRINTFORMDW 夢の世界のとある場所
 		PRINTFORMDW まさに夢の国に相応しい立派な城の中で、ドレミーは上機嫌に鼻歌を歌っていた
@@ -6392,7 +6409,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		PRINTL 
-		PRINTFORMW 春の夜の 夢ばかりなる 手枕に かひなく立たむ 名こそ惜しけれ
+		PRINTFORMDW 春の夜の 夢ばかりなる 手枕に かひなく立たむ 名こそ惜しけれ
 		PRINTW 
 		PRINTFORMW 「はぁ…」
 		PRINTFORMDW 無意識に恋に関する夢を手に取っていたドレミーはそれを口に含む
@@ -6467,9 +6484,9 @@ IF LOCAL
 			SELECTCASE RAND:10
 				CASE 9
 					PRINTFORMW 「さすがに職権濫用かしら…まあ構いませんよね」
-					PRINTFORML ………
-					PRINTFORML ……
-					PRINTFORMW …
+					PRINTFORMDL ………
+					PRINTFORMDL ……
+					PRINTFORMDW …
 					CALL DOREMY_YOBAI
 				CASEELSE
 					SELECTCASE RAND:2
@@ -6849,7 +6866,7 @@ IF LOCAL
 		PRINTFORMDL 母親としての義務を果たすことができるのかと不安に苛まれていた
 		PRINTFORMDL 無意識に我が子の首に伸びかけていた手を見て、ドレミーは心底自分自身に恐怖した
 		PRINTFORMW 「ごめんね…ごめんね…」
-		PRINTFORMW ドレミーは小さく謝罪を繰り返しながら、虚ろな表情で我が子を撫でていた
+		PRINTFORMDW ドレミーは小さく謝罪を繰り返しながら、虚ろな表情で我が子を撫でていた
 	RETURN 1
 	ENDIF
 	;その他
@@ -6881,7 +6898,7 @@ IF LOCAL
 				PRINTFORMW 「…%MASTERNAME:109%が悪いのですからね」
 			ELSE
 				PRINTFORMW 「……あの…どこから見ていました？」
-				PRINTFORMW ドレミーは思考停止しかけている
+				PRINTFORMDW ドレミーは思考停止しかけている
 			ENDIF
 		RETURN 1
 		ENDIF
@@ -8025,7 +8042,7 @@ ENDSELECT
 ;-------------------------------------------------
 @NAME_SET_K109
 PRINTL 名前を入力してください(敬称を付けたい場合はそれ込みで入力してください)
-IF NAME:MASTER != "あなた"
+IF !GROUPMATCH(NAME:MASTER, "あなた", "Player")
 	LOCALS = %CALLNAME:MASTER%
 ELSE
 	LOCALS = %NAME:MASTER%
@@ -8049,18 +8066,11 @@ ELSEIF RESULTS == ""
 	GOTO INPUT_LOOP_ONAMAE
 ELSE
 	PRINTFORML %RESULTS%で決定しますか？
-	PRINTL [0] はい
-	PRINTL [1] いいえ
-	;入力した名前を確定するループ
-	$INPUT_LOOP_KAKUTEI_1
-	INPUT
+	CALL ASK_YN
 	IF RESULT == 0
 		;あなたの名前を%MASTERNAME:109%に格納
 		MASTERNAME:109 = %RESULTS%
 		PRINTFORML 
-	ELSEIF RESULT == 1
-		PRINTL 名前を入力してください
-		GOTO INPUT_LOOP_ONAMAE
 	ELSE
 		PRINTL 名前を入力してください
 		GOTO INPUT_LOOP_ONAMAE

@@ -80,9 +80,9 @@ CASE "固有下着着用条件"
 	SIF !RAND:(3 - (2 * 勝負下着判定([[わかさぎ姫]])))
 		CALLF MAKE_INT(V_NAME, 1)
 CASE "固有下着透ける(前)"
-	CALLF MAKE_INT(V_NAME, 0)
+	CALLF MAKE_INT(V_NAME, 1)
 CASE "固有下着透ける(後)"
-	CALLF MAKE_INT(V_NAME, 0)
+	CALLF MAKE_INT(V_NAME, 1)
 CASE "固有下着生地厚さ"
 	CALLF MAKE_INT(V_NAME, 99)
 
@@ -206,6 +206,28 @@ IF CFLAG:CHARA:差し替え適用
 	;差し替え画像
 	IF FLAG:立ち絵種類
 		;顔絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
+			IF CFLAG:CHARA:睡眠 ;prevents overlapping status breaking the sprite
+				RESULTS:0 = 睡眠
+				RESULTS:1 = 睡眠
+			ELSE
+				SIF (PALAM:CHARA:反感 < 1000 && (TALENT:CHARA:機嫌 == -1 && RESULTS:0 == "怒り"))
+					RESULTS:0 = 煩う
+				IF TCVAR:CHARA:媚薬 || TCVAR:CHARA:発情
+					FOR LOCAL, 0, 2
+						SIF GROUPMATCH(RESULTS:LOCAL, "怒り", "笑顔")
+							RESULTS:LOCAL '= @"発情%RESULTS:LOCAL%"
+					NEXT
+					SIF (GET_TARGETNUM() > 1 || IS_FALLEN(CHARA)) && RESULTS:0 == "発情"
+						RESULTS:0 = 発情1
+				ELSEIF PALAM:CHARA:好意 - PALAM:CHARA:反感 > 2500 || IS_FALLEN(CHARA)
+					FOR LOCAL, 0, 2
+						SIF GROUPMATCH(RESULTS:LOCAL, "通常", "笑顔")
+							RESULTS:LOCAL '= @"%RESULTS:LOCAL%1"
+					NEXT
+				ENDIF
+			ENDIF
+		ENDIF
 	ELSE
 		;立ち絵
 	ENDIF
@@ -230,44 +252,84 @@ ENDIF
 #DIM CHARA
 #DIM コマンド
 
-IF TALENT:CHARA:バストサイズ > 0 && FLAG:立ち絵種類
-	SELECTCASE コマンド
-		CASE 82
-			RESULTS:0 = パイズリ
-		CASE 80
-			RESULTS:0 = 手淫1
-			RESULTS:1 = 手淫2
-		CASE 81
-			 IF I93_特殊表情COM分岐(CHARA)
-				RESULTS:0 = フェラ2
-				RESULTS:1 = フェラ3
-			 ELSE
-				RESULTS:0 = フェラ1
-				RESULTS:1 = フェラ2
-			 ENDIF
-		CASE 88
-			 IF I93_特殊表情COM分岐(CHARA)
-				RESULTS:0 = バキューム2
-				RESULTS:1 = バキューム3
-			 ELSE
-				RESULTS:0 = バキューム1
-				RESULTS:1 = バキューム2
-			 ENDIF
-		CASEELSE
-			IF TEQUIP:CHARA:体位 == 1 || TEQUIP:CHARA:体位 == 4
-				 IF I93_特殊表情COM分岐(CHARA)
-					RESULTS:0 = 正常位2
-					RESULTS:1 = 正常位3
-				 ELSE
-					RESULTS:0 = 正常位1
-					RESULTS:1 = 正常位2
-				 ENDIF
+IF CFLAG:CHARA:差し替え適用
+	;差し替え画像
+	IF FLAG:立ち絵種類
+		;顔絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
+			SIF GROUPMATCH(SELECTCOM, 414, 415) && TCVAR:CHARA:前回料理評価値 / 10 < 50
+				RESULTS:0 = 困る
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
+				SIF RESULTS:0 == "性交"
+					RESULTS:0 '= @"性交%COND_STR(@"\@ RAND:2 > 0 ? 1 # 2 \@", RAND:3 > 0)%"
+				SIF RESULTS:0 == "愛撫"
+					RESULTS:0 '= @"愛撫%COND_STR("1", RAND:2 > 0)%"
+				IF TCVAR:CHARA:媚薬 || TCVAR:CHARA:発情
+					SIF GROUPMATCH(RESULTS:0, "愛撫", "愛撫1")
+						RESULTS:0 '= @"発情%RESULTS:0%"
+					IF STRFIND(RESULTS:0, "性交") > -1
+						SELECTCASE RAND:4
+							CASE 0
+								RESULTS:0 = 発情性交
+							CASE 1
+								RESULTS:0 = 発情性交1
+							CASE 2
+								RESULTS:0 = 性交
+							CASE 3
+								RESULTS:0 = 性交1
+						ENDSELECT
+					ENDIF
+				ENDIF
 			ENDIF
-	ENDSELECT
-	SIF RAND:3 && CFLAG:CHARA:うふふ && 絶頂判定(CHARA)
-		SWAP RESULTS:0, RESULTS:1
+		ENDIF
+	ELSE
+		;立ち絵
+	ENDIF
+ELSE
+	;通常画像
+	IF FLAG:立ち絵種類
+		;顔絵
+		IF TALENT:CHARA:バストサイズ > 0
+			SELECTCASE コマンド
+				CASE 82
+					RESULTS:0 = パイズリ
+				CASE 80
+					RESULTS:0 = 手淫1
+					RESULTS:1 = 手淫2
+				CASE 81
+					IF I93_特殊表情COM分岐(CHARA)
+						RESULTS:0 = フェラ2
+						RESULTS:1 = フェラ3
+					ELSE
+						RESULTS:0 = フェラ1
+						RESULTS:1 = フェラ2
+					ENDIF
+				CASE 88
+					IF I93_特殊表情COM分岐(CHARA)
+						RESULTS:0 = バキューム2
+						RESULTS:1 = バキューム3
+					ELSE
+						RESULTS:0 = バキューム1
+						RESULTS:1 = バキューム2
+					ENDIF
+				CASEELSE
+					IF TEQUIP:CHARA:体位 == 1 || TEQUIP:CHARA:体位 == 4
+						IF I93_特殊表情COM分岐(CHARA)
+							RESULTS:0 = 正常位2
+							RESULTS:1 = 正常位3
+						ELSE
+							RESULTS:0 = 正常位1
+							RESULTS:1 = 正常位2
+						ENDIF
+					ENDIF
+			ENDSELECT
+		SIF RAND:3 && CFLAG:CHARA:うふふ && 絶頂判定(CHARA)
+			SWAP RESULTS:0, RESULTS:1
+		ENDIF
+	ELSE
+		;立ち絵
+	ENDIF
 ENDIF
-
 
 @I93_特殊表情COM分岐(CHARA)
 #FUNCTION
@@ -459,3 +521,62 @@ ENDIF
 
 RETURN エフェクト数
 ;********************************************************************************************
+
+@IMAGE_EX_I93_PREリソースチェック(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
+#DIM CHARA
+#DIMS 表示形式
+#DIMS 服装
+#DIMS 表情
+#DIMS 表情_マウスオーバー
+#DIMS 差分
+#DIMS 乳量
+
+SIF CFLAG:CHARA:差し替え適用 == 1
+	CALL COMPOSE_SPRITE_93
+
+@CHECK_IMAGE_NEEDS_UPDATE(CHARA)
+#FUNCTION
+#DIM CHARA
+#DIM LAST_STATUS_BLUSH_97
+#DIM LAST_STATUS_EXHALATION_97
+#DIM LAST_STATUS_BLUSH_93
+#DIM LAST_STATUS_EXHALATION_93
+#DIM LAST_STATUS_BLUSH_156
+#DIM LAST_STATUS_HEADDRESS_156
+#DIM LAST_STATUS_EXHALATION_156
+
+SELECTCASE CHARA
+	CASE [[日狭美]]
+		SIF !SPRITECREATED("別顔_服_通常_156")
+			RETURNF 1
+		IF GROUPMATCH(CFLAG:156:差し替え適用, 1)
+			IF CHECK_BLUSH(156) != LAST_STATUS_BLUSH_156 || CHECK_EXHALATION(156) != LAST_STATUS_EXHALATION_156 || CHECK_HEADDRESS_156() != LAST_STATUS_HEADDRESS_156
+				LAST_STATUS_BLUSH_156 = CHECK_BLUSH(156)
+				LAST_STATUS_HEADDRESS_156 = CHECK_HEADDRESS_156()
+				LAST_STATUS_EXHALATION_156 = CHECK_EXHALATION(156)
+				RETURNF 1
+			ENDIF
+		ENDIF
+	CASE [[正邪]]
+		SIF !SPRITECREATED("別顔2_服_通常_97")
+			RETURNF 1
+		IF GROUPMATCH(CFLAG:97:差し替え適用, 2)
+			IF (CHECK_BLUSH(97) != LAST_STATUS_BLUSH_97 || CHECK_EXHALATION(97) != LAST_STATUS_EXHALATION_97)
+				LAST_STATUS_BLUSH_97 = CHECK_BLUSH(97)
+				LAST_STATUS_EXHALATION_97 = CHECK_EXHALATION(97)
+				RETURNF 1
+			ENDIF
+		ENDIF
+	CASE [[わかさぎ姫]]
+		SIF !SPRITECREATED("別顔_服_通常_93")
+			RETURNF 1
+		IF GROUPMATCH(CFLAG:93:差し替え適用, 1)
+			IF (CHECK_BLUSH(93) != LAST_STATUS_BLUSH_93 || CHECK_EXHALATION(93) != LAST_STATUS_EXHALATION_93)
+				LAST_STATUS_BLUSH_93 = CHECK_BLUSH(93)
+				LAST_STATUS_EXHALATION_93 = CHECK_EXHALATION(93)
+				RETURNF 1
+			ENDIF
+		ENDIF
+ENDSELECT
+
+RETURNF 0

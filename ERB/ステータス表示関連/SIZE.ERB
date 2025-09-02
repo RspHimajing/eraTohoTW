@@ -91,6 +91,17 @@ BASE:ARG:バスト = MAX(BASE:ARG:身長 * 43 / 100, BASE:ARG:バスト)
 BASE:ARG:ヒップ = BASE:ARG:身長 * 53 / 100
 BASE:ARG:ヒップ = BASE:ARG:ヒップ * MAXBASE:ARG:ヒップ / 1000
 
+;ヒップサイズ補正
+IF TALENT:ARG:ヒップサイズ == -2
+	TIMES BASE:ARG:バスト, 0.84
+ELSEIF TALENT:ARG:ヒップサイズ == -1
+	TIMES BASE:ARG:バスト, 0.92
+ELSEIF TALENT:ARG:ヒップサイズ == 1
+	TIMES BASE:ARG:バスト, 1.08
+ELSEIF TALENT:ARG:ヒップサイズ == 2
+	TIMES BASE:ARG:バスト, 1.16
+ENDIF
+
 ;その他補正
 SIF TALENT:ARG:魅力
 	TIMES BASE:ARG:ヒップ, 1.05
@@ -127,13 +138,11 @@ VARSET LOCAL
 CALL MAKE_SIZE, ARG
 IF CFLAG:ARG:身体測定 == 0
 	PRINTL
-	PRINTFORML □ サイズ □-------------------------------------------------------------------------
+	CALL PRINTLINE, "サイズ"
 	PRINTL  未測定
 ELSE
 	PRINTL
-	PRINT □ 
-	CALL PRINTBUTTON_EX("サイズ",160,TFLAG:160)
-	PRINTL  □------------------------------------------------------------------------
+	CALL PRINTBUTTON_EX("サイズ",160,TFLAG:160, , , 1)
 	IF !TFLAG:サイズ表示
 		;プレイヤーの身長・体重は不明
 		IF ARG == NO:0 && TALENT:ARG:性別 == 2

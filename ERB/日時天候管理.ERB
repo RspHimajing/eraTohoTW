@@ -289,23 +289,17 @@ IF !地底
 			IF !RESULT
 				PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:持ち主%の%PANTSNAME(入手パンツ,持ち主)%を拾った
 				CALL PANTS_GETTING(持ち主, 入手パンツ)
+				;grant some grace period for girls in the same room
+				FOR LOCAL, 1, CHARANUM
+					SIF CFLAG:LOCAL:現在位置 != CFLAG:MASTER:現在位置
+						CONTINUE
+					CFLAG:LOCAL:ディレイ = 10
+				NEXT
 			ELSE
 				PRINTFORML %PANTSNAME(入手パンツ,持ち主)%はそのままどこかへ飛んで行った
 			ENDIF
 		CASE 8
-			SETCOLOR 255,100,255
-			FONTBOLD
-			PRINTFORMW 幻想郷に桃色の風が吹いた！
-			FOR LOCAL,1,CHARANUM
-				IF !RAND:8 && !TALENT:LOCAL:妊娠
-					PRINTFORML 桃色の風を浴びた%CALLNAME:LOCAL%はおかしな気分になった…
-					CFLAG:LOCAL:溜まってる度 += LIMIT((10 + RAND:20 + RAND:20 + RAND:20) * ABL:LOCAL:欲望,200,1000)
-					SIF !TALENT:LOCAL:人形
-						TCVAR:LOCAL:発情 = 1
-				ENDIF
-			NEXT
-			RESETCOLOR
-			FONTREGULAR
+			CALL PINK_WIND(1)
 	ENDSELECT
 ENDIF
 

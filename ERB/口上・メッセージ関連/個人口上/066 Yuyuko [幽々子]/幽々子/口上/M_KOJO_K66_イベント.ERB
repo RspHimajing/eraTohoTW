@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.841用 幽々子口上
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -26,7 +26,7 @@ RETURN 1
 ;眠姦口上有、時間停止口上有、なりきりに1を入れると、それぞれ時間停止時、眠姦時、なりきり時にコマンド口上が読み込まれるように
 ;入れないと時間停止時、眠姦時、なりきり時は一切喋りません
 ;CFLAG:X:眠姦口上有 = 0
-;CFLAG:X:時間停止口上有 = 0
+CFLAG:66:時間停止口上有 = 1
 ;CFLAG:X:なりきり口上有 = 0
 
 ;破瓜キャンセル口上有に1を入れると、@M_KOJO_EVENT_K66_LOST_VIRGIN_STOPでキャンセルの成否を操作できます
@@ -78,52 +78,56 @@ SETCOLOR 0xFFC9D2
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
-IF CFLAG:66:1001 == 0
-	PRINTFORML 
-	PRINTFORML 口上内容との整合性のため幽々子様さまの素質技能を変更することが出来ます
-	PRINTFORML 変更してもしなくても、システム上に影響をおよぼすことはありません
-	PRINTFORML 具体的には、B感覚や胸技術に関する能力が飛躍的に上がります。
-	PRINTFORML エッチなゆゆさまを楽しめますが育てる楽しみは薄くなるかもしれません。
-	FONTREGULAR
-	PRINTBUTTON "[0] する（これ以降変更できません）", 0
-	PRINTBUTTON "[1] 保留する", 1
-	PRINTBUTTON "[2] もう変更しない", 2
-	INPUT
-	IF RESULT == 0
-		PRINTFORML
-		PRINTFORML OK、 変更しました
-			;変更内容はここに記述
-			;敏感お胸
-			SIF ABL:31:3 < 5
-				ABL:66:3 = 5
-			;欲望
-			SIF ABL:31:11 < 3
-				ABL:66:11 = 3
-			;技巧
-			SIF ABL:31:12 < 6
-				ABL:66:12 = 6
-			;お胸技
-			SIF ABL:31:52 < 4
-				ABL:66:52 = 4
-			;快B
-			SIF EXP:66:3 < 200
-				EXP:66:3 = 200
-			;絶頂
-			SIF EXP:66:10 < 100
-				EXP:66:10 = 100
-			;パイズリ
-			SIF EXP:66:26 < 100
-				EXP:66:26 = 100
-			;ゆかりとれずえっち
-			SIF EXP:66:51 < 50
-				EXP:66:51 = 50
-		ENDIF
-		
-	ELSEIF RESULT == 1
-		PRINTFORMW 了解、では保留しときますね
-	ELSEIF RESULT == 2
-		PRINTFORMW 了解です、ではこの選択肢はそのままで……
-		CFLAG:66:1001 = 1
+RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K66
+CALL KOJO_OPTION_ITEM("口上推奨素質", 1, "onetime", CFLAG:66:1001)
+
+;process the input portion
+@KOJO_OPTION_K66_RESULT_1
+PRINTFORML 
+PRINTFORMDL 口上内容との整合性のため幽々子様さまの素質技能を変更することが出来ます
+PRINTFORMDL 変更してもしなくても、システム上に影響をおよぼすことはありません
+PRINTFORMDL 具体的には、B感覚や胸技術に関する能力が飛躍的に上がります。
+PRINTFORMDL エッチなゆゆさまを楽しめますが育てる楽しみは薄くなるかもしれません。
+FONTREGULAR
+CALL ASK_YN("する（これ以降変更できません）", "保留する")
+IF RESULT == 0
+	PRINTFORML
+	PRINTFORMDW OK、 変更しました
+	;変更内容はここに記述
+	;敏感お胸
+	SIF ABL:66:Ｂ感覚 < 5
+		CALL SET_ABL_AND_XP([[幽々子]], "Ｂ感覚", 5)
+	;欲望
+	SIF ABL:66:欲望 < 3
+		CALL SET_ABL_AND_XP([[幽々子]], "欲望", 3)
+	;技巧
+	SIF ABL:66:技巧 < 6
+		CALL SET_ABL_AND_XP([[幽々子]], "技巧", 6)
+	;お胸技
+	SIF ABL:66:胸 < 4
+		CALL SET_ABL_AND_XP([[幽々子]], "胸", 4)
+	;快B
+	SIF EXP:66:Ｂ経験 < 200
+		EXP:66:Ｂ経験 = 200
+	;絶頂
+	SIF EXP:66:絶頂経験 < 100
+		EXP:66:絶頂経験 = 100
+	;パイズリ
+	SIF EXP:66:パイズリ経験 < 100
+		EXP:66:パイズリ経験 = 100
+	;ゆかりとれずえっち
+	SIF EXP:66:レズ経験 < 50
+		EXP:66:レズ経験 = 50
+	CFLAG:66:1001 = 1
+ELSE
+	PRINTFORMDW 了解、では保留しときますね
 ENDIF
 RETURN 1
 
@@ -136,28 +140,24 @@ RETURN 1
 PRINTFORMW 「あらあらそこのあなた」
 PRINTFORMW 「そうそうあなた、見ない顔ね。ちょっと顔を見せてくれる？」
 PRINTFORMW 「ふぅん、ふんふん、ほーほーほー……あなた、特殊な能力持っているわね？」
-	$INPUT_LOOP0
-	PRINTL [0]はい
-	PRINTL [1]いいえ
-	INPUT
-	SELECTCASE RESULT
-		CASE 0
-			PRINTFORMW 「ふぅんそう～、時間を止められるのね～」
-			PRINTFORMW 「紅魔館のメイドみたいな能力ね、面白いわぁ」
-			PRINTFORMW 「でもその子とまる被りだから、明日には忘れそうね～」
-		CASE 1
-			PRINTFORMW 「へぇ、まぁ別にそこまで興味あるわけじゃないわ」
-			PRINTFORMW 「顔のわりに生命線が短いと思っただけなのよね～」
-			PRINTFORMW 「見た目より、長生きしているのかしら～？」
-		CASEELSE
-			GOTO INPUT_LOOP0
-		ENDSELECT
+CALL ASK_YN
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「ふぅんそう～、時間を止められるのね～」
+		PRINTFORMW 「紅魔館のメイドみたいな能力ね、面白いわぁ」
+		PRINTFORMW 「でもその子とまる被りだから、明日には忘れそうね～」
+	CASE 1
+		PRINTFORMW 「へぇ、まぁ別にそこまで興味あるわけじゃないわ」
+		PRINTFORMW 「顔のわりに生命線が短いと思っただけなのよね～」
+		PRINTFORMW 「見た目より、長生きしているのかしら～？」
+	ENDSELECT
 PRINTFORMW 「私？私は白玉桜の主、西行寺幽々子よ～妖夢とはもう会ったかしら？」
 PRINTFORMW 「あの子は半人前だからたまには遊んであげてね」
 PRINTFORMW 「それじゃあ失礼、私は今ちょっと忙しいの」
 PRINTFORMW 「でも暇だから、お話がしたいなら付き合うわ～」
 PRINTFORMW 「ん？　どっちかって？　暇つぶしに忙しいのよ」
-PRINTFORMW 面倒な亡霊さん、幽々子と知り合いになりました。
+PRINTFORMDW 面倒な亡霊さん、幽々子と知り合いになりました。
+CALL KOJO_OPTION_K66_RESULT_1 ;custom code
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -178,48 +178,50 @@ IF LOCAL
 	PRINTFORMW 「ふふっそう脅かすつもり、だからこっち見て、驚いてね」
 	PRINTFORMW 「ちゅっ……」
 	PRINTFORMW 「うふふ、ほっぺにキスしちゃった♪　ゆだんしっ……」
-	PRINTFORMW からかう幽々子に対しあなたは
-	$INPUT_LOOP0
-		PRINTL [0] 振り返った
-		PRINTL [1] 男を見せる
-		INPUT
+	PRINTFORMDW からかう幽々子に対しあなたは
+	CALL ASK_YN("振り返った", "男を見せる")
 	SELECTCASE RESULT
 		CASE 0
 			PRINTFORMW 
 			PRINTFORMW 「んっ……ッ？」
-			PRINTFORMW 振り返った瞬間、%CALLNAME:MASTER%と幽々子の口同士が不意に接触し、幽々子は目を大きく見開いた。
+			PRINTFORMDW 振り返った瞬間、%CALLNAME:MASTER%と幽々子の口同士が不意に接触し、幽々子は目を大きく見開いた。
 			PRINTFORMW 「……っあぅ」
-			PRINTFORMW 幽々子はしばらく目を見開いたまま視線を外さず、見つめ続け、ようやく接触が解かれた瞬間、少し残念そうな表情を見せた。
+			PRINTFORMDW 幽々子はしばらく目を見開いたまま視線を外さず、見つめ続け、ようやく接触が解かれた瞬間、少し残念そうな表情を見せた。
 			PRINTFORMW 「はっ！？　く、口が当たっただけよね？　えっ……ええっ？」
 			PRINTFORMW 「……っ！　きゃ～～きゃ～～～！！」
-			PRINTFORMW その後は幽々子は顔を赤くし、叫びながら……あなたの元を離れては木の後ろに隠れる。
+			PRINTFORMDW その後は幽々子は顔を赤くし、叫びながら……あなたの元を離れては木の後ろに隠れる。
 			PRINTFORMW 「チラッ……」
-			PRINTFORMW その後、幽々子はなかなか樹の後ろから出てくれなかったが、
+			PRINTFORMDW その後、幽々子はなかなか樹の後ろから出てくれなかったが、
 			PRINTFORMW 「もっもう、びっくりするじゃない！　ぷんぷん！」
-			PRINTFORMW その後は怒った素振りを見せながらも乙女の様自分の唇に残った感触を確かめ続けた……。
+			PRINTFORMDW その後は怒った素振りを見せながらも乙女の様自分の唇に残った感触を確かめ続けた……。
 		CASE 1
 			PRINTFORMW 
 			PRINTFORMW 「んっ……！？」
-			PRINTFORMW %CALLNAME:MASTER%とは無理やり幽々子の唇を奪い、舌を絡ませ、唾液を流し込む。
-			PRINTFORMW 自分という存在をこのからかい好きな亡霊に教え込む。
-			PRINTFORMW じゅるじゅると音を立て……亡霊に生を教え込む。
+			PRINTFORMDW %CALLNAME:MASTER%とは無理やり幽々子の唇を奪い、舌を絡ませ、唾液を流し込む。
+			PRINTFORMDW 自分という存在をこのからかい好きな亡霊に教え込む。
+			PRINTFORMDW じゅるじゅると音を立て……亡霊に生を教え込む。
 			PRINTFORMW 「……はっ、はーはー……ああ……ひ、ひどい人、過ぎた悪戯ね、獣みたい」
-			PRINTFORMW 幽々子は怒り、%CALLNAME:MASTER%から顔をそむける。
-			PRINTFORMW 怒らせてしまっただろうか……謝らなくては……。
+			PRINTFORMDW 幽々子は怒り、%CALLNAME:MASTER%から顔をそむける。
+			PRINTFORMDW 怒らせてしまっただろうか……謝らなくては……。
 			PRINTFORMW （ちょっと……ドキドキしちゃった……やるじゃない……%CALLNAME:MASTER%……）
 			PRINTFORMW （でも乙女の唇を断りもなく奪ったのは怒るわね♪）
-			PRINTFORMW 幽々子はその後割と本気で怒ってしまいました
+			PRINTFORMDW 幽々子はその後割と本気で怒ってしまいました
 			BASE:怒り = 1500
 			CFLAG:66:1300 = 1
-		CASEELSE
-	GOTO INPUT_LOOP0
-	ENDSELECT	
+	ENDSELECT
 ENDIF
 RETURN 1
 
 ;==================================================
 ;デート帰りに告白（恋人が付く）
 ;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_SPEVENT_MESSAGECHECK_K66_2
+RETURN 1
+
 @M_KOJO_SPEVENT_K66_2(ARG,ARG:1)
 ;口上主はTARGET
 ;地の文表示
@@ -240,28 +242,28 @@ IF LOCAL
 		;初回
 		IF FIRSTTIME(1066)
 			PRINTFORMW 「ねぇねぇ、%CALLNAME:MASTER%」
-			PRINTFORMW 幽々子は振り返るあなたの唇の指を当て、くすくすと悪戯っぽく笑う。
+			PRINTFORMDW 幽々子は振り返るあなたの唇の指を当て、くすくすと悪戯っぽく笑う。
 			PRINTFORMW 「うふふっ、本当にかわいい人」
 			PRINTFORMW 「あなたが、亡霊の戯れに付き合うのは趣味かしら、それとも天然？」
 			PRINTFORMW 「……どちらにしろ、こんな会話を交わすのは手遅れかしら」
 			PRINTFORMW 「変な人……亡霊と遊んだ悪い子は冥界に連れていかれるのよ～」
 			PRINTFORMW 「……それでもいいよみたいな顔するのね、ふふっ」
 			PRINTFORMW 「ねぇ%CALLNAME:MASTER%、ちょっと受け止めてくれるかしら」
-			PRINTFORMW 幽々子は%CALLNAME:MASTER%に抱き付き、目を閉じる……。
+			PRINTFORMDW 幽々子は%CALLNAME:MASTER%に抱き付き、目を閉じる……。
 			PRINTFORMW 「このまま、憑いてあげようかしら？」
 			PRINTFORMW 「ううん、今のは冗談じゃないわ、からかうつもりもない、亡霊としての欲望で、私の本心」
 			PRINTFORMW 「あなたの短い人生、まだ温かいうちからたっぷりたっぷり味わいたいの……」
 			PRINTFORMW 「ふふっごめんなさい。私ったら私が食べることばっかり……」
 			PRINTFORMW 
-			PRINTFORMW 幽々子は一度気持ちを整えてから大きく息を吐く……。
-			PRINTFORMW そして……
+			PRINTFORMDW 幽々子は一度気持ちを整えてから大きく息を吐く……。
+			PRINTFORMDW そして……
 			PRINTFORMW 
 			IF CFLAG:66:1300 == 1
 				PRINTFORML 「私を、いただいてください……%CALLNAME:MASTER%……」
-				PRINTFORML と、柔らかく、温かい体を押し付け……いやしくもあなたの体に訴えかけた。
+				PRINTFORMDL と、柔らかく、温かい体を押し付け……いやしくもあなたの体に訴えかけた。
 			ELSE
 				PRINTFORML 「私を、いただいてくれるかしら、%CALLNAME:MASTER%？」
-				PRINTFORML と、幽々子は少し不安の混じった笑顔で問う……。
+				PRINTFORMDL と、幽々子は少し不安の混じった笑顔で問う……。
 			ENDIF
 			PRINTFORMW 
 		;二回目の告白
@@ -269,11 +271,11 @@ IF LOCAL
 			PRINTFORMW 「ぐ～、今の音なんでしょう？」
 			PRINTFORMW 「正解はお腹がすいた音です、目の前に美味しそうなお料理を料理されて『まて』をされてます」
 			PRINTFORMW 「もういっそ……こんな気持ちにするならはっきりダメって言ってくれればいいのに……」
-			PRINTFORMW 幽々子はそういうと%CALLNAME:MASTER%の腕に自分の胸を押し当てる。
+			PRINTFORMDW 幽々子はそういうと%CALLNAME:MASTER%の腕に自分の胸を押し当てる。
 			PRINTFORMW 「%CALLNAME:MASTER%は私のことを食べたくないの？」
 			PRINTFORMW 「ふふっ、ごめんなさい焦らせちゃうわね」
 			PRINTFORMW 「……でも、本気なの。%CALLNAME:MASTER%はどうなの……」
-			PRINTFORMW そう言って幽々子は卑しくも%CALLNAME:MASTER%の胸に自分の胸と顔を当て上目遣いで答えを待つ。
+			PRINTFORMDW そう言って幽々子は卑しくも%CALLNAME:MASTER%の胸に自分の胸と顔を当て上目遣いで答えを待つ。
 			PRINTFORMW 「私はね、別にイイのよ……こんな雰囲気のない告白でも……」
 		ENDIF
 	RETURN 1
@@ -285,26 +287,26 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTFORMW 「そう、じゃあいただきます、はむっ」
-		PRINTFORMW 幽々子は%CALLNAME:MASTER%の首筋を甘噛みする。加減された心地の良い刺激が走る。
-		PRINTFORMW 「性者と亡霊が釣り合うわけないじゃない、本気にしちゃった？はむはむ」
+		PRINTFORMDW 幽々子は%CALLNAME:MASTER%の首筋を甘噛みする。加減された心地の良い刺激が走る。
+		PRINTFORMW 「生者と亡霊が釣り合うわけないじゃない、本気にしちゃった？はむはむ」
 		PRINTFORMW 「暖かい、%CALLNAME:MASTER%は本当に春のような人ね……」
 		PRINTFORMW 「私は気質からして冬だから冷たいの、死んでいるから当り前よね……こんな私が母親になれるわけ無いじゃない……」
-		PRINTFORMW 幽々子は今度は自分の首筋を%CALLNAME:MASTER%に見せる。
+		PRINTFORMDW 幽々子は今度は自分の首筋を%CALLNAME:MASTER%に見せる。
 		PRINTFORMW 「ほら、冷たいのよ%CALLNAME:MASTER%も噛んでみて？いいのよ？　味わせてくれてたお礼よ」
-		PRINTFORMW %CALLNAME:MASTER%は言われるがまま、幽々子の首筋に舌を添え、甘く嚙む。
-		PRINTFORMW 亡霊の肌は、まるで生きているかのように暖かかった。
+		PRINTFORMDW %CALLNAME:MASTER%は言われるがまま、幽々子の首筋に舌を添え、甘く嚙む。
+		PRINTFORMDW 亡霊の肌は、まるで生きているかのように暖かかった。
 		PRINTFORMW 「嘘？　そんな冗談を言ってっ往復のつも……」
-		PRINTFORMW 一旦引き離して、幽々子の顔を見ると彼女の顔は桜色の彼女の髪のようにピンク色に染まっていた。
+		PRINTFORMDW 一旦引き離して、幽々子の顔を見ると彼女の顔は桜色の彼女の髪のようにピンク色に染まっていた。
 		PRINTFORMW 「あっあら？　あらあら？　どうしたのかしら　？私、らしくもない」
-		PRINTFORMW 幽々子の心臓の鼓動はさらに激しくなり、同時に彼女の視線に熱が帯びる。
+		PRINTFORMDW 幽々子の心臓の鼓動はさらに激しくなり、同時に彼女の視線に熱が帯びる。
 		PRINTFORMW 
 		PRINTFORMW 「私をこんな気持ちにするなんて……」
 		PRINTFORMW 
 		PRINTFORMW 「……あなたが、本当に、本当に私でいいのなら私は……っんむっ……！？」
-		PRINTFORMW %CALLNAME:MASTER%は幽々子の強引にも唇を奪い……ぎゅっと抱く。
-		PRINTFORMW 亡霊のお嬢様の唇は桜味……吐息はさくらんぼ、舌は極上の肉のようであった。
-		PRINTFORMW 口を放した後に見せる顔は乙女そのもの。
-		PRINTFORMW 悪戯好きの亡霊のお嬢様はいったん退場し、二人はお互いを見つめあう。
+		PRINTFORMDW %CALLNAME:MASTER%は幽々子の強引にも唇を奪い……ぎゅっと抱く。
+		PRINTFORMDW 亡霊のお嬢様の唇は桜味……吐息はさくらんぼ、舌は極上の肉のようであった。
+		PRINTFORMDW 口を放した後に見せる顔は乙女そのもの。
+		PRINTFORMDW 悪戯好きの亡霊のお嬢様はいったん退場し、二人はお互いを見つめあう。
 		PRINTFORMW 「……一生一緒にいてくれる？ あなたをずっと放したくないわ……」
 		PRINTFORMW 「ううん、やっぱり一生じゃなくて死んだ後もずっと一緒に居たいわ……」
 		PRINTFORMW 「これは冗談じゃ……ううんごめんなさい、わかっているわよね……うん、わかってるわ」
@@ -321,8 +323,8 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		PRINTFORMW 「えーんえん、えーん……」
 		PRINTFORMW 「結構本気なのに……え～んえん……」
-		PRINTFORMW ……冗談かホンキかもちょっとわかりづらい感じで泣く幽々子にあなたは困惑しました
-		PRINTFORMW なかなか泣き止んでくれないので……あなたはとりあえず謝ると
+		PRINTFORMDW ……冗談かホンキかもちょっとわかりづらい感じで泣く幽々子にあなたは困惑しました
+		PRINTFORMDW なかなか泣き止んでくれないので……あなたはとりあえず謝ると
 		PRINTFORMW 「ﾁﾗｯ……じゃあまた次のデート付き合ってくれたら泣き止んであげる」
 		RETURN 1
 	ENDIF
@@ -422,7 +424,7 @@ LOCAL = 1
 ;-------------
 IF LOCAL
 	;仕事中、今日会ってない。
-	IF !CFLAG:行動 == 5 && !TCVAR:90:今日会ったか
+	IF CFLAG:行動 == 5 && !TCVAR:90:今日会ったか && !INRANGE(CFLAG:職種, 48, 51)
 		PRINTFORMW 「%CALLNAME:MASTER%、今は忙しいのよ～」
 	;今日会ってない。
 	ELSEIF !TCVAR:90:今日会ったか
@@ -439,20 +441,20 @@ IF LOCAL
 				CALL SPECIALDAY_EVENT_K66
 			ELSEIF CFLAG:318 == 1
 				PRINTFORMW 「……はいはいお客様ですね～」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつした。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつした。
 				PRINTFORMW 「お疲れでしょう？　お茶はどう？　そう、じゃあ一人で淹れてきて、私今怒ってますので」
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「ふぅ……おかえりなさい、今日はどこまで行ってたのかしら？」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつした。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつした。
 				PRINTFORMW 「とりあえずお疲れ様です、疲れてないかしら？」
 				PRINTFORMW 「そう、じゃあふふっ、今日も美味しいお茶淹れてくれるかしら～？」
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「あらあらお客様？　おはよう亡霊さんに何か用？」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつした。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつした。
 				PRINTFORMW 「今暇だからちょっと話し相手になりなさ～い、あとお茶」
 			ELSEIF TALENT:思慕
 				PRINTFORMW 「あらあらお客様、お茶の用意しますからね～」
-				PRINTFORMW と言いながら全く動かない幽々子はあなたの顔を見つめる
+				PRINTFORMDW と言いながら全く動かない幽々子はあなたの顔を見つめる
 				PRINTFORMW 「『いえいえどうぞお構いなく、私が淹れますお嬢さま』くらいは言ったらいいんじゃないの？」
 			ELSE
 				PRINTFORMW 「あらあら、お客様ね～、よ～む～お茶とってきて」
@@ -473,8 +475,8 @@ IF LOCAL
 				PRINTFORMW 「私はまだまだ全然怒ってます」
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「ただいま～、ここにいたのね、なかなか帰れなくて困っちゃった」
-				PRINTFORMW 亡霊はふぅ……と%CALLNAME:MASTER%の腕に体を寄せる。
-				PRINTFORMW %CALLNAME:MASTER%がいる場所が家だと思っているようだ。
+				PRINTFORMDW 亡霊はふぅ……と%CALLNAME:MASTER%の腕に体を寄せる。
+				PRINTFORMDW %CALLNAME:MASTER%がいる場所が家だと思っているようだ。
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「おはよう、こんなところにいたのね、よかった」
 				PRINTFORMW 「ん？別に用なんて無いわよ？　会いたかっただけ」
@@ -494,33 +496,33 @@ IF LOCAL
 		IF LOCAL:1 && ARG == 3
 			IF CFLAG:318 == 1
 				PRINTFORMW 「……触らせてあげませ～ん」
-				PRINTFORMW そう言いながら幽々子はタオルで隠しきれていない胸をさっと隠しました。
+				PRINTFORMDW そう言いながら幽々子はタオルで隠しきれていない胸をさっと隠しました。
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「あらお風呂？うふふっかわいい恋人と一緒に入りましょうか～」
 				IF RAND:4 == 0
 					PRINTFORMW 「うふふっ結構自慢の巨乳です……ちょっと触って……%UNICODE(0x2665) *1%」
-					PRINTFORMW そう言いながら幽々子は自分の手では支えきれないほどの胸をあなたの手に押し付けてきました。
+					PRINTFORMDW そう言いながら幽々子は自分の手では支えきれないほどの胸をあなたの手に押し付けてきました。
 				ELSEIF RAND:3 == 0
 					PRINTFORMW 「抱き合いながらお風呂入りと……とろけそうで気持ちいいわね～……%UNICODE(0x2665) *1%」
-					PRINTFORMW そう言いながら幽々子は風呂の中……もっちりしていてとろけそうな胸をあなたの胸に押し付けてきました。
+					PRINTFORMDW そう言いながら幽々子は風呂の中……もっちりしていてとろけそうな胸をあなたの胸に押し付けてきました。
 				ELSEIF RAND:2 == 0
 					PRINTFORMW 「お背中流しま～す……手ぬぐいでする？それともおっぱいでする？　じゃっおっぱいで%UNICODE(0x2665) *1%」
-					PRINTFORMW そう言いながら幽々子は自分の最大の武器である胸を背中越しに押し付けてきました。
+					PRINTFORMDW そう言いながら幽々子は自分の最大の武器である胸を背中越しに押し付けてきました。
 				ELSE
 					PRINTFORMW 「かわいい恋人とお風呂だなんて、ほんと御大層なご身分ね～……%UNICODE(0x2665) *1%」
-					PRINTFORMW そう言いながら幽々子は理性を壊しにかかかる胸を頭に乗せてきました。
+					PRINTFORMDW そう言いながら幽々子は理性を壊しにかかかる胸を頭に乗せてきました。
 				ENDIF
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「あらあら変態さんこんなところまで」
 				IF RAND:3 == 0
 					PRINTFORMW 「うふふ自慢の巨乳です……ちょっと触ってみる？」
-					PRINTFORMW そう言いながらいざ触ろうとすると体を透けさせて触らせてくれませんでした。
+					PRINTFORMDW そう言いながらいざ触ろうとすると体を透けさせて触らせてくれませんでした。
 				ELSEIF RAND:2 == 0
 					PRINTFORMW 「特別に今日は私がお背中流してあげましょうかしら？」
-					PRINTFORMW などと挑発的なことを言いますが結局彼女の背中を流すことになりました
+					PRINTFORMDW などと挑発的なことを言いますが結局彼女の背中を流すことになりました
 				ELSE
 					PRINTFORMW 「お風呂で亡霊と出会うなんて？　でも美人だからラッキー？」
-					PRINTFORMW ……『そうですね』を期待してるのかジト目の笑顔であなたを見つめます。
+					PRINTFORMDW ……『そうですね』を期待してるのかジト目の笑顔であなたを見つめます。
 				ENDIF
 			ELSEIF TALENT:思慕
 				PRINTFORMW 「あら、こんなところまで」
@@ -541,14 +543,14 @@ IF LOCAL
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「え～先入ってるなら言いなさいよ……うらめしや～」
 				PRINTFORMW 「おっぱいサービスしたかったけど今は一人風呂の気分なのよね、早く終わらせなさ～い」
-				PRINTFORMW と舌を出しあなたに胸を寄せてアピールしてきました。
+				PRINTFORMDW と舌を出しあなたに胸を寄せてアピールしてきました。
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「うらめしや～っ！あっ、%CALLNAME:MASTER%じゃないの～偶然ね」
 				PRINTFORMW 「今私は一人風呂の気分だから早く終わらせなさいね～？すぅ～（消える音です）」
-				PRINTFORMW いきなり目の前に現れては透明になって消えました……
+				PRINTFORMDW いきなり目の前に現れては透明になって消えました……
 			ELSEIF TALENT:思慕
 				PRINTFORMW 「あっ%CALLNAME:MASTER%じゃないの、入りたいからさっさと終わらせなさ～い」
-				PRINTFORMW と……風呂場に声が響き渡った……どこにも誰もいませんがどこかにいるのでしょうか？
+				PRINTFORMDW と……風呂場に声が響き渡った……どこにも誰もいませんがどこかにいるのでしょうか？
 			ELSE
 				PRINTFORMW 「え～先入ってるなら言いなさいよ……うらめしや～」
 			ENDIF
@@ -569,7 +571,7 @@ IF LOCAL
 				PRINTFORMW 「はい出てって出てって……！　気持ちのいい事なら後でたくさんしてあげるから%UNICODE(0x2665) *1%」
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「湯船のなかからうらめしや～～っ！」
-				PRINTFORMW と言いながら幽々子は突然湯船から出現し、あなたはさすがに驚いた
+				PRINTFORMDW と言いながら幽々子は突然湯船から出現し、あなたはさすがに驚いた
 				PRINTFORMW 「はい、今から私の番よ、今すぐその粗末なものと一緒に出ていきなさ～い、はい、ほらほら」
 				PRINTFORMW 「ふ～っ……%CALLNAME:MASTER%の後湯は気持ちいいわね～♪」
 			ELSEIF TALENT:思慕
@@ -578,7 +580,7 @@ IF LOCAL
 				PRINTFORMW 「私なら嫌じゃない？　まぁ、うれしい♪　でも私が気にするからはい出てって～♪」
 			ELSE
 				PRINTFORMW 「湯船のなかからうらめしや～～！」
-				PRINTFORMW と言いながら幽々子は突然湯船から出現し、あなたはさすがに驚いた
+				PRINTFORMDW と言いながら幽々子は突然湯船から出現し、あなたはさすがに驚いた
 				PRINTFORMW 「はい、今から私の番よ今すぐその粗末なものと一緒に出ていきなさ～い、はい、ほらほら～♪」
 			ENDIF
 			RETURN 1
@@ -596,16 +598,16 @@ IF LOCAL
 				PRINTFORMW 「あっ、うらめしや～っ……！」
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「%CALLNAME:MASTER%奇遇ね～……ふふっ！」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつし、ふよふよと近づいてきた。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつし、ふよふよと近づいてきた。
 				PRINTFORMW 「別に私も暇だから散歩してただけだけれど、暇かしら？」
 				PRINTFORMW 「暇なら一緒に暇しましょうか♪　ふふっ%UNICODE(0x2665) *1%」
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「%CALLNAME:MASTER%じゃないの、最近ぶりねぇ」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつしたので、あなたも手を振り返しました。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつしたので、あなたも手を振り返しました。
 				PRINTFORMW 「どうせ暇でしょうしお話しましょ？ふふっ」
 			ELSEIF TALENT:思慕
 				PRINTFORMW 「あら、%CALLNAME:MASTER%じゃないの」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつし、ふぅ……と一息ついた。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%にひらひらと手を振ってあいさつし、ふぅ……と一息ついた。
 				PRINTFORMW 「今ちょうど喉乾いていたのよねぇ……さっいつものように虚空からお茶出して？」
 			ELSE
 				PRINTFORMW 「あらあら、%CALLNAME:MASTER%奇遇ね～……」
@@ -625,18 +627,18 @@ IF LOCAL
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「%CALLNAME:MASTER%、浮気～？　亡霊相手に浮気だなんてやるわねぇ」
 				PRINTFORMW 「なぁに？　別に怒ってないですよ～だ……ふふっ」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%に本当に怒っていない余裕そうな表情であいさつした後、
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%に本当に怒っていない余裕そうな表情であいさつした後、
 				PRINTFORMW 「あっでも帰るときにはお土産買って来なさいね～？」
-				PRINTFORMW と正妻のような余裕を見せた。
+				PRINTFORMDW と正妻のような余裕を見せた。
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「%CALLNAME:MASTER%おはよ、ふ～んそういう趣味なのね～」
 				PRINTFORMW 「ん？　どうしたの？　もしかして罪悪感感じてるの？」
 				PRINTFORMW 「いやねぇ～恋人でもないのに自意識過剰よ～♪」
-				PRINTFORMW と幽々子は扇子で口元を隠しながらけらけらと笑いました。
+				PRINTFORMDW と幽々子は扇子で口元を隠しながらけらけらと笑いました。
 			ELSEIF TALENT:思慕
 				PRINTFORMW 「あっ、今デート中？　良いご身分ね～」
 				PRINTFORMW 「ん？　別に良いのよ続けても……？　いい身分だな～って思っただけだしぃ～」
-				PRINTFORMW と幽々子は扇子で口元を隠しながらけらけらと笑いました。
+				PRINTFORMDW と幽々子は扇子で口元を隠しながらけらけらと笑いました。
 			ELSE
 				PRINTFORMW 「あらあら、デート中？　いいわねぇ私も生前はいろんな男の人ととっかえひっかえ……」
 				PRINTFORMW 「色んな男性に体を弄ばれ……花を散らされ、踊らされ……しまいにゃしまいにゃは殺されて……ああ悲し……」
@@ -685,17 +687,17 @@ RETURN 1
 	IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
 		IF TALENT:恋人
 			PRINTFORMW 「うふふっ、あけましておめでとうございます%UNICODE(0x2665) *1%」
-			PRINTFORMW と幽々子は改まって挨拶してきました。新年は幽々子の機嫌がいい。
+			PRINTFORMDW と幽々子は改まって挨拶してきました。新年は幽々子の機嫌がいい。
 			PRINTFORMW 「また1年が終わっては始まったわねぇ、今年もたくさん生を謳歌しましょうか%UNICODE(0x2665) *1%」
 			PRINTFORMW 「私は亡霊、まぁ霊生を謳歌してください、ねっ？」
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「%CALLNAME:MASTER%、あけましておめでとうございます%UNICODE(0x2665) *1%」
-			PRINTFORMW と幽々子は改まって挨拶してきました。新年は幽々子の機嫌がいい。
+			PRINTFORMDW と幽々子は改まって挨拶してきました。新年は幽々子の機嫌がいい。
 			PRINTFORMW 「今年もいい友達として、人生を楽しんでいきましょうか？」
 			PRINTFORMW 「私は亡霊だけれど～」
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「あけましておめでとうございます、今日は日の出でも見てゆっくり過ごしましょ～？」
-			PRINTFORMW と幽々子はほくほく笑顔であなたに挨拶してきました。
+			PRINTFORMDW と幽々子はほくほく笑顔であなたに挨拶してきました。
 			PRINTFORMW 「お化けと新年過ごすだなんてモノ好きねぇ」
 		ELSE
 			PRINTFORMW 「あけましておめでとうございます、うふふっ、新年早々亡霊と出会うなんて縁起悪いわね～」
@@ -716,18 +718,18 @@ RETURN 1
 		SELECTCASE CFLAG:好感度
 		CASE 1000 TO 3000
 			PRINTFORMW 「半分くらい食べちゃったけど、いっぱいあるから」
-			PRINTFORMW と幽々子は持ってきたチョコレートを渡してきた。
+			PRINTFORMDW と幽々子は持ってきたチョコレートを渡してきた。
 		CASE 3001 TO 5000
 			PRINTFORMW 「意外と高価なのよねチョコレート、はいどーぞ、お返し待ってるわよ？」
-			PRINTFORMW と幽々子は持ってきたチョコレートを渡してきた。
+			PRINTFORMDW と幽々子は持ってきたチョコレートを渡してきた。
 		CASE IS > 5000
 			IF EXP:愛情経験 >= 100
 				PRINTFORMW 「いつものお礼をど～ぞっ」
-				PRINTFORMW そう言いながら幽々子はチョコレートを渡してきた。手作りだ！！
+				PRINTFORMDW そう言いながら幽々子はチョコレートを渡してきた。手作りだ！！
 				PRINTFORMW 「……これでもそれなりに料理はできる方なのよ？　さっ食べて？」
 			ELSE
 				PRINTFORMW 「どうしたの？チョコ欲しい……？　う～ん……じゃ～んっ用意してま～す♪」
-				PRINTFORMW そう言いながら幽々子はチョコレートを渡してきた。
+				PRINTFORMDW そう言いながら幽々子はチョコレートを渡してきた。
 				PRINTFORMW 「はいはい、お返しは待ってるわよ～」
 			ENDIF
 		ENDSELECT
@@ -735,43 +737,43 @@ RETURN 1
 	ELSEIF DAY:2 == 3 && DAY:3 == 30
 		IF TALENT:恋人
 			PRINTFORMW 「トリック～オア～トリ～ト%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子は%CALLNAME:MASTER%の目の前に出現しては取り憑くようにあなたの背中に回って抱き着く。
+			PRINTFORMDW 幽々子は%CALLNAME:MASTER%の目の前に出現しては取り憑くようにあなたの背中に回って抱き着く。
 			PRINTFORMW 「%CALLNAME:MASTER%、あま～いお菓子をくれないと、にが～い悪戯しちゃうぞ～？」
 			PRINTFORMW 「それとも、苦～いお菓子と、甘～い悪戯でもいいのよ～%UNICODE(0x2665) *1%」
-			PRINTFORMW 恋人の幽々子はいやらしい。
+			PRINTFORMDW 恋人の幽々子はいやらしい。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「トリック～オア～トリ～ト～♪」
-			PRINTFORMW 幽々子は%CALLNAME:MASTER%の目の前に出現しては取り憑くようにあなたの肩に乗る。
+			PRINTFORMDW 幽々子は%CALLNAME:MASTER%の目の前に出現しては取り憑くようにあなたの肩に乗る。
 			PRINTFORMW 「はい、これで衣装は完了ね。あなたは亡霊に取りつかれた役よ。いろんな家に行ってお菓子もらうわよ」
-			PRINTFORMW どうせそんなことだとは思っていましたが……いざやられると困惑しますね。
+			PRINTFORMDW どうせそんなことだとは思っていましたが……いざやられると困惑しますね。
 			PRINTFORMW 「私と%CALLNAME:MASTER%のコンビなら最強よ～トリック～オア～トリ～ト～♪」
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「トリック～オア～トリ～ト～♪」
-			PRINTFORMW うら～め～しや～みたいなイントネーションであなたの目の前に出現する幽々子様。
+			PRINTFORMDW うら～め～しや～みたいなイントネーションであなたの目の前に出現する幽々子様。
 			PRINTFORMW 「私たち幻想少女って存在がコスプレみたいなものだからこういう日はいろいろ楽なのよね～」
-			PRINTFORMW 本来が幽々子たちみたいな妖怪に襲われないように妖怪のコスプレするイベントだというのに因果逆転していますね……少女？
+			PRINTFORMDW 本来が幽々子たちみたいな妖怪に襲われないように妖怪のコスプレするイベントだというのに因果逆転していますね……少女？
 		ELSE
 			PRINTFORMW 「トリック～オア～トリ～ト～♪」
-			PRINTFORMW うら～め～しや～みたいなイントネーションであなたの目の前に出現する幽々子様。
+			PRINTFORMDW うら～め～しや～みたいなイントネーションであなたの目の前に出現する幽々子様。
 			PRINTFORMW 「今日は生前っぽい衣装を着てゆかりの前に現れたらすっごいびっくりしてもらったわうふふっ」
-			PRINTFORMW ……楽しんでいるようで何より。
+			PRINTFORMDW ……楽しんでいるようで何より。
 		ENDIF
 	;クリスマス
 	ELSEIF DAY:2 == 4 && DAY:3 == 25
 		IF TALENT:恋人
 			PRINTFORMW 「メリ～クリスマス～ぱんぱんぱふぱふ～♪」
-			PRINTFORMW とにこやか笑顔であなたに挨拶する幽々子……あなたは彼女のノリにのったらちょっと喜んでくれました。
+			PRINTFORMDW とにこやか笑顔であなたに挨拶する幽々子……あなたは彼女のノリにのったらちょっと喜んでくれました。
 			PRINTFORMW 「うふふっ、今日はクリスマスっぽい事たくさんしましょうか？　美味しい料理……クリスマスデート……そして」
 			PRINTFORMW 「たくさんたくさん……クリスマス恋人エッチ……%UNICODE(0x2665) *1%」
-			PRINTFORMW ……新たないたずらでしょうか？　ものすごく……積極的で乙女のような顔であなたを見つめます。
+			PRINTFORMDW ……新たないたずらでしょうか？　ものすごく……積極的で乙女のような顔であなたを見つめます。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「メリ～クリスマス～♪」
-			PRINTFORMW うら～めしや～のイントネーションで来ましたね、でもどこか楽しそうで何よりです。
+			PRINTFORMDW うら～めしや～のイントネーションで来ましたね、でもどこか楽しそうで何よりです。
 			PRINTFORMW 「クリスマスの亡霊と一緒に冬の夜を過ごす覚悟はできていて？　ふふっ！」
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「メリ～クリスマス～♪」
 			PRINTFORMW 「うふふっ、何気に楽しみなのよねこの日……家族や友人と一緒に過ごして一日ゆっくりできるから♪」
-			PRINTFORMW イベント好きなのでしょうか幽々子様はイベントなどを素直に楽しむ傾向がありますね……
+			PRINTFORMDW イベント好きなのでしょうか幽々子様はイベントなどを素直に楽しむ傾向がありますね……
 		ELSE
 			PRINTFORMW 「メリ～クリスマス～♪　沢山祝ってあげましょうか～」
 			PRINTFORMW 「ふふっ、今日は妖夢にどんなプレゼントしましょうかしら……？　あの子まだサンタさん信じているのよ？うふふっ」
@@ -804,7 +806,7 @@ IF LOCAL
 		IF LOCAL:1 && !ARG:1
 			PRINTFORMW 「あっおはよう良く寝れた？」
 			PRINTFORMW 「ふふっお目覚めから亡霊と目を合わせるだなんて縁起悪いわね～」
-			PRINTFORMW 幽々子はそう言って%CALLNAME:MASTER%の顔をにやにやと見つめる。
+			PRINTFORMDW 幽々子はそう言って%CALLNAME:MASTER%の顔をにやにやと見つめる。
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
@@ -815,7 +817,7 @@ IF LOCAL
 		IF LOCAL:1 && ARG:1 == 1
 			PRINTFORMW 「あっおはよ～ございます」
 			PRINTFORMW 「寝ているうちにいろいろやろうと思ったのに残念ねぇ」
-			PRINTFORMW とりあえずまだ何もされていないようですね……よかった……。
+			PRINTFORMDW とりあえずまだ何もされていないようですね……よかった……。
 			RETURN 1
 		ENDIF
 		PRINTFORMW 
@@ -827,8 +829,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-			PRINTFORMW 「あら、朝から亡霊がこんにちは、今日も目覚めがいいわね～」
-			PRINTFORMW 「じゃっ亡霊のキスっ♡」と%CALLNAME:MASTER%の額にキスをくださいました。
+		PRINTFORMW 「あら、朝から亡霊がこんにちは、今日も目覚めがいいわね～」
+		PRINTFORMW 「じゃっ亡霊のキスっ♡」と%CALLNAME:MASTER%の額にキスをくださいました。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -838,14 +840,14 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORMW 「くぅ……すぅ……」
-		PRINTFORMW 幽々子は未だ無防備に寝ている。
+		PRINTFORMDW 幽々子は未だ無防備に寝ている。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;MASTERが起きていて、相手が起きてきた
 	;添い寝時TARGET起床はこちら（TARGET衰弱or添い寝中TARGET睡魔負け後そのままMASTERが起き続けた上で相手が起床した場合限定
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
 		;-------------------------------------------------
@@ -868,21 +870,21 @@ IF LOCAL
 		ENDIF
 		IF CFLAG:318 == 1
 			PRINTFORMW 「……あっ、おはよ～謝る気になったかしら～？」
-			PRINTFORMW 眠そうな顔であなたに挨拶する幽々子。そう言った後はすぐ自分のことをやり始めた。
+			PRINTFORMDW 眠そうな顔であなたに挨拶する幽々子。そう言った後はすぐ自分のことをやり始めた。
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「%CALLNAME:MASTER%、早起きなのねぇ……私はまだ眠いわぁ～」
-			PRINTFORMW と幽々子はもう少し布団の中へともぐりこんでは、後5分くらい眠りました。
+			PRINTFORMDW と幽々子はもう少し布団の中へともぐりこんでは、後5分くらい眠りました。
 			PRINTFORMW 「……も～湯たんぽ（あなた）がいないと上手く寝れないじゃない～」
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「%CALLNAME:MASTER%って意外と体温暖かいのよねぇ……ぐっすり眠れちゃった」
-			PRINTFORMW とぽかぽか幽々子様が何か言っていますね……。むしろこっちは興奮して上手く眠れませんでした。
+			PRINTFORMDW とぽかぽか幽々子様が何か言っていますね……。むしろこっちは興奮して上手く眠れませんでした。
 			PRINTFORMW 「あと5分くらいゆっくりしましょ～……ぐぅ……」
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「昔の妖夢とはこうして寝てたのよねぇ……」
-			PRINTFORMW そう言って幽々子はお布団から離れると大きなあくびをかきながら目覚めました
+			PRINTFORMDW そう言って幽々子はお布団から離れると大きなあくびをかきながら目覚めました
 		ELSE
 			PRINTFORMW 「ん～……まだまだ全然眠いわぁ、昨夜はお楽しみだったからかしら」
-			PRINTFORMW と彼女は言いながら起き上がり、背骨をパキパキと鳴らしました。
+			PRINTFORMDW と彼女は言いながら起き上がり、背骨をパキパキと鳴らしました。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -912,19 +914,19 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 1
 		IF CFLAG:318 == 1
 			PRINTFORMW 「……じゃあ、私は帰るからどうして私が起こっているかいろいろ考えなさい？」
-			PRINTFORMW と幽々子は言うとさっさ～と帰っていった。
+			PRINTFORMDW と幽々子は言うとさっさ～と帰っていった。
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「じゃっそろそろ時間だから……%CALLNAME:MASTER%……んっ%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子は%CALLNAME:MASTER%の頬にキスをしながらけらけら笑いながら帰っていった。
+			PRINTFORMDW 幽々子は%CALLNAME:MASTER%の頬にキスをしながらけらけら笑いながら帰っていった。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「%CALLNAME:MASTER%……お休み～っ」
-			PRINTFORMW 幽々子は%CALLNAME:MASTER%に手をひらひらと振りながら帰っていった。
+			PRINTFORMDW 幽々子は%CALLNAME:MASTER%に手をひらひらと振りながら帰っていった。
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「%CALLNAME:MASTER%、おやすみな～さ～い～っ」
-			PRINTFORMW と彼女はあなたの首筋に冷たい手を当てると、ぽんっと音を立てて消えた……
+			PRINTFORMDW と彼女はあなたの首筋に冷たい手を当てると、ぽんっと音を立てて消えた……
 		ELSE
 			PRINTFORMW 「お～や～す～み～なさい」
-			PRINTFORMW と彼女はあなたの背後で言うと気づいたら消えていた。
+			PRINTFORMDW と彼女はあなたの背後で言うと気づいたら消えていた。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -936,13 +938,13 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		IF TALENT:恋人
 			PRINTFORMW 「ふぁあぁ……ううん、まだ大丈夫……もうちょっとお話しましょ？」
-			PRINTFORMW と幽々子は大きなあくびをかきました
+			PRINTFORMDW と幽々子は大きなあくびをかきました
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「ふぁあぁ……眠い……そろそろギブかしら～？」
-			PRINTFORMW と幽々子は大きなあくびをかきました
+			PRINTFORMDW と幽々子は大きなあくびをかきました
 		ELSE
 			PRINTFORMW 「ふぁあぁ……眠いわねぇ～……」
-			PRINTFORMW と幽々子は大きなあくびをかきました
+			PRINTFORMDW と幽々子は大きなあくびをかきました
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -954,16 +956,16 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 3
 		IF TALENT:恋人
 			PRINTFORMW 「ん～むにゃむにゃっ……%CALLNAME:MASTER%……%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子は%CALLNAME:MASTER%の名前を時々呼びながら眠っている。
+			PRINTFORMDW 幽々子は%CALLNAME:MASTER%の名前を時々呼びながら眠っている。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「%CALLNAME:MASTER%……よ～む～ゆかり～だめぇ～……ん～そこはだめ～いや～かんにんして～」
-			PRINTFORMW 幽々子は%CALLNAME:MASTER%達を出しながら変な夢を見ているようだ。
+			PRINTFORMDW 幽々子は%CALLNAME:MASTER%達を出しながら変な夢を見ているようだ。
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「……くぅ、すぅ……おきてま～す……むにゃむにゃ」
-			PRINTFORMW 幽々子はすやすや眠っている。
+			PRINTFORMDW 幽々子はすやすや眠っている。
 		ELSE
 			PRINTFORMW 「……ん～……よ～む～……ゆかり～」
-			PRINTFORMW 幽々子はすやすや眠っている。
+			PRINTFORMDW 幽々子はすやすや眠っている。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -986,13 +988,13 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 5
 		IF TALENT:恋人
 			PRINTFORMW 「……はぁ～すっごい……これでも体力には自信あるのよ～……%UNICODE(0x2665) *1%」
-			PRINTFORMW と幽々子は衰弱した様子で横になっている。
+			PRINTFORMDW と幽々子は衰弱した様子で横になっている。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「%CALLNAME:MASTER%……疲れた～どこにそんな体力あるの～？」
-			PRINTFORMW と幽々子は衰弱した様子で横になっている。
+			PRINTFORMDW と幽々子は衰弱した様子で横になっている。
 		ELSE
 			PRINTFORMW 「すごいわね～……こっちの体力はもう無理～……」
-			PRINTFORMW と幽々子は衰弱した様子で横になっている。
+			PRINTFORMDW と幽々子は衰弱した様子で横になっている。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1007,12 +1009,12 @@ IF LOCAL
 			PRINTFORMW 「手間がかかる子は嫌いじゃないけれどねぇ、もう……」
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「%CALLNAME:MASTER%、あれ？　疲れたの？　全く……」
-			PRINTFORMW ため息を吐きながらあなたを部屋まで連れて行く幽々子……
+			PRINTFORMDW ため息を吐きながらあなたを部屋まで連れて行く幽々子……
 			PRINTFORMW 「手間がかかる子は嫌いじゃないのよっふふっ」
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「どうして%CALLNAME:MASTER%も妖夢も倒れるまで頑張るのかしら……」
 			PRINTFORMW 「まぁ……それだけ私のことを想ってるっと解釈してあげましょうか%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はそんなことを言った後……あなたを部屋まで連れて行ってあげました。
+			PRINTFORMDW 幽々子はそんなことを言った後……あなたを部屋まで連れて行ってあげました。
 		ELSE
 			PRINTFORMW 「紫の時なら倒れるのは私の方なんだけれどな～……」
 		ENDIF
@@ -1032,7 +1034,7 @@ IF LOCAL
 		IF LOCAL:1 && ARG:1 == 0
 			IF CFLAG:318 == 1
 				PRINTFORMW 「……怒ってはいますけど、眠いのでねま～す……すぴ～」
-				PRINTFORMW 幽々子は部屋に戻って寝巻に着替えると……そのまま横になってしまった。
+				PRINTFORMDW 幽々子は部屋に戻って寝巻に着替えると……そのまま横になってしまった。
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「%CALLNAME:MASTER%～一緒に寝ましょ？ふふっゆたんぽゆたんぽ♪」
 				PRINTFORMW 「いいじゃない、憑かれてる自信を持ちなさいな%UNICODE(0x2665) *1%」
@@ -1054,7 +1056,7 @@ IF LOCAL
 				PRINTFORMW 「……はいはい出ていきなさい、私は眠いのよ～」
 			ELSEIF TALENT:恋人
 				PRINTFORMW 「%CALLNAME:MASTER%、じゃっ、ど～ん」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%を部屋から追い出しました。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%を部屋から追い出しました。
 				PRINTFORMW 「ふ～っ極楽極楽……zzzzz♪」
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「%CALLNAME:MASTER%……眠いから出てって～心臓の音うるさいのよ～」
@@ -1128,15 +1130,17 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		PRINTFORM 幽々子は%CALLNAME:MASTER%のことを
-			IF TALENT:恋人
-				PRINTFORM 何かを期待するように
-			ELSEIF TALENT:恋慕
-				PRINTFORM 物欲しげに
-			ELSEIF GETBIT(CFLAG:1,0)
-				PRINTFORM じろじろとに
-			ENDIF
-		PRINTFORMW 見てくる。
+		SIF FLAG:時間停止 || CFLAG:睡眠
+			RETURN 0
+		PRINTFORMD 幽々子は%CALLNAME:MASTER%のことを
+		IF TALENT:恋人
+			PRINTFORMD 何かを期待するように
+		ELSEIF TALENT:恋慕
+			PRINTFORMD 物欲しげに
+		ELSEIF GETBIT(CFLAG:1,0)
+			PRINTFORMD じろじろとに
+		ENDIF
+		PRINTFORMDW 見てくる。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -1148,18 +1152,18 @@ IF LOCAL
 		IF TALENT:恋人
 			PRINTFORMW 「あっ……どこ行くの？」
 			PRINTFORMW 「急ぎっぽいのかしら？じゃあ、気が向いたら話しかけてきなさいね～？」
-			PRINTFORMW と幽々子は口元を扇子で隠しながらクスクス笑いました。
+			PRINTFORMDW と幽々子は口元を扇子で隠しながらクスクス笑いました。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「あっ、ふ～ん会釈だけで済ますんだ～？」
 			PRINTFORMW 「ん？　別に用はないわよ？　あなたを困らせたかっただけ」
-			PRINTFORMW と幽々子は口元を扇子で隠しながらクスクス笑いました。
+			PRINTFORMDW と幽々子は口元を扇子で隠しながらクスクス笑いました。
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「あらあらおはよう、今日もいろんな子を憑けてるわね～」
 			PRINTFORMW 「うふふっ、困らせたくて引き止めただけ。ん？憑いてるのはほんとよ？」
-			PRINTFORMW と幽々子は口元を扇子で隠しながらクスクス笑いました。
+			PRINTFORMDW と幽々子は口元を扇子で隠しながらクスクス笑いました。
 		ELSE
-			PRINTFORMW %CALLNAME:MASTER%は幽々子に軽く会釈をすると、
-			PRINTFORMW 彼女も軽く挨拶を返した。
+			PRINTFORMDW %CALLNAME:MASTER%は幽々子に軽く会釈をすると、
+			PRINTFORMDW 彼女も軽く挨拶を返した。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1169,15 +1173,17 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-		PRINTFORM 幽々子は%CALLNAME:MASTER%のことを
-			IF TALENT:恋人
-				PRINTFORM 落胆した様子で
-			ELSEIF TALENT:恋慕
-				PRINTFORM 少し残念そうに
-			ELSEIF GETBIT(CFLAG:1,0)
-				PRINTFORM おや？という風に
-			ENDIF
-		PRINTFORMW 見つめていた。
+		SIF FLAG:時間停止 || CFLAG:睡眠
+			RETURN 0
+		PRINTFORMD 幽々子は%CALLNAME:MASTER%のことを
+		IF TALENT:恋人
+			PRINTFORMD 落胆した様子で
+		ELSEIF TALENT:恋慕
+			PRINTFORMD 少し残念そうに
+		ELSEIF GETBIT(CFLAG:1,0)
+			PRINTFORMD おや？という風に
+		ENDIF
+		PRINTFORMDW 見つめていた。
 		RETURN 1
 	ENDIF
 	;その他
@@ -1220,18 +1226,18 @@ IF LOCAL
 	;その他（キャラ指定なし
 	IF TALENT:恋人
 		PRINTFORML 「……もうちょっとラブラブしたかったのになぁ……」
-		PRINTFORML と、キス寸前だった幽々子はいったんあなたから離れた。
-		PRINTFORMW その後幽々子はあなたの手に『また別のところで……』と合図を送ります。
+		PRINTFORMDL と、キス寸前だった幽々子はいったんあなたから離れた。
+		PRINTFORMDW その後幽々子はあなたの手に『また別のところで……』と合図を送ります。
 	ELSEIF TALENT:恋慕
 		PRINTFORML 「……もうちょっと遊びたかったのに……来客ね、お茶を出してあげなさい？」
-		PRINTFORML 幽々子様は残念そうにそう言うと完全にあなたを召使扱いでした。
-		PRINTFORMW その後幽々子はあなたの手に『また別のところで……』と合図を送ります。
+		PRINTFORMDL 幽々子様は残念そうにそう言うと完全にあなたを召使扱いでした。
+		PRINTFORMDW その後幽々子はあなたの手に『また別のところで……』と合図を送ります。
 	ELSEIF TALENT:思慕
 		PRINTFORML 「……もうちょっとからかいたかったのにもぅ……お茶を出してあげなさい」
-		PRINTFORMW %CALLNAME:MASTER%との距離を開け、幽々子は先ほどとは違う感じにあなたに触れてきました。
+		PRINTFORMDW %CALLNAME:MASTER%との距離を開け、幽々子は先ほどとは違う感じにあなたに触れてきました。
 	ELSE
 		PRINTFORML 「……もうちょっとからかいたかったのに……来客ね～。取り合ずお茶を出してあげましょうか？」
-		PRINTFORMW 幽々子はそう言うと自分と%CALLNAME:MASTER%との距離を開けた。
+		PRINTFORMDW 幽々子はそう言うと自分と%CALLNAME:MASTER%との距離を開けた。
 	ENDIF
 ENDIF
 RETURN 1
@@ -1261,16 +1267,16 @@ IF LOCAL
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「ふ～ん、悪戯にしてはちょっと刺激的すぎるんじゃないかしら～？」
 			PRINTFORMW 「このたくさん甘えてきたおっぱいだけじゃ不満だったかしら～？」
-			PRINTFORMW と彼女はあなたの背中にお胸を押し付けてきました……。
+			PRINTFORMDW と彼女はあなたの背中にお胸を押し付けてきました……。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「そんな～私というものが居ながら～ひどいわ～うわきもの～」
-			PRINTFORMW と超棒読みなセリフで叫ぶ幽々子……完全にからかっています。
+			PRINTFORMDW と超棒読みなセリフで叫ぶ幽々子……完全にからかっています。
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「うふふっ～これは新たな弱みゲットね～っ」
-			PRINTFORMW と嬉しそうに笑う幽々子……完全にからかっています。
+			PRINTFORMDW と嬉しそうに笑う幽々子……完全にからかっています。
 		ELSE
 			PRINTFORMW 「……あら～きゃ～変なの見ちゃった～」
-			PRINTFORMW 幽々子はそう言いながら手の隙間からあなたの情事を見つめます。
+			PRINTFORMDW 幽々子はそう言いながら手の隙間からあなたの情事を見つめます。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1284,15 +1290,15 @@ IF LOCAL
 			PRINTFORMW 「ん？どうしたの～？私が嫉妬しないとでも思ったのかしら～、うふふっ！」
 			PRINTFORMW 「や～ね……これでも人並み以上の心は持ち合わせているつもりよ？　亡霊だもの～%UNICODE(0x2665) *1%」
 			PRINTFORMW 「さ～て、私も加えて%CALLNAME:MASTER%は耐えられるのかしら～？」
-			PRINTFORMW あなたの性欲、見～も～の～ね～っ%UNICODE(0x2665) *1%」
-			PRINTFORMW と幽々子は容赦なく混ざりこみ……あなたの胸板に指をあて……怪しくなぞる……。
+			PRINTFORMDW あなたの性欲、見～も～の～ね～っ%UNICODE(0x2665) *1%」
+			PRINTFORMDW と幽々子は容赦なく混ざりこみ……あなたの胸板に指をあて……怪しくなぞる……。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「……う～んちょっとムラムラしてきちゃったわね～っ%UNICODE(0x2665) *1%」
 			PRINTFORMW 「いいのよ～……うふふっ……私もたっぷり気持ちよくしてあげるわ～」
-			PRINTFORMW とあなたの身体に胸を押し付けてきて、その柔らかさ……暖かさ……そして淫靡さをアピールする。
+			PRINTFORMDW とあなたの身体に胸を押し付けてきて、その柔らかさ……暖かさ……そして淫靡さをアピールする。
 		ELSE
 			PRINTFORMW 「楽しそうね～私も混ぜて～っ♪」
-			PRINTFORMW と幽々子はノリノリで服を脱ぎあなたに破壊力抜群のお胸を当ててきました。
+			PRINTFORMDW と幽々子はノリノリで服を脱ぎあなたに破壊力抜群のお胸を当ててきました。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1307,13 +1313,13 @@ IF LOCAL
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「……ああっ浮気しちゃうんだ～……」
 			PRINTFORMW 「ちょっと、ちょっとショックね～……」
-			PRINTFORMW 幽々子はそう言いながらちょっと本気で落ち込みながら去りました。
+			PRINTFORMDW 幽々子はそう言いながらちょっと本気で落ち込みながら去りました。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「……きゃー！気まずいところに入っちゃった……ダメよそう言うのはダメよもう……はしたない！」
-			PRINTFORMW 幽々子はそう言いながら手の隙間からあなたの情事を見つめながら去ります。
+			PRINTFORMDW 幽々子はそう言いながら手の隙間からあなたの情事を見つめながら去ります。
 		ELSE
 			PRINTFORMW 「きゃー！きゃーっ……あーっ……ごゆるりとど～ぞ……」
-			PRINTFORMW 幽々子はそう言いながら手の隙間からあなたの情事を見つめながら去ります。
+			PRINTFORMDW 幽々子はそう言いながら手の隙間からあなたの情事を見つめながら去ります。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1345,18 +1351,17 @@ IF LOCAL
 		IF TALENT:恋人
 			PRINTFORMW 「……あ～……見られちゃってるわね～……%UNICODE(0x2665) *1%」
 			PRINTFORMW 「ドキドキして正直止められそうに無いけど我慢我慢、でも最後に味見ね……んっ～%UNICODE(0x2665) *1%？」
-			PRINTFORMW 幽々子は突然情事の最期に見せつけるようあなたの口にキスしてきました……
-			PRINTFORMW 甘い桜味の呼吸を交換した後……幽々子はあなたから口を離します。
-			EXP:キス経験 += 1
-			EXP:MASTER:キス経験 += 1
-			EXP:愛情経験 += 10
+			PRINTFORMDW 幽々子は突然情事の最期に見せつけるようあなたの口にキスしてきました……
+			PRINTFORMDW 甘い桜味の呼吸を交換した後……幽々子はあなたから口を離します。
+			CALL MUTUAL_KISS()
+			CALL AddEXP("愛情経験", TARGET, 10)
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「……あらあら～うふふっ……見られちゃった～……」
 			PRINTFORMW 「ドキドキはするけど……ちょっといったん止めましょっかっ%UNICODE(0x2665) *1%？　と～その前に……んっ%UNICODE(0x2665) *1%」
-			PRINTFORMW そう言ってあなたから離れる幽々子は最後に唾をつけるようにあなたの首元にキスをしてキスマークを付けました。
+			PRINTFORMDW そう言ってあなたから離れる幽々子は最後に唾をつけるようにあなたの首元にキスをしてキスマークを付けました。
 		ELSE
 			PRINTFORMW 「……あら～のぞき見～？　ちょっと休憩しましょっか？」
-			PRINTFORMW そう言ってあなたから離れる幽々子は最後に唾をつけるようにあなたの首元にキスをした。
+			PRINTFORMDW そう言ってあなたから離れる幽々子は最後に唾をつけるようにあなたの首元にキスをした。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1368,14 +1373,13 @@ IF LOCAL
 	IF LOCAL:1 && ARG:1 == 2
 		IF TALENT:恋人
 			PRINTFORMW 「……へ～すごいわね～そう言うのに参加するって……普通あり得ないわよ？」
-			PRINTFORMW と幽々子は相手ではなく……あなたに何か訴えかけるように見つ……睨みつけます。
+			PRINTFORMDW と幽々子は相手ではなく……あなたに何か訴えかけるように見つ……睨みつけます。
 			PRINTFORMW 「でもいいわ、……%CALLNAME:MASTER%はぁ……私の体に夢中にしてあげるから……%UNICODE(0x2665) *1%」
 			PRINTFORMW 「じゃっ、うふふっ♪　んっ」
-			PRINTFORMW 幽々子は突然、ディープキスしてきました……
-			PRINTFORMW 甘い桜味の呼吸を交換した後……嫌らしく唾液の交換し、幽々子はあなたから口を離します。
-			EXP:キス経験 += 1
-			EXP:MASTER:キス経験 += 1
-			EXP:愛情経験 += 10
+			PRINTFORMDW 幽々子は突然、ディープキスしてきました……
+			PRINTFORMDW 甘い桜味の呼吸を交換した後……嫌らしく唾液の交換し、幽々子はあなたから口を離します。
+			CALL MUTUAL_KISS()
+			CALL AddEXP("愛情経験", TARGET, 10)
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「……二人同時に相手するなんて……性欲すごいのねぇ～？　ねぇ？」
 			PRINTFORMW 「ん～でも勝手にとられるのもちょっと癪よね……はいっ♪　お胸たっぷり吸ってもいいのよ？」
@@ -1453,7 +1457,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;うふふ==2（開始時）
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		;-------------------------------------------------
@@ -1464,26 +1468,26 @@ IF LOCAL
 		IF LOCAL:1 && !ARG:1
 			IF TALENT:恋人
 				PRINTFORMW 「うふふっ、%CALLNAME:MASTER%～♪」
-				PRINTFORMW 突如、幽々子は%CALLNAME:MASTER%を押し倒し、あなたに胸に負けじと重量感のある尻でマウントをとる。
+				PRINTFORMDW 突如、幽々子は%CALLNAME:MASTER%を押し倒し、あなたに胸に負けじと重量感のある尻でマウントをとる。
 				PRINTFORMW 「ちょっとムラムラしちゃったわ～うふふっ……%UNICODE(0x2665) *1%」
-				PRINTFORMW 幽々子は%CALLNAME:MASTER%に馬乗りになりながら、その服を脱がせながら自分のも脱ぎ始める。
-				PRINTFORMW この視点から見る……幽々子の胸はいつも圧巻であった……。
+				PRINTFORMDW 幽々子は%CALLNAME:MASTER%に馬乗りになりながら、その服を脱がせながら自分のも脱ぎ始める。
+				PRINTFORMDW この視点から見る……幽々子の胸はいつも圧巻であった……。
 				PRINTFORMW 「うふふっ……目が釘付けよ……じゃあ……楽しみましょっか、れろっ%UNICODE(0x2665) *1%？」
-				PRINTFORMW とあなたの胸を舐め始める幽々子……あなたはドキドキと胸を鳴らし……情事は始まった。
+				PRINTFORMDW とあなたの胸を舐め始める幽々子……あなたはドキドキと胸を鳴らし……情事は始まった。
 			ELSEIF TALENT:恋慕
 				PRINTFORMW 「はい、油断大敵っ%UNICODE(0x2665) *1%」
-				PRINTFORMW 突如、幽々子は%CALLNAME:MASTER%を押し倒し、その大きな胸を……重量感のある尻を……あなたの体に密着させる。
+				PRINTFORMDW 突如、幽々子は%CALLNAME:MASTER%を押し倒し、その大きな胸を……重量感のある尻を……あなたの体に密着させる。
 				PRINTFORMW 「うふふっ……どうしたの～ちょっと抵抗してもいいんじゃないかしら？　そ・れ・と・も？」
-				PRINTFORMW あなたの竿を服越しに撫でる幽々子の表情は淫靡でした。
+				PRINTFORMDW あなたの竿を服越しに撫でる幽々子の表情は淫靡でした。
 				PRINTFORMW 「できない……って言った方がいいわよね……うふふっ……%UNICODE(0x2665) *1%」
-				PRINTFORMW まるで幽霊の金縛りにあったよう、あなたは幽々子にされるがままでした。
+				PRINTFORMDW まるで幽霊の金縛りにあったよう、あなたは幽々子にされるがままでした。
 			ELSE
 				PRINTFORMW 「……はいど～んっ♪　%CALLNAME:MASTER%」
-				PRINTFORMW 幽々子は突然%CALLNAME:MASTER%に抱き着き、押し倒してきた。
+				PRINTFORMDW 幽々子は突然%CALLNAME:MASTER%に抱き着き、押し倒してきた。
 				PRINTFORMW 「……%CALLNAME:MASTER%って結構……女の子を変にする匂い出しているのよね～……おいしそうな、匂い%UNICODE(0x2665) *1%」
-				PRINTFORMW 幽々子にうつ伏せで乗られ……その大きな胸を……重量感のある尻をあなたに押し付ける。
+				PRINTFORMDW 幽々子にうつ伏せで乗られ……その大きな胸を……重量感のある尻をあなたに押し付ける。
 				PRINTFORMW 「美味しそう……ねぇ……食べて、いいのよねっ%UNICODE(0x2665) *1%」
-				PRINTFORMW 幽々子はそう言いながら%CALLNAME:MASTER%を思うがままにしようとしている……
+				PRINTFORMDW 幽々子はそう言いながら%CALLNAME:MASTER%を思うがままにしようとしている……
 			ENDIF
 				IF TALENT:PLAYER:性別 & 2
 					PRINTFORMW 「男の子の臭いずっと……ずっと美味しそうって思ってたのよねぇ～……%UNICODE(0x2665) *1%」
@@ -1541,7 +1545,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;抜け出す失敗
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;------------1------------------------------------
 	IF LOCAL:1 && ARG == 3
 		;-------------------------------------------------
@@ -1550,7 +1554,7 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 1
-			PRINTFORMW 「うふふっ、逃がしませ～んっ♪
+			PRINTFORMW 「うふふっ、逃がしませ～んっ♪」
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
@@ -1559,7 +1563,7 @@ IF LOCAL
 		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1 && ARG:1 == 2
-		PRINTFORMW 「……もっと……っ%UNICODE(0x2665) *1%　もっと%UNICODE(0x2665) *1%　逃げちゃだぁ～めっ%UNICODE(0x2665) *1%」
+			PRINTFORMW 「……もっと……っ%UNICODE(0x2665) *1%　もっと%UNICODE(0x2665) *1%　逃げちゃだぁ～めっ%UNICODE(0x2665) *1%」
 			RETURN 1
 		ENDIF
 	ENDIF
@@ -1622,33 +1626,33 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		IF CFLAG:318 == 1
 			PRINTFORMW 「……触らせてあげませ～ん」
-			PRINTFORMW そう言いながら幽々子はタオルで隠しきれていない胸をさっと隠しました。
+			PRINTFORMDW そう言いながら幽々子はタオルで隠しきれていない胸をさっと隠しました。
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「あらお風呂？うふふっかわいい恋人と一緒に入りましょうか～」
 			IF RAND:4 == 0
 				PRINTFORMW 「うふふっ結構自慢の巨乳です……ちょっと触って……%UNICODE(0x2665) *1%」
-				PRINTFORMW そう言いながら幽々子は自分の手では支えきれないほどの胸をあなたの手に押し付けてきました。
+				PRINTFORMDW そう言いながら幽々子は自分の手では支えきれないほどの胸をあなたの手に押し付けてきました。
 			ELSEIF RAND:3 == 0
 				PRINTFORMW 「抱き合いながらお風呂入りと……とろけそうで気持ちいいわね～……%UNICODE(0x2665) *1%」
-				PRINTFORMW そう言いながら幽々子は風呂の中……もっちりしていてとろけそうな胸をあなたの胸に押し付けてきました。
+				PRINTFORMDW そう言いながら幽々子は風呂の中……もっちりしていてとろけそうな胸をあなたの胸に押し付けてきました。
 			ELSEIF RAND:2 == 0
 				PRINTFORMW 「お背中流しま～す……手ぬぐいでする？それともおっぱいでする？　じゃっおっぱいで%UNICODE(0x2665) *1%」
-				PRINTFORMW そう言いながら幽々子は自分の最大の武器である胸を背中越しに押し付けてきました。
+				PRINTFORMDW そう言いながら幽々子は自分の最大の武器である胸を背中越しに押し付けてきました。
 			ELSE
 				PRINTFORMW 「恋人とお風呂だなんて、ほんと御大層なご身分ね～……%UNICODE(0x2665) *1%」
-				PRINTFORMW そう言いながら幽々子は理性を壊しにかかかる胸を頭に乗せてきました。
+				PRINTFORMDW そう言いながら幽々子は理性を壊しにかかかる胸を頭に乗せてきました。
 			ENDIF
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「あらあら変態さんこんなところまで」
 			IF RAND:3 == 0
 				PRINTFORMW 「うふふ自慢の巨乳です……ちょっと触ってみる？」
-				PRINTFORMW そう言いながらいざ触ろうとすると体を透けさせて触らせてくれませんでした。
+				PRINTFORMDW そう言いながらいざ触ろうとすると体を透けさせて触らせてくれませんでした。
 			ELSEIF RAND:2 == 0
 				PRINTFORMW 「特別に今日は私がお背中流してあげましょうかしら？」
-				PRINTFORMW などと挑発的なことを言いますが結局彼女の背中を流すことになりました
+				PRINTFORMDW などと挑発的なことを言いますが結局彼女の背中を流すことになりました
 			ELSE
 				PRINTFORMW 「お風呂で亡霊と出会うなんて？　でも美人だからラッキー？」
-				PRINTFORMW ……『そうですね』を期待した、ジト目があなたを睨みつける……。
+				PRINTFORMDW ……『そうですね』を期待した、ジト目があなたを睨みつける……。
 			ENDIF
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「あら、こんなところまで」
@@ -1709,11 +1713,11 @@ IF LOCAL
 		IF TALENT:恋人
 			PRINTFORMW 「なぁに？%CALLNAME:MASTER%……うふふっ遊びに来たのかしら？」
 			PRINTFORMW 「入ってどうぞ、ちょうど湯たんぽ欲しかったの」
-			PRINTFORMW 幽々子は笑顔で%CALLNAME:MASTER%を招き入れた。
+			PRINTFORMDW 幽々子は笑顔で%CALLNAME:MASTER%を招き入れた。
 		ELSE
 			PRINTFORMW 「ん～……ネズミかと思ったら%CALLNAME:MASTER%じゃないの～」
 			PRINTFORMW 「どうしたの？　来ていいわよ、邪な子ネズミさん♪」
-			PRINTFORMW と幽々子はニコニコ笑顔で%CALLNAME:MASTER%を招き入れた。
+			PRINTFORMDW と幽々子はニコニコ笑顔で%CALLNAME:MASTER%を招き入れた。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1735,7 +1739,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG:1 == 4
 		IF TALENT:恋人
 			PRINTFORMW 「はいはい、恋人でも今は私の時間だからかえりなさ～い……あっ、いつものしてからね？」
-			PRINTFORMW あなたはいつも通り幽々子の額にキスをすると満足そうな幽々子に追い出されました。
+			PRINTFORMDW あなたはいつも通り幽々子の額にキスをすると満足そうな幽々子に追い出されました。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「むぅ……今日はダメよ？……私疲れてるし帰りなさ～い……」
 		ELSEIF TALENT:思慕
@@ -1753,7 +1757,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG:1 == 5
 		IF TALENT:恋人
 			PRINTFORMW 「……おやすみのチューだけして」
-			PRINTFORMW あなたはいつも通り幽々子の額にキスをすると満足そうな幽々子に追い出されました。
+			PRINTFORMDW あなたはいつも通り幽々子の額にキスをすると満足そうな幽々子に追い出されました。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「むぅ……あ……疲れ……ｚｚｚ……っは……帰りなさ～……ｚｚｚｚｚ……」
 		ELSEIF TALENT:思慕
@@ -1875,22 +1879,22 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		IF FLAG:時間停止
-			PRINTFORMW 凍てついた時の中で幽々子を満足いくまで犯し終えると、あなたはその目を見つめます。
-			PRINTFORMW その胸を最後に一揉みした後……あなたは邪悪な笑みを浮かべた。
+			PRINTFORMDW 凍てついた時の中で幽々子を満足いくまで犯し終えると、あなたはその目を見つめます。
+			PRINTFORMDW その胸を最後に一揉みした後……あなたは邪悪な笑みを浮かべた。
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「はぁ……はぁ……なかなかね～結構満足したわよ～%UNICODE(0x2665) *1%」
 			PRINTFORMW 「うふふっ……私結構性欲強い自信あったんだけれどね～%UNICODE(0x2665) *1%」
-			PRINTFORMW と最後にあなたの胸元にキスマークをつけて淫靡に、悪戯に微笑み……。
+			PRINTFORMDW と最後にあなたの胸元にキスマークをつけて淫靡に、悪戯に微笑み……。
 			PRINTFORMW 「はい一口……%CALLNAME:MASTER%も私をもう一口どお？」
-			PRINTFORMW と汗ばんだ胸元を差し出されたのであなたも幽々子をもう一口だけ食べてあげました。
+			PRINTFORMDW と汗ばんだ胸元を差し出されたのであなたも幽々子をもう一口だけ食べてあげました。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「……え～もっと～もっと～っ……%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はあなたに抱き着いたままもっともっととせがんできました……。
+			PRINTFORMDW 幽々子はあなたに抱き着いたままもっともっととせがんできました……。
 			PRINTFORMW 「もっと意識失うまでヤりたかったのになぁ……」
-			PRINTFORMW 普段どんなことをしているのか気になりますね……。
+			PRINTFORMDW 普段どんなことをしているのか気になりますね……。
 		ELSE
 			PRINTFORMW 「……ふぅ、もう少し続けてもよかったのに～……」
-			PRINTFORMW と不満そうにほほを膨らませる幽々子様……まだまだ食べられる様子ですね。
+			PRINTFORMDW と不満そうにほほを膨らませる幽々子様……まだまだ食べられる様子ですね。
 		ENDIF
 	ENDIF
 	;その他
@@ -2001,16 +2005,16 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 1
 		IF TALENT:恋慕
 			PRINTFORMW 「――――っ%UNICODE(0x2665) *1%っ%UNICODE(0x2665) *1%！？！？！」
-			PRINTFORMW 幽々子は唐突な快感に身を震わせたので……あなたは彼女を気遣って見せた。
+			PRINTFORMDW 幽々子は唐突な快感に身を震わせたので……あなたは彼女を気遣って見せた。
 			PRINTFORMW 「%CALLNAME:MASTER%……はっ……はぁ……なぁに？変なことした%UNICODE(0x2665) *1%？」
 			PRINTFORMW 「あなたの力はなんだか忘れちゃったけど確かこういうことできた気がするし……」
-			PRINTFORMW とあなたを見つめますがその後、不安そうに
+			PRINTFORMDW とあなたを見つめますがその後、不安そうに
 			PRINTFORMW 「そうじゃなければ暇を持て余した紫かだれかね～……」
 		ELSE
 			PRINTFORMW 「ンっ――――ッ%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はビクッと体を震わせてから、あなたを見つめる……
+			PRINTFORMDW 幽々子はビクッと体を震わせてから、あなたを見つめる……
 			PRINTFORMW 「もう……こういう唐突な快楽はよくあるけれど、たいてい暇な紫なのよね。後で文句言わなくちゃ……」
-			PRINTFORMW 幽々子様の調教には先客がいるようですね……。
+			PRINTFORMDW 幽々子様の調教には先客がいるようですね……。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2022,17 +2026,17 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		IF TALENT:恋慕
 			PRINTFORMW 「ひぅ……ンンっー－－－－ッ%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子は唐突な絶頂に体を振るわせ、顔を赤く上気させます。
+			PRINTFORMDW 幽々子は唐突な絶頂に体を振るわせ、顔を赤く上気させます。
 			PRINTFORMW 「はぁ……今のは……なんか変な感覚ね……%UNICODE(0x2665) *1%～%UNICODE(0x2665) *1%」
-			PRINTFORMW しかしいくら余裕を保とうとしてもイった事実は変わることはありませんでした。
+			PRINTFORMDW しかしいくら余裕を保とうとしてもイった事実は変わることはありませんでした。
 			PRINTFORMW 「だけれど、別にこんなの初めてじゃないのよね～っうふふっ」
-			PRINTFORMW ……これは、釘をさしているのか……それとも、紫との対抗心を煽っているのでしょうか……。
+			PRINTFORMDW ……これは、釘をさしているのか……それとも、紫との対抗心を煽っているのでしょうか……。
 		ELSE
 			PRINTFORMW 「っきゃうぅ……ンっ―――――%UNICODE(0x2665) *1%！」
-			PRINTFORMW 幽々子は快楽に体を震わせ、下半身から粘度の高い透明な液を垂れ流す……。
+			PRINTFORMDW 幽々子は快楽に体を震わせ、下半身から粘度の高い透明な液を垂れ流す……。
 			PRINTFORMW 「立ち止まって……どうしたの……うふふっ%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子は絶頂をモノとせず、何も起こっていなかった様なふりをして歩き続けます
-			PRINTFORMW さすが2000年近く生きた亡霊ですね……一筋縄ではいきません。
+			PRINTFORMDW 幽々子は絶頂をモノとせず、何も起こっていなかった様なふりをして歩き続けます
+			PRINTFORMDW さすが2000年近く生きた亡霊ですね……一筋縄ではいきません。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2043,11 +2047,11 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORMW 「あっ……下着が消えたわね……も～っ……」
-		PRINTFORMW 幽々子はため息を吐きながらも余裕そうな表情のまま歩き続けます。
-		PRINTFORMW 下着を取られたのに一切動じず、涼しい顔で歩き続けます。
+		PRINTFORMDW 幽々子はため息を吐きながらも余裕そうな表情のまま歩き続けます。
+		PRINTFORMDW 下着を取られたのに一切動じず、涼しい顔で歩き続けます。
 		PRINTFORMW 「……まぁ減るものではあるけどたくさんあるから、今更けちけちしないわね～」
-		PRINTFORMW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
-		PRINTFORMW 気づいているのか気づいていないのか、とりあえずアクションを起こす気は無いようです。
+		PRINTFORMDW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
+		PRINTFORMDW 気づいているのか気づいていないのか、とりあえずアクションを起こす気は無いようです。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2060,85 +2064,85 @@ IF LOCAL
 		IF ARG:1 == 1
 			IF EXP:精液経験 == 0
 				PRINTFORMW 「ん――――っ！？」
-				PRINTFORMW 幽々子は唐突に口内に注がれた子種汁の感覚に驚いてしまう。
+				PRINTFORMDW 幽々子は唐突に口内に注がれた子種汁の感覚に驚いてしまう。
 				PRINTFORMW 「……んっ……ふっ……ご……ッくんっ……%UNICODE(0x2665) *1%」
-				PRINTFORMW 幽々子は下品な臭い、味、感触、舌触り、喉越しの液体を飲み込んでしまい……。
+				PRINTFORMDW 幽々子は下品な臭い、味、感触、舌触り、喉越しの液体を飲み込んでしまい……。
 				PRINTFORMW 「……っふぅん……意外と、淡白なのね」
-				PRINTFORMW とザーメンの味を評価した。
+				PRINTFORMDW とザーメンの味を評価した。
 			ELSE
 				PRINTFORMW 「んっ」
-				PRINTFORMW 幽々子は唐突に口内に注がれた子種汁の感覚にまた来たなぁと反応する。
+				PRINTFORMDW 幽々子は唐突に口内に注がれた子種汁の感覚にまた来たなぁと反応する。
 				PRINTFORMW 「くちゅっ……くちゅくちゅっ%UNICODE(0x2665) *1%　ご……ッくんっ……%UNICODE(0x2665) *1%」
-				PRINTFORMW 幽々子は下品な臭い、味、感触、舌触り、喉越しの液体を飲み込んでしまい……。
+				PRINTFORMDW 幽々子は下品な臭い、味、感触、舌触り、喉越しの液体を飲み込んでしまい……。
 				SELECTCASE RAND:3
 					CASE 2
 						PRINTFORMW 「う～ん……やっぱり淡白……感触は悪くないんだけれど」
 					CASE 1
 						PRINTFORMW 「今日のは……ちょっと美味しいかも……」
-						EXP:精飲経験 += 1
+						CALL AddEXP("精飲経験", TARGET, 1)
 					CASE 0
 						PRINTFORMW 「ふっ……ふんっ……%UNICODE(0x2665) *1%……今日のは……いやらしい……味……%UNICODE(0x2665) *1%」
-						EXP:精飲経験 += 2
+						CALL AddEXP("精飲経験", TARGET, 2)
 				ENDSELECT
-				PRINTFORMW とザーメンの味を評価した。
+				PRINTFORMDW とザーメンの味を評価した。
 			ENDIF
 		;精液中毒低吐き出し
 		ELSEIF ARG:1 == 2
 			PRINTFORMW 「んっ！？！？」
-			PRINTFORMW 幽々子は唐突に口内に注がれた子種汁の感覚に驚き、扇子で口元を隠しながら吐き出す。
+			PRINTFORMDW 幽々子は唐突に口内に注がれた子種汁の感覚に驚き、扇子で口元を隠しながら吐き出す。
 			PRINTFORMW 「ふふっ……どうかした？」
-			PRINTFORMW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
+			PRINTFORMDW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
 		;精液中毒低手で覆う
 		ELSEIF ARG:1 == 3
 			PRINTFORMW 「んっ！？！？」
-			PRINTFORMW 幽々子は唐突に口内に注がれた子種汁の感覚に驚き、扇子で口元を隠す。
+			PRINTFORMDW 幽々子は唐突に口内に注がれた子種汁の感覚に驚き、扇子で口元を隠す。
 			PRINTFORMW 「……ッふっ……んっ……%UNICODE(0x2665) *1%」
-			PRINTFORMW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
+			PRINTFORMDW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
 		;精液中毒高精飲
 		ELSEIF ARG:1 == 4
 			PRINTFORMW 「んっ……んっ？」
-			PRINTFORMW 幽々子は唐突に口内に注がれた子種汁の感覚に驚き、扇子で口元を隠し……。
+			PRINTFORMDW 幽々子は唐突に口内に注がれた子種汁の感覚に驚き、扇子で口元を隠し……。
 			PRINTFORMW 「……ごくっ……んんっ%UNICODE(0x2665) *1%」と音を立てながらゆっくりと下品な液体を飲みます。
 				SELECTCASE RAND:3
 					CASE 2
 						PRINTFORMW 「うふっ……淡白の中にも……白子のような美味しさがわかってきたわ……」
 					CASE 1
 						PRINTFORMW 「苦みの中にちょっとした塩味、体液なのにいろいろあるのね……っ」
-						EXP:精飲経験 += 1
+						CALL AddEXP("精飲経験", TARGET, 1)
 					CASE 0
 						PRINTFORMW 「ふっ……ふんっ……%UNICODE(0x2665) *1%……今日のは……一段と美味しい味っ%UNICODE(0x2665) *1%」
-						EXP:精飲経験 += 2
+						CALL AddEXP("精飲経験", TARGET, 2)
 				ENDSELECT
 			PRINTFORMW 「ふふっ……どうかした？」
-			PRINTFORMW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
+			PRINTFORMDW と幽々子は扇子で口元を隠しながらも……あなたの方を見つめます……。
 		;濃厚精液＆精液中毒低吐き出し
 		ELSEIF ARG:1 == 5
 			PRINTFORMW 「んっ！？！？」
-			PRINTFORMW 幽々子は唐突に口内に注がれた濃厚な子種汁の感覚に驚き、扇子で口元を隠しながら吐き出そうとするも……
+			PRINTFORMDW 幽々子は唐突に口内に注がれた濃厚な子種汁の感覚に驚き、扇子で口元を隠しながら吐き出そうとするも……
 			PRINTFORMW 「げほっ……うえぇ……ッ！はっ……はぁ……はぁっ……」
-			PRINTFORMW 喉に舌に歯に絡みつき、いつもの余裕は一瞬だけ消え去り……。
-			PRINTFORMW と幽々子は扇子で口元を隠し……えづきながらあなたの方を見つめます……。
+			PRINTFORMDW 喉に舌に歯に絡みつき、いつもの余裕は一瞬だけ消え去り……。
+			PRINTFORMDW と幽々子は扇子で口元を隠し……えづきながらあなたの方を見つめます……。
 		;濃厚精液＆精液中毒高精飲
 		ELSEIF ARG:1 == 6
 			PRINTFORMW 「んっ！？！？」
-			PRINTFORMW 幽々子は唐突に口内に注がれた濃厚な子種汁の感覚に驚き、扇子で口元を隠し……。
+			PRINTFORMDW 幽々子は唐突に口内に注がれた濃厚な子種汁の感覚に驚き、扇子で口元を隠し……。
 			PRINTFORMW 「……ごくっ……んんっ%UNICODE(0x2665) *1%」と音を立てながらゆっくりと下品な液体を飲もうとするも。
 				SELECTCASE RAND:3
 					CASE 2
 						PRINTFORMW （こっ……濃いっ%UNICODE(0x2665) *1%……すっごい苦みも……味もすごくて……私の舌でも処理しきれない……ッ%UNICODE(0x2665) *1%）
 						PRINTFORMW （喉に絡みついて……だめっ……%UNICODE(0x2665) *1%頭がぼうっと……%UNICODE(0x2665) *1%　もっと……もっと欲しい……%UNICODE(0x2665) *1%）
-						EXP:精飲経験 += 1
+						CALL AddEXP("精飲経験", TARGET, 1)
 					CASE 1
 						PRINTFORMW （どんなにごり酒よりも……美味しい%UNICODE(0x2665) *1%　この喉に絡みつく感覚も微量にある甘さも……体液なのに……すごいッ%UNICODE(0x2665) *1%）
 						PRINTFORMW （飲みたい……もっと……もっと食べたい……%UNICODE(0x2665) *1%）
-						EXP:精飲経験 += 2
+						CALL AddEXP("精飲経験", TARGET, 2)
 					CASE 0
 						PRINTFORMW （これっ……コレ好きっ……%UNICODE(0x2665) *1%　身体がカッとなって……喉に絡みついて……鼻から喉奥に突き抜ける濃厚な味……ッ%UNICODE(0x2665) *1%）
 						PRINTFORMW （好きっ……好きッ……%UNICODE(0x2665) *1%　おなか……胃にガツンと来て、おなかが満たされて……気持ちいい……ッ%UNICODE(0x2665) *1%）
-						EXP:精飲経験 += 3
+						CALL AddEXP("精飲経験", TARGET, 3)
 				ENDSELECT
 			PRINTFORMW 「っ―――――っ……－－－－－－ッ%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%……」
-			PRINTFORMW と幽々子は扇子で口元を隠しながらも……味に集中しすぎていて体を震わせていました。
+			PRINTFORMDW と幽々子は扇子で口元を隠しながらも……味に集中しすぎていて体を震わせていました。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2153,17 +2157,17 @@ IF LOCAL
 		;通常ぬぐい取り
 		ELSEIF ARG:1 == 2
 			PRINTFORMW 「……んっ」
-			PRINTFORMW 幽々子は顔面にへばりついた精液に気がつくと、それを取り乱すことなく
+			PRINTFORMDW 幽々子は顔面にへばりついた精液に気がつくと、それを取り乱すことなく
 			PRINTFORMW 「私のかわいい顔に変な臭いがついちゃいそうね～」
-			PRINTFORMW 少し高価そうなハンカチでぬぐい、ハンカチごと捨てました
+			PRINTFORMDW 少し高価そうなハンカチでぬぐい、ハンカチごと捨てました
 		;顔射精液舐めとり
 		ELSEIF ARG:1 == 3
 			PRINTFORMW 「……んっ……ふーん……」
-			PRINTFORMW 幽々子は顔面にへばりついた精液に気がつくと、それを取り乱すことなく
+			PRINTFORMDW 幽々子は顔面にへばりついた精液に気がつくと、それを取り乱すことなく
 			PRINTFORMW 「私のかわいい顔に変な臭いがついちゃいそうね～」
-			PRINTFORMW 少し高価そうなハンカチでぬぐい、ハンカチを……
+			PRINTFORMDW 少し高価そうなハンカチでぬぐい、ハンカチを……
 			PRINTFORMW 「ぺろっ……%UNICODE(0x2665) *1%」
-			PRINTFORMW 口元に近づけ舐め取りました。
+			PRINTFORMDW 口元に近づけ舐め取りました。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2176,17 +2180,17 @@ IF LOCAL
 		;ぬぐい取り
 		IF ARG:1 == 1
 			PRINTFORMW 「……んっ」
-			PRINTFORMW 幽々子は手元にへばりついた精液に気がつくと、それを取り乱すことなく
+			PRINTFORMDW 幽々子は手元にへばりついた精液に気がつくと、それを取り乱すことなく
 			PRINTFORMW 「亡霊の大事な手に変な臭いがついちゃうわね～」
-			PRINTFORMW 少し高価そうなハンカチでぬぐい、ハンカチごと捨てました
+			PRINTFORMDW 少し高価そうなハンカチでぬぐい、ハンカチごと捨てました
 		;舐めとり
 		ELSEIF ARG:1 == 2
 			PRINTFORMW 「……んっ……ふーん……」
-			PRINTFORMW 幽々子は手元にへばりついた精液に気がつくと、それを取り乱すことなく
+			PRINTFORMDW 幽々子は手元にへばりついた精液に気がつくと、それを取り乱すことなく
 			PRINTFORMW 「亡霊の大事な手に変な臭いがついちゃうわね～」
-			PRINTFORMW 少し高価そうなハンカチでぬぐい、ハンカチを……
+			PRINTFORMDW 少し高価そうなハンカチでぬぐい、ハンカチを……
 			PRINTFORMW 「ぺろっ……%UNICODE(0x2665) *1%」
-			PRINTFORMW 口元に近づけ舐め取りました。
+			PRINTFORMDW 口元に近づけ舐め取りました。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2199,13 +2203,13 @@ IF LOCAL
 		;Ａ感覚2以下
 		IF ARG:1 == 1
 			PRINTFORMW 「ん～っ？　あ～っ出されちゃったわね～……」
-			PRINTFORMW ふぅ……とため息を吐くもろくに反応を見せずに歩き続けます。
+			PRINTFORMDW ふぅ……とため息を吐くもろくに反応を見せずに歩き続けます。
 		;ソレ以外
 		ELSEIF ARG:1 == 2
 			PRINTFORMW 「……ッんっ%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はアナルに何かを注がれた快感に気づくとドキドキと胸を鳴らし。お尻を抑える。
+			PRINTFORMDW 幽々子はアナルに何かを注がれた快感に気づくとドキドキと胸を鳴らし。お尻を抑える。
 			PRINTFORMW 「……また何かされちゃったわ……や～ねぇ～」
-			PRINTFORMW と足をプルプルと震わせながらも歩き続ける。
+			PRINTFORMDW と足をプルプルと震わせながらも歩き続ける。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2216,9 +2220,9 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 8
 		PRINTFORMW 「……いっ！？」
-		PRINTFORMW 幽々子は下腹部の鈍痛に顔をしかめると
+		PRINTFORMDW 幽々子は下腹部の鈍痛に顔をしかめると
 		PRINTFORMW 「……こんなふうに奪われるのねぇ……」
-		PRINTFORMW 下半身から滴り落ちる血を見て、ため息を吐くも、幽々子は歩き続けた。
+		PRINTFORMDW 下半身から滴り落ちる血を見て、ため息を吐くも、幽々子は歩き続けた。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2230,22 +2234,22 @@ IF LOCAL
 		;非処女膣内射精ピルなし
 		IF ARG:1 == 1
 			PRINTFORMW 「……んっ！！」
-			PRINTFORMW ドクンドクンと……注がれた精液が膣内で轟く。
+			PRINTFORMDW ドクンドクンと……注がれた精液が膣内で轟く。
 			PRINTFORMW 「……なるほど、そう言うことね」
-			PRINTFORMW 幽々子はあなたの方を一瞬見た後……ため息を吐き歩き始める。
+			PRINTFORMDW 幽々子はあなたの方を一瞬見た後……ため息を吐き歩き始める。
 		;非処女膣内射精ピルあり
 		ELSEIF ARG:1 == 2
 			PRINTFORMW 「……んっ！！」
-			PRINTFORMW ドクンドクンと……注がれた精液が膣内で轟く。
+			PRINTFORMDW ドクンドクンと……注がれた精液が膣内で轟く。
 			PRINTFORMW 「……まぁこういうこともあろうかと、んっ%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はあなたの方を一瞬見た後……見せつけるようにピルを飲み吐き歩き始める。
+			PRINTFORMDW 幽々子はあなたの方を一瞬見た後……見せつけるようにピルを飲み吐き歩き始める。
 		;処女膣内射精
 		ELSEIF ARG:1 == 3
-		PRINTFORMW 「……いっ！？」
-		PRINTFORMW 幽々子は下腹部の鈍痛に顔をしかめると
-		PRINTFORMW 「……こんなふうに奪われるのねぇ……」
-		PRINTFORMW 下半身から滴り落ちる精液と血を見て、ため息を吐くも、幽々子は歩き始める
-		PRINTFORMW 「まぁ、退屈じゃなかったわ」
+			PRINTFORMW 「……いっ！？」
+			PRINTFORMDW 幽々子は下腹部の鈍痛に顔をしかめると
+			PRINTFORMW 「……こんなふうに奪われるのねぇ……」
+			PRINTFORMDW 下半身から滴り落ちる精液と血を見て、ため息を吐くも、幽々子は歩き始める
+			PRINTFORMW 「まぁ、退屈じゃなかったわ」
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2372,44 +2376,44 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 1
 		IF CFLAG:318 == 1
 			PRINTFORMW 「……明日までに謝罪の言葉を準備しなさ～い」
-			PRINTFORMW と幽々子はぷんぷん怒りながら帰路についた。
+			PRINTFORMDW と幽々子はぷんぷん怒りながら帰路についた。
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「それじゃ～ね、先に帰ってるわよ～うふふっ～♪」
-			PRINTFORMW 幽々子はそう言うとゆっくり、あなたを愛おしそうに見つめながらサーっと消えていった。
+			PRINTFORMDW 幽々子はそう言うとゆっくり、あなたを愛おしそうに見つめながらサーっと消えていった。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「それじゃ～ね、先に帰るわ～♪」
-			PRINTFORMW 幽々子はそう言うと手をひらひらしながら、サーっと消えていった。
+			PRINTFORMDW 幽々子はそう言うと手をひらひらしながら、サーっと消えていった。
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「さ～よ～う～な～ら～また明日もたくさんお話しましょ～」
-			PRINTFORMW 幽々子はそう言うと手をひらひら振りながらサーっと消えていった。
+			PRINTFORMDW 幽々子はそう言うと手をひらひら振りながらサーっと消えていった。
 		ELSE
 			PRINTFORMW 「さ～よ～う～な～ら～」
-			PRINTFORMW 幽々子はうらめしや～のイントネーションでそう言うとサーっと消えていった。
+			PRINTFORMDW 幽々子はうらめしや～のイントネーションでそう言うとサーっと消えていった。
 		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;デート中帰宅
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 =1
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		IF CFLAG:318 == 1
 			PRINTFORMW 「……明日までに謝罪の言葉を準備しなさ～い」
-			PRINTFORMW と幽々子はぷんぷん怒りながら帰路についた。
+			PRINTFORMDW と幽々子はぷんぷん怒りながら帰路についた。
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「それじゃ～ね、先に帰ってるわよ～うふふっ～……」
-			PRINTFORMW 幽々子はそう言うとゆっくり、あなたを愛おしそうに見つめながら付与付与と浮きながら部屋へと帰った。
+			PRINTFORMDW 幽々子はそう言うとゆっくり、あなたを愛おしそうに見つめながら付与付与と浮きながら部屋へと帰った。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「それじゃ～ね、先に帰るわ～♪」
-			PRINTFORMW 幽々子はそう言うと手をひらひらしながら、サーっと消えていった。と思ったらパッと現れ
+			PRINTFORMDW 幽々子はそう言うと手をひらひらしながら、サーっと消えていった。と思ったらパッと現れ
 			PRINTFORMW 「またデートしましょっ♪」と言い残して消えた
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「さ～よ～う～な～ら～また明日もお出かけしましょ～」
-			PRINTFORMW 幽々子はそう言うと手をひらひら振りながらサーっと消えていった。
+			PRINTFORMDW 幽々子はそう言うと手をひらひら振りながらサーっと消えていった。
 		ELSE
 			PRINTFORMW 「さ～よ～う～な～ら～、楽しかったわ～」
-			PRINTFORMW 幽々子はうらめしや～のイントネーションでそう言うとサーっと消えていった。
+			PRINTFORMDW 幽々子はうらめしや～のイントネーションでそう言うとサーっと消えていった。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2421,20 +2425,20 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 3
 		IF CFLAG:318 == 1
 			PRINTFORMW 「……見送りできるくらいなら謝ったらどうかしら？」
-			PRINTFORMW 幽々子は怒気を含めた声を出し、あなたの見送られながらプンプンと消えていく。
+			PRINTFORMDW 幽々子は怒気を含めた声を出し、あなたの見送られながらプンプンと消えていく。
 		ELSEIF TALENT:恋人
 			PRINTFORMW 「あら？見送り？」
 			PRINTFORMW 「……うふふっ優しいのね、ありがとう……でもここまででいいわ%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
+			PRINTFORMDW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
 		ELSEIF TALENT:恋慕
 			PRINTFORMW 「うふふっ……どうせなら家までどう……？　ダメ？ざ～んね～ん」
-			PRINTFORMW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
+			PRINTFORMDW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
 		ELSEIF TALENT:思慕
 			PRINTFORMW 「じゃあ、私はここで……ありがとうねっ♪」
-			PRINTFORMW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
+			PRINTFORMDW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
 		ELSE
 			PRINTFORMW 「うふっふっ女の子の扱いわかってるわね～」
-			PRINTFORMW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
+			PRINTFORMDW 幽々子はそう言うとあなたに手を振りながらさーっと消えて行った。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2531,70 +2535,70 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		IF FLAG:なりきり == 23
-			PRINTFORMW 幽々子は親友である紫と一緒にゆっくり会談をしていました。
+			PRINTFORMDW 幽々子は親友である紫と一緒にゆっくり会談をしていました。
 			PRINTFORMW 「……それでね……%CALLNAME:MASTER%がねっ……」
-			PRINTFORMW また始まったとあなた呆れるながらも従者として……自分の話を楽しそうに語られるのは素直にうれしかった。
-			PRINTFORMW その後従者は茶菓子を置いた後部屋を後にし、仲のよすぎる主人と友人を二人っきりにする。
-			PRINTFORMW 『……最近妖夢の話ばかりねぇ』
+			PRINTFORMDW また始まったとあなた呆れるながらも従者として……自分の話を楽しそうに語られるのは素直にうれしかった。
+			PRINTFORMDW その後従者は茶菓子を置いた後部屋を後にし、仲のよすぎる主人と友人を二人っきりにする。
+			PRINTFORMDW 『……最近妖夢の話ばかりねぇ』
 			PRINTFORMW 「ご自慢の庭師で従者です、またポンコツなところもあるけれど……本当にいい子よ」
-			PRINTFORMW と大きな大福を頬ぶりながら幽々子は言うと、また小一時間くらい%CALLNAME:MASTER%の話しを続ける
-			PRINTFORMW 『ちょっと、妬いちゃいそうね』
+			PRINTFORMDW と大きな大福を頬ぶりながら幽々子は言うと、また小一時間くらい%CALLNAME:MASTER%の話しを続ける
+			PRINTFORMDW 『ちょっと、妬いちゃいそうね』
 			PRINTFORMW 「うふふっ、ごめんね紫、浮気しちゃうわ～っ%UNICODE(0x2665) *1%」
-			PRINTFORMW 『……幽々子がこんな顔をするなんて……』
-			PRINTFORMW お互いに気にかけるような機会があり、ますます興味深くなっている。
-			PRINTFORMW どういう意味？　と言いたげに首を横に傾げる幽々子……。口に出さないのは、出すまでもないとわかっているからだ。
-			PRINTFORMW 幽々子は自分で演じるほど初心でもなければ鈍くもない。自分の心に正直で、だからこそ。
+			PRINTFORMDW 『……幽々子がこんな顔をするなんて……』
+			PRINTFORMDW お互いに気にかけるような機会があり、ますます興味深くなっている。
+			PRINTFORMDW どういう意味？　と言いたげに首を横に傾げる幽々子……。口に出さないのは、出すまでもないとわかっているからだ。
+			PRINTFORMDW 幽々子は自分で演じるほど初心でもなければ鈍くもない。自分の心に正直で、だからこそ。
 			PRINTFORMW 「どうしたら……いいのかしらね？」
-			PRINTFORMW だからこそ、どうしたらいいのか、この気持ちをどう処理するべきか、悩む時間も多かった。
-			PRINTFORMW 『それはあなたが決める事よ、私が口出していい事じゃないわ？』
+			PRINTFORMDW だからこそ、どうしたらいいのか、この気持ちをどう処理するべきか、悩む時間も多かった。
+			PRINTFORMDW 『それはあなたが決める事よ、私が口出していい事じゃないわ？』
 			PRINTFORMW 「やぁ～ん意地悪～……紫っていつもそうよね～……」
-			PRINTFORMW 『仕方ないじゃない、あなたの悩みって、いつもいつも一番難しい問題ばかりだもの』
-			PRINTFORMW くすくすと笑う幽々子。彼女は紫の目をじっと見つめ、大きな笑みを扇子で隠しながら問いかける。
+			PRINTFORMDW 『仕方ないじゃない、あなたの悩みって、いつもいつも一番難しい問題ばかりだもの』
+			PRINTFORMDW くすくすと笑う幽々子。彼女は紫の目をじっと見つめ、大きな笑みを扇子で隠しながら問いかける。
 			PRINTFORMW 「紫は生前の私と、今の私どっちが好き？」
-			PRINTFORMW 『ほら、そう言うところよ全く、ふぅ……あの子も苦労するでしょうね』
-			PRINTFORMW 『あなたが好きよ……嘘偽りなく今昔関係なく』
-			PRINTFORMW 紫はそう言うと、幽々子を優しく抱き留め、ます。幽々子はその際乙女のような顔で微笑むも、その顔は次第に
+			PRINTFORMDW 『ほら、そう言うところよ全く、ふぅ……あの子も苦労するでしょうね』
+			PRINTFORMDW 『あなたが好きよ……嘘偽りなく今昔関係なく』
+			PRINTFORMDW 紫はそう言うと、幽々子を優しく抱き留め、ます。幽々子はその際乙女のような顔で微笑むも、その顔は次第に
 			PRINTFORMW 「……%UNICODE(0x2665) *1%……っ……ありがとう紫、でもごめんなさい……私は……」
-			PRINTFORMW 紫は顔を扇子で隠す幽々子の手を下げさせ、その顔を優しく撫でた後……
-			PRINTFORMW 『いいのよ、それがあなたの選択なら親友として応援してあげるわ』
-			PRINTFORMW 幽々子はそう言われると、笑顔ながら涙を流しこくんと頷く。
-			PRINTFORMW 『でも応援だけ、私のかわいい幽々子を取られちゃったもの、後は二人の問題……残酷だけれどよく考える事ね』
+			PRINTFORMDW 紫は顔を扇子で隠す幽々子の手を下げさせ、その顔を優しく撫でた後……
+			PRINTFORMDW 『いいのよ、それがあなたの選択なら親友として応援してあげるわ』
+			PRINTFORMDW 幽々子はそう言われると、笑顔ながら涙を流しこくんと頷く。
+			PRINTFORMDW 『でも応援だけ、私のかわいい幽々子を取られちゃったもの、後は二人の問題……残酷だけれどよく考える事ね』
 			PRINTFORMW 「うん、私頑張るわねっ♪」
-			PRINTFORMW と幽々子は目に涙を浮かべながらも、ニコニコと微笑み、会話は続いた。
-			PRINTFORMW 半霊の従者は、ただただ静かに主人とその友人の会話を壁越しに聞いて胸を鳴らしていた。
+			PRINTFORMDW と幽々子は目に涙を浮かべながらも、ニコニコと微笑み、会話は続いた。
+			PRINTFORMDW 半霊の従者は、ただただ静かに主人とその友人の会話を壁越しに聞いて胸を鳴らしていた。
 		;ELSEIF FLAG:なりきり == 26
 		ELSE
-			PRINTFORMW 幽々子は親友である紫と一緒にゆっくり会談をしていました。
+			PRINTFORMDW 幽々子は親友である紫と一緒にゆっくり会談をしていました。
 			PRINTFORMW 「……それでね……%CALLNAME:MASTER%がねっ……」
-			PRINTFORMW また始まったと妖夢は呆れるも従者としては主人の楽しそうな姿には素直にうれしかった。
-			PRINTFORMW その後従者は茶菓子を置いた後部屋を後にし、仲のよすぎる主人と友人を二人っきりにする。
-			PRINTFORMW 『……幽々子に友人ができるとはねぇ』
+			PRINTFORMDW また始まったと妖夢は呆れるも従者としては主人の楽しそうな姿には素直にうれしかった。
+			PRINTFORMDW その後従者は茶菓子を置いた後部屋を後にし、仲のよすぎる主人と友人を二人っきりにする。
+			PRINTFORMDW 『……幽々子に友人ができるとはねぇ』
 			PRINTFORMW 「なぁに？積極的に作らないだけで、別に多い方よ～？」
-			PRINTFORMW と大きな大福を頬ぶりながら幽々子は言うと、また小一時間くらい%CALLNAME:MASTER%の話しを続ける
-			PRINTFORMW 『ちょっと、妬いちゃいそうね』
+			PRINTFORMDW と大きな大福を頬ぶりながら幽々子は言うと、また小一時間くらい%CALLNAME:MASTER%の話しを続ける
+			PRINTFORMDW 『ちょっと、妬いちゃいそうね』
 			PRINTFORMW 「うふふっ、ごめんね紫、浮気しちゃうわ～っ……」
-			PRINTFORMW 『……幽々子がこんな顔をするなんて……』
-			PRINTFORMW お互いに気にかけるような機会があり、ますます興味深くなっている。
-			PRINTFORMW どういう意味？　と言いたげに首を横に傾げる幽々子……。口に出さないのは、出すまでもないとわかっているからだ。
-			PRINTFORMW 幽々子は自分で演じるほど初心でもなければ鈍くもない。自分の心に正直で、だからこそ。
+			PRINTFORMDW 『……幽々子がこんな顔をするなんて……』
+			PRINTFORMDW お互いに気にかけるような機会があり、ますます興味深くなっている。
+			PRINTFORMDW どういう意味？　と言いたげに首を横に傾げる幽々子……。口に出さないのは、出すまでもないとわかっているからだ。
+			PRINTFORMDW 幽々子は自分で演じるほど初心でもなければ鈍くもない。自分の心に正直で、だからこそ。
 			PRINTFORMW 「どうしたら……いいのかしらね？」
-			PRINTFORMW だからこそ、どうしたらいいのか、この気持ちをどう処理するべきか、悩む時間も多かった。
-			PRINTFORMW 『それはあなたが決める事よ、私が口出していい事じゃないわ？』
+			PRINTFORMDW だからこそ、どうしたらいいのか、この気持ちをどう処理するべきか、悩む時間も多かった。
+			PRINTFORMDW 『それはあなたが決める事よ、私が口出していい事じゃないわ？』
 			PRINTFORMW 「やぁ～ん意地悪～……紫っていつもそうよね～……」
-			PRINTFORMW 『仕方ないじゃない、あなたの悩みって、いつもいつも一番難しい問題ばかりだもの』
-			PRINTFORMW くすくすと笑う幽々子。彼女は紫の目をじっと見つめ、大きな笑みを扇子で隠しながら問いかける。
+			PRINTFORMDW 『仕方ないじゃない、あなたの悩みって、いつもいつも一番難しい問題ばかりだもの』
+			PRINTFORMDW くすくすと笑う幽々子。彼女は紫の目をじっと見つめ、大きな笑みを扇子で隠しながら問いかける。
 			PRINTFORMW 「紫は生前の私と、今の私どっちが好き？」
-			PRINTFORMW 『ほら、そう言うところよ全く、ふぅ……その%CALLNAME:MASTER%も苦労するでしょうね』
-			PRINTFORMW 『あなたが好きよ……嘘偽りなく生前今関係なく』
-			PRINTFORMW 紫はそう言うと、幽々子を優しく抱き留め、ます。幽々子はその際乙女のような顔で微笑むも、その顔は次第に
+			PRINTFORMDW 『ほら、そう言うところよ全く、ふぅ……その%CALLNAME:MASTER%も苦労するでしょうね』
+			PRINTFORMDW 『あなたが好きよ……嘘偽りなく生前今関係なく』
+			PRINTFORMDW 紫はそう言うと、幽々子を優しく抱き留め、ます。幽々子はその際乙女のような顔で微笑むも、その顔は次第に
 			PRINTFORMW 「……%UNICODE(0x2665) *1%……っ……ありがとう紫、でもごめんなさい……私は……」
-			PRINTFORMW 紫は顔を扇子で隠す幽々子の手を下げさせ、その顔を優しく撫でた後……
-			PRINTFORMW 『いいのよ、それがあなたの選択なら親友として応援してあげるわ』
-			PRINTFORMW 幽々子はそう言われると、笑顔ながら涙を流しこくんと頷く。
-			PRINTFORMW 『でも応援だけ、私のかわいい幽々子を取られちゃったもの、後は二人の問題……残酷だけれどよく考える事ね』
+			PRINTFORMDW 紫は顔を扇子で隠す幽々子の手を下げさせ、その顔を優しく撫でた後……
+			PRINTFORMDW 『いいのよ、それがあなたの選択なら親友として応援してあげるわ』
+			PRINTFORMDW 幽々子はそう言われると、笑顔ながら涙を流しこくんと頷く。
+			PRINTFORMDW 『でも応援だけ、私のかわいい幽々子を取られちゃったもの、後は二人の問題……残酷だけれどよく考える事ね』
 			PRINTFORMW 「うん、私頑張るわねっ♪」
-			PRINTFORMW と幽々子は目に涙を浮かべながらも、ニコニコと微笑み、会話は続いた。
-			PRINTFORMW 半霊の従者は、ただただ静かに主人とその友人の会話を壁越しに聞いていた。
+			PRINTFORMDW と幽々子は目に涙を浮かべながらも、ニコニコと微笑み、会話は続いた。
+			PRINTFORMDW 半霊の従者は、ただただ静かに主人とその友人の会話を壁越しに聞いていた。
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2604,13 +2608,13 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		PRINTFORMW 甘い甘い大福を頬ぶりながら幽々子はニコニコと笑顔で西行妖の咲いていない桜を見つめる
+		PRINTFORMDW 甘い甘い大福を頬ぶりながら幽々子はニコニコと笑顔で西行妖の咲いていない桜を見つめる
 		PRINTFORMW 「……%CALLNAME:MASTER%～あっ……今いないんだった」
-		PRINTFORMW %CALLNAME:MASTER%の名前を呼んでしまい、いつの間にかあなたが横にいることが当たり前だと思うようになっていました。
+		PRINTFORMDW %CALLNAME:MASTER%の名前を呼んでしまい、いつの間にかあなたが横にいることが当たり前だと思うようになっていました。
 		PRINTFORMW 「うふふっ、これはもうお友達と呼んでいいわよね～♪」
-		PRINTFORMW はた迷惑な亡霊に好んで語り掛けてくれるような存在、幽々子は気づかぬうちにそんな存在に心を許してしまっていた。
+		PRINTFORMDW はた迷惑な亡霊に好んで語り掛けてくれるような存在、幽々子は気づかぬうちにそんな存在に心を許してしまっていた。
 		PRINTFORMW 「それならもっと、悪戯してもいいわよね～っ♪」
-		PRINTFORMW と幽々子はるんるん笑顔で大福の残りを頬張った。
+		PRINTFORMDW と幽々子はるんるん笑顔で大福の残りを頬張った。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2619,11 +2623,11 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-		PRINTFORMW 幽々子は火照った体を自分で慰めていた……。
+		PRINTFORMDW 幽々子は火照った体を自分で慰めていた……。
 		PRINTFORMW 「……%CALLNAME:MASTER%……%CALLNAME:MASTER%……%UNICODE(0x2665) *1%っ！！！」
-		PRINTFORMW 体を上気させ、亡霊は熱された体をくねらせ、その胸を慰めながら、亡霊らしかぬ肉厚な体からどっと汗を流す。
-		PRINTFORMW 生命などないはずのその霊体の身体は……激しく性を求め、愛欲を求めてしまう……。
-		PRINTFORMW %CALLNAME:MASTER%だけが与えられる、濃厚で、性臭い、甘い感覚……。
+		PRINTFORMDW 体を上気させ、亡霊は熱された体をくねらせ、その胸を慰めながら、亡霊らしかぬ肉厚な体からどっと汗を流す。
+		PRINTFORMDW 生命などないはずのその霊体の身体は……激しく性を求め、愛欲を求めてしまう……。
+		PRINTFORMDW %CALLNAME:MASTER%だけが与えられる、濃厚で、性臭い、甘い感覚……。
 		PRINTFORMW 「……ウフッ……あ～あ……っ%UNICODE(0x2665) *1%　私これで終わっちゃった%UNICODE(0x2665) *1%　完全に……%CALLNAME:MASTER%のモノになっちゃった……%UNICODE(0x2665) *1%」
 		RETURN 1
 	ENDIF
@@ -2633,13 +2637,13 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
-		PRINTFORMW 幽々子はキュンキュンと腹を撫で……どくん……どくんと普段は鳴らない鼓動を鳴らす。
+		PRINTFORMDW 幽々子はキュンキュンと腹を撫で……どくん……どくんと普段は鳴らない鼓動を鳴らす。
 		PRINTFORMW 「……紫ぃ……妖夢ぅ……助けて私……私もう逃げられなくなっちゃった……本当に悪い女に……なっちゃった」
-		PRINTFORMW 生命などないはずのその霊体の身体は……激しく性を求め、愛欲を求めてしまう……。
-		PRINTFORMW %CALLNAME:MASTER%にその淫靡すぎる体だけでなく、心さえも……掌握されてしまっていた。
-		PRINTFORMW 心だけの存在である幽々子は夜な夜な体を慰め続け、あなたを求めては桜味の息を吐く。
+		PRINTFORMDW 生命などないはずのその霊体の身体は……激しく性を求め、愛欲を求めてしまう……。
+		PRINTFORMDW %CALLNAME:MASTER%にその淫靡すぎる体だけでなく、心さえも……掌握されてしまっていた。
+		PRINTFORMDW 心だけの存在である幽々子は夜な夜な体を慰め続け、あなたを求めては桜味の息を吐く。
 		PRINTFORMW 「助けて……助けてぇ……ッんっ……おぉっ%UNICODE(0x2665) *1%」
-		PRINTFORMW 幽々子の助けを乞う叫びは誰にも響くことなく……己の喘ぎ声にかき消された……。
+		PRINTFORMDW 幽々子の助けを乞う叫びは誰にも響くことなく……己の喘ぎ声にかき消された……。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2648,11 +2652,11 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
-		PRINTFORMW 幽々子はルンルンとした笑顔のまま肌を煌めかせていた。
+		PRINTFORMDW 幽々子はルンルンとした笑顔のまま肌を煌めかせていた。
 		PRINTFORMW 「……うふふっ、次会えるのは何時かしらね～？」
-		PRINTFORMW %CALLNAME:MASTER%の名をつぶやく美女は寝巻の姿で、鏡に映る自分を見つめる。
+		PRINTFORMDW %CALLNAME:MASTER%の名をつぶやく美女は寝巻の姿で、鏡に映る自分を見つめる。
 		PRINTFORMW 「%CALLNAME:MASTER%……エッチも上手で話も面白いし、素敵よねぇ～うふふっ♪　これでもう少しムードがあったら……」
-		PRINTFORMW とはいうものの、彼女はまだあなたの事は友達としか見ておらず……とてもじゃありませんが恋愛対象としては微妙なようです。
+		PRINTFORMDW とはいうものの、彼女はまだあなたの事は友達としか見ておらず……とてもじゃありませんが恋愛対象としては微妙なようです。
 		PRINTFORMW 「まっ、私はそれでもかまわないんだけれどね～うふふっ！」
 		RETURN 1
 	ENDIF
@@ -2890,10 +2894,10 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		IF TALENT:恋人
-				PRINTFORMW 「あらお風呂？　うふふっかわいい恋人と一緒に入りましょうか～♪」
-				PRINTFORMW 「もちろん……背中流してあげるわね？」
+			PRINTFORMW 「あらお風呂？　うふふっかわいい恋人と一緒に入りましょうか～♪」
+			PRINTFORMW 「もちろん……背中流してあげるわね？」
 		ELSEIF TALENT:恋慕
-				PRINTFORMW 「あらあら変態さん、私と一緒にお風呂入りたいだなんて大胆ねぇ……うふふっ！」
+			PRINTFORMW 「あらあら変態さん、私と一緒にお風呂入りたいだなんて大胆ねぇ……うふふっ！」
 		ELSE
 			PRINTFORMW 「一緒にお風呂～？　う～んそんなにお胸に触りたかったのかしら～いいわよ～？」
 		ENDIF
@@ -2922,10 +2926,10 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTFORMW 「……子供……できちゃったわね、うふふっ！」
-		PRINTFORMW と心からの幸せそうな彼女を見て、あなたは安心する。
-		PRINTFORMW あなたの子供を本気で楽しみにしており……あなたに軽く甘えるように額をこすりつける。
+		PRINTFORMDW と心からの幸せそうな彼女を見て、あなたは安心する。
+		PRINTFORMDW あなたの子供を本気で楽しみにしており……あなたに軽く甘えるように額をこすりつける。
 		PRINTFORMW 「……あなたと私の子供よ、きっと……きっと元気に育つわ」
-		PRINTFORMW 幽々子は優しく腹を撫で、優しい笑顔を見せてくれました。
+		PRINTFORMDW 幽々子は優しく腹を撫で、優しい笑顔を見せてくれました。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2935,10 +2939,10 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		PRINTFORMW 「……子供……できちゃった……いっいいのか？しら？」
-		PRINTFORMW と最初は大きくなり始める腹を優しくなでる幽々子……困惑と半分恐怖にも似た表情を見せる彼女。
-		PRINTFORMW ……しかしやがて彼女はあなたの方を上向くと。
+		PRINTFORMDW と最初は大きくなり始める腹を優しくなでる幽々子……困惑と半分恐怖にも似た表情を見せる彼女。
+		PRINTFORMDW ……しかしやがて彼女はあなたの方を上向くと。
 		PRINTFORMW 「……元気な子供を育てましょうか？」
-		PRINTFORMW 困惑交じりではあるも、今まで見たことのない母親のような表情であなたを見つめました。
+		PRINTFORMDW 困惑交じりではあるも、今まで見たことのない母親のような表情であなたを見つめました。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2948,10 +2952,10 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORMW 「亡霊でも……子供ってできるのね……」
-		PRINTFORMW と最初は大きくなり始める腹を優しくなでる幽々子……その表情は何を考えているのかはわかりませんでした。
-		PRINTFORMW ……しかし
+		PRINTFORMDW と最初は大きくなり始める腹を優しくなでる幽々子……その表情は何を考えているのかはわかりませんでした。
+		PRINTFORMDW ……しかし
 		PRINTFORMW 「うれしいっ……」
-		PRINTFORMW と聞こえるか聞こえないかの声量で彼女はつぶやきました。
+		PRINTFORMDW と聞こえるか聞こえないかの声量で彼女はつぶやきました。
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2988,9 +2992,9 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTFORMW 「ふふっ、パパでちゅよ～っ」
-		PRINTFORMW 幽々子は生まれたばかりの我が子に母乳を与えていました。
+		PRINTFORMDW 幽々子は生まれたばかりの我が子に母乳を与えていました。
 		PRINTFORMW 「私達のかわいい赤ちゃん……っうふふっ%UNICODE(0x2665) *1%」
-		PRINTFORMW この世で一番幸せな女です、と言わんばかりに幽々子は上気した顔であなたに微笑みました
+		PRINTFORMDW この世で一番幸せな女です、と言わんばかりに幽々子は上気した顔であなたに微笑みました
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -3000,7 +3004,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		PRINTFORMW 「うふふっ、『パパ』が来ましたよ～」
-		PRINTFORMW 幽々子は生まれたばかりの我が子に母乳を与えていました。
+		PRINTFORMDW 幽々子は生まれたばかりの我が子に母乳を与えていました。
 		PRINTFORMW 「ちゃ～んとあなたにも責任を取ってもらうわね～」
 		PRINTFORMW 「うふふっ恋人がいても放さないわよ？　ねっ『パパ』%UNICODE(0x2665) *1%」
 		RETURN 1
@@ -3012,7 +3016,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORMW 「じゃ～ん、ママを孕ませた悪い狼さんですよ～」
-		PRINTFORMW 幽々子は生まれたばかりの我が子に母乳を与えていました。
+		PRINTFORMDW 幽々子は生まれたばかりの我が子に母乳を与えていました。
 		PRINTFORMW 「……私が育ててあげる……私の大事な大事な……赤ちゃん%UNICODE(0x2665) *1%」
 		RETURN 1
 	ENDIF
@@ -3050,7 +3054,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTFORMW 「……あらあら覗き～？　いやな趣味ね～」
-			PRINTFORMW 幽々子はそう言いながら、あなたをじっと睨みつけた。
+			PRINTFORMDW 幽々子はそう言いながら、あなたをじっと睨みつけた。
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
@@ -3071,7 +3075,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTFORMW 「……ふふっ%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はあなたの視線をむしろ極上とオカズとし、オナニーを続けた
+			PRINTFORMDW 幽々子はあなたの視線をむしろ極上とオカズとし、オナニーを続けた
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
@@ -3082,7 +3086,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTFORMW 「……あ～もうでてって～！」
-			PRINTFORMW 幽々子はオナニーを邪魔されご立腹でした。
+			PRINTFORMDW 幽々子はオナニーを邪魔されご立腹でした。
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
@@ -3093,7 +3097,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			PRINTFORMW 「……っ%UNICODE(0x2665) *1%」
-			PRINTFORMW 幽々子はくすくすと笑う口元を扇子で隠しながら招くジェスチャーであなたを誘いました。
+			PRINTFORMDW 幽々子はくすくすと笑う口元を扇子で隠しながら招くジェスチャーであなたを誘いました。
 			RETURN 1
 		ENDIF
 		;-------------------------------------------------
@@ -3313,7 +3317,7 @@ IF LOCAL
 		CASE 3
 		;パンツちょうだい
 		;記入チェック（=0, 非表示、1, 表示）
-		LOCAL:1 = 0
+		LOCAL:1 = 1
 		;-------------------------------------------------
 		IF LOCAL:1
 			SELECTCASE ARG:1

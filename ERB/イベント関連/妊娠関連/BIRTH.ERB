@@ -2,7 +2,7 @@
 #DIM CHILDNUM
 #DIM DYNAMIC INITCHILDNUM
 #DIM DYNAMIC CHILDCOUNT
-	;Custom code, make sure pregnancy is at least 1, set variables.
+	;make sure pregnancy is at least 1, set variables.
 CFLAG:ARG:WithChildCount = MAX(CFLAG:ARG:WithChildCount,1)
 PregnancyProgress:ARG:0 = MAX(PregnancyProgress:ARG:0,101)
 INITCHILDNUM = (CFLAG:ARG:子供人数+1) % MAXCHILD
@@ -12,7 +12,7 @@ CFLAG:ARG:BirthEventsCount++
 DRAWLINE
 $LOOP
 ;妊娠消去、出産経験、性別の決定、誕生日決定
-	;Custom code, reduce with child count and remove a pregnancy tracker once for each child.
+	;reduce with child count and remove a pregnancy tracker once for each child.
 CFLAG:ARG:WithChildCount -= 1
 CALL REMOVE_PREGNANCY_PROGRESS(ARG)
 EXP:ARG:出産経験 += 1
@@ -21,7 +21,7 @@ CFLAG:ARG:子供人数 ++
 CFLAG:MASTER:子供人数 ++
 CFLAG:ARG:育児人数 ++
 CFLAG:MASTER:育児人数 ++
-Qol_Info_Count_Array:ARG:Qol_Count_Birth ++ ;qol custom code
+Qol_Info_Count_Array:ARG:Qol_Count_Birth ++
 CHILDNUM = CFLAG:ARG:子供人数 % MAXCHILD
 SIF !(CFLAG:ARG:子供人数 % MAXCHILD)
 	CHILDNUM = MAXCHILD
@@ -34,27 +34,24 @@ CHILD_BIRTHDAY:ARG:CHILDNUM = DAY
 CHILD_BIRTHDATE:ARG:CHILDNUM = (DAY / 124 + (DAY % 124 ? 1 # 0)) * 1000
 CHILD_BIRTHDATE:ARG:CHILDNUM += DAY:2 * 100 + DAY:3
 CHILD_WEATHER:ARG:CHILDNUM = %GET_WEATHER()%
+
 IF CFLAG:ARG:無自覚妊娠
-	CALL KOJO_MESSAGE_SEND("EVENT",25,ARG,4,CHILDNUM)
 	CHILD_LOVE:ARG:CHILDNUM = -100
 ELSEIF TALENT:ARG:恋慕
-	CALL KOJO_MESSAGE_SEND("EVENT",25,ARG,1,CHILDNUM)
 	CHILD_LOVE:ARG:CHILDNUM = 300
 ELSEIF TALENT:ARG:思慕
-	CALL KOJO_MESSAGE_SEND("EVENT",25,ARG,2,CHILDNUM)
 	CHILD_LOVE:ARG:CHILDNUM = 200
 ELSE
-	CALL KOJO_MESSAGE_SEND("EVENT",25,ARG,3,CHILDNUM)
 	CHILD_LOVE:ARG:CHILDNUM = 100
 ENDIF
 
 SIF !CFLAG:ARG:無自覚妊娠 && ITEM:私達だけが知る哀嘆 == 1
 	CHILD_LOVE:ARG:CHILDNUM += 150
 
-	;Custom code, loop again if there are more children to be born.
+	;loop again if there are more children to be born.
 SIF CFLAG:ARG:WithChildCount && PregnancyProgress:ARG:0 > 100
 	GOTO LOOP
-	;Custom code, only send KOJO event once, differentiate live birth and hatching, and pass the number of the first child being born as ARG:1.
+	;only send KOJO event once, differentiate live birth and hatching, and pass the number of the first child being born as ARG:1.
 IF CFLAG:ARG:無自覚妊娠
 	LOCAL:1 = 4
 ELSEIF TALENT:ARG:恋慕
@@ -64,75 +61,75 @@ ELSEIF TALENT:ARG:思慕
 ELSE
 	LOCAL:1 = 3
 ENDIF
-IF TALENT:ARG:Nesting
+IF TALENT:ARG:NESTING
 	CALL KOJO_MESSAGE_SEND("EVENT",0,ARG,LOCAL:1,INITCHILDNUM,"HATCHING")
 ELSE
 	CALL KOJO_MESSAGE_SEND("EVENT",25,ARG,LOCAL:1,INITCHILDNUM)
 ENDIF
 
-;あらかじめ自立先を決めちゃう（自立するときにもっかい決める）
-CALL 自立先選定(ARG, CHILDNUM)
-IF FLAG:EGGNANCY && GROUPMATCH(TALENT:ARG:PregnancyType,2,3)
-	PRINTFORMW %CALLNAME:ARG%が卵を産むと、すぐに子供が孵りました
-ELSE
-	PRINTFORMW \@ TALENT:ARG:Nesting ? %CALLNAME:ARG%の卵が孵りました # %CALLNAME:ARG%は、%CALLNAME:MASTER%の子供を無事出産しました\@
-ENDIF
-PRINTFORMW \@ CHILD_SEX:ARG:CHILDNUM == 1 ? %CALLNAME:ARG%に似た元気な女の子 # %CALLNAME:MASTER%に似た元気な男の子 \@ です
-PRINTFORMW %CALLNAME:ARG%は産まれたばかりの赤ん坊を受け取ると、優しく抱きかかえ母乳を飲ませ始めた
-SIF TALENT:ARG:母性 == 0
-	PRINTFORMW %CALLNAME:ARG%は[母性]に目覚めた！
-PRINTL ******************************************************************
-PRINTFORML 第{CHILDNUM}子　母：%CALLNAME:ARG%　父：%CALLNAME:MASTER%
-PRINTFORML 　性別：\@ CHILD_SEX:ARG:CHILDNUM == 1 ? 女 # 男 \@
-PRINTFORM 誕生日：
-CALL PRINT_DATE(DAY)
-PRINTFORML  %FESTIVAL()% -%GET_WEATHER()%-
-;PRINTFORML 　身長：
-;PRINTFORML 　体重：
-;PRINTFORML 　種族：
-;PRINTFORML 髪の色：
-;PRINTFORML 目の色：
-PRINTL ******************************************************************
-
+	;separate loop to name all children, use LOCAL instead of CHILDNUM, account for pregnancy types.
+FOR LOCAL,INITCHILDNUM,INITCHILDNUM+CFLAG:ARG:LatestChildCount
+	;あらかじめ自立先を決めちゃう（自立するときにもっかい決める）
+	CALL 自立先選定(ARG, LOCAL)
+	IF FLAG:EGGNANCY && GROUPMATCH(TALENT:ARG:PREGNANCY_TYPE, PREGNANCY_EGGS, PREGNANCY_CLUTCH)
+		PRINTFORMW %CALLNAME:ARG%が卵を産むと、すぐに子供が孵りました
+	ELSE
+		PRINTFORMW \@ TALENT:ARG:NESTING ? %CALLNAME:ARG%の卵が孵りました # %CALLNAME:ARG%は、%CALLNAME:MASTER%の子供を無事出産しました\@
+	ENDIF
+	PRINTFORMW \@ CHILD_SEX:ARG:LOCAL == 1 ? %CALLNAME:ARG%に似た元気な女の子 # %CALLNAME:MASTER%に似た元気な男の子 \@です
+	PRINTFORMW %CALLNAME:ARG%は産まれたばかりの赤ん坊を受け取ると、優しく抱きかかえ母乳を飲ませ始めた
+	IF TALENT:ARG:母性 == 0
+		PRINTFORMW %CALLNAME:ARG%は[母性]に目覚めた！
+		TALENT:ARG:母性 = 1
+	ENDIF
+	PRINTL ******************************************************************
+	CHILDCOUNT++
+	PRINTFORML 第{CHILDNUM}子　母：%CALLNAME:ARG%　父：%CALLNAME:MASTER%
+	PRINTFORML 　性別：\@ CHILD_SEX:ARG:LOCAL == 1 ? 女 # 男 \@
+	PRINTFORM 誕生日：
+	CALL PRINT_DATE(DAY)
+	PRINTFORML  %FESTIVAL()% -%GET_WEATHER()%-
+	;PRINTFORML 　身長：
+	;PRINTFORML 　体重：
+	;PRINTFORML 　種族：
+	;PRINTFORML 髪の色：
+	;PRINTFORML 目の色：
+	PRINTL ******************************************************************
+	CALL CHILD_NAME(ARG, LOCAL)
+NEXT
 
 ;育児中・母性追加
-CALL CHILD_NAME(ARG, CHILDNUM)
-CFLAG:ARG:育児人数 += 1
-CFLAG:MASTER:育児人数 += 1
 CFLAG:ARG:出産経過日 = 1 + FLAG:妊娠日程倍率
-CFLAG:ARG:妊娠経過日数 = 0
 CFLAG:ARG:無自覚妊娠 = 0
 CFLAG:ARG:身に覚え_母 = 0
 CFLAG:ARG:身に覚え_父 = 0
 CFLAG:ARG:妊娠自覚状態 = 0 
-TALENT:ARG:母性 = 1
 
 CFLAG:ARG:産休中 = 0
-	;Custom code, set pregnancy or nesting progress to the next due child (if any) instead of zero.
-IF GROUPMATCH(TALENT:ARG:PregnancyType,2,3) && !FLAG:EGGNANCY
-	TALENT:ARG:Nesting = PregnancyProgress:ARG:0
+	;set pregnancy or nesting progress to the next due child (if any) instead of zero.
+IF GROUPMATCH(TALENT:ARG:PREGNANCY_TYPE, PREGNANCY_EGGS, PREGNANCY_CLUTCH) && !FLAG:EGGNANCY
+	TALENT:ARG:NESTING = PregnancyProgress:ARG:0
 	CFLAG:ARG:妊娠経過日数 = 0
 ELSE
 	CFLAG:ARG:妊娠経過日数 = PregnancyProgress:ARG:0
-	TALENT:ARG:Nesting = 0
+	TALENT:ARG:NESTING = 0
 		;Only unset pregnancy talent if progress is below 20.
 	SIF CFLAG:ARG:妊娠経過日数 < 20
 		TALENT:ARG:妊娠 = 0
 ENDIF
 EXP:ARG:愛情経験 += 10
-CFLAG:MASTER:子供人数 += 1
 IF FLAG:甲斐性無
 	PRINTFORML 我が子の誕生に%CALLNAME:MASTER%は
 	CALL ASK_YN("親としての責任感が芽生えるのを感じた","今後起こりうる様々な事態への不安を感じた")
 	IF !RESULT
 		PRINTFORMW %CALLNAME:MASTER%は甲斐性無しではなくなった
+			;only set the flag if it's turned off.
+		FLAG:甲斐性無 = 0
 	ELSE
 		PRINTFORMW 人の性格がそんなに簡単に変えられ成長できるなら誰も苦労しません
 		PRINTFORMW %CALLNAME:MASTER%は前以上に頼りない性格のまま、%CALLNAME:ARG%と仲良く育児に臨むのでした
 	ENDIF
-	FLAG:甲斐性無 = RESULT
 ENDIF
-		
 
 @CHILD_NAME(YOME, CHILDNUM)
 #DIM YOME
@@ -169,7 +166,8 @@ SELECTCASE RESULT
 		ENDIF
 	CASE 1
 		$LOOP2
-		FOR LOCAL,1,MAXCHILD
+		;changed to a fixed number because MAXCHILD has been expanded
+		FOR LOCAL, 1, 31
 			IF CHILD_SEX:YOME:CHILDNUM == 1
 				PROPOSED_NAME:LOCAL = %ランダムキャラ_命名(YOME)%
 			ELSE
@@ -183,7 +181,8 @@ SELECTCASE RESULT
 		$LOOP3
 		INPUT
 		SELECTCASE RESULT
-			CASE 1 TO MAXCHILD - 1
+			;changed to a fixed number because MAXCHILD has been expanded
+			CASE 1 TO 30
 				LOCAL = RESULT
 				CALL CHK_CHILDNAME_DUPLICATION(PROPOSED_NAME:LOCAL)
 				PRINTFORML %PROPOSED_NAME:LOCAL%でいいですか？

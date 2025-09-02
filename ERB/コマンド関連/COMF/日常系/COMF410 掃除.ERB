@@ -49,7 +49,7 @@ ELSE
 	IF (!TARGET || !SHIRAHU(TARGET))
 		CALL パンツ発見
 	ENDIF
-	IF TARGET && ABL:親密 * 500 + ABL:従順 * 500 + ABL:清掃技能 * 1000 > CFLAG:310 - CFLAG:MASTER:310
+	IF TARGET && ABL:親密 * 500 + ABL:従順 * 500 + ABL:清掃技能 * 1000 > CFLAG:310 - CFLAG:MASTER:310 && (!CFLAG:行動 || (CFLAG:行動 == 5 && GROUPMATCH(CFLAG:職種, JOB_清掃, JOB_宴会の片づけ)) ) ;allow characters to join as long as they're not working (or if they are cleaning)
 		TFLAG:193 = 1
 	ELSE
 		TFLAG:193 = 0
@@ -89,7 +89,7 @@ ELSE
 			SIF CFLAG:LOCAL:同室
 				LOCAL:3 ++
 		NEXT
-		IF LOCAL:3 == 1
+		IF LOCAL:3
 			EXP:MASTER:異常清掃経験 ++
 			IF !GETBIT(CFLAG:MASTER:3,11)
 				EXP:MASTER:異常経験 ++
@@ -300,7 +300,7 @@ SIF CFLAG:添い寝中
 	RETURN 0
 SIF CFLAG:うふふ == 2
 	RETURN 0
-SIF CFLAG:行動 == 5 && CFLAG:350 != 40 && !FLAG:70
+SIF CFLAG:行動 == 5 && GROUPMATCH(CFLAG:職種, JOB_宴会準備, JOB_宴会参加, JOB_酔いつぶれる) && !FLAG:70 ;allow cleaning nearby working characters as long as it's not the banquet-related stuff
 	RETURN 0
 ;外出中はダメ、お招き部屋は掃除できる
 SIF AT_HOME(MASTER) == 0 && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
@@ -309,7 +309,7 @@ SIF AT_HOME(MASTER) == 0 && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
 SIF BASE:MASTER:気力 <= 0
 	RETURN 0
 ;あなたの酒気が0以上なら偽
-SIF BASE:MASTER:酒気 > 0
+SIF GETPERCENT(BASE:MASTER:酒気, MAXBASE:MASTER:酒気) > 15
 	RETURN 0
 RETURN 1
 
@@ -336,9 +336,12 @@ IF (GETBIT(FLAG:自動掃除, 1) && !CFLAG:MASTER:同行)
 	ENDIF
 	
 	;体力気力0ならスキップ
-	IF (BASE:MASTER:体力 == 0 || BASE:MASTER:気力 == 0)
+	IF (BASE:MASTER:体力 <= 0 || BASE:MASTER:気力 <= 0)
 		RETURN -1
 	ENDIF
+	
+	SIF GETPERCENT(BASE:MASTER:酒気, MAXBASE:MASTER:酒気) > 15
+		RETURN -1
 	
 	;掃除処理
 	清掃力 = (2 + ABL:MASTER:清掃技能 + 3 * TALENT:MASTER:清掃中毒)
@@ -390,7 +393,7 @@ IF (GETBIT(FLAG:自動掃除, 1) && !CFLAG:MASTER:同行)
 		
 	ELSE 
 		;掃除失敗
-		SELECTCASE RAND:10
+		SELECTCASE IFRAND("0TO10", 1, "D2, D6, D7", FLAG:70)
 			CASE 1
 				PRINTFORML %CALLNAME:PLAYER%は%NAME_FROM_PLACE(SWEEPID)%を出る前に掃除しようとして、バケツをひっくり返した
 			CASE 2

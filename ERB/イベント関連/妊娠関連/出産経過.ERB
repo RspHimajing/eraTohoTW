@@ -13,15 +13,15 @@ IF CFLAG:ARG:妊娠経過日数 > 0
 		CALL PREG_DAY_ADJUSTER(ARG, LOCAL, D_BEFORE, CFLAG:ARG:妊娠経過日数)
 	NEXT
 ENDIF
-	;Custom code, egg laying.
-SIF TALENT:ARG:Nesting > 0
-	TALENT:ARG:Nesting += FLAG:妊娠日程倍率 + 1
+	;egg laying.
+SIF TALENT:ARG:NESTING > 0
+	TALENT:ARG:NESTING += FLAG:妊娠日程倍率 + 1
 SIF CFLAG:ARG:育児人数 > 0 && CFLAG:ARG:出産経過日 == 0 ;failsafe
 	CFLAG:ARG:出産経過日 = 19 ;set to pre-recovery so it becomes 20
 
 SIF CFLAG:ARG:出産経過日 > 0
 	CFLAG:ARG:出産経過日 += FLAG:妊娠日程倍率 + 1
-	;Custom code, additional pregnancies or eggs.
+	;additional pregnancies or eggs.
 CALL PROGRESS_PREGNANCIES(ARG)
 ;potentially, even if these counters misbehave, because we check birthdays the events will popup properly anyway and process all children of a 2hu
 nCurrentChildCareCount = CFLAG:ARG:出産経過日
@@ -37,8 +37,10 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 	CFLAG:ARG:出産経過日 = (DAY-CHILD_BIRTHDAY:ARG:CHILDNUM)+1 ;their current growth counter/age
 
 	;子離れ
-	IF CFLAG:ARG:出産経過日 > CHILD_自立 && !CHILD_INDEPENDENT:ARG:CHILDNUM
-		DRAWLINE
+	IF CFLAG:ARG:出産経過日 >= CHILD_自立 && !CHILD_INDEPENDENT:ARG:CHILDNUM
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック,存在しないならRESULT=2,以下同様
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_自立")
 		IF RESULT == 2
@@ -51,26 +53,30 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 		CFLAG:ARG:育児人数 -= 1
 		CFLAG:MASTER:育児人数 -= 1
 		;IF CFLAG:ARG:育児人数 >= 0
-		IF CFLAG:ARG:育児人数 > 0
-			;PRINTFORML 遠くなる子の背中を見ながらまだ小さい他の子供も無事に育てようと、
-			PRINTFORML 遠くなる子の背中を見届けながら、
-			PRINTFORML まだ小さい子も無事に育てきろうと、
-			;PRINTFORML %CALLNAME:ARG%は%CALLNAME:MASTER%と静かに誓った。
-			PRINTFORMW %CALLNAME:ARG%は%CALLNAME:MASTER%の手を握り、静かに誓った。
-		ELSE
-			;PRINTFORML 遠くなる子の背中を見ながら%CALLNAME:ARG%は%CALLNAME:MASTER%とこどもの無事を祈った。
-			PRINTFORMW 遠くなる我が子の背中を見ながら%CALLNAME:ARG%は%CALLNAME:MASTER%と子供の無事を祈った。
+		IF CHILD_MULTIPLE_LAST(ARG,CHILDNUM) == CHILDNUM && RESULT == 2
+				;only after the last child in a litter.
+			IF CFLAG:ARG:育児人数 > 0
+				;PRINTFORML 遠くなる子の背中を見ながらまだ小さい他の子供も無事に育てようと、
+				PRINTFORML 遠くなる子の背中を見届けながら、
+				PRINTFORML まだ小さい子も無事に育てきろうと、
+				;PRINTFORML %CALLNAME:ARG%は%CALLNAME:MASTER%と静かに誓った。
+				PRINTFORMW %CALLNAME:ARG%は%CALLNAME:MASTER%の手を握り、静かに誓った。
+			ELSE
+				;PRINTFORML 遠くなる子の背中を見ながら%CALLNAME:ARG%は%CALLNAME:MASTER%とこどもの無事を祈った。
+				PRINTFORMW 遠くなる我が子の背中を見ながら%CALLNAME:ARG%は%CALLNAME:MASTER%と子供の無事を祈った。
+			ENDIF
+			;PRINTFORML 別れ際、子供は%CALLNAME:MASTER%が%CALLNAME:ARG%を顧みず他の女の尻を追い回していたことを口汚く罵り、
+			;PRINTFORML 自分は絶対に%CALLNAME:MASTER%のようにはならないと吐き捨てて去っていった
+			CALL ASK_DIARY(@"%CHILDNAME:ARG:CHILDNUM%%COND_STR("たち", CHILD_MULTIPLE_COUNT(ARG,CHILDNUM) > 1)%が独り立ちした。")
 		ENDIF
-		;PRINTFORML 別れ際、子供は%CALLNAME:MASTER%が%CALLNAME:ARG%を顧みず他の女の尻を追い回していたことを口汚く罵り、
-		;PRINTFORML 自分は絶対に%CALLNAME:MASTER%のようにはならないと吐き捨てて去っていった
-		CALL ASK_DIARY(@"%CHILDNAME:ARG:CHILDNUM%が独り立ちした。")
 		CHILD_INDEPENDENT:ARG:CHILDNUM = 1
-		CFLAG:ARG:出産経過日 = 0
 		;自立するときに再度設定する
 		CALL 自立先選定(ARG, CHILDNUM)
 	ENDIF
 	IF CFLAG:ARG:出産経過日 == CHILD_自立前
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_自立前")
 		IF RESULT == 2
@@ -79,7 +85,9 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW この子も遠からず家を出てしまうだろう、残された時間を大事に過ごそう……。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_就学
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_就学")
 		IF RESULT == 2
@@ -89,7 +97,9 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW %CALLNAME:MASTER%はちょっと感傷的になった。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_しつけ
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_しつけ")
 		IF RESULT == 2
@@ -98,7 +108,9 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW そろそろしつけについて真面目に考えなければ……。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_語彙
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_語彙")
 		IF RESULT == 2
@@ -106,7 +118,9 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW 喋る内容も、断片的に２つ３つ単語を口にするだけだったのが文が成立するようになってきている。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_喋る
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_喋る")
 		IF RESULT == 2
@@ -115,8 +129,11 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORML 急いで行ってみると、確かに%CALLNAME:ARG%の顔を見てはっきりと呼んでいる。
 			PRINTFORMW %CALLNAME:MASTER%は自分も呼んでもらえるよう、顔を近づけてお父さんと連呼した。
 		ENDIF
-	ELSEIF INRANGE(CFLAG:ARG:出産経過日, CHILD_喋る - 3, CHILD_喋る - 1)
-		DRAWLINE
+	;stop this message from overriding previous growth messages if the previous growth lengths are set low.
+	ELSEIF (CHILD_喋る > CHILD_よちよち+3 && INRANGE(CFLAG:ARG:出産経過日, CHILD_喋る - 3, CHILD_喋る - 1)) || (CHILD_喋る > CHILD_よちよち+1 && CFLAG:ARG:出産経過日 == CHILD_喋る-1)
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_会話寸前")
 		IF RESULT == 2
@@ -125,7 +142,9 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW 遠からず話せるようになるだろう……。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_よちよち
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_よちよち")
 		IF RESULT == 2
@@ -134,7 +153,9 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW %CALLNAME:MASTER%は危なそうなものを%CHILDNAME:ARG:CHILDNUM%の手の届かない場所へ移動させた。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_つかまり立ち
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_つかまり立ち")
 		IF RESULT == 2
@@ -142,6 +163,9 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW そしてゆっくりと指を持ち上げ、つかまり立ちの練習をさせた。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_玩具
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_玩具")
 		IF RESULT == 2
@@ -150,43 +174,60 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			PRINTFORMW 怪我をさせないように、%CALLNAME:MASTER%は念入りに断面を磨いた。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_離乳
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_離乳")
 		IF RESULT == 2
 			PRINTFORMW 満面の笑顔で離乳食をほおばる幼子の姿に%CALLNAME:MASTER%の口元が緩む。
 		ENDIF
-		PRINTFORML %CALLNAME:ARG%は授乳期間を終えた。
-		IF TALENT:ARG:母乳体質 == 1 && EXP:ARG:噴乳経験 > 500 && EXP:ARG:出産経験 > 1
-			PRINTFORML しかし授乳の域を超えた量の母乳を出し続けてきた%CALLNAME:ARG%の乳房は、未だに滋味豊かな乳を作り続けている……
-			PRINTFORMW %CALLNAME:ARG%は【母乳体質】を得た
-			TALENT:ARG:母乳体質 = 2
-		ELSE
-			PRINTFORMW 役目を終えた%CALLNAME:ARG%の胸は小さくなり、母乳もとまりました。
-			SIF TALENT:ARG:母乳体質 == 1
-				TALENT:ARG:母乳体質 = 0
-		ENDIF
-		;乳ランクアップフラグたってて、今絶壁じゃないなら小さくなる。通常出産以外の妊娠終了なんかも考慮するとCALLで呼び出す方が良いのだろうが…
-		IF CFLAG:ARG:乳ランクアップ == 1 && TALENT:ARG:バストサイズ > -2
-			TALENT:ARG:バストサイズ -= 1
-			CFLAG:ARG:乳ランクアップ = 0
+		IF CHILD_MULTIPLE_LAST(ARG,CHILDNUM) == CHILDNUM
+				;only after the last child in a litter.
+			PRINTFORML %CALLNAME:ARG%は授乳期間を終えた。
+			IF TALENT:ARG:母乳体質 == 1 && EXP:ARG:噴乳経験 > 500 && EXP:ARG:出産経験 > 1
+				PRINTFORML しかし授乳の域を超えた量の母乳を出し続けてきた%CALLNAME:ARG%の乳房は、未だに滋味豊かな乳を作り続けている……
+				PRINTFORMW %CALLNAME:ARG%は【母乳体質】を得た
+				TALENT:ARG:母乳体質 = 2
+			ELSEIF TALENT:ARG:母乳体質 == 2
+				PRINTFORM 役目を終えた%CALLNAME:ARG%
+				IF CFLAG:ARG:乳ランクアップ && TALENT:ARG:バストサイズ > -2
+					PRINTFORMW の胸は少し小さくなりましたが、母乳はまだ出ています。
+				ELSE
+					PRINTFORMW の母乳はまだ出ています。
+				ENDIF
+			ELSE
+				PRINTFORMW 役目を終えた%CALLNAME:ARG%\@ CFLAG:ARG:乳ランクアップ && TALENT:ARG:バストサイズ > -2 ? の胸は小さくなり、母乳もとまりました # の母乳はとまりました \@。
+				SIF TALENT:ARG:母乳体質 == 1
+					TALENT:ARG:母乳体質 = 0
+			ENDIF
+			;乳ランクアップフラグたってて、今絶壁じゃないなら小さくなる。通常出産以外の妊娠終了なんかも考慮するとCALLで呼び出す方が良いのだろうが…
+			IF CFLAG:ARG:乳ランクアップ && TALENT:ARG:バストサイズ > -2
+				TALENT:ARG:バストサイズ -= 1
+				CFLAG:ARG:乳ランクアップ --
+			ENDIF
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == 20 && CFLAG:ARG:回復速度ダウン
-		DRAWLINE
+		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
+				;only print a line for the first child of a litter.
+			DRAWLINE
 		PRINTFORMW 無事に産後の肥立ちを終え、%CALLNAME:ARG%はすっかり元気になった。
 		;口上チェック
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_回復")
 		IF RESULT == 2
 			;体質変化があるので省略しない
 		ENDIF
-		MAXBASE:ARG:体力 += 500
-		MAXBASE:ARG:気力 += 500
-		SIF MAXBASE:ARG:体力 / 10 * 11 <= CSVBASE(ARG, GETNUM(BASE, "体力")) * 2
-			MAXBASE:ARG:体力 = MAXBASE:ARG:体力 / 10 * 11
-		SIF MAXBASE:ARG:気力 / 10 * 11 <= CSVBASE(ARG, GETNUM(BASE, "気力")) * 2
-			MAXBASE:ARG:気力 = MAXBASE:ARG:気力 / 10 * 11
-		TALENT:ARG:回復速度 = CFLAG:ARG:回復速度ダウン - 2
-		CFLAG:ARG:回復速度ダウン = 0
+		IF CHILD_MULTIPLE_LAST(ARG,CHILDNUM) == CHILDNUM
+				;only after the last child in a litter.
+			MAXBASE:ARG:体力 += 500
+			MAXBASE:ARG:気力 += 500
+			SIF MAXBASE:ARG:体力 / 10 * 11 <= CSVBASE(ARG, GETNUM(BASE, "体力")) * 2
+				MAXBASE:ARG:体力 = MAXBASE:ARG:体力 / 10 * 11
+			SIF MAXBASE:ARG:気力 / 10 * 11 <= CSVBASE(ARG, GETNUM(BASE, "気力")) * 2
+				MAXBASE:ARG:気力 = MAXBASE:ARG:気力 / 10 * 11
+			TALENT:ARG:回復速度 = CFLAG:ARG:回復速度ダウン - 2
+			CFLAG:ARG:回復速度ダウン = 0
+		ENDIF
 	ENDIF
 NEXT
 
@@ -199,24 +240,30 @@ ELSE
 	TALENT:ARG:育児中 = 0
 ENDIF
 ;Moved to make child growth stage length settings accurate, added egg laying check.
-SIF CFLAG:ARG:妊娠経過日数 > 100 || TALENT:ARG:Nesting > 100
+SIF CFLAG:ARG:妊娠経過日数 > 100 || TALENT:ARG:NESTING > 100
 	CALL BIRTH(ARG)
-SIF CFLAG:ARG:妊娠経過日数 > 1 || TALENT:ARG:Nesting == 60
+SIF CFLAG:ARG:妊娠経過日数 > 1 || TALENT:ARG:NESTING == 60
 	CALL PERCIEVE(ARG)
 
 ;bug fix
 @EVENTLOAD
+#DIM DYNAMIC CHANGES
 FOR LOCAL, 1, CHARANUM - 1
 	IF CFLAG:LOCAL:子供人数 > 0
 		FOR COUNT, 1, MAXCHILD + 1
-			IF CHILD_BIRTHDAY:LOCAL:COUNT > 0 && (DAY-CHILD_BIRTHDAY:LOCAL:COUNT) > CHILD_自立 ;set independent flag for older children from old saves
+			SIF CHILDNAME:LOCAL:COUNT == ""
+				CONTINUE
+			IF CHILD_BIRTHDAY:LOCAL:COUNT > 0 && (DAY-CHILD_BIRTHDAY:LOCAL:COUNT)+1 > CHILD_自立 && !CHILD_INDEPENDENT:LOCAL:COUNT
+				PRINTFORMDL Setting independence flag for %CALLNAME:LOCAL%'s child %CHILDNAME:LOCAL:COUNT%.
 				CHILD_INDEPENDENT:LOCAL:COUNT = 1
-			ELSE
-				CHILD_INDEPENDENT:LOCAL:COUNT = 0
+				CHANGES = 1
 			ENDIF
 		NEXT
 	ENDIF
 NEXT
+
+SIF CHANGES && !CHECK_UPDATE("4.861") ;saves prior to this need converting, everywhere else indicates an error somewhere
+	CALL COLORMESSAGE("＊WARNING＊ CHILD_INDEPENDENT was set incorrectly and needed to be adjusted. Please report this.", C_RED, 2)
 
 ;子供が通学するか
 @GO_SCHOOL(ARG)
@@ -241,22 +288,31 @@ SIF CFLAG:ARG:出産経過日 >= CHILD_就学
 RETURNF CHILDNAME:ARG:(TALENT:ARG:育児中)
 
 ;成長した子供と親をランダムで拾ってくる関数
+;modified to randomize correctly and give all children an equal chance of appearing, so that kids will not be penalized for having siblings
 @PickRandGrownChild
-#DIM YOME
-#DIM CHILDNUM
+#DIM DYNAMIC SHUFFLED_CHILDREN, 100 ;shuffling a hundred kids should be enough
+#DIM DYNAMIC ARRAY_INDEX
 SIF !CFLAG:MASTER:子供人数
 	RETURN -1
-YOME = 0
 CALL FISHER_YATES_SHAFFLE(CHARANUM - 1)
 FOR LOCAL:10, 0, CHARANUM - 1
 	LOCAL = SHAFFLE_ARRAY:(LOCAL:10) + 1
-	IF CFLAG:LOCAL:子供人数 - CFLAG:LOCAL:育児人数 > 0
-		YOME = LOCAL
-		CHILDNUM = RAND:(CFLAG:LOCAL:子供人数 - CFLAG:LOCAL:育児人数) + 1
+
+	FOR LOCAL:1, 1, MAXCHILD + 1
+		IF CHILDNAME:LOCAL:(LOCAL:1) != "" && CHILD_INDEPENDENT:LOCAL:(LOCAL:1)
+			SHUFFLED_CHILDREN:(ARRAY_INDEX++) = LOCAL:1 * 1000 + LOCAL
+			SIF ARRAY_INDEX >= 100
+				BREAK
+		ENDIF
+	NEXT
+	SIF ARRAY_INDEX >= 100
 		BREAK
-	ENDIF
 NEXT
-RETURN YOME, CHILDNUM
+SIF ARRAY_INDEX == 0
+	RETURN -1
+LOCAL = SHUFFLED_CHILDREN:(RAND:ARRAY_INDEX)
+
+RETURN LOCAL % 1000, LOCAL / 1000
 
 ;-----------------------------------------------------
 ;自立した子供の自立先を決める関数

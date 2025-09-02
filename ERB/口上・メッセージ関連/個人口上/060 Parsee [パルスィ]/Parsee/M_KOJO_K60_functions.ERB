@@ -12,7 +12,7 @@ ELSEIF TALENT:TARGET:愛欲 || TALENT:TARGET:セフレ
     RETURNF 1
 ;If Yearning but not Love or not Love/Lust/Sex Friend, and not Pleasure Mark 3, or if you've seen her meltdown scene/cheated on one of her friends but she's not at Love, act grumpy and tsundere
 ;We don't check for Sex Friend/Lust because we already checked for it above
-ELSEIF (TALENT:TARGET:思慕 && !TALENT:TARGET:恋慕 && MARK:TARGET:快楽刻印 < 3 && !CFLAG:[[パルスィ]]:K60EN_PARSEE_KNOWS_ABOUT_YOUR_BTD_RELATIONSHIP) || ((!FIRSTTIME("ParseeTooJealousForSex", 1) || (!FIRSTTIME("NTRedParseesFriend", 1))) && !TALENT:TARGET:恋慕)
+ELSEIF (TALENT:TARGET:思慕 && !TALENT:TARGET:恋慕 && MARK:TARGET:快楽刻印 < 3 && !CFLAG:[[パルスィ]]:K60EN_PARSEE_KNOWS_ABOUT_YOUR_BTD_RELATIONSHIP) || ((!CFLAG:[[パルスィ]]:K60EN_PARSEE_MELTDOWN == 1 || (!FIRSTTIME("NTRedParseesFriend", 1))) && !TALENT:TARGET:恋慕)
     ;todo: if yearning, sometimes slip into Loving attitude?
     RETURNF 2
 ;Otherwise, acts falsely nice
@@ -58,7 +58,7 @@ ELSE
                         CALL K60_DATE_ANGER_PENALTY(5)
                     CASE 38, 97 ;Koishi, Seija
                         CALL K60_DATE_ANGER_PENALTY(4)
-                    CASE 17, 64, 178 ;Alice, Yuugi, Noroiko
+                    CASE 17, 64 ;Alice, Yuugi
                         CALL K60_DATE_ANGER_PENALTY(3)
                     CASE 49 ;Satori
                         CALL K60_DATE_ANGER_PENALTY(2)
@@ -215,14 +215,14 @@ PRINTFORMDL LOCAL:1 is {LOCAL:1}
 SIF LOCAL:1 >= 10
     RETURN 0
 
-LOCAL = RAND:10
+LOCAL = RAND:9
 
 SELECTCASE LOCAL
     ;Sunny
     CASE 0
         IF CFLAG:5:現在位置 == 946
-            LOCALS:5 = NAME:5
-            LOCALS:6 = CALLNAME:5
+            LOCALS:5 = %NAME:5%
+            LOCALS:6 = %CALLNAME:5%
         ELSE
             LOCAL:1++
             GOTO PICK_A_TROUBLEMAKER
@@ -231,8 +231,8 @@ SELECTCASE LOCAL
     ;Luna
     CASE 1
         IF CFLAG:6:現在位置 == 946
-            LOCALS:5 = NAME:6
-            LOCALS:6 = CALLNAME:6
+            LOCALS:5 = %NAME:6%
+            LOCALS:6 = %CALLNAME:6%
         ELSE
             LOCAL:1++
             GOTO PICK_A_TROUBLEMAKER
@@ -241,8 +241,8 @@ SELECTCASE LOCAL
     ;Star
     CASE 2
         IF CFLAG:7:現在位置 == 946
-            LOCALS:5 = NAME:7
-            LOCALS:6 = CALLNAME:7
+            LOCALS:5 = %NAME:7%
+            LOCALS:6 = %CALLNAME:7%
         ELSE
             LOCAL:1++
             GOTO PICK_A_TROUBLEMAKER
@@ -311,23 +311,6 @@ SELECTCASE LOCAL
             LOCAL:1++
             GOTO PICK_A_TROUBLEMAKER
         ENDIF
-
-    ;Genjii
-    CASE 9
-        IF FIRSTTIME("GenjiiBridgeScene")
-            ;if playing a version with Genjii
-            IF CHARANUM > 162 && CALLNAME:162 == "Shanghai"
-                LOCALS:1 = 162
-                LOCALS:5 = %CALLNAME:162%
-                SIF CFLAG:162:現在位置 != 946
-                    CFLAG:162:現在位置 = 946
-            ELSE
-                LOCALS:5 = Genjii
-            ENDIF
-        ELSE
-            LOCAL:1++
-            GOTO PICK_A_TROUBLEMAKER
-        ENDIF
 ENDSELECT
 
 CALL K60_GET_BRIDGE_PASSERBY()
@@ -340,7 +323,7 @@ SELECTCASE LOCAL
     CASE 0 TO 6
         ; SIF !FLAG:70
         ;     PRINTFORMDW %PARSE("You hear")% \@ GROUPMATCH(LOCAL, 3, 4, 5, 6) ? muffled giggles # a muffled giggle\@ as %PARSE("you look")% around.
-        ; PRINTFORMDW %PARSE("You notice")% %LOCALS:5%\@ FLAG:70 ? %" "%frozen in the act of #\@ sneaking up on %ARTICLE(LOCALS:1)%, hands outstretched.
+        ; PRINTFORMDW %PARSE("You notice")% %LOCALS:5%%COND_STR(@" frozen in the act of", FLAG:70)% sneaking up on %ARTICLE(LOCALS:1)%, hands outstretched.
         ; PRINTFORMDW Damn \@ GROUPMATCH(LOCAL, 3, 4, 5, 6) ? brats # brat\@...
         ; PRINTFORMDW Looks like \@ GROUPMATCH(LOCAL, 3, 4, 5, 6) ? they plan # %HE_SHE(LOCAL:1)% plans\@ on pranking %LOCALS:3% by pushing %LOCAL:3% in the river.
         ; IF FLAG:70
@@ -477,41 +460,31 @@ SELECTCASE LOCAL
             PRINTFORMDW %PARSE("You return")% %HIS_HER(TARGET)% bow and return to the bridge.
         ENDIF
     CASE 8
-        PRINTFORMDW You see %CALLNAME:[[小傘]]% trying to sneak up on %ARTICLE(LOCALS:9)%.
+        PRINTFORMDW You see Kogasa trying to sneak up on %ARTICLE(LOCALS:9)%.
         IF TALENT:[[小傘]]:恋人
-            PRINTFORMDW You're torn. You don't want to chase your %PRINT_MALE("boy", 40)%friend away, but you don't want %CALLNAME:[[パルスィ]]% mad at you either.
+            PRINTFORMDW You're torn. You don't want to chase your %PRINT_MALE("boy", 40)%friend away, but you don't want Parsee mad at you either.
             PRINTFORMDW What do you do?
-            PRINTFORML [0] - Stop her
-            PRINTFORML [1] - Just watch
-            DO
-                INPUT
-                IF INRANGE(RESULT, 0, 2)
-                    BREAK
-                ELSE
-                    REUSELASTLINE Invalid input
-                    CONTINUE
-                ENDIF
-            LOOP 1
+            CALL ASK_YN("Stop her", "Just watch")
             IF RESULT == 0
                 GOTO STOP_HER
             ELSE
-                PRINTFORMDW You decide to just watch. If %CALLNAME:[[パルスィ]]% gets mad at you, whatever.
-                PRINTFORMDW %CALLNAME:[[小傘]]% tiptoes across the bridge until %HE_SHE(40)%'s close enough to reach out and tap the %LOCALS:9% on the shoulder.
-                PRINTFORMDW Then %HE_SHE(40)% takes a deep breath and yells "Booooo!"
+                PRINTFORMDW You decide to just watch. If Parsee gets mad at you, whatever.
+                PRINTFORMDW Kogasa tiptoes across the bridge until %HE_SHE(40)%'s close enough to reach out and tap the %LOCALS:9% on the shoulder.
+                PRINTFORMDW Then %HE_SHE(40)% takes a deep breath and yells "Booooo!".
                 PRINTFORMD The %LOCALS:9% 
                 IF RAND:10
-                    PRINTFORMDW turns around, stares blankly at %CALLNAME:[[小傘]]% for a moment, then turns back around and keeps walking.
-                    PRINTFORMDW %CALLNAME:[[小傘]]%'s shoulders slump, and %HE_SHE(40)% turns to stare out over the river.
+                    PRINTFORMDW turns around, stares blankly at Kogasa for a moment, then turns back around and keeps walking.
+                    PRINTFORMDW Kogasa's shoulders slump, and %HE_SHE(40)% turns to stare out over the river.
                     PRINTFORMDW %HIS_HER(40,1)% umbrella wiggles out of %HIS_HER(40)% hands and licks %HIS_HER(40)% as if trying to cheer %HIM_HER(40)% up.
                     PRINTFORMDW %HE_SHE(40,1)% pats its... head? Absent-mindedly as %HE_SHE(40)% keeps staring.
                     KOGASA_GOT_FEAR = 0
                 ELSE
                     PRINTFORMDW jumps and whirls around.
-                    PRINTFORMDW When %RESULTS:1% sees %CALLNAME:[[小傘]]%, %RESULTS:1% stares blankly at %CALLNAME:[[小傘]]% for a moment, then turns back around and keeps walking.
-                    PRINTFORMDW %CALLNAME:[[小傘]]% smiles faintly and pats %HIS_HER(40)% stomach.
+                    PRINTFORMDW When %RESULTS:1% sees Kogasa, %RESULTS:1% stares blankly at Kogasa for a moment, then turns back around and keeps walking.
+                    PRINTFORMDW Kogasa smiles faintly and pats %HIS_HER(40)% stomach.
                     KOGASA_GOT_FEAR = 1
                 ENDIF
-                PRINTFORMDW You walk up to %CALLNAME:[[小傘]]% and give %HIM_HER(40)% a quick hug.
+                PRINTFORMDW You walk up to Kogasa and give %HIM_HER(40)% a quick hug.
                 CALL CHARA_TEXT([[小傘]], @"「Oh! Hi, %CALLNAME:MASTER%! I didn't see you.」", "w")
                 PRINTFORMDW %HE_SHE(40,1)% giggles.
                 CALL CHARA_TEXT([[小傘]], "「You actually startled me!」", "w")
@@ -521,13 +494,13 @@ SELECTCASE LOCAL
                     CALL CHARA_TEXT([[小傘]], @"「I got a little fear from that %RESULTS:4%, but it wasn't even enough for a light snack.」", "w")
                 PRINTFORMDW You close your eyes, concentrate, and think of the things that scare you the most.
                 PRINTFORMDW Your worst nightmares, your greatest fears, your phobias...
-                PRINTFORMDW A few moments later, the fear drains away, and you open your eyes to see %CALLNAME:[[小傘]]% smiling at you.
+                PRINTFORMDW A few moments later, the fear drains away, and you open your eyes to see Kogasa smiling at you.
                 CALL CHARA_TEXT([[小傘]], @"「That was delicious! Thanks a bunch, %CALLNAME:MASTER%!」", "w")
                 PRINTFORMDW %HE_SHE(40,1)% throws %HIS_HER(40)% arms around you and hugs you tight.
                 CALL CHARA_TEXT([[小傘]], @"「You're the best %PRINT_MALE("boy", MASTER)%friend ever...」", "w")
                 PRINTFORMDW You return the hug and nuzzle against %HIS_HER(40)% cheek.
-                PRINTFORMDW When %CALLNAME:[[小傘]]% pulls away, you reluctantly tell %HIM_HER(40)% that %HE_SHE(40)% can't hunt on the bridge anymore.
-                CALL CHARA_TEXT([[小傘]], @"「%CALLNAME:[[パルスィ]]%-san'll get mad, huh? Okay...」", "w")
+                PRINTFORMDW When Kogasa pulls away, you reluctantly tell %HIM_HER(40)% that %HE_SHE(40)% can't hunt on the bridge anymore.
+                CALL CHARA_TEXT([[小傘]], "「Parsee-san'll get mad, huh? Okay...」", "w")
                 CALL CHARA_TEXT([[小傘]], "「But you gotta help me hunt somewhere else, got it? I bet you could scare the pants off people if you tried!」", "w")
                 PRINTFORMDW %HE_SHE(40,1)% grins.
                 CALL CHARA_TEXT([[小傘]], "「I know for sure that you can make karakasa-obake take their pants off...」", "w")
@@ -536,139 +509,22 @@ SELECTCASE LOCAL
             ENDIF
         ENDIF 
         $STOP_HER
-        SIF TALENT:40:恋人
-            PRINTFORMDW You decide that it's not worth the risk. You can feed %CALLNAME:[[小傘]]% some fear after you're done helping %CALLNAME:[[パルスィ]]%.
+        SIF TALENT:[[小傘]]:恋人
+            PRINTFORMDW You decide that it's not worth the risk. You can feed Kogasa some fear after you're done helping Parsee.
         PRINTFORMDW You yell to the %LOCALS:9% that there's a youkai sneaking up behind %RESULTS:2%.
-        PRINTFORMDW %CAPITALIZE(RESULTS:1)% whirls around, and %CALLNAME:[[小傘]]% thrusts out %HIS_HER(40)% umbrella and yells "Booooo!"
-        PRINTFORMDW From this far away, the %LOCALS:9% can only see the giant eyeball and huge, lolling tongue of %CALLNAME:[[小傘]]%'s umbrella.
+        PRINTFORMDW %CAPITALIZE(RESULTS:1)% whirls around, and Kogasa thrusts out %HIS_HER(40)% umbrella and yells "Booooo!".
+        PRINTFORMDW From this far away, the %LOCALS:9% can only see the giant eyeball and huge, lolling tongue of Kogasa's umbrella.
         PRINTFORMDW %CAPITALIZE(RESULTS:1)% yells in fright and runs away as fast as %RESULTS:3% legs can carry %RESULTS:2%.
-        PRINTFORMDW ...Whoops. %CALLNAME:[[パルスィ]]%'s gonna be furious...
-        PRINTFORMDW Your thoughts are interrupted by %CALLNAME:[[小傘]]% wrapping you in a bone-crushing bear hug.
+        PRINTFORMDW ...Whoops. Parsee's gonna be furious...
+        PRINTFORMDW Your thoughts are interrupted by Kogasa wrapping you in a bone-crushing bear hug.
         CALL CHARA_TEXT([[小傘]], "「That was amazing! I can't remember the last time I met somebody that scared!」", "w")
         CALL CHARA_TEXT([[小傘]], "「You're really good at this! Can you help me hunt tomorrow?」", "w")
-        PRINTFORMDW You pry yourself out of %CALLNAME:[[小傘]]%'s hug and tell %HIM_HER(40)% that %HE_SHE(40)% can't hunt on the bridge anymore.
-        CALL CHARA_TEXT([[小傘]], "%CALLNAME:[[パルスィ]]%-san'll get mad, huh? Okay...」", "w")
+        PRINTFORMDW You pry yourself out of Kogasa's hug and tell %HIM_HER(40)% that %HE_SHE(40)% can't hunt on the bridge anymore.
+        CALL CHARA_TEXT([[小傘]], @"「Parsee-san'll get mad, huh? Okay...」", "w")
         CALL CHARA_TEXT([[小傘]], "「So where should we go? Not the Human Village, youkai aren't allowed in there... maybe the road to the Hakurei Shrine?」", "w")
         PRINTFORMDW Kogasa goes on and on about good places to ambush humans and traps %HE_SHE(40)% can set up.
         PRINTFORMDW What have you gotten yourself into...?
         CALL CHANGE_CFLAG(GETNUM(CFLAG, "好感度"), [[小傘]], 100)
-    CASE 9
-        PRINTFORMDW As you head back to %CALLNAME:[[パルスィ]]%'s side of the bridge, you hear %HIM_HER([[パルスィ]])% talking to someone.
-        PRINTFORMW 「I'm sorry, Genjii-san, but I'm just a bridgekeeper. I have no control over %K60_NAME_WITH_HONORIFICS("Yuugi")%'s act-」
-        RESETCOLOR
-        PRINTFORMW 「Then lead me to your boss! I'm not going to let that blasted oni drink all of my %CALLNAME:1%'s booze without paying %HIS_HER(64)% fair share!」
-        PRINTFORMDW Now you're close enough to see who %HE_SHE([[パルスィ]])% talking to. It's... a turtle? With a long white beard?
-        SIF CFLAG:1:面識
-            PRINTFORMDW Oh, now you remember. It's Genjii, %CALLNAME:1%'s not-quite-grandfather. You've seen him around the shrine before.
-        CALL M_KOJO_COLOR_K60
-        PRINTFORMW 「Sir, I already told you. I can't leave my bridge while I'm at work.」
-        RESETCOLOR
-        PRINTFORMW 「Well, someone has to guide me to this... Komeiji, you said %HIS_HER(49)% name was? I'm old and my eyes aren't what they used to be.」
-        CALL M_KOJO_COLOR_K60
-        PRINTFORMW 「I know, but I really can't. I'm sure someone in the Old Capital can guide you. Now, please...」
-        RESETCOLOR
-        PRINTFORMDW Genjii harrumphs.
-        PRINTFORMW 「Oh come now, there's nobody else on the bridge. Surely you can spare five minutes to guide an old man like me. Young people these days...」
-        CALL M_KOJO_COLOR_K60
-        PRINTFORMDW %CALLNAME:[[パルスィ]]% grits %HIS_HER([[パルスィ]])% teeth.
-        PRINTFORMW 「I am more than a thousand years old! I guarantee I am older than you!」
-        RESETCOLOR
-        PRINTFORMW 「There's no need to take that tone with me, %PRINT_MALE("young man:missy", [[パルスィ]])%. And older than me? Pah, you don't even have a beard!」
-        PRINTFORMDW You should probably step in before they get into a fight.
-        PRINTFORMDW You clear your throat, and the two of them turn to look at you.
-        CALL M_KOJO_COLOR_K60
-        PRINTFORMW 「Oh thank goodness, it's you.」
-        PRINTFORMDW %CALLNAME:[[パルスィ]]% smiles insincerely at you.
-        CALL PRINT_STRL, @"「%K60_MASTER()%, you'll escort Genjii-san to the Palace of the Earth Spirits, @ITALIC@won't you?@」"
-        PRINTFORMDW Something tells you it's not a request. You nod.
-        RESETCOLOR
-        PRINTFORMW 「Hmph... at least someone has some manners down here. Lead the way, young %PRINT_MALE("man_:lady", MASTER)%.」
-        PRINTFORMDL 
-        PRINTFORMDW Genjii squints at you as the two of you walk through the streets of Old Hell.
-        IF TALENT:1:恋人
-            PRINTFORMW 「Hang on a moment... you're that %PRINT_MALE("boy", MASTER)% %CALLNAME:1%'s going steady with, aren't you?」
-            PRINTFORMW 「Hah, I knew I recognized you from somewhere.」
-            PRINTFORMW 「What are you doing down here with that hussy, anyway? Shouldn't you be helping %HIM_HER(1)% with the shrine?」
-            PRINTFORMW 「Someone needs to do it. I'm too old, and none of those freeloaders living with %HIM_HER(1)% can be bothered to lend a hand.」
-            PRINTFORMW 「I tell you, young people these days have no manners.」
-            PRINTFORMW 「Back in the good old days, whenever evil spirits destroyed the shrine, the villagers would all come down and help rebuild it.」
-            PRINTFORMW 「Nowadays, none of them would dare leave the village to go to a "youkai shrine".」
-            PRINTFORMW 「Hmph. I knew their grandparents, and let me tell you, those fellers could defeat your average youkai in single combat!」
-            PRINTFORMW 「And this was before the Spell Card rules, even!」
-            PRINTFORMW 「You know, come to think of it, I've been cooking up some Spell Cards of my own.」
-            PRINTFORMW 「I don't plan on using them, but if youkai attack the shrine again, someone's going to need to help my %CALLNAME:1% defend it...」
-        ELSEIF CFLAG:1:面識
-            PRINTFORMW 「Hang on a moment... you're that Outsider that showed up not too long ago, aren't you?」
-            PRINTFORMW 「Hah, I knew I recognized you from somewhere.」
-            PRINTFORMW 「Yes sir, this ol' brain of mine never forgets a face.」
-            PRINTFORMW 「I remember this one time, %NAME:16% and %HIS_HER(16)% servants went down to the shrine for some party or other.」
-            PRINTFORMW 「And the moment I saw that red-headed gatekeeper of %PRINT_MALE("his_:hers", 16)%, I thought, "%CALLNAME:149%. %HES_SHES(58,1)% related to %CALLNAME:149% somehow."」
-            PRINTFORMW 「I'd only met %HIM_HER(149)% once, back during that incident when we went to Mugenkan, but I never forgot %HIM_HER(149)%, even though it'd been decades.」
-            PRINTFORMW 「Now %CALLNAME:1%, well, I love %HIM_HER(1)% to death, but %HIS_HER(1)% memory's almost as bad as that forest witch's.」
-            PRINTFORMW 「Not the one %HES_SHES(1)% best friends with. The other one. %CALLNAME:44%.」
-            PRINTFORMW 「I wonder if they're related, too?」
-            PRINTFORMW 「Surely it can't just be a coincidence that there are two blonde witches running magic shops in the same forest.」
-            PRINTFORMW 「But we're getting off topic.」
-            PRINTFORMW 「Now, I never had a chance to ask that gatekeeper about %CALLNAME:149%, because I ended up chatting with that magician all night.」
-            PRINTFORMW 「%NAME:54%. Works in the Scarlet Devil Mansion's library. %PRINT_MALE("A fine fellow:Lovely girl", 54)%. You'd like %HIM_HER(54)%.」
-            PRINTFORMW 「And that wasn't even the only time I ran into someone familiar at a party!」
-            PRINTFORMW 「Remember when those fellows from the Animal Realm invaded Gensokyo? After it was all settled, %CALLNAME:1% threw a party like %HE_SHE(1)% usually does.」
-            PRINTFORMW 「And one of the guests was that %PRINT_MALE("fellow:lady", 130)% who runs the Kiketsu Family...」
-        ELSE
-            PRINTFORMW 「Hmm... I don't believe we've met. What's your name, young %PRINT_MALE("man_:lady", MASTER)%?」
-            PRINTFORMW 「%CALLNAME:MASTER%, you say? Pleasure to meet you. I'm Genjii. I live at the Hakurei Shrine.」
-            PRINTFORMW 「I'm retired now, but back in the day, when %CALLNAME:1% was just a little %PRINT_MALE("boy", 1)%, we used to go out and resolve incidents together.」
-            PRINTFORMW 「%HE_SHE(1,1)%'d ride on my back because %HE_SHE(1)% hadn't learned to fly yet.」
-            PRINTFORMW 「Ah, those were the days... I tell you, you should've been there.」
-            PRINTFORMW 「Back then, even %CALLNAME:4% would help resolve an incident every once in a blue moon. Now %HE_SHE(4)% hardly ever leaves the shrine.」
-            PRINTFORMW 「I've tried to get %HIM_HER(4)% to start helping out again, but %HE_SHE(4)% just says %HES_SHES(4)% retired too.」
-            PRINTFORMDW Genjii snorts.
-            PRINTFORMW 「Pah! If %HE_SHE(4)% were really retired, %HE_SHE(4)% wouldn't be pranking my %CALLNAME:1% all the damn time!」
-            PRINTFORMW 「No, it's just an excuse. And try as I might, I can't get through to %HIM_HER(4)%.」
-            PRINTFORMW 「%HE_SHE(4,1)% won't even listen to %CALLNAME:11%! Not that %CALLNAME:11% gets a chance to try and persuade %HIM_HER(4)%...」
-            PRINTFORMW 「No, the moment %HE_SHE(4)% enters the room, it's all "training" this and "Spell Cards" that and "Don't forget that you're still my apprentice!".」
-            PRINTFORMW %BREAKENG(@"「It's like %HES_SHES(4)%'s mocking us! %HE_SHE(4,1)% could probably give %CALLNAME:1% a run for %HIS_HER(1)% money in Danmaku, but %HE_SHE(4)% just sits on %HIS_HER(4)% lazy spectral butt and lets everyone else do the hard work!」")%
-            PRINTFORMW 「Why, if I was only a few decades younger, I'd...」
-        ENDIF
-        PRINTFORMDW Genjii continues rambling until you reach the Palace.
-        PRINTFORMDL
-        PRINTFORMW 「All right... where's this "%CALLNAME:49%", then?」
-        IF INRANGE(CFLAG:49:現在位置, 904, 926)
-            PRINTFORMDW The two of you search the palace until you run into %CALLNAME:49%.
-            PRINTFORMDW Genjii, to your chagrin, keeps rambling the whole time.
-            PRINTFORMW 「...told %HIM_HER(1)% to hang on tight.」
-            PRINTFORMW 「Then I retracted my limbs into my shell, launched myself at Evil Eye Sigma, and smashed right through its evil eye!」
-            PRINTFORMDW Genjii chuckles.
-            PRINTFORMW 「%CALLNAME:47% didn't know what hit %HIM_HER(47)%!」
-            PRINTFORMW 「That's when %CALLNAME:[[百々世]]% chucked a bomb right at- ah, you must be %CALLNAME:49%.」
-            CALL M_KOJO_COLOR_K49
-            PRINTFORMW 「Indeed I am. It's a pleasure to make your acquaintance, Genjii-san.」
-            PRINTFORMDW %CALLNAME:49% bows, looks at Genjii and frowns.
-            PRINTFORMW 「"I want that blasted oni of yours to stop drinking all of my %CALLNAME:1%'s sake?"」
-            PRINTFORMW 「Hoshiguma-san isn't one of my pets. %HE_SHE(TARGET,1)% just lives in the Old Capital.」
-            PRINTFORMW 「But I'll speak to %HIM_HER(TARGET)% and ask %HIM_HER(TARGET)% to pay for %HIS_HER(TARGET)% share of the drinks.」
-            RESETCOLOR
-            PRINTFORMW 「And %HIS_HER(64)% share of the booze %HE_SHE(64)% drank too, I hope!」
-            PRINTFORMW 「You know how few donations my %CALLNAME:1% gets?!」
-            PRINTFORMW 「Why, %HE_SHE(1)% can barely afford to feed %HIMSELF_HERSELF(1)%, let alone buy enough booze for an oni!」
-            PRINTFORMW 「And %HE_SHE(1)% has plenty of other mouths to feed, too! %CALLNAME:120%-chan, Sukuna, %CALLNAME:4%, %CALLNAME:3%, %CALLNAME:57%...」
-            PRINTFORMW 「I've had to take a part-time job in the Human Village just to make ends meet!」
-            PRINTFORMW 「I spend twelve hours a day delivering rented books to and from Suzunaan, and do you know how much I get paid for it?」
-            PRINTFORMW 「Not enough, that's for darn sure! Why, I can't remember the last time we had enough money to buy lettuce...」
-            PRINTFORMDW You give %CALLNAME:49% a sympathetic nod and head back to the bridge.
-        ELSE
-            PRINTFORMDW The two of you search the palace, but %CALLNAME:49%'s nowhere to be found.
-            PRINTFORMW 「Hm... I suppose %HES_SHES(49)% gone out somewhere.」
-            PRINTFORMW 「No matter. %HE_SHE(49,1)%'ll be back. I'll just take a nap until %HE_SHE(49)% does...」
-            PRINTFORMDW Genjii yawns, hops up on a nearby sofa, and closes his eyes.
-            PRINTFORMDW You breathe a sigh of relief and head back to the bridge.
-        ENDIF
-        PRINTFORMDL 
-        CALL M_KOJO_COLOR_K60
-        PRINTFORMDW %CALLNAME:[[パルスィ]]% smiles \@GROUPMATCH(K60_ATTITUDE(), 2, 3) ? stiffly at # at\@ you as you arrive back at %HIS_HER([[パルスィ]])% bridge.
-        PRINTFORMW 「Thank you so much for dealing with Genjii. I thought I'd be stuck arguing with him all day...」
-        PRINTFORMW %BREAKENG(@"「I suppose I should ask %K60_NAME_WITH_HONORIFICS("Yuugi")% to start paying for %HIS_HER(64)% share of the shrine maiden's alcohol next time I see %HIM_HER(64)%.」")%
-        PRINTFORMW 「The last thing I need is to go through that again.」
 ENDSELECT
 RETURN 1
 
@@ -725,9 +581,9 @@ SELECTCASE LOCAL
         ;No honorific because Parsee dislikes them
         RETURNF @"%CALLNAME:LOCAL%"
 
-	;Everyone else: Yuugi gets -san too because Parsee feels awkward around her crush
-	CASEELSE
-		RETURNF @"%CALLNAME:LOCAL%さん"
+    ;Everyone else: Yuugi gets -san too because Parsee feels awkward around her crush
+    CASEELSE
+        RETURNF @"%CALLNAME:LOCAL%さん"
 ENDSELECT
 
 
@@ -787,12 +643,12 @@ IF TALENT:[[パルスィ]]:恋人 && !TALENT:[[パルスィ]]:愛欲 && !VAR_OR_
             ;PRINTFORML 「Okuu?!」
             ;PRINTFORMW 「W... why?!」
             ;PRINTFORMDL Okuu, oblivious, waves at Parsee.
-			PRINTFORML 「お空？！」
-			PRINTFORMW 「ど、どうして？！」
-			PRINTFORMDL お空はパルスィに手を振る。
             ;CALL CHARA_TEXT([[お空]], @"「Hiya, Parsee-san! %CALLNAME:MASTER% and I are playing together! Do you wanna come play with us?」", "w")
             ;PRINTFORMDL Parsee bursts into tears and runs away.
-			CALL CHARA_TEXT([[お空]], @"「やっほーパルスィさん！%CALLNAME:MASTER%と遊んでるんだー！あなたも一緒にどう？」", "w")
+            PRINTFORML 「お空？！」
+			PRINTFORMW 「ど、どうして？！」
+			PRINTFORMDL お空はパルスィに手を振る。
+            CALL CHARA_TEXT([[お空]], @"「やっほーパルスィさん！%CALLNAME:MASTER%と遊んでるんだー！あなたも一緒にどう？」", "w")
 			PRINTFORMDL パルスィは涙を溢れさせて逃げ去った。
             IF CFLAG:TARGET:現在位置 == 940
                 CFLAG:TARGET:現在位置 = KICKOUT()
@@ -810,30 +666,24 @@ IF TALENT:[[パルスィ]]:恋人 && !TALENT:[[パルスィ]]:愛欲 && !VAR_OR_
             ;PRINTFORMDL You wave your hand in front of Parsee's face, but she doesn't respond.
             ;PRINTFORMDW You're just about to leave and hope she snaps out of it on her own, when she speaks.
             ;PRINTFORMW 「...I didn't know you hated me this much, %K60_NAME_WITH_HONORIFICS("Koishi")%.」
-            CALL PRINT_STRW, @"「I've been cold to you, yes, but... I've been happier with %K60_MASTER()% than I've been for @ITALIC@centuries!@」"
-            PRINTFORMW 「Why did you do this to me?! Why?!」
-			PRINTFORMDL パルスィはショックを受けたようだ。
+            ;CALL PRINT_STRW, @"「I've been cold to you, yes, but... I've been happier with %K60_MASTER()% than I've been for @ITALIC@centuries!@」"
+            ;PRINTFORMW 「Why did you do this to me?! Why?!」
+            PRINTFORMDL パルスィはショックを受けたようだ。
 			PRINTFORMDL パルスィの顔の前で手を振ってみる。反応がない。
 			PRINTFORMDW 自力で正気付くよう願って置いていこう。その時、彼女が口を開く。
 			PRINTFORMW 「...そこまで嫌われてたとは思わなかったわ、 %K60_NAME_WITH_HONORIFICS("こいし")%.」
 			CALL PRINT_STRW, @"「確かに貴女に対して冷たかったわ、でも...%K60_MASTER()%といる時は、私はここ@ITALIC@何百年か@で一番幸せだった！」"
 			PRINTFORMW 「なんでこんな仕打ちをするわけ？！なんでよ！」
-                    ; CASE 41 ;Nue
-
-                    ; CASE 42 ;Hatate
-
-                    ; CASE 43 ;Kasen
 
         CASE 49 ;Satori
             ;CALL PRINT_STRW, @"「You @ITALIC@bitch@.」"
-            CALL PRINT_STRW, @"「@ITALIC@ビッチ@.」"
             ;PRINTFORMDW Parsee looks like she's about to lunge at Satori.
             ;PRINTFORMW 「You can read minds. You must have read %HIS_HER(MASTER)% mind. You must have known that %HE_SHE(MASTER)% and I are lovers!」
             ;PRINTFORMW 「Why?! Why did you do this to me?!」
             ;PRINTFORMW 「I thought you cared about me!」
             ;CALL PRINT_STRW, @"「@ITALIC@You saved my life all those years ago!@」"
             ;PRINTFORMDW Satori hangs her head and remains silent.
-			PRINTFORMDW パルスィは今にもさとりに飛び掛からんばかりだ。
+            PRINTFORMDW パルスィは今にもさとりに飛び掛からんばかりだ。
 			PRINTFORMW 「%HIS_HER(MASTER)%の心も読んでるはずよね。私と恋人だってわかってるでしょ！」
 			PRINTFORMW 「なんで？！なんでこんなことするのよ！」
 			PRINTFORMW 「私のこと気にかけてくれてると思ってたのに！」
@@ -847,7 +697,7 @@ IF TALENT:[[パルスィ]]:恋人 && !TALENT:[[パルスィ]]:愛欲 && !VAR_OR_
             ;PRINTFORMW 「Please. Please tell me this isn't what I think it is.」
             ;PRINTFORMW 「Please tell me that my %PRINT_MALE("boy", MASTER)%friend isn't cheating on me with my best friend!」
             ;PRINTFORMW 「I don't care if it's a lie! Just tell me!」
-			PRINTFORMW 「%K60_NAME_WITH_HONORIFICS("勇儀")%?」
+            PRINTFORMW 「%K60_NAME_WITH_HONORIFICS("勇儀")%?」
 			PRINTFORMDW パルスィはあなたから勇儀に視線を移し、またあなたを見やり、再度勇儀に視線を戻す。
 			PRINTFORMW 「おねがい、違うって言って」
 			PRINTFORMW 「私の\@ TALENT:MASTER:性別 & 2 ? 彼氏# 彼女\@が私の親友と浮気なんかしてないって言って！」
@@ -856,14 +706,14 @@ IF TALENT:[[パルスィ]]:恋人 && !TALENT:[[パルスィ]]:愛欲 && !VAR_OR_
             LOCALS = 二人目
             LOCALS:1 = 二日酔いになったら井戸水をくれた
             $YAMAME_KISUME_NTRED_PARSEE
-            PRINTFORMW 「%CALLNAME:ARG%?! Why...」
-            PRINTFORMDW Tears are glistening in Parsee's eyes.
-            PRINTFORMW 「You were the %LOCALS% friend I made when I came down here.」
-            PRINTFORMW 「We went fishing together. We went out for drinks together. %LOCALS:1%」
-            CALL PRINT_STRW, @"「Did all of that mean @ITALIC@nothing@ to you?!」"
-            PRINTFORMW 「...I can't believe I thought you were my friend. Or that %CALLNAME:MASTER% was my friend.」
-            PRINTFORMW 「I never want to see you or %CALLNAME:MASTER% ever again.」
-			PRINTFORMW 「%CALLNAME:ARG%?! どうして...」
+            ;PRINTFORMW 「%CALLNAME:ARG%?! Why...」
+            ;PRINTFORMDW Tears are glistening in Parsee's eyes.
+            ;PRINTFORMW 「You were the %LOCALS% friend I made when I came down here.」
+            ;PRINTFORMW 「We went fishing together. We went out for drinks together. %LOCALS:1%」
+            ;CALL PRINT_STRW, @"「Did all of that mean @ITALIC@nothing@ to you?!」"
+            ;PRINTFORMW 「...I can't believe I thought you were my friend. Or that %CALLNAME:MASTER% was my friend.」
+            ;PRINTFORMW 「I never want to see you or %CALLNAME:MASTER% ever again.」
+            PRINTFORMW 「%CALLNAME:ARG%?! どうして...」
 			PRINTFORMDW パルスィの目に涙がきらめく。
 			PRINTFORMW 「ここに降りてきてから、%LOCALS%の友達だった」
 			PRINTFORMW 「一緒に釣りに行った。飲みに行った。%LOCALS:1%！」
@@ -883,11 +733,11 @@ IF TALENT:[[パルスィ]]:恋人 && !TALENT:[[パルスィ]]:愛欲 && !VAR_OR_
             CALL CHARA_TEXT([[布都]], @"「Let us depart from this place, %CALLNAME:MASTER%.」", "w")
 
         CASE 97 ;Seija
-           ;PRINTFORMDW Parsee stares at the two of you for a moment.
+            ;PRINTFORMDW Parsee stares at the two of you for a moment.
             ;PRINTFORMDW Then she starts laughing hysterically.
             ;PRINTFORMDW You reach out to touch her arm and try to calm her down, but she slaps it away.
             ;PRINTFORMDW Finally, her laughter dies down. The silence is somehow even worse.
-			PRINTFORMDW パルスィは瞬間あなた達二人を凝視する。
+            PRINTFORMDW パルスィは瞬間あなた達二人を凝視する。
 			PRINTFORMDW そしてヒステリックに笑いだした。
 			PRINTFORMDW あなたは落ち着かせようと手を伸ばす。その手をはたき落される。
 			PRINTFORMDW やがて笑いが収まる。沈黙がなお不穏だ。
@@ -898,7 +748,7 @@ IF TALENT:[[パルスィ]]:恋人 && !TALENT:[[パルスィ]]:愛欲 && !VAR_OR_
             ;CALL PRINT_STRL, @"「It's @ITALIC@you@ I'm mad at, %CALLNAME:MASTER%.」"
             ;PRINTFORMW 「Of all the people to cheat on me with... why her?」
             ;PRINTFORMW 「Why would you go for the only person in Gensokyo who might have a more toxic personality than me?」
-			PRINTFORMW 「別に怒ってはないのよ、鬼人さん。貴女は性分通りにしているだけ。」
+            PRINTFORMW 「別に怒ってはないのよ、鬼人さん。貴女は性分通りにしているだけ。」
 			PRINTFORMW 「天邪鬼は寝ているとき以外はひたすら混乱を起こそうとして、なんでもかんでも駄目にする...」
 			PRINTFORMW 「仕方のないことよ。餓えたクマが荒ぶるのに怒るようなもの。」
 			CALL PRINT_STRL, @"「私が怒ってるのは%CALLNAME:MASTER%に対してよ。」"
@@ -926,24 +776,17 @@ IF TALENT:[[パルスィ]]:恋人 && !TALENT:[[パルスィ]]:愛欲 && !VAR_OR_
         CASE 125 ;Joon
             ;PRINTFORMW 「...Cheating on me with a gold digger?」
             ;PRINTFORMW 「I don't even know what to say. I actually feel bad for you.」
-			PRINTFORMW 「...頂き女子と浮気とはね。」
+            PRINTFORMW 「...頂き女子と浮気とはね。」
 			PRINTFORMW 「なんて言えばいいのやら。お気の毒様。」
-        CASE 178 ;Noroiko
-            CALL PRINT_STRL, @"「Really, %K60_MASTER()%? @ITALIC@Really?@」"
-            PRINTFORMDW Parsee's lip quivers.
-            PRINTFORMW 「You changed me. You turned me from a bitter, self-loathing mess into a happy, functional person.」
-            ;From Lumiére de courage by MN-logic24
-            PRINTFORMW 「You taught me things that aren't just pain.」
-            PRINTFORMW 「And now you abandon me for a %PRINT_MALE("man", 171)% who does nothing but fling curses at people?!」
-            PRINTFORMW 「Is that what you wanted this whole time? A broken %PRINT_MALE("man", TARGET)% consumed by hatred?」
-            PRINTFORMW 「You disgust me. I can't believe I was foolish enough to trust you.」
+
+        ; CASE 143 ;Yuuma
 
         CASEELSE
             PRINTFORMW 「%K60_MASTER()%...」
             ;PRINTFORMDW Parsee is struggling to hold back tears.
             ;PRINTFORMW 「W... Why? You love me, don't you?」
             ;PRINTFORMW 「...Am I not good enough?」
-			PRINTFORMDW パルスィは涙を堪える。
+            PRINTFORMDW パルスィは涙を堪える。
 			PRINTFORMW 「な...なんで？愛してくれてたんじゃなかったの？」
 			PRINTFORMW 「...私に何か落ち度があったの？」
     ENDSELECT
@@ -1004,7 +847,7 @@ ELSEIF TALENT:TARGET:恋人 && VAR_OR_DEFAULT("MORELOVER") && TALENT:ARG:恋人
                 PRINTFORMDW Parsee folds her arms and stares at Nue. An amused smile plays about her lips.
                 PRINTFORMW 「Who's that oni you're holding hands with? I thought you were dating %K60_MASTER()%.」
                 PRINTFORMW 「You aren't cheating on %HIM_HER(MASTER)%, are you? Because if you are...」
-                PRINTFORMDW %CALLNAME:[[パルスィ]]% cracks %HIS_HER([[パルスィ]])% knuckles and smirks.
+                PRINTFORMDW Parsee cracks %HIS_HER([[パルスィ]])% knuckles and smirks.
                 PRINTFORMDW Nue grins sheepishly and begins to sweat.
                 CALL CHARA_TEXT([[ぬえ]], @"「I'm... I'm not on a date with %HIM_HER(MASTER)%! %HE_SHE(MASTER,1)%, um... has vision problems, and I'm helping-」", "w")
                 PRINTFORMDW Parsee rolls her eyes.
@@ -1055,19 +898,19 @@ ELSEIF TALENT:TARGET:恋人 && VAR_OR_DEFAULT("MORELOVER") && TALENT:ARG:恋人
             PRINTFORMW 「Hmm? Oh, yes, I'm fine. I apologize for worrying you, %K60_NAME_WITH_HONORIFICS("Yuugi")%.」
             PRINTFORMDW Parsee fidgets a little.
             IF CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1
-                PRINTFORMW 「I know this world doesn't accept group dates, but... can I hold both of your hands?」
+                PRINTFORMW 「Is it all right if... I hold both of your hands?」
                 PRINTFORMDW The two of you smile at her. Yuugi takes one of her hands, and you take the other.
                 PRINTFORMDW Parsee smiles so widely you half expect it to wrap around her head.
                 PRINTFORMW 「Haaaah... I wish I could stay like this forever... but I don't want to ruin your date.」
                 PRINTFORMW 「Have fun, you two! And... I'd like to go on dates with each of you as well.」
-                PRINTFORMW 「I-if you aren't too busy, of course.」
+                PRINTFORMW 「I-If you aren't too busy, of course.」
             ELSE
-                PRINTFORMW 「I know this world doesn't accept group dates, but... can I hold %K60_MASTER()%'s hand?」
-                PRINTFORMDW The two of you smile at her. Yuugi takes one of your hands, and %CALLNAME:[[パルスィ]]% takes the other.
+                PRINTFORMW 「Is it all right if... I hold %K60_MASTER()%'s hand?」
+                PRINTFORMDW The two of you smile at her. Yuugi takes one of your hands, and Parsee takes the other.
                 PRINTFORMDW Parsee smiles so widely you half expect it to wrap around her head.
                 PRINTFORMW 「Haaaah... I wish I could stay like this forever... but I don't want to ruin your date.」
                 PRINTFORMW 「Have fun, you two! And... I'd like to go on a date with %K60_MASTER()% as well.」
-                PRINTFORMW 「I-if you aren't too busy, of course.」
+                PRINTFORMW 「I-If you aren't too busy, of course.」
             ENDIF
 
         CASE 83 ;Kisume
@@ -1124,8 +967,6 @@ ELSEIF TALENT:TARGET:恋人 && VAR_OR_DEFAULT("MORELOVER") && TALENT:ARG:恋人
             PRINTFORMDW It might be a good idea to leave before your lovers start hurling Danmaku at each other.
 
                     ; CASE 143 ;Yuuma
-
-                    ; CASE 178 ;Noroiko
         CASEELSE
             PRINTFORMDW Parsee smiles stiffly at you and %CALLNAME:ARG%.
             PRINTFORMW 「Ah... hello, %K60_MASTER()%. Hello, %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%.」
@@ -1174,7 +1015,7 @@ ELSEIF TALENT:TARGET:恋人 && VAR_OR_DEFAULT("MORELOVER") && !TALENT:ARG:恋人
             PRINTFORMDW Parsee plasters a smile on her face.
             PRINTFORMDW Maybe you should go on a date with her tomorrow.
             SIF CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1
-                PRINTFORMDW It's a shame the three of you can't go on a group date...
+                PRINTFORMDW Or better yet, the three of you should go on a group date.
 
                     ; CASE 83 ;Kisume
 
@@ -1245,8 +1086,6 @@ ELSEIF TALENT:TARGET:恋人 && VAR_OR_DEFAULT("MORELOVER") && !TALENT:ARG:恋人
                     ;     ;todo
 
                     ; CASE 143 ;Yuuma
-
-                    ; CASE 178 ;Noroiko
         CASEELSE
             ;PRINTFORMDW Parsee smiles stiffly at you and %CALLNAME:ARG%.
             ;PRINTFORML 「Ah... hello, %K60_MASTER()%. Hello, %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%.」
@@ -1307,7 +1146,12 @@ ELSEIF !TALENT:[[パルスィ]]:恋人
                 PRINTFORML 「Well well... you really are a charmer, %K60_MASTER()%.」
                 PRINTFORMW 「I... I hope you two have fun together!」
 
-                    ; CASE 64 ;Yuugi
+            CASE 64 ;Yuugi
+                PRINTFORMDW Parsee's face falls.
+                PRINTFORML （\@ CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1 ? Both of my crushes # My crush and my best friend\@ are dating?!）
+                PRINTFORMW （I know I should be happy for them, but...）
+                PRINTFORMDW Parsee nods stiffly to the two of you and turns away.
+                PRINTFORMDW She bites her lip as she tries to hold back her tears.
 
                     ; CASE 83 ;Kisume
 
@@ -1330,16 +1174,6 @@ ELSEIF !TALENT:[[パルスィ]]:恋人
                     ; CASE 125 ;Joon
 
                     ; CASE 143 ;Yuuma
-
-            CASE 178 ;Noroiko
-                PRINTFORMDW Parsee's face falls when she sees you with Noroiko.
-                CALL M_KOJO_COLOR_K60_JEALOUS
-                PRINTFORMW （Why is %HE_SHE(MASTER)% going out with %HIM_HER(171)%? All %HE_SHE(171)% knows how to do is curse people!）
-                CALL PRINT_STRL, @"「(Does %HE_SHE(MASTER)% like %PRINT_MALE("men", 171)% who know lots of curses?)」"
-                PRINTFORMW （...No, if %HE_SHE(MASTER)% liked that kind of thing, %HE_SHE(MASTER)%'d be dating that YuugenMagan %PRINT_MALE("guy", 151)%.）
-                PRINTFORMW （Maybe it's those special bullets she shoots? Should I try to learn how to fire unique Danmaku?）
-                PRINTFORMW （Nail-shaped ones, perhaps?）
-                PRINTFORMDW %HE_SHE(TARGET,1)% seems to be lost in thought.
             CASEELSE
                 PRINTFORMW 「%K60_MASTER()%, are you and %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")% on a date?」
                 PRINTFORMW 「I see...」
@@ -1356,6 +1190,8 @@ RETURN 1
 ;TODO: figure out somewhere to use these because I don't think it's even possible to make Parsee your lover when she's only at Yearning
 ;Yandere route, maybe?
 @K60_CUSTOM_DATE_REACTION_TSUNDERE_PASSIVE_AGGRESSIVE(ARG)
+#DIM LoverIterator
+#DIM LoverCount
 ;Cheating
 IF TALENT:TARGET:恋人 && !VAR_OR_DEFAULT("MORELOVER")
     CALL M_KOJO_COLOR_K60_VERY_JEALOUS
@@ -1369,7 +1205,7 @@ IF TALENT:TARGET:恋人 && !VAR_OR_DEFAULT("MORELOVER")
         CASE 36 ;Orin
             ;PRINTFORMW 「I hope you trip and fall into the Hell of Blazing Fires the next time you burn a load of corpses.」
             ;CALL PRINT_STRW, @"「...@ITALIC@\@ IS_MALE(36) ? Boyo # Sis\@@.」"
-			PRINTFORMW 「灼熱地獄に死体をくべるとき滑り落ちちゃえばいいのに。」
+            PRINTFORMW 「灼熱地獄に死体をくべるとき滑り落ちちゃえばいいのに。」
         ; CASE 37 ;Okuu
 
         CASE 38 ;Koishi
@@ -1386,7 +1222,7 @@ IF TALENT:TARGET:恋人 && !VAR_OR_DEFAULT("MORELOVER")
             ;PRINTFORMW 「You wanted to hurt me as hard as you could by taking away the one thing that means the most to me.」
             ;PRINTFORMDW Parsee grits her teeth.
             ;CALL PRINT_STRW, @"「It really is true what they say about you. You @ITALIC@are@ a psychopath.\"」"
-			CALL KEYTYPING(@"「ビッチ。」", "W", 300)
+            CALL KEYTYPING(@"「ビッチ。」", "W", 300)
 			PRINTFORMDW パルスィの握りしめた拳から血が伝う。今にもこいしに殴りかかりかねない。
 			PRINTFORMDW こいしは怯えてあなたの後ろに隠れた。
 			PRINTFORMW 「知ってるわよ。見かけほどバカじゃないって。"瞳を閉じた哀れなさとり妖怪"なんて全部フリよ。」
@@ -1417,11 +1253,9 @@ IF TALENT:TARGET:恋人 && !VAR_OR_DEFAULT("MORELOVER")
 
         ; CASE 87 ;Shou
 
-		CASE 88 ;Kyouko
-			;PRINTFORMW 「...I hope she screams so loud when she climaxes that she deafens you.」
-			;PRINTFORMW 「In fact, I hope her scream shatters your bones like glass, so you can spend eternity with the demons she serves.」
-			PRINTFORMW 「...その子のイキ声で鼓膜が破れればいいのに。」
-			PRINTFORMW 「いっそ骨が粉々になればいいのに。その子の崇める邪神と永遠に過ごせるわよ。」
+        CASE 88 ;Kyouko
+            ;PRINTFORMW 「...I hope she screams so loud when she climaxes that she deafens you.」
+            PRINTFORMW 「...その子のイキ声で鼓膜が破れればいいのに。」
         ; CASE 92 ;Futo
 
         ; CASE 97 ;Seija
@@ -1431,12 +1265,8 @@ IF TALENT:TARGET:恋人 && !VAR_OR_DEFAULT("MORELOVER")
         ; CASE 125 ;Joon
 
         CASE 143 ;Yuuma
-            ;PRINTFORMW 「Sarosh-sama will come for you and your master one day, Toutetsu. I hope I live to see it.」
-            ;CALL PRINT_STRW, @"「And as for @ITALIC@you@, %K60_MASTER()%...」"
-            ;PRINTFORMW 「I hope you have a very unfortunate and extremely painful accident while receiving \@ HAS_PENIS(MASTER) ? fellatio # cunnilingus\@ from %HIM_HER(143)%.」
-            PRINTFORMW 「サローシュ様がいつか貴女と飼い主を迎えに来るわ、饕餮。それを見届けるまで生き永らえたいものね。」
-			CALL PRINT_STRW, @"「 %K60_MASTER()%については、そうね...」"
-			PRINTFORMW 「その子に\@ HAS_PENIS(MASTER) ? フェラ # クンニ\@されてるときに、とっても不運ですっごく痛い事故が起きるといいわね。」
+            PRINTFORMW 「I hope you have a very unfortunate and extremely painful accident while receiving \@ HAS_PENIS(MASTER) ? fellatio # cunnilingus\@ from %HIM_HER(143)%.」
+
     ENDSELECT
     PRINTFORML
     TCVAR:[[パルスィ]]:K60ENC_TCVAR_DATE_REACTION = 3
@@ -1491,8 +1321,6 @@ ELSEIF TALENT:TARGET:恋人 && VAR_OR_DEFAULT("MORELOVER") && TALENT:ARG:恋人
 
                     ; CASE 143 ;Yuuma
 
-                    ; CASE 178 ;Noroiko
-
     ENDSELECT
     TCVAR:[[パルスィ]]:K60ENC_TCVAR_DATE_REACTION = 1
             ;Multiple lovers enabled, Parsee is your lover, your date is not
@@ -1542,8 +1370,6 @@ ELSEIF TALENT:TARGET:恋人 && VAR_OR_DEFAULT("MORELOVER") && !TALENT:ARG:恋人
 
                     ; CASE 143 ;Yuuma
 
-                    ; CASE 178 ;Noroiko
-
     ENDSELECT
     TCVAR:[[パルスィ]]:K60ENC_TCVAR_DATE_REACTION = 1
             ;Parsee is not your lover
@@ -1554,16 +1380,16 @@ ELSEIF !TALENT:[[パルスィ]]:恋人
         RETURN 1
 	;Hate Mark 3
     ELSEIF MARK:TARGET:反発刻印 == 3
-        ;PRINTFORMDW Parsee is glaring at you and shaking with rage. Her expression is full of envy.
+        PRINTFORMDW Parsee is glaring at you and shaking with rage. Her expression is full of envy.
         PRINTFORMDW あなたを睨むパルスィは怒りに震える。表情は嫉妬に満ちている。
         CALL M_KOJO_COLOR_K60_VERY_JEALOUS
         ;PRINTFORMW （That %PRINT_MALE("son of a bitch:bitch", MASTER)% is on a date with %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%?!）
         ;PRINTFORMW （How did a scumbag like %HIM_HER(MASTER)% get %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")% to go out with %HIM_HER(MASTER)%?!）
         ;PRINTFORMW （They're so lovey-dovey, and in public too... I can't stand it!）
-		PRINTFORMW （あのクソッタレが%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%とデート？！)
-		PRINTFORMW （どうすればあんなクズ野郎が%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%と出歩けるわけ？！)
-		PRINTFORMW （あんな仲睦まじく、おおっぴらに...我慢ならない！)
-        SIF RELATION:[[パルスィ]]:ARG < 100 && RELATION:[[パルスィ]]:ARG > 0
+        PRINTFORMW （あのクソッタレが%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%とデート？！）
+		PRINTFORMW （どうすればあんなクズ野郎が%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%と出歩けるわけ？！）
+		PRINTFORMW （あんな仲睦まじく、おおっぴらに...我慢ならない！）
+        SIF RELATION:[[パルスィ]]:ARG < 100 && RELATION:[[パルスィ]]:ARG > 0 && !RAND:20
 				;I saw this line in a doujin and had to work it into this dialogue somewhere
             PRINTFORMW （I should pichuun these normies...）
         CALL M_KOJO_COLOR_K60
@@ -1643,11 +1469,90 @@ ELSEIF !TALENT:[[パルスィ]]:恋人
                 CALL RECOVER(TARGET, 1000, "酒気", " ")
 
             CASE 64 ;Yuugi
-                PRINTFORMW 「%K60_NAME_WITH_HONORIFICS("Yuugi")%?! I...」
-                CALL CHARA_TEXT([[勇儀]], "「Heya, Par!」", "w")
-                PRINTFORMDW Yuugi grins and waves at Parsee.
-                PRINTFORMDW Parsee doesn't grin or wave back. She looks like she's about to scream, or cry, or lunge at you, or maybe all three.
-                PRINTFORMDW But in the end, she doesn't do any of those things. She just closes her eyes, draws a deep, unsteady breath, and gives a slight bow.
+                IF FIRSTTIME("ParseeLosesIt")
+                    CALL PRINT_STRW, @"「@ITALIC@You-!@」"
+                    PRINTFORMDW Parsee makes a strangled noise and grabs you by the collar.
+                    IF CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1
+                        CALL PRINT_STRL, @"「Listen here, you son of a thousand fathers, Yuugi is @ITALIC@mine@! If I ever see you anywhere near her again, I'll-」"
+                    ELSE
+                        PRINTFORMW 「I don't know how you managed to talk my best friend into going on a date with you, but you'd better stay the hell away from her!」
+                        PRINTFORMW 「I know you think you can sleep around with no consequences, but if you even think about breaking her heart, I'll-」
+                    ENDIF
+                    CALL CHARA_TEXT([[勇儀]], "「Par! What the hell's gotten into ya?!」", "w")
+                    PRINTFORMDW Yuugi easily pries Parsee off you and pins her arms behind her back.
+                    CALL CHARA_TEXT([[勇儀]], @"「You'd better apologize to %HIM_HER(MASTER)%, now.」", "w")
+                    PRINTFORMW 「I'm just trying to protect you!」
+                    PRINTFORMDW Parsee glares at you with murder in %HIS_HER([[パルスィ]])% eyes.
+                    PRINTFORMW 「%HES_SHES(MASTER,1)% nothing but a selfish nymphomaniac!」
+                    PRINTFORMW 「You don't mean anything to %HIM_HER(MASTER)%! You're nothing but another name to be added to %HIS_HER(MASTER)% harem!」
+                    PRINTFORMW 「A relationship with someone like %HIM_HER(MASTER)% is no relationship at all.」
+                    PRINTFORMW 「All you'll get from %HIM_HER(MASTER)% is terrible sex and few scraps of %HIS_HER(MASTER)% love here and there.」
+                    PRINTFORMW 「That's how it always works in these harems. The pushiest girls and the girls the harem owner likes the best get all the love and affection.」
+                    PRINTFORMW 「Everyone else gets ignored except when %HE_SHE(MASTER)% wants to have an orgy.」
+                    PRINTFORMW 「And of course %HES_SHES(MASTER)% not going to let you find some other lover to spend time with when %HES_SHES(MASTER)% off screwing one of %HIS_HER(MASTER)% other haremettes.」
+                    PRINTFORMW 「No, that's not how these things work. As far as %HES_SHES(MASTER)% concerned, you're %HIS_HER(MASTER)% property.」
+                    PRINTFORMW 「You deserve better than someone who'll treat you like a living onahole! Why are you letting him cuckold you?!」
+                    PRINTFORMW 「Because that's what it is! %HES_SHES(MASTER,1)% just cheating on y-」
+                    CALL CHARA_TEXT([[勇儀]], "「Par.」", "w")
+                    PRINTFORMDW Yuugi stares at her blankly.
+                    CALL CHARA_TEXT([[勇儀]], "「What in the hell are you talkin' about?」", "w")
+                    PRINTFORMW 「What do you mean?! Haven't you seen him on dates with dozens of other girls?!」
+                    CALL CHARA_TEXT([[勇儀]], "「Uhh... no?」", "w")
+                    PRINTFORMDW Yuugi looks baffled.
+                    IF !TALENT:MASTER:恋人
+                        CALL CHARA_TEXT([[勇儀]], "「And even if I had, so what? He hasn't settled down with anyone yet.」", "w")
+                        CALL CHARA_TEXT([[勇儀]], "「It's not like there's any way he's not gonna choose me!」", "w")
+                        PRINTFORMDW She grins and flexes.
+                    ELSEIF TALENT:[[勇儀]]:恋人
+                        IF VAR_OR_DEFAULT("MORELOVER")
+                            FOR LoverIterator,1,CHARANUM
+				            ;Loop through every character and count how many are lovers.
+                                IF TALENT:LoverIterator:恋人 && LoverIterator != 64 && !IS_MALE(LoverIterator)
+                                    LoverCount++
+                                ENDIF
+                            NEXT
+                            IF LoverCount > 0
+                                CALL CHARA_TEXT([[勇儀]], @"「Yeah, I'm not the only girl %HES_SHES(MASTER)% dating, but I definitely don't feel neglected.」", "w")
+                                CALL CHARA_TEXT([[勇儀]], @"「We all agreed that %HES_SHES(MASTER)% not gonna date anyone else unless we're all cool with it.」", "w")
+                                CALL CHARA_TEXT([[勇儀]], @"「And %CALLNAME:MASTER%'s a smart %PRINT_MALE("guy", MASTER)%. %HES_SHES(MASTER,1)% not gonna date more people than %HE_SHE(MASTER)% can handle.」", "w")
+                                CALL CHARA_TEXT([[勇儀]], @"「Trust me, if I had any problems with sharin' %CALLNAME:MASTER%, I wouldn't be dating him.」", "w")
+                                CALL CHARA_TEXT([[勇儀]], @"「I'm not so desperate for love or sex that I'll stay with someone who can't treat me right.」", "w")
+                            ENDIF
+                        ELSE
+                            CALL CHARA_TEXT([[勇儀]], "「We're a couple. I told you myself. He'd never try to make me part of some stupid harem!」", "w")
+                        ENDIF
+                    ENDIF
+                    CALL CHARA_TEXT([[勇儀]], @"「Who told you all that crap? That doesn't sound anything like %CALLNAME:MASTER%.」", "w")
+                    PRINTFORMDW Yuugi lets Parsee go and cracks her knuckles.
+                    CALL CHARA_TEXT([[勇儀]], @"「I think we should go teach 'em not to spread lies about my \@TALENT:64:恋人 ? %PRINT_MALE("boy", MASTER)%friend # buddies\@...」", "w")
+                    PRINTFORMW 「Ah, well...」
+                    PRINTFORMDW Parsee starts to sweat.
+                    PRINTFORMW 「I don't remember who told me all of that. Just... someone in the tavern.」
+                    CALL CHARA_TEXT([[勇儀]], @"「Ah, that's a shame. But if anyone else tells you that %CALLNAME:MASTER%'s some kind of selfish playboy, tell 'em that they're wrong.」", "w")
+                    CALL CHARA_TEXT([[勇儀]], @"「And then tell 'em to stop spreading rumors about %HIM_HER(MASTER)% unless they want me to kick their ass.」", "w")
+                    PRINTFORMW 「Y-Yes...」
+                    PRINTFORMDW Parsee's gone a little pale.
+                    PRINTFORMW 「I'll be sure to do that.」
+                    CALL CHARA_TEXT([[勇儀]], @"「Aight, now apologize to %CALLNAME:MASTER%.」", "w")
+                    PRINTFORMDW Parsee bows stiffly to you.
+                    PRINTFORMW 「M... My apologies, %CALLNAME:MASTER%.」
+                    PRINTFORMDW She sounds like she's forcing the words out.
+                    PRINTFORMW 「I shouldn't have believed those rumors about you.」
+                    CALL CHARA_TEXT([[勇儀]], @"「All right, we're all cool then.」", "w")
+                    PRINTFORMDW Yuugi claps the two of you on the shoulder.
+                    CALL CHARA_TEXT([[勇儀]], @"「See ya around, Par!」", "w")
+                    PRINTFORMW 「Mhm...」
+                    PRINTFORMDW Parsee keeps glaring at you as you and Yuugi walk away.
+                ELSE
+                    CALL CHARA_TEXT([[勇儀]], "「Heya, Par!」", "w")
+                    PRINTFORMDW Yuugi grins and waves at Parsee.
+                    PRINTFORMDW Parsee doesn't grin or wave back. She looks like she's about to scream, or cry, or lunge at you, or maybe all three.
+                    PRINTFORMDW But in the end, she doesn't do any of those things. She just closes her eyes, draws a deep, unsteady breath, and gives a slight nod.
+                    PRINTFORMDW Then she glares at you while mutters obscenities under her breath.
+                    PRINTFORMDW You had no idea there were so many ways to %SPLIT_G("call someone's parents sluts:wish a violent death on someone:compare someone to vermin:hope terrible things happen to a person's genitals:insult someone's (lack of) intelligence:insult the character, appearance, and sexual habits of any other girls a person might hypothetically be involved with:call someone ugly:complain about how jealous you are of someone while still insulting them")%...
+                    CALL COLORMESSAGE("(You gain 5 Education EXP!)", C_YELLOW, 2)
+                    EXP:MASTER:学習経験 += 5
+                ENDIF
 
             CASE 83, 84;Yamame/Kisume
                 $PARSEE_MEET_YAMAME_KISUME_DATE
@@ -1690,38 +1595,14 @@ ELSEIF !TALENT:[[パルスィ]]:恋人
 
                     ; CASE 143 ;Yuuma
 
-            CASE 161 ;Hourai Doll            
-                PRINTFORMDW Parsee gazes at you, contempt in her eyes.
-                PRINTFORML 「Not only did you commission a child sex doll from that perverted puppeteer, but you're taking it on a "date".」
-                PRINTFORMW 「I'm almost impressed at how you find new and exciting ways to disgust me.」
-                TRYCALL M_KOJO_COLOR_K161
-                PRINTFORMW 「Typical bridge troll.」
-                PRINTFORMDW Hourai rolls her eyes.
-                PRINTFORMW 「Can't get laid, so she has to try and cockblock everyone else.」
-                CALL PRINT_STRL, @"「You ever thought that maybe that's @ITALIC@why@you can't get laid?」"
-                PRINTFORMW 「Maybe if you weren't such a bitch all the time, that bimbo oni you drool over would give you a pity fuck once in a while!」
-                PRINTFORMDW Parsee's eye twitches.
-                CALL M_KOJO_COLOR_K60_JEALOUS
-                PRINTFORMW 「You little bitch... I hope you don't kiss %CALLNAME:MASTER% with that mouth.」
-                PRINTFORMDW She clenches her fists and hovers in the air.
-                PRINTFORMW 「Perhaps I should blow your head off, just to make sure...」
-                TRYCALL M_KOJO_COLOR_K161
-                PRINTFORMW 「Oooh, I'm so scared.」
-                PRINTFORMDW Hourai snorts.
-                PRINTFORMW 「What are you gonna do, knife-ears? Have a hangover at me?」
-                PRINTFORMDW You take Hourai's hand and decide to make yourself scarce.
-
-
-                    ; CASE 178 ;Noroiko
-
             CASEELSE
                 PRINTFORMW 「Oh? %K60_MASTER()% and %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%, on a date?」
                 SELECTCASE K60_ATTITUDE()
 					;Grumpy tsundere
-					CASE 2
-						;PRINTFORMW 「I'm so... ah, so glad it's %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")% suffering through a date with you and not me.」
-						;PRINTFORMDW Despite Parsee's cold words and sardonic smile, her expression is full of envy...
-						PRINTFORMW 「あ、あなたとのデートで不快な目に遭うのが私じゃなくてよかったわ。」
+                    CASE 2
+                        ;PRINTFORMW 「I'm so... ah, so glad it's %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")% suffering through a date with you and not me.」
+                        ;PRINTFORMDW Despite Parsee's cold words and sardonic smile, her expression is full of envy...
+                        PRINTFORMW 「あ、あなたとのデートで不快な目に遭うのが私じゃなくてよかったわ。」
 						PRINTFORMDW 憎まれ口と冷笑とは裏腹に、溢れんばかりの嫉妬を感じる...
 					;Fake nice
                     CASE 3
@@ -1782,7 +1663,7 @@ IF (ARG != 83 && TALENT:83:恋人 && !VAR_OR_DEFAULT("MORELOVER")) || (ARG != 84
     ;PRINTFORMW 「Happy that %HE_SHE(LOCAL)%'d found someone %HE_SHE(LOCAL)% loved and who loved %HIM_HER(LOCAL)% back.」
     ;PRINTFORMW 「And I wasn't the only one who was happy. The way %HE_SHE(LOCAL)% looked when %HE_SHE(LOCAL)% told me about you...」
     ;PRINTFORMW 「I'd never seen %HIM_HER(LOCAL)% so happy before. And we've known each other for decades.」
-    CALL PRINT_STRL, @"「I was even happy for @ITALIC@you@. You were lucky enough to be dating one of the best damn people in all of Gensokyo.」"
+    ;CALL PRINT_STRL, @"「I was even happy for @ITALIC@you@. You were lucky enough to be dating one of the best people in all of Gensokyo.」"
 
 	PRINTFORMW 「%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:LOCAL%")%は私を受け入れてくれる、幻想郷で数少ないひとり。」
 	PRINTFORMW 「それは私にとって軽いことじゃない。」
@@ -1806,61 +1687,6 @@ IF (ARG != 83 && TALENT:83:恋人 && !VAR_OR_DEFAULT("MORELOVER")) || (ARG != 84
     PRINTFORMDW %PARSE("You're")% tempted to point this out, but you hold your tongue.
     PRINTFORMDW Parsee is angry enough already. Provoking her would be very unwise.
     PRINTFORML
-    IF VAR_OR_DEFAULT("nRyona")
-        CALL PRINT_STRL, @"「@ITALIC@I@ certainly don't care. All I care about is making sure that you never cheat on anyone ever again.」"
-        IF EQUIP:TARGET:24 == 0
-            PRINTFORMDL Parsee hovers in the air as %HIS_HER(TARGET)% eyes shine greener than ever.
-        ELSE
-            PRINTFORMDL Parsee pulls out her %GET_STR(TARGET, "Weapon", EQUIP:TARGET:24, "名前")% and brandishes it.
-        ENDIF
-        FONTITALIC
-        SETCOLOR C_RED
-        CALL KEYTYPING(@"「Ｉ’ＬＬ　ＫＩＬＬ　ＹＯＵ・・・・」", "W", 500)
-        FONTREGULAR
-        CALL M_KOJO_COLOR_K60
-        ;*Megalomania intensifies*
-        TRYCALL KNIFE_FIGHT(MASTER,TARGET,1,1)
-        RETURN 1
-    ELSE
-        GOTO NO_LETHAL_COMBAT
-    ENDIF
-    $NO_LETHAL_COMBAT
-    ;CALL PRINT_STRL, @"「@ITALIC@I@ certainly don't care. All I care about is making sure that you never show your face around here again.」"
-    ;PRINTFORMDW Parsee turns to %CALLNAME:ARG%.
-	CALL PRINT_STRL, @"「@ITALIC@そこはどうでもいいわ。@ ここに二度とツラ出せないようにしてやれれば。」"
-	PRINTFORMDW %CALLNAME:ARG%に向き直る。
-    PRINTFORML
-    IF (ARG != 84 && ARG != 83 && ARG != 64) && RELATION:[[パルスィ]]:ARG >= 100
-        ;PRINTFORMW 「And %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%... I'm going to give you the benefit of the doubt and assume that you didn't know about this.」
-        ;PRINTFORMW 「I would strongly recommend that you stay as far away from %K60_MASTER()% as possible.」
-        ;PRINTFORMW 「%HE_SHE(MASTER)%'s cheated once. Why wouldn't %HE_SHE(MASTER)% cheat on you, too?」
-		PRINTFORMW 「%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:ARG%")%...もうこの件について気にしないでいいからね。」
-		PRINTFORMW 「%K60_MASTER()%とはなるべく距離を取った方がいいわよ。」
-		PRINTFORMW 「こいつは浮気したんだから、貴女のことだって裏切るとは思わない？」
-    ELSE
-        IF GROUPMATCH(ARG, 49, 38)
-            ;PRINTFORMW 「And as for you, %CALLNAME:ARG%... I can't keep you out of the Underworld, as much as I would like to.」
-            ;CALL PRINT_STRW, @"「You're\@ ARG == 38 ? %" "%the younger sister of #\@ the closest thing we have to a @ITALIC@leader@ in the Underworld.」"
-            ;PRINTFORMW 「But let me make this very clear...」
-            ;PRINTFORMW 「I know you knew %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:LOCAL%")% and %CALLNAME:MASTER% were dating. Don't try and lie to me.」
-			PRINTFORMW 「%CALLNAME:ARG%... あなたを地底出禁にはできないわね、私には。」
-			CALL PRINT_STRW, @"「@ITALIC@地底の主に最も近い存在@\@ ARG == 38 ? %" "%の妹 #\@だもの」"
-			PRINTFORMW 「だけど、これだけは言っておくわ...」
-			PRINTFORMW 「貴女は%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:LOCAL%")%と%CALLNAME:MASTER%が付き合ってるって知ってた。誤魔化さないで。」
-            FONTITALIC
-            SETCOLOR C_RED
-            ;CALL KEYTYPING(@"「And I will make you both pay for what you did to %HIM_HER(LOCAL)%.」", "W", 200)
-            CALL KEYTYPING(@"「あんたらがしたことへの報い、受けさせるから。」", "W", 200)
-            FONTREGULAR
-            CALL M_KOJO_COLOR_K60
-        ELSE
-            ;PRINTFORMW 「And that goes for you too, %CALLNAME:ARG%.」
-            ;PRINTFORMW 「I know you knew %K60_NAME_WITH_HONORIFICS(@"%CALLNAME:LOCAL%")% and %CALLNAME:MASTER% were dating. Don't try and lie to me.」
-			PRINTFORMW 「貴女もよ、%CALLNAME:ARG%.」
-			PRINTFORMW 「%K60_NAME_WITH_HONORIFICS(@"%CALLNAME:LOCAL%")% が%CALLNAME:MASTER%と付き合ってるのは知ってるでしょ。誤魔化さないで。」
-        ENDIF
-        RELATION:[[パルスィ]]:ARG = 20
-    ENDIF
     PRINTFORML
     CALL K60_DATE_ANGER_PENALTY_FAVOR(30)
     CALL K60_GET_ANGRY(3)
@@ -1873,20 +1699,20 @@ ELSE
         CASE 0
             PRINTFORMDL %BREAKENG(@"Parsee is getting angry at you for cheating on someone else when she's in the Loving attitude, meaning she should be your lover! Report this!")%
         CASE 1
-            PRINTFORMW 「%K60_MASTER()%?」
+            ;PRINTFORMW 「%K60_MASTER()%?」
             ;PRINTFORMDW Parsee smiles at you stiffly.
             ;PRINTFORMW 「I was under the impression that you were dating someone else. You aren't cheating on your lover, are you?」
             ;PRINTFORMW 「Because I know we're in an open relationship, but you never mentioned anything about her being in one.」
             ;PRINTFORMDW She sighs.
-			PRINTFORMDW パルスィは強張った笑みを向ける。
-			PRINTFORMW 「付き合っている恋人がいるかと思ってたわ。まさか浮気してるとは言わないわよね？」
-			PRINTFORMW 「私たちは束縛しない関係だけど、彼女ともそうだとは聞いてないわよ？」
-            PRINTFORMW ため息をつく。
             ;PRINTFORMW 「Really, %K60_MASTER()%?」
             ;PRINTFORMW 「I know I shouldn't be going along with this, but... I'm a hashihime. I need to eat.」
             ;CALL PRINT_DIALOGUE, @"Even so... if you don't want to be with your lover any longer, I wish you'd \@IS_MALE(MASTER) ? be a man # grow a spine\@ and tell her so.", "w"
             ;PRINTFORMW 「Or make use of my services.」
-			PRINTFORMW 「そういうわけね、%K60_MASTER()%。」
+            PRINTFORMDW パルスィは強張った笑みを向ける。
+			PRINTFORMW 「付き合っている恋人がいるかと思ってたわ。まさか浮気してるとは言わないわよね？」
+			PRINTFORMW 「私たちは束縛しない関係だけど、彼女ともそうだとは聞いてないわよ？」
+            PRINTFORMW ため息をつく。
+            PRINTFORMW 「そういうわけね、%K60_MASTER()%。」
 			PRINTFORMW 「こんなことに関わるべきじゃないとは思うけど...私、橋姫だから。仕事だし。」
 			CALL PRINT_DIALOGUE, @"それでも...今の恋人と別れたいなら、\@IS_MALE(MASTER) ? 男らしく # 堂々と\@本人に言ってほしいわね.", "w"
 			PRINTFORMW 「じゃなきゃ私のサービスを使って。」
@@ -1935,10 +1761,10 @@ IF LOCAL:1 || LOCAL:2
         PRINTFORMW
         ;PRINTFORMW 「Now, before we get down to business...」
         ;PRINTFORMDW Parsee takes out a pill and swallows it.
-        ;PRINTFORMW 「\@ESTRUS_CYCLE(TARGET) == 15 ? I know it's a safe day, and%" "% #\@I know it's hard to impregnate youkai... but I don't want to take the risk.」
-		PRINTFORMW 「コトに及ぶ前に、ちょっと...」
+        ;PRINTFORMW 「%COND_STR(@"I know it's a safe day, and ", ESTRUS_CYCLE(TARGET) == 15)%I know it's hard to impregnate youkai... but I don't want to take the risk.」
+        PRINTFORMW 「コトに及ぶ前に、ちょっと...」
 		PRINTFORMDW パルスィはピルを取り出して飲み下した。
-		PRINTFORMW 「\@ESTRUS_CYCLE(TARGET) == 15 ? 安全日だし、%" "% #\@人妖間で妊娠は滅多にないけど...リスクは避けたいわ。」
+        PRINTFORMW 「%COND_STR(@"安全日だし、", ESTRUS_CYCLE(TARGET) == 15)%人妖間で妊娠は滅多にないけど...リスクは避けたいわ。」
     ELSEIF LOCAL:2
     ELSEIF LOCAL:3
     ENDIF
@@ -1949,16 +1775,14 @@ IF LOCAL:1 || LOCAL:2
                 $PARSEE_CONTRACEPTIVE_01
                 ;PRINTFORMDW She sighs.
                 ;CALL PRINT_STRW, @"「I was @ITALIC@miserable@ before I met you. The only times when I was happy were when I was too drunk to be jealous.」"
-                ;PRINTFORMW 「\@TALENT:TARGET:恋人 ? I wish I could have children with you, but%" "%#\@I don't want my child to suffer like that.」
-                ;IF TALENT:TARGET:恋人
-                ;    PRINTFORMW 「Maybe if I was still a guardian spirit, or if I knew that half-hashihime don't inherit their mother's jealousy...」
-                ;    PRINTFORMW 「Or if I could find a permanent cure for it.」
-                ;ENDIF
-				PRINTFORMDW ため息をつく。
+                ;PRINTFORMW 「%COND_STR(@"I wish I could have children with you, but ", TALENT:TARGET:恋人)%I don't want my child to suffer like that.」
+                PRINTFORMDW ため息をつく。
 				CALL PRINT_STRW, @"「あなたに会うまで、それはもう@ITALIC@酷い@ものだった。楽しかったのは嫉妬するのを忘れるほどへべれけになった時ぐらいよ。」"
-				PRINTFORMW 「\@TALENT:TARGET:恋人 ? あなたとの子供はほしいけど、%" "%#\@子供にはそんなつらい思いしてほしくないの。」
-				IF TALENT:TARGET:恋人
-					PRINTFORMW 「もし私が守護霊じゃなくなってなかったら、もし半橋姫には嫉妬気質が遺伝しないってわかってるなら」
+				PRINTFORMW 「%COND_STR(@"あなたとの子供はほしいけど、", TALENT:TARGET:恋人)%子供にはそんなつらい思いしてほしくないの。」
+                IF TALENT:TARGET:恋人
+                    ;PRINTFORMW 「Maybe if I was still a guardian spirit, or if I knew that half-hashihime don't inherit their mother's jealousy...」
+                    ;PRINTFORMW 「Or if I could find a permanent cure for it.」
+                    PRINTFORMW 「もし私が守護霊じゃなくなってなかったら、もし半橋姫には嫉妬気質が遺伝しないってわかってるなら」
 					PRINTFORMW 「もし治療法が見つかったなら...」
 				ENDIF
             CASE 1, 3
@@ -1976,7 +1800,7 @@ IF LOCAL:1 || LOCAL:2
                 ;PRINTFORMW 「Or rather, my child. I can't see you sticking around long enough to help raise them.」
                 ;PRINTFORMW 「From day one, they'd be slowly going insane from jealousy and desperately trying to keep it at bay long enough to function.」
                 ;PRINTFORMW 「Once they hit puberty, they're going to turn into an insatiable pervert like you.」
-                ;CALL PRINT_DIALOGUE, "They're going to either get pregnant or get someone else pregnant before they graduate high school, and then they're going to drop out to raise the child.", "w"
+                ;CALL PRINT_DIALOGUE, "They're going to either get pregnant or get someone else pregnant while they're still in their teens.", "w"
                 ;PRINTFORMW 「And I'm sure things will only get worse from there...」
                 ;PRINTFORMW 「No, neither of us are fit to be parents.」
                 ;PRINTFORMW 「Maybe if you had a steady job, and there was a way to cure a hashihime's jealousy, and a way to cure your perversion, and...」
@@ -2068,7 +1892,7 @@ NEXT
 LOCAL = ARRAY_HIT(SUBJECT_WEIGHTS, CHARANUM - 1)
 IF LOCAL < 0
     PRINTFORMDL Warning: No valid targets available.
-    PRINTFORMDL Defaulting to %CALLNAME:60%.
+    PRINTFORMDL Defaulting to Parsee.
     ;not ideal, but shouldn't cause issues
     RETURNF 60
 ENDIF
@@ -2082,8 +1906,8 @@ RETURNF LOCAL
 @K60_STYLE_PUBIC_HAIR(ARG = -1)
 DEBUGPRINTFORML ARG is {ARG}
 SIF ARG != -1
-	;PRINTFORMDL Do you want to change how Parsee styles %HIS_HER(TARGET)% pubic hair?
-	PRINTFORMDL 陰毛をどう変えますか？
+    ;PRINTFORMDL Do you want to change how Parsee styles %HIS_HER(TARGET)% pubic hair?
+    PRINTFORMDL 陰毛をどう変えますか？
 ;PRINTFORMDL \@ ARG != -1 ? It # Parsee's pubic hair\@ is currently %K60_PUBIC_HAIR_DESC()%.
 PRINTFORMDL 現在は%K60_PUBIC_HAIR_DESC()%.
 PRINTFORML
@@ -2158,33 +1982,29 @@ SELECTCASE RESULT
     CASE 2
         IF K60_PUBIC_HAIR_DESC() != "neatly trimmed"
             SELECTCASE K60_ATTITUDE()
-                ;CASE 0
-                ;    PRINTFORMW 「All right.」
-                ;    PRINTFORMDW Parsee smiles.
-                ;    PRINTFORMW 「I'll trim it tonight.」
-                ;CASE 1
-                ;    CALL PRINT_STRW, @"「Ah, you want a better view of my @ITALIC@kos@.」"
-                ;    PRINTFORMDW Parsee grins.
-                ;    PRINTFORMW 「I'll trim it tonight.」
-                ;CASE 2
-                ;    PRINTFORMDL Parsee sighs.
-                ;    PRINTFORMW 「If I must...」
-                ;CASE 3
-                ;    PRINTFORML 「All right.」
-                ;    PRINTFORMDL Parsee's smile wavers, but only for a moment.
-                ;    PRINTFORMW 「I'll trim it tonight.」
-				CASE 0
-					PRINTFORMW 「わかったわ。」
+                CASE 0
+				 	;PRINTFORMW 「All right.」
+                	;PRINTFORMDW Parsee smiles.
+                	;PRINTFORMW 「I'll trim it tonight.」
+                    PRINTFORMW 「わかったわ。」
 					PRINTFORMDW 微笑んで言う。
 					PRINTFORMW 「今晩やっておくわね。」
-				CASE 1
-					CALL PRINT_STRW, @"「ああ、私の@ITALIC@kos@をよく見たいのね。」"
+                CASE 1
+                    ;CALL PRINT_STRW, @"「Ah, you want a better view of my pussy.」"
+                    ;PRINTFORMDW Parsee grins.
+                    ;PRINTFORMW 「I'll trim it tonight.」
+					CALL PRINT_STRW, @"「ああ、私のそこをよく見たいのね。」"
 					PRINTFORMDW ニヤリとした。
 					PRINTFORMW 「今晩やっておくわね。」
-				CASE 2
+                CASE 2
+                    ;PRINTFORMDL Parsee sighs.
+                    ;PRINTFORMW 「If I must...」
 					PRINTFORMDL ため息をつく。
 					PRINTFORMW 「どうしてもって言うなら...」
-				CASE 3
+                CASE 3
+                    ;PRINTFORML 「All right.」
+                    ;PRINTFORMDL Parsee's smile wavers, but only for a moment.
+                    ;PRINTFORMW 「I'll trim it tonight.」
 					PRINTFORML 「わかったわ。」
 					PRINTFORMDL パルスィの笑顔が引きつる。ほんの一瞬。
 					PRINTFORMW 「今晩やっておくわね。」
@@ -2194,24 +2014,21 @@ SELECTCASE RESULT
     CASE 3
         IF K60_PUBIC_HAIR_DESC() != "shaved, except for a landing strip"
             SELECTCASE K60_ATTITUDE()
-                ;CASE 0, 3
-                ;    PRINTFORMW 「Am I too hairy?」
-                ;    PRINTFORMDW Parsee frowns.
-                ;    PRINTFORMW 「I'll take care of it tonight.」
-                ;CASE 1
-                ;    PRINTFORMW 「You're leaving a little extra?」
-                ;    PRINTFORMW 「\@!FIRSTTIME("ParseeReceivesCunnilingus", 1) || !FIRSTTIME("ParseeReceivesBlowjob", 1) ? Do you enjoy the way it tickles when you give me oral sex? Or are # Are \@ you not a fan of fully shaved privates?」
-                ;CASE 2
-                ;    PRINTFORML 「At least you're leaving me some hair.」
-                ;    PRINTFORMW 「I'd rather not look like a prostitute if I can help it.」
-				CASE 0, 3
+                CASE 0, 3
+                    ;PRINTFORMW 「Am I too hairy?」
+                    ;PRINTFORMDW Parsee frowns.
+                    ;PRINTFORMW 「I'll take care of it tonight.」
 					PRINTFORMW 「そんなに毛深い？」
 					PRINTFORMDW 眉をひそめる。
 					PRINTFORMW 「今夜やっておくわ。」
-				CASE 1
+                CASE 1
+                    ;PRINTFORMW 「You're leaving a little extra?」
+                    ;PRINTFORMW 「\@!FIRSTTIME("ParseeReceivesCunnilingus", 1) || !FIRSTTIME("ParseeReceivesBlowjob", 1) ? Do you enjoy the way it tickles when you give me oral sex? Or are # Are \@ you not a fan of fully shaved privates?」
 					PRINTFORMW 「ちょっと残す？」
 					PRINTFORMW 「\@!FIRSTTIME("ParseeReceivesCunnilingus", 1) || !FIRSTTIME("ParseeReceivesBlowjob", 1) ? 口でするときくすぐったくない？それとも # \@ ツルツルはお嫌い？」
-				CASE 2
+                CASE 2
+                    ;PRINTFORML 「At least you're leaving me some hair.」
+                    ;PRINTFORMW 「I'd rather not look like a prostitute if I can help it.」
 					PRINTFORML 「全部剃れとまでは言わないでくれて何よりよ。」
 					PRINTFORMW 「娼婦みたいな見た目にはなりたくないわね、できれば。」
             ENDSELECT
@@ -2220,28 +2037,24 @@ SELECTCASE RESULT
     CASE 4
         IF K60_PUBIC_HAIR_DESC() != "completely smooth"
             SELECTCASE K60_ATTITUDE()
-                ;CASE 0
-                ;    PRINTFORMW 「I'm going to have to do a lot of shaving... but if it's what you want, I'll do it.」
-                ;    PRINTFORMDW Parsee nods. She looks a little unhappy...
-                ;CASE 1
-                ;    PRINTFORMW 「%PRINT_MALE("Men", TARGET)% in lewd comics usually shave their privates, don't they?」
-                ;    PRINTFORMW 「...Not that I read lewd comics! It's just what I've heard!」
-                ;CASE 2
-                ;    PRINTFORMW 「...Are you trying to make me look like a prostitute, or make me look like a child?」
-                ;    PRINTFORMW 「That was a rhetorical question, by the way. I really don't want to know.」
-                ;CASE 3
-                ;    PRINTFORMW 「I'm going to have to do a lot of shaving... but if it's what you want, I'll do it.」
-                ;    PRINTFORMDW Parsee nods. She looks annoyed...
-				CASE 0
+                CASE 0
+                    ;PRINTFORMW 「I'm going to have to do a lot of shaving... but if it's what you want, I'll do it.」
+                    ;PRINTFORMDW Parsee nods. She looks a little unhappy...
 					PRINTFORMW 「かなりしっかり剃ることになるわね... まあお望みならやるけど。」
 					PRINTFORMDW パルスィは頷く。ちょっと嫌そう...
-				CASE 1
+                CASE 1
+                    ;PRINTFORMW 「%PRINT_MALE("Men", TARGET)% in lewd comics usually shave their privates, don't they?」
+                    ;PRINTFORMW 「...Not that I read lewd comics! It's just what I've heard!」
 					PRINTFORMW 「エロ漫画だとだいたいツルツルよね。」
 					PRINTFORMW 「...私は読んでないわよ！聞いた話だってば！」
-				CASE 2
+                CASE 2
+                    ;PRINTFORMW 「...Are you trying to make me look like a prostitute, or make me look like a child?」
+                    ;PRINTFORMW 「That was a rhetorical question, by the way. I really don't want to know.」
 					PRINTFORMW 「...私を娼婦みたいにしたいの？それとも子供みたいにしたいわけ？」
 					PRINTFORMW 「答えなくていいわ。知りたくない。」
-				CASE 3
+                CASE 3
+                    ;PRINTFORMW 「I'm going to have to do a lot of shaving... but if it's what you want, I'll do it.」
+                    ;PRINTFORMDW Parsee nods. She looks annoyed...
 					PRINTFORMW 「かなりしっかり剃ることになるわね... まあお望みならやるけど。」
 					PRINTFORMDW パルスィは頷く。嫌そう...
             ENDSELECT
@@ -2250,21 +2063,18 @@ SELECTCASE RESULT
     CASE 5
         IF K60_PUBIC_HAIR_DESC() != "styled in the shape of a heart"
             SELECTCASE K60_ATTITUDE()
-                ;CASE 0, 1
-                ;    PRINTFORMDW Parsee beams at you.
-                ;    PRINTFORMW 「It'll be another way to show my love for you...」
-                ;CASE 2
-                ;    PRINTFORMW 「Is this some kind of fetish thing? Something tells me it is.」
-                ;CASE 3
-                ;    PRINTFORMW 「Are you... are you saying that you're in love with me?」
-                ;    PRINTFORMDW Parsee's blush deepens.
-                ;    PRINTFORMW 「I... I'm flattered...」
-				CASE 0, 1
+                CASE 0, 1
+                    ;PRINTFORMDW Parsee beams at you.
+                    ;PRINTFORMW 「It'll be another way to show my love for you...」
 					PRINTFORMDW 満面の笑みを向ける。
 					PRINTFORMW 「愛を表現する新たな方法ね...」
-				CASE 2
+                CASE 2
+                    ;PRINTFORMW 「Is this some kind of fetish thing? Something tells me it is.」
 					PRINTFORMW 「それってなんかのフェチ？そんな気がするわ。」
-				CASE 3
+                CASE 3
+                    ;PRINTFORMW 「Are you... are you saying that you're in love with me?」
+                    ;PRINTFORMDW Parsee's blush deepens.
+                    ;PRINTFORMW 「I... I'm flattered...」
 					PRINTFORMW 「それ...私を愛してるってこと？」
 					PRINTFORMDW パルスィは赤面した。
 					PRINTFORMW 「わ、悪い気はしないわね...」
@@ -2375,6 +2185,8 @@ IF FIRSTTIME("ParseeNetoriReaction")
 	    ;Case 0 requires the player to be Parsee's lover so this doesn't apply
         SELECTCASE K60_ATTITUDE()
             CASE 1
+                ;CALL PRINT_DIALOGUE, @"I'm aware that we're sex friends, but that agreement ended the moment you entered an exclusive relationship with %HIM_HER(LOCAL)%.", "w"
+                ;PRINTFORMW 「We can still be friends... but not if you continue to try and cuckold %HIM_HER(LOCAL)%.」
 				CALL PRINT_DIALOGUE, @"あなたとはセフレだったけど、それは%LOCALS%とちゃんとした交際を始めたときに終わったの。", "w"
 				PRINTFORMW 「友達ではいられるけど... %LOCALS%を裏切るならそれも無理よ。」
                 CALL K60_GET_ANGRY(2)
@@ -2386,13 +2198,13 @@ IF FIRSTTIME("ParseeNetoriReaction")
                 ;PRINTFORML
                 ;PRINTFORMDW Parsee grits her teeth.
                 ;PRINTFORMW 「You are the most loathsome, dishonorable scumbag I've ever had the misfortune of encountering.」
-                ;PRINTFORMW 「Get out of my sight. If I ever meet you again, it'll be 20 billion years too soon.」
+                ;PRINTFORMW 「Get out of my sight.」
 				CALL PRINT_STRW, @"「信じられない。よりによって@ITALIC@この私と@浮気しようってわけ？」"
 				CALL PRINT_STRL, @"「%LOCALS%を裏切って@ITALIC@私と@寝ようっていうなら、幻想郷じゅうのどんな女とだって寝るんでしょうね。」"
 				PRINTFORML
 				PRINTFORMDW 歯ぎしりする。
 				PRINTFORMW 「サイテー。私が出会った中で最悪のクソ野郎よ。」
-				PRINTFORMW 「消えて。200億年はその顔見たくないわ。」
+				PRINTFORMW 「消えて。」
                 CALL K60_GET_ANGRY(3)
                 CALL CHANGE_CFLAG(2, TARGET, -200)
                 CALL CHANGE_CFLAG(4, TARGET, -100)
@@ -2414,27 +2226,24 @@ IF FIRSTTIME("ParseeNetoriReaction")
         ;PRINTFORMW 「%K60_MASTER()%... don't you have a lover?」
         PRINTFORMW 「%K60_MASTER()%さあ... 恋人いるんじゃないの？」
         SELECTCASE K60_ATTITUDE()
-            ;CASE 1
-            ;    PRINTFORMDW Parsee sighs.
-            ;    PRINTFORMW 「I know I shouldn't, but...」
-            ;    PRINTFORMW 「What she doesn't know won't hurt her, right?」
-            ;CASE 2
-            ;    PRINTFORMDW Parsee smiles wickedly.
-            ;    PRINTFORMW 「Not only are you going to make love to me, but you're going to give me a delicious meal once she finds out.」
-            ;    PRINTFORMW 「You're too kind...」
-            ;CASE 3
-            ;    PRINTFORMW 「You know it's going to break her heart when she finds out, don't you?」
-            ;    PRINTFORMW 「...Not that I care.」
             CASE 1
-                PRINTFORMDW パルスィは嘆息した。
+                ;PRINTFORMDW Parsee sighs.
+                ;PRINTFORMW 「I know I shouldn't, but...」
+                ;PRINTFORMW 「What she doesn't know won't hurt her, right?」
+				PRINTFORMDW パルスィは嘆息した。
                 PRINTFORMW 「よくないことだとはわかってるけど...」
                 PRINTFORMW 「気づかれなければ傷つけることもない、よね？」
             CASE 2
-                PRINTFORMDW パルスィは底意地の悪い笑みを浮かべる。
+                ;PRINTFORMDW Parsee smiles wickedly.
+                ;PRINTFORMW 「Not only are you going to make love to me, but you're going to give me a delicious meal once she finds out.」
+                ;PRINTFORMW 「You're too kind...」
+				PRINTFORMDW パルスィは底意地の悪い笑みを浮かべる。
                 PRINTFORMW 「ただ抱いてくれるだけじゃなくて、バレたら私にとっての御馳走までついてくるわけね。」
                 PRINTFORMW 「あなたって本当に優しいわね...」
             CASE 3
-                PRINTFORMW 「バレたら傷つけるってわかってるわよね？」
+                ;PRINTFORMW 「You know it's going to break her heart when she finds out, don't you?」
+                ;PRINTFORMW 「...Not that I care.」
+				PRINTFORMW 「バレたら傷つけるってわかってるわよね？」
                 PRINTFORMW 「...私の知ったことじゃないけど。」
         ENDSELECT
         DEBUGPRINTFORML Returning 0
@@ -2451,7 +2260,7 @@ ELSE
             LOCALS = Yuugi
         ENDIF
         ;PRINTFORMDW %BREAKENG(@"As you're about to push Parsee down, %PARSE("you remember")% how angry %HE_SHE(TARGET)% was at you for trying to cheat on \@ VAR_OR_DEFAULT("nParseeLoversBrokenUpWith") ? one of %HIS_HER(TARGET)% friends # %LOCALS%\@ and %PARSE("stop yourself")%.")%
-        PRINTFORMDW %BREAKENG(@"押し倒そうとした瞬間、\@ VAR_OR_DEFAULT("nParseeLoversBrokenUpWith") ? パルスィの友人 # %LOCALS%\@を裏切ろうとしたときの激昂ぶりを思い出し、思いとどまった。")%
+        PRINTFORMDW 押し倒そうとした瞬間、\@ VAR_OR_DEFAULT("nParseeLoversBrokenUpWith") ? パルスィの友人 # %LOCALS%\@を裏切ろうとしたときの激昂ぶりを思い出し、思いとどまった。
         DEBUGPRINTFORML Returning -1
         PRINTFORML
         RETURN -1
@@ -2459,22 +2268,6 @@ ELSE
 ENDIF
 DEBUGPRINTFORML Returning 0
 RETURN 0
-
-
-;==================================================
-;Counts how many orgasms Parsee had in the last sex session
-;Stolen from Suwako's dialogue
-;==================================================
-@K60_ORGASM_COUNT
-#FUNCTION
-LOCAL = 0
-LOCAL += EX:[[パルスィ]]:Ｃ絶頂
-LOCAL += EX:[[パルスィ]]:Ｖ絶頂
-LOCAL += EX:[[パルスィ]]:Ａ絶頂
-LOCAL += EX:[[パルスィ]]:Ｂ絶頂
-LOCAL += EX:[[パルスィ]]:Ｍ絶頂
-RETURNF LOCAL
-
 
 ;==================================================
 ;Calculates how jealous Parsee is of you
@@ -2535,19 +2328,20 @@ IF BASE:MASTER:勃起 >= 1000 && SHIRAHU(60) && HAS_PENIS(MASTER)
     IF !TCVAR:K60ENC_TCVAR_NOTICED_ERECTION
         TCVAR:K60ENC_TCVAR_NOTICED_ERECTION = 1
         PRINTFORML
-        PRINTFORMD Parsee notices your erection as 
+        ;PRINTFORMD Parsee notices your erection as 
         ;SELECTCASE SELECTCOM
         ;    CASE 302 ;Skinship
         ;        PRINTFORMDW you skinship with %HIM_HER(TARGET)%...
-        ;
+		;
         ;    CASE 309 ;Headpat
         ;        PRINTFORMDW you pat %HIS_HER(TARGET)% head...
-        ;
+		;
         ;    CASE 311 ;Embrace
         ;        PRINTFORMDW you hug %HIM_HER(TARGET)%...
-        ;
+		;
         ;    CASE 336 ;Give Lap Pillow
         ;        PRINTFORMDW %HE_SHE(TARGET)% lies in your lap...
+		;
         ;ENDSELECT
 		SELECTCASE SELECTCOM
 			CASE 302 ;Skinship
@@ -2565,30 +2359,27 @@ IF BASE:MASTER:勃起 >= 1000 && SHIRAHU(60) && HAS_PENIS(MASTER)
         SELECTCASE K60_ATTITUDE()
             CASE 0
                 SELECTCASE RAND:3
-                    ;CASE 0
-                    ;    PRINTFORMW 「It seems I've gotten you all hot and bothered.」
-                    ;    PRINTFORMDW Parsee places a hand on your crotch.
-                    ;    PRINTFORMW 「Would you like to go somewhere private so that I can... apologize?」
-                    ;CASE 1
-                    ;    PRINTFORMW 「Ah!」
-                    ;    PRINTFORMDW Parsee blushes.
-                    ;    PRINTFORML 「I didn't realize you were in such an amorous mood...」
-                    ;    PRINTFORMW 「I can take care of that, if you'd like.」
-                    ;CASE 2
-                    ;    PRINTFORMW 「Well well, what do we have here?」
-                    ;    PRINTFORMDW Parsee grins.
-                    ;    CALL PRINT_STRL, @"「It seems that @ITALIC@someone@ is in need of relief.」"
-                    ;    CALL HPH_PRINT, @"「And I'd be more than happy to provide itHPH...」", "W"
-					CASE 0
+                    CASE 0
+                        ;PRINTFORMW 「It seems I've gotten you all hot and bothered.」
+                        ;PRINTFORMDW Parsee places a hand on your %FSYN("crotch")%.
+                        ;PRINTFORMW 「Would you like to go somewhere private so that I can... apologize?」
 						PRINTFORMW 「その気にさせちゃったみたいね。」
 						PRINTFORMDW 股間に手をやる。
 						PRINTFORMW 「人気のないところで...その...責任とってあげましょうか？」
-					CASE 1
+                    CASE 1
+                        ;PRINTFORMW 「Ah!」
+                        ;PRINTFORMDW Parsee blushes.
+                        ;PRINTFORML 「I didn't realize you were in such an amorous mood...」
+                        ;PRINTFORMW 「I can take care of that, if you'd like.」
 						PRINTFORMW 「あっ」
 						PRINTFORMDW パルスィは赤面した。
 						PRINTFORML 「そういう気分になってたとは気づかなかったわ...」
 						PRINTFORMW 「してあげましょうか、嫌じゃなければだけど。」
-					CASE 2
+                    CASE 2
+                        ;PRINTFORMW 「Well well, what do we have here?」
+                        ;PRINTFORMDW Parsee grins.
+                        ;CALL PRINT_STRL, @"「It seems that @ITALIC@someone@ is in need of relief.」"
+                        ;CALL HPH_PRINT, @"「And I'd be more than happy to provide itHPH...」", "W"
 						PRINTFORMW 「へ～え、へ～え、ふーん」
 						PRINTFORMDW パルスィはにやけた。
 						CALL PRINT_STRL, @"「@ITALIC@誰かさん@には手助けが必要みたいねえ」"
@@ -2596,48 +2387,42 @@ IF BASE:MASTER:勃起 >= 1000 && SHIRAHU(60) && HAS_PENIS(MASTER)
                 ENDSELECT
             CASE 1
                 SELECTCASE RAND:3
-                    ;CASE 0
-                    ;    PRINTFORMW 「Oh? What do we have here?」
-                    ;    PRINTFORMDW Parsee grins.
-                    ;    PRINTFORMW 「I wonder... could I finish you off through your %SHOW_BOTTOM(MASTER,1)% without anyone noticing?」
-                    ;CASE 1
-                    ;    PRINTFORML 「Oh dear, it seems I've gotten you all hot and bothered.」
-                    ;    PRINTFORMW 「Why don't we go somewhere private so I can take care of that?」
-                    ;CASE 2
-                    ;    PRINTFORMW 「Just being close to me makes you this excited...」
-                    ;    PRINTFORMDW Parsee licks her lips.
-                    ;    PRINTFORMW 「Would you like to get even closer? Without these pesky clothes getting in the way?」
-					CASE 0
+                    CASE 0
+                        ;PRINTFORMW 「Oh? What do we have here?」
+                        ;PRINTFORMDW Parsee grins.
+                        ;PRINTFORMW 「I wonder... could I finish you off through your %SHOW_BOTTOM(MASTER,1)% without anyone noticing?」
 						PRINTFORMW 「あら？これは何かしら？」
 						PRINTFORMDW パルスィはニヤつく。
 						PRINTFORMW 「誰にも気づかれず... %SHOW_BOTTOM(MASTER,1)%越しに済ませられるかな？」
-					CASE 1
+                    CASE 1
+                        ;PRINTFORML 「Oh dear, it seems I've gotten you all hot and bothered.」
+                        ;PRINTFORMW 「Why don't we go somewhere private so I can take care of that?」
 						PRINTFORML 「あらあら、その気にさせちゃったみたいね。」
 						PRINTFORMW 「人目のないところに行って、鎮めてあげましょうか。」
-					CASE 2
+                    CASE 2
+                        ;PRINTFORMW 「Just being close to me makes you this excited...」
+                        ;PRINTFORMDW Parsee licks her lips.
+                        ;PRINTFORMW 「Would you like to get even closer? Without these pesky clothes getting in the way?」
 						PRINTFORMW 「くっついただけでこんなにしちゃって...」
 						PRINTFORMDW 舌なめずりする。
 						PRINTFORMW 「どうせならもっとくっつかない？邪魔な布越しなんかじゃなく、ね？」
                 ENDSELECT
             CASE 2
                 SELECTCASE RAND:3
-                    ;CASE 0
-                    ;    PRINTFORMW 「You can't stop yourself from fantasizing about other %PRINT_MALE("guy", TARGET)%s even when you're with me?」
-                    ;    PRINTFORMDW Parsee glares at you.
-                    ;    PRINTFORMW 「Why don't you go sleep with one of them, then?」
-                    ;CASE 1
-                    ;    PRINTFORML 「Can't you control your hormones?」
-                    ;    PRINTFORMW 「Or do I need to dump a bucket of water on you?」
-                    ;CASE 2
-                    ;    PRINTFORMDW %HE_SHE(TARGET,1)% looks conflicted...
-					CASE 0
+                    CASE 0
+                        ;PRINTFORMW 「You can't stop yourself from fantasizing about other %PRINT_MALE("guy", TARGET)%s even when you're with me?」
+                        ;PRINTFORMDW Parsee glares at you.
+                        ;PRINTFORMW 「Why don't you go sleep with one of them, then?」
 						PRINTFORMW 「私と一緒でも他の奴らの妄想せずにはいられないのね」
 						PRINTFORMDW ジロリと睨まれる。
 						PRINTFORMW 「だったらそいつらと寝れば？」
-					CASE 1
+                    CASE 1
+                        ;PRINTFORML 「Can't you control your hormones?」
+                        ;PRINTFORMW 「Or do I need to dump a bucket of water on you?」
 						PRINTFORML 「ちょっとは辛抱できないの？」
 						PRINTFORMW 「それとも水ぶっかけてほしい？」
-					CASE 2
+                    CASE 2
+                        ;PRINTFORMDW %HE_SHE(TARGET,1)% looks conflicted...
 						PRINTFORMDW 葛藤しているようだ...
                 ENDSELECT
             CASE 3
@@ -2664,10 +2449,10 @@ RETURN 1
 ;==================================================
 @K60_PARSEE_PREGNANT_FREAKOUT()
 ;PRINTFORMDW Parsee is curled up in a ball in her bed, sobbing her eyes out.
-;PRINTFORMW 「My child... my poor, poor child...」
+;PRINTFORMW 「My %BABYPLNOUN("child",60)%... my poor, poor %BABYPLNOUN("child",60)%...」
 ;PRINTFORMW 「When I became a hashihime, I swore I would never pass this curse on! And now I'm...」
 ;PRINTFORMDW She can't bring herself to say the word.
-;PRINTFORMW 「There's nothing I can do now. I need to raise this child as best as I can.」
+;PRINTFORMW 「There's nothing I can do now. I need to raise %BABYPLNOUN("this",60)% %BABYPLNOUN("child",60)% as best as I can.」
 PRINTFORMDW パルスィはベッドで身を丸め、泣きじゃくっている。
 PRINTFORMW 「My child... my poor, poor child...」
 PRINTFORMW 「橋姫になったとき、この呪いを継がせはしないと誓った！なのに...」
@@ -2675,14 +2460,15 @@ PRINTFORMDW 言葉を続けられない。
 PRINTFORMW 「どうにもならないわ。この子はできるかぎりのことをして育てないと。」
 SELECTCASE K60_ATTITUDE()
     CASE 0,1
-        PRINTFORMW 「%K60_MASTER()%も助けてくれる。そうよね？私の嫉妬心でも助けてくれてるんだもの...」
+        ;PRINTFORMW 「And %K60_MASTER()% will help me, won't %HE_SHE(MASTER)%? %HE_SHE(MASTER,1)%'s helping me with my jealousy...」
+		PRINTFORMW 「%K60_MASTER()%も助けてくれる。そうよね？私の嫉妬心でも助けてくれてるんだもの...」
     CASE 2
         PRINTFORMW 「And I'll shame that son of a dog %K60_MASTER()% into taking responsibility.」
         PRINTFORMW 「If %HE_SHE(MASTER)%'s even capable of feeling shame...」
     CASE 3
         PRINTFORMW 「And I'll do everything in my power to make %K60_MASTER()% take responsibility...」
 ENDSELECT
-PRINTFORMW 「But... why?! Why did this happen to me?! Why did this happen to my child?」
+PRINTFORMW 「But... why?! Why did this happen to me?! Why did this happen to my %BABYPLNOUN("child",60)%?!」
 PRINTFORMW 「Ah, I'm so sorry... please forgive your foolish, foolish mother...」
 PRINTFORMDW Parsee continues to cry for a long, long time...
 RETURN 1
@@ -2693,10 +2479,10 @@ RETURN 1
 ;==================================================
 @K60_PARSEE_BIRTH_FREAKOUT(ARG)
 ;PRINTFORMW 「Finally... I'm glad that's over.」
-;PRINTFORMDW Parsee cradles her newborn baby to her chest, trying not to cry.
+;PRINTFORMDW Parsee cradles her%COND_STR(" first",CFLAG:60:LatestChildCount > 1)% newborn baby to her chest, trying not to cry.
 ;PRINTFORMW 「Oh, my child, my poor child...」
 ;PRINTFORMW 「I'm so sorry that I passed my curse on to you.」
-;PRINTFORMW 「\@ ARG == 0 ? But %K60_MASTER()% and # I don't know how I got pregnant, but\@ I will do everything in my power to ensure you have a better life than me.」
+;PRINTFORMW 「\@ ARG == 0 ? But %K60_MASTER()% and # I don't know how I got pregnant, but\@ I will do everything in \@ ARG == 0 ? our # my\@ power to ensure you have a better life than me.」
 PRINTFORMW 「やっと... 終わったのね。」
 PRINTFORMDW パルスィは赤子を胸に抱いてあやす。涙をこらえて。
 PRINTFORMW 「私の赤ちゃん、かわいそうな、私の赤ちゃん...」
@@ -2709,24 +2495,25 @@ RETURN 1
 ;Handles Parsee being happy that she's pregnant, now that you've convinced her that her child will be fine and you'll do everything in your power to be the best damn parent there is
 ;==================================================
 @K60_PARSEE_PREGNANT_HAPPY
-PRINTFORMW 「...%K60_MASTER()%?」
+;PRINTFORMW 「...%K60_MASTER()%?」
 ;PRINTFORMDW Parsee is wringing her hands nervously.
 ;CALL PRINT_STRW, @"「I... I'm pregnant. And I'd never even @ITALIC@dream@ of touching another %PRINT_MALE("man", MASTER)%, so... you're the \@IS_MALE(MASTER) ? father # sire\@.」"
-;PRINTFORMW 「I know you'll be an excellent parent,\@ CFLAG:MASTER:子供人数 ? %" "%and I know you've raised children before,%" "% #\@ but...」
+;PRINTFORMW 「I know you'll be an excellent parent,%COND_STR(@" and I know you've raised children before,", CFLAG:MASTER:子供人数)% but...」
 ;PRINTFORMDW Parsee sighs.
 ;PRINTFORMW 「You know how I am. I'm a worrywart through and through.」
 ;PRINTFORMW 「But still... I'm excited, too.」
 ;PRINTFORMW 「I've always wanted children, but I was too afraid of passing my jealousy on. Not to mention that I couldn't afford to raise one.」
 ;PRINTFORMW 「And, well...」
 ;PRINTFORMDW Parsee smiles wryly.
-;PRINTFORMW 「I never thought anyone would ever love me, so I'd never have anyone to make a child with.」
+;PRINTFORMW 「I never thought anyone would ever love me, so I'd never have anyone to make%BABYCONDSTR(" a",60,1)% %BABYPLNOUN("child",60)% with.」
 ;PRINTFORMW 「But then I met you...」
 ;PRINTFORMDW Parsee takes your hand and places it on her belly.
 ;PRINTFORMW 「I love you. I trust you. And with you at my side... I'm sure everything will be okay.」
 ;PRINTFORMDW You smile at Parsee and give her a gentle hug...
+PRINTFORMW 「...%K60_MASTER()%?」
 PRINTFORMDW パルスィは不安げに手を握りしめている。
 CALL PRINT_STRW, @"「...妊娠したわ。他の男の手に触れるなんて考えたこともないから...あなたの種よ。」"
-PRINTFORMW 「あなたは立派な親になれる\@ CFLAG:MASTER:子供人数 ? %" "%、育児経験もあるし%"。 "% #\@ でも...」
+PRINTFORMW 「あなたは立派な親になれる\@ CFLAG:MASTER:子供人数 ? 、育児経験もあるし。 #\@ でも...」
 PRINTFORMDW ため息をつく。
 PRINTFORMW 「わかってるでしょ。私は根っから心配性なの。」
 PRINTFORMW 「それでも...ワクワクもしてる。」
@@ -2763,7 +2550,7 @@ SELECTCASE K60_ATTITUDE()
         ;PRINTFORMW 「This is my cat, Vahbiz.」
         PRINTFORMW 「私の猫、バービスよ。」
 ENDSELECT
-;PRINTFORMW 「It's a Parsi name meaning "bestowed by Ohrmazd-sama". I don't know for sure that he sent her to me... but I like to think so.」
+;PRINTFORMW 「It's a Parsi name meaning "bestowed by God". I don't know for sure that he sent her to me... but I like to think so.」
 ;PRINTFORMW 「I've had her for a couple years now.」
 PRINTFORMW 「ペルシア語で"オフルマズド様からの授かりもの"って意味。実際にそうかはわからないけど...そう思いたいわ。」
 PRINTFORMW 「何年か前から一緒に居るの。」
@@ -2798,22 +2585,21 @@ SELECTCASE K60_ATTITUDE()
 		PRINTFORMW 「たまには私にも嫉妬と憎悪以外の感情が湧くのよ。そう驚かないでよ。」
 		PRINTFORMDW まさか。なぜパルスィはいつも最悪の想定をするのだろう。予言を自己成就にさせてないか？
 ENDSELECT
-PRINTFORMW 「I rushed- well, staggered- back to the tavern and ordered some meat for her.」
-PRINTFORMW 「When I set it down and called to her, she looked suspicious at first, but the smell of the meat and her hunger overcame her resistance.」
-PRINTFORMW 「I didn't want to try and pet her while she ate in case I scared her away, but oh, how I wanted to...」
-PRINTFORMW 「Once she'd eaten her fill, she dashed behind a trashcan like a div was chasing her.」
-PRINTFORMW 「And every night after that, I kept going back to that alley and giving her something to eat.」
-PRINTFORMDW She shakes her head.
-PRINTFORMW 「It's funny... I found her relatable, as absurd as that sounds.」
-PRINTFORMW 「Both of us were lonely, both of us had been betrayed and abandoned by people we trusted...」
-PRINTFORMW 「And I've always been fond of cats. Back before, there was a couple who crossed my bridge, and they had this adorabl-」
-PRINTFORMDW Parsee cuts herself off.
-PRINTFORMW 「Never mind. I shouldn't dwell on what I've lost.」
-PRINTFORMW 「One day, I looked back after feeding her and noticed she was following me home. And we've been companions ever since.」
-PRINTFORMDW She smiles again.
-PRINTFORMW 「It's nice to have someone I can make feel better instead of worse. And it's nice having someone stupid enough to tolerate me and loves me unconditionally...」
-PRINTFORMW 「Well, not unconditionally. Loves me as long as I keep feeding her and emptying her litter box.」
-
+;PRINTFORMW 「I rushed- well, staggered- back to the tavern and ordered some meat for her.」
+;PRINTFORMW 「When I set it down and called to her, she looked suspicious at first, but the smell of the meat and her hunger overcame her resistance.」
+;PRINTFORMW 「I didn't want to try and pet her while she ate in case I scared her away, but oh, how I wanted to...」
+;PRINTFORMW 「Once she'd eaten her fill, she dashed behind a trashcan like a demon was chasing her.」
+;PRINTFORMW 「And every night after that, I kept going back to that alley and giving her something to eat.」
+;PRINTFORMDW She shakes her head.
+;PRINTFORMW 「It's funny... I found her relatable, as absurd as that sounds.」
+;PRINTFORMW 「Both of us were lonely, both of us had been betrayed and abandoned by people we trusted...」
+;PRINTFORMW 「And I've always been fond of cats. Back before, there was a couple who crossed my bridge, and they had this adorabl-」
+;PRINTFORMDW Parsee cuts herself off.
+;PRINTFORMW 「Never mind. I shouldn't dwell on what I've lost.」
+;PRINTFORMW 「One day, I looked back after feeding her and noticed she was following me home. And we've been companions ever since.」
+;PRINTFORMDW She smiles again.
+;PRINTFORMW 「It's nice to have someone I can make feel better instead of worse. And it's nice having someone stupid enough to tolerate me and loves me unconditionally...」
+;PRINTFORMW 「Well, not unconditionally. Loves me as long as I keep feeding her and emptying her litter box.」
 PRINTFORMW 「私は飲み屋に駆け戻って、いや実際はフラつきながらだけど、 バービズ用の肉を買って戻った。」
 PRINTFORMW 「肉を置いて声をかけたら、初めは警戒してたけど、匂いと空腹には勝てなかったわ。」
 PRINTFORMW 「食べてる間に触ったりはしなかった。怖がらせたくなかったから。but oh, how I wanted to...」
@@ -2874,8 +2660,8 @@ SELECTCASE K60_ATTITUDE()
         PRINTFORMW 「何か二日酔いに効くものある？」
 				;Nice, horny
     CASE 1
-        ;PRINTFORMW 「Maybe it's a sign from Ohrmazd-sama to cut back on the hedonism a little.」
-        PRINTFORMW 「程々にしろってオフルマズド様からの思し召しかしら。」
+        ;PRINTFORMW 「Maybe it's a sign from above to cut back on the hedonism a little.」
+		PRINTFORMW 「程々にしろってオフルマズド様からの思し召しかしら。」
 				;Grumpy tsundere
     CASE 2
         ;PRINTFORMW 「Is this what it feels like when I curse someone?」
@@ -2933,9 +2719,9 @@ ELSE
                 CASE 1
                     PRINTFORMW 「%MOAN("m")%... %MOAN("m")%... don't stop...」
                     PRINTFORMDW Parsee's breathing is growing heavier. You glance down and smile with satisfaction.
-                    PRINTFORMD \@SHOW_TOP([[パルスィ]],1) == "" ? %HIS_HER(TARGET,1)% nipples are rock-hard, and you can see # You can see \@
+                    PRINTFORMD \@SHOW_TOP([[パルスィ]],1) == "" ? %HIS_HER(TARGET,1)% nipples are rock-hard, and you # You \@ can see
                     IF HAS_PENIS(TARGET)
-                        PRINTFORMD %HIS_HER(TARGET)% erection\@ SHOW_BOTTOM([[パルスィ]],1) == "" ? %" "%through %HIS_HER(TARGET)% %SHOW_BOTTOM(60,1)% #\@
+                        PRINTFORMD %HIS_HER(TARGET)% erection%COND_STR(@" through %HIS_HER(TARGET)% %SHOW_BOTTOM(60,1)%", SHOW_BOTTOM([[パルスィ]],1) != "")%
                         SIF HAS_VAGINA(TARGET)
                             PRINTFORMD , and below it, %FSYN("juice")% %FSYN("leak:ing")% from %HIS_HER(TARGET)% %FSYN("vagina")%
                     ELSE
@@ -2951,7 +2737,7 @@ ELSE
             IF FIRSTTIME("ParseeCumsFromHavingHerEarsPlayedWith")
                 PRINTFORMDW Parsee's in so much pleasure she can hardly speak. She writhes and moans as you continue stimulating her ears.
                 PRINTFORMW 「%MOAN("h",,2)%... %K60_MASTER()%, my ears, I'm... I'm...」
-                PRINTFORMW 「%SLUR("Shodam", -2)%!!!」
+                PRINTFORMW 「%SLUR("Cumming", -2)%!!!」
                 PRINTFORMD With one last moan, Parsee arches her back as 
                 IF HAS_PENIS(TARGET)
                     PRINTFORMD %SEMEN()% %FSYN("spurt:s")% from %HIS_HER(TARGET)% %FSYN("penis")%
@@ -2977,7 +2763,7 @@ ELSE
                     CASE 2, 3
                         CALL PRINT_STRW, @"「If you even @ITALIC@breathe@ a word of this to anyone else...」"
                         PRINTFORMDW You promise Parsee that nobody other than the two of you will ever know.
-                        PRINTFORMW 「You'd better not.」
+                        PRINTFORMW 「You'd better keep that promise.」
                         PRINTFORMDW %HE_SHE(TARGET,1)% rolls over on her side and turns away from you.
                         PRINTFORMDW The two of you sit in silence for a while before Parsee speaks.
                         PRINTFORMW 「...I wouldn't mind if you did that again.」
@@ -3150,10 +2936,9 @@ SELECTCASE K60_ATTITUDE()
             ENDIF
             PRINTFORMDW and slide a finger into %HIM_HER(TARGET)%.
             PRINTFORMDW %HE_SHE(TARGET,1)% really is tense. Way too tense to take you.
-            PRINTFORMDW You keep sliding, taking care not to put too much pressure on %HIS_HER(TARGET)% hymen, until you brush against %HIS_HER(TARGET)% cervix.
-            PRINTFORMDW %CALLNAME:[[パルスィ]]% tenses up even more, and you quickly pull back.
+            PRINTFORMDW You keep sliding, taking care not to put too much pressure on %HIS_HER(TARGET)% hymen, until you feel %HIM_HER([[パルスィ]])% tense up again.
             PRINTFORMDW When %HE_SHE(TARGET)% relaxes again, you start sliding your finger in and out of %HIS_HER(TARGET)%.
-            PRINTFORMDW %CALLNAME:[[パルスィ]]% gasps, and you start to feel some moisture on your finger. 
+            PRINTFORMDW Parsee gasps, and you start to feel some moisture on your finger.
             PRINTFORMDW You keep going, and as %HE_SHE(TARGET)% relaxes, you add a second finger.
             PRINTFORMDW Once %HE_SHE(TARGET)%'s nice and wet, you ask %HIM_HER(TARGET)% if %HE_SHE(TARGET)%'s ready, and %HE_SHE(TARGET)% nods.
         ENDIF
@@ -3195,10 +2980,10 @@ ENDSELECT
 ;PRINTFORMW 「You don't have to go so slowly, you know.」
 ;PRINTFORMDW Parsee pulls away from you to speak.
 ;IF ARG
-;	PRINTFORMW 「It'll only hurt for a little while. And then I'll be slightly less of a failure.」
-;	PRINTFORMDW Oh, Parsee...
-;	PRINTFORMDW You wish she wouldn't tie her self-esteem to not being a virgin.
-;	PRINTFORMDW But she does have a point. You should hurry things up.
+;    PRINTFORMW 「It'll only hurt for a little while. And then I'll be slightly less of a failure.」
+;    PRINTFORMDW Oh, Parsee...
+;    PRINTFORMDW You wish she wouldn't tie her self-esteem to not being a virgin.
+;    PRINTFORMDW But she does have a point. You should hurry things up.
 ;ENDIF
 ;PRINTFORMDW You begin entering her, taking care to go slowly so you don't hurt her.
 ;PRINTFORMDW Parsee's breathing gets increasingly ragged the deeper you go.
@@ -3217,36 +3002,38 @@ PRINTFORMDW 挿入を始める。苦痛を与えないようにゆっくりと�
 PRINTFORMDW 進むにつれて、パルスィの呼吸がどんどん荒く深くなる。
 
 IF ARG
-	;PRINTFORMDW When you're most of the way in, Parsee winces, and you pause.
+    ;PRINTFORMDW When you're most of the way in, Parsee winces, and you pause.
 	PRINTFORMDW 大部分が収まったところで、パルスィが顔をしかめる。あなたは動きを止める。
-	SELECTCASE K60_ATTITUDE()
-		CASE 0, 1
-			;PRINTFORMW 「I'm fine! Keep going! It only hurts a little.」
+    SELECTCASE K60_ATTITUDE()
+        CASE 0, 1
+            ;PRINTFORMW 「I'm fine! Keep going! It only hurts a little.」
 			PRINTFORMW 「大丈夫だから！続けて！ちょっと痛いだけだから！」
 		CASE 2, 3
 			;PRINTFORMW 「I'm all right! It's supposed to hurt, isn't it?! Keep going!」
 			PRINTFORMW 「大丈夫だってば！痛いものでしょこういうのは！？続けて！」
-	ENDSELECT
-	;PRINTFORMDW You nod, and continue sliding into Parsee until your \@ HAS_PENIS(MASTER) ? cock # strap-on \@ is all the way in.
+    ENDSELECT
+    ;PRINTFORMDW You nod, and continue sliding into Parsee until your \@ HAS_PENIS(MASTER) ? cock # strap-on \@ is all the way in.
 	PRINTFORMDW 頷いて、挿入を続ける。\@ HAS_PENIS(MASTER) ? ペニス # ペニバン \@の全身が収まった。
-	SELECTCASE K60_ATTITUDE()
-		CASE 0, 1
-			;PRINTFORMDW Parsee lets out a little sigh of contentment and smiles.
-			;PRINTFORMW 「I'm surprised. I was expecting it to hurt more. Maybe you're just that good.」
+    SELECTCASE K60_ATTITUDE()
+        CASE 0, 1
+            ;PRINTFORMDW Parsee lets out a little content sigh and smiles.
+            ;PRINTFORMW 「I'm surprised. I was expecting it to hurt more. Maybe you're just that good.」
 			PRINTFORMDW パルスィは満足げに息を吐き、笑みを作った。
 			PRINTFORMW 「もうちょっと痛いものかと思ってたわ。あなたのやり方がよかったのかも。」
-		CASE 2, 3
-			;PRINTFORMW 「Finally...」
-			;PRINTFORMW 「I don't have to be ashamed of being a virgin any longer. Thank you, %K60_MASTER()%...」
-			;PRINTFORMDW Parsee grabs you and hugs you tightly.
-			;PRINTFORMDW It really doesn't seem that big of a deal to you... but it clearly means a lot to her, so you smile and hug her back.
+        CASE 2, 3
+            ;PRINTFORMW 「Finally...」
+            ;PRINTFORMW 「I don't have to be ashamed of being a virgin any longer. Thank you, %K60_MASTER()%...」
+            ;SIF ARGS == "missionary" || ARGS == "cowgirl"
+            ;    PRINTFORMDW Parsee grabs you and hugs you tightly.
+            ;PRINTFORMDW It really doesn't seem that big of a deal to you... but it clearly means a lot to her, so you smile and hug her back.
 			PRINTFORMW 「ようやくね...」
 			PRINTFORMW 「もう処女を恥じずに済むのね。ありがとう、%K60_MASTER()%...」
-			PRINTFORMDW パルスィはギュっとあなたを抱きしめた。
+			SIF ARGS == "missionary" || ARGS == "cowgirl"
+				PRINTFORMDW パルスィはギュっとあなたを抱きしめた。
 			PRINTFORMDW 大したことはしていないが... パルスィにとっては大事だったのだろう。あなたは笑みを作って抱き返した。
-	ENDSELECT
+    ENDSELECT
 ELSE
-	;PRINTFORMDW Before long, your \@ HAS_PENIS(MASTER) ? cock # strap-on \@ is all the way in.
+    ;PRINTFORMDW Before long, your \@ HAS_PENIS(MASTER) ? cock # strap-on \@ is all the way in.
 	PRINTFORMDW 間もなく\@ HAS_PENIS(MASTER) ? ペニス # ペニバン \@の全身が収まった。
 ENDIF
 RETURN 1
@@ -3288,8 +3075,8 @@ ELSE
 			;PRINTFORMDW Parsee finishes undressing and looks at you shyly.
 			PRINTFORMDW パルスィは服を脱ぎ終えて恥じらう。
 						;Nice, horny
-		CASE 1
-			;PRINTFORMDW Parsee she eagerly strips her clothes off.
+        CASE 1
+            PRINTFORMDW Parsee eagerly strips her clothes off.
 			PRINTFORMDW パルスィはノリノリで服を脱ぎ捨てた。
 						;Grumpy tsundere
 		CASE 2
@@ -3323,46 +3110,48 @@ ELSE
             ENDIF
 						;Fake nice
         CASE 3
-			;PRINTFORMW 「Do you like what you see?」
+            ;PRINTFORMW 「Do you like what you see?」
 			PRINTFORMW 「お気に召した？」
-			IF MARK:反発刻印 >= 1
-				$HATEFUCK_UNDRESS
-				;PRINTFORML 「I know I'm no \@ IS_MALE(TARGET) ? Siyavash # Rudaba\@, but I do have a \@ HAS_PENIS(TARGET) ? penis # vagina\@...」
-				;PRINTFORMW 「And that's what's most important to you, isn't it?」
+            IF MARK:反発刻印 >= 1
+                $HATEFUCK_UNDRESS
+                ;PRINTFORML 「I know I'm \@ IS_MALE(TARGET) ? hardly a stud # no beauty\@, but I do have a \@ HAS_PENIS(TARGET) ? penis # vagina\@...」
+                ;PRINTFORMW 「And that's what's most important to you, isn't it?」
 				PRINTFORML 「\@ IS_MALE(TARGET) ? シヤーヴァシュみたいな美男# ルダーバみたいな美女\@じゃないけど、\@ HAS_PENIS(TARGET) ? アレ # アソコ\@はついてるから」
 				PRINTFORMW 「大事なのはそこでしょ？」
-			ENDIF
+            ENDIF
     ENDSELECT
 ENDIF
 RETURN 1
 
 @K60_FIRST_UNDRESSING
 ;PRINTFORMD Parsee 
-PRINTFORM パルスィは服に手をかけ、
-SELECTCASE K60_ATTITUDE()
-    ;CASE 0
-    ;    PRINTFORMD smiles lovingly at you 
-    ;CASE 1
-    ;    PRINTFORMD smirks lewdly at you 
-    ;CASE 2
-    ;    PRINTFORMD glares at you 
-    ;CASE 3
-    ;    PRINTFORMD smiles nervously at you 
-	CASE 0
-		PRINTFORML 愛情に満ちた眼差しで微笑する。
-	CASE 1
-		PRINTFORML いやらしい笑みを浮かべる。
-	CASE 2
-		PRINTFORML 睨みつけてきた。
-	CASE 3
-		PRINTFORML 不安げに笑う。
-ENDSELECT
+;SELECTCASE K60_ATTITUDE()
+;    CASE 0
+;        PRINTFORMD smiles lovingly at you 
+;    CASE 1
+;        PRINTFORMD smirks lewdly at you 
+;    CASE 2
+;        PRINTFORMD glares at you 
+;    CASE 3
+;        PRINTFORMD smiles nervously at you 
+;ENDSELECT
 ;PRINTFORMDW as she begins undressing.
+PRINTFORMD パルスィは服に手をかけ、
+SELECTCASE K60_ATTITUDE()
+	CASE 0
+		PRINTFORMDW 愛情に満ちた眼差しで微笑する。
+	CASE 1
+		PRINTFORMDW いやらしい笑みを浮かべる。
+	CASE 2
+		PRINTFORMDW 睨みつけてきた。
+	CASE 3
+		PRINTFORMDW 不安げに笑う。
+ENDSELECT
 IF IS_FUTA(TARGET)
     PRINTFORMW 「Before I begin... I should probably let you know.」
     PRINTFORMW 「I'm... a futanari.」
     PRINTFORMDW She bites her lip.
-    CALL PRINT_STRW, @"「I still have a @ITALIC@vazan@. If my... member bothers you, we can do it from behind.」"
+    CALL PRINT_STRW, @"「I still have a vagina. If my... member bothers you, we can do it from behind.」"
     PRINTFORMW 「But if you don't want to make love to me, now that you know... you can leave.」
     PRINTFORMW 「Just... please, don't laugh at me, don't hate me, and don't tell anyone else.」
     PRINTFORML
@@ -3449,20 +3238,20 @@ PRINTFORMDW 驚くほど引き締まった脚だ。いや、「驚くほど」�
 PRINTFORMDW いつも橋を見回っているのだ。引き締まっているのも道理だ。
 IF EQUIP:TARGET:下半身下着２
     ;PRINTFORMD She's wearing %ARTICLE_PANTIES(PANTSNAME(EQUIP:下半身下着２, TARGET))%. 
-	PRINTFORMD %PANTSNAME(EQUIP:下半身下着２, TARGET)%をはいている。 
-	SIF GROUPMATCH(EQUIP:TARGET:下半身下着２, 13, 14, 15, 16, 17, 18, 22, 23, 24, 25, 26)
-		;PRINTFORMDW They're pretty risque...
+	PRINTFORMD %PANTSNAME(EQUIP:下半身下着２, TARGET)%をはいている。
+    SIF GROUPMATCH(EQUIP:TARGET:下半身下着２, 13, 14, 15, 16, 17, 18, 22, 23, 24, 25, 26)
+        ;PRINTFORMDW They're pretty risque...
 		PRINTFORMDW かなりきわどい...
-	SELECTCASE CFLAG:[[パルスィ]]:K60ENC_SETTING_PUBIC_HAIR
-		CASE 1
-			;PRINTFORMDW You can see the top of her bushy pubic hair poking out from the waistband.
+    SELECTCASE CFLAG:[[パルスィ]]:K60ENC_SETTING_PUBIC_HAIR
+        CASE 1
+            ;PRINTFORMDW You can see the top of her bushy pubic hair poking out from the waistband.
 			PRINTFORMDW 上端からもじゃもじゃの恥毛が覗く。
-		CASE 2
-			;PRINTFORMDW You can see a few stray pubic hairs poking out from the waistband.
+        CASE 2
+            ;PRINTFORMDW You can see a few stray pubic hairs poking out from the waistband.
 			PRINTFORMDW 上端からわずかに毛が覗く。
-		CASEELSE
-			PRINTFORMDW
-	ENDSELECT
+        CASEELSE
+            PRINTFORMDW
+    ENDSELECT
 ELSE
     ;PRINTFORMDW She's not wearing any underwear. You didn't think she'd be so bold...
 	PRINTFORMDW 下着をはいていない。そこまで図太いとは思っていなかった...
@@ -3536,12 +3325,11 @@ ENDSELECT
 ;PRINTFORMDW Her skin is smooth and pale, so pale it practically glows, as you'd expect from someone who lives underground.
 ;PRINTFORMDW Now that she's \@ EQUIP:TARGET:上半身下着１ || EQUIP:TARGET:下半身下着２ ? almost naked # naked\@, you can see how wiry her build is.
 ;PRINTFORMDW She does have a bit of pudge to her tummy, though. Probably due to all that drinking.
+;PRINTFORMDW But her hips...
 PRINTFORMDW 上体をさらに注視する。
 PRINTFORMDW 肌はなめらかで色白で、ツヤめいてすらある。地底の住人らしい。
 PRINTFORMDW \@ EQUIP:TARGET:上半身下着１ || EQUIP:TARGET:下半身下着２ ? ほぼ # \@全裸になったことでなよやかな骨格がわかる。
 PRINTFORMDW 腹に少し膨らみがあるが、飲みすぎによるものだろう。
-
-;PRINTFORMDW But her hips...
 PRINTFORMDW だが腰の方は…
 PRINTFORMDL
 ;PRINTFORMDW They're covered in round, ugly-looking scars. Burn scars. There must be dozens of them.
@@ -3557,8 +3345,8 @@ SELECTCASE K60_ATTITUDE()
         PRINTFORMW 「言いたくないわ。」
     CASE 2
         ;PRINTFORMDW %HE_SHE(TARGET,1)% scowls.
-        ;PRINTFORMW 「My scars are none of your goddamn business.」
-        PRINTFORMW 「あんたの知ったことじゃないから。」
+        ;PRINTFORMW 「My scars are none of your business.」
+		PRINTFORMW 「あんたの知ったことじゃないから。」
 ENDSELECT
 
 IF EQUIP:TARGET:上半身下着１ || EQUIP:TARGET:下半身下着２
@@ -3668,7 +3456,7 @@ IF ARG > 0 && ARG > MARK:[[パルスィ]]:反発刻印
     TFLAG:反発刻印取得 = MARK:[[パルスィ]]:反発刻印 ;need this to make the kojo lines appear for heartfelt apology, etc
     IF OriginalHateMarkValue != MARK:[[パルスィ]]:反発刻印
         SETCOLOR 247,171,166
-        PRINTFORMW Parsee got Hate Mark Lv{MARK:[[パルスィ]]:反発刻印}
+        PRINTFORMDW Parsee got Hate Mark Lv{MARK:[[パルスィ]]:反発刻印}
         RESETCOLOR
     ENDIF
     TFLAG:反発刻印取得 = 0
@@ -3679,17 +3467,17 @@ PRINTFORML
 ;PRINTFORMDW Parsee's eyes lost something inside them...
 PRINTFORMDW パルスィの中で何かが壊れた…
 IF CFLAG:[[パルスィ]]:K60ENC_SETTING_TRAITS_CHANGED
-	IF TALENT:[[パルスィ]]:81 != 3
+    IF TALENT:[[パルスィ]]:81 != 3
 		;PRINTFORMDW Parsee is now a [%GET_TALENTNAME(81, 3)%].
 		PRINTFORMDW パルスィは[%GET_TALENTNAME(81, 3)%]になった
-		TALENT:[[パルスィ]]:81 = 3
-	ENDIF
-	IF TALENT:[[パルスィ]]:121 != 2
-		;PRINTFORMDW Parsee is now a [%GET_TALENTNAME(121, 2)%].
-		PRINTFORMDW パルスィは[%GET_TALENTNAME(121, 2)%]になった
-		TALENT:[[パルスィ]]:121 = 2
-	ENDIF
-	IF TALENT:[[パルスィ]]:62 == 1
+        TALENT:[[パルスィ]]:81 = 3
+    ENDIF
+    IF TALENT:[[パルスィ]]:121 != 3
+        ;PRINTFORMDW Parsee is now a [%GET_TALENTNAME(121, 3)%].
+		PRINTFORMDW パルスィは[%GET_TALENTNAME(121, 3)%]になった
+        TALENT:[[パルスィ]]:121 = 3
+    ENDIF
+    IF TALENT:[[パルスィ]]:62 == 1
 		;PRINTFORMDW Parsee is no longer [%GET_TALENTNAME(62, 1)%].
 		PRINTFORMDW パルスィは[%GET_TALENTNAME(62, 1)%]を失った
 		TALENT:[[パルスィ]]:62 = 0
@@ -3716,8 +3504,7 @@ RETURNF CFLAG:[[パルスィ]]:信頼度 < 2000
 
 @K60_BECOME_TSUNDERE
 IF CFLAG:K60ENC_SETTING_TRAITS_CHANGED
-    ;PRINTFORMDW Parsee has become [%GET_TALENTNAME(14, 1)%].
-    PRINTFORMDW パルスィは[%GET_TALENTNAME(14, 1)%]になった
+    PRINTFORMDW Parsee has become [%GET_TALENTNAME_TR(14, 1)%].
     TALENT:[[パルスィ]]:14 = 1
 ENDIF
 SIF K60ENC_SETTING_DOMINANCE == 1
@@ -3732,7 +3519,7 @@ PRINTFORMW 「First I thought about how jealous I was of whoever made the web. E
 PRINTFORMW 「Then I thought about how jealous I was of all the people walking around in the Underworld right now who weren't walking into spiderwebs.」
 PRINTFORMW 「After that, I thought about how jealous I was of all the people who were good at their jobs.」
 PRINTFORMW 「People who weren't potentially letting other people get hurt because of their screwups.」
-PRINTFORMW 「I was in the middle of being jealous of that damn satori, who was no doubt smart enough to avoid getting into a situation like this at all...」
+PRINTFORMW 「I was in the middle of being jealous of that infernal satori, who was no doubt smart enough to avoid getting into a situation like this at all...」
 PRINTFORMW 「When %K60_NAME_WITH_HONORIFICS("Yamame")% found me.」
 PRINTFORML
 PRINTFORMW 「%HE_SHE(84,1)% apologized profusely, cut me loose, and then told me I looked strong and asked for a Danmaku battle.」
@@ -3761,6 +3548,27 @@ PRINTFORMW 「I enjoy her company and I'm glad she's kind enough to tolerate me.
 PRINTFORMW 「Don't tell her I said that, though. She'd probably start worrying about me again.」
 CALLF FIRSTTIME("ParseeYamameConvo")
 
+@K60_YAMAME_BARFIGHT()
+PRINTFORMDW Parsee chuckles.
+PRINTFORMW 「Yamame-chan's a nice enough girl, but she can get... scary when she drinks coffee.」
+PRINTFORMW 「I remember one time she and I went out for drinks, and they had this new Outside World drink on the menu- an "espresso martini".」
+PRINTFORMW 「Yamame-chan decided to give it a try... and it wasn't until she'd drunk the whole thing that I realized it had coffee in it.」
+PRINTFORMW 「She'd told me before to never give her anything with coffee in it, because it makes her aggressive.」
+PRINTFORMW 「And we were in an Old Capital bar, so most of the other people there were oni.」
+PRINTFORMW 「I tried to talk her into leaving the bar before she did something stupid, but she wouldn't listen to me.」
+PRINTFORMW 「She just snarled that some guy across the bar was looking at her funny, and she wasn't going to take it anymore.」
+PRINTFORMW 「So she stormed over there and started yelling at him, he started yelling back, and before long things escalated enough that he hit her.」
+PRINTFORMDW Parsee winces.
+PRINTFORMW 「She went flying across the room and slammed into the wall hard enough to leave a mark.」
+PRINTFORMW 「I was horrified. I thought she was unconscious, or worse...」
+PRINTFORMW 「But before I could run over there and carry her out, she got back up, charged at that oni, grabbed him, and slammed him through the table!」
+PRINTFORMW 「My jaw dropped. That oni was bigger than she was, and she'd picked him up like it was nothing!」
+PRINTFORMW 「Then the bartender leapt over the counter, grabbed her, and threw her out into the street.」
+CALL PRINT_STRL, @"「@ITALIC@That@ was when I ran over and carried her to Eientei.」"
+PRINTFORMW 「She was in there a week. Somehow, she hadn't broken any bones from being thrown into that wall... but she'd torn a muscle picking up that oni.」
+PRINTFORMW 「And from that day on, I've never let her order anything unless I know exactly what's in it.」
+CALLF FIRSTTIME("ParseeYamameBarfight")
+
 @K60_KISUME_CONVO()
 PRINTFORML 「I've known %K60_NAME_WITH_HONORIFICS("Kisume")% for decades now, and I've never once seen %HIM_HER(83)% leave %HIS_HER(83)% bucket.」
 PRINTFORMW 「Not to eat. Not to sleep. Not even to bathe!」
@@ -3772,7 +3580,7 @@ PRINTFORMW 「I was too busy glowering at the other patrons and wishing my body 
 CALLF FIRSTTIME("ParseeKisumeConvo")
 
 @K60_SATORI_PARTIAL_BACKSTORY()
-PRINTFORMW 「I hate having to plan my routes around that damn satori.」
+PRINTFORMW 「I hate having to plan my routes around that satori.」
 PRINTFORMW 「Mind readers are so irritating.」
 PRINTFORMW 「It all started back when I met her. Right after I bec...」
 PRINTFORMDW Parsee cuts herself off and bites %HIS_HER(TARGET)% lip.
@@ -3817,7 +3625,7 @@ PRINTFORMW 「At least Okuu had the decency to look ashamed afterwards.」
 PRINTFORMW 「"Oh no... I didn't realize I was gonna blast your bridge away too! I'm so sorry, guys!"」
 PRINTFORMW 「And %HE_SHE(37)% did end up helping in the end. %HE_SHE(37)% helped hold the planks in place while %K60_NAME_WITH_HONORIFICS("Yamame")% nailed them.」
 PRINTFORMW 「But the whole time we were working on the bridge, I was worrying.」
-PRINTFORMW 「Is someone that stupid really running a damn nuclear reactor?! What if she gets distracted by something shiny and the reactor melts down?」
+PRINTFORMW 「Is someone that stupid really running a nuclear reactor?! What if she gets distracted by something shiny and the reactor melts down?」
 PRINTFORML
 PRINTFORMW 「The next day, I went to complain to Satori.」
 PRINTFORMW 「I try to avoid her whenever I can, but this was serious.」
@@ -3890,16 +3698,19 @@ PRINTFORMDW Parsee sighs.
 PRINTFORMW 「I was afraid. I'd spent most of my life barely speaking to anyone outside work.」
 PRINTFORMW 「And I'm sure you've realized by now that I have a problem with speaking before I think.」
 PRINTFORMW 「I knew that I would slip up and offend someone without meaning to, and they'd all laugh at me.」
-PRINTFORMW 「That's what hurt the most. Knowing that I could join them instead of stewing in my own jealousy if I wasn't such a goddamn coward.」
+PRINTFORMW 「That's what hurt the most. Knowing that I could join them instead of stewing in my own jealousy if I wasn't such coward.」
 PRINTFORML
 PRINTFORMW 「Then one night, my musings were interrupted by the sound of someone stumbling across my bridge.」
 CALL PRINT_STRW, @"「Someone who @ITALIC@reeked@ of alcohol.」"
 PRINTFORMW 「I set out to see who it was and make sure they didn't fall into the river or anything like that...」
 PRINTFORMW 「And there she was. Yuugi Hoshiguma.」
-SIF CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1
+IF CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1
     PRINTFORMDW Parsee blushes.
-PRINTFORMW 「She took my breath away. She was so beautiful, and so strong...」
-PRINTFORMW 「Even though she was vomiting into the river at the time.」
+    PRINTFORMW 「She took my breath away. She was so beautiful, and so strong...」
+    PRINTFORMW 「Even though she was vomiting into the river at the time.」
+ELSE
+    PRINTFORMW 「Vomiting into the river.」
+ENDIF
 PRINTFORMW 「She finished up, wiped her mouth off with her sleeve, saw me, and began apologizing.」
 PRINTFORMDW She looks away from you.
 PRINTFORML
@@ -4101,13 +3912,13 @@ IF !CFLAG:K60EN_MET_VAHBIZ
 ENDIF
 PRINTFORMW 「I know she didn't do it on purpose, and I know she doesn't know any better... but it still annoys me.」
 PRINTFORML
-PRINTFORMW 「Let me give you an example. We were just fishing together, not a care in the world, when %HE_SHE(38)% came along and asked if %HE_SHE(38)% could join us.」
+CALL PRINT_DIALOGUE, @"Let me give you an example. We were just fishing together, not a care in the world, when %HE_SHE(38)% came along and asked if %HE_SHE(38)% could join us.", "w"
 PRINTFORMW 「She said she wanted to catch some fish for her family.」
 PRINTFORMW 「Before I could tell her "no" as politely as I could, %K60_NAME_WITH_HONORIFICS("Yamame")% stepped in and said it would be fine.」
 PRINTFORMDW Parsee shakes her head.
 PRINTFORMW 「%K60_NAME_WITH_HONORIFICS("Yamame")% can be a poor judge of character sometimes... if the fact that she hangs out with me didn't give it away.」
 PRINTFORMW 「Anyway, she sat down next to us... and then she told us she didn't have a fishing rod and asked if she could borrow mine!」
-PRINTFORMW 「If I'd been alone, I would have told her to go buy her own damn fishing rod, but I couldn't exactly do that in front of %K60_NAME_WITH_HONORIFICS("Yamame")%.」
+CALL PRINT_DIALOGUE, @"If I'd been alone, I would have told her to go buy her own damn fishing rod, but I couldn't exactly do that in front of %K60_NAME_WITH_HONORIFICS("Yamame")%.", "w"
 PRINTFORMW 「So I whipped out my rod and gave it to %HIM_HER(38)%, and- what's so funny?!」
 PRINTFORMDW Parsee glares at you. You stop snickering to yourself and ask her to continue.
 PRINTFORML
@@ -4119,7 +3930,7 @@ PRINTFORML 「On top of everything else, she's a far better angler than I'll eve
 PRINTFORMW 「At least she thanked me for letting her borrow my rod.」
 PRINTFORML 「But do you know what the worst part is? Now %HE_SHE(38)% thinks we're friends.」
 PRINTFORMW 「And I have to put up with it because Satori will probably go berserk if I hurt %HIS_HER(49)% %PRINT_MALE("brother:sister", 38)%'s feelings.」
-IF GROUPMATCH(K60_ATTITUDE(), 0, 1) && ABL:38:親密 >= 5
+IF GROUPMATCH(K60_ATTITUDE(), 0, 1) && ABL:38:親密 >= 2
     PRINTFORMDW She sighs.
     PRINTFORMW 「I suppose I should try to be nicer to her... for your sake.」
 ELSE
@@ -4133,8 +3944,8 @@ CALLF FIRSTTIME("ParseeKoishiConvo")
 #DIM Jealousy
 #DIM JealousyResistance
 DEBUGPRINTFORML In attitudes 2 or 3...
-IF !K60_FUCKED_PARSEE() && !(TALENT:TARGET:恋慕 || MARK:TARGET:快楽刻印 == 3) && !IN_HEAT([[パルスィ]])
-    DEBUGPRINTFORML We haven't fucked Parsee, she is not at either Love or Pleasure Mark 3, and she is not in heat...
+IF !(TALENT:TARGET:恋慕 || MARK:TARGET:快楽刻印 == 3) && !IN_HEAT([[パルスィ]]) && !CFLAG:[[パルスィ]]:K60EN_PARSEE_TEMP_LOVE_HOTEL_PERMISSION && !THINKS_IS_VIRGIN([[パルスィ]])
+    DEBUGPRINTFORML Parsee is not at either Love or Pleasure Mark 3, she is not in heat, you don't have her temporary consent, and she thinks she isn't a virgin...
     Jealousy = ((MARK:TARGET:反発刻印 * 20) + K60_JEALOUSY())
     [IF_DEBUG]
     ; Jealousy = 9999
@@ -4144,7 +3955,7 @@ IF !K60_FUCKED_PARSEE() && !(TALENT:TARGET:恋慕 || MARK:TARGET:快楽刻印 ==
     JealousyResistance = RAND(100)
     DEBUGPRINTFORML JealousyResistance is {JealousyResistance}
     DEBUGPRINTFORML K60_YUUGI_IS_FALLEN is {K60_YUUGI_IS_FALLEN()}
-    IF (JealousyResistance < Jealousy || K60_YUUGI_IS_FALLEN()) && FIRSTTIME("ParseeTooJealousForSex", 1)
+    IF (JealousyResistance < Jealousy || K60_YUUGI_IS_FALLEN() || !THINKS_IS_VIRGIN([[パルスィ]])) && !CFLAG:[[パルスィ]]:K60EN_PARSEE_MELTDOWN || CFLAG:[[パルスィ]]:K60EN_PARSEE_MELTDOWN == 1
         DEBUGPRINTFORML Parsee is too jealous to have sex with you...
         RETURNF 1
     ELSE
@@ -4155,7 +3966,7 @@ RETURNF 0
 
 @K60_PARSEE_MELTDOWN(ARG = -1)
 DEBUGPRINTFORML Doing the meltdown check...
-SIF ARG == 1 || (!FIRSTTIME("ParseeTooJealousForSex", 1) && FIRSTTIME("ParseeHatefuck2", 1))
+SIF ARG == 1 || (CFLAG:[[パルスィ]]:K60EN_PARSEE_MELTDOWN == 1)
     GOTO PARSEE_MELTDOWN
 SELECTCASE K60_ATTITUDE()
 	;Loving
@@ -4169,33 +3980,37 @@ SELECTCASE K60_ATTITUDE()
             RETURN 0
         ELSEIF K60_PARSEE_TOO_JEALOUS_FOR_SEX()
             $PARSEE_MELTDOWN
-            IF FIRSTTIME("ParseeTooJealousForSex", 1)
+            IF !CFLAG:[[パルスィ]]:K60EN_PARSEE_MELTDOWN
                 IF CFLAG:TARGET:同行
                     CFLAG:TARGET:同行 = 0
                     CFLAG:MASTER:同行 = 0
                 ENDIF
-                CALL M_KOJO_COLOR_K60_VERY_JEALOUS
-				;PRINTFORMW 「Get the hell off me!」
+                ;CALL M_KOJO_COLOR_K60_VERY_JEALOUS
+                ;PRINTFORMW 「Get the hell off me!」
+                ;CALL K60_GET_ANGRY(3)
+                ;CALL M_KOJO_COLOR_K60_VERY_JEALOUS
+                ;PRINTFORMDW Parsee shoves %PARSE("you")% off %HIM_HER(TARGET)% as hard as %HE_SHE(TARGET)% can. Rage is burning in %HIS_HER(TARGET)% eyes.
+                ;PRINTFORML
+                ;PRINTFORMW 「Do you have any idea how goddamn jealous of you I am?! Do you?!」
+                ;PRINTFORMDW Parsee is breathing heavily and trembling with anger.
+                ;PRINTFORMW 「You have everything. Looks, intelligence, talent... everything I don't.」
+                ;PRINTFORMW 「You're perfect! Literally perfect! I can't stand it!」
+                ;CALL PRINT_STRL, @"「And nothing, @ITALIC@nothing@, makes me more jealous than your love life.」"
+                ;PRINTFORMW 「You barely even have to do anything. By this point, word has gotten around that you'll sleep with anyone who asks.」
+                ;PRINTFORMW 「And you're amazing in bed, too. So damn amazing nobody can shut up about it.」
+                ;PRINTFORMW 「At this rate, Gensokyo will be your personal playground in a month.」
+                ;PRINTFORMW 「Power struggles? Conflicts between humans and youkai? Nobody will give a damn about any of that anymore.」
+                ;PRINTFORMW 「All they'll care about is \@HAS_PENIS(MASTER) ? your cock and who gets to suck it # your tongue and who gets licked by it\@.」
+				CALL M_KOJO_COLOR_K60_VERY_JEALOUS
 				PRINTFORMW 「離して！」
 				CALL K60_GET_ANGRY(3)
-				CALL M_KOJO_COLOR_K60_VERY_JEALOUS
-				;PRINTFORMDW Parsee shoves %PARSE("you")% off %HIM_HER(TARGET)% as hard as %HE_SHE(TARGET)% can. Rage is burning in %HIS_HER(TARGET)% eyes.
+                CALL M_KOJO_COLOR_K60_VERY_JEALOUS
 				PRINTFORMW パルスィは力いっぱいあなたを押しのけた。瞳が瞋恚に燃える。
                 PRINTFORML
-				;PRINTFORMW 「Do you have any idea how goddamn jealous of you I am?! Do you?!」
-				;PRINTFORMDW Parsee is breathing heavily and trembling with anger.
-				;PRINTFORMW 「You have everything. Looks, intelligence, talent... everything I don't.」
-				PRINTFORMW 「You're perfect! Literally perfect! I can't stand it!」
 				PRINTFORMW 「私がどれだけ嫉妬してるかわかんないでしょ！」
-				PRINTFORMDW 荒い息を吐き、怒りに震える。 
+				PRINTFORMDW 荒い息を吐き、怒りに震える。
 				PRINTFORMW 「あんたはなんでも持ってる。見た目も、アタマも、才覚も...私にないもの、全部。」
 				PRINTFORMW 「完璧よ！我慢ならない！」
-				;CALL PRINT_STRL, @"「And nothing, @ITALIC@nothing@, makes me more jealous than your love life.」"
-				;PRINTFORMW 「You barely even have to do anything. By this point, word has gotten around that you'll sleep with anyone who asks.」
-				;PRINTFORMW 「And you're amazing in bed, too. So damn amazing nobody can shut up about it.」
-				;PRINTFORMW 「At this rate, Gensokyo will be your personal playground in a month.」
-				;PRINTFORMW 「Power struggles? Conflicts between humans and youkai? Nobody will give a damn about any of that anymore.」
-				;PRINTFORMW 「All they'll care about is \@HAS_PENIS(MASTER) ? your cock and who gets to suck it # your tongue and who gets licked by it\@.」
 				CALL PRINT_STRL, @"「@ITALIC@何よりも我慢ならない@のはあなたの性生活よ！」"
 				PRINTFORMW 「誘われれば誰とでも寝るしベッドでは最高だってもっぱらの噂だわ。」
 				PRINTFORMW 「この分なら幻想郷はひと月であんたの遊技場よ。」
@@ -4203,6 +4018,20 @@ SELECTCASE K60_ATTITUDE()
 				PRINTFORMW 「気にするのは誰が\@HAS_PENIS(MASTER) ? あんたのチンポをしゃぶるか # あんたにしゃぶってもらうか\@ってことよ！」
                 IF K60_YUUGI_IS_FALLEN() && CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1
                     PRINTFORML
+                    ;PRINTFORMW 「You even stole Yuugi from me!」
+                    ;PRINTFORMW 「I've known her for decades! I've been in love with her for decades!」
+                    ;PRINTFORMW 「And you just show up and seduce her like it's nothing!」
+                    ;PRINTFORMDW Parsee grits her teeth.
+                    ;PRINTFORMW 「She never shuts up about you, you know.」
+                    ;PRINTFORMW 「She's always talking about how nice you are, and how you make her laugh, and how happy you make her...」
+                    ;CALL PRINT_STRW, @"「And I have to just sit there and smile and nod and pretend I'm not @ITALIC@screaming with rage on the inside@.」"
+                    ;PRINTFORMW 「I'm not sure what's worse. Knowing that the woman I love is dating someone else because I was too cowardly to confess to her...」
+                    ;PRINTFORMW 「Or knowing that she's far better off dating you than she would be dating me.」
+                    ;CALL PRINT_STRL, @"「What could I possibly offer her that you can't? What could I possibly offer @ITALIC@anyone@ that you can't?」"
+                    ;PRINTFORMW 「Violent, unpredictable mood swings? Alcoholism? Endless, insufferable neediness and insecurity?」
+                    ;PRINTFORMDW Parsee laughs bitterly.
+                    ;PRINTFORMW 「She would be miserable if we got together.」
+                    ;PRINTFORMW 「But back to you.」
 					PRINTFORMW 「勇儀まで盗った！」
 					PRINTFORMW 「ずっと一緒だった！ずっと好きだったのに！」
 					PRINTFORMW 「ぽっと出のあんたが易々と攫っていった！」
@@ -4224,64 +4053,66 @@ SELECTCASE K60_ATTITUDE()
                 ;CALL PRINT_STRW, @"「You have everything, but I have nothing. I @ITALIC@am@ nothing.」"
                 ;PRINTFORMW 「I'm ugly, I'm stupid, I'm not talented, nobody likes me, especially not romantically...」
                 ;PRINTFORMDW She snorts.
-                ;PRINTFORMW 「You're probably only trying to sleep with me so you can say you've slept with every %PRINT_MALE("man", TARGET)% in Gensokyo.」
-                ;PRINTFORMW 「But I'm not going to let you. I'm going to be the only one you can't fuck.」
-                ;PRINTFORMW 「It'll be the first and only thing I'll ever do that actually matters in the grand scheme of things.」
-                ;PRINTFORMW 「The one thing keeping you from being truly perfect.」
-				;CALL PRINT_STRW, @"「You have everything, but I have nothing. I @ITALIC@何も@。」"
-				;PRINTFORMW 「I'm ugly, I'm stupid, I'm not talented, nobody likes me, especially not romantically...」
-				;PRINTFORMDW She snorts.
-				;PRINTFORMW 「You're probably only trying to sleep with me so you can say you've slept with every %PRINT_MALE("man", TARGET)% in Gensokyo.」
-				;PRINTFORMW 「But I'm not going to let you. I'm going to be the only one you can't fuck.」
-				;PRINTFORMW 「It'll be the first and only thing I'll ever do that actually matters in the grand scheme of things.」
-				;PRINTFORMW 「The one thing keeping you from being truly perfect.」
 				CALL PRINT_STRW, @"「あんたには何でもある。私には何もない。 @ITALIC@何も@。」"
 				PRINTFORMW 「醜く、愚かで、才覚もなく、嫌われている。ましてや恋なんて...」
 				PRINTFORMDW 鼻を鳴らす。
-				PRINTFORMW 「幻想郷の全員と寝たって豪語するために私とも寝たいんでしょうけど」
-				PRINTFORMW 「私は首を縦に振らないわ。あんたがヤれない唯一の女よ。」
+                IF CFLAG:[[パルスィ]]:既成事実 & 合意_うふふ
+                    ;PRINTFORMW 「You're probably only trying to sleep with me so you can say you're sleeping with every %PRINT_MALE("man", TARGET)% in Gensokyo.」
+                    ;PRINTFORMW 「But I'm not going to let you. I'm going to be the only one who won't join your harem.」
+                    ;PRINTFORMW 「I only let you sleep with me that one time so you could \@ CFLAG:K60EN_PARSEE_STARTING_VIRGINITY ? take my virginity # break my dry spell\@.」
+					PRINTFORMW 「幻想郷の全員と寝たって豪語するために私とも寝たいんでしょうけど」
+					PRINTFORMW 「私は首を縦に振らないわ。あんたがヤれない唯一の女よ。」
+					PRINTFORMW 「I only let you sleep with me that one time so you could \@ CFLAG:K60EN_PARSEE_STARTING_VIRGINITY ? take my virginity # break my dry spell\@.」
+                ELSE
+                    PRINTFORMW 「You're probably only trying to sleep with me so you can say you've slept with every %PRINT_MALE("man", TARGET)% in Gensokyo.」
+                    PRINTFORMW 「But I'm not going to let you. I'm going to be the only one you can't conquer.」
+                ENDIF
+                ;PRINTFORMW 「It'll be the first and only thing I'll ever do that actually matters in the grand scheme of things.」
+                ;PRINTFORMW 「The one thing keeping you from being truly perfect.」
 				PRINTFORMW 「私にできる、最初で最後の大それたこと。」
 				PRINTFORMW 「あんたの完全さに傷をつけることよ。」
-				SIF CFLAG:MASTER:現在位置 == 940
-					;PRINTFORMW 「Now go away and leave me alone.」
+                SIF CFLAG:MASTER:現在位置 == 940
+                    ;PRINTFORMW 「Now go away and leave me alone.」
 					PRINTFORMW 「もう放っておいて。」
-				PRINTFORML
-				;PRINTFORMDW Parsee glares at you. Tears are twinkling in %HIS_HER(TARGET)% eyes.
-				;PRINTFORMDW You knew she was jealous of you, but %PARSE("you had")% no idea %HE_SHE(TARGET)% was this jealous...
+                PRINTFORML
+                ;PRINTFORMDW Parsee glares at you. Tears are twinkling in %HIS_HER(TARGET)% eyes.
+                ;PRINTFORMDW You knew she was jealous of you, but %PARSE("you had")% no idea %HE_SHE(TARGET)% was this jealous...
 				PRINTFORMDW あなたをキッと睨む。目には涙がきらめく。
 				PRINTFORMDW 妬まれているとはわかっていた。だがどうしてここまで...
-				SIF MASTER_IS_VIRGIN()
-					;PRINTFORMDW And where did %HE_SHE(TARGET)% get this idea that you're some kind of sex \@IS_MALE(MASTER) ? god # goddess\@? %PARSE("You're")% a virgin!
+                SIF MASTER_IS_VIRGIN()
+                    ;PRINTFORMDW And where did %HE_SHE(TARGET)% get this idea that you're some kind of sex \@IS_MALE(MASTER) ? god # goddess\@? %PARSE("You're")% a virgin!
 					PRINTFORMDW しかしなんでまたパルスィはあなたのことをセックスの神か何かだと思っているのだろう？\@IS_MALE(MASTER) ? 童貞 # 処女\@?だというのに！
-				;PRINTFORMDW %PARSE("You open")% %PARSE("your")% mouth to say something, but Parsee glares at you even more venomously and %PARSE("you decide")% not to.
+                ;PRINTFORMDW %PARSE("You open")% %PARSE("your")% mouth to say something, but Parsee glares at you even more venomously and %PARSE("you decide")% not to.
 				PRINTFORMDW あなたは何か言おうと口を開きかけたが、パルスィの視線がさらに険しくなるのを見て、口をつぐんだ。
-				IF CFLAG:MASTER:現在位置 == 940
-					;PRINTFORMDW Best to just leave %HIM_HER(TARGET)% alone for now.
+                IF CFLAG:MASTER:現在位置 == 940
+                    ;PRINTFORMDW Best to just leave %HIM_HER(TARGET)% alone for now.
 					PRINTFORMDW 今はそっとしておいた方がよさそうだ。
-					PRINTFORML
-					PRINTFORMDW ......
-					PRINTFORMDW ...
-					PRINTFORML
-					;PRINTFORMDW Once Parsee is sure %PARSE("you're")% out of earshot, she buries her face in her hands and starts to sob.
+                    PRINTFORML
+                    PRINTFORMDW ......
+                    PRINTFORMDW ...
+                    PRINTFORML
+                    ;PRINTFORMDW Once Parsee is sure %PARSE("you're")% out of earshot, she buries her face in her hands and starts to sob.
 					PRINTFORMDW あなたの耳が届かないところまで来ると、パルスィは顔を覆って嗚咽した。
-					CFLAG:MASTER:現在位置 = KICKOUT()
-				ELSE
-					;PRINTFORMDW %HE_SHE(TARGET,1)% \@ INROOM(CFLAG:MASTER:現在位置) ? storms out and slams the door behind %HIM_HER(TARGET)% # storms away\@.
+                    CFLAG:MASTER:現在位置 = KICKOUT()
+                ELSE
+                    ;PRINTFORMDW %HE_SHE(TARGET,1)% \@ INROOM(CFLAG:MASTER:現在位置) ? storms out and slams the door behind %HIM_HER(TARGET)% # storms away\@.
 					PRINTFORMDW パルスィは言うだけ言って\@ INROOM(CFLAG:MASTER:現在位置) ? あなたを叩き出した # 去っていった\@。
-					PRINTFORML
-					PRINTFORMDW ......
-					PRINTFORMDW ...
-					PRINTFORML
-					;PRINTFORMDW Once Parsee is sure there's nobody else around, she breaks into a run.
-					;PRINTFORMDW Tears stream down her face as she flees back to her room to drink herself into a stupor.
+                    PRINTFORML
+                    PRINTFORMDW ......
+                    PRINTFORMDW ...
+                    PRINTFORML
+                    ;PRINTFORMDW Once Parsee is sure there's nobody else around, she breaks into a run.
+                    ;PRINTFORMDW Tears stream down her face as she flees back to her room to drink herself into a stupor.
 					PRINTFORMDW 誰もいないところまで来ると、パルスィは走り出す。
 					PRINTFORMDW 涙が流れるまま自室に駆け込み、酒に溺れた。
-					CFLAG:TARGET:現在位置 = 940
-					CALL RECOVER(TARGET, 2000, "酒気", " ")
-				ENDIF
+                    CALL RUNOFF(60, 0)
+                    CALL RECOVER(60, 2000, "酒気", " ")
+                ENDIF
+                SIF CFLAG:[[パルスィ]]:うふふ
+                    CALL ENDUFUFU(LOCAL)
                 CALL K60_BECOME_TSUNDERE()
                 CALL M_KOJO_COLOR_K60
-                CALLF FIRSTTIME("ParseeTooJealousForSex")
+                CFLAG:[[パルスィ]]:K60EN_PARSEE_MELTDOWN = 1
             ELSE
                 $PARSEE_POST_MELTDOWN
                 ;PRINTFORMDW As you're about to push Parsee down, %PARSE("you remember")% that jealous rant %HE_SHE(TARGET)% went on and %PARSE("stop yourself")%.
@@ -4323,13 +4154,6 @@ RELATION:[[パルスィ]]:17 = 40
 RELATION:[[パルスィ]]:97 = 60
 RELATION:[[パルスィ]]:157 = 30
 
-
-IF CHARANUM >= 171
-    RELATION:[[パルスィ]]:171 = 80
-    IF ARG == 1
-        PRINTFORML
-    ENDIF
-ENDIF
 
 @K60_SET_ABILITIES(ARG = -1)
 	;Fancy displays stolen from Sanae's dialogue
@@ -4422,7 +4246,7 @@ IF CFLAG:[[パルスィ]]:K60ENC_SETTING_LACTATION && !TALENT:[[パルスィ]]:�
                 PRINTFORMW 「Did I start lactating because of how much you stimulated my breasts?」
                 PRINTFORMW 「I didn't know that was possible...」
                 PRINTFORMW 「But I'm going to make you empty them every day. It's your fault, after all～」
-                PRINTFORMDW %CALLNAME:[[パルスィ]]% smiles at you.
+                PRINTFORMDW Parsee smiles at you.
             CASE 2,3
                 PRINTFORMW 「I don't know what you did, but I'm going to Eientei first thing tomorrow.」
                 PRINTFORMW 「And I'll tell Yagokoro to send you the bill.」
@@ -4430,8 +4254,8 @@ IF CFLAG:[[パルスィ]]:K60ENC_SETTING_LACTATION && !TALENT:[[パルスィ]]:�
         PRINTFORMDL
         TALENT:母乳体質 = 2
         TALENT:Ｂ感度 = 1
-        PRINTFORMDW %CALLNAME:[[パルスィ]]% is now [Lactating].
-        PRINTFORMDW %CALLNAME:[[パルスィ]]% is now [Ｂ Sensitive].
+        PRINTFORMDW Parsee is now [Lactating].
+        PRINTFORMDW Parsee is now [Ｂ Sensitive].
         PRINTFORMDL
         CALLF FIRSTTIME("ParseeLactates")
     ENDIF
@@ -4442,6 +4266,9 @@ CALL CUTSCENESPEAK(ARGS, ARGS:1, [[パルスィ]])
 
 @KISUMESPEAK(ARGS, ARGS:1 = "通常")
 CALL CUTSCENESPEAK(ARGS, ARGS:1, [[キスメ]])
+
+@YAMAMESPEAK(ARGS, ARGS:1 = "通常")
+CALL CUTSCENESPEAK(ARGS, ARGS:1, 84)
 
 @YUUGISPEAK(ARGS, ARGS:1 = "通常")
 CALL CUTSCENESPEAK(ARGS, ARGS:1, [[勇儀]])
@@ -4602,44 +4429,44 @@ IF ARG == 1
     PRINTFORMW 「Oh, so you'd rather do it by hand? That's fine too.」
     PRINTFORMW 「As long as you empty me. It's so embarrassing to be lactating through my clothes all the time...」
 ELSEIF ARG == 2
-    PRINTFORMDW %CALLNAME:[[パルスィ]]% reluctantly uncovers %HIS_HER(TARGET)% breasts.
+    PRINTFORMDW Parsee reluctantly uncovers %HIS_HER(TARGET)% breasts.
     PRINTFORMW 「All right, hurry up already. I want to get this over with.」
 ENDIF
 PRINTFORMDW You head over to the wall and grab a couple empty bottles.
-PRINTFORMDW You place one next to the futon, and hold the other up to one of %CALLNAME:[[パルスィ]]%'s milk-dripping nipples.
+PRINTFORMDW You place one next to the futon, and hold the other up to one of Parsee's milk-dripping nipples.
 IF ARG == 2
     PRINTFORMW 「Ugh, I feel like a cow.」
 ELSE
     PRINTFORMW 「Haa... I feel like a cow...」
 ENDIF
 IF TALENT:TARGET:バストサイズ >= 3
-    PRINTFORMDW This is going to be tricky. %CALLNAME:[[パルスィ]]%'s nipples are too big to fit in the bottle.
+    PRINTFORMDW This is going to be tricky. Parsee's nipples are too big to fit in the bottle.
     PRINTFORMDW It looks like you're going to have to do some cleanup afterwards.
 ENDIF
 PRINTFORMD You place your hand on 
 SELECTCASE TALENT:TARGET:バストサイズ
     CASE 4
-        PRINTFORMD %CALLNAME:[[パルスィ]]%'s fist-sized nipple 
+        PRINTFORMD Parsee's fist-sized nipple 
     CASE 2, 3
-        PRINTFORMD %CALLNAME:[[パルスィ]]%'s areola 
+        PRINTFORMD Parsee's areola 
     CASE -1, 0, 1
-        PRINTFORMD %CALLNAME:[[パルスィ]]%'s breast 
+        PRINTFORMD Parsee's breast 
     CASE -2
-        PRINTFORMD %CALLNAME:[[パルスィ]]%'s chest 
+        PRINTFORMD Parsee's chest 
 ENDSELECT
 PRINTFORMDW and squeeze.
-PRINTFORMDW %CALLNAME:[[パルスィ]]% gasps, and a jet of milk shoots out of her nipple into the bottle.
-PRINTFORMW 「K-keep going!」
+PRINTFORMDW Parsee gasps, and a jet of milk shoots out of her nipple into the bottle.
+PRINTFORMW 「K-Keep going!」
 PRINTFORMDW The milk is flowing out of %HIS_HER(TARGET)% other nipple, too. You position the other bottle under it.
 PRINTFORMDW You've never milked a cow before, but it's probably something like this.
 PRINTFORMDW You start from the base, squeeze gently, and move down to %HIS_HER(TARGET)% nipple, before repeating the process with the other breast.
-PRINTFORMDW %CALLNAME:[[パルスィ]]% gasps and moans as you milk her, but you barely hear it. You're too busy with your work.
-PRINTFORMDW The first bottle fills up, and you set it aside, grab another two, and continue milking %CALLNAME:[[パルスィ]]%.
-PRINTFORMDW %CALLNAME:[[パルスィ]]%'s moans grow louder and louder as you keep squeezing the milk out of %HIS_HER(TARGET)% breasts...
+PRINTFORMDW Parsee gasps and moans as you milk her, but you barely hear it. You're too busy with your work.
+PRINTFORMDW The first bottle fills up, and you set it aside, grab another two, and continue milking Parsee.
+PRINTFORMDW Parsee's moans grow louder and louder as you keep squeezing the milk out of %HIS_HER(TARGET)% breasts...
 PRINTFORMDW Until %HE_SHE(TARGET)% shudders and milk sprays out of both of %HIS_HER(TARGET)% nipples, overflowing both bottles.
 PRINTFORMDW You let go of %HIS_HER(TARGET)% breast, move the bottles aside, and wait until %HE_SHE(TARGET)% finishes climaxing.
 PRINTFORMW 「%MOAN("l")%... %MOAN("l")%...」
-PRINTFORMDW %CALLNAME:[[パルスィ]]%'s trying to catch %HIS_HER(TARGET)% breath. Milk continues to flow from %HIS_HER(TARGET)% nipples.
+PRINTFORMDW Parsee's trying to catch %HIS_HER(TARGET)% breath. Milk continues to flow from %HIS_HER(TARGET)% nipples.
 PRINTFORMW 「Ah... I can't believe I climaxed from having my breasts squeezed...」
 EXP:[[パルスィ]]:Ｂ絶頂経験 ++
 EXP:[[パルスィ]]:Ｂ経験 += 5
@@ -4686,7 +4513,7 @@ IF ARG == 1 || ARG == 3
     PRINTFORMW 「I wonder if we can sell it...?」
 ELSE
     PRINTFORMW 「...Thank you.」
-    PRINTFORMDW %CALLNAME:[[パルスィ]]% gives you a faint smile.
+    PRINTFORMDW Parsee gives you a faint smile.
     PRINTFORMW 「I really shouldn't be thanking you, since this is your fault, but...」
     PRINTFORMDW %HIS_HER(TARGET,1)% face reddens.
     PRINTFORMW 「It was very... pleasurable...」
@@ -4712,7 +4539,7 @@ ENDSELECT
 PRINTFORMDL 
 ;Hacky workaround so I can merge this directly into the translation branch
 IF GETNUM(ITEM, "ミルク瓶")
-    PRINTFORMDW You acquire {LOCAL} bottles of %CALLNAME:[[パルスィ]]%'s breast milk.
+    PRINTFORMDW You acquire {LOCAL} bottles of Parsee's breast milk.
     PRINTFORMDL 
     ITEM:991 += LOCAL
 ENDIF
@@ -4726,8 +4553,7 @@ DOWNBASE:MASTER:気力 += 100 * LOCAL
 @K60_EARPLAY_DURING_ORAL
 IF !RAND:10
     PRINTL
-    ;PRINTFORMDL You notice %CALLNAME:[[パルスィ]]%'s ears twitching as %HE_SHE(TARGET)% services you.
-    PRINTFORMDL 奉仕中、%CALLNAME:[[パルスィ]]%の耳がピクピクしているのに気づいた。
+    PRINTFORMDL You notice Parsee's ears twitching as %HE_SHE(TARGET)% services you.
     CALL K60_PLAY_WITH_EARS()
     PRINTL
 ENDIF
@@ -4735,10 +4561,10 @@ ENDIF
 @K60_MISCLICK(MISCLICK_TYPE)
 #DIM MISCLICK_TYPE
 PRINTFORMW 「Kya!」
-PRINTFORMDW %CALLNAME:[[パルスィ]]% jerks away from you and glares at you.
+PRINTFORMDW Parsee jerks away from you and glares at you.
 IF FIRSTTIME("ParseeMisclick")
     PRINTFORMW 「What the hell do you think you're doing?! Don't just \@ MISCLICK_TYPE == 310 ? grab my bottom # flip my skirt\@ out of nowhere, you degenerate!」
-    PRINTFORMDW You try to explain that it was an accident, but %CALLNAME:[[パルスィ]]% just rolls %HIS_HER(TARGET)% eyes.
+    PRINTFORMDW You try to explain that it was an accident, but Parsee just rolls %HIS_HER(TARGET)% eyes.
     PRINTFORMW 「Really, %CALLNAME:MASTER%? Really?」
     PRINTFORM 「You were trying to 
     SELECTCASE PREVCOM

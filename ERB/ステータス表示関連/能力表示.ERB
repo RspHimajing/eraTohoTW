@@ -934,12 +934,15 @@ CHARA_LISTはプライベートで保持しているため
 	"苦痛", "快楽", "不埒", "反発", "時姦", 
 	"好感", "信頼", "欲求"
 }
+;4.974 TODO 08/12/2025, replaced with EN listing function
+CALL TEMP_SHOW_CHARA_LIST(LIST_TYPE, DISP_TYPE, OP)
+RETURN RESULT
 
 ;情報表示用
 DISP_PAGE = FINDELEMENT(DISP_NAME, DISP_TYPE)
 
 IF GET_LIST
-	CALL MAKE_CHARA_LIST(LIST_TYPE, L_CLASS_ID, CHARA_LIST, CHARA_CNT)
+	CALLF MAKE_CHARA_LIST(LIST_TYPE, L_CLASS_ID, CHARA_LIST, CHARA_CNT)
 	GET_LIST = 0
 	VARSET SORT_TYPE
 ENDIF
@@ -1236,7 +1239,9 @@ TARGET_LIST:0 = MASTER
 VIEW = FINDELEMENT(TARGET_LIST, TARGET)
 SIF VIEW == -1
 	VIEW = 0
-CALL LIST_CHARA_STATE(TARGET_LIST, VIEW, TARGET_NUM + 1, "「調教中」")
+;4.974 TODO 08/12/2025, replaced with EN listing function
+;CALL LIST_CHARA_STATE(TARGET_LIST, VIEW, TARGET_NUM + 1, "「調教中」")
+CALL TEMP_LIST_CHARA_STATE(TARGET_LIST, VIEW, TARGET_NUM + 1, "「調教中」")
 
 
 
@@ -1329,16 +1334,23 @@ RESTART
 #DIM C_ID
 #DIMS OP
 DRAWLINEFORM ━
-PRINTFORM ■%NAME:C_ID%(好感度:
-CALL PRINT_RANK(CFLAG:C_ID:好感度, "MAX_50000")
-PRINTFORM  {CFLAG:C_ID:好感度} 信頼度:
-CALL PRINT_RANK(CFLAG:C_ID:信頼度, "MAX_20000")
-PRINTFORM  {CFLAG:C_ID:信頼度}) 
+PRINTFORM ■%NAME:C_ID%
+[IF_DEBUG]
+PRINTFORM (ID:{C_ID})
+[ENDIF]
 ;MASTERならば所持金を記載
 IF C_ID == MASTER
 	PRINTFORM (所持金:%金額表示(MONEY)%)
 	PRINTFORM  (所持カリスマ:%三桁区切(MONEY:2)%CM)
 	PRINTFORM  (所持守札:{ITEM:131}枚)
+	SIF KOMAFUDA:MASTER
+		PRINTFORM  (コマ札:{KOMAFUDA:MASTER})
+ELSE
+	PRINTFORM (好感度:
+	CALL PRINT_RANK(CFLAG:C_ID:好感度, "MAX_50000")
+	PRINTFORM  {CFLAG:C_ID:好感度} 信頼度:
+	CALL PRINT_RANK(CFLAG:C_ID:信頼度, "MAX_20000")
+	PRINTFORM  {CFLAG:C_ID:信頼度}) 
 ENDIF
 IF FLAG:生理周期可視化 && TALENT:C_ID:性別 != 2
 	IF STRCOUNT(OP, "「調教中」")
@@ -1350,7 +1362,7 @@ IF FLAG:生理周期可視化 && TALENT:C_ID:性別 != 2
 		CALL CYCLE_PRINT翌日(C_ID)
 	ENDIF
 ENDIF
-SIF C_ID != MASTER && FLAG:生理周期可視化
+SIF C_ID != MASTER && NOTICE_CYCLE(C_ID)
 	SETCOLOR C_AQUA
 IF CFLAG:C_ID:生解禁 == 2
 	PRINT 危険日生Ｈ解禁
@@ -1393,6 +1405,11 @@ ELSE
 		PRINTFORM ★ムシバトル直接勝利済み　　
 	SIF CFLAG:(C_ID):料理勝負勝利 == 1
 		PRINTFORM ★料理勝負勝利済み　　
+	;show currently used dialogue
+	;first see if we have something on the current line to determine if we want to add extra spacing
+	SIF CFLAG:(C_ID):弾幕勝負勝利 || CFLAG:(C_ID):ムシバトル直接勝利 == 1 || CFLAG:(C_ID):料理勝負勝利 == 1
+	PRINTFORM 　　　　
+	CALL TEMP_QoL_DetailedInfo(Qol_Info_Dialogue, C_ID)
 	PRINTFORML
 ENDIF
 
@@ -1470,9 +1487,7 @@ ENDSELECT
 	"履歴", "奉仕精神", "料理技能", "Ｍ感覚", "舌技術",         "", "膣射中毒",
 	"時姦",   "露出癖", "音楽技能",       "", "腰技術",         "", "肛射中毒",
 }
-PRINT □ 
-CALL PRINTBUTTON_EX("能力", 162, TFLAG:162)
-PRINTL  □---------------------------------------------------------------------------
+CALL PRINTBUTTON_EX("能力", 162, TFLAG:162, , , 1)
 SIF TFLAG:能力表示
 	RETURN
 

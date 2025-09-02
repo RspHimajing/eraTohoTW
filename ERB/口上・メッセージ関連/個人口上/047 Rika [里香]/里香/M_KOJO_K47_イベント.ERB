@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.??用 TW里香口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ; Japanese Translation ： TW夢美口上の人
 ;-------------------------------------------------
@@ -78,93 +78,92 @@ SETCOLOR 0xa45419
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAGを使う場合、キャラ番号の指定が必要になります
 
-;CALL UPDATE_DIALOGUERESET(K47EN_FLAG_VER, K47EN_VER, 47)
+RETURN 1
 
-;PRINTFORML Rika's dialogue is written with [Flat Chest] in mind, would you like to change her setting to match?
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K47
+CALL KOJO_OPTION_ITEM("里香のバストサイズ", 1)
+CALL KOJO_OPTION_ITEM("里香の相性", 2)
+
+;process the input portion
+@KOJO_OPTION_K47_RESULT_1
+;PRINTFORML Rika's dialogue is written with [Flat Chest] in mind, but you can customize her here.
 PRINTFORML 里香口上は基本的に[絶壁]であることを想定して書かれています。素質を口上に合わせて変更しますか？
 PRINTFORML (※ただし一部和訳時にそれ以外のサイズの場合も記述を追加した箇所があります。)
 PRINTL
-;CALL ASK_M("Change it to [Flat Chest]", 1, "Rika's not flat, she has [Small Breasts] at least", 1, "Keep it average sized (TW Default)", 1, "Keep it as it is", 1)
+;CALL ASK_M("Change it to [Flat Chest] (Recommended)", 1, "Change it to [Small Breasts]", 1, "Keep it average sized (TW Default)", 1, "Keep it as it is", 1)
 CALL ASK_M("[絶壁]に変更する", 1, "里香ちゃんは滑走路じゃないよ[貧乳]だよ", 1, "いやいや普通がいいでしょ（TWデフォルト）", 1, "これまでの設定を維持（勿論大きくてもいい）", 1)
 SELECTCASE RESULT
-	CASE 0
-		;flat chest(絶壁)
-		;PRINTFORMDW Rika now has a [Flat Chest]. She might not be happy about it but it's funnier that way
+	CASE 0 ;flat chest(絶壁)
+		;PRINTFORMDW Rika now has a [Flat Chest]. She might not be happy about it but it's funnier that way.
 		PRINTFORMDW 里香は[絶壁]になりました。この選択に彼女は不満かもしれないですが、面白くはなるでしょう。
 		TALENT:47:105 = -2
-	CASE 1
-		;small breasts(貧乳)
+	CASE 1 ;small breasts(貧乳)
 		;PRINTFORMDW Rika now has [Small Breasts] to fit her petite frame.
 		PRINTFORMDW 里香は[貧乳]になりました。このぐらいが小柄な体形には合うでしょう。
 		TALENT:47:105 = -1
-	CASE 2
-		;Normal Breasts(普通)
+	CASE 2 ;Normal Breasts(普通)
 		;PRINTFORMDW Rika has [Normal Breasts]. For a small woman like her, they probably look quite impressive.
 		PRINTFORMDW 里香の胸は普通の大きさになりました。小柄な割に大きなそれは、とても目を引く要素になるでしょう。
 		TALENT:47:105 = 0
-	CASE 3
-		;Keep current size
-		;PRINTFORMDW Rika's chest size will remain unchanged at [%GET_TALENTNAME_TR(105, TALENT:47:105)%]
+	CASE 3 ;Keep current size
+		;PRINTFORMDW Rika's chest size will remain unchanged at [%GET_TALENTNAME_TR(105, TALENT:47:105)%].
 		PRINTFORMDW 里香の胸の大きさを変更しません。現在は[%GET_TALENTNAME(105, TALENT:47:105)%]です。
-		IF TALENT:47:105 >= 1
+		SIF TALENT:47:105 >= 1
 			CALL HPH_PRINT,@"うぉ……HPH　でッか……HPH","W"
-		ENDIF
 ENDSELECT
 
-IF RELATION:47 != 50
-	PRINTL
-	;PRINTFORML Rika's affinities with certain characters can be changed to better fit her dialogue [and actions in the actual Touhou games in Reimu's case]
-	PRINTFORML 里香の特定キャラクターに対する相性を変更できます。(※例えば対霊夢の場合は原作に近しいものになります)
-	;CALL ASK_YN("Keep to defaults", "Change them!")
-	CALL ASK_YN("デフォルトのままにするなのです", "変えちゃうなのです!!")
-	IF !RESULT
-		;keep it（変更しない場合）
-		;PRINTFORMDW Rika's affinities shall be kept to their default
-		PRINTFORMDW バリアント標準のままにしました。
-	ELSE
-		;change（変更した場合）
-		;各キャラの英語設定コメントテキストは以下の通り。
-		;----------------------------------------------------------------------------
-		;Reimu - tried to kill her and blow up her shrine with 2 tanks
-		;Chiyuri - won't share outsider tech
-		;Yumemi - won't share outsider tech
-		;Marisa - appreciates her diligence
-		;Sanae - Dislikes because Miko
-		;Kanako - Dislikes Gods
-		;Suwako - Dislikes Gods
-		;Rikako - Fellow scientist, chose science over magic
-		;Meira - Appreciates her strength as a human
-		;Nitori - Rival engineer, youkai
-		;Byakuren - Dislikes religion
-		;Miko - Dislikes religion
-		;Seija - It's Seija
-		;----------------------------------------------------------------------------
-		;霊夢 - 封魔録で本人を始末しようとし、戦車2台で神社をもぶっ壊そうとしたため。
-		RELATION:47:1 = 50
-		;ちゆり、夢美 - 外の技術を共有してくれない(という設定)。
-		RELATION:47:8 = 90
-		RELATION:47:9 = 90
-		;魔理沙 - 勤勉さを評価している
-		RELATION:47:11 = 110
-		;早苗 - 巫女は嫌い。
-		RELATION:47:31 = 80
-		;かなすわ - 神は嫌い。
-		RELATION:47:32 = 70
-		RELATION:47:33 = 70
-		;理香子 - 科学者仲間、魔法よりも科学を選んでいる点。
-		RELATION:47:45 = 120
-		;明羅 - 人間としての強さを評価
-		RELATION:47:46 = 120
-		;にとり - 技術者としてのライバル、妖怪であること
-		RELATION:47:51 = 90
-		;白蓮、神子 - 宗教は嫌い。
-		RELATION:47:55 = 70
-		RELATION:47:56 = 70
-		;正邪 - 正邪（天邪鬼）だから。
-		RELATION:47:97 = 90
-	ENDIF
+@KOJO_OPTION_K47_RESULT_2
+;PRINTFORML Rika's affinities with certain characters can be changed to better fit her dialogue [and actions in the actual Touhou games in Reimu's case]
+PRINTFORML 里香の特定キャラクターに対する相性を変更できます。(※例えば対霊夢の場合は原作に近しいものになります)
+;CALL ASK_YN("Change them!", "Keep to defaults")
+CALL ASK_YN("変えちゃうなのです!!", "デフォルトのままにするなのです")
+IF !RESULT ;変更した場合
+	;各キャラの英語設定コメントテキストは以下の通り。
+	;----------------------------------------------------------------------------
+	;Reimu - tried to kill her and blow up her shrine with 2 tanks
+	;Chiyuri - won't share outsider tech
+	;Yumemi - won't share outsider tech
+	;Marisa - appreciates her diligence
+	;Sanae - Dislikes because Miko
+	;Kanako - Dislikes Gods
+	;Suwako - Dislikes Gods
+	;Rikako - Fellow scientist, chose science over magic
+	;Meira - Appreciates her strength as a human
+	;Nitori - Rival engineer, youkai
+	;Byakuren - Dislikes religion
+	;Miko - Dislikes religion
+	;Seija - It's Seija
+	;----------------------------------------------------------------------------
+	;霊夢 - 封魔録で本人を始末しようとし、戦車2台で神社をもぶっ壊そうとしたため。
+	RELATION:47:1 = 50
+	;ちゆり、夢美 - 外の技術を共有してくれない(という設定)。
+	RELATION:47:8 = 90
+	RELATION:47:9 = 90
+	;魔理沙 - 勤勉さを評価している
+	RELATION:47:11 = 110
+	;早苗 - 巫女は嫌い。
+	RELATION:47:31 = 80
+	;かなすわ - 神は嫌い。
+	RELATION:47:32 = 70
+	RELATION:47:33 = 70
+	;理香子 - 科学者仲間、魔法よりも科学を選んでいる点。
+	RELATION:47:45 = 120
+	;明羅 - 人間としての強さを評価
+	RELATION:47:46 = 120
+	;にとり - 技術者としてのライバル、妖怪であること
+	RELATION:47:51 = 90
+	;白蓮、神子 - 宗教は嫌い。
+	RELATION:47:55 = 70
+	RELATION:47:56 = 70
+	;正邪 - 正邪（天邪鬼）だから。
+	RELATION:47:97 = 90
+	PRINTW 変更した
 ENDIF
-RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -209,10 +208,16 @@ RETURN 1
 ;==================================================
 ;デート帰りにファーストKISS（合意も付く）
 ;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_SPEVENT_MESSAGECHECK_K47_1
+RETURN 1
+
 @M_KOJO_SPEVENT_K47_1(ARG,ARG:1)
 ;口上主はTARGET
 ;地の文表示
-;CALL SPEVENT_MESSAGE_1(ARG,ARG:1)
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
@@ -249,10 +254,16 @@ RETURN 1
 ;==================================================
 ;デート帰りに告白（恋人が付く）
 ;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_SPEVENT_MESSAGECHECK_K47_2
+RETURN 1
+
 @M_KOJO_SPEVENT_K47_2(ARG,ARG:1)
 ;口上主はTARGET
 ;地の文表示
-;CALL SPEVENT_MESSAGE_2(ARG,ARG:1)
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
@@ -389,10 +400,16 @@ RETURN 1
 ;==================================================
 ;デート帰り
 ;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_SPEVENT_MESSAGECHECK_K47_3
+RETURN 1
+
 @M_KOJO_SPEVENT_K47_3(ARG,ARG:1)
 ;口上主はTARGET
 ;地の文表示
-;CALL SPEVENT_MESSAGE_3(ARG,ARG:1)
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
@@ -1968,6 +1985,42 @@ IF LOCAL
 		IF ABL:露出癖 < 6
 			ABL:露出癖 = 6
 		ENDIF
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;キス魔取得
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARG == 6
+		PRINTFORML
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;自慰狂い取得
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARG == 7
+		PRINTFORML
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;ポルチオ性感取得
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARG == 8
+		PRINTFORML
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;おもらし癖取得
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARG == 9
+		PRINTFORML
 		RETURN 1
 	ENDIF
 ENDIF

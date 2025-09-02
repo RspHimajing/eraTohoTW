@@ -87,29 +87,35 @@ SETCOLOR 0x81F79F
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
+RETURN 1
 
-IF !CFLAG:38:1001
-	;セリフじゃないからイタリックにする
-	FONTITALIC
-	PRINTFORML もしもーし、今、あなたの無意識に直接語り掛けているのー
-	PRINTFORML わた……古明地こいしのバストサイズを変更しますかー？
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K38
+CALL KOJO_OPTION_ITEM("古明地こいしのバストサイズ", 1)
+
+;process the input portion
+@KOJO_OPTION_K38_RESULT_1
+;セリフじゃないからイタリックにする
+FONTITALIC
+PRINTFORML もしもーし、今、あなたの無意識に直接語り掛けているのー
+PRINTFORML わた……古明地こいしのバストサイズを変更しますかー？
+PRINTFORML
+FONTREGULAR
+PRINTFORMDL 現在のサイズ: %GET_TALENTNAME(105, TALENT:38:105)%
+CALL ASK_YN
+FONTITALIC
+IF RESULT == 0
 	PRINTFORML
-	FONTREGULAR
-	CALL ASK_M("する (UPDATE時に再び変更できます)",1,"とりあえず保留する",1,"もう変更しない",1)
-	FONTITALIC
-	IF RESULT == 0
-		PRINTFORML
-		PRINTFORML OKOK、それじゃ、あなたの思う古明地こいしの胸はどのくらい？
-		CALL K38_ChangeBustSize
-	ELSEIF RESULT == 1
-		PRINTFORMW 了解ー！　古明地こいしのバストサイズ変更を保留しまーす！　またのお越しを～
-	ELSEIF RESULT == 2
-		PRINTFORMW わかったよ。　今後、この選択肢は表示されないよ～
-		CFLAG:38:1001 = 1
-	ENDIF
+	PRINTFORML OKOK、それじゃ、あなたの思う古明地こいしの胸はどのくらい？
+	CALL K38_ChangeBustSize
+ELSEIF RESULT == 1
+	PRINTFORMW 了解ー！　古明地こいしのバストサイズ変更を保留しまーす！　またのお越しを～
 ENDIF
 FONTREGULAR
-RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -2118,6 +2124,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+		SIF FLAG:時間停止
+			RETURN 0
 		PRINTFORM こいしは%CALLNAME:MASTER%のことを見つけると
 			IF TALENT:恋人
 				PRINTFORM 頬を朱色に染めながら
@@ -2156,6 +2164,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
+		SIF FLAG:時間停止
+			RETURN 0
 		PRINTFORM こいしは%CALLNAME:MASTER%のことを見つけると
 			IF TALENT:恋人
 				PRINTFORM 「もしもーし……って、もしかして忙しい？　……残念」
@@ -2710,6 +2720,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		SIF CFLAG:睡眠
+			RETURN 0
 		IF FLAG:時間停止
 			PRINTFORMW 泊まった時間の中で、まだ幼さの残る少女の体を堪能した
 			PRINTFORMW まだ未成熟な少女を犯す背徳感と、その瑞々しい感触に名残惜しさを感じながらも

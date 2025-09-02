@@ -13,6 +13,7 @@
 #DIM CHARA
 #DIM CHARATRANS
 #DIM DYNAMIC 縦位置 = 0
+#DIMS DYNAMIC IMAGE_TITLE
 
 SIF !ターゲット
 	RETURN RESULT
@@ -134,7 +135,8 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 		縦位置 = TEMP_HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 / 100
 	ENDIF
 	
-	
+	IMAGE_TITLE '= @"%CALLNAME:CHARA%"
+
 	;変化中処理 対象キャラは自身の状態をもとに変化先キャラの画像リソースを取得
 	IF CFLAG:CHARA:変化先 > 0
 		;基本画像　表示形式_服装_表情_キャラ番号_差分 (RESULTS:0に格納、RESULTS:1にマウスオーバー画像格納)
@@ -148,8 +150,13 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
     	;時間停止時はマウスオーバー画像を表示しない
 		SIF FLAG:時間停止
 		RESULTS:1 =
+
+		[IF_DEBUG]
+			IMAGE_TITLE '= @"%RESULTS:2%"
+		[ENDIF]
+
 		;0番レイヤーに基本画像をセット
-		CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", RESULTS:2, RESULTS:1)
+		CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", IMAGE_TITLE, RESULTS:1)
 
 		;エフェクト画像　表示形式_エフェクト_キャラ番号_差分 (RESULTS配列に格納、RESULTにエフェクト数格納)
 		CALL GET_EFFECT_RESOURCE_TRANS(CHARA,CHARATRANS)
@@ -165,8 +172,13 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
     	;時間停止時はマウスオーバー画像を表示しない
 		SIF FLAG:時間停止
 		RESULTS:1 =
+
+		[IF_DEBUG]
+			IMAGE_TITLE '= @"%RESULTS:2%"
+		[ENDIF]
+
 		;0番レイヤーに基本画像をセット
-		CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", RESULTS:2, RESULTS:1)
+		CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", IMAGE_TITLE, RESULTS:1)
 
 		;エフェクト画像　表示形式_エフェクト_キャラ番号_差分 (RESULTS配列に格納、RESULTにエフェクト数格納)
 		CALL GET_EFFECT_RESOURCE(CHARA)

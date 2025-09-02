@@ -98,6 +98,9 @@ RETURN 1
 #DIM COM_TIME
 #DIMS PREV_STR
 
+SIF CFLAG:30:1501 == 0
+	CFLAG:30:1501 = 0x337D5C
+
 ;基本フラグ設定はここで行ってください
 ;共通の口上フラグは必要な箇所のコメントアウトを外してご利用ください
 ;口上専用フラグはご自由に
@@ -279,45 +282,51 @@ IF CFLAG:30:面識 && GETBIT(CFLAG:30:1803, 3) == 0
 	PRINTFORML 
 	SETBIT CFLAG:30:1803, 3
 ENDIF
-$K30_GUARD_CHECK
-IF GETBIT(CFLAG:30:1803, 0)
-	RESETCOLOR
-	PRINTFORML
-	PRINTFORML 映姫様は\@ CFLAG:30:1801 == 1 ? ガードが硬い閻魔様 # 普通の幻想郷少女 \@です
-	PRINTFORML 映姫様のガード力を変更しますか？
-	CALL ASK_M("する",1 , "まだ保留する" ,1 , "もう変更しない",1)
-	SELECTCASE RESULT
-		CASE 0
-			CALL K30_SELECT_TYPE
-			GOTO K30_GUARD_CHECK
-		CASE 1
-			PRINTFORMW 引き続きUPDATE時に確認選択肢出ます
-		CASE 2
-			CLEARBIT CFLAG:30:1803, 0
-			PRINTFORMW 選択を終了します
-	ENDSELECT
+
+IF !GETBIT(CFLAG:30:1803, 7)
+	SETBIT CFLAG:30:1803, 7
+	TALENT:30:痛覚 = -1
+	PRINTFORML 
+	CALL COLORMESSAGE, "口上内容に合わせ映姫様に素質[痛みに強い]を付与します", C_YELLOW, 1, 0
 ENDIF
-PRINTFORML 
-IF !GETBIT(CFLAG:30:1803, 6)
-	SETBIT CFLAG:30:1803, 6
-	IF !CFLAG:30:差し替え適用 && SPRITECREATED("30_bodyparts_00")
-		PRINTFORML 映姫様の顔絵を口上推奨の別絵に切替えます
-		PRINTFORML 差し支えあれば[表示設定]から[差分]OFFにしてください
-		PRINTFORML 
-		CFLAG:30:差し替え適用 = 1
-	ENDIF
-ENDIF
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K30
+CALL KOJO_OPTION_ITEM("映姫様のガード力", 1, "status:普通:厳密", CFLAG:30:1801)
+CALL KOJO_OPTION_ITEM(@"映姫様口上専用画像　フェラアニメ:\@ GETBIT(CFLAG:30:1500, 0) ? On # Off\@　おしり画像:\@ GETBIT(CFLAG:30:1500, 1) ? On # Off \@　まばたきアニメ:\@ GETBIT(CFLAG:30:1500, 2) ? On # Off \@", 2)
+SIF !CFLAG:30:1501 ;set initial color if necessary
+	CFLAG:30:1501 = 0x337D5C
+CALL M_KOJO_COLOR_K30
+CALL KOJO_OPTION_ITEM("口上色設定", 3)
+RESETCOLOR
+
+@KOJO_OPTION_K30_RESULT_1
+PRINTFORML 映姫様は\@ CFLAG:30:1801 == 1 ? ガードが硬い閻魔様 # 普通の幻想郷少女 \@です
+PRINTFORML 映姫様のガード力を変更しますか？
+CALL ASK_YN
+SELECTCASE RESULT
+	CASE 0
+		CALL K30_SELECT_TYPE
+ENDSELECT
+
+@KOJO_OPTION_K30_RESULT_2
+#DIM R_TEMP
+#DIM TEMP
 R_TEMP = CURRENTREDRAW()
 REDRAW 0
 PRINTL 映姫様口上専用画像表示オプション
 PRINTL 
 DO
 	TEMP = LINECOUNT
-	CALL PRINTBUTTON_EX, @"[0] - フェラアニメ　　%\@ GETBIT(CFLAG:30:1500, 0) ? あり # なし \@%　※描画負荷あり", 0, 0, GETBIT(CFLAG:30:1500, 0)
+	CALL PRINTBUTTON_EX, @"[0] - フェラアニメ　　%\@ GETBIT(CFLAG:30:1500, 0) ? On # Off \@%　※描画負荷あり", 0, 0, GETBIT(CFLAG:30:1500, 0)
 	PRINTL
-	CALL PRINTBUTTON_EX, @"[1] - おしり画像　　　%\@ GETBIT(CFLAG:30:1500, 1) ? あり # なし \@%　※少々人を選ぶ表現あり", 1, 0, GETBIT(CFLAG:30:1500, 1)
+	CALL PRINTBUTTON_EX, @"[1] - おしり画像　　　%\@ GETBIT(CFLAG:30:1500, 1) ? On # Off \@%　※少々人を選ぶ表現あり", 1, 0, GETBIT(CFLAG:30:1500, 1)
 	PRINTL
-	CALL PRINTBUTTON_EX, @"[2] - まばたきアニメ　%\@ GETBIT(CFLAG:30:1500, 2) ? あり # なし \@%　※実験要素-若干動作不安定", 2, 0, GETBIT(CFLAG:30:1500, 2)
+	CALL PRINTBUTTON_EX, @"[2] - まばたきアニメ　%\@ GETBIT(CFLAG:30:1500, 2) ? On # Off \@%　※実験要素-若干動作不安定", 2, 0, GETBIT(CFLAG:30:1500, 2)
 	PRINTFORML \n
 	PRINTL [9] - 決定
 	INPUT
@@ -331,61 +340,54 @@ DO
 	CLEARLINE LINECOUNT - TEMP
 LOOP 1
 
-IF !GETBIT(CFLAG:30:1803, 7)
-	SETBIT CFLAG:30:1803, 7
-	TALENT:30:痛覚 = -1
-	PRINTFORML 
-	CALL COLORMESSAGE, "口上内容に合わせ映姫様に素質[痛みに強い]を付与します", C_YELLOW, 1, 0
-ENDIF
-
-IF !GETBIT(CFLAG:30:1803, 8)
-	SETBIT CFLAG:30:1803, 8
-	CFLAG:30:1501 = 0x337D5C
-	PRINTFORML 
-	CALL M_KOJO_COLOR_K30
-	LOCAL = 0x337D5C, 0x52C487, 0x7FD8A7, GETDEFCOLOR(), 0xFF93FB
-	SIF !CFLAG:30:面識
-		PRINTFORML 「そこの貴方…突然で申し訳ありません。私、四季映姫と申します」
-	PRINTFORML 「最近私のお話しが長い、聞き取りにくいという声を耳にしました」
-	PRINTFORML 「長くなるのは聞き手の日頃の行いが良くないせい、ですが…」
-	PRINTFORML 「聞き取りにくいというのは私の方に問題があるのでしょう」
-	PRINTFORML 「……どのような声色で話せば皆さんに伝わりやすいと思いますか？」
-	PRINTFORMDL 
-	PRINTL [0] - 低く落ち着いた声で
-	SETCOLOR LOCAL:1
-	PRINTL [1] - 意識せず普通な声で
-	SETCOLOR LOCAL:2
-	PRINTL [2] - 少しだけ高い声で
-	RESETCOLOR
-	PRINTL [3] - 個性はなしで
-	SETCOLOR LOCAL:4
-	PRINTL [4] - えっちな声でお願いします
-	RESETCOLOR
-	DO
-		INPUT
-		SIF INRANGE(RESULT, 0, 4)
-			BREAK
-		CLEARLINE 1
-	LOOP 1
-	CFLAG:30:1501 = LOCAL:RESULT
-	CALL M_KOJO_COLOR_K30
-	SELECTCASE RESULT
-		CASE 0, 1
-			PRINTFORML 「わかりました。ご協力ありがとうございます」
-		CASE 2
-			PRINTFORML 「これは…ちょっと慣れませんね」
-			PRINTFORML 「けど頑張ってみましょう。ご協力ありがとうございます」
-		CASE 3
-			PRINTFORML 「私の声…そんなに聞き取りづらいのかしら…？」
-			PRINTFORML 「ええっと、とにかくご指摘ありがとうございます」
-		CASE 4
-			PRINTFORML 「え…？　こんな声…で？」
-			PRINTFORML 「………本当に？」
-	ENDSELECT
-	RESETCOLOR
-	PRINTFORML
-	PRINTFORMW ※口上色はSHOPメニューから変更できます
-ENDIF
+@KOJO_OPTION_K30_RESULT_3
+SETBIT CFLAG:30:1803, 8
+CFLAG:30:1501 = 0x337D5C
+PRINTFORML 
+CALL M_KOJO_COLOR_K30
+LOCAL = 0x337D5C, 0x52C487, 0x7FD8A7, GETDEFCOLOR(), 0xFF93FB
+SIF !CFLAG:30:面識
+	PRINTFORML 「そこの貴方…突然で申し訳ありません。私、四季映姫と申します」
+PRINTFORML 「最近私のお話しが長い、聞き取りにくいという声を耳にしました」
+PRINTFORML 「長くなるのは聞き手の日頃の行いが良くないせい、ですが…」
+PRINTFORML 「聞き取りにくいというのは私の方に問題があるのでしょう」
+PRINTFORML 「……どのような声色で話せば皆さんに伝わりやすいと思いますか？」
+PRINTFORMDL 
+SETCOLOR LOCAL:0
+PRINTL [0] - 低く落ち着いた声で
+SETCOLOR LOCAL:1
+PRINTL [1] - 意識せず普通な声で
+SETCOLOR LOCAL:2
+PRINTL [2] - 少しだけ高い声で
+RESETCOLOR
+PRINTL [3] - 個性はなしで
+SETCOLOR LOCAL:4
+PRINTL [4] - えっちな声でお願いします
+RESETCOLOR
+DO
+	INPUT
+	LOCAL:99 = RESULT
+	SIF INRANGE(RESULT, 0, 4)
+		BREAK
+	CLEARLINE 1
+LOOP 1
+CFLAG:30:1501 = LOCAL:RESULT
+CALL M_KOJO_COLOR_K30
+SELECTCASE LOCAL:99
+	CASE 0, 1
+		PRINTFORML 「わかりました。ご協力ありがとうございます」
+	CASE 2
+		PRINTFORML 「これは…ちょっと慣れませんね」
+		PRINTFORML 「けど頑張ってみましょう。ご協力ありがとうございます」
+	CASE 3
+		PRINTFORML 「私の声…そんなに聞き取りづらいのかしら…？」
+		PRINTFORML 「ええっと、とにかくご指摘ありがとうございます」
+	CASE 4
+		PRINTFORML 「え…？　こんな声…で？」
+		PRINTFORML 「………本当に？」
+ENDSELECT
+RESETCOLOR
+PRINTFORMW
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）

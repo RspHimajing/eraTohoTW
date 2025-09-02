@@ -1,17 +1,16 @@
 ﻿@AFTER_AFFAIR
-#DIM SPENT_TIME
-SPENT_TIME = (TIME-UFUFU_START_TIME) / 60 
-IF SPENT_TIME < 0
-	SPENT_TIME += 24
-ENDIF
+#DIM DYNAMIC SPENT_TIME
+#DIM IS_GROUP
+IS_GROUP = (CHARANUM - CMATCH(CFLAG:うふふ, 0, 1, CHARANUM)) > 2
+SPENT_TIME = TIME_PROGRESS(UFUFU_START_TIME + UFUFU_START_DAY * 1440) / 60
 ;ブチギレと無理矢理状態とTSP切れと泥酔姦と風呂場プレイと睡眠時間中は表示しない
 SIF CFLAG:ブチギレ || TCVAR:無理矢理 || !SHIRAHU(TARGET)
 	RETURN 0
 	;ほんのちょっとのうふふでは表示されないよう、潤滑、欲情、体力、溜まってる度、その日の絶頂回数に条件をつける（大した意味はない）
-SIF !(PALAM:潤滑 >= PALAMLV:3 && PALAM:欲情 >= PALAMLV:3 && BASE:体力 < MAXBASE:体力 * 9 / 10 && CFLAG:溜まってる度 < 300 && EX:Ｃ絶頂 + EX:Ｖ絶頂 + EX:Ａ絶頂 + EX:Ｂ絶頂 + EX:Ｍ絶頂 >= 4)
+SIF !(PALAM:潤滑 >= PALAMLV:3 && PALAM:欲情 >= PALAMLV:3 && BASE:体力 < MAX(MAXBASE:体力 * 9 / 10, MAXBASE:体力-500) && CFLAG:溜まってる度 < 300 && EX:Ｃ絶頂 + EX:Ｖ絶頂 + EX:Ａ絶頂 + EX:Ｂ絶頂 + EX:Ｍ絶頂 >= 4)
 	RETURN 0
 
-PRINTFORMD %CALLNAME:MASTER%と%CALLNAME:TARGET%\@ GET_TARGETNUM() > 1? たち# \@は、
+PRINTFORMD %CALLNAME:MASTER%と%CALLNAME:TARGET%%COND_STR("たち", IS_GROUP)%は、
 ;経過時間表示
 IF SPENT_TIME
 	PRINTFORMD {SPENT_TIME}時間に及ぶ

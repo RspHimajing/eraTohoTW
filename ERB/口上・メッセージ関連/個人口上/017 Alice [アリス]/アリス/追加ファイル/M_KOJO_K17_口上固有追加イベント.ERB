@@ -514,11 +514,9 @@ ENDIF
 ;好感度と信頼度の変化
 IF iDown_好感度 || iDown_信頼度
 	PRINTL
-	PRINTFORMDL 好感度－{iDown_好感度}
-	PRINTFORMDL 信頼度－{iDown_信頼度}
+	CALL CHANGE_CFLAG(2, K17C_ID, -iDown_好感度)
+	CALL CHANGE_CFLAG(4, K17C_ID, -iDown_信頼度)
 ENDIF
-CFLAG:ARG:好感度-=iDown_好感度
-CFLAG:ARG:信頼度-=iDown_信頼度
 ;停止バレ
 CFLAG:ARG:時間停止バレ = 1
 ;疑いがあり、無自覚処女喪失していれば自覚
@@ -1790,7 +1788,7 @@ IF CFLAG:K17C_ID:K17C_CF_上海イベント > 1
 {
 	CALL K17_ASK_M(
 		"結婚したい",1,
-		"恋人にしたい",TALENT:MASTER:恋人 != K17C_ID,
+		"恋人にしたい",!TALENT:K17C_ID:恋人,
 		"関係性を進めたい",1,
 		"もっとエッチになってほしい",CFLAG:ARG:既成事実 & 合意_うふふ,
 		"むしろ上海と仲良くしたい",1,
@@ -2693,8 +2691,7 @@ EXP:MASTER:清掃経験 ++
 DOWNBASE:MASTER:体力 = LOCAL:1 * 80
 DOWNBASE:MASTER:気力 = LOCAL:1 * 100
 好感度上昇量 = ABL:ARG:欲望 * CFLAG:ARG:溜まってる度 / 25
-CFLAG:ARG:好感度 += 好感度上昇量
-PRINTFORML 好感度＋{好感度上昇量}
+CALL CHANGE_CFLAG(2,ARG,好感度上昇量)
 CFLAG:ARG:溜まってる度 = 0
 
 IF TALENT:ARG:恋慕
@@ -2773,8 +2770,7 @@ IF TALENT:ARG:恋慕
 ;			PRINTFORML 眠くなってきたので、そのまま%CALLNAME:ARG%と一緒に寝た
 ;			好感度上昇量 = ABL:ARG:親密 * 25
 ;		ENDIF
-		CFLAG:ARG:好感度 += 好感度上昇量/2
-		PRINTFORML 好感度＋{好感度上昇量/2}
+		CALL CHANGE_CFLAG(2,ARG,好感度上昇量/2)
 ;		CFLAG:MASTER:就寝時間 = DAY * 1440 + TIME
 		BEGIN AFTERTRAIN
 		RETURN 1

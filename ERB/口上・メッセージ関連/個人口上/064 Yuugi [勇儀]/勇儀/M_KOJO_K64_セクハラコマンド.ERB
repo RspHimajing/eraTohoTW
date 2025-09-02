@@ -1,4 +1,4 @@
-﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;セクハラ系コマンド
 ;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
@@ -262,8 +262,7 @@ CALL M_KOJO_COLOR_K64
 						PRINTFORML 「……%MASTERNAME:64%」
 						PRINTFORML 「――んっ」
 						PRINTFORMDW 抱き合ったまま見つめ合い……二人は唇を重ねた
-						EXP:キス経験 ++
-						EXP:MASTER:キス経験 ++
+						CALL MUTUAL_KISS
 				ENDSELECT
 			;それ以外
 			ELSE
@@ -426,6 +425,8 @@ CALL M_KOJO_COLOR_K64
 		PRINTFORMDW 息苦しいのか、%CALLNAME:TARGET%は顔を顰めると無意識に顔をそむけた……
 	;押し倒され
 	ELSEIF CFLAG:うふふ == 2
+		SIF FIRSTTIME("YuugiFirstKiss")
+			GOTO FIRST
 		CALL AUTO_AEGI
 		RETURN 1
 	;嫌そうに身を引く
@@ -434,7 +435,8 @@ CALL M_KOJO_COLOR_K64
 		PRINTFORML 「誰がそこまでしていいって言ったよ？」
 		PRINTFORMDW 華麗な足払いを食らい、地面にキスしていた……
 	;ファーストキス
-	ELSEIF EXP:キス経験 == 1
+	ELSEIF FIRSTTIME("YuugiFirstKiss")
+		$FIRST
 		PRINTFORMW 「ん……ッ」
 		PRINTFORMDL ほんの数秒、二人の唇が触れ合う
 		PRINTFORMDW %CALLNAME:TARGET%との初めての口付けは、ほんのりと酒の味がした
@@ -464,9 +466,8 @@ CALL M_KOJO_COLOR_K64
 						PRINTFORML 「まだだ……ちゅむ……ん、ぢゅる……っ」
 						PRINTFORMDW 口の中から酒が無くなっても、二人は唇を重ね続けた……
 				ENDSELECT
-				BASE:酒気 += 20
-				BASE:MASTER:酒気 += 20
-			;ムードが高まってる時
+				CALL RECOVER(TARGET, 20, "酒気", " ")
+				CALL RECOVER(MASTER, 20, "酒気", " ")
 			ELSEIF BASE:ムード >= 1000
 				PRINTFORMDL %CALLNAME:MASTER%と%CALLNAME:TARGET%は求め合うような激しいキスをした……
 				PRINTFORMDW 
@@ -584,7 +585,7 @@ CALL M_KOJO_COLOR_K64
 						PRINTFORML 「……私の唇、そんなに旨いのかい？」
 						PRINTFORML 「――酒の味がするって？ ああ、そうだろうね」
 						PRINTFORMDW %CALLNAME:TARGET%は盃に酒を注ぐと、口直しとばかりに一気に呷った
-						BASE:酒気 += 20
+						CALL RECOVER(TARGET, 20, "酒気", " ")
 				ENDSELECT
 			ENDIF
 		ENDIF
@@ -686,7 +687,7 @@ CALL M_KOJO_COLOR_K64
 						PRINTFORML 「丁度良かった。そのまま支えといておくれよ」
 						PRINTFORMDL %CALLNAME:MASTER%は%CALLNAME:TARGET%が酒を呑む間、彼女の重そうな胸を下から支えた
 						PRINTFORMDW %CALLNAME:TARGET%の乳房はずっしりとしているのにあまり垂れておらず、食べ頃に熟している……
-						BASE:酒気 += 20
+						CALL RECOVER(TARGET, 20, "酒気", " ")
 				ENDSELECT
 			ENDIF
 		;思慕
@@ -769,7 +770,7 @@ CALL M_KOJO_COLOR_K64
 						PRINTFORML 「私はいいけど、他のヤツ相手にするなら気を付けなよ」
 						PRINTFORML 「その手、切り落とされるだけじゃ済まないかもしれないからね」
 						PRINTFORMDW %CALLNAME:TARGET%は胸を揉まれているにも関わらず涼しい顔で酒を呷っている
-						BASE:酒気 += 20
+						CALL RECOVER(TARGET, 20, "酒気", " ")
 				ENDSELECT
 			ENDIF
 		ENDIF
@@ -1176,7 +1177,7 @@ CALL M_KOJO_COLOR_K64
 						PRINTFORML 「こういうのは……お互いに気持ち良くなってこそだからね」
 						PRINTFORMDW %CALLNAME:TARGET%は%CALLNAME:MASTER%の一物を露出させると、優しく上下に扱き立てた……
 						;あなたがあまり勃起していない場合に勃起させる
-						SIF BASE:MASTER:勃起 <= 500
+						SIF HAS_PENIS(MASTER) && BASE:MASTER:勃起 <= 500
 							BASE:MASTER:勃起 += 500
 				ENDSELECT
 			;それ以外

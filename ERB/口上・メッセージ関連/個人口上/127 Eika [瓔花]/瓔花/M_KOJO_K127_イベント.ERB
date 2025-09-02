@@ -72,71 +72,67 @@ SETCOLOR 0xE65C7A
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
+RETURN 1
+
+@K127_CHESTSIZE
 IF !CFLAG:127:1001
 	PRINTFORML 瓔花のバストサイズを変更できます。
 	PRINTFORML 変更しますか？
 	PRINTFORML
-	PRINTFORML [0] する (UPDATE時に再び変更できます)
-	PRINTFORML [1] 保留する
-	PRINTFORML [2] もう変更しない
-	$INPUT_LOOP_K127_BS
-	INPUT
-	IF RESULT == 0
-		PRINTFORML
-		PRINTFORML [0] 水子ならそんなに大きくならないでしょ？(TWデフォルト)
-		PRINTFORML [1] 水子のリーダーなんだし、母性溢れる巨乳なはず！
-		$INPUT_LOOP_K127_ENCOUNTER
-		INPUT 
-		IF RESULT == 0
-			PRINTFORMW 瓔花は[貧乳]でも［巨乳］でもありません。
-			TALENT:127:105 = 0
-		ELSEIF RESULT == 1
-			PRINTFORMW 瓔花は[巨乳]です。
-			TALENT:127:105 = 1
-		ELSE
-			GOTO INPUT_LOOP_K127_ENCOUNTER
-		ENDIF
-	ELSEIF RESULT == 1
-		PRINTFORMW 瓔花のバストサイズ変更を保留します。
-	ELSEIF RESULT == 2
-		PRINTFORMW 今後、この選択肢は表示されません。
-		CFLAG:127:1001 = 1
-	ELSE
-		GOTO INPUT_LOOP_K127_BS
-	ENDIF
-ENDIF
-	
-IF CFLAG:127:1002 == 0
+	PRINTFORML 現在: %GET_TALENTNAME(105, TALENT:127:105)%
+	PRINTFORML
+	CALL ASK_YN("する","保留する")
+	SELECTCASE RESULT
+		CASE 0
 			PRINTFORML
-			PRINTFORML 本口上による素質の変更を許可しますか？
-			PRINTFORML 許可した場合、【一線越えない】【積み石ランカー】を得ます
-			PRINTFORML また、特定の条件で【人間不信】を得るようになります(【恋人】【恋慕】を取得すると消えます)
-			PRINTFORML
-			PRINTFORML [0]-許可する
-			PRINTFORML [1]-許可しない
-			INPUT
+			CALL ASK_M("水子ならそんなに大きくならないでしょ？(TWデフォルト)", 1, "水子のリーダーなんだし、母性溢れる巨乳なはず！", 1)
 			SELECTCASE RESULT
-			;許可する
-			CASE 0
-				CFLAG:127:1002 = 1
-				PRINTFORML 変更しました
-				;変更内容はここに記述
-				IF !TALENT:127:一線越えない == 1
-					TALENT:127:一線越えない = 1
-				ENDIF
-				IF !TALENT:127:積み石ランカー == 5
-					TALENT:127:積み石ランカー = 5
-				ENDIF
-			PRINTFORMW
-			;許可しない
-			CASEELSE
-				CFLAG:127:1002 = -1
-				PRINTFORML 変更されません
-				PRINTFORMW
+				CASE 0
+					PRINTFORMW 瓔花は[貧乳]でも[巨乳]でもありません。
+					TALENT:127:バストサイズ = 0
+				CASE 1
+					PRINTFORMW 瓔花は[巨乳]です。
+					TALENT:127:バストサイズ = 1
 			ENDSELECT
+		CASE 1
+			PRINTFORMW 瓔花のバストサイズ変更を保留します。
+	ENDSELECT
 ENDIF
 
-RETURN 1
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K127
+CALL KOJO_OPTION_ITEM("口上推奨素質", 1, "onetime", CFLAG:127:1002)
+CALL KOJO_OPTION_ITEM("瓔花のバストサイズ", 2)
+
+;process the input portion
+@KOJO_OPTION_K127_RESULT_1
+PRINTFORML 本口上による素質の変更を許可しますか？
+PRINTFORML 許可した場合、【%GET_TALENTNAME(25, 1)%】【%GET_TALENTNAME(274, 5)%】を得ます
+PRINTFORML また、特定の条件で【%GET_TALENTNAME(81, 3)%】を得るようになります(【恋人】【恋慕】を取得すると消えます)
+PRINTFORML
+CALL ASK_YN
+SELECTCASE RESULT
+;許可する
+CASE 0
+	CFLAG:127:1002 = 1
+	PRINTFORML 変更しました
+	;変更内容はここに記述
+	TALENT:127:一線越えない = 1
+	TALENT:127:積み石ランカー = 5
+	PRINTFORMW
+;許可しない
+CASEELSE
+	CFLAG:127:1002 = -1
+	PRINTFORML 変更されません
+	PRINTFORMW
+ENDSELECT
+
+@KOJO_OPTION_K127_RESULT_2
+CALL K127_CHESTSIZE
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -146,39 +142,6 @@ RETURN 1
 ;TALENTの変更はここでどうぞ。
 ;経験の変更は齟齬が出る場合がありますので、CSVを修正し同梱する事を推奨します
 
-IF !CFLAG:127:1001
-	PRINTFORML 瓔花のバストサイズを変更できます。
-	PRINTFORML 変更しますか？
-	PRINTFORML
-	PRINTFORML [0] する (UPDATE時に再び変更できます)
-	PRINTFORML [1] 保留する
-	PRINTFORML [2] もう変更しない
-	$INPUT_LOOP_K127_BS
-	INPUT
-	IF RESULT == 0
-		PRINTFORML
-		PRINTFORML [0] 水子ならそんなに大きくならないでしょ？(TWデフォルト)
-		PRINTFORML [1] 水子のリーダーなんだし、母性溢れる巨乳なはず！
-		$INPUT_LOOP_K127_ENCOUNTER
-		INPUT 
-		IF RESULT == 0
-			PRINTFORMW 瓔花は[貧乳]でも［巨乳］でもありません。
-			TALENT:127:105 = 0
-		ELSEIF RESULT == 1
-			PRINTFORMW 瓔花は[巨乳]です。
-			TALENT:127:105 = 1
-		ELSE
-			GOTO INPUT_LOOP_K127_ENCOUNTER
-		ENDIF
-	ELSEIF RESULT == 1
-		PRINTFORMW 瓔花のバストサイズ変更を保留します。
-	ELSEIF RESULT == 2
-		PRINTFORMW 今後、この選択肢は表示されません。
-		CFLAG:127:1001 = 1
-	ELSE
-		GOTO INPUT_LOOP_K127_BS
-	ENDIF
-ENDIF
 ;三途の河～冥界に住んでいて賽の河原で瓔花と会った
 IF MAIN_MAP == 6 && CFLAG:MASTER:現在位置 == 602
 	PRINTFORMW 「そこのお前！」
@@ -265,6 +228,11 @@ ELSE
 	PRINTFORMDL ハイスピードで石を積み上げていく瓔花を見て%CALLNAME:MASTER%は感嘆した…
 	PRINTFORMDW コンテストの日程を瓔花に聞き、あなたは今度時間があるときにでも参加してみることに決めた
 ENDIF
+PRINTFORML
+PRINTFORML
+CALL KOJO_OPTION_K127_RESULT_1
+PRINTFORML
+CALL K127_CHESTSIZE
 RETURN 1
 
 ;@K127_BEFORETRAIN
@@ -279,6 +247,13 @@ RETURN 1
 ;==================================================
 ;デート帰りにファーストKISS（合意も付く）
 ;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_SPEVENT_MESSAGECHECK_K127_1
+RETURN 1
+
 @M_KOJO_SPEVENT_K127_1(ARG,ARG:1)
 ;口上主はTARGET
 ;地の文表示
@@ -948,70 +923,70 @@ RETURN 1
 ;-------------------------------------------------
 @SPECIALDAY_EVENT_K127
 ;-------------------------------------------------
-	;謹賀新年
-	IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
-		IF TALENT:恋人 || TALENT:恋慕
-			PRINTFORMW 「新しい年になってから会うのははじめてだね？」
-			PRINTFORMW 「今年もいっぱい色んな所で思い出作ろうね！」
-		ELSEIF TALENT:愛欲
-			PRINTFORMW 「新しい年になってから会うのははじめてだね？」
-			PRINTFORMW 「姫はじめ…だっけ？やる？」
-		ELSEIF TALENT:思慕
-			PRINTFORMW 「あっ！%CALLNAME:MASTER%！」
-			PRINTFORMW 「新年を記念した積み石したからぜひ見に来てね！」
-		ELSE
-			PRINTFORMW 「あっ%CALLNAME:MASTER%だ」
-			PRINTFORMW 「新年を記念した積み石をみんなと作ったから見に来てね」
-		ENDIF
-	;バレンタインデー
-	ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
-		IF TALENT:恋人
-			PRINTFORMW 「あっ%CALLNAME:MASTER%%UNICODE(0x2665)%。今日が何の日か知ってるでしょ？」
-		ELSEIF TALENT:恋慕
-			PRINTFORMW 「あっ%CALLNAME:MASTER%。今日が何の日か知ってるでしょ？」
-		ELSEIF TALENT:思慕
-			PRINTFORMW 「ねぇねぇ%CALLNAME:MASTER%、今日が何の日か知ってる？」
-		ELSEIF CFLAG:2 >= 1000
-			PRINTFORMW 「今日はそういう日なんでしょ？用意したよー！」
-		ENDIF
-		SELECTCASE CFLAG:好感度
-		CASE 1000 TO 3000
-			PRINTFORMW 「チョコレートどーぞ」
-			PRINTFORMW 「うちの子供たちにも配ったんだー」
-		CASE 3001 TO 5000
-			PRINTFORMW 「チョコレートどーぞ！」
-			PRINTFORMW 「感謝の気持ちを込めて、うちの子供たちに配ったやつよりもワンランク上だよ」
-		CASE IS > 5000
-			IF EXP:愛情経験 >= 100
-				PRINTFORMW 「はい、チョコレート%UNICODE(0x2665)%」
-				PRINTFORMW 「これね、手作りのチョコなんだよ」
-				PRINTFORMW 「頑張って作ったから、美味しく食べてくれると嬉しいな%UNICODE(0x2665)%」
-			ELSE
-				PRINTFORMW 「チョコレートどーぞ！」
-				PRINTFORMW 「愛を込めて、私が前から食べたいと思っていた高級チョコなの」
-				PRINTFORMW 「ふふふ……先に食べたけど味は保証するよ」
-			ENDIF
-		ENDSELECT
-	;ハロウィン
-	ELSEIF DAY:2 == 3 && DAY:3 == 30
-		PRINTFORMW 「トリック・オア・ストーン！」
-		PRINTFORMW 「積み石といたずらどっちが良い？」
-	;クリスマス
-	ELSEIF DAY:2 == 4 && DAY:3 == 25
-		PRINTFORML 「水子的にはクリスマスは嫌いだわー」
-		PRINTFORMW 「だって、熱に浮かれて望まれずに生まれて捨てられる子供が多い日だって言うでしょー？」
-		PRINTFORMW 「あと知らない誰かの誕生日を祝う日っていうのも好きじゃないな。だって私、誕生日も知らずに死んだし」
-		IF TALENT:恋人  || TALENT:恋慕
-			PRINTFORMW 「……でも%CALLNAME:MASTER%と一緒に楽しめるから」
-			PRINTFORMW 「今はこういうイベント事嫌いじゃないよ」
-		ELSE
-			PRINTFORMW 「誕生日なんて……知らなくても問題ないもん」
-		ENDIF
-	ELSEIF DAY:3 == 29
-		PRINTFORML 「ぴょんぴょーん！」
-		PRINTFORMW 「今日の私はバニーだよっ！」
-		PRINTFORMW 「積み石コンテストもバニーの日やってるからよろしくね！」
+;謹賀新年
+IF DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1
+	IF TALENT:恋人 || TALENT:恋慕
+		PRINTFORMW 「新しい年になってから会うのははじめてだね？」
+		PRINTFORMW 「今年もいっぱい色んな所で思い出作ろうね！」
+	ELSEIF TALENT:愛欲
+		PRINTFORMW 「新しい年になってから会うのははじめてだね？」
+		PRINTFORMW 「姫はじめ…だっけ？やる？」
+	ELSEIF TALENT:思慕
+		PRINTFORMW 「あっ！%CALLNAME:MASTER%！」
+		PRINTFORMW 「新年を記念した積み石したからぜひ見に来てね！」
+	ELSE
+		PRINTFORMW 「あっ%CALLNAME:MASTER%だ」
+		PRINTFORMW 「新年を記念した積み石をみんなと作ったから見に来てね」
 	ENDIF
+;バレンタインデー
+ELSEIF DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000
+	IF TALENT:恋人
+		PRINTFORMW 「あっ%CALLNAME:MASTER%%UNICODE(0x2665)%。今日が何の日か知ってるでしょ？」
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 「あっ%CALLNAME:MASTER%。今日が何の日か知ってるでしょ？」
+	ELSEIF TALENT:思慕
+		PRINTFORMW 「ねぇねぇ%CALLNAME:MASTER%、今日が何の日か知ってる？」
+	ELSEIF CFLAG:2 >= 1000
+		PRINTFORMW 「今日はそういう日なんでしょ？用意したよー！」
+	ENDIF
+	SELECTCASE CFLAG:好感度
+	CASE 1000 TO 3000
+		PRINTFORMW 「チョコレートどーぞ」
+		PRINTFORMW 「うちの子供たちにも配ったんだー」
+	CASE 3001 TO 5000
+		PRINTFORMW 「チョコレートどーぞ！」
+		PRINTFORMW 「感謝の気持ちを込めて、うちの子供たちに配ったやつよりもワンランク上だよ」
+	CASE IS > 5000
+		IF EXP:愛情経験 >= 100
+			PRINTFORMW 「はい、チョコレート%UNICODE(0x2665)%」
+			PRINTFORMW 「これね、手作りのチョコなんだよ」
+			PRINTFORMW 「頑張って作ったから、美味しく食べてくれると嬉しいな%UNICODE(0x2665)%」
+		ELSE
+			PRINTFORMW 「チョコレートどーぞ！」
+			PRINTFORMW 「愛を込めて、私が前から食べたいと思っていた高級チョコなの」
+			PRINTFORMW 「ふふふ……先に食べたけど味は保証するよ」
+		ENDIF
+	ENDSELECT
+;ハロウィン
+ELSEIF DAY:2 == 3 && DAY:3 == 30
+	PRINTFORMW 「トリック・オア・ストーン！」
+	PRINTFORMW 「積み石といたずらどっちが良い？」
+;クリスマス
+ELSEIF DAY:2 == 4 && DAY:3 == 25
+	PRINTFORML 「水子的にはクリスマスは嫌いだわー」
+	PRINTFORMW 「だって、熱に浮かれて望まれずに生まれて捨てられる子供が多い日だって言うでしょー？」
+	PRINTFORMW 「あと知らない誰かの誕生日を祝う日っていうのも好きじゃないな。だって私、誕生日も知らずに死んだし」
+	IF TALENT:恋人  || TALENT:恋慕
+		PRINTFORMW 「……でも%CALLNAME:MASTER%と一緒に楽しめるから」
+		PRINTFORMW 「今はこういうイベント事嫌いじゃないよ」
+	ELSE
+		PRINTFORMW 「誕生日なんて……知らなくても問題ないもん」
+	ENDIF
+ELSEIF DAY:3 == 29
+	PRINTFORML 「ぴょんぴょーん！」
+	PRINTFORMW 「今日の私はバニーだよっ！」
+	PRINTFORMW 「積み石コンテストもバニーの日やってるからよろしくね！」
+ENDIF
 ;==================================================
 ;朝起きたとき（おはよう口上）
 ;==================================================
@@ -1233,7 +1208,7 @@ IF LOCAL
 					BASE:MASTER:精力 -= 200
 				ENDIF
 		ENDSELECT
-	RETURN 1
+		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;同棲かつ相手が寝ている
@@ -1273,11 +1248,11 @@ IF LOCAL
 			PRINTL 
 			PRINTFORML 「あっ……おはよー」
 			PRINTFORMW 「ううう…うっかり寝ちゃうなんて…今日はこのまま家で休んだ方が良いかな」
-			ENDIF
 			RETURN 1
 		ENDIF
 		;両方
 		RETURN 1
+	ENDIF
 ENDIF
 RETURN 1
 
@@ -1508,16 +1483,18 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+		SIF FLAG:時間停止 || CFLAG:睡眠
+			RETURN 0
 		PRINTFORM 瓔花は%CALLNAME:MASTER%に気が付いたのか
-			IF TALENT:恋人
-				PRINTFORM 土気色の頬を赤らめて
-			ELSEIF TALENT:恋慕
-				PRINTFORM ニッコリ笑って
-			ELSEIF TALENT:愛欲
-				PRINTFORM 発情した顔で
-			ELSE
-				PRINTFORM ゆっくりと
-			ENDIF
+		IF TALENT:恋人
+			PRINTFORM 土気色の頬を赤らめて
+		ELSEIF TALENT:恋慕
+			PRINTFORM ニッコリ笑って
+		ELSEIF TALENT:愛欲
+			PRINTFORM 発情した顔で
+		ELSE
+			PRINTFORM ゆっくりと
+		ENDIF
 		PRINTFORMW こちらに向かってきた
 		RETURN 1
 	ENDIF
@@ -1537,6 +1514,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
+		SIF FLAG:時間停止 || CFLAG:睡眠 ;custom code
+			RETURN 0
 		PRINTFORML カチカチカチ…
 		PRINTFORMW 瓔花は積み石に熱中していたのか、通りかかるこちらに気づかなかったようだ
 		RETURN 1
@@ -2206,7 +2185,6 @@ IF LOCAL
 		PRINTFORMW それまで綺麗に積み上げられていた石は、ガラガラ崩れていく
 		PRINTFORMW 「はぁ…%UNICODE(0x2764)%はぁ…%UNICODE(0x2764)%はぁ…%UNICODE(0x2764)%」
 		PRINTFORMW 「ううう…何が起こったのよ…」
-		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2334,11 +2312,11 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 8
-			PRINTFORMW 「痛っ！！！！！！」
-			PRINTFORMW 石の上に座っていた瓔花は、処女を貫かれた痛みで立ち上がった
-			PRINTFORMW 「えっえっえっ！？いたいいたいいたい！」
-			PRINTFORMW 「獄卒に何度もぶたれたけど今まで体験したことない痛み…」
-			PRINTFORMW 「ううう…もう一度死にそうなぐらいの痛みだわ…」
+		PRINTFORMW 「痛っ！！！！！！」
+		PRINTFORMW 石の上に座っていた瓔花は、処女を貫かれた痛みで立ち上がった
+		PRINTFORMW 「えっえっえっ！？いたいいたいいたい！」
+		PRINTFORMW 「獄卒に何度もぶたれたけど今まで体験したことない痛み…」
+		PRINTFORMW 「ううう…もう一度死にそうなぐらいの痛みだわ…」
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2366,6 +2344,7 @@ IF LOCAL
 			PRINTFORMW 「ううう…もう一度死にそうなぐらいの痛みだわ…あと何か変な感触もする…」
 		ENDIF
 		RETURN 1
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -2448,8 +2427,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
-			PRINTFORMW 「許せない！死ね！！！！惨たらしく死んで畜生界に行って更に苦しめ！！」
-			PRINTFORMW 瓔花は完全に怒ってしまった…
+		PRINTFORMW 「許せない！死ね！！！！惨たらしく死んで畜生界に行って更に苦しめ！！」
+		PRINTFORMW 瓔花は完全に怒ってしまった…
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -3146,7 +3125,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTFORMW 「はぁ…はぁ…う…産まれた…」
-		IF EXP:127:出産経験 > 0
+		IF EXP:127:出産経験 > 1
 			PRINTFORML 出産は何度やっても慣れないのだろう
 		ELSE
 			PRINTFORML 初めての出産ということで酷く消耗したのだろう
@@ -3165,7 +3144,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		PRINTFORMW 「はぁ…はぁ…う…産まれた…」
-		IF EXP:127:出産経験 > 0
+		IF EXP:127:出産経験 > 1
 			PRINTFORML 出産は何度やっても慣れないのだろう
 		ELSE
 			PRINTFORML 初めての出産ということで酷く消耗したのだろう
@@ -3184,7 +3163,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORMW 「はぁ…はぁ…う…産まれた…」
-		IF EXP:127:出産経験 > 0
+		IF EXP:127:出産経験 > 1
 			PRINTFORML 出産は何度やっても慣れないのだろう
 		ELSE
 			PRINTFORML 初めての出産ということで酷く消耗したのだろう
@@ -3203,7 +3182,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
 		PRINTFORMW 「はぁ…はぁ…う…産まれた…」
-		IF EXP:127:出産経験 > 0
+		IF EXP:127:出産経験 > 1
 			PRINTFORML 出産は何度やっても慣れないのだろう
 		ELSE
 			PRINTFORML 初めての出産ということで酷く消耗したのだろう
@@ -3454,7 +3433,7 @@ RETURN 1
 ;ARG:1（ARG=3の場合のみあり）地の文の反応
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
 	SELECTCASE ARG

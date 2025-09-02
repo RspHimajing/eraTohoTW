@@ -1,4 +1,4 @@
-﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;日常系コマンド
 ;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
@@ -780,8 +780,7 @@ IF LOCAL
 					PRINTFORML 「んく…んく…、ほら、口開けて……んっ………はぁ……」
 					PRINTFORML
 					PRINTFORMD いきなり顔を掴まれたと思ったら、口移しで酒を飲まされてしまった…
-					EXP:キス経験 += 1
-					EXP:MASTER:キス経験 += 1
+					CALL MUTUAL_KISS
 				ENDIF
 				PRINTFORML
 				PRINTFORMD お酒で上気した夢子の顔が、やけに扇情的に見える…
@@ -2101,8 +2100,7 @@ IF LOCAL
 			PRINTFORMDL %CALLNAME:MASTER%は夢子の唇にそのまま口付けをすると、腰に手を当てて、そっと後ろに倒した
 			PRINTFORMDL 夢子は両腕を所在なさげに広げたまま、しかし今から起こることを理解している様子で%CALLNAME:MASTER%を見つめている
 			PRINTFORMDL そのまま%CALLNAME:MASTER%が夢子に覆い被さると、今度はどちらともなく、深い、深いキスの応酬が始まった
-			EXP:キス経験 += 2
-			EXP:MASTER:キス経験 += 2
+			CALL MUTUAL_KISS(TARGET, 2)
 			PRINTFORMDL もう、それから言葉は必要なかった
 			PRINTFORMDL 互いを貪るようなキスが終わると、二人の間にとろりとした線が繋がっていた
 			PRINTFORMDL これから始まる睦言を、息を荒げて待っている夢子の潤んだ瞳を覗きながら、%CALLNAME:MASTER%は服を脱ぎ始めた…
@@ -2117,8 +2115,7 @@ IF LOCAL
 			PRINTFORMDL %CALLNAME:MASTER%は夢子の手をそっと取ると、そのまま自分の方へ引き寄せる
 			PRINTFORMDL 顔と顔が息のかかるほどに近くなって、そのまま、二人は優しく触れるようなキスをした
 			
-			EXP:キス経験 += 1
-			EXP:MASTER:キス経験 += 1
+			CALL MUTUAL_KISS
 			EXP:愛情経験 += 1 + RAND:2
 			TCVAR:ＦＫ喪失 = 1
 			CSTR:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%DATENAME_PLACE()%で\@ TALENT:恋慕 ? 初恋の相手である # (TALENT:思慕 ? 好意を寄せていた # ) \@%CALLNAME:MASTER%に迫られ、そのままファーストキスを捧げた
@@ -2647,6 +2644,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF CFLAG:睡眠
+		RETURN 0
 	IF FLAG:70
 	ELSE
 		IF TFLAG:193 == 0
@@ -2761,6 +2760,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	PRINTFORML 「なーんか難しそうなことしてるわね…」
 	PRINTFORML 「私？………あー…うーん…」
 	IF ABL:MASTER:教養 > ABL:教養
@@ -2788,6 +2789,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	IF TFLAG:194 < 100
 		IF FIRSTTIME("料理")
 			PRINTFORML 「さぁて、作るわよ」
@@ -2831,6 +2834,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	IF TFLAG:193 == 1
 		;IF TFLAG:194 < 100 && TFLAG:194 != 1 && TFLAG:194 != 34 && TFLAG:194 != 2
 		IF TFLAG:194 < 100
@@ -2900,6 +2905,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	IF TFLAG:193 >= -1
 		CALL M_KOJO_MESSAGE_COM_K103_414_1
 	ELSE
@@ -3004,16 +3011,18 @@ IF LOCAL
 					PRINTFORML 「あ……お…おはよ……」
 					PRINTFORMDL 
 					PRINTFORMDW 夢子が目を泳がせながら挨拶するので、%CALLNAME:MASTER%もつられてぎこちなく、お、おはよう、と返した
-					EXP:キス経験 += 1
 					EXP:愛情経験 += 1 + RAND:2
-					IF !TCVAR:ＦＫ喪失
+					IF TALENT:キス未経験
+						CALL MUTUAL_KISS
 						TCVAR:ＦＫ喪失 = 1
 						CSTR:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%DATENAME_PLACE()%で眠っている\@ TALENT:恋慕 ? 初恋の相手である # (TALENT:思慕 ? 好意を寄せていた # ) \@%CALLNAME:MASTER%に、こっそりとファーストキスを捧げた
+					ELSE
+						CALL MUTUAL_KISS
 					ENDIF
 				CASE 3
 					PRINTFORMDL %CALLNAME:PLAYER%が目を覚ますと目の前には夢子の顔がある
 					PRINTFORMDL 顔を覗き込まれていたのだと気づくのと同時に、夢子も%CALLNAME:PLAYER%が起きたことに気が付き目を見開いた
-					IF !TCVAR:ＦＫ喪失 || !TALENT:恋慕
+					IF TALENT:キス未経験 || !TALENT:恋慕
 						PRINTFORML 「あ……お…おはよ……、寝癖ついてるわよ」
 						PRINTFORMDL 
 						PRINTFORMDL 夢子は何事もなかったように振舞おうとしていたが耳が真っ赤だ
@@ -3023,8 +3032,7 @@ IF LOCAL
 						PRINTFORML 「はい、おはようのキス……ちゅっ…」
 						PRINTFORMDL 
 						PRINTFORMDW %CALLNAME:PLAYER%は思わずもう一度、と夢子を抱き寄せた
-						EXP:キス経験 += 1
-						EXP:MASTER:キス経験 += 1
+						CALL MUTUAL_KISS
 						EXP:愛情経験 += 1 + RAND:2
 					ENDIF
 					;こんなのすぐ押し倒したい
@@ -4292,7 +4300,7 @@ IF LOCAL
 		PRINTFORML 「え、ちょっと、なに…？」
 	SIF ABL:親密 >= 5
 		PRINTFORML 「もぉ…なによ…」
-	SIF ABL:欲望 >= 5 && TCVAR:ＦＫ喪失
+	SIF ABL:欲望 >= 5 && !TALENT:キス未経験
 		PRINTFORML 「ん………ねぇ、口には…？」
 ENDIF
 ;時止めフラグ初期化

@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.930用 豊姫口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -98,12 +98,23 @@ SETCOLOR 0xD6C6AF
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
-IF CFLAG:99:面識 == 1 && CFLAG:99:1999 == 0
-	CALL TOYOHIME_SETTINGS
-	CFLAG:99:1999 = 1
-ENDIF
+RETURN 1
 
-PRINTL 
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K99
+CALL KOJO_OPTION_ITEM("口上推奨素質・経験", 1, "onetime", CFLAG:99:1999)
+CALL KOJO_OPTION_ITEM("豊姫口上の地の文", 2, "status:表示:非表示", CFLAG:99:1998)
+
+;process the input portion
+@KOJO_OPTION_K99_RESULT_1
+CALL TOYOHIME_SETTINGS
+CFLAG:99:1999 = 1
+
+@KOJO_OPTION_K99_RESULT_2
 PRINTFORMDL セックスの際に表示される豊姫口上の地の文の表示・非表示を変更できます
 PRINTFORMDL 口上では表示を推奨しますが、必要ないと思う方は【表示しない】を選択してください
 PRINTL 
@@ -111,14 +122,11 @@ CALL ASK_YN("表示する","表示しない")
 SELECTCASE RESULT
 	CASE 0
 		CFLAG:99:1998 = 0
-		PRINTFORMDL 表示するように変更しました
+		PRINTFORMDW 表示するように変更しました
 	CASE 1
 		CFLAG:99:1998 = 1
-		PRINTFORMDL 表示しないように変更しました
+		PRINTFORMDW 表示しないように変更しました
 ENDSELECT
-PRINTFORMDW 再度変更したい場合はもう一度[UPDATE]を押してください
-
-RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -347,12 +355,11 @@ IF LOCAL
 				CALL COLORMESSAGE(@"豊姫の合意を得た",C_PINK,0,1)
 				PRINTFORMW 
 				SETBIT CFLAG:99:既成事実 , 1
-				EXP:99:キス経験 += 5
 				EXP:99:絶頂経験 += 1
 				EXP:99:Ｖ性交経験 += 3
-				EXP:MASTER:キス経験 += 5
 				EXP:MASTER:射精経験 += 1
 				EXP:MASTER:挿入経験 += 3
+				CALL MUTUAL_KISS(TARGET, 5)
 				TIME += 240
 		ENDSELECT
 	ENDIF
@@ -2732,13 +2739,13 @@ IF LOCAL
 			PRINTFORMW 
 			CALL ADD_SAMEN_V(99, BASE:MASTER:精力)
 			MAXBASE:MASTER:体力 += 10
-			EXP:精液経験 += 10
-			EXP:膣射経験 += 10
-			EXP:Ｖ性交経験 += 10
-			EXP:絶頂経験 += 10
-			EXP:MASTER:絶頂経験 += 10
-			EXP:MASTER:射精経験 += 10
-			EXP:MASTER:挿入経験 += 10
+			CALL AddEXP("精液経験", TARGET, 10)
+			CALL AddEXP("膣射経験", TARGET, 10)
+			CALL AddEXP("Ｖ性交経験", TARGET, 10)
+			CALL AddEXP("絶頂経験", TARGET, 10)
+			CALL AddEXP("射精経験", MASTER, 10)
+			CALL AddEXP("挿入経験", MASTER, 10)
+			CALL AddEXP("絶頂経験", MASTER, 10)
 			TALENT:MASTER:120 = 0
 			CFLAG:MASTER:徹夜 = 1
 		;それ以外

@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld proto4.01用 霊夢口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 
@@ -95,6 +95,10 @@
 
 ;口上存在判定です、けしてコメントアウトしないでください
 ;他の処理は一切行わないように
+
+;無個性版に切り替える際はリセットする必要はありません
+SETBIT RESULT:1, 1
+
 RETURN 1
 
 ;### 口上基本フラグ設定 #############################
@@ -403,7 +407,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 0
+	IF LOCAL:1 && ARG == 2
 		IF TALENT:恋人
 			PRINTFORML 「……まぁ、ちょっと許してあげるわ」
 			PRINTFORML 「いい？「ちょっと」よ？」
@@ -423,7 +427,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 0
+	IF LOCAL:1 && ARG == 3
 		IF TALENT:恋人
 			PRINTFORML 「あんまりやりすぎると、身を滅ぼすわよ？」
 			PRINTFORML 「……でも、少しだけ許してあげる」
@@ -463,7 +467,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 1
+	IF LOCAL:1 && GROUPMATCH(ARG, 1, 6)
 		IF TALENT:恋人
 			PRINTFORML 
 			PRINTFORML 「――あら、%CALLNAME:MASTER%」
@@ -922,6 +926,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+		SIF FLAG:時間停止
+			RETURN 1
 		PRINTFORM 霊夢は%CALLNAME:MASTER%のことを
 			IF TALENT:恋人
 				PRINTFORM 柔らかな笑顔で
@@ -969,15 +975,17 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
+		SIF FLAG:時間停止
+			RETURN 1
 		PRINTFORM 霊夢は%CALLNAME:MASTER%のことを
-			IF TALENT:恋人
-				PRINTFORM 柔らかな笑顔で
-			ELSEIF TALENT:恋慕
-				PRINTFORM 微笑みながら
-			ELSEIF GETBIT(CFLAG:1,0)
-				PRINTFORM じっと
-			ENDIF
-				PRINTFORMW 見ている。
+		IF TALENT:恋人
+			PRINTFORM 柔らかな笑顔で
+		ELSEIF TALENT:恋慕
+			PRINTFORM 微笑みながら
+		ELSEIF GETBIT(CFLAG:1,0)
+			PRINTFORM じっと
+		ENDIF
+			PRINTFORMW 見ている。
 		RETURN 0
 	ENDIF
 	;その他
@@ -1007,61 +1015,61 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 29
 		IF TALENT:29:恋人 && TALENT:恋慕
 			PRINTFORML 
-			PRINTFORML 『……おや、霊夢さん』
+			CALL CHARA_TEXT([[文]], @"『……おや、霊夢さん』", "l")
 			PRINTFORML 「……あら、文じゃない」
-			PRINTFORML 『こんにちは……さ、%CALLNAME:MASTER%さん……』
+			CALL CHARA_TEXT([[文]], @"『こんにちは……さ、%CALLNAME:MASTER%さん……』", "l")
 			PRINTFORML 「……またべたべたして…………――――――……」
 			PRINTFORMW 霊夢は小さく恨み言を吐いている。
 		ELSEIF TALENT:恋慕 && TALENT:29:恋慕
 			PRINTFORML
-			PRINTFORML 『あやや、これはこれは霊夢さん』
+			CALL CHARA_TEXT([[文]], @"『あやや、これはこれは霊夢さん』", "l")
 			PRINTFORML 「文じゃない……どうしたの？また%CALLNAME:MASTER%？」
-			PRINTFORML 『……そう言う霊夢さんも』
+			CALL CHARA_TEXT([[文]], @"『……そう言う霊夢さんも』", "l")
 			PRINTFORML 「……ま、良いじゃない……ね？　%CALLNAME:MASTER%」
 			PRINTFORMW 二人の間にばちばちと火花が散っているように見えるが、気のせいだろう。
 		ELSEIF TALENT:恋人 && TALENT:29:恋慕
 			PRINTFORML 
 			PRINTFORML 「……あら、文……どうしたの？　また取材？」
-			PRINTFORML 『違いますが……いえ、取材してもいいかもしれませんね』
+			CALL CHARA_TEXT([[文]], @"『違いますが……いえ、取材してもいいかもしれませんね』", "l")
 			PRINTFORML 「何をよ……特にねたなんて持ってないわよ？」
-			PRINTFORMW 『【博麗の巫女とその彼氏の恋愛事情！】とか？』
+			CALL CHARA_TEXT([[文]], @"『【博麗の巫女とその彼氏の恋愛事情！】とか？』", "l")
 			PRINTFORML 「本当に書いたら退治してやるから」
-			PRINTFORML 『分かってますよ…………はぁ……』
+			CALL CHARA_TEXT([[文]], @"『分かってますよ…………はぁ……』", "l")
 			PRINTFORMW 霊夢はくす、と笑って%CALLNAME:MASTER%に抱きついた。
 		ELSEIF TALENT:29:恋人
 			PRINTFORML 
-			PRINTFORML 『……おや、霊夢さんですか』
+			CALL CHARA_TEXT([[文]], @"『……おや、霊夢さんですか』", "l")
 			PRINTFORML 「そうよ……文じゃない、また%CALLNAME:MASTER%に会いにきたの？」
-			PRINTFORML 『ええ、駄目なんですか？』
+			CALL CHARA_TEXT([[文]], @"『ええ、駄目なんですか？』", "l")
 			PRINTFORML 「駄目とは言っていないのだけれど……」
 			PRINTFORMW 文は%CALLNAME:MASTER%の傍によりながら霊夢と話している。
 		ELSEIF TALENT:29:恋慕
 			PRINTFORML 
-			PRINTFORML 『……おや、霊夢さん？』
+			CALL CHARA_TEXT([[文]], @"『……おや、霊夢さん？』", "l")
 			PRINTFORML 「あら、文じゃない……珍しいわね」
-			PRINTFORML 「そんなことありませんよ……ねえ？　%CALLNAME:MASTER%さん」
+			CALL CHARA_TEXT([[文]], @"『そんなことありませんよ……ねえ？　%CALLNAME:MASTER%さん』", "l")
 			PRINTFORML 「……ああ、そういうことね」
 			PRINTFORMW どこか納得した様子の霊夢に、%CALLNAME:MASTER%は首をかしげた。
 		ELSEIF TALENT:恋人
 			PRINTFORML 
-			PRINTFORML 『……おや、霊夢さん』
+			CALL CHARA_TEXT([[文]], @"『……おや、霊夢さん』", "l")
 			PRINTFORML 「あら、文じゃない……何か用？」
-			PRINTFORML 『いえ、とくに何もありませんが……』
+			CALL CHARA_TEXT([[文]], @"『いえ、とくに何もありませんが……』", "l")
 			PRINTFORML 「そ……ねえ、%CALLNAME:MASTER%……」
 			PRINTFORMW 文は霊夢と%CALLNAME:MASTER%の距離の近さに苦笑いしている。
 		ELSEIF TALENT:恋慕
 			PRINTFORML 
 			PRINTFORML 「あら、文じゃない」
-			PRINTFORML 『おや、これはこれは霊夢さん、どうも』
+			CALL CHARA_TEXT([[文]], @"『おや、これはこれは霊夢さん、どうも』", "l")
 			PRINTFORML 「……で、何しにきたのかしら？」
 			PRINTFORMW 霊夢は少し%CALLNAME:MASTER%の傍によってきた。
 		ELSE
 			PRINTFORML 
 			PRINTFORML 「……あやや、これはどうも、霊夢さん」
-			PRINTFORML 『……ん？ああ、文か……』
+			CALL CHARA_TEXT([[文]], @"『……ん？ああ、文か……』", "l")
 			PRINTFORMW 文と霊夢は軽く会釈をした。
 		ENDIF
-		RETURN 0
+		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;その他
@@ -1070,7 +1078,6 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1
 		IF CFLAG:うふふ
-			PRINTFORML 
 			PRINTFORML 「あ……だれか来た……」
 			PRINTFORMW 霊夢と%CALLNAME:MASTER%は互いに絡み合った状態で誰かが来たことを覚った。
 		ELSEIF TALENT:恋人
@@ -1086,7 +1093,7 @@ IF LOCAL
 			PRINTFORML 「……あら、誰か来たわね」
 			PRINTFORMW 霊夢はそう呟いて、足音の聞こえるほうへ向いた。
 		ENDIF
-		RETURN 0
+		RETURN 1
 	ENDIF
 	;その他
 	PRINTFORML 
@@ -1875,6 +1882,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		SIF CFLAG:睡眠
+			RETURN 0
 		IF FLAG:時間停止
 			PRINTFORML 
 			PRINTFORML %CALLNAME:MASTER%は服装を整え、霊夢から離れた。
@@ -2596,11 +2605,11 @@ IF LOCAL
 		PRINTFORMW じゅん、と秘所が濡れ、太腿が無意識に擦り合う。
 		PRINTFORMW 完全に、溺れてしまっている。
 		PRINTFORMW 霊夢は、そのことに気が付いていた――
-		EXP:自慰経験 += 1
-		EXP:Ｃ経験 += 1
-		EXP:Ｂ経験 += 1
-		EXP:Ｃ絶頂経験 += 1
-		EXP:Ｂ絶頂経験 += 1
+		CALL AddEXP("自慰経験", 1, 1)
+		CALL AddEXP("Ｃ経験", 1, 1)
+		CALL AddEXP("Ｂ経験", 1, 1)
+		CALL AddEXP("Ｃ絶頂経験", 1, 1)
+		CALL AddEXP("Ｂ絶頂経験", 1, 1)
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------

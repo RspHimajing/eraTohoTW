@@ -48,6 +48,7 @@ ENDSELECT
 TFLAG:194 = OWNER
 
 IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置
+	$START
 	PRINTFORML 机の上には日記帳が\@ 同棲 ? 二冊# \@置いてある。
 	PRINTFORML 何をする？
 	VARSET LOCALS, "？？？？"
@@ -56,7 +57,7 @@ IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置
 		LOCALS:1 = %CALLNAME:TARGET%の日記を読む
 	ENDIF
 	{
-	CALL ASK_M("日記をつける",1,"日記を読む",1,@"%LOCALS:0%", TARGET > 0,
+	CALL ASK_M("日記をつける",1,"日記を読む",1,@"%LOCALS:0%", TARGET > 0 && SHIRAHU(TARGET),
 	@"%LOCALS:1%", 同棲 && (!SHIRAHU(TARGET) || TALENT:TARGET:恋慕 ),
 	"日記を保存する",1, "日記を読み取り",1,
 	"何もしない",1)
@@ -78,6 +79,8 @@ IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置
 		CASE 1
 			CALL READ_MASTER_DIARY
 		CASE 2
+			SIF !SHIRAHU(TARGET)
+				GOTO SKIP
 			IF ABL:TARGET:親密 >= 5
 				PRINTFORMW %CALLNAME:TARGET%は%CALLNAME:MASTER%の日記を手に取った…
 				CALL SHARE_MASTER_DIARY
@@ -93,6 +96,7 @@ IF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置
 		CASE 6
 			RETURN -1
 	ENDSELECT
+	GOTO START
 ELSEIF TALENT:OWNER:恋慕 && CFLAG:MASTER:現在位置 != CFLAG:MASTER:初期位置
 	PRINTFORML 枕の隣に日記帳が置いてある。
 	PRINTFORML %CALLNAME:OWNER%は日記の内容をシェアする気があるようだ。
@@ -125,6 +129,7 @@ ELSE
 	ENDIF
 ENDIF
 
+$SKIP
 IF !FLAG:70
 	TIME += 5
 ELSE
@@ -221,6 +226,9 @@ SIF CFLAG:MASTER:うふふ
 SIF !AT_HOME(MASTER) && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
 	RETURN 0
 
+SIF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置 && !OWNER ;let you read your diary even if someone else is there
+	RETURN 1
+	
 SIF CFLAG:MASTER:現在位置 != CFLAG:MASTER:初期位置 && !OWNER
 	RETURN 0
 

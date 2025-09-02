@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld proto4.520用 椛口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -97,44 +97,6 @@ SETCOLOR 0xF5F5F5
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
-IF !CFLAG:65:1001
-	PRINTFORMDL 椛のバストサイズを変更できます。
-	PRINTFORMDL 変更しますか？
-	PRINTFORMDL
-	PRINTFORMDL [0] する (UPDATE時に再び変更できます)
-	PRINTFORMDL [1] 保留する
-	PRINTFORMDL [2] もう変更しない
-	$INPUT_LOOP_K65_BS
-	INPUT
-	IF RESULT == 0
-		PRINTFORMDL
-		PRINTFORMDL [0] 小柄貧乳、良いですよね　(TWデフォルト)
-		PRINTFORMDL [1] 普通が良いですよね
-		PRINTFORMDL [2] ロリ巨乳、良いですよね
-		$INPUT_LOOP_K65_ENCOUNTER
-		INPUT 
-		IF RESULT == 0
-			PRINTFORMDW 椛は[貧乳]です。
-			TALENT:65:105 = -1
-		ELSEIF RESULT == 1
-			PRINTFORMDW 椛は[貧乳]でも［巨乳］でもありません。
-			TALENT:65:105 = 0
-		ELSEIF RESULT == 2
-			PRINTFORMDW 椛は[巨乳]です。
-			TALENT:65:105 = 1
-		ELSE
-			GOTO INPUT_LOOP_K65_ENCOUNTER
-		ENDIF
-	ELSEIF RESULT == 1
-		PRINTFORMDW 椛のバストサイズ変更を保留します。
-	ELSEIF RESULT == 2
-		PRINTFORMDW 今後、この選択肢は表示されません。
-		CFLAG:65:1001 = 1
-	ELSE
-		GOTO INPUT_LOOP_K65_BS
-	ENDIF
-ENDIF
-
 ;ITEM:ルナシューター養成ギプス実装にともなう
 ;既プレイヤーさん用の処理
 IF ITEM:ルナシューター養成ギプス < 1 && CFLAG:65:1800 > 2
@@ -151,6 +113,35 @@ IF ITEM:ルナシューター養成ギプス < 1 && CFLAG:65:1800 > 2
 	CFLAG:65:1800 = 2
 ENDIF
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K65
+CALL KOJO_OPTION_ITEM("椛のバストサイズ", 1)
+
+;process the input portion
+@KOJO_OPTION_K65_RESULT_1
+PRINTFORMDL 椛のバストサイズを変更できます。（現在: %GET_TALENTNAME(105, TALENT:65:105)%）
+PRINTFORMDL 変更しますか？
+CALL ASK_YN
+IF !RESULT
+	PRINTFORML
+	CALL ASK_M("小柄貧乳、良いですよね　(TWデフォルト)", 1, "普通が良いですよね", 1, "ロリ巨乳、良いですよね", 1)
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORMDW 椛は[貧乳]です。
+			TALENT:65:105 = -1
+		CASE 1
+			PRINTFORMDW 椛は[貧乳]でも[巨乳]でもありません。
+			TALENT:65:105 = 0
+		CASE 2
+			PRINTFORMDW 椛は[巨乳]です。
+			TALENT:65:105 = 1
+	ENDSELECT
+ENDIF
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -1547,7 +1538,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		IF EX:膣内精液 + EX:アナル内精液 >= 100
-			SELECTCASE RAND:2
+			SELECTCASE RAND:3
 				CASE 0
 					PRINTFORML （気づかれて…ない、よね？）
 					PRINTFORMDL 椛はそわそわしながら周囲を見回している。
@@ -1648,6 +1639,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		SIF FLAG:時間停止 || CFLAG:睡眠
+			RETURN 0
 		PRINTFORMDL
 		;イキすぎ口上の表示条件が満たされていた
 		IF EX:Ｖ絶頂 > 15 && BASE:体力 < MAXBASE:体力/2 && BASE:気力 <= 0

@@ -7,15 +7,21 @@
 ;COMMENT	
 ;----------------------------------------------------------
 @SCHEDULE
-PRINTFORML [0] - 起床時間設定（現在：%時刻表示(TIME:3)%）
-PRINTFORML [1] - 私室設定（現在：%NAME_FROM_PLACE(CFLAG:MASTER:初期位置)%）
+#DIM nLineCnt_Head
+nLineCnt_Head = LINECOUNT
+DO
+
+SIF LINECOUNT - nLineCnt_Head > 0
+	CLEARLINE LINECOUNT - nLineCnt_Head
+PRINTFORML [ 0] - 起床時間設定（現在：%時刻表示(TIME:3)%）
+PRINTFORML [ 1] - 私室設定（現在：%NAME_FROM_PLACE(CFLAG:MASTER:初期位置)%%COND_STR(@", 大家: %CALLNAME:拠点_大家%", 拠点_大家)%）
 ;SIF FLAG:住み込みキャラ== 0
 ;	PRINTL [2] - 住み込み
-PRINTFORML [4] - 内職（現在：\@ FLAG:内職 ? オン # オフ \@）
-PRINTFORML [5] - 改名
-PRINTFORML [6] - 酒虫の瓶を移動（現在：\@ !MAIN_MAP ? %STR:拠点_酒虫% # %STR:(拠点_酒虫 + 8000)% \@）
+PRINTFORML [ 4] - 内職（現在：\@ FLAG:内職 ? オン # オフ \@）
+PRINTFORML [ 5] - 改名
+PRINTFORML [ 6] - 酒虫の瓶を移動（現在：\@ !MAIN_MAP ? %STR:拠点_酒虫% # %STR:(拠点_酒虫 + 8000)% \@）
 SIF ITEM:祭壇
-	PRINTFORML [7] - 自動縁結び（現在の対象：\@ FLAG:自動縁結び ? %CALLNAME:(FLAG:自動縁結び)%# なし\@）
+	PRINTFORML [ 7] - 自動縁結び（現在の対象：\@ FLAG:自動縁結び ? %CALLNAME:(FLAG:自動縁結び)%# なし\@）
 ;#;PRINTFORML [-99] - デバッグ用、関数呼び出しぼたん
 PRINTL [100] - 戻る
 INPUT
@@ -43,7 +49,7 @@ ELSEIF RESULT == -99
 	;@TEST_動作テスト用の中身をいじって下さいね
 	;#; CALL TEST_動作テスト用
 ENDIF
-RETURN 1
+LOOP 1
 
 [SKIPSTART]
 関数の動作テスト用
@@ -150,6 +156,8 @@ SIF TIME:3 < 0
 @起床時間設定
 #DIM 同居人
 #DIM 前日就寝時間
+#DIM nStoreTime
+nStoreTime = TIME:3
 前日就寝時間 = CFLAG:MASTER:就寝時間 - DAY * 1440
 同居人 = 0
 FOR LOCAL,1,CHARANUM
@@ -159,7 +167,7 @@ FOR LOCAL,1,CHARANUM
 	ENDIF
 NEXT
 DO
-	PRINTFORML 何時に起床しますか？（前日就寝時間：%時刻表示(前日就寝時間)%）（睡眠時間：{睡眠時間予測(TIME:3) / 60}時間{睡眠時間予測(TIME:3) % 60}分）
+	PRINTFORML 何時に起床しますか？（前日就寝時間：%時刻表示(前日就寝時間)%）（睡眠時間：%時刻表示(睡眠時間予測(TIME:3))%）
 	PRINTBUTTON "┏━ △ ", 60
 	PRINTBUTTON "━△", 10
 	PRINTBUTTON "△━┓", 1
@@ -180,9 +188,12 @@ DO
 	SIF 同居人 < CHARANUM && 同居人
 		PRINTFORM [2222] - 同居中の%CALLNAME:同居人%の起床時間に合わせる
 	PRINTL 
+	PRINT [2223] - 誰かの起床時間に合わせる
+	PRINTL 
 	PRINT [3333] - カレンダー
 	PRINT 　
 	PRINTL [4444] - 直接入力
+	PRINTL [9999] - 戻る
 	IF 睡眠時間予測(TIME:3) < 240
 		PRINTFORM [5555] - 
 		CALL COLORMESSAGE("最低でも4時間以上寝る必要があります", C_ORANGE, 1)
@@ -195,8 +206,35 @@ DO
 		CALL COLORMESSAGE(@"%時刻表示(TIME:3)%", C_YELLOW)
 		PRINTFORMW に設定しました。
 		RETURN 1
+	ELSEIF RESULT == 9999
+		TIME:3 = nStoreTime
+		RETURN 0
 	ELSEIF RESULT == 2222 && 同居人 < CHARANUM && 同居人
 		TIME:3 = CFLAG:同居人:起床時間
+	ELSEIF RESULT == 2223
+		PRINTFORML だれ？
+		DRAWLINE
+			FOR LOCAL,1,CHARANUM
+				SIF CFLAG:LOCAL:出禁
+					CONTINUE
+				IF 同居人 == LOCAL
+					SETCOLOR C_H_PINK
+					PRINTFORMLC [{LOCAL}] %CALLNAME:LOCAL,15,LEFT%
+					RESETCOLOR
+					CONTINUE
+				ENDIF
+				PRINTFORMLC [{LOCAL}] %CALLNAME:LOCAL,15,LEFT%
+			NEXT
+		PRINTL 
+		DRAWLINE
+		PRINTL [999] キャンセル
+		INPUT
+		IF INRANGE(RESULT, 1, CHARANUM-1) && !CFLAG:RESULT:出禁
+			TIME:3 = CFLAG:RESULT:起床時間
+			PRINTFORML %CALLNAME:RESULT%の起床時間に合わせて起きる
+		ELSEIF RESULT != 999
+			PRINTFORML 不正な入力です
+		ENDIF
 	ELSEIF RESULT == 3333
 		CALL カレンダー()
 	ELSEIF RESULT == 4444
@@ -210,7 +248,7 @@ DO
 		ELSEIF TIME:3 < 0
 			TIME:3 += 1440
 		ENDIF
-		CLEARLINE 8
+		CLEARLINE 10
 	ENDIF
 LOOP 1
 [SKIPSTART]

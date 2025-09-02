@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.576用 フォゴットンな賑やかし口上
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -75,8 +75,20 @@ RETURN 1
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
-CALL SATOMAI_TALENTSETTING(123)
+
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K123
+CALL KOJO_OPTION_ITEM(@"背景設定%COND_STR(": 暗い過去", TALENT:123:狂気)%", 1, "onetime", CFLAG:123:1001)
+
+;process the input portion
+@KOJO_OPTION_K123_RESULT_1
+CALL SATOMAI_TALENTSETTING(123)
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -84,18 +96,22 @@ RETURN 1
 @M_KOJO_ENCOUNTER_K123
 ;初対面、挨拶のタイミング
 ;TALENTの変更はここでどうぞ。
-	PRINTFORML 「こんにちはー、あなたがお師匠様の言っていた外来人？」
-	PRINTFORMW %CALLNAME:MASTER%の背後から、突如少女の声が聞こえてきた。
-	PRINTFORML 
-	PRINTFORML %CALLNAME:MASTER%が驚いて振り返ると、声の主…烏帽子を被った少女がからかうように笑った。
-	PRINTFORML 「あはは。驚いちゃって、かわいいー♪」
-	PRINTFORMW 「私は爾子田里乃（にしだ さとの）。隠岐奈様の弟子で精神担当をしてるんだー」
-	PRINTFORML 
-	PRINTFORML 里乃と名乗った少女は、%CALLNAME:MASTER%の周りをくるくると回り始めた。
-	PRINTFORMW 段々と、%CALLNAME:MASTER%の思考が定まらなくなっていく……。
-	PRINTFORML 
-	PRINTFORML 「……あは、冗談よ♪ これからよろしくね、%CALLNAME:MASTER%%UNICODE(0x2764)%」
-	PRINTFORMW %CALLNAME:MASTER%が気が付くと、既に里乃は背を向けて歩き出していた……。
+PRINTFORML 「こんにちはー、あなたがお師匠様の言っていた外来人？」
+PRINTFORMW %CALLNAME:MASTER%の背後から、突如少女の声が聞こえてきた。
+PRINTFORML 
+PRINTFORML %CALLNAME:MASTER%が驚いて振り返ると、声の主…烏帽子を被った少女がからかうように笑った。
+PRINTFORML 「あはは。驚いちゃって、かわいいー♪」
+PRINTFORMW 「私は爾子田里乃（にしだ さとの）。隠岐奈様の弟子で精神担当をしてるんだー」
+PRINTFORML 
+PRINTFORML 里乃と名乗った少女は、%CALLNAME:MASTER%の周りをくるくると回り始めた。
+PRINTFORMW 段々と、%CALLNAME:MASTER%の思考が定まらなくなっていく……。
+PRINTFORML 
+PRINTFORML 「……あは、冗談よ♪ これからよろしくね、%CALLNAME:MASTER%%UNICODE(0x2764)%」
+PRINTFORMW %CALLNAME:MASTER%が気が付くと、既に里乃は背を向けて歩き出していた……。
+PRINTFORML
+PRINTFORML
+PRINTFORML
+CALL SATOMAI_TALENTSETTING(123)
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -714,7 +730,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		IF TALENT:恋慕
-			SELECTCASE RAND:3
+			SELECTCASE RAND:2
 			CASE 0
 				PRINTFORML 「あれ、行っちゃうのー？」
 				PRINTFORMW 里乃は少し寂しそうにしている。
@@ -1601,7 +1617,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;【無自覚口内射精】
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
 		;精液中毒低精飲

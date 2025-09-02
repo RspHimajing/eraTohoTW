@@ -89,6 +89,26 @@ CASE "感性：嫌い"
 
 ENDSELECT
 
+;-------------------------------------------------
+;固有料理設定
+;DISH_NAME          料理名
+;RESULTS            料理の種類（軽食/主食/デザート）
+;CALL 材料設定("")  材料の指定。"汎用"を入れると自動で汎用食材になる
+;DISH_TASTE         味の設定
+;DISH_COMMENT       （任意）一行コメント
+;DISH_TIME          （任意）調理にかかる時間
+;DISH_MAXLIMIT      （任意）料理の持続時間
+;-------------------------------------------------
+@SPECIAL_MENU_8
+DISH_NAME = 水兵カレー
+RESULTS = 主食
+CALL 材料設定("魚")
+DISH_TASTE = 洋食/カレー/魚料理/野菜/スパイス/辛い/辛い/あっさり/淡白/温かい/温かい/鮮やか/芸術的/とろとろ/
+SIF YOUBI_MATCH(DAY, "金")
+	DISH_TASTE += "カレーの日/"
+DISH_COMMENT = 毎週金曜の昼食に食べるカレーライス。具材はシーフード。
+RETURN 1
+
 ;IMAGE_I8_特殊服装(CHARA)-------------------------------------------------------------------
 ;キャラクター特有の服装表示条件
 ;エフェクトを共有する服装差分はこちらで指定する
@@ -114,25 +134,40 @@ IF CFLAG:CHARA:差し替え適用
 		IF FLAG:立ち絵種類
 			;顔絵
 			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
-				IF CURRENT_CLOTHES_SET(CHARA) == 55
+				IF CHECK_CLO("bra_visible", CHARA)
+					RESULTS = _下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
 					RESULTS = _バニー
 				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
 					RESULTS = _変T
 				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
 					RESULTS = _セーラー
-				ELSEIF CHECK_CLO("bra_visible")
-					RESULTS = _下着
+				ELSEIF DAY:2 == 2
+					RESULTS = _夏服
 				ENDIF
 			ENDIF
 		ELSE
 			;立ち絵
 			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
-				IF CURRENT_CLOTHES_SET(CHARA) == 55
+				IF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ != 0
+					RESULTS = _下着
+				ELSEIF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ == 0
+					RESULTS = _ノーパン下着
+				{
+				ELSEIF (!EQUIP:CHARA:上半身上着１ && !EQUIP:CHARA:上半身上着２ && !EQUIP:CHARA:外衣 &&
+            			!EQUIP:CHARA:着物 && !EQUIP:CHARA:ワンピース &&
+						!EQUIP:CHARA:レオタード && !EQUIP:CHARA:ボディースーツ) &&
+						EQUIP:CHARA:下半身下着２ != 0
+				}
+					RESULTS = _ノーブラ下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
 					RESULTS = _バニー
 				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
 					RESULTS = _変T
 				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
 					RESULTS = _セーラー
+				ELSEIF DAY:2 == 2
+					RESULTS = _夏服
 				ENDIF
 			ENDIF
 		ENDIF
@@ -156,23 +191,3 @@ ELSE
 	ENDIF
 ENDIF
 
-
-;-------------------------------------------------
-;固有料理設定
-;DISH_NAME          料理名
-;RESULTS            料理の種類（軽食/主食/デザート）
-;CALL 材料設定("")  材料の指定。"汎用"を入れると自動で汎用食材になる
-;DISH_TASTE         味の設定
-;DISH_COMMENT       （任意）一行コメント
-;DISH_TIME          （任意）調理にかかる時間
-;DISH_MAXLIMIT      （任意）料理の持続時間
-;-------------------------------------------------
-@SPECIAL_MENU_8
-DISH_NAME = 水兵カレー
-RESULTS = 主食
-CALL 材料設定("魚")
-DISH_TASTE = 洋食/カレー/魚料理/野菜/スパイス/辛い/辛い/あっさり/淡白/温かい/温かい/鮮やか/芸術的/とろとろ/
-SIF YOUBI_MATCH(DAY, "金")
-	DISH_TASTE += "カレーの日/"
-DISH_COMMENT = 毎週金曜の昼食に食べるカレーライス。シーフード味。
-RETURN 1

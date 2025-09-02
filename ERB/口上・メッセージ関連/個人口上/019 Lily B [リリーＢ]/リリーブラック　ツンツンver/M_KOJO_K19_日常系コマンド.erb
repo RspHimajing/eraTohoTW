@@ -127,7 +127,7 @@ IF LOCAL
 				PRINTFORMW 「渋い？うぅー…つ、次はちゃんと淹れて見せるわ」
 		ENDSELECT
 	ELSEIF TALENT:思慕
-		SELECTCASE RAND:2
+		SELECTCASE RAND:3
 			CASE 1
 				PRINTFORML 「ちょうどいいところに。お茶を一杯もらえない？」
 				PRINTFORMW 「ん…、ありがと」
@@ -139,7 +139,7 @@ IF LOCAL
 				PRINTFORMW 「次は甘いのも用意してきなさいよね」
 		ENDSELECT
 	ELSE
-		SELECTCASE RAND:2
+		SELECTCASE RAND:3
 			CASE 1
 				PRINTFORML 「ズズッ…」
 				PRINTFORMW 「苦ッ！」
@@ -207,7 +207,7 @@ IF LOCAL
 				PRINTFORML 「大人しくアタシを抱っこできるのわ%CALLNAME:MASTER%ぐらいよ。精々ありがたく思いなさい」
 		ENDSELECT
 	ELSEIF TALENT:思慕
-		SELECTCASE RAND:2
+		SELECTCASE RAND:3
 			CASE 1
 				PRINTFORML リリーは緊張した表情で%CALLNAME:MASTER%に寄りかかっている
 				PRINTFORMW 「逃げたら負けな気がするわ…」
@@ -223,7 +223,7 @@ IF LOCAL
 				PRINTFORMW リリーは顔を真っ赤にしてジタバタと抵抗している。
 		ENDSELECT
 	ELSE
-		SELECTCASE RAND:2
+		SELECTCASE RAND:3
 			CASE 1
 				PRINTFORMW 「…しつこいと巫女さんに通報するわよ」
 				SIF !FLAG:注意札使用
@@ -1332,7 +1332,7 @@ IF LOCAL
 			ENDIF
 		;腰振りV
 		CASE 88
-			PRINTDATA
+			PRINTDATAL
 				DATAFORM 「はぁ……はっ…%UNICODE(0x2665) *1%はぁ…%UNICODE(0x2665) *1%」
 				DATAFORM 「んっんっ%UNICODE(0x2665) *1%んぅ…%UNICODE(0x2665) *1%」
 				DATAFORM 「あっ…あぁ%UNICODE(0x2665) *1%はぅ%UNICODE(0x2665) *1%」
@@ -2275,8 +2275,80 @@ CALL M_KOJO_MESSAGE_COM_K19_436_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K19_436_1
-
-CALL M_KOJO_MESSAGE_COM_K19_660_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:時間停止
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML
+	ELSEIF TALENT:恋慕
+			SELECTCASE TFLAG:193
+				CASE 1
+				;忍殺
+					PRINTFORML 「…これって忍者？」
+					PRINTFORMW 「スレイヤーは英語だし、けどニンジャは日本語で…？？」
+					PRINTFORMW リリーはぽかんとした顔でとある外来本を読んでいる。
+				CASE 2
+				;文学失敗
+					PRINTFORML 「アタシだってこれぐらいわか…」
+					PRINTFORMW 「わからなかったわ…」
+				CASE 3
+				;文学成功
+					PRINTFORML 「少しはアタシも賢くなれたようね」
+					PRINTFORMW リリーは少しだけ得意げだ。
+				CASE 4
+				;実用書失敗
+					PRINTFORML 「こんなの読むより実際にやったほうが身につくわよ」
+					PRINTFORMW 
+				CASE 5
+				;実用書成功
+					PRINTFORML 「これをもとに実践あるのみね」
+					PRINTFORMW 
+				CASE 6
+				;薄い高い本
+					PRINTFORML 「！？！？！？！？」
+					PRINTFORML リリーは混乱して薄くて高い本を足元に叩きつけた。
+					PRINTFORMW 「この……ヘンタイ！」
+				CASE 7
+				;保健体育
+					PRINTFORML 「……！？」
+					PRINTFORMW 
+				CASE 8
+				;カーマスートラ
+					PRINTFORML 「…理解しちゃいけない内容な気がするわ」
+					PRINTFORMW 
+				CASEELSE
+					PRINTFORMW 「うぅー…見るだけで疲れてくる」
+			ENDSELECT
+	ELSEIF TALENT:思慕
+		SELECTCASE RAND:3
+			CASE 1
+				PRINTFORML 「%CALLNAME:MASTER%。これって何て読むかわかる？」
+				PRINTFORMW 
+			CASE 0
+				PRINTFORML リリーは少年漫画を熱心に読みふけっている。
+				PRINTFORMW 「いつかアタシとお姉ちゃんもリリレンジャーの追加戦士に…！」
+			CASEELSE
+				PRINTFORML リリーは外の世界の絵本を読んで号泣している。
+				PRINTFORMW 「グスッ…象さんかわいそう…」
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 1
+				PRINTFORML 「リリーホワイトが知りたがってたあの花の名前は…」
+				PRINTFORMW 「これでも…こっちでもないわね…」
+			CASE 0
+				PRINTFORML リリーは花の図鑑を広げている。
+				PRINTFORMW 「黒百合の花言葉は…呪い！？ムキー！」
+			CASEELSE
+				PRINTFORML リリーは外の世界の少女コミックを読んでいる。
+				PRINTFORMW 「はぁ…いいなぁ」
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
 ;==================================================
 ;440,待つ
 ;==================================================
@@ -2976,80 +3048,6 @@ CALL M_KOJO_MESSAGE_COM_K19_660_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K19_660_1
-;-------------------------------------------------
-;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 1
-;-------------------------------------------------
-IF LOCAL
-	IF FLAG:時間停止
-	ELSEIF CFLAG:318 == 1
-		PRINTFORML
-	ELSEIF TALENT:恋慕
-			SELECTCASE TFLAG:193
-				CASE 1
-				;忍殺
-					PRINTFORML 「…これって忍者？」
-					PRINTFORMW 「スレイヤーは英語だし、けどニンジャは日本語で…？？」
-					PRINTFORMW リリーはぽかんとした顔でとある外来本を読んでいる。
-				CASE 2
-				;文学失敗
-					PRINTFORML 「アタシだってこれぐらいわか…」
-					PRINTFORMW 「わからなかったわ…」
-				CASE 3
-				;文学成功
-					PRINTFORML 「少しはアタシも賢くなれたようね」
-					PRINTFORMW リリーは少しだけ得意げだ。
-				CASE 4
-				;実用書失敗
-					PRINTFORML 「こんなの読むより実際にやったほうが身につくわよ」
-					PRINTFORMW 
-				CASE 5
-				;実用書成功
-					PRINTFORML 「これをもとに実践あるのみね」
-					PRINTFORMW 
-				CASE 6
-				;薄い高い本
-					PRINTFORML 「！？！？！？！？」
-					PRINTFORML リリーは混乱して薄くて高い本を足元に叩きつけた。
-					PRINTFORMW 「この……ヘンタイ！」
-				CASE 7
-				;保健体育
-					PRINTFORML 「……！？」
-					PRINTFORMW 
-				CASE 8
-				;カーマスートラ
-					PRINTFORML 「…理解しちゃいけない内容な気がするわ」
-					PRINTFORMW 
-				CASEELSE
-					PRINTFORMW 「うぅー…見るだけで疲れてくる」
-			ENDSELECT
-	ELSEIF TALENT:思慕
-		SELECTCASE RAND:3
-			CASE 1
-				PRINTFORML 「%CALLNAME:MASTER%。これって何て読むかわかる？」
-				PRINTFORMW 
-			CASE 0
-				PRINTFORML リリーは少年漫画を熱心に読みふけっている。
-				PRINTFORMW 「いつかアタシとお姉ちゃんもリリレンジャーの追加戦士に…！」
-			CASEELSE
-				PRINTFORML リリーは外の世界の絵本を読んで号泣している。
-				PRINTFORMW 「グスッ…象さんかわいそう…」
-		ENDSELECT
-	ELSE
-		SELECTCASE RAND:3
-			CASE 1
-				PRINTFORML 「リリーホワイトが知りたがってたあの花の名前は…」
-				PRINTFORMW 「これでも…こっちでもないわね…」
-			CASE 0
-				PRINTFORML リリーは花の図鑑を広げている。
-				PRINTFORMW 「黒百合の花言葉は…呪い！？ムキー！」
-			CASEELSE
-				PRINTFORML リリーは外の世界の少女コミックを読んでいる。
-				PRINTFORMW 「はぁ…いいなぁ」
-		ENDSELECT
-	ENDIF
-ENDIF
-RETURN 1
 ;==================================================
 ;698,部屋に入る
 ;TARGETの部屋に入る場合のみ表示

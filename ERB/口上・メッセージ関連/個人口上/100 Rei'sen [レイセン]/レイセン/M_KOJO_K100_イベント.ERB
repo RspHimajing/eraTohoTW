@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.821用 レイセン口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -91,25 +91,22 @@ SETCOLOR 0xCCDFFF
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
-IF CFLAG:100:1100 == 0
-	PRINTL 
-	PRINTFORML レイセンからの呼び名を変更しますか？
-	PRINTL 
-	CALL ASK_M("はい",1 , "いいえ",1 , "もう変更しない",1)
-	SELECTCASE RESULT
-		CASE 0
-			CALL NAME_SET_K100
-			RETURN 1
-		CASE 1
-			PRINTFORMW 呼び名を変更する際はもう一度[UPDATE]を押してください
-			RETURN 1
-		CASE 2
-			PRINTFORMW 了解しました
-			CFLAG:100:1100 = 1
-			RETURN 1
-	ENDSELECT
-ENDIF
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K100
+CALL KOJO_OPTION_ITEM(@"レイセンの呼び方%COND_STR(@"（現在: %MASTERNAME:100%）", MASTERNAME:100 != "")%", 1)
+
+@KOJO_OPTION_K100_RESULT_1
+PRINTFORML レイセンからの呼び名を変更しますか？
+PRINTL 
+CALL ASK_YN
+SIF !RESULT
+	CALL NAME_SET_K100
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -199,7 +196,7 @@ RETURN 1
 ;-------------------------------------------------
 @NAME_SET_K100
 PRINTL 名前を入力してください(敬称を付けたい場合はそれ込みで入力してください)
-IF NAME:MASTER != "あなた"
+IF !GROUPMATCH(NAME:MASTER, "あなた", "Player")
 	LOCALS = %CALLNAME:MASTER%
 ELSE
 	LOCALS = %NAME:MASTER%
@@ -223,18 +220,11 @@ ELSEIF RESULTS == ""
 	GOTO INPUT_LOOP_ONAMAE
 ELSE
 	PRINTFORML %RESULTS%で決定しますか？
-	PRINTL [0] はい
-	PRINTL [1] いいえ
-	;入力した名前を確定するループ
-	$INPUT_LOOP_KAKUTEI_1
-	INPUT
+	CALL ASK_YN
 	IF RESULT == 0
 		;あなたの名前を%MASTERNAME:100%に格納
 		MASTERNAME:100 = %RESULTS%
 		PRINTFORML 
-	ELSEIF RESULT == 1
-		PRINTL 名前を入力してください
-		GOTO INPUT_LOOP_ONAMAE
 	ELSE
 		PRINTL 名前を入力してください
 		GOTO INPUT_LOOP_ONAMAE
@@ -4015,7 +4005,7 @@ SIF RESULTS != ""
 ;条件を付けないと永久に引っ張られ続けるので注意
 ;RANDは基本的に使えません。CFLAG:今日の運勢にその日のランダム数値（0～999）が入っているのでこれを使うと良いです
 ;==================================================
-@M_KOJO_EVENT_KX_GRAVITY(ARG)
+@M_KOJO_EVENT_K100_GRAVITY(ARG)
 
 SIF 0
 	TCVAR:引力点 = 0

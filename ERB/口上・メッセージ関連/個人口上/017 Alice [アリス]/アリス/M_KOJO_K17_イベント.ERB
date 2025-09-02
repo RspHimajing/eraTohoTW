@@ -219,57 +219,10 @@ SETCOLOR K17C_アリスCOLOR
 ;UPDATE判定でCFLAGを使う場合、キャラ番号の指定が必要になります
 #DIM DYNAMIC TEMP=0
 CALL COLORMESSAGE("妄想エロ乙女アリス　設定・UPDATE開始",K17C_アリスCOLOR,1)
-;******************************************************
-;素質変更設定
-;******************************************************
-IF CFLAG:K17C_ID:K17C_CF_素質変化フラグ == 0
-	PRINTL
-	CALL CHOICE ("本口上によるアリスの素質変化をさせますか？","変化させる","変化させない")
-	PRINTL
-	SELECTCASE RESULT
-		CASE 0
-			CFLAG:K17C_ID:K17C_CF_素質変化フラグ = 1
-			PRINTFORMDL 以降の行動によって素質が変わることがあります
-		CASE 1
-			CFLAG:K17C_ID:K17C_CF_素質変化フラグ = -1
-			PRINTFORMDL 以降、本口上による素質の変化は行われません
-	ENDSELECT
-ENDIF
 
-;******************************************************
-;人形について　キャラがいたら停止する
-;******************************************************
 TEMP = K17_GET_DOLL(0)
-SIF !TEMP
-	CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 = -1
 SIF !(TEMP & K17C_上海)
 	CFLAG:K17C_ID:K17C_CF_上海イベント = -1
-
-IF CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 == 0
-	PRINTL
-	PRINTFORMDL このアリス口上内では稀に人形（\@K17_GET_DOLL(K17C_上海) ? 上海# \@　\@K17_GET_DOLL(K17C_蓬莱) ? 蓬莱#\@）が喋ったりします
-	PRINTFORMD こんな感じ→
-	TRYCALL K17_人形台詞(K17C_上海,0)
-	TRYCALL K17_人形台詞(K17C_蓬莱,1)
-	RESETCOLOR
-	PRINTFORMDL 現在の設定[保留中-喋ります]
-	PRINTL
-	CALL CHOICE("人形の台詞を表示しますか？","とりあえず保留","喋っていてもいいよ","黙らせる")
-	SELECTCASE RESULT
-		CASE 0
-			PRINTFORMDW 保留しました。UPDATEするとまた選択肢がでます
-			SIF !FLAG:口上色
-				PRINTFORMW なお口上色の設定がOFFだと見分けがつかないと思います
-		CASE 1
-			PRINTFORMDW 喋るように設定しました
-			CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 = 1
-			SIF !FLAG:口上色
-				PRINTFORMW なお口上色の設定がOFFだと見分けがつかないと思います
-		CASE 2
-			PRINTFORMDW 黙るように設定しました
-			CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 = -1
-	ENDSELECT
-ENDIF
 
 ;******************************************************
 ;この口上を使うためのだけのバグを勝手に修正
@@ -338,6 +291,7 @@ ENDIF
 ;INTなんで小数点第2を1桁目とするかな
 ;こんな脆弱なものでいいのか……？（怯え
 ;******************************************************
+
 IF CFLAG:K17C_ID:K17C_CF_VER < K17C_VER
 	
 	PRINTFORM 口上のバージョン差異を検知、UPDATE、自己診断を開始...
@@ -411,13 +365,13 @@ IF CFLAG:K17C_ID:K17C_CF_VER < K17C_VER
 	IF CFLAG:K17C_ID:K17C_CF_VER < 013
 		;MIN内でインクリメントしていたバグがあったため
 		;経験していても、フラグ値が加算されていないデータ用
-		IF CFLAG:K17C_ID:K17C_CF_上海イベント == 0 && FIRSTTIME("上海イベント",1,K17C_ID)
+		IF CFLAG:K17C_ID:K17C_CF_上海イベント == 0 && !FIRSTTIME("上海イベント",1,K17C_ID)
 			PRINTFORM 上海イベント経験を検知...
 			CFLAG:K17C_ID:K17C_CF_上海イベント++
 			PRINTFORM \nフラグ値を加算しました、長い間バグ発見出来ず申し訳ありませんでした\n
 		ENDIF
 		
-		IF CFLAG:K17C_ID:K17C_CF_告白イベント == 0 && FIRSTTIME("告白イベント",1,K17C_ID)
+		IF CFLAG:K17C_ID:K17C_CF_告白イベント == 0 && !FIRSTTIME("告白イベント",1,K17C_ID)
 			PRINTFORM 告白イベント経験を検知...
 			CFLAG:K17C_ID:K17C_CF_告白イベント++
 			PRINTFORM \nフラグ値を加算しました、長い間バグ発見出来ず申し訳ありませんでした\n
@@ -433,6 +387,26 @@ IF CFLAG:K17C_ID:K17C_CF_VER < K17C_VER
 			ENDIF
 		ENDIF
 
+	ENDIF
+	;------------
+	;Ver 0.14, 別作者, eraTW 4.974の更新作業
+	;------------
+	IF CFLAG:K17C_ID:K17C_CF_上海イベント != 0 && FIRSTTIME("上海イベント",1,K17C_ID)
+		PRINTFORML \nK17C_CF_上海イベントをリセット中...
+		CFLAG:K17C_ID:K17C_CF_上海イベント = 0
+		LOCAL:9 = 1
+	ENDIF
+	IF CFLAG:K17C_ID:K17C_CF_告白イベント != 0 && FIRSTTIME("告白イベント",1,K17C_ID)
+		PRINTFORML \nK17C_CF_告白イベントをリセット中...
+		CFLAG:K17C_ID:K17C_CF_告白イベント = 0
+		LOCAL:9 = 1
+	ENDIF
+	IF LOCAL:9 == 1
+		PRINTFORML 2025/08/14追加
+		PRINTFORML アリス口上Ver 0.13 UPDATEのFIRSTTIMEにより、
+		PRINTFORML セーブデータがほぼ常に上海イベントと告白イベント未発生の状態で
+		PRINTFORML イベントのフラグ値が1になる
+		VARSET LOCAL:9
 	ENDIF
 	;------------
 	;口上バージョンの更新
@@ -452,6 +426,79 @@ CALL COLORMESSAGE(@"妄想エロ乙女アリス　設定・UPDATE終了",K17C_�
 ;なんだこの計算は（驚愕 あっれーなんかこういう命令なかったっけ
 PRINTFORMW Ver. {K17C_VER/100}.{K17C_VER%100/10}{K17C_VER%10}
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K17
+LOCALS = 
+IF CFLAG:K17C_ID:K17C_CF_素質変化フラグ == 1
+	LOCALS = : 有効
+ELSEIF CFLAG:K17C_ID:K17C_CF_素質変化フラグ == -1
+	LOCALS = : 無効
+ENDIF
+CALL KOJO_OPTION_ITEM(@"アリスの素質変化%LOCALS%", 1, "onetime", CFLAG:K17C_ID:K17C_CF_素質変化フラグ)
+LOCALS =
+IF CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 == -1
+	LOCALS = : 無効
+ELSEIF CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 == 1
+	LOCALS = : 有効
+ENDIF
+CALL KOJO_OPTION_ITEM(@"人形台詞表示設定%LOCALS%", 2)
+LOCALS =
+IF CFLAG:K17C_ID:1092 == 0
+	LOCALS = : 無効
+ELSE
+	LOCALS = : 有効
+ENDIF
+
+;process the input portion
+;******************************************************
+;素質変更設定
+;******************************************************
+@KOJO_OPTION_K17_RESULT_1
+PRINTL
+CALL CHOICE ("本口上によるアリスの素質変化をさせますか？","変化させる","変化させない")
+PRINTL
+SELECTCASE RESULT
+	CASE 0
+		CFLAG:K17C_ID:K17C_CF_素質変化フラグ = 1
+		PRINTFORMDL 以降の行動によって素質が変わることがあります
+	CASE 1
+		CFLAG:K17C_ID:K17C_CF_素質変化フラグ = -1
+		PRINTFORMDL 以降、本口上による素質の変化は行われません
+ENDSELECT
+
+;******************************************************
+;人形について　キャラがいたら停止する
+;******************************************************
+@KOJO_OPTION_K17_RESULT_2
+#DIM DYNAMIC TEMP=0
+TEMP = K17_GET_DOLL(0)
+SIF !TEMP
+	CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 = 1
+SIF !(TEMP & K17C_上海)
+	CFLAG:K17C_ID:K17C_CF_上海イベント = -1
+PRINTL
+PRINTFORMDL このアリス口上内では稀に人形（\@K17_GET_DOLL(K17C_上海) ? 上海# \@　\@K17_GET_DOLL(K17C_蓬莱) ? 蓬莱#\@）が喋ったりします
+PRINTFORMD こんな感じ→
+TRYCALL K17_人形台詞(K17C_上海,0)
+TRYCALL K17_人形台詞(K17C_蓬莱,1)
+RESETCOLOR
+PRINTL
+CALL CHOICE("人形の台詞を表示しますか？","とりあえず保留","喋っていてもいいよ","黙らせる")
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMDW 喋るように設定しました
+		CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 = 1
+		SIF !FLAG:口上色
+			PRINTFORMW なお口上色の設定がOFFだと見分けがつかないと思います
+	CASE 1
+		PRINTFORMDW 黙るように設定しました
+		CFLAG:K17C_ID:K17C_CF_人形台詞表示設定 = -1
+ENDSELECT
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -3536,7 +3583,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;認められない
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		PRINTFORML 「そ、そう……残念だわ」
@@ -4171,7 +4218,7 @@ RETURN 1
 ;口上主はLOCAL
 ;--------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------
 IF LOCAL
 	;-------------------------------------------------
@@ -4179,7 +4226,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;恋慕 思慕
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && (ARG == 1 || ARG == 2)
 		PRINTFORML 「大丈夫よ、元気な子を産めたわ
@@ -4197,7 +4244,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;陥落素質無し
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORML 「……不安だけれど、これからこの子は私一人で育てなきゃ……」

@@ -1,4 +1,4 @@
-﻿;※※※※※※※※※※※※※※※※※※※※※※※※※※※※※
+;※※※※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;Sakuya reverse time stop
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※※※※
 
@@ -13,12 +13,16 @@
 	SIF MARK:15:不埒刻印  < 3
 		RETURN 1
 		
-		 ;needs blackmail   or   lustful
-	IF CFLAG:15:弱み握り > 0 || K15_LUST(750) || ARG:1
+		 ;needs blackmail   or   lustful (             or the timestop consent thing, added)
+	IF CFLAG:15:弱み握り > 0 || K15_LUST(750) || ARG:1 || CFLAG:15:K15C_TIMESTOPCONSENT > 0 ;added
 			  ;chance
 		IF ARG > RAND:100
 				;store blackmail flag
-			iBlackmail = CFLAG:15:弱み握り 
+			iBlackmail = CFLAG:15:弱み握り
+
+			;added, lowers the tsp rape consent by one but only if it's bigger than 0
+			SIF CFLAG:15:K15C_TIMESTOPCONSENT > 0
+				CFLAG:15:K15C_TIMESTOPCONSENT --
 		
 			;choose action
 			VARSET LOCAL
@@ -34,8 +38,8 @@
 			WEND
 			WAIT
 			
-			;Sakuya had some blackmail and forgives you
-			SIF CFLAG:15:弱み握り == 0 && iBlackmail > 0
+			;Sakuya had some blackmail and forgives you (added, or the timestop consent thing is at 0)
+			SIF CFLAG:15:弱み握り == 0 && iBlackmail > 0 || CFLAG:15:K15C_TIMESTOPCONSENT == 0
 				CALL K15_SAKUYAWORLD_MESSAGE_FORGIVEN()
 		ELSE
 			CALL K15_SAKUYAWORLD_MESSAGE_NOACTION()
@@ -58,8 +62,27 @@ RETURN 1
 ;sakuya world forgiven blackmail message
 ;==================================================
 @K15_SAKUYAWORLD_MESSAGE_FORGIVEN(ARG)
-	PRINTFORML You somehow have a feeling %CALLNAME:15% has forgiven you...
-	PRINTFORML なぜか%CALLNAME:15%があなたを許してくれたように感じる...
+	;PRINTFORMDW You somehow have a feeling %CALLNAME:15% has forgiven you...
+	PRINTFORMDW なぜか%CALLNAME:15%があなたを許してくれたように感じる...
+	IF CFLAG:15:K15C_TIMESTOPCONSENT != -1
+	;added
+	PRINTFORMDL But you almost wish she didn't.
+	PRINTFORMDL Ask %CALLNAME:15% to continue caressing you during frozen time?
+	CALL ASK_M("Yes, who told her to stop?",1,"No, I'm good for now.",1,"No, and don't ask again. (Will NOT appear again this save)",1)
+		SELECTCASE RESULT
+		CASE 0 ;yes
+			CFLAG:15:K15C_TIMESTOPCONSENT = 20 ;is 20 times per reset too much? questions for later
+			PRINTFORMDL %CALLNAME:15%'s face lights up upon listening to your request.
+			PRINTFORMW 「Ufufu～ You won't regret it.」
+		CASE 1 ;no
+			PRINTFORMDW You decide not to bring the subject up and let sleeping dogs lie.
+		CASE 2 ;no and never again
+			CFLAG:15:K15C_TIMESTOPCONSENT = -1 ;setting it to -1 should kill this, at least for this save or ng+ cycle
+			PRINTFORMDL You decide not to bring the subject up as you don't want it to happen again.
+			PRINTFORMDW Not with your consent, at least.
+	ENDSELECT
+	PRINTL
+	ENDIF
 RETURN 1
 
 ;==================================================
@@ -124,11 +147,11 @@ RETURN 0
 		;PRINTFORMDW You suddenly feel a pinch on your sides.
 		PRINTFORMDW 突然わき腹を抓られた感覚がした！
 	ELSEIF TALENT:15:恋慕
-		;PRINTFORMDW You suddenly feel a pleasant warmth, as if someone was hugging very tightly you for a while.
+		;PRINTFORMDW You suddenly feel a pleasant warmth all over, as if someone was hugging you very tightly for a while.
 		PRINTFORMDW 突然あなたは誰かにぎゅっと抱きしめられたような気がした。
 			;表記は統一したいけど助詞の重複や漢字が多用とかで可読性が下がるので色々苦心中 22/01/2023
 	ELSE
-		;PRINTFORMDW You suddenly feel a pleasant warmth, as if someone was hugging you for a while.
+		;PRINTFORMDW You suddenly feel a pleasant warmth all over, as if someone was hugging you for a while.
 		PRINTFORMDW 突然あなたは誰かに抱きしめられたような感覚がした。
 	ENDIF
 	
@@ -238,7 +261,7 @@ RETURN 0
 ;-------------------------------------------------
 @K15_SAKUYAWORLD_MESSAGE_10(ARG)
 	PRINTFORMDL
-	;PRINTFORMDW You suddenly feel a discomfortable pleasure as you feel something vibrating in your pussy.
+	;PRINTFORMDW You suddenly feel an uncomfortable pleasure, realizing that something is vibrating in your pussy.
 	;PRINTFORMDW When did someone put a rotor in there?!
 	PRINTFORMDW あなたは唐突に膣内へ振動するナニカが入れられた感覚がして不快な気持ちになった！
 	PRINTFORMDW 誰が、いつ、こんなところにローターを！？
@@ -278,7 +301,7 @@ RETURN 0
 ;-------------------------------------------------
 @K15_SAKUYAWORLD_MESSAGE_11(ARG)
 	PRINTFORMDL
-	;PRINTFORMDW You suddenly feel a discomfortable pleasure as you feel something vibrating in your butt.
+	;PRINTFORMDW You suddenly feel an uncomfortable pleasure, realizing that something is vibrating in your butt.
 	;PRINTFORMDW When did someone put a rotor in there?!
 	PRINTFORMDW あなたは唐突に後孔へ振動するナニカが入れられた感覚がして不快な気持ちになった！
 	PRINTFORMDW 誰が、いつ、こんなところにローターを！？
@@ -316,8 +339,8 @@ RETURN 0
 ;-------------------------------------------------
 @K15_SAKUYAWORLD_MESSAGE_12(ARG)
 	PRINTFORMDL
-	;PRINTFORMDW You feel suddenly your genitals rub against your clothing in an uncomfortable way.
-	;PRINTFORMDW Did someone just steal your underwear in an instant!?
+	;PRINTFORMDW You suddenly feel your genitals rubbing uncomfortably against your clothes.
+	;PRINTFORMDW Did someone just steal your underwear in an instant?!
 	PRINTFORMDW 突然、衣服が性器を擦るようになり、あなたは不快な感覚になった！
 	PRINTFORMDW 自分以外の誰かが下着を盗んだとでも言うのか……！？
 		;第三者の地の文は落ち着きを持たせたくてちょっと地の文の視点変えた 22/01/2023
@@ -361,7 +384,7 @@ RETURN 0
 @K15_SAKUYAWORLD_MESSAGE_13(ARG)
 	PRINTFORMDL
 	;PRINTFORMDW You suddenly feel a painful pinch on your neck.
-	;PRINTFORMDW As you find a reflective surface, you see a kissmark.
+	;PRINTFORMDW As you find a reflective surface, you notice that someone left a hickey there.
 	PRINTFORMDW 突然あなたは誰かに首を強く抓られたような感覚に襲われた！
 	PRINTFORMDW 鏡で確認すると、キスマークがついていた！
 		;時制をそろえた上にちょっと変えた 22/01/2023
@@ -466,7 +489,7 @@ RETURN 0
 ;-------------------------------------------------
 @K15_SAKUYAWORLD_MESSAGE_22(ARG)
 	PRINTFORMDL
-	;PRINTFORMDL You suddenly feel an intense pleasure from your crotch in instant, as if someone was rubbing it between two soft objects.
+	;PRINTFORMDL You suddenly feel an intense pleasure from your crotch in an instant, as if someone was rubbing it between two soft objects.
 	;PRINTFORMDW That someone was obviously only teasing you and stopped when you were about to ejaculate.
 	PRINTFORMDW 突然、あなたの股間はまるで柔らかな二つの物でしばらく扱かれていたかのような強烈な快感に打ち震えた！
 	PRINTFORMDW 犯人は明らかにあなたの事を弄んでいるようで、射精する寸前の所で焦らされている！
@@ -502,7 +525,7 @@ RETURN 0
 ;-------------------------------------------------
 @K15_SAKUYAWORLD_MESSAGE_23(ARG)
 	PRINTFORMDL
-	;PRINTFORMDL You suddenly feel an intense pleasure from your crotch in instant, as if someone was licking it for a while.
+	;PRINTFORMDL You suddenly feel an intense pleasure from your crotch in an instant, as if someone was licking it for a while.
 	;PRINTFORMDW That someone was obviously only teasing you and stopped when you when about to ejaculate.
 	PRINTFORMDW 突然、あなたの股間はまるで何者かにしばらく舐めまわされていたかのような強烈な快感に打ち震えた！
 	PRINTFORMDW その何者かは明らかにあなたの事を弄んでいるようで、射精する寸前の所で焦らされている！

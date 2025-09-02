@@ -1,5 +1,6 @@
 ﻿;オプション設定処理
-@OPTION
+@OPTION(IN_TRAINING = 0) ;ARG = 1: during training (not in the shop)
+#DIM IN_TRAINING
 #DIM L_COUNT
 #DIM L_FEED
 #DIM TEMP
@@ -30,7 +31,7 @@ PRINTFORML [95] - コマンドフィルタ
 ;PRINTFORML [97] - 料理のオプション設定
 DRAWLINE
 
-SIF DAY > 124
+SIF DAY > 124 && !IN_TRAINING
 	HTML_PRINT @"<button value='200' title='【警告】 これより 先は 読んではいけない'>[200] - バイツァ・ダスト</button>"
 PRINTFORML [999] - 設定完了
 INPUT
@@ -55,9 +56,9 @@ CASE 96
 [ENDIF]
 ;CASE 97
 ;	CALL SET_OPTION_COOKING
-CASE  200
+CASE 200
 	TOOLTIP_SETDELAY 500
-	IF DAY <= 124
+	IF DAY <= 124 || !IN_TRAINING
 		REDRAW TEMP
 		RETURN
 	ENDIF
@@ -274,10 +275,10 @@ CASE 22
 	RESULTS:0 = 注意札使用
 	IF FLAG:注意札使用
 		RESULTS:1 = あり
-		RESULTS:2 = 度が過ぎたセクハラ等で発行され貯まるとゲームオーバーになります
 	ELSE
 		RESULTS:1 = なし
 	ENDIF
+	RESULTS:2 = 度が過ぎたセクハラ等で発行され貯まるとゲームオーバーになります
 CASE 23
 	RESULTS:0 = 来訪モード
 	SELECTCASE FLAG:交流来訪モード
@@ -575,7 +576,7 @@ ENDIF
 PRINTL 　指定したキャラを登場しないようにします。（"*"は口上のあるキャラ）
 DRAWLINE
 SIF FLAG:並び替え
-	CALL CHARASORT_EX
+	CALLF CHARASORT_EX
 FOR LOCAL:1, 1, EX_CHARANUM
 	IF FLAG:並び替え
 		LOCAL = RESULT:(LOCAL:1)
@@ -592,7 +593,7 @@ FOR LOCAL:1, 1, EX_CHARANUM
 		SETCOLOR C_D_RED
 	RESULT = 0
 	TRYCALLFORM M_KOJO_K{NO:LOCAL}
-	PRINTFORMLC [{LOCAL, 3}] \@ RESULT ? * # \@%CALLNAME:LOCAL%
+	PRINTFORMLC [{LOCAL, 3}] %COND_STR(@"*", RESULT)%%CALLNAME:LOCAL%
 	RESETCOLOR
 NEXT
 PRINTL 　
@@ -613,8 +614,7 @@ IF RESULT >= 1 && RESULT <= CHARANUM
 		IF CFLAG:(FLAG:なりきり):出禁 == 1
 			PRINTFORML 現在そのキャラになりきっているため、%CALLNAME:RESULT%が二人いることになってしまいますが…
 			PRINTL それでも登場させますか？
-			PRINTL [0]はい [1]いいえ
-			INPUT
+			CALL ASK_YN
 			IF RESULT == 0
 				CFLAG:(FLAG:なりきり):出禁 = 0
 				SIF CFLAG:(FLAG:なりきり):現在位置 == CFLAG:(FLAG:なりきり):初期位置 && CFLAG:(FLAG:なりきり):睡眠
@@ -647,7 +647,7 @@ ELSEIF RESULT == 998
 			CONTINUE
 		CFLAG:LOCAL:出禁 = 0
 	NEXT
-	FLAG:出禁人数 = 0
+	FLAG:出禁人数 = CMATCH(CFLAG:出禁, 2, 1, CHARANUM-1)
 	RESTART
 ELSEIF RESULT == 997
 	FOR LOCAL,1,CHARANUM
@@ -781,6 +781,13 @@ RESTART
 ;	設定が増えたので新設
 ;---------------------------------------------------------------
 @OPTION_画像表示詳細設定
+#DIM nLineCnt_Head ;for correct clearline
+nLineCnt_Head = LINECOUNT
+REDRAW 0
+DO ;no spacing for inside the loop to make merging easier
+
+SIF LINECOUNT - nLineCnt_Head > 0
+	CLEARLINE LINECOUNT - nLineCnt_Head
 TARGET = [[霊夢]]
 FOR LOCAL, 1, 11
 	TARGET:LOCAL = LOCAL
@@ -835,7 +842,13 @@ IF RESULT == 999
 	VARSET TARGET
 	RETURN 0
 ELSEIF RESULT == 0
+	SIF FLAG:画像表示 ;store previous value if it's going to be disabled
+		nStoreImageCount = FLAG:画像表示
+		
 	FLAG:画像表示 = !FLAG:画像表示
+	
+	SIF FLAG:画像表示 && nStoreImageCount > 0 ;restore previous value if enabled
+		FLAG:画像表示 = nStoreImageCount
 ELSEIF RESULT == 1
 	FLAG:画像表示++
 	SIF FLAG:画像表示 > 10
@@ -895,7 +908,7 @@ ELSEIF RESULT == 16
 	;INVERTBIT FLAG:挿入アニメフィルタ, RESULT
 	RESTART
 ENDIF
-RESTART
+LOOP 1
 
 ;カウンター行動フィルタ
 @OPTION_COUNTER_FILTER
@@ -946,7 +959,7 @@ RDW = CURRENTREDRAW()
 REDRAW 0
 DRAWLINE
 SIF FLAG:並び替え
-	CALL CHARASORT_EX
+	CALLF CHARASORT_EX
 FOR CNT, 1, EX_CHARANUM
 	IF FLAG:並び替え
 		LOCAL = RESULT:CNT
@@ -1185,11 +1198,12 @@ PRINT 「さあ、画面上に表示されていない数字を手打ちする�
 FORCEWAIT
 PRINTFORM しまっちゃうおじさんは%CALLNAME:MASTER%の有り金をしまってしまった
 MONEY = 0
+MONEY:2 = 0
 FORCEWAIT
 PRINT 「画面上に表示されていない数字を手打ちする子のアイテムも、どんどんしまっちゃうからね」
 FORCEWAIT
 PRINTFORM %CALLNAME:MASTER%のアイテムはしまわれてしまった
-FOR LOCAL,0,500
+FOR LOCAL,0,1000
 	ITEM:LOCAL = 0
 NEXT
 FORCEWAIT
@@ -1199,6 +1213,9 @@ PRINTFORM %CALLNAME:MASTER%の技巧はしまわれてしまった
 FORCEWAIT
 FOR LOCAL,0,100
 	ABL:0:LOCAL = 0
+NEXT
+FOR LOCAL,46,51
+	TALENT:0:LOCAL = 0
 NEXT
 PRINT 「画面上に表示されていない数字を手打ちする子の経験も、どんどんしまっちゃうからね」
 FORCEWAIT

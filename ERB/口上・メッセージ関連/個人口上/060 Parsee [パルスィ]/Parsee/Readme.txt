@@ -1,6 +1,6 @@
 For EraToho The World, Parsee Mizuhashi by Vinumsabbathi
 
-v0.1.35 (December 28, 2023)
+v0.2.2 (February 27, 2025)
 
 DISCLAIMER: There aren't any syntax errors, but I didn't test this dialogue too much. There will probably be bugs. Please report them so I can fix them.
 
@@ -13,8 +13,15 @@ PLANS FOR THE NEXT UPDATE:
 
 FAQ:
 
+Q. Why won't Parsee push me down?
+A.
+    - Is she angry or at Hate Mark 3? Hus won't push you down if either of these are the case (you're just more likely to see it with Parsee because of her frequent menhera moments).
+    - Is Kisume, Yamame, or Yuugi your lover, and is the More Lovers DLC disabled? Parsee won't cuck her friends.
+    - Is she not at Love yet? She won't push you down until then due to plot reasons. Try to push her down first to see why.
+    - If none of these are the case, it's probably a bug. Let me know so I can fix it.
+
 Q. Why did Parsee go on a giant rant when I tried to push her down?
-A. Not only is she extremely jealous of you, she suffers from violent mood swings and constantly self-sabotages. If you can get her to push you down at least once, she'll let you push her down going forward. She also won't do this if you get her to Sex Friend, Lust, Love, or Lover.
+A. Not only is she extremely jealous of you, she suffers from violent mood swings and constantly self-sabotages. If you get her to push you down after her meltdown, she'll let you push her down normally. You can also get her to Sex Friend, Lust, Love, Lover, or Pleasure Mark 3.
 
 Q. How do I convince her to let me do it raw? She's always taking contraception!
 A. She'll be too horny to remember if she's in heat. There's also a 10% chance she'll forget even if she isn't. And if all else fails, ask her directly from the Hashihime Services menu.
@@ -22,11 +29,26 @@ A. She'll be too horny to remember if she's in heat. There's also a 10% chance s
 Q. Why won't Parsee confess to me?
 A. She won't do it unless she's at Love, Sex Friend, or Lust. If she's at one of these fall states and she's still not confessing, it's a bug.
 
-Q. Why won't Parsee push me down?
-A.
-    - Is she angry or at Hate Mark 3? Hus won't push you down if either of these are the case (you're just more likely to see it with Parsee because of her frequent menhera moments).
-    - Is Kisume, Yamame, or Yuugi your lover, and is the More Lovers DLC disabled? Parsee won't cuck her friends.
-    - If none of these are the case, it's probably a bug. Let me know so I can fix it.
+Q. Why is she not at 1.0 yet when she has so much dialogue?
+A. I use MAME versioning. My dialogues don't reach 1.0 until there's literally nothing left to add.
+
+Q. Why is she a Zoroastrian alcoholic? She isn't one in canon. Are you a secondary?
+A. Parsee was my first dialogue, and in retrospect I went a little too far with the headcanons. As for why I wrote her the way I did in the first place... (spoilers in ROT13)
+
+- V jnfa'g bevtvanyyl cynaavat ba tvivat ure OCQ, ohg V jnf qbvat erfrnepu ba jung n punenpgre jub'f nyjnlf wrnybhf jbhyq npg yvxr, naq vg frrzrq cerggl fvzvyne gb OCQ gb zr. Ybj frys-rfgrrz, srne bs ybff naq nonaqbazrag, cnenabvq rcvfbqrf, ynfuvat bhg ng crbcyr...
+
+uggcf://ra.jvxvcrqvn.bet/jvxv/Wrnybhfl#Pbzcnevfba_jvgu_rail
+uggcf://ra.jvxvcrqvn.bet/jvxv/Obeqreyvar_crefbanyvgl_qvfbeqre#Fvtaf_naq_flzcgbzf
+
+V gubhtug vg jbhyq syrfu ure bhg zber naq znxr ure n zber vagrerfgvat naq gentvp punenpgre. V nyfb jnagrq gb oyraq ure snaba gfhaqrer naq pnaba "npgf avpr ohg gnyxf fuvg nobhg lbh oruvaq lbhe onpx" crefbanyvgvrf, naq ivbyrag zbbq fjvatf (yvxr jung gfhaqrerf qb) ner lrg nabgure OCQ flzcgbz.
+
+- V znqr ure na nypbubyvp sbe gur fnzr ernfbaf: vg syrfurf ure bhg, vg znxrf ure zber vagrerfgvat naq gentvp, naq vg unf fbzr onfvf va pnaba. Gurer'f n ybg bs bireync orgjrra OCQ naq fhofgnapr nohfr, ure FbCZ cebsvyr zragvbaf "Vs lbh raq hc qevira ol wrnybhfl gubhtu, irag vg bhg jvgu nypbuby", naq fur yvirf va Byq Uryy, n cynpr shyy bs uneq-qevaxvat bav. Fb V svtherq fur'q ghea gb nypbuby gb gel naq pbcr jvgu ure hapbagebyynoyr wrnybhfl.
+
+- Gur jubyr "snyyra Mbebnfgevna natry" guvat vf... cerggl bhg gurer, ohg Cngpubhyv rkcyvpvgyl fnlf fur'f Crefvna va FN ("... n Crefvna crefba qevira ol wrnybhfl? V qba'g ernyyl haqrefgnaq."), naq fur'f anzrq nsgre na Vaqvna Mbebnfgevna rguavp tebhc jub pnzr sebz Crefvn. Ba gbc bs gung, gur Unfuvuvzr bs Hwv (gur 10gu praghel bar) vfa'g gur bayl unfuvuvzr, whfg gur zbfg snzbhf bar, naq Cnefrr'f bssvpvny cebsvyr bayl fnlf fur hfrq gb or n thneqvna fcvevg jub orpnzr n unfuvuvzr nsgre tbvat znq jvgu wrnybhfl, juvpu qbrfa'g zngpu gur Unfuvuvzr bs Hwv'f yber.
+
+"Antnenonfuv oevqtr bire gur Lbqbtnjn evire va Bfnxn naq gur Frgnabxnenonfuv oevqtr bire gur Frgntnjn evire va Frtn cersrpgher nyfb ynl pynvz gb gurve bja Unfuvuvzrf."
+uggcf://ulnxhzbabtngnev.pbz/2013/05/01/unfuvuvzr-gur-oevqtr-cevaprff/
+
 
 KNOWN ISSUES:
 - Sometimes if you talk to Parsee, it won't actually print a conversation. I think this is fixed, but if it isn't, let me know
@@ -35,7 +57,7 @@ KNOWN ISSUES:
 
 About this
 
-- I tried to blend Parsee's canon "acts nice but talks shit about you behind your back" and popular fanon "tsundere" personalities by making her start passive-aggressive, turning more     tsundere as she starts to develop feelings for you, and finally becoming genuinely nice to you once she reaches Love/Lust status. (Although she's still jealous of others, she just less so since she has you, and she tries to hide it for your sake. After all, Satori read her mind and said that she really was a kind person deep down...)
+- I tried to blend Parsee's canon "acts nice but talks shit about you behind your back" and popular fanon "tsundere" personalities by making her start passive-aggressive, turning more tsundere as she starts to develop feelings for you, and finally becoming genuinely nice to you once she reaches Love/Lust status. (Although she's still jealous of others, she just less so since she has you, and she tries to hide it for your sake. After all, Satori read her mind and said that she really was a kind person deep down...)
 
 - She will still get jealous if you're hanging out with other 2hus, but try not to let it show because she trusts you.
 
@@ -62,13 +84,13 @@ About this
 
 - Parsee also has crippling self-esteem issues that she tries to hide by being passive-aggressive to people about their shortcomings.
 
-- I tried to keep Parsee's background vague to avoid contradicting people's headcanons (and I was having trouble coming up with a timeline that made sense), but she is fluent in Persian and Gujarati (and can swear in Hindi, Arabic, Avestan, and Sanskrit), familiar with Indian, Gujarati, Persian, and Parsi culture, and several centuries old.
+- I tried to keep Parsee's background vague to avoid contradicting people's headcanons (and I was having trouble coming up with a timeline that made sense), but she is fluent in Persian and Gujarati (and can swear in Hindi, Arabic, Avestan, and Sanskrit), familiar with Indian, Gujarati, Persian, and Parsi culture, and is about 1000 years old.
 
 - One thing I did establish about her background is that she was never human. She was a former guardian spirit before transforming into a hashihime. (I got this from her Subterranean Animism profile, which doesn't mention anything about her being a former human.) Consequently, she never had a husband, and is a virgin (and very ashamed of it. Unless you set her as a non-virgin, in which case she's going through a centuries-long dry spell and is very ashamed of that instead).
 
 - Parsee keeps her socks on during sex because that's hot. (Not yet implemented)
 
-- Parsee has a crush on Yuugi, is friends with her, Kisume, and Yamame, dislikes Satori, Koishi, and the Buddhists (Buddhism regards the asuras as violent alcoholic gods, which Parsee, as a Zoroastrian, finds very offensive), LOATHES Shou (she's a devotee of Bishamonten, a deva. Daevas are demons in Zoroastrianism, so to Parsee she's basically a Satan worshipper), and distrusts everyone else due to her plethora of issues. It takes a lot of work to win her trust, but she will warm up to you once you have it.
+- Parsee has a crush on Yuugi (if you choose to enable it), is friends with her, Kisume, and Yamame, dislikes Satori and Koishi, and distrusts everyone else due to her plethora of issues. It takes a lot of work to win her trust, but she will warm up to you once you have it.
 
 - She will never cheat on you. Ever. There is no NTR in this dialogue, and there never will be.
 
@@ -142,6 +164,7 @@ Thanks to:
 - KR in the /egg/ Discord (for finding an infinite loop in Parsee's rant code if you're playing as a pre-existing character)
 - asaucedev in the /egg/ Discord (for writing advice)
 - JudyTester in the /egg/ Discord (for finding a text bug)
+- Lu in the /egg/ Discord (for finding a text bug)
 - Other /egg/ Discord posters for feedback and proofreading
 - JPAnon, for helping me debug the pranks, for finding a bug with Parsee's adjusted EXP, for suggesting lowering Parsee's adjusted Knowledge to 3, and for some typo fixes
 - All the people whose dialogues I stole structures from (Offhand: /egg/ Sakuya, Yuugi, Yuuka, Gengetsu, Sanae, Kosuzu)
@@ -149,6 +172,7 @@ Thanks to:
 - Various anons in the /jp/egg/ and /hgg/egg/ threads for ideas I borrowed
 - Rifle on touhou-project.com for the idea of Parsee painting Persian miniatures
 - Worker_9, for writing Ordinary Librarian, the best damn Touhou harem fic out there, which I drew a lot of inspiration from (especially for the oral sex dialogue). Go read it right now if you haven't: http://archiveofourown.org/works/12593740
+- anonaugusproductions, for writing a Parsee chub.ai card I used for inspiration. Check it out if you haven't already: https://chub.ai/characters/anonaugusproductions/parsee-mizuhashi
 - avesta.org, iranicaonline.org, and T. M. Luhrmann's article "Evil in the Sands of Time: Theology and Identity Politics among the Zoroastrian Parsis", for being invaluable references for Zoroastrianism and Persian culture (and, uh, sorry for using you as resources to write Touhou porn)
 - Aphex Twin, for giving me something to listen to while I worked on this
 
@@ -177,86 +201,3 @@ THINGS TO DO:
 - A Lust Route quest chain where Parsee starts drawing hentai doujins under a pseudonym and has you pose as their author in order to sell them. This would give people a reason to actually do the Lust Route. At some point Patchy will buy some of Parsee's yaoi work in a painfully obvious disguise.
 
 - And of course, content for everything in her dialogue files that doesn't have content yet, and more content for the things that do. (Yes, I do intend to surpass Hatate by the time I'm done with her.)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-You read this far, so here's a snippet from another character I want to work on:
-
-Dammit, enough already!
-Momoyo pants as she stares down at you, lust glittering in her eyes.
-Maybe \@ IS_YOUKAI(MASTER) ? your people # humans \@ like teasin' and playin' hard to get... but that's not how we oomukade do things.
-We get straight to the point and don't beat around the bush.
-Now... you obviously wanna fuck me, and I wanna fuck you too.
-She places a hand on your leg and starts slowly but steadily moving toward your crotch.
-So let's quit screwin' around and get to plain old screwin'HPH
-
-And one more:
-
-
-All of a sudden, the hairs on the back of your neck stand up. You feel like someone is watching you.
-You look around... and see an eyeball. Just an eyeball, floating in the air.
-Staring at you.
-Then two more pop up next to it. The way they appear makes it look like they're invisible when they were closing their lids.
-Two more, hovering below the first pair.
-The eyes stare at you. Something about their stare is making your flesh crawl...
-And then you realize. They're the same eyeballs that you see inside Yukari's gaps.
-You need to get out of here. Now.
-You turn to run, but before you can... a bolt of lightning strikes the ground in front of you!
-The flash is so bright that you're blinded for a moment.
-When your vision returns... there's a woman standing in front of you.
-She bows to you and smiles disarmingly. Except it only makes you even more
-unnerved.
-Her smile... it's on upside-down.
-She's isn't frowning or anything.
-Her lips just look like they were pulled off her face, rotated 180 degrees, and stuck back on.
-"So."
-She speaks with an unplaceable accent, and her voice sounds oddly distorted.
-"You are the new outsider. From the world of humans."
-"We, too, are outsiders. But We do not come from your world. We come from..."
-She pauses for a moment. You suddenly notice that her lips haven't been moving the whole time she's been speaking.
-"Below. Not from your Hell, or even from Makai. Somewhere else entirely."
-"Our true name cannot be pronounced in your tongue, and it would destroy your mind if you tried. But you may call Us YuugenMagan."
-"A meeting is nice."
-She smiles that upside-down smile again.
-"Let us meet again soon."

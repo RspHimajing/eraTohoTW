@@ -253,6 +253,7 @@ FONTBOLD
 SETCOLOR 255,100,255
 IF !TALENT:ARG:非童貞 && TALENT:ARG:性別 & 2
 	IF TCVAR:ARG:童貞喪失 == 1
+		CALL SET_HISTORY_LOST_DT(ARG, ARG == MASTER ? TARGET # MASTER)
 		PRINTFORMW 童貞喪失(%CALLNAME:ARG%)
 		TALENT:ARG:非童貞 = 1
 	ENDIF
@@ -302,11 +303,11 @@ IF CFLAG:ARG:アナル処女喪失対象 & 喪失_時間停止 || !CFLAG:ARG:ア
 		;時間停止中に経験済み
 		IF !FLAG:70 && ARG && CFLAG:ARG:アナル処女喪失対象 & 喪失_時間停止
 			SIF FIRSTTIME("Ａ破瓜",0)
-				PRINTFORMW アナル処女喪失？(%CALLNAME:ARG%)
+				CALL PRINT_STRW(@"HEX@{C_DIM_PINK}@アナル処女喪失？(%CALLNAME:ARG%)")
 			TCVAR:ARG:Ａ破瓜 = -1
 		;完全に初めて
 		ELSEIF !CFLAG:ARG:アナル処女喪失記念日
-			PRINTFORMW アナル処女喪失(%CALLNAME:ARG%)
+			CALL PRINT_STRW(@"BOLD@HEX@{C_DIM_PINK}@アナル処女喪失(%CALLNAME:ARG%)")
 			IF CSTR:ARG:モブ子プロフィール２ != ""
 				CSTR:ARG:モブ子プロフィール２ = %REPLACE(@"%CSTR:ARG:モブ子プロフィール２%","され今はもう大人しい","され、アナル処女を奪われた")%
 			ENDIF
@@ -320,7 +321,7 @@ IF CFLAG:ARG:アナル処女喪失対象 & 喪失_時間停止 || !CFLAG:ARG:ア
 			IF !FLAG:70
 				TCVAR:ARG:Ａ破瓜 = 1
 			ELSE
-				TCVAR:ARG:Ａ破瓜 = -2
+				TCVAR:ARG:Ａ破瓜 = 2
 			ENDIF
 			IF ARG == TARGET || (CFLAG:MASTER:うふふ == 2 && ARG != TARGET && ARG != MASTER)
 				CALL SET_HISTORY_LOST_A(ARG, PLAYER, @"%LOCALS%")
@@ -339,6 +340,7 @@ SIF !SHIRAHU(ARG)
 	RETURN
 IF CFLAG:ARG:破瓜キャンセル口上有
 	;口上側から干渉可能に
+	CALL SET_KOJO_COLOR(ARG)
 	CALL KOJO_MESSAGE_SEND("LOST_VIRGIN_STOP", 0, ARG)
 	IF RESULT == 1
 		RETURN -1
@@ -363,7 +365,7 @@ ELSEIF !TALENT:ARG:無知 && !TALENT:ARG:恋慕 && !TALENT:ARG:愛欲 && !TALENT
 		IF RESULT == 1
 			IF TALENT:ARG:貞操 > 0 && ABL:ARG:戦闘能力 > ABL:MASTER:戦闘能力 && !TCVAR:ARG:無理矢理
 				PRINTFORMW %CALLNAME:MASTER%は強引に迫ったが、%CALLNAME:ARG%があまりに激しく抵抗するのであきらめた
-					RETURN 1
+				RETURN -1
 			ELSEIF TALENT:ARG:貞操 > 0
 				PRINTFORMW %CALLNAME:ARG%は目に涙を浮かべて%CALLNAME:MASTER%を拒んだ
 				PRINTL [0] 本気で嫌そうなのであきらめる
@@ -569,10 +571,44 @@ CSTR:ARG:アナル処女喪失履歴 = %HISTORY_LOST_TEXT(ARG,相手,対象,場�
 SIF ARG != MASTER
 	FLAG:処女喰い ++
 CFLAG:ARG:処女喪失記念日 = DAY
-TALENT:ARG:処女 = 0
+IF !(FLAG:時間停止 || TCVAR:ARG:泥酔 || CFLAG:ARG:睡眠) || 修飾語 == "流されるままに"
+	TALENT:ARG:処女 = 0
+ELSE
+	TALENT:ARG:処女 = -1
+	CFLAG:ARG:無自覚破瓜用 = 1
+ENDIF
 TCVAR:ARG:破瓜 = 1
 CFLAG:ARG:処女喪失相手 = 相手
 CSTR:ARG:処女喪失履歴 = %HISTORY_LOST_TEXT(ARG,相手,対象,場所,修飾語,"処女")%
+
+;Male virginity loss handler
+@SET_HISTORY_LOST_DT(ARG,相手,対象,場所,修飾語)
+#DIM 相手
+#DIMS 対象
+#DIMS 場所
+#DIMS 修飾語
+
+CFLAG:ARG:童貞喪失記念日 = DAY
+TCVAR:ARG:筆下ろし = 1
+CFLAG:ARG:童貞喪失相手 = 相手
+;by default we assume it's vagina
+IF STRLENS(対象) ;for events and such outside of normal sex
+	CATCHER_ORIFICE:ARG:0 = (対象 == "アナル" ? DT_ANUS # DT_VAGINA)
+ELSE
+	;to specify the orifice it was lost to
+	IF GROUPMATCH(TFLAG:3, 62, 63, 66, 69, 70, 92, 93, 94) ||  TEQUIP:相手:Ａセックス == ARG
+		LOCAL = 1
+	ELSE
+		LOCAL = 0
+	ENDIF
+	CATCHER_ORIFICE:ARG:0 = LOCAL ? DT_ANUS # DT_VAGINA
+	対象 '= (LOCAL ? "アナル" # "膣")
+ENDIF
+;failsafe if something retarded happens
+SIF !GROUPMATCH(対象, "膣", "アナル")
+	THROW "Wrong orifice specified for SET_HISTORY_LOST_DT: " + 対象
+	
+CSTR:ARG:童貞喪失履歴 = %HISTORY_LOST_TEXT(ARG,相手,対象,場所,修飾語,"童貞")%
 
 @HISTORY_LOST_TEXT(ARG,相手,対象,場所,修飾語,喪失したもの)
 #FUNCTIONS

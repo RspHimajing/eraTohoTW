@@ -85,32 +85,39 @@ ENDIF
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
-	IF CFLAG:74:1001 == 0
-		PRINTFORML 本口上による素質・経験の変更を許可しますか？
-		PRINTFORML 許可する場合、V経験及び感覚が0になり、【無知】を得ます。
-		PRINTFORML 許可しない場合、本口上との齟齬が生じる恐れがあることをご留意ください。
-		PRINTFORML 
-		PRINTFORML [0] 許可する
-		PRINTFORML [1] 許可しない
-		INPUT
-		SELECTCASE RESULT
-		;許可する場合
-		CASE 0
-			CFLAG:74:1001 = 1
-			PRINTFORMW 変更しました。
-			TALENT:74:処女 = 1
-			TALENT:74:無知 = 1
-			EXP:74:Ｖ経験 = 0
-			ABL:74:Ｖ感覚 = 0
-			CFLAG:74:処女喪失記念日 = 0
-			CSTR:74:処女喪失履歴 =
-		;許可しない場合
-		CASE 1
-			CFLAG:74:1001 = -1
-			PRINTFORMW 変更しませんでした。
-		ENDSELECT
-	ENDIF
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_CB風_OPTION_K74
+CALL KOJO_OPTION_ITEM("口上推奨素質", 1, "onetime", CFLAG:74:1001)
+
+;process the input portion
+@KOJO_CB風_OPTION_K74_RESULT_1
+PRINTFORML 本口上による素質・経験の変更を許可しますか？
+PRINTFORML 許可する場合、V経験及び感覚が0になり、【%GET_TALENTNAME(27, 1)%】を得ます。
+PRINTFORML 許可しない場合、本口上との齟齬が生じる恐れがあることをご留意ください。
+PRINTFORML 
+CALL ASK_YN
+SELECTCASE RESULT
+;許可する場合
+CASE 0
+	CFLAG:74:1001 = 1
+	PRINTFORMW 変更しました。
+	TALENT:74:処女 = 1
+	TALENT:74:無知 = 1
+	EXP:74:Ｖ経験 = 0
+	ABL:74:Ｖ感覚 = 0
+	CFLAG:74:処女喪失記念日 = 0
+	CSTR:74:処女喪失履歴 =
+;許可しない場合
+CASE 1
+	CFLAG:74:1001 = -1
+	PRINTFORMW 変更しませんでした。
+ENDSELECT
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -137,6 +144,11 @@ RETURN 1
 	PRINTFORMW 見かけによらず、言動にふわふわした所のある妖怪だ。
 	PRINTFORML 雪女は美しい見た目で人を誘い、凍死させるという。
 	PRINTFORMW しかし%CALLNAME:MASTER%は、彼女からそのような悪辣さは感じなかった。
+
+	PRINTFORML
+	PRINTFORML
+	PRINTFORML
+	CALL KOJO_CB風_OPTION_K74_RESULT_1
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -387,7 +399,7 @@ IF LOCAL
 	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARG == 1
+	IF LOCAL:1 && GROUPMATCH(ARG, 1, 6)
 		IF TALENT:恋人
 			PRINTFORML 「あっ、%CALLNAME:MASTER%！　会いに来てくれたの？」
 			PRINTFORMW レティは満面の笑みで%CALLNAME:MASTER%に抱き着いた。

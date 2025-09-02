@@ -1,4 +1,4 @@
-﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;日常系コマンド
 ;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
@@ -11,7 +11,6 @@
 @M_KOJO_MESSAGE_COM_K47_300
 ;コマンド共通メッセージ(TRAIN_MESSAGE) 
 ;削除すると「～話をした。」とかが消えます
-CALL TRAIN_MESSAGE
 ;口上メイン呼出
 CALL M_KOJO_MESSAGE_COM_K47_300_1
 RETURN RESULT
@@ -36,14 +35,11 @@ IF LOCAL
 	IF CFLAG:1:300 == CFLAG:MASTER:300
 		;PRINTFORMDW Rika is too busy plotting Reimu's murder to respond to you.
 		PRINTFORMDW 里香は%CALLNAME:MASTER%に返事をする暇も惜しむほど、打倒霊夢の作戦の立案に没頭している。
-	;ELSEIF TALENT:思慕 || TALENT:セフレ || TALENT: 恋慕 || TALENT: 思慕
 	ELSEIF TALENT:思慕 || TALENT:セフレ || TALENT: 恋慕
-		;2023/08/22 思慕が2つある意味は？
-
 		;★2023/08/22 コレをこのまま導入するにはIFRAND.erb等を入れるパッチが必要。処理的には各陥落素質の時に返すメッセージの範囲を指定しているみたい。
 		; [0-20] デフォルト, [21-26] and [46-58] 思慕で拡張, [27-31] セフレで拡張, [32-45] 恋慕で拡張……でいいのか？よくわからん。
 
-		SELECTCASE IFRAND("0TO20",1, "21TO26", TALENT: 思慕, "27TO31", TALENT:セフレ == 1, "32TO45", TALENT: 恋慕, "46TO58", TALENT: 思慕)
+		SELECTCASE IFRAND("0TO20",1, "21TO26", TALENT:思慕, "27TO31", TALENT:セフレ == 1, "32TO45", TALENT:恋慕, "46TO58", TALENT:思慕)
 			CASE 58
 				;PRINTFORML 「And this sprocket needs to be attached to this... rotary... shaft... DAMMIT!」
 				;PRINTFORMDL Rika looks at you feverishly.
@@ -458,7 +454,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_301
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_301_1
 RETURN RESULT
 
@@ -562,7 +557,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_302
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_302_1
 RETURN RESULT
 
@@ -684,7 +678,6 @@ RETURN 1
 ;TFLAG:193(2=菓子折成功 1=大成功 0=成功 -1=失敗 -2=菓子折失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_303
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_303_1
 RETURN RESULT
 
@@ -741,7 +734,6 @@ RETURN 1
 ;TCVAR:手伝えない(=2 手伝っても早くは終わらない、時間停止中不可 永琳の診察等)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_304
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_304_1
 RETURN RESULT
 
@@ -764,7 +756,6 @@ RETURN 1
 ;ABL:親密(6以上=顔をのぞき込みながら頭を撫でてくれる 3以上=ただ頭を撫でてくれる 2以下=縮こまっている)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_305
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_305_1
 RETURN RESULT
 
@@ -883,7 +874,6 @@ RETURN 1
 ;TFLAG:193(1=ABL:親密6以上かつ妊娠時 0=成功 -1=ABL:親密5以下)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_306
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_306_1
 RETURN RESULT
 
@@ -946,7 +936,6 @@ RETURN 1
 	;ABL:従順(5以上=されるがまま
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_307
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_307_1
 RETURN RESULT
 
@@ -963,7 +952,7 @@ IF LOCAL
 	;通常
 		;PRINTFORML
 		;ちょっと条件を変えたりとか(2024/08/14)。
-		IF TALENT:思慕 || TALENT:セフレ || TALENT: 恋慕|| (TALENT: 思慕 && TALENT:セフレ == 2) || TALENT:愛欲
+		IF IS_FALLEN(47)
 			IF RAND:3 == 0
 				;PRINTFORML 「Mmggg... Itsh annoyshin...」
 				;PRINTFORMDW Rika protests at you pinching her cheek.
@@ -1007,7 +996,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_308
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_308_1
 RETURN RESULT
 
@@ -1021,9 +1009,7 @@ IF LOCAL
 	IF CFLAG:睡眠
 	;通常
 	ELSE
-		;なぜか思慕が２つあるので少し変えるなどし(2024/08/14)
-		;IF TALENT:思慕 || TALENT:セフレ|| TALENT: 恋慕|| TALENT: 思慕
-		IF TALENT:思慕 || TALENT:セフレ || TALENT: 恋慕|| (TALENT: 思慕 && TALENT:セフレ == 2) || TALENT:愛欲
+		IF IS_FALLEN(47)
 			IF RAND:3 == 0
 				;PRINTFORML 「?!」
 				;PRINTFORMDW Rika suddenly turns to look at you, puzzled.
@@ -1066,7 +1052,6 @@ RETURN 1
 ;ABL:親密(6以上=通常成功時分岐
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_309
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_309_1
 RETURN RESULT
 
@@ -1163,7 +1148,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_331
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_331_1
 RETURN RESULT
 
@@ -1252,7 +1236,7 @@ IF LOCAL
 			PRINTFORML 「お茶ですか……はぁ～……まあ、ありがとうなのです」
 			PRINTFORMDL 里香はお茶をゆっくりちびちび飲んでいる。
 		ELSEIF RAND:1 == 0
-			;PRINTFORML 「Blech... sorry...」
+			;PRINTFORML 「Bleck... Sorry...」
 			;PRINTFORML 「I'm not trying to be rude, I just... don't like tea.」
 			;PRINTFORMDW Rika apologizes after coughing out some of the tea.
 			PRINTFORML 「ぐぇ……ごめんなさいなのです……」
@@ -1269,7 +1253,6 @@ RETURN 1
 ;ALCOHOL_TASTE(TFLAG:194)(15以上=気に入る 9以下=口に合わない)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_332
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_332_1
 RETURN RESULT
 
@@ -1287,7 +1270,6 @@ RETURN 1
 ;TFLAG:193(6=大成功(酔い) 5=成功(酔い) 4=失敗(酔い) 3=大成功 2=成功 1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_333
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_333_1
 RETURN RESULT
 
@@ -1319,7 +1301,7 @@ IF LOCAL
 		CASE 2
 		;成功
 			;PRINTFORML 「Yeah, they're complete asses. Why do we have to tolerate youkai lording their power over weak humans like us?」
-			PRINTFORMDW You listen to Rika rant, which seems to calm her down.
+			;PRINTFORMDW You listen to Rika rant, which seems to calm her down.
 			PRINTFORML 「ええ、彼らは完全に家畜。なぜ私たちは私達弱者に対して猛威を振るう、妖怪達を容認しなければならないのでしょう？」
 			PRINTFORMDL %CALLNAME:MASTER%はひとまず里香の暴言を聞いてやり、落ち着かせることにした。
 		CASE 1
@@ -1338,7 +1320,6 @@ RETURN 1
 ;TALENT:酒耐性(-2=食事)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_334
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_334_1
 RETURN RESULT
 
@@ -1373,7 +1354,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_335
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_335_1
 RETURN RESULT
 
@@ -1411,7 +1391,6 @@ RETURN 1
 ;TIME_PROGRESS(TFLAG:膝枕した)(44以下=失敗
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_336
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_336_1
 RETURN RESULT
 
@@ -1481,7 +1460,6 @@ RETURN 1
 ;5=強引に迫られると断れぬ(素質臆病持ち専用) 6=まんざらでもない　7=駄目　8=論外
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_350
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_350_1
 RETURN RESULT
 
@@ -1846,7 +1824,6 @@ RETURN 1
 ;TFLAG:193 (1=成功 0=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_352
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_352_1
 RETURN RESULT
 
@@ -1928,7 +1905,6 @@ RETURN 1
 ;FLAG:甲斐性無(1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_353
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_353_1
 RETURN RESULT
 
@@ -1947,7 +1923,6 @@ RETURN 1
 ;CFLAG:お招き(0以外=起きない
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_354
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_354_1
 RETURN RESULT
 
@@ -1984,7 +1959,6 @@ RETURN 1
 ;355,時止め（地の文の改変程度に留めるべき
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_355
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_355_1
 RETURN RESULT
 
@@ -2002,7 +1976,6 @@ RETURN 1
 ;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_360
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_360_1
 RETURN RESULT
 
@@ -2212,7 +2185,6 @@ RETURN 1
 ;MASTERがTARGETより大柄の場合、膝の上にTARGETを乗せる
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_363
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_363_1
 RETURN RESULT
 
@@ -2230,7 +2202,6 @@ RETURN 1
 ;TFLAG:193(豆まきに参加してる人数
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_364
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_364_1
 RETURN RESULT
 
@@ -2247,7 +2218,6 @@ RETURN 1
 ;365,守矢神社へ移動(早苗、神奈子、諏訪子用
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_365
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_365_1
 RETURN RESULT
 
@@ -2275,7 +2245,8 @@ LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	CALL M_KOJO_COLOR_K47
-	PRINTFORMW 「You rest, I'll try not to work too loud...」
+	;PRINTFORMW 「You rest, I'll try not to work too loud...」
+	PRINTFORMW 「寝ちゃうのですか、それならうるさくしないように気を付けないとですね……」
 	;満足フラグ
 	IF TCVAR:70:355
 		;苦肉の策
@@ -2292,7 +2263,6 @@ RETURN 1
 ;CFLAG:TARGET:睡眠(1=TARGETが寝てる隣で休憩
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_403
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_403_1
 RETURN RESULT
 
@@ -2417,7 +2387,6 @@ RETURN 1
 ;OUTROOF(CFLAG:現在位置)(野外掃除（冬は雪かき
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_410
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_410_1
 RETURN RESULT
 
@@ -2464,7 +2433,7 @@ IF LOCAL
 					;PRINTFORML 「There's some other things than the room you could clean...」
 					CALL HPH_PRINT,@"「わたしの膣内の部屋も、%CALLNAME:MASTER%の白いワックスで……HPH　掃除、してくれません……？HPH」","L"
 				ELSE
-					PRINTFORML 「...I watch you move that broom and I can't help but think of a different rod...」
+					;PRINTFORML 「...I watch you move that broom and I can't help but think of a different rod...」
 					CALL HPH_PRINT,@"「%CALLNAME:MASTER%が動かすほうきを見ていると……HPH　その……HPH　別の棒のことばっかり浮かんでしまうのです……HPH」","L"
 				ENDIF
 			ELSE
@@ -2501,7 +2470,6 @@ RETURN 1
 ;TFLAG:194(3=夏の昼間 2=ヤバい天気 1=悪天候 0=屋内or通常天気
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_411
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_411_1
 RETURN RESULT
 
@@ -2518,7 +2486,6 @@ RETURN 1
 ;ABL:教養(ABL:MASTER:教養より大=MASTERが教えてもらう ABL:MASTER:教養より小=TARGETが教えてもらう
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_412
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_412_1
 RETURN RESULT
 
@@ -2586,7 +2553,6 @@ RETURN 1
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_413
 ;TFLAG:194が100以上の場合のみ
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_413_1
 RETURN RESULT
 
@@ -2678,7 +2644,6 @@ RETURN 1
 ;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_414
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_414_1
 RETURN RESULT
 
@@ -2799,7 +2764,6 @@ RETURN 1
 ;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_415
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_415_1
 RETURN RESULT
 
@@ -2818,7 +2782,6 @@ RETURN 1
 ;TFLAG:使用楽器(1=キーボード 2=ピアノ 3=ギター 4=トランペット 5=ヴァイオリン)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_416
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_416_1
 RETURN RESULT
 
@@ -2863,7 +2826,6 @@ RETURN 1
 ;CFLAG:添い寝中(1=一緒に寝ている
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_417
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_417_1
 RETURN RESULT
 
@@ -2881,7 +2843,6 @@ RETURN 1
 ;条件が複雑なので、COMF421 願掛け.ERBおよび、EVENT_MESSAGE_COM400.ERBの願掛けするの項を参照のこと
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_421
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_421_1
 RETURN RESULT
 
@@ -2905,7 +2866,6 @@ RETURN 1
 ;TFLAG:194(1=連続入浴不可(表示しない可能性あり？
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_431
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_431_1
 RETURN RESULT
 
@@ -2987,7 +2947,6 @@ RETURN 1
 ;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_432
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_432_1
 RETURN RESULT
 
@@ -3004,7 +2963,6 @@ RETURN 1
 ;440,待つ
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_440
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_440_1
 RETURN RESULT
 
@@ -3021,7 +2979,6 @@ RETURN 1
 ;441,授業を受ける(慧音専用
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_441
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_441_1
 RETURN RESULT
 
@@ -3038,7 +2995,6 @@ RETURN 1
 ;442,伐採する（未実装
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_442
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_442_1
 RETURN RESULT
 
@@ -3122,7 +3078,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗でもふりほどかれたりはしません
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_603
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_603_1
 RETURN RESULT
 
@@ -3273,7 +3228,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_610
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_610_1
 RETURN RESULT
 
@@ -3291,7 +3245,6 @@ RETURN 1
 ;613,お金稼ぎする（オミットされました
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_613
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_613_1
 RETURN RESULT
 
@@ -3309,7 +3262,6 @@ RETURN 1
 ;TFLAG:193(1=購入＆デート経験アップ 0=購入 -1=非購入)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_614
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_614_1
 RETURN RESULT
 
@@ -3329,7 +3281,6 @@ RETURN 1
 ;ABL:料理技能(2未満=微妙な出来 4未満=そこそこ美味しい 4以上=絶品)
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_615
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_615_1
 RETURN RESULT
 
@@ -3362,7 +3313,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐は大成功のみ追加
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_617
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_617_1
 RETURN RESULT
 
@@ -3379,7 +3329,6 @@ RETURN 1
 ;618,花屋（口上は表示されない模様？
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_618
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_618_1
 RETURN RESULT
 
@@ -3398,7 +3347,6 @@ RETURN 1
 ;ITEM:10X (X=1戦術指南書 X=2調理指南書 X=3字引 X=4御伽草子
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_620
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_620_1
 RETURN RESULT
 
@@ -3416,7 +3364,6 @@ RETURN 1
 ;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_436
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_436_1
 RETURN RESULT
 
@@ -3434,7 +3381,6 @@ RETURN 1
 ;TARGETの部屋に入る場合のみ表示
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_698
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_698_1
 RETURN RESULT
 
@@ -3451,7 +3397,6 @@ RETURN 1
 ;699,外に出る
 ;==================================================
 @M_KOJO_MESSAGE_COM_K47_699
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_COM_K47_699_1
 RETURN RESULT
 
@@ -3474,7 +3419,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗するのはTARGET
 ;==================================================
 @M_KOJO_MESSAGE_SCOM_K47_60
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_SCOM_K47_60_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K47_60_1
@@ -3492,7 +3436,6 @@ RETURN 1
 ;分岐無し
 ;==================================================
 @M_KOJO_MESSAGE_SCOM_K47_61
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_SCOM_K47_61_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K47_61_1
@@ -3512,7 +3455,6 @@ RETURN 1
 ;ABL:親密(5以上=照れる
 ;==================================================
 @M_KOJO_MESSAGE_SCOM_K47_62
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_SCOM_K47_62_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K47_62_1
@@ -3530,7 +3472,6 @@ RETURN 1
 ;分岐条件はEVENT_MESSAGE_COM500.ERB参照
 ;==================================================
 @M_KOJO_MESSAGE_SCOM_K47_63
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_SCOM_K47_63_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K47_63_1
@@ -3550,7 +3491,6 @@ RETURN 1
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
 @M_KOJO_MESSAGE_SCOM_K47_80
-CALL TRAIN_MESSAGE
 CALL M_KOJO_MESSAGE_SCOM_K47_80_1
 RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K47_80_1

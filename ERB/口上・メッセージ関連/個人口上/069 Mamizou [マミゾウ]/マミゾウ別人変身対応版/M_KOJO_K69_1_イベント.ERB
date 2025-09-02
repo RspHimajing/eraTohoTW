@@ -121,35 +121,49 @@ RESULTS:1 = %LOCALS:1%
 ;"UPDATE判定"
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 @M_KOJO_別人変身版_UPDATE_K69
-#DIM TEMP
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
+
+RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_別人変身版_OPTION_K69
+CALL KOJO_OPTION_ITEM(@"口上設定", 1, "", 1)
+
+;process the input portion
+@KOJO_別人変身版_OPTION_K69_RESULT_1
+#DIM TEMP
+
 TEMP = CURRENTREDRAW()
 REDRAW 0
 PRINTL
 $SET_LOOP
-PRINTFORM [0]素質：変化　　　
+CALL PRINTBUTTON_EX(@"[0] %"素質：変化", 18, LEFT%", 0)
 SIF !TALENT:69:変化
 	SETCOLOR C_GRAY
-PRINTFORML \[\@ TALENT:69:変化 ? オン # オフ \@\]
+PRINTFORML  \[\@ TALENT:69:変化 ? オン # オフ \@\]
 
 RESETCOLOR
-PRINTFORM [1]自主的な変化　　
+CALL PRINTBUTTON_EX(@"[1] %"自主的な変化", 18, LEFT%", 1)
 SIF !CFLAG:69:1004
 	SETCOLOR C_GRAY
-PRINTFORML \[\@ CFLAG:69:1004 ? オン # オフ \@\]
+PRINTFORML  \[\@ CFLAG:69:1004 ? オン # オフ \@\]
 
 RESETCOLOR
-PRINTFORM [2]変化中の口上色　
+CALL PRINTBUTTON_EX(@"[2] %"変化中の口上色", 18, LEFT%", 2)
 SIF !CFLAG:69:1006
 	SETCOLOR C_GRAY
-PRINTFORML \[\@ CFLAG:69:1006 ? オン # オフ \@\]
+PRINTFORML  \[\@ CFLAG:69:1006 ? オン # オフ \@\]
 
 RESETCOLOR
 PRINTL
-PRINTFORML [3]説明　
-PRINTFORML [4]設定完了
+PRINTFORML [3] 説明
+PRINTFORML [4] 設定完了
 
 INPUT
 SELECTCASE RESULT
@@ -165,9 +179,9 @@ CASE 2
 CASE 3
 	REDRAW TEMP
 	PRINTL
-	PRINTFORML 素質：変化　　　：マミゾウに素質:変化をつけるかどうか（オフですでについている場合も消します）
-	PRINTFORML 自主的な変化　　：一部イベントでマミゾウが自主的に変化している状態で出現します
-	PRINTFORMW 変化中の口上色　：変化中の口上色にそのキャラの口上色を使用します
+	PRINTFORML %"素質：変化", 18, LEFT%：マミゾウに素質:変化をつけるかどうか（オフですでについている場合も消します）
+	PRINTFORML %"自主的な変化", 18, LEFT%：一部イベントでマミゾウが自主的に変化している状態で出現します
+	PRINTFORMW %"変化中の口上色", 18, LEFT%：変化中の口上色にそのキャラの口上色を使用します
 	PRINTL
 	REDRAW 0
 	GOTO SET_LOOP
@@ -180,11 +194,9 @@ CASEELSE
 ENDSELECT
 REDRAW TEMP
 PRINTFORML 設定完了しました
-PRINTFORML マミゾウに素質：変化を付与しま\@ TALENT:69:変化 ?した #せん \@
-PRINTFORML マミゾウが一部イベントで自主的に変化しま\@ CFLAG:69:1004 ?す #せん \@
-PRINTFORMW マミゾウの口上色が変化先に応じて変わりま\@ CFLAG:69:1006 ?す #せん \@
-
-RETURN 1
+PRINTFORML マミゾウに素質：変化を付与しま\@ TALENT:69:変化 ? した # せん \@
+PRINTFORML マミゾウが一部イベントで自主的に変化しま\@ CFLAG:69:1004 ? す # せん \@
+PRINTFORMW マミゾウの口上色が変化先に応じて変わりま\@ CFLAG:69:1006 ? す # せん \@
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -227,6 +239,8 @@ PRINTFORML 「なるほど、するとお前さんが外から来たという…
 	PRINTFORML 「……おっと、何も悪いようにはせんよ。まあ一つ、よろしく頼むぞい」
 	PRINTFORMW 怪しく笑う彼女に、%CALLNAME:MASTER%は頷き返した
 	CFLAG:1003 = 1
+	RESETCOLOR
+	CALL KOJO_別人変身版_OPTION_K69_RESULT_1()
 RETURN 1
 
 @K69_BEFORETRAIN_別人変身版
@@ -1556,33 +1570,33 @@ IF LOCAL:1
 ENDIF
 
 ;外出先特殊遭遇イベント
-@RUN_INTO_別人変身版_K69(MAP_ID)
-#DIM MAP_ID
-;K69をキャラ番号に置換
-;最後に必ずRETURN 1すること
-;面識がない場合発生させないなど、あえて不発にさせたい場合RETURN -1すること
-;	SIF !CFLAG:XX:面識
-;		RETURN -1
-;	PRINTFORML %CALLNAME:XX%がいた
-;	PRINTFORML 「どうも」
-;	CFLAG:XX:好感度 += 5
-;	RETURN 1
+; @RUN_INTO_別人変身版_K69(MAP_ID)
+; #DIM MAP_ID
+; ;K69をキャラ番号に置換
+; ;最後に必ずRETURN 1すること
+; ;面識がない場合発生させないなど、あえて不発にさせたい場合RETURN -1すること
+; ;	SIF !CFLAG:XX:面識
+; ;		RETURN -1
+; ;	PRINTFORML %CALLNAME:XX%がいた
+; ;	PRINTFORML 「どうも」
+; ;	CFLAG:XX:好感度 += 5
+; ;	RETURN 1
 
 ;セフレ契約用
 ;"補正"でRETURNした数値が理性判定に加算されるので、
 ;簡単にセフレにしたいならマイナス、難易度を上げたかったり実質不可能にしたいならプラスすべし
-@KOJO_別人変身版_SF_CONTRACT_K69(ARGS)
-SELECTCASE ARGS
-	CASE "導入"
-		;PRINTFORML 「セフレって、ええー」
-	CASE "補正"
-		;PRINTFORML （サクッとヤりたいなあ）
-		;RETURN -1000
-	CASE "成功"
-		;PRINTFORML 「いいよー」
-	CASE "失敗"
-		;PRINTFORML 「おことわりだー」
-ENDSELECT
+; @KOJO_別人変身版_SF_CONTRACT_K69(ARGS)
+; SELECTCASE ARGS
+; 	CASE "導入"
+; 		;PRINTFORML 「セフレって、ええー」
+; 	CASE "補正"
+; 		;PRINTFORML （サクッとヤりたいなあ）
+; 		;RETURN -1000
+; 	CASE "成功"
+; 		;PRINTFORML 「いいよー」
+; 	CASE "失敗"
+; 		;PRINTFORML 「おことわりだー」
+; ENDSELECT
 
 ;一般依頼の抑制
 ;ARG is request number

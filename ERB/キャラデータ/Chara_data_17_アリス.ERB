@@ -59,12 +59,17 @@ ENDSELECT
 SELECTCASE O_DATA
 CASE "呼び名"
 	CALLF MAKE_STR(V_NAME, "アリス")
-CASE "今日の衣装"
+	
+;CASE "今日の衣装"
+	;SIF (DAY:2 == 1 && DAY:3 == 1) || (DAY:2 == 4 && DAY:3 == 31)
+		;CALLF MAKE_STR(V_NAME, "年越し")
+;CASE "明日の衣装"
+	;SIF DAY:2 == 4 && (DAY:3 == 30 || DAY:3 == 31)
+		;CALLF MAKE_STR(V_NAME, "年越し")
+CASE "特殊衣装着用"
 	SIF (DAY:2 == 1 && DAY:3 == 1) || (DAY:2 == 4 && DAY:3 == 31)
-		CALLF MAKE_STR(V_NAME, "年越し")
-CASE "明日の衣装"
-	SIF DAY:2 == 4 && (DAY:3 == 30 || DAY:3 == 31)
-		CALLF MAKE_STR(V_NAME, "年越し")
+		CALLF MAKE_INT(V_NAME, 92)
+		
 CASE "今日のパジャマ"
 	IF (DAY:2 == 1 && DAY:3 == 1) || (DAY:2 == 4 && DAY:3 == 31)
 		CALLF MAKE_STR(V_NAME, "パジャマ（襦袢）セット")
@@ -88,19 +93,21 @@ CASE "普段着：靴下"
 	ENDIF
 CASE "普段着：ワンピース"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "ワンピース"))
+CASE "普段着：アクセサリ"
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("アクセサリ", "魔導書"))
 
-CASE "年越し：着物"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("着物", "着物"))
-CASE "年越し：帽子"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "カチューシャ"))
-CASE "年越し：靴"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "ロングブーツ"))
-CASE "年越し：靴下"
-	IF FLAG:2 > 0
-		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "パンティストッキング"))
-	ELSE
-		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "ニーソックス"))
-	ENDIF
+;CASE "年越し：着物"
+	;CALLF MAKE_INT(V_NAME, CLOTHES_ID("着物", "着物"))
+;CASE "年越し：帽子"
+	;CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "カチューシャ"))
+;CASE "年越し：靴"
+	;CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "ロングブーツ"))
+;CASE "年越し：靴下"
+	;IF FLAG:2 > 0
+		;CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "パンティストッキング"))
+	;ELSE
+		;CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "ニーソックス"))
+	;ENDIF
 
 CASE "固有下着形容詞"
 	CALLF MAKE_STR(V_NAME, "アリスお手製の")
@@ -151,3 +158,117 @@ CALL 材料設定("甘味材")
 DISH_TASTE = 洋食/クッキー/卵/甘い/芸術的/芸術的/家庭的/サクサク/
 DISH_COMMENT = ポップでカワイイ人型のクッキー。今にも動き出しそう。
 RETURN 1
+
+;IMAGE_I17_特殊服装(CHARA)-------------------------------------------------------------------
+;キャラクター特有の服装表示条件
+;エフェクトを共有する服装差分はこちらで指定する
+;使用時注意点:
+;	RESULTSに特殊服装を格納すること
+;	書式は %服装%%特殊服装% 適宜"_"等入れること
+;-------------------------------------------------------------------------------------------
+@IMAGE_I17_特殊服装(CHARA)
+#DIM CHARA
+VARSET RESULTS
+
+IF CFLAG:CHARA:差し替え適用
+	;差し替え画像
+	IF CHECK_NUDE(CHARA)
+		;裸
+		IF FLAG:立ち絵種類
+			;顔絵
+		ELSE
+			;立ち絵
+		ENDIF
+	ELSE
+		;服
+		IF FLAG:立ち絵種類
+			;顔絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 3)
+				IF CHECK_CLO("bra_visible", CHARA)
+					IF CFLAG:CHARA:651 == 18
+						RESULTS = _固有下着
+					ELSE
+						RESULTS = _下着
+					ENDIF
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF (DAY:2 == 1 && DAY:3 == 1) || (DAY:2 == 4 && DAY:3 == 31)
+					IF CFLAG:CHARA:313
+						RESULTS = _襦袢
+					ELSE
+						RESULTS = _年越し
+					ENDIF
+				ELSEIF CFLAG:CHARA:初期位置 == CFLAG:MASTER:初期位置
+					SIF CFLAG:CHARA:313
+						RESULTS = _ベビードール
+				ENDIF
+			ENDIF
+		ELSE
+			;立ち絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 3)
+				IF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ != 0
+					IF CFLAG:CHARA:651 == 18
+						RESULTS = _固有下着
+					ELSE
+						RESULTS = _下着
+					ENDIF
+				ELSEIF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ == 0
+					IF CFLAG:CHARA:651 == 18
+						RESULTS = _固有下着
+					ELSE
+						RESULTS = _ノーパン下着
+					ENDIF
+				{
+				ELSEIF (!EQUIP:CHARA:上半身上着１ && !EQUIP:CHARA:上半身上着２ && !EQUIP:CHARA:外衣 &&
+						!EQUIP:CHARA:着物 && !EQUIP:CHARA:ワンピース &&
+						!EQUIP:CHARA:レオタード && !EQUIP:CHARA:ボディースーツ) &&
+						EQUIP:CHARA:下半身下着２ != 0
+				}
+					RESULTS = _ノーブラ下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF (DAY:2 == 1 && DAY:3 == 1) || (DAY:2 == 4 && DAY:3 == 31)
+					IF CFLAG:CHARA:313
+						RESULTS = _襦袢
+					ELSE
+						RESULTS = _年越し
+					ENDIF
+				ELSEIF CFLAG:CHARA:初期位置 == CFLAG:MASTER:初期位置
+					IF CFLAG:CHARA:313
+						IF EQUIP:CHARA:下半身下着２ == 0
+							RESULTS = _ノーパンベビー
+						ELSE
+							RESULTS = _ベビードール
+						ENDIF
+					ENDIF
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+ELSE
+	;通常画像
+	IF CHECK_NUDE(CHARA)
+		;裸
+		IF FLAG:立ち絵種類
+			;顔絵
+		ELSE
+			;立ち絵
+		ENDIF
+	ELSE
+		;服
+		IF FLAG:立ち絵種類
+			;顔絵
+		ELSE
+			;立ち絵
+		ENDIF
+	ENDIF
+ENDIF
+

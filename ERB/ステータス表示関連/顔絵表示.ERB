@@ -51,7 +51,7 @@ ENDIF
 CALL 画像一斉表示(0, 0, 1, -1)
 
 
-@SPTALK,CID,表情="",デフォルト=0,MESSAGE,整形=0
+@SPTALK,CID,表情="",デフォルト=0,MESSAGE,整形=0,CUSTOMFONTCOLOR
 ;CIDが0の時別途定義のMOBキャラを表示するように
 ;例）CALL SPTALK, 0, "笑顔", 1, @"「この記述で」/「モブが喋ります」",1
 #DIM CID
@@ -65,36 +65,60 @@ CALL 画像一斉表示(0, 0, 1, -1)
 #DIMS ツールチップ
 #DIM TEMP_COLOR
 
+#DIMS CUSTOMFONTCOLOR
+
 キャラ画像表示サイズ比 = 100
 TEMP_COLOR = GETCOLOR()
+
+LOCAL:9 = FLAG:立ち絵種類
 
 ;口上色取得判定:通常キャラ
 IF CID
 	RESETCOLOR
-	TRYCALLFORM M_KOJO_COLOR_K{CID}
+	CALL SET_KOJO_COLOR(CID)
 	IF GETCOLOR() == 12632256 || !FLAG:口上色
 		FONTCOLOR = 0xD5DEDF
 	ELSE
 		FONTCOLOR = 0%TOSTR(GETCOLOR(), "X")% 
 	ENDIF
+	;tweak to reset color
+	RESETCOLOR
 ENDIF
 VARSET MESSAGE_PRINT
 IF 顔絵付きメッセージ == 1
+	;added support for alternative clothing options (specified with a split in the expression argument)
+	;ie 通常:裸, 通常:服, 通常:服_バニー
+	服装 '= SPLIT_SINGLE(表情, 1)
+	表情 '= SPLIT_SINGLE(表情)
+	
 	SIF 表情 == ""
 	表情 = 通常
 
 	IF CID
+		SIF STRLENS(服装)
+			GOTO SKIP
+		
 		IF デフォルト == 1
 			服装 = 服
 		ELSE
 			服装 =
 		ENDIF
+		$SKIP
 		ツールチップ '= CALLNAME:CID
+		
+		FLAG:立ち絵種類 = 1
+
+		IF TALENT:CID:行きずり && !GCREATED(CFLAG:CID:モブ子素材CFLAG開始位置)
+			CALL モブ子生成(CID,0)
+			CALL モブ子生成(CID,1)
+		ENDIF
 		CALL GET_BASE_RESOURCE(CID, "顔絵", 服装, 表情)
 		SIF !RESULT
 			RESULTS = %GET_BASESTYLE(CID, "顔絵")%_服_通常_{CID}
 	ELSE
-		RESULTS = 顔絵_服_%表情%_MOB_{デフォルト}
+		SIF !STRLENS(服装)
+			服装 = 服
+		RESULTS = 顔絵_%服装%_%表情%_MOB_{デフォルト}
 		SIF !SPRITECREATED(RESULTS)
 			CALL モブ店員画像作成(デフォルト)
 		IF !FLAG:口上色
@@ -111,6 +135,18 @@ IF 顔絵付きメッセージ == 1
 		ENDIF
 		ツールチップ = モブ子
 	ENDIF
+	SIF CUSTOMFONTCOLOR != ""
+		FONTCOLOR '= CUSTOMFONTCOLOR
+	SIF STRLENS(FONTCOLOR) && !STRING_STARTS_IN(FONTCOLOR, "0x", "0X")
+		FONTCOLOR '= "0X" + FONTCOLOR
+	SIF !FLAG:口上色
+		FONTCOLOR = 0XD5DEDF
+	
+	IF !STRLENS(FONTCOLOR) || FONTCOLOR == "0"
+		PRINTFORMW Error: FONTCOLOR was empty!
+		FONTCOLOR = 0XD5DEDF
+	ENDIF
+	
 
 	SIF FLAG:マルチサイズ
 		デフォルトキャラ画像横幅 = SPRITEHEIGHT(RESULTS)
@@ -128,7 +164,29 @@ IF 顔絵付きメッセージ == 1
 	NEXT
 	CALL 画像一斉表示(0, 0, 1, -1)
 	PRINTL
+	
+	FLAG:立ち絵種類 = LOCAL:9
 ELSE
+	IF !CID
+		IF デフォルト >= 90
+			SELECTCASE デフォルト
+				CASE 90
+					FONTCOLOR = 0xC8C9CF
+				CASE 95
+					FONTCOLOR = 0xD37CD0
+			ENDSELECT
+		ELSE
+			FONTCOLOR = %TOSTR(モブ子店員口上色:デフォルト, "X")%
+		ENDIF
+	ENDIF
+	SIF CUSTOMFONTCOLOR != ""
+		FONTCOLOR '= CUSTOMFONTCOLOR
+	SIF STRLENS(FONTCOLOR) && !STRING_STARTS_IN(FONTCOLOR, "0x", "0X")
+		FONTCOLOR '= "0X" + FONTCOLOR
+	SIF !FLAG:口上色
+		FONTCOLOR = 0XD5DEDF
+	SIF STRLENS(FONTCOLOR) && TOINT(FONTCOLOR) != 0
+		SETCOLOR TOINT(FONTCOLOR)
 	;顔絵メッセージOFF時は通常通りに表示させる
 	SIF CID
 		PRINTFORML －%CALLNAME:CID%－
@@ -137,6 +195,7 @@ ELSE
 		SIF MESSAGE_PRINT:LOCAL != ""
 			PRINTFORML %MESSAGE_PRINT:LOCAL%
 	NEXT
+	RESETCOLOR
 ENDIF
 SETCOLOR TEMP_COLOR
 

@@ -1,4 +1,4 @@
-﻿;
+;
 ;### 関数 ###################################
 ;以下の関数は「映姫様口上」内の「M_KOJO_K30_関数・お説教ライブラリ」を拝借したものです
 ;はたて口上作者が作成したものではないのでご注意ください
@@ -16,6 +16,7 @@
 ;=-1 はたてが恋人 =0 元から恋人なし =1 その場に居ない =2 恋人と同席
 @K42_FIND_LOVER()
 #FUNCTION
+RETURNF FIND_LOVER(42)
 SIF TALENT:MASTER:恋人 == 0
 	RETURNF 0
 SIF TALENT:恋人
@@ -37,6 +38,7 @@ RETURNF 1
 #DIM 総人数
 #DIM 抽選
 #LOCALSIZE 200
+RETURNF FIND_AROUND(知り合い)
 ;はたての知り合いは6人,文>椛>にとり>>>古明地姉妹>霊夢の順に(勝手に)設定
 ;一応理由としては
 ;文→原作でしっかり絡みがある
@@ -102,78 +104,80 @@ ENDSELECT
 ;==================================================
 
 @NAME_SET_K42
-PRINTL 名前を入力してください(直接入力するか、ボタンで選択してください)
-IF NAME:MASTER != "あなた"
-	LOCALS = %NAME:MASTER%
-ELSE
-	LOCALS = %CALLNAME:MASTER%
-ENDIF
-PRINTBUTTON @"[名前(%LOCALS%)を名乗る]", @"%LOCALS%"
-PRINTL 　
-;名前を入力するループ
-$INPUT_LOOP_ONAMAE
-INPUTS
-; 行頭行尾の空白文字削除
-LOCALS = %RESULTS%
-REPLACE LOCALS, "\(\^\\s\+\|\\s\+\$)", ""
-;10文字以上は受け付けない
-IF STRLENS(LOCALS) > 10
-	CLEARLINE 1
-	REUSELASTLINE 「ねぇ、それ本当にあんたの名前？　嘘ついてない？ 長すぎー」
-	GOTO INPUT_LOOP_ONAMAE
-;空白は受け付けない
-ELSEIF RESULTS == ""
-	PRINTL 名前を入力してください
-	GOTO INPUT_LOOP_ONAMAE
-ELSE
-	; 同姓同名
-	IF FLAG:なりきり != 42 && STRCOUNT(LOCALS, "\(姫海棠\)\*\\s\*はたて")
-		CLEARLINE 1
-		REUSELASTLINE 「え、まさか同じ名前？　そんなわけないよね」
-		GOTO INPUT_LOOP_ONAMAE
-	; うんそうだね多々良勝五郎とか教える人もいるかもしれないもんね
-	ELSEIF (FLAG:なりきり != 29 && STRCOUNT(LOCALS, "\(射命丸\)\*\\s\*文")) || (FLAG:なりきり != 51 && STRCOUNT(LOCALS, "\(河城\)\*\\s\*にとり")) || (FLAG:なりきり != 65 && STRCOUNT(LOCALS, "\(犬走\)\*\\s\*椛"))
-		CLEARLINE 1
-		REUSELASTLINE 「え、あんた、人間かと思ってたけど実は妖怪？　そんなわけないよね」
-		GOTO INPUT_LOOP_ONAMAE
-	; 直接入力ならいけると思ったか？弾くぜ！
-	ELSEIF FIRSTTIME("U42-1") && ABL:親密 < 4 && STRCOUNT(LOCALS, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(さん\|ちゃん\)\)\$")
-		CLEARLINE 1
-		REUSELASTLINE 「そんなわけないじゃん」
-		GOTO INPUT_LOOP_ONAMAE
-	ELSEIF FIRSTTIME("U42-1") && ABL:親密 < 7 && STRCOUNT(LOCALS, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(様\|さま\)\)\$")
-		CLEARLINE 1
-		REUSELASTLINE 「はぁ？」
-		GOTO INPUT_LOOP_ONAMAE
-	ELSEIF FIRSTTIME("U42-1") && (ABL:従順 < 7 || ABL:奉仕精神 < 7) && STRCOUNT(LOCALS, "\(\(御\|ご\)\(主人\|しゅじん\)\(様\|さま\)\)$")
-		CLEARLINE 1
-		REUSELASTLINE 「はぁ？　何その発想、キモーい」
-		GOTO INPUT_LOOP_ONAMAE
-	ELSEIF  FIRSTTIME("U42-1") && (!TALENT:恋人 || !TALENT:恋慕) && STRCOUNT(LOCALS, "\(\(旦那\|だんな\)\(様\|さま\)\)\$")
-		CLEARLINE 1
-		REUSELASTLINE 「はぁ？　何その発想、キモーい」
-		GOTO INPUT_LOOP_ONAMAE
+#DIM DYNAMIC OG_COLOR
+#DIM DYNAMIC LOCAL_LINECOUNT
+#DIMS DYNAMIC NAME_RESULTS
+LOCAL_LINECOUNT = LINECOUNT
+OG_COLOR = GETCOLOR()
+REDRAW 0
+DO
+	SIF LINECOUNT - LOCAL_LINECOUNT > 0
+		CLEARLINE LINECOUNT - LOCAL_LINECOUNT
+	RESETCOLOR
+	PRINTFORMDL 名前を入力してください(直接入力するか、ボタンで選択してください)
+	IF NAME:MASTER != "あなた"
+		LOCALS = %NAME:MASTER%
 	ELSE
-		PRINTFORML 「%RESULTS%…ね」
+		LOCALS = %CALLNAME:MASTER%
 	ENDIF
-	PRINTL [0] はい
-	PRINTL [1] いいえ
-	;入力した名前を確定するループ
-	$INPUT_LOOP_KAKUTEI_1
-	INPUT
-	IF RESULT == 0
-		;あなたの名前を%MASTERNAME:42%に格納
-		MASTERNAME:42 = %RESULTS%
-		;K42NAME = %RESULTS%/不具合出たので封印
-		PRINTFORML 
-	ELSEIF RESULT == 1
-		PRINTL 名前を入力してください
-		GOTO INPUT_LOOP_ONAMAE
+	PRINTBUTTON @"[名前(%LOCALS%)を名乗る]", @"%LOCALS%"
+	PRINTL 　
+	INPUTS
+	; 行頭行尾の空白文字削除
+	NAME_RESULTS = %RESULTS%
+	REPLACE NAME_RESULTS, "\(\^\\s\+\|\\s\+\$)", ""
+	;10文字以上は受け付けない
+	IF STRLENS(NAME_RESULTS) > 10
+		CLEARLINE 1
+		CALL CHARA_TEXT([[はたて]], "「ねぇ、それ本当にあんたの名前？　嘘ついてない？ 長すぎー」", "w")
+		CONTINUE
+	;空白は受け付けない
+	ELSEIF RESULTS == ""
+		PRINTDW 名前を入力してください
+		CONTINUE
 	ELSE
-		PRINTL 名前を入力してください
-		GOTO INPUT_LOOP_ONAMAE
+		; 同姓同名
+		IF FLAG:なりきり != [[はたて]] && (STRCOUNT(NAME_RESULTS, "姬海棠|はたて") || STRCOUNT(NAME_RESULTS, "(?i)himekaidou|hatate"))
+			CLEARLINE 1
+			CALL CHARA_TEXT([[はたて]], "「え、まさか同じ名前？　そんなわけないよね」", "w")
+			CONTINUE
+		; うんそうだね多々良勝五郎とか教える人もいるかもしれないもんね
+		ELSEIF (FLAG:なりきり != [[文]] && (STRCOUNT(NAME_RESULTS, "射命丸|文") || STRCOUNT(NAME_RESULTS, "(?i)shameimaru|(?i)aya"))) || (FLAG:なりきり != [[にとり]] && (STRCOUNT(NAME_RESULTS, "(河城)|(にとり|荷取)") || STRCOUNT(NAME_RESULTS, "(?i)kawashiro|(?i)nitori"))) || (FLAG:なりきり != [[椛]] && (STRCOUNT(NAME_RESULTS, "犬走|椛") || STRCOUNT(NAME_RESULTS, "(?i)inubashiri|(?i)momiji")))
+			CLEARLINE 1
+			CALL CHARA_TEXT([[はたて]], "「え、あんた、人間かと思ってたけど実は妖怪？　そんなわけないよね」", "w")
+			CONTINUE
+		; 直接入力ならいけると思ったか？弾くぜ！
+		ELSEIF ABL:親密 < 4 && (STRCOUNT(NAME_RESULTS, "\(お(兄|にい|姉|ねえ)(さん|ちゃん)\)\$") || STRCOUNT(NAME_RESULTS, "((([N|n]i{1,})|([N|n]e{1,}))(-|)(san|chan)|[B|b]rother|[S|s]ister|[B|b]ro|[S|s]is)$") || (STRCOUNT(NAME_RESULTS, "((大|)(哥哥|哥|姐姐|姐|姊姊|姊))$") || STRCOUNT(NAME_RESULTS, "((歐|欧|)(尼|捏)(醬|酱|桑))$") || STRCOUNT(NAME_RESULTS, "((兄|學|学)(长|長))$")))
+			CLEARLINE 1
+			CALL CHARA_TEXT([[はたて]], "「そんなわけないじゃん」", "w")
+			CONTINUE
+		ELSEIF ABL:親密 < 7 && (STRCOUNT(NAME_RESULTS, "\(お(兄|にい|姉|ねえ)(様|さま)\)\$") || STRCOUNT(NAME_RESULTS, "(([N|n]i{1,})|([N|n]e{1,}))(-|)(chama|sama)$") || (STRCOUNT(NAME_RESULTS, "(殿下|神|神明|卡密)$") || STRCOUNT(NAME_RESULTS, "(大人)$")))
+			CLEARLINE 1
+			CALL CHARA_TEXT([[はたて]], "「はぁ？」", "w")
+			CONTINUE
+		ELSEIF (ABL:従順 < 7 || ABL:奉仕精神 < 7) && (STRCOUNT(NAME_RESULTS, "\((御|ご)(主人|しゅじん)(様|さま)\)\$") || STRCOUNT(NAME_RESULTS, "((?i)master|lord|god|shujin|shuujin)$") || STRCOUNT(NAME_RESULTS, "((主人)(撒嘛|撒麻|))$"))
+			CLEARLINE 1
+			CALL CHARA_TEXT([[はたて]], "「はぁ？　何その発想、キモーい」", "w")
+			CONTINUE
+		ELSEIF (!TALENT:恋人 || !TALENT:恋慕) && (STRCOUNT(NAME_RESULTS, "\((旦那|だんな)(様|さま)\)\$") || STRCOUNT(NAME_RESULTS, "(?i)(husband|dear|darling|honey|hubby|danna)$") || STRCOUNT(NAME_RESULTS, "((我的|我|)(親愛的|亲爱的|達令|达令|爸爸|爹地|爸比|戀人|恋人|愛人|爱人|夫君|眷屬|當家的|当家的|丈夫|老公|相公))$"))
+			CLEARLINE 1
+			CALL CHARA_TEXT([[はたて]], "「はぁ？　何その発想、キモーい」", "w")
+			CONTINUE
+		ELSE
+			CALL CHARA_TEXT([[はたて]], @"「%NAME_RESULTS%…ね」", "l")
+		ENDIF
+		CALL ASK_YN
+		IF RESULT == 0
+			;あなたの名前を%MASTERNAME:42%に格納
+			MASTERNAME:42 = %NAME_RESULTS%
+			PRINTFORML 
+			BREAK
+		ELSEIF RESULT == 1
+			CONTINUE
+		ENDIF
 	ENDIF
-ENDIF
+LOOP 1
+SETCOLOR OG_COLOR
 ;拝借ここまで
 
 ;==================================================
@@ -186,6 +190,7 @@ ENDIF
 @K42_BOKKI()
 #FUNCTION
 #DIM CHARA
+RETURNF IS_ERECT(MASTER)
 IF BASE:CHARA:勃起 == MAXBASE:CHARA:勃起
 	RETURNF 3
 ELSEIF BASE:CHARA:勃起 >= 1000

@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.576用 サニーミルク口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -76,6 +76,114 @@ SETCOLOR 255,230,250
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K5
+CALL KOJO_OPTION_ITEM("口上素質設定", 1)
+
+;process the input portion
+@KOJO_OPTION_K5_RESULT_1
+#DIM LCOUNT
+;ここから下の非表示選択妓はお遊びでつけたので実装にはくれぐれも注意してください。
+PRINTFORMDW この口上のサニーミルクは[無知]の有無で一部口上が変化します。
+PRINTFORMDW サニーミルクを無知にしますか？
+$LOOP
+PRINTFORMDL 
+PRINTFORMDL 
+PRINTFORMDL 
+PRINTFORMDL 
+PRINTFORMDL [0] はい
+PRINTFORMDL [1] いいえ
+SIF TALENT:5:105 != 1
+	PRINTFORMDL [2] 巨乳ロリはいい
+;SIF TALENT:5:2 != 3
+	;PRINTFORMDL [3] だが何かが足りない。そう…おちんちんだ。
+SIF TALENT:5:105 == 1
+	PRINTFORMDL [4] やっぱり巨乳ロリはいらない。
+;SIF TALENT:5:母乳体質 != 1
+	;PRINTFORMDL [5] 母乳シチュエーションまである娘は支配的で絶対！
+;SIF TALENT:5:母乳体質 == 1
+	;PRINTFORMDL [6] やっぱり母乳はいらない。
+;SIF TALENT:5:性別 == 3
+	;PRINTFORMDL [7] やっぱりおちんちんはいらない。
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		TALENT:5:無知 = 1
+		PRINTFORMDL 
+		PRINTFORMDL 
+		PRINTFORMDW サニーミルクは「キャベツ畑」や「コウノトリ」を信じている可愛い女のコになりました。
+	CASE 1
+		TALENT:5:無知 = 0
+			PRINTFORMDL 
+			PRINTFORMDL 
+			PRINTFORMDW サニーミルクはエッチなことに興味津々なお年頃になりました。
+	CASE 2
+		TALENT:5:105 = 1
+		PRINTFORMDL 
+		PRINTFORMDL 
+		PRINTFORMDW サニーミルクは名前にふさわしい巨乳になりました。
+		GOTO LOOP
+		
+	CASE 3
+		;TALENT:5:性別 = 3
+		;TALENT:5:形状 = 3
+		;MAXBASE:5:5 = 1500
+		;MAXBASE:5:精力 = 1000
+		PRINTFORMDL 
+		PRINTFORMDL 
+		;PRINTFORML サニーミルクからおちんぽミルクがでるようになりました。
+		;PRINTFORMW 「え……どゆこと？」
+		GOTO LOOP
+	
+	CASE 4
+		TALENT:5:105 = -1
+		PRINTFORMDL 
+		PRINTFORMDL 
+		PRINTFORMDW サニーミルクは貧乳に戻りました。
+		;PRINTFORMW 「オッパイ無い女なんてチンポ切った男と同じだよシンイチ」
+		GOTO LOOP
+	
+	CASE 5
+		;TALENT:5:母乳体質 = 1
+		PRINTFORMDL 
+		PRINTFORMDL 
+		;PRINTFORMW サニーミルクからミルクがでるようになりました。
+		;PRINTFORMW 「シンイチ…わかるようになったじゃないか」
+		GOTO LOOP
+	
+	CASE 6
+		;TALENT:5:母乳体質 = 0
+		PRINTFORMDL 
+		PRINTFORMDL 
+		;PRINTFORMW サニーミルクからミルクがでなくなりました。
+		;PRINTFORMW 「このサニーミルクは乳が…乳がでないんだ！」
+		GOTO LOOP
+	
+	CASE 7
+		;TALENT:5:性別 = 1
+		PRINTFORMDL 
+		PRINTFORMDL 
+		;PRINTFORML サニーミルクからおちんぽミルクがでなくなりました。
+		;PRINTFORML 「チンチンは…………？」
+		;PRINTFORMW 「と……取っちまった……よ」
+		GOTO LOOP
+
+	CASEELSE
+		IF LCOUNT > 5
+			PRINTFORMDW 設定されてねぇつってんだろ！
+		ELSE
+			PRINTFORMDW 設定されていません。
+			LCOUNT ++
+		ENDIF
+		GOTO LOOP
+ENDSELECT
+RETURN 1
+
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -215,108 +323,6 @@ ELSE
 	PRINTFORMW %CALLNAME:MASTER%はサニーミルクの無邪気な姿に劣情を感じずにはいられなかった…。
 	RESETCOLOR
 ENDIF
-;ここから下の非表示選択妓はお遊びでつけたので実装にはくれぐれも注意してください。
-
-
-PRINTFORML
-PRINTFORML
-PRINTFORML
-PRINTFORML
-PRINTFORML
-PRINTFORMW この口上のサニーミルクは無知の有無で一部口上が変化します。
-PRINTFORMW サニーミルクを無知にしますか？
-$LOOP
-PRINTFORML 
-PRINTFORML 
-PRINTFORML 
-PRINTFORML 
-PRINTFORML [0] はい
-PRINTFORML [1] いいえ
-SIF TALENT:5:105 != 1
-	PRINTFORML [2] 巨乳ロリはいい
-;SIF TALENT:5:2 != 3
-	;PRINTFORML [3] だが何かが足りない。そう…おちんちんだ。
-SIF TALENT:5:105 == 1
-	PRINTFORML [4] やっぱり巨乳ロリはいらない。
-;SIF TALENT:5:母乳体質 != 1
-	;PRINTFORML [5] 母乳シチュエーションまである娘は支配的で絶対！
-;SIF TALENT:5:母乳体質 == 1
-	;PRINTFORML [6] やっぱり母乳はいらない。
-;SIF TALENT:5:性別 == 3
-	;PRINTFORML [7] やっぱりおちんちんはいらない。
-INPUT
-SELECTCASE RESULT
-	CASE 0
-		TALENT:5:無知 = 1
-		PRINTFORML 
-		PRINTFORML 
-		PRINTFORMW サニーミルクは「キャベツ畑」や「コウノトリ」を信じている可愛い女のコになりました。
-	CASE 1
-		TALENT:5:無知 = 0
-			PRINTFORML 
-			PRINTFORML 
-			PRINTFORMW サニーミルクはエッチなことに興味津々なお年頃になりました。
-	CASE 2
-		TALENT:5:105 = 1
-		PRINTFORML 
-		PRINTFORML 
-		PRINTFORMW サニーミルクは名前にふさわしい巨乳になりました。
-		GOTO LOOP
-		
-	CASE 3
-		;TALENT:5:性別 = 3
-		;TALENT:5:形状 = 3
-		;MAXBASE:5:5 = 1500
-		;MAXBASE:5:精力 = 1000
-		PRINTFORML 
-		PRINTFORML 
-		;PRINTFORML サニーミルクからおちんぽミルクがでるようになりました。
-		;PRINTFORMW 「え……どゆこと？」
-		GOTO LOOP
-	
-	CASE 4
-		TALENT:5:105 = -1
-		PRINTFORML 
-		PRINTFORML 
-		PRINTFORMW サニーミルクは貧乳に戻りました。
-		;PRINTFORMW 「オッパイ無い女なんてチンポ切った男と同じだよシンイチ」
-		GOTO LOOP
-	
-	CASE 5
-		;TALENT:5:母乳体質 = 1
-		PRINTFORML 
-		PRINTFORML 
-		;PRINTFORMW サニーミルクからミルクがでるようになりました。
-		;PRINTFORMW 「シンイチ…わかるようになったじゃないか」
-		GOTO LOOP
-	
-	CASE 6
-		;TALENT:5:母乳体質 = 0
-		PRINTFORML 
-		PRINTFORML 
-		;PRINTFORMW サニーミルクからミルクがでなくなりました。
-		;PRINTFORMW 「このサニーミルクは乳が…乳がでないんだ！」
-		GOTO LOOP
-	
-	CASE 7
-		;TALENT:5:性別 = 1
-		PRINTFORML 
-		PRINTFORML 
-		;PRINTFORML サニーミルクからおちんぽミルクがでなくなりました。
-		;PRINTFORML 「チンチンは…………？」
-		;PRINTFORMW 「と……取っちまった……よ」
-		GOTO LOOP
-
-	CASEELSE
-		IF LCOUNT >5
-			PRINTFORMW 設定されてねぇつってんだろ！
-		ELSE
-			PRINTFORMW 設定されていません。
-			LCOUNT ++	
-		ENDIF
-		GOTO LOOP
-ENDSELECT
-RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"SP_EVENT"系イベント
@@ -324,6 +330,13 @@ RETURN 1
 ;==================================================
 ;デート帰りにファーストKISS（合意も付く）
 ;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_SPEVENT_MESSAGECHECK_K5_1
+RETURN 1
+
 @M_KOJO_SPEVENT_K5_1(ARG,ARG:1)
 ;口上主はTARGET
 ;地の文表示
@@ -3149,6 +3162,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		SIF FLAG:時間停止 || CFLAG:睡眠
+			RETURN 0
 			;サニーミルクがMASTERとの逢瀬で初めて絶頂を経験した場合
 			IF FIRSTTIME("MASTERが押し倒した") && EXP:5:絶頂経験 > 0 &&  EXP:5:無自覚絶頂経験 == 0 && TALENT:5:無知 == 1
 				PRINTFORML 「あ……%UNICODE(0x2665) *1%う……%UNICODE(0x2665) *1%」

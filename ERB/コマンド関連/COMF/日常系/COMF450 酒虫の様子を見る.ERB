@@ -6,6 +6,7 @@
 @COM450
 #DIM 醸造量
 #DIM 酒ID
+#DIM CAN_ADD_ITEMS
 VARSET LOCAL
 
 酒ID = ALC_ID()
@@ -17,12 +18,16 @@ IF VAR_WATER == ""
 	LOCAL = 0
 ENDIF
 
+CALL BREWING_GUIDE
+
 PRINTFORML %CALLNAME:MASTER%は酒虫の入っている瓶を覗き込んだ
 PRINTFORML 瓶は%VAR_FERMENT%で満たされている…
 DRAWLINE
+
+CAN_ADD_ITEMS = GET_STR(0, "酒データ", ALC_ID(VAR_FERMENT), "ADDITIONS") != ""
 {
-CALL ASK_M("何もしない",1,@"%LOCALS%", LOCAL,"アイテムを足す",1,
-"時間操作酒造（TSP2400消費）",BASE:MASTER:8 >= 2400,"『キング・クリムゾン』！（TSP4000&キング・クリムゾン消費）", BASE:MASTER:8 >= 4000 && ITEM:キング・クリムゾン)
+CALL ASK_M("何もしない",1,@"%LOCALS%", LOCAL,"アイテムを足す", CAN_ADD_ITEMS,
+"時間操作酒造（TSP2400消費）",BASE:MASTER:8 >= 2400,"『キング・クリムゾン』！（TSP4000&キング・クリムゾン消費）", BASE:MASTER:8 >= 4000 && ITEM:キング・クリムゾン && GET_STR(0, "酒データ", ALC_ID(VAR_FERMENT), "変化先") != "0")
 }
 SELECTCASE RESULT
 	CASE 0
@@ -30,7 +35,11 @@ SELECTCASE RESULT
 	CASE 1
 		PRINTFORML %CALLNAME:MASTER%は%VAR_FERMENT%を汲み出して%VAR_WATER%と入れ替えた
 		IF 醸造量 > 0
+			;bonus from brewer
+			SIF TALENT:MASTER:酒造家
+				醸造量++
 			CALL GET_ITEM(@"%VAR_FERMENT%", 醸造量, 2)
+			CALL BREWING_GUIDE_CONSUME(VAR_FERMENT)
 		ENDIF
 		;(酒造パッチ)酒粕入手
 		SIF VAR_FERMENT == "吟醸酒" || VAR_FERMENT == "熟成酒" || VAR_FERMENT == "古酒" || VAR_FERMENT == "貴醸酒" || VAR_FERMENT == "貴醸熟成酒" || VAR_FERMENT == "貴醸古酒"
@@ -59,6 +68,7 @@ SELECTCASE RESULT
 					PRINTFORML エサはやらないことにした
 			ENDSELECT
 		ENDIF
+		CALL BREWING_GUIDE_MAKE_KNOWN(VAR_FERMENT)
 	CASE 2
 		CALL COM450_1
 	CASE 3
@@ -86,117 +96,8 @@ RETURN 1
 
 
 @COM450_1
-IF LOCAL == 0
-	{
-	CALL ASK_M("イモ＊１０", ITEM:イモ >= 10 && CAN_FERMENT(),
-	"はちみつ＊１０", ITEM:はちみつ >= 10 && CAN_FERMENT(),
-	"キイチゴ＊２０", ITEM:キイチゴ >= 20 && CAN_FERMENT(),
-	"ヤマブドウ＊２０", ITEM:ヤマブドウ >= 20 && CAN_FERMENT(),
-	"かびたブドウ＊２０", ITEM:かびたブドウ >= 20 && CAN_FERMENT(),
-	"次へ",1,
-	"やめる",1)
-	}
-	SELECTCASE RESULT
-		CASE 0
-			CALL LOST_ITEM("イモ", 10, 1)
-			VAR_FERMENT = イモ入り水
-		CASE 1
-			CALL LOST_ITEM("はちみつ", 10, 1)
-			VAR_FERMENT = ハチミツ水
-		CASE 2
-			CALL LOST_ITEM("キイチゴ", 20, 1)
-			VAR_FERMENT = キイチゴ水
-		CASE 3
-			CALL LOST_ITEM("ヤマブドウ", 20, 1)
-			CALL GET_ITEM("ポマース", 1, 1)
-			VAR_FERMENT = ブドウ汁
-		CASE 4
-			CALL LOST_ITEM("かびたブドウ", 20, 1)
-			CALL GET_ITEM("ポマース", 1, 1)
-			VAR_FERMENT = 貴腐ブドウ汁
-		CASE 5
-			LOCAL = 1
-			CLEARLINE 8
-			RESTART
-		CASE 6
-	ENDSELECT
-ENDIF
-IF LOCAL == 1
-	{
-	CALL ASK_M("どぶろく＊５", ITEM:どぶろく >= 5 && VAR_FERMENT == "ただの水",
-	"甘味材＊１０", ITEM:甘味材 >= 10 && CAN_FERMENT(),
-	"熟成前ラム", ITEM:熟成前ラム && CAN_FERMENT(),
-	"熟成前フランボワーズ", ITEM:熟成前フランボワーズ && CAN_FERMENT(),
-	"蒸留酒", ITEM:蒸留酒 && VAR_FERMENT == "ブドウ汁",
-	"熟成前ブランデー", ITEM:熟成前ブランデー && CAN_FERMENT(),
-	"次へ",1,
-	"やめる",1)
-	}
-	SELECTCASE RESULT
-		CASE 0
-			PRINTFORML %CALLNAME:MASTER%は瓶にどぶろくを注ぎ込んだ
-			PRINTFORML これで少し早くできるはずだ…
-			DAY:10 += 3
-			CALL LOST_ITEM("どぶろく", 5, 1)
-		CASE 1
-			CALL LOST_ITEM("甘味材", 10, 1)
-			VAR_FERMENT = 砂糖水
-		CASE 2
-			CALL LOST_ITEM("熟成前ラム", 1, 1)
-			VAR_FERMENT = 熟成前ラム
-		CASE 3
-			CALL LOST_ITEM("熟成前フランボワーズ", 1, 1)
-			VAR_FERMENT = 熟成前フランボワーズ
-		CASE 4
-			CALL LOST_ITEM("蒸留酒", 1, 1)
-			VAR_FERMENT = ブドウ汁(ALC添加)
-		CASE 5
-			CALL LOST_ITEM("熟成前ブランデー", 1, 1)
-			VAR_FERMENT = 熟成前ブランデー
-		CASE 6
-			LOCAL = 2
-			CLEARLINE 9
-			RESTART
-		CASE 7
-	ENDSELECT
-ENDIF
-
-;(酒造パッチ)吟醸酒・貴醸酒・三増酒を追加
-IF LOCAL == 2
-	{
-	CALL ASK_M("上質食材", ITEM:上質食材 && CAN_FERMENT(),
-	"草木灰", ITEM:草木灰 && VAR_FERMENT == "どぶろく",
-	"米こうじ", ITEM:米こうじ && VAR_FERMENT == "奇跡の水",
-	"米こうじ", ITEM:米こうじ && VAR_FERMENT == "吟醸酒",
-	"蒸留酒+甘味料", (ITEM:蒸留酒 && ITEM:甘味材) && VAR_FERMENT == "清酒",
-	"次へ",1,
-	"やめる",1)
-	}
-	SELECTCASE RESULT
-		CASE 0
-			CALL LOST_ITEM("上質食材", 1, 1)
-			VAR_FERMENT = 米こうじ
-		CASE 1
-			CALL LOST_ITEM("草木灰", 1, 1)
-			VAR_FERMENT = 灰持酒
-		CASE 2
-			CALL LOST_ITEM("米こうじ", 1, 1)
-			VAR_FERMENT = もろみ(米)
-		CASE 3
-			CALL LOST_ITEM("米こうじ", 1, 1)
-			VAR_FERMENT = もろみ(再醸仕込)
-		CASE 4
-			CALL LOST_ITEM("蒸留酒", 1, 1)
-			CALL LOST_ITEM("甘味材", 1, 1)
-			VAR_FERMENT = 三増酒
-		CASE 5
-			LOCAL = 0
-			CLEARLINE 5
-			RESTART
-		CASE 3
-	ENDSELECT
-ENDIF
-RETURN
+CALL BREWING_GUIDE_MIX_MENU
+RETURN RESULT
 
 ;酒虫の様子を見る
 @COM_ABLE450

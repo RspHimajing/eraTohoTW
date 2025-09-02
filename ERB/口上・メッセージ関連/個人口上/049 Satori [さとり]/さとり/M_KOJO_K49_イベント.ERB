@@ -1,4 +1,4 @@
-﻿[SKIPSTART]
+[SKIPSTART]
 eraTheWorld proto4.733用 さとりん口上
 あなたの能力も行為も全バレ状態の、ある意味一番難しい人
 本来は[プライド高い][一線越えない]の効果なんだろうけど、信頼が非常に上がりにくいのも内心を悟ってるからという事にしてみる
@@ -166,47 +166,65 @@ SETCOLOR 0xDB7093
 SIF FLAG:口上色
 	CALLFORM M_KOJO_COLOR_K49
 
-IF FIRSTTIME("UP01",0,49) && !GETBIT (CFLAG:49:1490,0)
-	PRINTL 一回限りの質問です
-	PRINTL キャラ崩壊あまえんぼさとりんモードは必要ですか？
-	PRINTL なお、この選択肢を取り消すことは出来ません、ご注意ください
-	CALL ASK_YN
-	IF !RESULT
-		PRINTL 特定条件下において、キャラ崩壊あまえんぼさとりんモードが発動します
-		PRINTL とある条件に置いて、甘えんぼさとりんモードは強制終了します
-		SETBIT CFLAG:49:1490,6
-	ENDIF
-	PRINTW
-ENDIF
-PRINTL 
-IF FIRSTTIME("UP02",0,49)
-	PRINTL さとりと恋人になってる場合、素質が変動します
-	IF TALENT:49:恋人
-		IF CFLAG:49:清い交際 && GETBIT (CFLAG:49:1490,6)
-			PRINTL 甘えんぼさとりんの際は、さらに素質が変動します
-			PRINTL 注意、甘えんぼさとりん終了時には、下記二種の素質は元の状態に復帰します
-			PRINTL 
-			PRINTL さとりは、[素直]を得た
-			TALENT:49:態度 = -1
-			PRINTL さとりは、[サド]を失った
-			TALENT:49:サド = 0
-		ENDIF
-		PRINTL 
-		PRINTL さとりは、[プライド高い]を失った
-		TALENT:49:プライド = 0
-		PRINT さとりは、
-		IF TALENT:MASTER:性別 == 2
-			TALENT:49:性別嗜好 = 0
-			PRINTL [男嫌い]を失った
-		ELSE
-			TALENT:49:性別嗜好 = -1
-			PRINTL [両刀]を得た
-		ENDIF
-	ENDIF
-	PRINTW
+IF TALENT:49:恋人 && FIRSTTIME("UP02",0,49)
+	CALL K49_TRAITCHANGE
 ENDIF
 RESETCOLOR
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K49
+CALL KOJO_OPTION_ITEM(@"[あまえんぼさとりん]モード: \@ GETBIT (CFLAG:49:1490,6) ? 有効 # 無効\@", 1, "onetime", !FIRSTTIME("UP01",1,49))
+
+;process the input portion
+@KOJO_OPTION_K49_RESULT_1
+CALL K49_AMASATORI
+
+@K49_AMASATORI()
+PRINTFORMDL 一回限りの質問です
+PRINTFORMDL キャラ崩壊あまえんぼさとりんモードは必要ですか？
+PRINTFORMDL なお、この選択肢を取り消すことは出来ません、ご注意ください
+PRINTFORMDL
+CALL ASK_YN
+IF !RESULT
+	PRINTFORMDL 特定条件下において、キャラ崩壊あまえんぼさとりんモードが発動します
+	PRINTFORMDL とある条件に置いて、甘えんぼさとりんモードは強制終了します
+	SETBIT CFLAG:49:1490,6
+ELSE
+	CLEARBIT CFLAG:49:1490,6
+ENDIF
+PRINTFORMDW
+CALLF FIRSTTIME("UP01",0,49)
+
+@K49_TRAITCHANGE
+PRINTL さとりと恋人になってる場合、素質が変動します
+IF TALENT:49:恋人
+	IF CFLAG:49:清い交際 && GETBIT (CFLAG:49:1490,6)
+		PRINTL 甘えんぼさとりんの際は、さらに素質が変動します
+		PRINTL 注意、甘えんぼさとりん終了時には、下記二種の素質は元の状態に復帰します
+		PRINTL 
+		PRINTL さとりは、[素直]を得た
+		TALENT:49:態度 = -1
+		PRINTL さとりは、[サド]を失った
+		TALENT:49:サド = 0
+	ENDIF
+	PRINTL 
+	PRINTL さとりは、[プライド高い]を失った
+	TALENT:49:プライド = 0
+	PRINT さとりは、
+	IF TALENT:MASTER:性別 == 2
+		TALENT:49:性別嗜好 = 0
+		PRINTL [男嫌い]を失った
+	ELSE
+		TALENT:49:性別嗜好 = -1
+		PRINTL [両刀]を得た
+	ENDIF
+ENDIF
+PRINTW
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -215,23 +233,7 @@ RETURN 1
 ;初対面、挨拶のタイミング
 ;TALENTの変更はここでどうぞ。
 ;経験の変更は齟齬が出る場合がありますので、CSVを修正し同梱する事を推奨します
-PRINTL 
-IF FIRSTTIME("UP01",0,49)
-	PRINTFORMDL 『一回限りの質問です』
-	PRINTFORMDL 『キャラ崩壊あまえんぼさとりんモードは必要ですか？』
-	PRINTFORMDL 『なお、この選択肢を取り消すことは出来ません、ご注意ください』
-	CALL ASK_YN
-	IF !RESULT
-		PRINTFORMDL 『特定条件下において、キャラ崩壊あまえんぼさとりんモードが発動します』
-		PRINTFORMDL 『それと、とある条件に置いて、甘えんぼさとりんモードは強制終了します』
-		SETBIT CFLAG:49:1490,6
-	ENDIF
-ENDIF
-PRINTL 
-PRINTL 
-PRINTL 
-PRINTL 
-PRINTW 
+
 ;周回用特殊（他のイベントとかでは基本触れない方向で
 IF FLAG:周回数
 	PRINTFORML 「……待ちなさい」
@@ -460,6 +462,15 @@ ELSE
 	PRINTFORML 「が、私の家族にその力で手を出した場合、覚悟してください」
 	PRINTFORMDW さとりの異様な迫力に、頷くことしか出来なかった
 ENDIF
+PRINTL 
+IF FIRSTTIME("UP01",0,49)
+	CALL K49_AMASATORI()
+ENDIF
+PRINTL 
+PRINTL 
+PRINTL 
+PRINTL 
+PRINTW 
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -2641,6 +2652,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+		SIF FLAG:時間停止
+			RETURN 1
 		PRINTFORMD さとりが
 		IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
 			CALL DRUNKER49(40)
@@ -2723,6 +2736,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
+		SIF FLAG:時間停止
+			RETURN 1
 		PRINTFORMD さとりが
 		IF (BASE:酒気 > (MAXBASE:酒気 / 10) * 4)
 			CALL DRUNKER49(42)
@@ -3840,6 +3855,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		SIF FLAG:時間停止
+			RETURN 0
 		IF GETBIT(CFLAG:1491,0)
 			IF 陥落状態() >= 4
 				IF 陥落状態() == 5

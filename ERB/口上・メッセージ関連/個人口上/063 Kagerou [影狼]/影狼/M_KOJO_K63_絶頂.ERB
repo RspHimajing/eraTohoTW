@@ -50,6 +50,7 @@ ENDIF
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
+CALL SET_KOJO_COLOR(63)
 IF NOWEX:MASTER:射精
 	IF FIRSTTIME("射精前兆")
 		PRINTFORMW （なんかビクビクしてる……これって、もしかして……）
@@ -74,7 +75,7 @@ IF NOWEX:MASTER:射精
 ENDIF
 ;合計絶頂数で分岐
 ;これだけではどの部位が絶頂したかは区別されないため、書き分けたければ任意で分岐を加筆されたし。
-IF LOCAL
+IF !FLAG:70 && LOCAL
 	IF SHIRAHU(TARGET)
 		TCVAR:361 = 1
 	ENDIF
@@ -124,6 +125,7 @@ IF TALENT:Ｂ感度 < 0 && NOWEX:Ｂ絶頂 >= 2
 	CALL COLORMESSAGE(@"【Ｂ鈍感】を失った",C_YELLOW,1)
 	TALENT:Ｂ感度 = 0
 ENDIF
+RESETCOLOR
 ;-------------------------------------------------
 ;奴隷の睡眠絶頂時の口上
 ;-------------------------------------------------
@@ -547,11 +549,14 @@ RETURN 1
 RETURN 0
 
 @M_KOJO_MESSAGE_PALAMCNG_A_K63_1(ARG)
+SIF FLAG:70
+	RETURN 1
 ;-------------------------------------------------
 ;膣内
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------------------------------------------
+CALL SET_KOJO_COLOR(63)
 IF FIRSTTIME("初膣内射精")
 	PRINTFORML （あ……中であったかいのが……)
 	CALL HPH_PRINT,@"（%CALLNAME:MASTER%の子種、出されてるのね…%CALLNAME:MASTER%と赤ちゃん、作ってるのね……HPH）","W"
@@ -629,10 +634,10 @@ IF NOWEX:MASTER:射精 > 1
 		ENDSELECT
 	ENDIF
 ELSEIF TALENT:63:自己愛 >= 0
-	SELECTCASE RAND:3
+	SELECTCASE RAND:1
 		CASE 0
-			PRINTFORML 「ふふ」
-			PRINTFORML 「一緒にイけると、通じ合ってる感じがして嬉しいわ」
+			PRINTFORML 「Fufu～」
+			PRINTFORML 「When we cum together, I get a pleasant feeling that we're getting more and more intimate with each other.」
 	ENDSELECT
 ENDIF
 WAIT
@@ -810,8 +815,11 @@ ENDIF
 RETURN 1
 
 @K63_抑圧削除
+CALL SET_KOJO_COLOR(63)
 ;あなたが大量射精した場合
 SIF NOWEX:MASTER:射精 <= 1
+	RETURN
+SIF FLAG:70 ;custom code
 	RETURN
 ;抑圧削除
 IF TALENT:63:自己愛 < 0 && ABL:63:欲望 >= 5
@@ -821,7 +829,8 @@ IF TALENT:63:自己愛 < 0 && ABL:63:欲望 >= 5
 	TALENT:63:自己愛 = 0
 	RETURN
 ENDIF
-IF NOWEX:TotalEX == 0 && TALENT:63:自己愛 >= 0
+IF NOWEX:63:TotalEX == 0 && TALENT:63:自己愛 >= 0
 	PRINTFORMW 「ふふ、%CALLNAME:MASTER%、すっごく気持ちよさそうな顔してる」
 	CALL HPH_PRINT,@"「次は私も気持ちよくしてね……HPH」","W"
 ENDIF
+RESETCOLOR

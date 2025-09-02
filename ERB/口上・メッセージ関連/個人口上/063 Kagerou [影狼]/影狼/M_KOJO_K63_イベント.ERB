@@ -127,42 +127,55 @@ SETCOLOR 0xe35858
 
 
 CFLAG:63:性格傾向 = 4
-IF !CFLAG:63:1003
-	PRINTFORML 口上に合わせて素質を変更しますか？
-	PRINTFORML 【気丈】【Ａ敏感】を失い、【抑圧】【貞操観念】【習得遅い】【恥じらい】【献身的】【音痴】【一線越えない】【Ｍ敏感】【Ｂ鈍感】を得ます。
-	PRINTFORML （【抑圧】【Ｂ鈍感】は特定条件で消失します）
-	CALL ASK_M("変更する",1,"変更しない",1,"保留（次回アップデート時再度選択）",1)
-	SELECTCASE RESULT
-		CASE 0
-			PRINTFORMW 変更を行います
-			CFLAG:63:1003 = 1
-			TALENT:63:度胸 = 0
-			TALENT:63:態度 = -1
-			TALENT:63:貞操 = 1
-			TALENT:63:一線越えない = 1
-			TALENT:63:習得速度 = -1
-			TALENT:63:羞恥心 = 1
-			TALENT:63:献身的 = 1
-			TALENT:63:音感 = -1
-			TALENT:63:Ｍ感度 = 1
-			TALENT:63:Ａ感度 = 0
-			TALENT:63:Ｂ感度 = -1
-			TALENT:63:自己愛 = -1
-		CASE 1
-			PRINTFORMW 変更しません
-			CFLAG:63:1003 = 1
-		CASE 2
-			PRINTFORMW 保留します
-	ENDSELECT
-ENDIF
 
-PRINTFORML 一部イベントで画像を表示しますか？
+RETURN 1
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K63
+CALL KOJO_OPTION_ITEM(@"口上推奨素質: \@ TALENT:63:度胸 == 0 ? ON # OFF \@", 1, "onetime", CFLAG:63:1003)
+CALL KOJO_OPTION_ITEM(@"イベントで画像表示: \@ CFLAG:63:1008 ? ON # OFF \@", 2)
+
+;process the input portion
+@KOJO_OPTION_K63_RESULT_1
+PRINTFORMDL 【%GET_TALENTNAME(10, 1)%】 【%GET_TALENTNAME(103, -1)%】を失い、
+PRINTFORMDL 【%GET_TALENTNAME(31, -1)%】 【%GET_TALENTNAME(30, 1)%】 【%GET_TALENTNAME(50, -1)%】 【%GET_TALENTNAME(33, 1)%】
+PRINTFORMDL 【%GET_TALENTNAME(62, 1)%】 【%GET_TALENTNAME(162, -1)%】 【%GET_TALENTNAME(25, 1)%】 【%GET_TALENTNAME(106, 1)%】 【%GET_TALENTNAME(104, -1)%】を得ます。
+PRINTFORMDL （【%GET_TALENTNAME(31, -1)%】 【%GET_TALENTNAME(104, -1)%】は特定条件で消失します）
+CALL ASK_M("変更する",1,"変更しない",1,"保留",1)
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMDW 変更を行います
+		CFLAG:63:1003 = 1
+		TALENT:63:度胸 = 0
+		TALENT:63:態度 = -1
+		TALENT:63:貞操 = 1
+		TALENT:63:一線越えない = 1
+		TALENT:63:習得速度 = -1
+		TALENT:63:羞恥心 = 1
+		TALENT:63:献身的 = 1
+		TALENT:63:音感 = -1
+		TALENT:63:Ｍ感度 = 1
+		TALENT:63:Ａ感度 = 0
+		TALENT:63:Ｂ感度 = -1
+		TALENT:63:自己愛 = -1
+	CASE 1
+		PRINTFORMDW 変更しません
+		CFLAG:63:1003 = 2
+	CASE 2
+		PRINTFORMDW 保留します
+ENDSELECT
+
+@KOJO_OPTION_K63_RESULT_2
+PRINTFORMDL 一部イベントで画像を表示しますか？
 CALL ASK_YN
 IF !RESULT
-	PRINTFORML 画像表示します
+	PRINTFORMDL 画像表示します
 	CFLAG:63:1008 = 1
 ELSE
-	PRINTFORML 画像表示しません
+	PRINTFORMDL 画像表示しません
 	CFLAG:63:1008 = 0
 ENDIF
 
@@ -276,8 +289,7 @@ IF LOCAL && !FLAG:70 && TALENT:恋慕
 	PRINTFORMW 「お願いがあるの…聞いてくれるかしら……」
 	PRINTFORMW 「目を瞑って……」
 	PRINTL 
-	PRINTL [0]瞑る [1]やだ
-	INPUT
+	CALL ASK_YN("瞑る", "やだ")
 	IF !RESULT
 		PRINTFORMW ――耳元で囁くように言葉を紡ぐ
 		PRINTL
@@ -380,8 +392,7 @@ IF LOCAL && !FLAG:70 && TALENT:恋慕
 		PRINTFORMW 「ありがとう、%CALLNAME:MASTER%…ありがとう……」
 		PRINTFORMW 「これから…これからもよろしくね、%CALLNAME:MASTER%…♪」
 		;告白時に経験が入らないのは納得いかないので
-		EXP:キス経験 ++
-		EXP:MASTER:キス経験 ++
+		CALL MUTUAL_KISS(TARGET, 1, 0)
 		EXP:愛情経験 += 10
 		RETURN 1
 	ENDIF
@@ -467,9 +478,8 @@ RETURN 1
 ;━━━━━━━━━━━━━━━━━━━━━━━━━━
 ;@KAGEROU_ESCAPE
 ;PRINTW 影狼は慌ててどこかへ去って行った…
-;CFLAG:63:現在位置 = 99
-;CFLAG:63:同室 = 0
-;RETURN 1
+;CALL RUNOFF(63)
+
 ;----------------------------------------------------
 ;━━━━━━━━━━━━━━━━━━━━━━━━━━
 ;==================================================
@@ -495,7 +505,7 @@ LOCAL = 1
 	;-------------------------------------------------
 ;1,2はまとめる 
 ;挨拶は一回だけ
-IF LOCAL && !FLAG:70 && LOCAL:1 && (ARG == 1 || ARG == 2) && !TCVAR:350
+IF LOCAL && !FLAG:70 && LOCAL:1 && (ARG == 1 || ARG == 2 || ARG == 6) && !TCVAR:350
 	;住み込み
 	IF FLAG:住み込みキャラ == 63
 		;満月の日
@@ -1505,6 +1515,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
+		SIF CFLAG:睡眠
+			RETURN 0
 		IF TALENT:自己愛 == 0 && EXP:愛情経験 >= 300 && ABL:親密 >= 15
 			PRINTFORMW 「ふふ。こういうのっていいわね」
 			PRINTFORMW 「ほら、私は狼女で、%CALLNAME:MASTER%は外来人のオスで、全然違うでしょ？」
@@ -1591,8 +1603,8 @@ IF LOCAL
 					PRINTFORMW ビクンと小さく跳ねた
 				ENDIF			
 				CALL JUEL_UP_SPECIAL([[影狼]],"恭順","奉仕精神",2,1)
-				EXP:精液経験 ++
-				EXP:口淫経験 ++
+				CALL AddEXP("精液経験", TARGET, 1)
+				CALL AddEXP("口淫経験", TARGET, 1)
 			ENDIF
 			RETURN 1
 		ENDIF

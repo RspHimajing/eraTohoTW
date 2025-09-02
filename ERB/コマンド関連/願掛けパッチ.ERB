@@ -86,7 +86,7 @@ RETURNF バフ可能個所数
 
 @SHOW_CHALALIST
 SIF FLAG:並び替え
-	CALL CHARASORT_EX
+	CALLF CHARASORT_EX
 FOR LOCAL:1, 1, EX_CHARANUM
 	IF FLAG:並び替え
 		LOCAL = RESULT:(LOCAL:1)
@@ -131,9 +131,9 @@ SELECTCASE ARG:1
 		必要枚数 = 3
 ENDSELECT
 
-PRINTL 頭の中に声が響く…
-PRINTW ((その望み叶えたくば、贄を捧げよ…))
-PRINTFORMW ((%CALLNAME:ARG%のパンツを{必要枚数}枚捧げよ……))
+PRINTFORML 頭の中に声が響く…
+CALL COLORMESSAGE(@"((その望み叶えたくば、贄を捧げよ…))",C_YELLOW,2,1)
+CALL COLORMESSAGE(@"((%CALLNAME:ARG%のパンツを{必要枚数}枚捧げよ……))",C_YELLOW,2,1)
 PRINTFORM 現在%CALLNAME:ARG%のパンツを
 IF !種類数
 	PRINTL 一枚も持っていない
@@ -223,8 +223,8 @@ IF RESULT == 1
 		CALL COLORMESSAGE(@"%CALLNAME:ARG%の優越の珠が0になった",C_YELLOW,2,1)
 	ENDIF
 	IF ARG:1 == 6
-		PRINTFORML ((その娘への情と祈りを欠かすべからず))
-		PRINTFORMW ((さすればいずれ願いは成就しよう……))
+		CALL COLORMESSAGE(@"((その娘への情と祈りを欠かすべからず))",C_YELLOW,1,1)
+		CALL COLORMESSAGE(@"((さすればいずれ願いは成就しよう……))",C_YELLOW,2,1)
 	ELSEIF ARG:1 == 2 && !GANKAKE_1(ARG)
 		PRINTW
 		PRINTW …
@@ -234,7 +234,7 @@ IF RESULT == 1
 		PRINTFORML おぱんつ様にも%CALLNAME:ARG%はこれ以上エッチにできないようだ……
 		RETURN -1
 	ELSE
-		PRINTW ((汝の願いは成就せり……))
+		CALL COLORMESSAGE(@"((汝の願いは成就せり……))",C_YELLOW,2,1)
 	ENDIF
 	PRINTFORML %CALLNAME:MASTER%はおぱんつ様への敬神の念をあらたにした
 	RETURN 0
@@ -242,38 +242,45 @@ ELSE
 	RETURN -1
 ENDIF
 
-@PINK_WIND
-#DIM 供物
-#DIM 捧げる枚数
-#DIM 総数
+@PINK_WIND(NATURAL_OCCURENCE = 1) ;arg = 1 natural occurence, 0 - wish
+#DIM NATURAL_OCCURENCE
+#DIM DYNAMIC 供物
+#DIM DYNAMIC 捧げる枚数
+#DIM DYNAMIC 総数
 #DIM HIT
-捧げる枚数 = 0
-総数 = 0
-DO
-	IF FLAG:パンツ輸送 == 0
-		供物 = 0
-		BREAK
-	ENDIF
-	PRINTFORML 供物として手持ちパンツを追加で捧げますか？
-	CALL ASK_M("しない", 1, "捧げる", 1, "手持ちパンツ確認", 1)
-	SELECTCASE RESULT
-		CASE 0, 1
-			供物 = RESULT
+IF !NATURAL_OCCURENCE
+	DO
+		IF FLAG:パンツ輸送 == 0
+			供物 = 0
 			BREAK
-		CASE 2
-			CALL SHOW_HAVE_COLLECTION()
-			PRINTL 
-	ENDSELECT
-LOOP 1
+		ENDIF
+		PRINTFORML 供物として手持ちパンツを追加で捧げますか？
+		CALL ASK_M("しない", 1, "捧げる", 1, "手持ちパンツ確認", 1)
+		SELECTCASE RESULT
+			CASE 0, 1
+				供物 = RESULT
+				BREAK
+			CASE 2
+				CALL SHOW_HAVE_COLLECTION()
+				PRINTL 
+		ENDSELECT
+	LOOP 1
+ENDIF
 SETCOLOR 255,100,255
 FONTBOLD
 PRINTFORMW 幻想郷に桃色の風が吹いた！
 FOR LOCAL,1,CHARANUM
+	SIF CFLAG:LOCAL:出禁
+		CONTINUE
 	IF 供物
 		CALL CHECK_COLLECTION(LOCAL, 1)
 		捧げる枚数 = RESULT
 	ENDIF
-	HIT = !RAND:15
+	IF !NATURAL_OCCURENCE
+		HIT = !RAND:15
+	ELSE
+		HIT = !RAND:8 && !TALENT:LOCAL:妊娠
+	ENDIF
 	;供物を捧げることにより元の持ち主に桃色の風を確定で当てる
 	IF HIT || (供物 && 捧げる枚数 > 0)
 		IF 供物
@@ -296,21 +303,23 @@ FOR LOCAL,1,CHARANUM
 		PRINTFORML 桃色の風を浴びた%CALLNAME:LOCAL%はおかしな気分になった…
 		CFLAG:LOCAL:溜まってる度 += LIMIT((10 + RAND:20 + RAND:20 + RAND:20) * ABL:LOCAL:欲望,200,1000)
 		;捧げてかつ、くすねてはいていない場合追加効果あってもよさげ？
-
-		TCVAR:LOCAL:願掛け桃色の風 = 1
+		SIF !TALENT:LOCAL:人形 ;universal effect instead of 願掛け桃色の風
+			TCVAR:LOCAL:発情 = 1
 	ENDIF
 NEXT
 RESETCOLOR
 FONTREGULAR
-PRINTW ((汝の願いは成就せり……))
-IF 供物
-	PRINTFORML 気付くと供物として捧げたパンツは消え去っていて
-	;VARSET PANTS_TEMP
-	;FLAG:パンツ輸送 = 0
-	CALL CLEAR_HAVE_COLLECTION()
+IF !NATURAL_OCCURENCE
+	IF 供物
+		PRINTFORML 気付くと供物として捧げたパンツは消え去っていて
+		;VARSET PANTS_TEMP
+		;FLAG:パンツ輸送 = 0
+		CALL CLEAR_HAVE_COLLECTION()
+	ENDIF
+	CALL COLORMESSAGE(@"((汝の願いは成就せり……))",C_YELLOW,2,1)
+	PRINTFORML %CALLNAME:MASTER%はおぱんつ様への敬神の念をあらたにした
+	FLAG:篤信 += (1 + 総数)
 ENDIF
-PRINTFORML %CALLNAME:MASTER%はおぱんつ様への敬神の念をあらたにした
-FLAG:篤信 += (1 + 総数)
 
 @DOWSING_PANTS
 #DIM CHK_SLOT
@@ -323,6 +332,14 @@ FOR CHK_SLOT, 1, 6
 	SIF !GETBIT(CAN_DOWSING(), CHK_SLOT)
 		CONTINUE
 	CHARA = 0
+	HIT = 0
+	LOCALS = 依頼 %TOFULL(TOSTR(CHK_SLOT))%　＜%STR_DATA_IRAI(IRAI_SLOT:CHK_SLOT, "依頼名", IRAI_ID_TO_CLIENT(IRAI_SLOT:CHK_SLOT))%＞
+	FOR LOCAL, 0, 5
+		REUSELASTLINE %LOCALS%%"." * LOCAL%
+		TWAIT 150, 1
+	NEXT
+	PRINTFORML %LOCALS%
+	
 	SELECTCASE IRAI_SLOT_TO_TASKNAME(CHK_SLOT)
 	CASE "捜索（人物）"
 		CHARA = IRAI_SLOT_TO_PERSON(CHK_SLOT)
@@ -339,6 +356,8 @@ FOR CHK_SLOT, 1, 6
 				HIT = 1
 			ENDIF
 		ENDIF
+		SIF HIT
+			IRAI_EX:CHK_SLOT = CHARA
 	CASE "捜索（場所）"
 		;自宅があるキャラを抽出
 		FOR CHARA, 1, CHARANUM
@@ -360,12 +379,14 @@ FOR CHK_SLOT, 1, 6
 				ENDIF
 			ENDIF
 		NEXT
+		SIF HIT
+			IRAI_EX:CHK_SLOT = IRAI_SLOT_TO_PLACE(CHK_SLOT) + 5000
 	CASEELSE
 		CONTINUE
 	ENDSELECT
+	SIF !HIT
+		PRINTFORMW ……しかし祈りは届かなかった
 NEXT
-SIF !HIT
-	PRINTFORMW ……しかし祈りは届かなかった
 
 @DOWSING_PANTS_MESSAGE(CHARA, HAND)
 #DIM CHARA

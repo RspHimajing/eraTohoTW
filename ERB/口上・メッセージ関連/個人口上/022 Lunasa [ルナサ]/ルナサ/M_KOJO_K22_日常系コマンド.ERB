@@ -582,6 +582,9 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF TFLAG:194 || TFLAG:押し倒せない || !SHIRAHU(TARGET)
+		RETURN 1
+	
 	IF FLAG:70
 	
 	ELSEIF TCVAR:抱き寄せ初回
@@ -837,8 +840,7 @@ IF LOCAL
 			PRINTFORM 、%CALLNAME:MASTER%
 			IF !TALENT:MASTER:キス未経験 && !TALENT:キス未経験
 				PRINTFORML …ちゅ」
-				EXP:キス経験 ++
-				EXP:PLAYER:キス経験 ++
+				CALL MUTUAL_KISS
 			ELSE
 				PRINTFORML 」
 			ENDIF
@@ -895,8 +897,7 @@ IF LOCAL
 		PRINTFORM 「いってらっしゃい
 		IF !TALENT:MASTER:キス未経験 && !TALENT:キス未経験
 			PRINTFORMW 。…ちゅ」
-			EXP:キス経験 ++
-			EXP:PLAYER:キス経験 ++
+			CALL MUTUAL_KISS
 		ELSE
 			PRINTFORMW 」
 		ENDIF
@@ -924,6 +925,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF CFLAG:睡眠
+		RETURN 0
 	IF FLAG:70
 	ELSEIF TFLAG:193 == 0
 		PRINTFORMW 「貴方本当は妖怪だったりしない？」
@@ -971,6 +974,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	IF ABL:MASTER:教養 > ABL:教養
 		PRINTFORML 「お茶、淹れてくる」
 		PRINTFORMW 「まだ教えて欲しいことがあるの。付き合ってくれる？」
@@ -998,6 +1003,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	IF TFLAG:194 >= 100
 		PRINTFORMW 「本当に食べていいものなの？」
 	ELSEIF TFLAG:194 == 3

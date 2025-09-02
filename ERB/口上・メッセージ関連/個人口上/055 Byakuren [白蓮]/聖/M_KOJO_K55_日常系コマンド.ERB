@@ -109,7 +109,7 @@ IF LOCAL
 			ENDIF
 		;成功
 		ELSEIF TFLAG:193 == 1
-			IF CFLAG:行動 == 5
+			IF CFLAG:行動 == 5 && !INRANGE(CFLAG:職種, 48, 51)
 				PRINTFORML 「ふふ、%CALLNAME:MASTER%とお話しするのは楽しいですね」
 				PRINTFORMW 「仕事中でなければ、お話の続きといきたいところですが…」
 			ELSE
@@ -223,7 +223,7 @@ IF LOCAL
 					ENDSELECT
 				ENDIF 
 			;仕事中
-			ELSEIF CFLAG:行動 == 5
+			ELSEIF CFLAG:行動 == 5 && !INRANGE(CFLAG:職種, 48, 51)
 				IF RAND:2 == 0
 					PRINTFORML 「こうやって仕事の合間にお話をするのも、気晴らしになっていいわね」
 					PRINTFORMW 「……手伝ってもらえるのが一番嬉しいのだけれど」
@@ -578,7 +578,7 @@ CFLAG:1211 = 0
 				IF TIME:0 >= 240 && TIME:0 <= 300
 					PRINTFORML 「起き抜けにとびきり美味しいお茶を頂く…これも一つの幸せですね」
 					PRINTFORMW 「ありがとう、%CALLNAME:MASTER%」
-				ELSEIF CFLAG:行動 == 5
+				ELSEIF CFLAG:行動 == 5 && !INRANGE(CFLAG:職種, 48, 51)
 					PRINTFORML 「ああ。美味しいわ、%CALLNAME:MASTER%」
 					PRINTFORMW 「なんだか元気が出てきました。残りも頑張らないといけませんね」
 				ELSE
@@ -602,7 +602,7 @@ CFLAG:1211 = 0
 				ELSEIF PREVCOM == 414 || PREVCOM == 415
 					PRINTFORML 「食後のお茶ですか？ありがとうございます」
 					PRINTFORMW 「んん…美味しい。本当に、有り難い人ね」
-				ELSEIF CFLAG:行動 == 5
+				ELSEIF CFLAG:行動 == 5 && !INRANGE(CFLAG:職種, 48, 51)
 					IF RAND:2 ==0
 						PRINTFORMW 「ありがとう、%CALLNAME:MASTER%。今手が離せなかったから、ちょうどいいわ」
 					ELSE
@@ -1127,7 +1127,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K55_308_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF CFLAG:睡眠
@@ -1697,6 +1697,8 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL && TFLAG:194 == 0
+	SIF TFLAG:194 || TFLAG:押し倒せない || !SHIRAHU(TARGET) || FLAG:70
+		RETURN 1
 	;初めて
 	IF CFLAG:1350 == 0
 		;MASTERが押し倒された経験あり

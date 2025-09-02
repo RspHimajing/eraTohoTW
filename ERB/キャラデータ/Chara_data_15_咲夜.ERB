@@ -59,6 +59,8 @@ CASE "普段着：ワンピース"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "エプロンドレス"))
 CASE "普段着：その他１"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "リボン"))
+CASE "普段着：その他２"
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "ナイフ"))
 
 CASE "固有下着形容詞"
 	CALLF MAKE_STR(V_NAME, "ガーター付きの上品な")
@@ -149,6 +151,53 @@ IF CFLAG:CHARA:差し替え適用 == 2 && FLAG:立ち絵種類
 	IF CFLAG:CHARA:衣装一時変更 == 55 || (CFLAG:CHARA:基本服装セット == 55 && CFLAG:CHARA:衣装一時変更==0)
 		SIF !CHECK_NUDE(CHARA)
 			RESULTS = _バニー
+	ENDIF
+ELSEIF CFLAG:CHARA:差し替え適用 == 3
+	IF CHECK_NUDE(CHARA)
+		;裸
+		IF FLAG:立ち絵種類
+			;顔絵
+		ELSE
+			;立ち絵
+		ENDIF
+	ELSE
+		;服
+		IF FLAG:立ち絵種類
+			;顔絵
+				IF CHECK_CLO("bra_visible", CHARA)
+					RESULTS = _下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF INRANGE(CFLAG:CHARA:現在位置, 200, 297)
+					RESULTS = _人里
+			ENDIF
+		ELSE
+			;立ち絵
+				IF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ != 0
+					RESULTS = _下着
+				ELSEIF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ == 0
+					RESULTS = _ノーパン下着
+				{
+				ELSEIF (!EQUIP:CHARA:上半身上着１ && !EQUIP:CHARA:上半身上着２ && !EQUIP:CHARA:外衣 &&
+            			!EQUIP:CHARA:着物 && !EQUIP:CHARA:ワンピース &&
+						!EQUIP:CHARA:レオタード && !EQUIP:CHARA:ボディースーツ) &&
+						EQUIP:CHARA:下半身下着２ != 0
+				}
+					RESULTS = _ノーブラ下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF INRANGE(CFLAG:CHARA:現在位置, 200, 297)
+					RESULTS = _人里
+			ENDIF
+		ENDIF
 	ENDIF
 ELSE
 	;通常画像
@@ -274,7 +323,7 @@ IF CFLAG:CHARA:差し替え適用
 	ELSE
 		;立ち絵
 	ENDIF
-	SIF INRANGE(CFLAG:CHARA:現在位置, 200, 297)
+	SIF INRANGE(CFLAG:CHARA:現在位置, 200, 297) && CFLAG:CHARA:差し替え適用 != 3
 		RESULTS = _人里
 ELSE
 	;通常画像
@@ -297,6 +346,13 @@ IF CFLAG:CHARA:差し替え適用
 	;差し替え画像
 	IF FLAG:立ち絵種類
 		;顔絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 3)
+			IF INRANGE(CFLAG:CHARA:現在位置, 200, 297) && !CHECK_NUDE(CHARA)
+				RESULTS = 人里
+			ENDIF
+		ELSE
+
+		ENDIF
 	ELSE
 		;立ち絵
 	ENDIF
@@ -324,6 +380,11 @@ IF CFLAG:CHARA:差し替え適用
 	;差し替え画像
 	IF FLAG:立ち絵種類
 		;顔絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 3)
+			IF INRANGE(CFLAG:CHARA:現在位置, 200, 297) && !CHECK_NUDE(CHARA)
+				RESULTS = 人里
+			ENDIF
+		ENDIF
 	ELSE
 		;立ち絵
 	ENDIF
@@ -351,6 +412,15 @@ IF CFLAG:CHARA:差し替え適用
 	;差し替え画像
 	IF FLAG:立ち絵種類
 		;顔絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 3)
+			IF INRANGE(CFLAG:CHARA:現在位置, 200, 297)
+				IF CHECK_NUDE(CHARA)
+					RESULTS = 人里裸
+				ELSE
+					RESULTS = 人里
+				ENDIF
+			ENDIF
+		ENDIF
 	ELSE
 		;立ち絵
 	ENDIF

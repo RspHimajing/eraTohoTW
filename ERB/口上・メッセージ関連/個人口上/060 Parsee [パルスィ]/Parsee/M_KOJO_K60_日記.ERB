@@ -114,15 +114,10 @@ SIF CFLAG:K60EN_PARSEE_STARTING_VIRGINITY
 CALL M_KOJO_DIARYSETTING_K60(3)
 CALL M_KOJO_DIARYSETTING_K60(4)
 CALL M_KOJO_DIARYSETTING_K60(5)
-CALL M_KOJO_DIARYSETTING_K60(20)
 
 ;"Sometimes I wonder who I really am" (Req: 100+ Favor)
 SIF CFLAG:[[パルスィ]]:好感度 >= 100
 	CALL M_KOJO_DIARYSETTING_K60(6)
-
-;"I don't know what I believe anymore" (Req: 200+ Favor)
-SIF CFLAG:[[パルスィ]]:好感度 >= 200
-	CALL M_KOJO_DIARYSETTING_K60(7)
 
 ;Parsee doesn't like her paintings (Req: 300+ Favor)
 SIF CFLAG:[[パルスィ]]:好感度 >= 300
@@ -135,10 +130,6 @@ SIF CFLAG:[[パルスィ]]:好感度 >= 300 && ABL:[[パルスィ]]:親密 >= 10
 ;Parsee befriends the player (Req: 500+ Favor)
 SIF CFLAG:[[パルスィ]]:好感度 >= 500
 	CALL M_KOJO_DIARYSETTING_K60(8)
-
-;Parsee can't think of anything to write about (Req: 750+ Favor)
-SIF CFLAG:[[パルスィ]]:好感度 >= 750
-	CALL M_KOJO_DIARYSETTING_K60(19)
 
 ;Parsee is jealous of the player (Req: 1000+ Favor)
 SIF CFLAG:[[パルスィ]]:好感度 >= 1000
@@ -161,7 +152,7 @@ SIF CFLAG:[[パルスィ]]:K60EN_PARSEE_CRYING_AT_THE_TAVERN > 0
 	CALL M_KOJO_DIARYSETTING_K60(13)
 
 ;Parsee hates herself for melting down at you (Req: seeing Parsee's meltdown scene after you tried to push her down)
-SIF !FIRSTTIME("ParseeTooJealousForSex", 1)
+SIF CFLAG:[[パルスィ]]:K60EN_PARSEE_MELTDOWN
 	CALL M_KOJO_DIARYSETTING_K60(17)
 
 ;Parsee lost her virginity to the player
@@ -172,6 +163,14 @@ SIF CFLAG:K60EN_PARSEE_STARTING_VIRGINITY && !THINKS_IS_VIRGIN([[パルスィ]])
 SIF GROUPMATCH(K60_ATTITUDE(), 0, 1) && (CFLAG:[[パルスィ]]:既成事実 & 合意_うふふ)
 	CALL M_KOJO_DIARYSETTING_K60(15)
 
+;Parsee got cucked
+SIF !FIRSTTIME("ParseeNTRed", 1)
+	CALL M_KOJO_DIARYSETTING_K60(20)
+
+;Parsee doesn't want to be in a harem
+SIF LOVER_COUNT() > 1 && TALENT:[[パルスィ]]:恋人
+	CALL M_KOJO_DIARYSETTING_K60(21)
+	
 ; Ideas, stolen from Seija's diary
 ; ;汎用
 ; ;6:@First meeting
@@ -306,7 +305,7 @@ SELECTCASE PAGENUM
 	CASE 1
 		PRINTFORML Well, I finally did it. I bought myself a diary.
 		PRINTFORML Although I suppose it's more like a journal. What would I even write in a normal diary?
-		PRINTFORML 「Nothing much happened on the bridge today. Went out drinking with Yuugi.\@ CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1 ?  Wanted to confess to her but didn't.#\@」
+		PRINTFORML 「Nothing much happened on the bridge today. Went out drinking with Yuugi.%COND_STR(@" Wanted to confess to her but didn't.", CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1)%」
 		PRINTFORML 「Saw a bunch of people I was jealous of. Went home and seethed for a while. Paruparuparuparu.」
 		PRINTFORML 「I hate myself.」
 		PRINTFORML It would just be the same things over and over. No, I'm going to use this to blow off steam.
@@ -325,7 +324,7 @@ SELECTCASE PAGENUM
 		PRINTFORML Never mind hundreds of years old, Lady Yakumo is older than Gensokyo itself. There's no way she hasn't slept with someone at least once.
 		PRINTFORML I have excuses, of course.
 		PRINTFORML First I was too busy with my job for romance, and then nobody came across my bridge for me to flirt with...
-		PRINTFORML But I can't lie to myself forever. I could have looked for love in the Old Capital. \@ CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1 ? Maybe I could've even grown a spine and confessed to Yuugi. #\@
+		PRINTFORML But I can't lie to myself forever. I could have looked for love in the Old Capital.%COND_STR(@" Maybe I could've even grown a spine and confessed to Yuugi.", CFLAG:[[パルスィ]]:K60ENC_SETTING_YUUPARU_CRUSH == 1)%
 		PRINTFORML I could have. But I didn't even try. I was too afraid of rejection.
 		PRINTFORML Just thinking about someone trying to touch me makes me freeze up.
 		PRINTFORML What if they hate it? What if they recoil in disgust as soon as they touch my skin?
@@ -399,22 +398,6 @@ SELECTCASE PAGENUM
 		PRINTFORML I don't know. I don't want to think about those days. I don't want to think about what I've lost.
 		PRINTFORML I'm already jealous of everyone and everything. I don't think I could handle being jealous of myself.
 
-	CASE 7
-		PRINTFORML I don't know what I believe anymore.
-		PRINTFORML I recite a creed five times a day that says I'm a Zoroastrian and a worshipper of Lord Ohrmazd... but am I really?
-		PRINTFORML I don't remember the last time he spoke to me. Did he ever speak to me at all?
-		PRINTFORML Ever since I came to this land, I've seen plenty of "gods", and even a Christian angel, but no izad-ha.
-		PRINTFORML I suppose that might be a good thing. Gensokyo is a refuge for those that have been forgotten.
-		PRINTFORML And how could the true god and his angels ever be forgotten?
-		PRINTFORML I know this, but I can't help but doubt.
-		PRINTFORML The main thing that keeps me going is stubbornness, really.
-		PRINTFORML Becoming a Taoist or a Shinto practitioner would be an admission that I've been living a lie for centuries.
-		PRINTFORML And it would be an act of betrayal.
-		PRINTFORML The Parsis fled to India from Persia to escape persecution, even though they could have just abandoned their faith.
-		PRINTFORML How can I abandon mine?
-		PRINTFORML I wish there was a dastet I could talk to about these things, but I'm the only Zoroastrian in Gensokyo.
-		PRINTFORML The only way I would ever be able to speak to one is to bribe the gap hag to take me to the Outside World and back again...
-		PRINTFORML And I don't have anything to bribe her with. Only mediocre paintings and empty sake bottles.
 
 	CASE 8
 		PRINTFORML Damn it, it happened again.
@@ -644,34 +627,66 @@ SELECTCASE PAGENUM
 		PRINTFORML More likely, it'll become one of those laughingstocks that nobody will be willing to admit they liked.
 		PRINTFORML And I'll be stuck, churning out mediocre work, too jealous and not talented enough to improve.
 
-	CASE 19
-		PRINTFORML Pathetic. Absolutely pathetic.
-		PRINTFORML The only thing worse than feeling empty inside is when you can't even find a way to let it out.
-		PRINTFORML I would paint, but I can't think of anything I haven't already painted.
-		PRINTFORML I would write, but these are the only words I can find.
-		PRINTFORML The only good thing about being an emotionally unstable mess is that sometimes I can channel my pain into my art.
-		PRINTFORML And sometimes, if I'm really lucky, I can look back at what I painted a few weeks later and think to myself:
-		PRINTFORML "This is pretty good. Maybe I'm not completely talentless after all."
-		PRINTFORML But now I don't even have that to turn to.
-		PRINTFORML At least there's alcohol. Lord Ohrmazd abandoned me, the Parsis abandoned me, the Ministry abandoned me...
-		PRINTFORML But the bottle will never abandon me. No matter how bad my life gets, I can always take solace in her arms.
+	; CASE 19
+	; 	PRINTFORML %CALLNAME:MASTER% walked in on me... pleasuring myself today.
+	; 	SELECTCASE K60_ATTITUDE()
+	; 		CASE 0
+	; 			PRINTFORML I was embarrassed at first, but then I remembered that %HES_SHES(MASTER)% seen me naked before.
+	; 			PRINTFORML And then I remembered that I was only doing this because %CALLNAME:MASTER% hasn't made love to me in a while.
+	; 			PRINTFORML So I got angry and told %HIM_HER(MASTER)% to fix the problem.
+	; 		CASE 1
+	; 			PRINTFORML I was glad to see %HIM_HER(MASTER)%. Why fantasize about making love to %CALLNAME:MASTER% when you can have the real thing?
+	; 		CASE 2
+	; 			PRINTFORML That degenerate... who just barges into someone's room without knocking?!
+	; 			CALL PRINT_STRL, @"「And what made it even worse is that I was masturbating to @ITALIC@%HIM_HER(MASTER)%@...」"
+	; 		CASE 3
+	; 			IF TALENT:TARGET:恋慕 || MARK:TARGET:快楽刻印 == 3
+	; 				CALL PRINT_STRL, @"「And what made it even worse is that I was masturbating to @ITALIC@%HIM_HER(MASTER)%@...」"
+	; 			ELSE
+	; 				PRINTFORML That degenerate... who just barges into someone's room without knocking?!
+	; 			ENDIF
+	; 	ENDSELECT
 
 	CASE 20
-		PRINTFORML %CALLNAME:84% got mad at me today.
-		PRINTFORML We were just chatting, and %HE_SHE(84)% mentioned some repairs %HE_SHE(84)% was doing on the Moriya Shrine.
-		PRINTFORML I made some disparaging remark about div-ha, and %HE_SHE(84)% responded with "Do you have to talk about how Zoroastrian you are all the time?!"
-		PRINTFORML %HE_SHE(84,1)% apologized, and we changed the subject, but %HE_SHE(84)% had a point.
-		PRINTFORML Why do I talk about Zoroastrianism and Persian and Gujarati culture all the time?
-		PRINTFORML Well... part of it is because it annoys people.
-		PRINTFORML I want people to stay away from me. I don't like people because I'm always jealous of them, and they shouldn't like me because...
-		PRINTFORML Where do I begin? Everyone's better off leaving me alone.
-		PRINTFORML But that's not the only reason. I do it as a way of asserting my identity.
-		PRINTFORML I'm the only Zoroastrian in Gensokyo. I'm the only Persian in Gensokyo. And I'm the only former yazata in Gensokyo.
-		PRINTFORML I've lost everything I used to have. My bridge, my old home... even my species. All of it has been stripped from me over the years.
-		PRINTFORML My faith and my culture are the only remnants of my old life. If I lose them... I won't know who I am any longer.
-		PRINTFORML Even worse, it'll mean I've accepted who I am now. A bitter, broken hashihime with no purpose and no future.
-		PRINTFORML And that's why I cling to them, no matter how much it annoys the people around me or how pretentious I come off.
-		PRINTFORML I'd rather be pretentious than be nothing.
+		PRINTFORML I'm not actually mad at %CALLNAME:MASTER%.
+		PRINTFORML Yes, %HE_SHE(MASTER)% cheated on me. But when I saw that light in %HIS_HER(MASTER)% eyes as %HE_SHE(MASTER)% laughed and flirted and held hands with that woman...
+		PRINTFORML I knew %HE_SHE(MASTER)% made the right choice.
+		PRINTFORML I know very well that I've been a terrible girlfriend.
+		PRINTFORML Even after %CALLNAME:MASTER% chose to look past how I treated %HIM_HER(MASTER)% and gave me a chance, I haven't been able to give %HIM_HER(MASTER)% the love he deserves.
+		PRINTFORML I'm clingy. I'm insecure. I'm constantly jealous, even though I tried not to be.
+		PRINTFORML And I'm hopeless at romance. I never learned how to flirt, or how to make love.
+		PRINTFORML I tried. God knows I tried. I practiced sex techniques, I read romance novels, I tried everything to make myself into a woman worthy of %CALLNAME:MASTER%'s love.
+		PRINTFORML But it wasn't good enough. It couldn't possibly be good enough.
+		PRINTFORML Part of me hopes that %CALLNAME:MASTER% will decide to take me back... but I know %HES_SHES(MASTER)% not going to.
+		PRINTFORML It hurts, knowing I'll be alone again, this time forever. But I'm not going to ruin %CALLNAME:MASTER%'s happiness by forcing %HIM_HER(MASTER)% to date someone %HE_SHE(MASTER)% doesn't love.
+		PRINTFORML And besides... I know it's what I deserve.
+
+	CASE 21
+		IF ABL:MASTER:教養 <= 5
+			PRINTFORMDL Huh? This entry isn't in Persian. It's in... Old Avestan?
+			PRINTFORMDL You don't know how to read that. Maybe if you studied more...
+		ELSE
+			PRINTFORML I know it's selfish of me, but... I wish %K60_MASTER()% hadn't taken other lovers.
+			PRINTFORML I know %HE_SHE(MASTER)% has room in %HIS_HER(MASTER)% heart for more than one woman. And I know I shouldn't be trying to take %HIS_HER(MASTER)% other lovers' happiness away.
+			PRINTFORML %K60_MASTER()% has made me so happy. How can I possibly deny that happiness to others?
+			IF TALENT:64:恋人
+				PRINTFORML Let alone my best friend...
+			ELSEIF TALENT:84:恋人 && TALENT:83:恋人
+				PRINTFORML Let alone my friend...
+			ELSEIF TALENT:84:恋人 || TALENT:83:恋人
+				PRINTFORML Let alone my friends...
+			ENDIF
+			PRINTFORML But still, it makes me feel like my love isn't enough to give %HIM_HER(MASTER)% the love %HE_SHE(MASTER)% needs.
+			PRINTFORML There's no such thing as a truly egalitarian harem. Every one has hierarchies, with more important girls and less important girls.
+			PRINTFORML And in every hierarchy, someone has to be on the bottom.
+			PRINTFORML And every time, that someone is me.
+			PRINTFORML And it never gets easier.
+			PRINTFORML I don't feel like a partner. I feel like a cuckold.
+			PRINTFORML Only more pathetic. At least cuckolds get to see their partners making love. And at least they get pleasure from being cuckolded instead of resentment.
+			PRINTFORML I hate to say it... but I almost wish %HE_SHE(MASTER)%'d break up with me if %HES_SHES(MASTER)% going to neglect me like this.
+			PRINTFORML I'd rather have %HIM_HER(MASTER)% outright tell me %HE_SHE(MASTER)% doesn't love me than have %HIM_HER(MASTER)% string me along with crumbs of affection.
+		ENDIF
+
 ENDSELECT
 
 SIF MODE == "コマンド"
@@ -775,13 +790,13 @@ SELECTCASE ARG
 
 	CASE 3
 		表情 = ""
-		台詞 = 「I often have trouble sleeping.」/「I'll just be lying in bed, trying to drift off, when someone I'm jealous of pops into my head... 」/「And I spend hours thinking about how inferior I am to them and hating myself for it.」
+		台詞 = 「I often have trouble sleeping.」/「I'll just be lying in bed, trying to drift off, when someone I'm jealous of pops into my head...」/「And I spend hours thinking about how inferior I am to them and hating myself for it.」
 		SIF TALENT:[[パルスィ]]:恋人
 			台詞 = %台詞%/「Although these days, I just try to let the thoughts go and think of you instead.」/「And more often than not, it works.」
 
 	CASE 4
 		表情 = ""
-				;Inspired by Satori is in This Short Story
+				;Inspired by Satori Is In This Short Story
 		台詞 = 「...」/「What can I say? There is no end to the pain of being a hashihime.」/「But my curse is both my own fault and irreversible. I can only try to cope with it as best as I can.」
 		SIF TALENT:[[パルスィ]]:恋人
 			台詞 = %台詞%/「And I've never had a better coping mechanism than my love for you.」/「My wonderful %PRINT_MALE("boy", MASTER)%friend... sometimes I still can't believe it really happened.」
@@ -800,16 +815,12 @@ SELECTCASE ARG
 
 	CASE 6
 		表情 = ""
-		台詞 = 「I've changed so much since I was created. And even since I came to Gensokyo.」/「It's hard to remember who I used to be...」/「And pretending to be someone you're not takes a toll on your mental health.」/「Let alone needing to figure out who you need to be to harvest the most jealousy from your victims...」
+		台詞 = 「I've changed so much since I was born. And even since I came to Gensokyo.」/「It's hard to remember who I used to be...」/「And pretending to be someone you're not takes a toll on your mental health.」/「Let alone needing to figure out who you need to be to harvest the most jealousy from your victims...」
 		IF TALENT:[[パルスィ]]:恋人
 			台詞 = %台詞%/「I'm glad I don't do that anymore.」/「I can ground myself in you. Although who knows how long that'll la-」/「...Never mind.」
 		ELSE
 			台詞 = %台詞%/「It's terrible. I'm terrible.」/「I don't blame you if you hate me now...」
 		ENDIF
-
-	CASE 7
-		表情 = ""
-		台詞 = 「Even now, I struggle to hold on to my faith.」/「I wish Ohrmazd-sama would speak to me again, just once.」/「Even if it were to tell me I'm a monster bound for Duzakh.」/「At least then I'd know he cared enough to tell me that much...」
 
 	CASE 8
 		表情 = blush
@@ -872,18 +883,23 @@ SELECTCASE ARG
 
 	CASE 17
 		表情 = ""
-		台詞 = 「...」/「...」/「I wish I knew why I did things like that.」/「Maybe I self-sabotage because I feel that I don't deserve to be happy?」/「Or because I'm so used to things going badly for me that I subconsciously decide to get it over with and reject others before they can reject me?」/「I wish I could get help for my behavior... but I don't even understand why I act the way I do.」/「And if nobody can understand what's gone wrong in my head to make me act the way I do, how can they hope to cure it?」
+		台詞 = 「...」/「...」/「I wish I knew why I did things like that.」/「Maybe I self-sabotage because I feel that I don't deserve to be happy?」/「Or because I'm so used to things going badly for me that I reject others before they can reject me?」/「I wish I could get help for my behavior... but I don't even understand why I act the way I do.」/「And if nobody can understand what's gone wrong in my head to make me act the way I do, how can they hope to cure it?」
 
 	CASE 18
 		表情 = ""
 		台詞 = 「If people simply hated my paintings, I could understand that. They just aren't good, end of story.」/「But if people think my paintings are good, then decide they were never good somewhere down the line...」/「It means I lied to myself when I thought I could make people happy with my art.」/「Being a bad artist is humiliating enough. Being a bad artist and a fraud? You might as well just give up and never paint again.」
 
-	CASE 19
+	CASE 20
 		表情 = ""
-		IF TALENT:[[パルスィ]]:恋人
-			台詞 = 「I used to suffer from recurring feelings of emptiness.」/「It came hand in hand with the jealousy. When I got jealous of someone...」/「I thought to myself about how I'll never have what they have.」/「How I'll never be good enough to have it.」/「And I felt like I'd been hollowed out.」/「I don't feel that way anymore, though.」/「Your love has filled that void...」
+		台詞 = 「...」/「...」/「...Do you still love me?」
+
+	CASE 21
+		IF ABL:MASTER:教養 <= 5
+			表情 = ""
+			台詞 = 「I'm sorry, my beloved, but even lovers have things they want to keep private.」
 		ELSE
-			台詞 = 「I've suffered from recurring feelings of emptiness as long as I can remember.」/「It comes hand in hand with the jealousy. When I get jealous of someone...」/「I think to myself about how I'll never have what they have.」/「How I'll never be good enough to have it.」/「And I feel like I've been hollowed out.」/「I suppose it reminds me of just how many things there are that I wish I could have.」
+			表情 = "blush"
+			台詞 = 「...」/「...」/「...I know I'm being selfish, my love, I really do... but I can't help the way that I feel.」/「I know you love me just as much as your other lovers, but...」/「My emotions say otherwise, and I don't know how to make them listen to me.」
 		ENDIF
 
 ENDSELECT

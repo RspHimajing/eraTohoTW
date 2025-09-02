@@ -18,10 +18,9 @@
 ;CFLAG:23:2003 食事を取る、食事をふるまうの判別に使用
 ;CFLAG:23:2004 ローターを知っているか否か
 ;
-;CFLAG:23:3303 一緒に特定の虫を捕った事があるか（黒死蝶）
-;CFLAG:23:3313 一緒に特定の虫を捕った事があるか（スカイフィッシュ）
-;CFLAG:23:3319 一緒に特定の虫を捕った事があるか（三葉虫）
-;CFLAG:23:3320 一緒に特定の虫を捕った事があるか（アノマロカリス）
+;CFLAG:23:3303～3320 一緒に特定の虫を捕った事があるか
+;
+;CFLAG:23:4030、4076 一緒に特定の料理を作った事があるか
 ;******************************************************************************
 
 ;### 口上存在判定 ###################################
@@ -31,6 +30,8 @@
 RESULTS = _別人版
 ;初期口上とは違う事を明示するため、口上選択時に表示されます、必ずＸＸＸを変更してください
 RESULTS:1 = 別人改変版
+;初期口上に切り替える際はリセットする必要はありません
+SETBIT RESULT:1, 0
 
 ;口上存在判定です、けしてコメントアウトしないでください
 ;他の処理は一切行わないように
@@ -77,6 +78,7 @@ RETURN 1
 
 ;ここでSETCOLORすることで口上に色を付けられます
 ;例：SETCOLOR 0xC07070
+SETCOLOR 0x44C084
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"UPDATE判定"
@@ -96,37 +98,37 @@ RETURN 1
 ;経験の変更は齟齬が出る場合がありますので、CSVを修正し同梱する事を推奨します
 	PRINTFORML
 	PRINTFORML 「――おや、貴方は……？」
-	PRINTFORML 不意に上がった声の方へ振り向くと、そこでは銀髪碧眼の少女が%CALLNAME:MASTER%を怪訝そうに見詰めていた
-	PRINTFORMW 桜の記章が入った刀と脇差を背中と腰に挿したその少女は、%CALLNAME:MASTER%の方へ徐に歩み寄って来る
+	PRINTFORMDL 不意に上がった声の方へ振り向くと、そこでは銀髪碧眼の少女が%CALLNAME:MASTER%を怪訝そうに見詰めていた
+	PRINTFORMDW 桜の記章が入った刀と脇差を背中と腰に挿したその少女は、%CALLNAME:MASTER%の方へ徐に歩み寄って来る
 	PRINTFORML
 	PRINTFORML 「もしかして……失礼ですが、お名前を伺っても？」
-	PRINTFORML %CALLNAME:MASTER%は名乗りも兼ねて目の前の少女に簡単な自己紹介をした
+	PRINTFORMDL %CALLNAME:MASTER%は名乗りも兼ねて目の前の少女に簡単な自己紹介をした
 	PRINTFORM 「あ、これはご丁寧に……
 		IF MAIN_MAP == 6
 			IF INRANGE(CFLAG:MASTER:初期位置, 630, 639)
 				PRINTFORMW 貴方が紫様の所に寄宿されているという外来人の方でしたか」
 			ELSE
-				PRINTFORMW 貴方が幽々子様が仰っていた外来人の方でしたか」
+				PRINTFORMDW 貴方が幽々子様が仰っていた外来人の方でしたか」
 			ENDIF
 		ELSE
-			PRINTFORMW 貴方が最近幻想郷に住み始めたという外来人の方でしたか」
+			PRINTFORMDW 貴方が最近幻想郷に住み始めたという外来人の方でしたか」
 		ENDIF
 	PRINTFORML
 	PRINTFORM 「申し遅れました。私は魂魄妖夢、
 		IF (MAIN_MAP == 6 && INRANGE(CFLAG:MASTER:現在位置, 621, 629)) || (MAIN_MAP != 6 && INRANGE(CFLAG:MASTER:現在位置, 650, 660))
 			PRINTFORMW この屋敷で庭師を務めている者です」
 		ELSE
-			PRINTFORMW 白玉楼で庭師を務めている者です」
+			PRINTFORMDW 白玉楼で庭師を務めている者です」
 		ENDIF
 	PRINTFORML
-	PRINTFORML そう頭を下げた彼女の傍には、まるで寄り添うように奇妙な白い塊が浮かんでいた
+	PRINTFORMDL そう頭を下げた彼女の傍には、まるで寄り添うように奇妙な白い塊が浮かんでいた
 	PRINTFORML 「ああ、こちらは私の半霊です。私は半人半霊ですので」
-	PRINTFORMW 視線に気付いたのか、ふよふよと浮かんでいる塊がお辞儀をするように上下する
+	PRINTFORMDW 視線に気付いたのか、ふよふよと浮かんでいる塊がお辞儀をするように上下する
 	PRINTFORML
 	PRINTFORML 「非礼のお詫びという訳ではありませんが、これから困り事があれば気軽に声をおかけ下さい」
 	PRINTFORML 「未だ修行中の身なので、少々心許ないかもしれませんけど……」
-	PRINTFORML 苦笑して頬を掻く妖夢に謝辞を述べた%CALLNAME:MASTER%は
-	PRINTFORMW 彼女の生真面目さと同時に、どこかいじられやすそうな気配を感じ取った……
+	PRINTFORMDL 苦笑して頬を掻く妖夢に謝辞を述べた%CALLNAME:MASTER%は
+	PRINTFORMDW 彼女の生真面目さと同時に、どこかいじられやすそうな気配を感じ取った……
 	PRINTFORML
 RETURN 1
 
@@ -158,25 +160,25 @@ LOCAL = 1
 ;-------------
 IF LOCAL
 	PRINTFORML
-	PRINTFORMW 触れていた唇がどちらからともなく離れる
-	PRINTFORMW あまりに自然な動作で口付けられた%CALLNAME:MASTER%は、数瞬何をされたのか理解が及ばなかった
-	PRINTFORMW だがそれは相手も同じようで、妖夢は未だ熱に浮かされたようにぼんやりと%CALLNAME:MASTER%を見詰めている
+	PRINTFORMDW 触れていた唇がどちらからともなく離れる
+	PRINTFORMDW あまりに自然な動作で口付けられた%CALLNAME:MASTER%は、数瞬何をされたのか理解が及ばなかった
+	PRINTFORMDW だがそれは相手も同じようで、妖夢は未だ熱に浮かされたようにぼんやりと%CALLNAME:MASTER%を見詰めている
 	PRINTFORML
 	PRINTFORMW 「……ぇ、あ……私…………っ？！？」
 	PRINTFORML
-	PRINTFORMW 徐々に自分が何をしたのか気付き始めた妖夢は顔を真っ赤にして一歩後ずさった
+	PRINTFORMDW 徐々に自分が何をしたのか気付き始めた妖夢は顔を真っ赤にして一歩後ずさった
 	PRINTFORML
 	PRINTFORML 「すすすすすみません%CALLNAME:MASTER%さん！！　こんな、不意打ちめいた事を……！」
 	PRINTFORML 「あ、あのですね、デートが終わってしまうと思ったら勝手に身体が動いたと言いますか、我慢できなかったと言いますか」
 	PRINTFORMW 「や、ちがっ……違わないんですけど……！」
 	PRINTFORML
-	PRINTFORML そう捲し立て終える頃には隣の半霊が地面でのぼせ上ったかの如く伸びていた
-	PRINTFORMW 果たしてあれは大丈夫なんだろうか……
+	PRINTFORMDL そう捲し立て終える頃には隣の半霊が地面でのぼせ上ったかの如く伸びていた
+	PRINTFORMDW 果たしてあれは大丈夫なんだろうか……
 	PRINTFORML
 	PRINTFORML 「あああああぁ……」
 	PRINTFORMW 「ご、ごめんなさいぃぃ……」
 	PRINTFORML
-	PRINTFORMW 妖夢はよろよろと半霊を路傍まで引き摺って行くと、そこで暫く頭を抱えて蹲っていた
+	PRINTFORMDW 妖夢はよろよろと半霊を路傍まで引き摺って行くと、そこで暫く頭を抱えて蹲っていた
 	PRINTFORML
 	PRINTFORMW 「もっと場所とか雰囲気とか、色々あった筈なのにぃ……！」
 	;キスをキャンセルしたい場合は以下を開放
@@ -216,15 +218,15 @@ IF LOCAL
 			PRINTFORMW 「%CALLNAME:MASTER%さん」
 			PRINTFORMW 「少しだけお時間をいただいてもよろしいでしょうか？」
 			PRINTFORML
-			PRINTFORML いつの間にか立ち止まっていた妖夢の声に%CALLNAME:MASTER%は釣られて振り返る
-			PRINTFORMW 語調こそ軽いがこちらに向けられた蒼い瞳は何処までも真剣だった
+			PRINTFORMDL いつの間にか立ち止まっていた妖夢の声に%CALLNAME:MASTER%は釣られて振り返る
+			PRINTFORMDW 語調こそ軽いがこちらに向けられた蒼い瞳は何処までも真剣だった
 			PRINTFORML
 			PRINTFORMW 「……ありがとうございます」
 			PRINTFORML 「私は隠し事が下手なので、貴方にはもう筒抜けなのかもしれません」
 			PRINTFORMW 「ですがどうしても、この気持ちは自分の言葉で伝えたいんです」
 			PRINTFORML
-			PRINTFORML そこで妖夢は言葉を切ると深く息を吸い込み、静かに吐き出す
-			PRINTFORMW 彼女が次に口を開くまでの時間が、酷く長く感じられた
+			PRINTFORMDL そこで妖夢は言葉を切ると深く息を吸い込み、静かに吐き出す
+			PRINTFORMDW 彼女が次に口を開くまでの時間が、酷く長く感じられた
 			PRINTFORML
 			PRINTFORMW 「好きです、%CALLNAME:MASTER%さん」
 			PRINTFORML
@@ -244,8 +246,8 @@ IF LOCAL
 		ELSE
 			PRINTFORMW 「%CALLNAME:MASTER%さん、ごめんなさい……」
 			PRINTFORML
-			PRINTFORMW 歩調を緩めていた妖夢が不意に後ろから%CALLNAME:MASTER%の袖を引く
-			PRINTFORMW それは一歩進めば離れてしまうほど些細な力だったが、%CALLNAME:MASTER%が歩みを止めるには十分すぎた
+			PRINTFORMDW 歩調を緩めていた妖夢が不意に後ろから%CALLNAME:MASTER%の袖を引く
+			PRINTFORMDW それは一歩進めば離れてしまうほど些細な力だったが、%CALLNAME:MASTER%が歩みを止めるには十分すぎた
 			PRINTFORML
 			PRINTFORMW 「もう断られているのに……未練がましすぎて自分でも笑えてくるんです」
 			PRINTFORMW 「でも……それでも、貴方への想いを絶ち斬るなんて、私には……っ」
@@ -264,8 +266,8 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 1
 		PRINTFORMW 「え……い、今……夢じゃ……ないんですよね……？」
 		PRINTFORML
-		PRINTFORMW %CALLNAME:MASTER%は呆然とする妖夢に一歩歩み寄ると、その肩をそっと抱き寄せた
-		PRINTFORMW 腕の中に収まった華奢な体躯が小さく震える
+		PRINTFORMDW %CALLNAME:MASTER%は呆然とする妖夢に一歩歩み寄ると、その肩をそっと抱き寄せた
+		PRINTFORMDW 腕の中に収まった華奢な体躯が小さく震える
 		PRINTFORML
 			;初回
 			IF FIRSTTIME("返答")
@@ -278,11 +280,11 @@ IF LOCAL
 			ENDIF
 		PRINTFORMW 「けれど貴方は、そんな不安もこうして優しく抱き留めて下さるんですね……」
 		PRINTFORML
-		PRINTFORMW 控えめに%CALLNAME:MASTER%の背に回された腕に力が籠もる
+		PRINTFORMDW 控えめに%CALLNAME:MASTER%の背に回された腕に力が籠もる
 		PRINTFORML
 		PRINTFORMW 「%CALLNAME:MASTER%さん……ずっとお慕いしていました」
 		PRINTFORML
-		PRINTFORMW 胸元から微かに聞こえ始めた嗚咽に、%CALLNAME:MASTER%はその半人半霊の少女を強く抱き締めた
+		PRINTFORMDW 胸元から微かに聞こえ始めた嗚咽に、%CALLNAME:MASTER%はその半人半霊の少女を強く抱き締めた
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -299,8 +301,8 @@ IF LOCAL
 			PRINTFORML 「ただ%CALLNAME:MASTER%さんに知っておいて欲しかったんです」
 			PRINTFORMW 「私の気持ちを」
 			PRINTFORML
-			PRINTFORMW 気丈にも笑顔を浮かべながら、妖夢は%CALLNAME:MASTER%に感謝を告げた
-			PRINTFORMW %CALLNAME:MASTER%はその眦に浮かんだ涙を、直視する事ができなかった
+			PRINTFORMDW 気丈にも笑顔を浮かべながら、妖夢は%CALLNAME:MASTER%に感謝を告げた
+			PRINTFORMDW %CALLNAME:MASTER%はその眦に浮かんだ涙を、直視する事ができなかった
 			CFLAG:23:2001 = 1
 		;二回目以降
 		ELSE
@@ -310,8 +312,8 @@ IF LOCAL
 			PRINTFORML 「だからそんな顔をなさらないで下さい」
 			PRINTFORMW 「%CALLNAME:MASTER%さんには、何の非もないんですから」
 			PRINTFORML
-			PRINTFORMW そう言って妖夢は気丈にも笑顔を浮かべてみせた
-			PRINTFORMW 見覚えのあるその表情は、いつか見たそれよりもずっと悲痛だった
+			PRINTFORMDW そう言って妖夢は気丈にも笑顔を浮かべてみせた
+			PRINTFORMDW 見覚えのあるその表情は、いつか見たそれよりもずっと悲痛だった
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -348,10 +350,10 @@ IF LOCAL
 			PRINTFORML
 		ELSEIF CFLAG:318 == 1
 			PRINTFORML 「…………」
-			PRINTFORMW 妖夢は何も告げず足早に%CALLNAME:MASTER%から離れて行った……
+			PRINTFORMDW 妖夢は何も告げず足早に%CALLNAME:MASTER%から離れて行った……
 		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 			PRINTFORML 「……それでは」
-			PRINTFORMW 妖夢はそれだけ告げると静かに%CALLNAME:MASTER%から離れて行った……
+			PRINTFORMDW 妖夢はそれだけ告げると静かに%CALLNAME:MASTER%から離れて行った……
 		ELSEIF TALENT:恋慕
 			SELECTCASE RAND:3
 				CASE 0
@@ -368,15 +370,15 @@ IF LOCAL
 					ELSE
 						PRINTFORML 「楽しい時間はあっという間です……名残惜しいですが……」
 					ENDIF
-						PRINTFORMW 妖夢は%CALLNAME:MASTER%の掌に控えめに添えていた\@ CFLAG:23:2001 == 1 ? 指 # 手 \@をゆっくりと離した
+						PRINTFORMDW 妖夢は%CALLNAME:MASTER%の掌に控えめに添えていた\@ CFLAG:23:2001 == 1 ? 指 # 手 \@をゆっくりと離した
 				CASE 2
 					PRINTFORML 「%CALLNAME:MASTER%さんは今日のデートはいかがでしたか？」
 						IF CFLAG:23:2001 == 1
 							PRINTFORML 「……私は、ずっと幸せでしたよ。この時間が終わってしまう事が、怖いくらいに」
-							PRINTFORMW 儚げに微笑した妖夢は%CALLNAME:MASTER%から一歩下がると、静かに頭を下げた
+							PRINTFORMDW 儚げに微笑した妖夢は%CALLNAME:MASTER%から一歩下がると、静かに頭を下げた
 						ELSE
 							PRINTFORML 「え、私は……た、多分顔に出てしまっていますので」
-							PRINTFORMW %CALLNAME:MASTER%が覗き込むと、妖夢は顔を真っ赤にして緩んだ口元を隠してしまった
+							PRINTFORMDW %CALLNAME:MASTER%が覗き込むと、妖夢は顔を真っ赤にして緩んだ口元を隠してしまった
 						ENDIF
 			ENDSELECT
 		ELSEIF TALENT:思慕
@@ -401,7 +403,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTFORML 「……そうですね、%CALLNAME:MASTER%さんの謝意は伝わりました」
-		PRINTFORML 妖夢は表情から険を抜き、小さく溜息を吐いた
+		PRINTFORMDL 妖夢は表情から険を抜き、小さく溜息を吐いた
 		PRINTFORMW 「これからは、あまりからかいすぎないで下さいね？」
 		RETURN 1
 	ENDIF
@@ -413,7 +415,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		PRINTFORML 「……一応、謝罪の意思はあるのですね」
 		PRINTFORML （しかし気を緩めすぎては何をされるか……）
-		PRINTFORMW まだ妖夢からはこちらを警戒する気配を感じる……
+		PRINTFORMDW まだ妖夢からはこちらを警戒する気配を感じる……
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -423,8 +425,8 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		PRINTFORML 「――ッ」
-		PRINTFORMW 鋭い風切り音が%CALLNAME:MASTER%の鼓膜を震わせる
-		PRINTFORMW 一拍置いて刀を鞘に納めた妖夢を見て、%CALLNAME:MASTER%は自分の耳元を白刃が掠めたのだと悟った
+		PRINTFORMDW 鋭い風切り音が%CALLNAME:MASTER%の鼓膜を震わせる
+		PRINTFORMDW 一拍置いて刀を鞘に納めた妖夢を見て、%CALLNAME:MASTER%は自分の耳元を白刃が掠めたのだと悟った
 		PRINTFORML 「これくらいしなければ、腹の虫が治まりませんので」
 		PRINTFORMW 「……ほんの少し頭が冷えましたよ」
 		RETURN 1
@@ -463,13 +465,13 @@ IF LOCAL
 			ELSEIF CFLAG:318 == 1
 				PRINTFORML
 				PRINTFORML 「…………」
-				PRINTFORMW %CALLNAME:MASTER%を視界に認めた妖夢は無言で鯉口を切った……
+				PRINTFORMDW %CALLNAME:MASTER%を視界に認めた妖夢は無言で鯉口を切った……
 			
 			;反発刻印有　1で2分の1、2以上で確定
 			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 				PRINTFORML
 				PRINTFORML 「…………」
-				PRINTFORMW 妖夢は%CALLNAME:MASTER%に向けて黙って会釈した
+				PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて黙って会釈した
 			
 			;正月、ハロウィン、バレンタイン
 			ELSEIF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000)
@@ -492,10 +494,10 @@ IF LOCAL
 				PRINTFORML
 					IF TALENT:恋慕
 						PRINTFORML 「あ……%CALLNAME:MASTER%さん」
-						PRINTFORMW 険しい面持ちをしていた妖夢は%CALLNAME:MASTER%を見付けると少しだけ表情を和らげた
+						PRINTFORMDW 険しい面持ちをしていた妖夢は%CALLNAME:MASTER%を見付けると少しだけ表情を和らげた
 					ELSE
 						PRINTFORML 「……どうも」
-						PRINTFORMW 険しい面持ちをしている妖夢は%CALLNAME:MASTER%へ控えめに会釈した
+						PRINTFORMDW 険しい面持ちをしている妖夢は%CALLNAME:MASTER%へ控えめに会釈した
 					ENDIF
 			;通常
 			ELSE
@@ -507,19 +509,19 @@ IF LOCAL
 							IF TALENT:恋慕
 								SELECTCASE RAND:3
 									CASE 0, 1
-										PRINTFORMW 妖夢は%CALLNAME:MASTER%に向けて%TEXTR("楽しげに/嬉しげに/微笑んで/")%一礼した
+										PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて%TEXTR("楽しげに/嬉しげに/微笑んで/")%一礼した
 										PRINTDATAW
 											DATAFORM 「今日のご予定は決められましたか？」
 											DATAFORM 「――嬉しそう？　はい、たった今嬉しい事がありましたので」
 										ENDDATA
 									CASE 2
-										PRINTFORMW %CALLNAME:MASTER%へ一礼した妖夢の隣には、櫂を漕ぐようにゆらゆらする半霊が浮いていた
+										PRINTFORMDW %CALLNAME:MASTER%へ一礼した妖夢の隣には、櫂を漕ぐようにゆらゆらする半霊が浮いていた
 										PRINTFORMW 「？　……はっ！？　じ、実はまだ、少しだけ眠気が……」
 								ENDSELECT
 							ELSEIF TALENT:思慕
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%に向けて一礼した
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて一礼した
 							ELSE
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%に軽く会釈した
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%に軽く会釈した
 							ENDIF
 					;昼
 					CASE 3,4
@@ -528,26 +530,26 @@ IF LOCAL
 							IF TALENT:恋慕
 								;仕事中、場所まで指定すれば宴会では表示されないのでは？
 								IF CFLAG:行動 == 5 && ((MAIN_MAP == 2 && CFLAG:MASTER:現在位置 == 216) || (MAIN_MAP != 2 && CFLAG:MASTER:現在位置 == 220))
-									PRINTFORMW 荷物を運んでいた妖夢は%CALLNAME:MASTER%に気付くと足を止め、申し訳なさそうに首礼した
+									PRINTFORMDW 荷物を運んでいた妖夢は%CALLNAME:MASTER%に気付くと足を止め、申し訳なさそうに首礼した
 									PRINTFORMW 「今はちょっと手が離せなくて……すぐに終わらせますので」
 								ELSE
-									PRINTFORMW 妖夢は%CALLNAME:MASTER%に向けて%TEXTR("楽しげに/嬉しげに/微笑んで/")%一礼した
+									PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて%TEXTR("楽しげに/嬉しげに/微笑んで/")%一礼した
 									PRINTDATAW
 										DATAFORM 「もうお昼ですね。のんびりしていたらすぐに暗くなりそうです」
 										DATAFORM 「お時間があれば、少しお茶でも……ぁ、いえ！　決して催促した訳では……！」
 									ENDDATA
 								ENDIF
 							ELSEIF TALENT:思慕
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%に向けて一礼した
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて一礼した
 							ELSE
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%に軽く会釈した
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%に軽く会釈した
 							ENDIF
 					;夜
 					CASE 5,6,7
 						PRINTFORML
 						PRINTFORML 「こんばんは、%CALLNAME:MASTER%さん」
 							IF TALENT:恋慕
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%に向けて%TEXTR("楽しげに/嬉しげに/微笑んで/")%一礼した
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて%TEXTR("楽しげに/嬉しげに/微笑んで/")%一礼した
 									;白玉楼住み且つ白玉楼敷地内を定義したい
 									IF MAIN_MAP == 6 && INRANGE(CFLAG:MASTER:初期位置, 623, 625) && INRANGE(CFLAG:MASTER:現在位置, 620, 629)
 										PRINTFORMW 「外にご用でしたか？　でしたらお帰りなさい、でしたね」
@@ -559,9 +561,9 @@ IF LOCAL
 										ENDIF
 									ENDIF
 							ELSEIF TALENT:思慕
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%に向けて一礼した
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて一礼した
 							ELSE
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%に軽く会釈した
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%に軽く会釈した
 							ENDIF
 				ENDSELECT
 			ENDIF
@@ -582,13 +584,13 @@ IF LOCAL
 			ELSEIF CFLAG:318 == 1
 				PRINTFORML
 				PRINTFORML 「…………」
-				PRINTFORMW 視界内の%CALLNAME:MASTER%に気付いた妖夢は無言で鯉口を切った……
+				PRINTFORMDW 視界内の%CALLNAME:MASTER%に気付いた妖夢は無言で鯉口を切った……
 			
 			;反発刻印有
 			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 				PRINTFORML
 				PRINTFORML 「…………」
-				PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は黙って会釈した
+				PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は黙って会釈した
 			
 			;正月、ハロウィン、バレンタイン
 			ELSEIF (DAY:2 == 1 && DAY:3 == 1 && DAY:0 != 1) || (DAY:2 == 3 && DAY:3 == 30) || (DAY:2 == 4 && DAY:3 == 14 && CFLAG:2 >= 1000)
@@ -611,10 +613,10 @@ IF LOCAL
 				PRINTFORML
 					IF TALENT:恋慕
 						PRINTFORML 「あ……%CALLNAME:MASTER%さん」
-						PRINTFORMW 険しい面持ちをしていた妖夢は%CALLNAME:MASTER%を見付けると少しだけ表情を和らげた
+						PRINTFORMDW 険しい面持ちをしていた妖夢は%CALLNAME:MASTER%を見付けると少しだけ表情を和らげた
 					ELSE
 						PRINTFORML 「……どうも」
-						PRINTFORMW 険しい面持ちをしている妖夢は%CALLNAME:MASTER%へ控えめに会釈した
+						PRINTFORMDW 険しい面持ちをしている妖夢は%CALLNAME:MASTER%へ控えめに会釈した
 					ENDIF
 			;通常
 			ELSE
@@ -626,19 +628,19 @@ IF LOCAL
 							IF TALENT:恋慕
 								SELECTCASE RAND:4
 									CASE 0, 3
-										PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は%TEXTR("楽しげに/嬉しげに/破顔して/")%一礼した
+										PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は%TEXTR("楽しげに/嬉しげに/破顔して/")%一礼した
 										PRINTFORMW 「……うん、今日は良い一日になりそうです」
 									CASE 1
-										PRINTFORMW %CALLNAME:MASTER%へ一礼した直後ピタリと動きを止めた妖夢は、すぐさま隣の半霊と顔（？）を突き合わせた
+										PRINTFORMDW %CALLNAME:MASTER%へ一礼した直後ピタリと動きを止めた妖夢は、すぐさま隣の半霊と顔（？）を突き合わせた
 										PRINTFORMW （……寝癖は直したし、お目汚しにはなっていない……ハズ……）
 									CASE 2
-										PRINTFORMW %CALLNAME:MASTER%へ一礼した妖夢の後ろから、ふらふらした半霊が徐に漂ってきた
+										PRINTFORMDW %CALLNAME:MASTER%へ一礼した妖夢の後ろから、ふらふらした半霊が徐に漂ってきた
 										PRINTFORMW 「？　……はっ！？　じ、実はまだ、少しだけ眠気が……」
 								ENDSELECT
 							ELSEIF TALENT:思慕
-								PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は一礼した
+								PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は一礼した
 							ELSE
-								PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は軽く会釈した
+								PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は軽く会釈した
 							ENDIF
 					;昼
 					CASE 3,4
@@ -647,26 +649,26 @@ IF LOCAL
 							IF TALENT:恋慕
 								;仕事中
 								IF CFLAG:行動 == 5 && ((MAIN_MAP == 2 && CFLAG:MASTER:現在位置 == 216) || (MAIN_MAP != 2 && CFLAG:MASTER:現在位置 == 220))
-									PRINTFORMW 店先に大八車を止めた妖夢は%CALLNAME:MASTER%に気付くと申し訳なさそうに頭を下げた
+									PRINTFORMDW 店先に大八車を止めた妖夢は%CALLNAME:MASTER%に気付くと申し訳なさそうに頭を下げた
 									PRINTFORMW 「すみません、折角お会いできたのですが……これから仕事があって」
 								ELSE
-									PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は%TEXTR("楽しげに/嬉しげに/破顔して/")%一礼した
+									PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は%TEXTR("楽しげに/嬉しげに/破顔して/")%一礼した
 									PRINTDATAW
 										DATAFORM 「よろしければ、息抜きも兼ねて少しお話でもいかがでしょうか？」
 										DATAFORM 「ふふっ……なんとなく、こちらに来れば良い事がありそうな気がしたんです」
 									ENDDATA
 								ENDIF
 							ELSEIF TALENT:思慕
-								PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は一礼した
+								PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は一礼した
 							ELSE
-								PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は軽く会釈した
+								PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は軽く会釈した
 							ENDIF
 					;夜
 					CASE 5,6,7
 						IF TALENT:恋慕
 							PRINTFORML
 							PRINTFORML 「あっ……%CALLNAME:MASTER%さん、こちらでしたか」
-							PRINTFORMW %CALLNAME:MASTER%を見付けた妖夢は徐に相好を崩した
+							PRINTFORMDW %CALLNAME:MASTER%を見付けた妖夢は徐に相好を崩した
 								IF MAIN_MAP == 6 && INRANGE(CFLAG:MASTER:初期位置, 623, 625) && INRANGE(CFLAG:MASTER:現在位置, 620, 629)
 									PRINTFORMW 「外出されていたんですか？　でしたらお帰りなさい、ですね」
 								ELSE
@@ -679,9 +681,9 @@ IF LOCAL
 							PRINTFORML
 							PRINTFORML 「あっ、%CALLNAME:MASTER%さん。こんばんは」
 								IF TALENT:思慕
-									PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は一礼した
+									PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は一礼した
 								ELSE
-									PRINTFORMW %CALLNAME:MASTER%に気付いた妖夢は軽く会釈した
+									PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は軽く会釈した
 								ENDIF
 						ENDIF
 				ENDSELECT
@@ -700,10 +702,10 @@ IF LOCAL
 		;ブチギレ
 		ELSEIF CFLAG:318 == 1
 			PRINTFORML 「――っ」
-			PRINTFORMW 妖夢は一瞬瞠目したが、%CALLNAME:MASTER%を無視して身体を洗う準備を始めた
+			PRINTFORMDW 妖夢は一瞬瞠目したが、%CALLNAME:MASTER%を無視して身体を洗う準備を始めた
 		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 			PRINTFORML 「っ！　……」
-			PRINTFORMW 妖夢は数瞬たじろいでいたが、%CALLNAME:MASTER%から離れて身体を洗う準備を始めた
+			PRINTFORMDW 妖夢は数瞬たじろいでいたが、%CALLNAME:MASTER%から離れて身体を洗う準備を始めた
 		ELSEIF TALENT:恋慕
 			PRINTFORML 「え、あっ……ご、ごめんなさい！」
 			PRINTFORMW 「…………」
@@ -726,14 +728,14 @@ IF LOCAL
 		;ブチギレ
 		ELSEIF CFLAG:318 == 1
 			PRINTFORML 「――っ」
-			PRINTFORMW 妖夢は一瞬瞠目すると足早にその場を去った
+			PRINTFORMDW 妖夢は一瞬瞠目すると足早にその場を去った
 		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 			PRINTFORML 「っ！　……失礼しました」
-			PRINTFORMW 妖夢は数瞬たじろいでいたが、気を取り直すとすぐにその場を去った
+			PRINTFORMDW 妖夢は数瞬たじろいでいたが、気を取り直すとすぐにその場を去った
 		ELSE
 			PRINTFORMW 「えっ」
 			PRINTFORML 「…………ご、ごごごご、ごめんなさいぃ！！」
-			PRINTFORMW 顔を真っ赤にした妖夢が飛び出していった後、残された半霊が気まずそうに風呂場の外へ漂っていった
+			PRINTFORMDW 顔を真っ赤にした妖夢が飛び出していった後、残された半霊が気まずそうに風呂場の外へ漂っていった
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -769,25 +771,25 @@ IF LOCAL
 			;ブチギレ
 			ELSEIF CFLAG:318 == 1
 				PRINTFORML 「…………」
-				PRINTFORMW %CALLNAME:MASTER%を一瞥し、妖夢はこれ見よがしに大きな溜息を吐いた
+				PRINTFORMDW %CALLNAME:MASTER%を一瞥し、妖夢はこれ見よがしに大きな溜息を吐いた
 			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 				PRINTFORML 「……？」
-				PRINTFORMW %CALLNAME:MASTER%達を胡乱げに一瞥した妖夢は、すぐに関心を失ったのか視線を切った
+				PRINTFORMDW %CALLNAME:MASTER%達を胡乱げに一瞥した妖夢は、すぐに関心を失ったのか視線を切った
 			;デート相手がゆゆ様
 			ELSEIF FLAG:デート相手 == 66
 				IF TALENT:恋慕
 					PRINTFORMW 「%CALLNAME:MASTER%さん、と……幽々子様……」
 					PRINTFORML （……お二人の仲が良いのは、喜ばしい事の筈……）
 					PRINTFORML （なのに……どうして……？）
-					PRINTFORMW 俯いて胸を押さえる妖夢の面持ちは窺えない……
+					PRINTFORMDW 俯いて胸を押さえる妖夢の面持ちは窺えない……
 				ELSEIF TALENT:思慕
 					PRINTFORMW 「幽々子様と、%CALLNAME:MASTER%さん……」
 					PRINTFORML （お二人の仲が良いのは喜ばしい事、だけど……）
-					PRINTFORMW おずおずと一礼し、妖夢は%CALLNAME:MASTER%達を見送った
+					PRINTFORMDW おずおずと一礼し、妖夢は%CALLNAME:MASTER%達を見送った
 				ELSE
 					PRINTFORMW 「あっ、幽々子様！　……と、%CALLNAME:MASTER%さん？」
 					PRINTFORML （幽々子様、あの方を気に入られたのかしら……って、いけない！）
-					PRINTFORMW 妖夢は怪訝そうに%CALLNAME:MASTER%達を眺めた後、弾かれたように一礼した
+					PRINTFORMDW 妖夢は怪訝そうに%CALLNAME:MASTER%達を眺めた後、弾かれたように一礼した
 				ENDIF
 
 			;その他
@@ -795,13 +797,13 @@ IF LOCAL
 				IF TALENT:恋慕
 					PRINTFORML 「%CALLNAME:MASTER%さん、と……」
 					PRINTFORML 「こ、こんなところで奇遇ですね、お二人とも」
-					PRINTFORMW 妖夢は平静を装っているようだが、その仕草はぎこちなかった
+					PRINTFORMDW 妖夢は平静を装っているようだが、その仕草はぎこちなかった
 				ELSEIF TALENT:思慕
 					PRINTFORML 「二人でお出掛けですか？」
 					PRINTFORML （なんだか、もやもやするような……？）
-					PRINTFORMW 小さく首を傾げつつ、妖夢は%CALLNAME:MASTER%達に会釈した
+					PRINTFORMDW 小さく首を傾げつつ、妖夢は%CALLNAME:MASTER%達に会釈した
 				ELSE
-					PRINTFORMW 妖夢は%CALLNAME:MASTER%と%CALLNAME:(ARG:1)%に気付くと小さく会釈した
+					PRINTFORMDW 妖夢は%CALLNAME:MASTER%と%CALLNAME:(ARG:1)%に気付くと小さく会釈した
 				ENDIF
 			ENDIF
 		ENDIF
@@ -877,10 +879,10 @@ RETURN 1
 		PRINTFORML
 			IF TALENT:恋慕
 				PRINTFORML 「あっ、%CALLNAME:MASTER%さん！」
-				PRINTFORMW %CALLNAME:MASTER%を見付けた妖夢がそわそわと駆け寄って来た
+				PRINTFORMDW %CALLNAME:MASTER%を見付けた妖夢がそわそわと駆け寄って来た
 				PRINTFORMW 「と、トリックオアトリート～……！」
 				PRINTFORML 「親しい間柄の方とならこの挨拶もなかなか……%CALLNAME:MASTER%さん、お菓子の準備はいかがでしょうか？」
-				PRINTFORMW どうやら妖夢は%CALLNAME:MASTER%とお菓子のやり取りがしたいようだ……
+				PRINTFORMDW どうやら妖夢は%CALLNAME:MASTER%とお菓子のやり取りがしたいようだ……
 				PRINTFORML
 				CALL ASK_YN("お菓子をあげる","お菓子を貰う")
 					SELECTCASE RESULT
@@ -890,7 +892,7 @@ RETURN 1
 								PRINTFORML 「わっ……ありがとうございます！　しっかり準備されているとは抜かりありませんね」
 								PRINTFORMW 「見慣れた甘味でも然るべき日にいただけると、ちょっとした銘柄品に見えてきますよ……」
 								PRINTFORML （……すぐ食べてしまうのは勿体ないし、間違えて幽々子様に渡さないようにしないと）
-								PRINTFORMW 一礼した妖夢は%CALLNAME:MASTER%から受け取ったブラックサンダーを慎重に懐へ仕舞った
+								PRINTFORMDW 一礼した妖夢は%CALLNAME:MASTER%から受け取ったブラックサンダーを慎重に懐へ仕舞った
 								CALL LOST_ITEM("ブラックサンダー", 1, 1)
 								CALL CHANGE_CFLAG(2, 23, 20)
 								CALL CHANGE_CFLAG(4, 23, 10)
@@ -899,18 +901,18 @@ RETURN 1
 								PRINTFORML 「おぉ……ありがとうございます！　しっかり準備されているとは抜かりありませんね」
 								PRINTFORMW 「見慣れた飴玉も然るべき日にいただけると、なんだか高級品に見えてきますよ……」
 								PRINTFORML （……もしや本当に高い物なのでは？　随分綺麗だし、暫く飾ってみるのもいいかも……）
-								PRINTFORMW 一礼した妖夢は%CALLNAME:MASTER%から受け取った飴を慎重に懐へ仕舞った
+								PRINTFORMDW 一礼した妖夢は%CALLNAME:MASTER%から受け取った飴を慎重に懐へ仕舞った
 								CALL LOST_ITEM("飴", 1, 1)
 								CALL CHANGE_CFLAG(2, 23, 10)
 								CALL CHANGE_CFLAG(4, 23, 10)
 								TALENT:機嫌 = 1
 							ELSE
-								PRINTFORMW ハロウィンに渡せそうなお菓子を持っていなかった……
+								PRINTFORMDW ハロウィンに渡せそうなお菓子を持っていなかった……
 								PRINTFORML 「あれ？　もしかして……」
 								PRINTFORMW 「お菓子が無いとなると、私は悪戯をした方が良いんでしょうか……？」
 								PRINTFORMW 「んー……えー……」
 								PRINTFORML 「あっ……あ～、急に喉が渇いてきたな～、誰かお茶を淹れてくれないかな～」
-								PRINTFORMW それが悪戯なのかは甚だ疑問だが、お茶一杯で勘弁してくれるそうだ
+								PRINTFORMDW それが悪戯なのかは甚だ疑問だが、お茶一杯で勘弁してくれるそうだ
 								TALENT:機嫌 = 0
 							ENDIF
 						;お菓子を貰う
@@ -918,7 +920,7 @@ RETURN 1
 							PRINTFORML 「ふふふ……私もいい加減慣れてきましたからね。無論%CALLNAME:MASTER%さん用をご用意していますとも」
 							PRINTFORMW 「それではこちらをどうぞ。チョコと飴を包んでおきましたよ」
 							PRINTFORML 「ご自身で召し上がるか、悪戯の回避に使うかの判断はお任せしますね」
-							PRINTFORMW 妖夢は懐から取り出した包装を得意気に%CALLNAME:MASTER%へと差し出した
+							PRINTFORMDW 妖夢は懐から取り出した包装を得意気に%CALLNAME:MASTER%へと差し出した
 							CALL GET_ITEM("チョコレート", 1, 1)
 							CALL GET_ITEM("飴", 1, 1)
 								SELECTCASE RAND:5
@@ -942,11 +944,11 @@ RETURN 1
 					ENDSELECT
 			ELSEIF TALENT:思慕
 				PRINTFORML 「あ、%CALLNAME:MASTER%さん」
-				PRINTFORMW %CALLNAME:MASTER%を見付けた妖夢がおずおずと近寄って来た
+				PRINTFORMDW %CALLNAME:MASTER%を見付けた妖夢がおずおずと近寄って来た
 				PRINTFORML 「その……」
 				PRINTFORMW 「と、トリックオアトリート……？」
 				PRINTFORML 「こ、これで合っていますでしょうか？　今日はこう挨拶するのが作法と聞いていまして」
-				PRINTFORMW どうやら妖夢はハロウィンの習わしを試してみたいようだ……
+				PRINTFORMDW どうやら妖夢はハロウィンの習わしを試してみたいようだ……
 				PRINTFORML
 				CALL ASK_YN("お菓子をあげる","お菓子を貰う")
 					SELECTCASE RESULT
@@ -955,7 +957,7 @@ RETURN 1
 							IF ITEM:ブラックサンダー
 								PRINTFORMW 「わっ、本当にいただけるとは……慣習にも則ってみるものですね」
 								PRINTFORML 「%CALLNAME:MASTER%さん、ありがとうございます。これは自分の間食にさせていただきますよ」
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%から受け取ったブラックサンダーに目を輝かせている……
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%から受け取ったブラックサンダーに目を輝かせている……
 								CALL LOST_ITEM("ブラックサンダー", 1, 1)
 								CALL CHANGE_CFLAG(2, 23, 10)
 								CALL CHANGE_CFLAG(4, 23, 5)
@@ -963,16 +965,16 @@ RETURN 1
 							ELSEIF ITEM:飴
 								PRINTFORMW 「おぉ、本当にいただけるとは……慣習にも則ってみるものですね」
 								PRINTFORML 「%CALLNAME:MASTER%さん、ありがとうございます。ちょっとした物でもやはり嬉しいですよ」
-								PRINTFORMW 妖夢は%CALLNAME:MASTER%から受け取った飴玉を嬉しそうに懐へ仕舞った
+								PRINTFORMDW 妖夢は%CALLNAME:MASTER%から受け取った飴玉を嬉しそうに懐へ仕舞った
 								CALL LOST_ITEM("飴", 1, 1)
 								CALL CHANGE_CFLAG(2, 23, 5)
 								CALL CHANGE_CFLAG(4, 23, 5)
 								TALENT:機嫌 = 1
 							ELSE
-								PRINTFORMW ハロウィンに渡せそうなお菓子を持っていなかった……
+								PRINTFORMDW ハロウィンに渡せそうなお菓子を持っていなかった……
 								PRINTFORML 「あれ？　もしかして……あ～……」
 								PRINTFORML 「私は悪戯という柄ではないので、ご安心下さい。周りに合わせてみただけですよ」
-								PRINTFORMW 妖夢はそう苦笑するだけだったが、半霊の方は少し項垂れているように見える……
+								PRINTFORMDW 妖夢はそう苦笑するだけだったが、半霊の方は少し項垂れているように見える……
 								TALENT:機嫌 = 0
 							ENDIF
 						;お菓子を貰う
@@ -983,11 +985,11 @@ RETURN 1
 								SELECTCASE RAND:2
 									CASE 0
 										PRINTFORML 「ではこちらのチョコなどいかがでしょう？　手軽に食べられて美味しいですよ」
-										PRINTFORMW 妖夢は慣れた手付きでポケットを探り、取り出したブラックサンダーを%CALLNAME:MASTER%へと差し出した
+										PRINTFORMDW 妖夢は慣れた手付きでポケットを探り、取り出したブラックサンダーを%CALLNAME:MASTER%へと差し出した
 										CALL GET_ITEM("ブラックサンダー", 1, 1)
 									CASE 1
 										PRINTFORML 「ではこちらの飴などいかがでしょう？　口寂しい時には役立ってくれる筈です」
-										PRINTFORMW 妖夢は慣れた手つきでポケットを探り、取り出した飴を%CALLNAME:MASTER%へと差し出した
+										PRINTFORMDW 妖夢は慣れた手つきでポケットを探り、取り出した飴を%CALLNAME:MASTER%へと差し出した
 										CALL GET_ITEM("飴", 1, 1)
 								ENDSELECT
 							TALENT:機嫌 = 0
@@ -1026,7 +1028,7 @@ RETURN 1
 			;普通のチョコ
 			CASE 3001 TO 5000
 				PRINTFORMW 「日頃何かとお世話になっていますので、気持ちだけですが……」
-				PRINTFORMW 妖夢は持っていたチョコレートを%CALLNAME:MASTER%に手渡した
+				PRINTFORMDW 妖夢は持っていたチョコレートを%CALLNAME:MASTER%に手渡した
 			CASE IS > 5000
 				;手作り
 				IF EXP:愛情経験 >= 100
@@ -1036,7 +1038,7 @@ RETURN 1
 				ELSE
 					PRINTFORML 「人里で評判のチョコレートなんです」
 					PRINTFORMW 「幽々子様のおこぼれに与って確認しましたので、味は保証しますよ！」
-					PRINTFORMW 妖夢は整った包装のチョコレートを%CALLNAME:MASTER%に手渡した
+					PRINTFORMDW 妖夢は整った包装のチョコレートを%CALLNAME:MASTER%に手渡した
 				ENDIF
 		ENDSELECT
 
@@ -1331,27 +1333,27 @@ IF LOCAL
 			PRINTFORML
 		;ブチギレ
 		ELSEIF CFLAG:318 == 1
-			PRINTFORMW %CALLNAME:MASTER%が立ち止まると妖夢は徐に刀へ手を伸ばした……
+			PRINTFORMDW %CALLNAME:MASTER%が立ち止まると妖夢は徐に刀へ手を伸ばした……
 		;反発刻印有
 		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
-			PRINTFORMW その場に立ち止まった%CALLNAME:MASTER%は、細く刺さるような鋭い敵意を感じた
+			PRINTFORMDW その場に立ち止まった%CALLNAME:MASTER%は、細く刺さるような鋭い敵意を感じた
 		;不機嫌
 		ELSEIF TALENT:機嫌 == -1
 			IF TALENT:恋慕
-				PRINTFORMW 立ち止まった%CALLNAME:MASTER%を見た妖夢は少しだけ緊張を解いたようだ
+				PRINTFORMDW 立ち止まった%CALLNAME:MASTER%を見た妖夢は少しだけ緊張を解いたようだ
 			ENDIF
 		;恋慕
 		ELSEIF TALENT:恋慕
 			IF RAND:10 == 0
-				PRINTFORMW %CALLNAME:MASTER%が立ち止まると妖夢より先に半霊が突っ込んで来た！
+				PRINTFORMDW %CALLNAME:MASTER%が立ち止まると妖夢より先に半霊が突っ込んで来た！
 				PRINTFORMW 「ご、ごめんなさい！　大丈夫ですか！？」
 			ELSE
-				PRINTFORMW %CALLNAME:MASTER%が立ち止まると妖夢は相好を崩し、小走りで寄って来た
+				PRINTFORMDW %CALLNAME:MASTER%が立ち止まると妖夢は相好を崩し、小走りで寄って来た
 			ENDIF
 		ELSEIF TALENT:思慕
-			PRINTFORMW 足を止めた%CALLNAME:MASTER%へさり気なく半霊が近寄って来た
+			PRINTFORMDW 足を止めた%CALLNAME:MASTER%へさり気なく半霊が近寄って来た
 		ELSE
-			PRINTFORMW 妖夢は足を止めた%CALLNAME:MASTER%を不思議そうに見ている
+			PRINTFORMDW 妖夢は足を止めた%CALLNAME:MASTER%を不思議そうに見ている
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1364,19 +1366,19 @@ IF LOCAL
 		IF TCVAR:泥酔 == 1
 			PRINTFORML
 		ELSEIF CFLAG:318 == 1
-			PRINTFORMW 妖夢は%CALLNAME:MASTER%を一瞥するとすぐに視線を切った
+			PRINTFORMDW 妖夢は%CALLNAME:MASTER%を一瞥するとすぐに視線を切った
 		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
-			PRINTFORMW 不審そうに%CALLNAME:MASTER%を一瞥した妖夢は小さく頭を下げた
+			PRINTFORMDW 不審そうに%CALLNAME:MASTER%を一瞥した妖夢は小さく頭を下げた
 		ELSEIF TALENT:機嫌 == -1
-			PRINTFORMW 険しい表情ながらも妖夢は会釈を返してきた
+			PRINTFORMDW 険しい表情ながらも妖夢は会釈を返してきた
 		ELSEIF TALENT:恋慕
 			PRINTFORML 「あっ、%CALLNAME:MASTER%さん。お気を付けて」
-			PRINTFORMW 会釈を返した妖夢は振り返って%CALLNAME:MASTER%を見送った
+			PRINTFORMDW 会釈を返した妖夢は振り返って%CALLNAME:MASTER%を見送った
 		ELSEIF TALENT:思慕
 			PRINTFORML 「あっ、%CALLNAME:MASTER%さん」
-			PRINTFORMW 会釈を返した妖夢は%CALLNAME:MASTER%を見送った
+			PRINTFORMDW 会釈を返した妖夢は%CALLNAME:MASTER%を見送った
 		ELSE
-			PRINTFORMW 妖夢は礼儀正しく会釈を返してきた
+			PRINTFORMDW 妖夢は礼儀正しく会釈を返してきた
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1389,12 +1391,12 @@ IF LOCAL
 		IF TCVAR:泥酔 == 1
 			PRINTFORML
 		ELSEIF CFLAG:318 == 1
-			PRINTFORMW 剣呑な雰囲気を帯びた妖夢は擦れ違った%CALLNAME:MASTER%に気付いていない
+			PRINTFORMDW 剣呑な雰囲気を帯びた妖夢は擦れ違った%CALLNAME:MASTER%に気付いていない
 		ELSEIF TALENT:機嫌 == -1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 		
 		ELSEIF TALENT:恋慕
 			PRINTFORML 「えと……お忙しいですよね……」
-			PRINTFORMW 妖夢は軽く会釈して%CALLNAME:MASTER%の背を見送った
+			PRINTFORMDW 妖夢は軽く会釈して%CALLNAME:MASTER%の背を見送った
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1820,28 +1822,28 @@ IF LOCAL
 			ELSE
 				PRINTFORMW 「……！　かっ、買い出しの時間ですので私はこれで……」
 			ENDIF
-			PRINTFORMW 急いで身形を整えた妖夢は\@ TALENT:恋慕 ? 、疼く身体を引き摺って商家町へと向かった # そそくさと商家町へ向かって行った \@
+			PRINTFORMDW 急いで身形を整えた妖夢は\@ TALENT:恋慕 ? 、疼く身体を引き摺って商家町へと向かった # そそくさと商家町へ向かって行った \@
 		
 		;ブチギレ
 		ELSEIF CFLAG:318 == 1
 			PRINTFORML 「…………」
-			PRINTFORMW 妖夢は何も言わず足早に商家町へと向かって行った……
+			PRINTFORMDW 妖夢は何も言わず足早に商家町へと向かって行った……
 		
 		;反発刻印有
 		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 			PRINTFORML 「……私はこれで」
-			PRINTFORMW 妖夢はそれだけ告げると、大八車を押しながら商家町へと向かった
+			PRINTFORMDW 妖夢はそれだけ告げると、大八車を押しながら商家町へと向かった
 		
 		;荒天時に分岐できるだろうか
 		ELSEIF GROUPMATCH(TIME:5,5,9,13)
 			PRINTFORML 「うっ、この天気……道中も鍛錬と思えば……！」
-			PRINTFORMW ぴしゃりと頬を叩いて気合を入れ、妖夢は荒天の中商家町へと向かった
+			PRINTFORMDW ぴしゃりと頬を叩いて気合を入れ、妖夢は荒天の中商家町へと向かった
 		ELSEIF TALENT:恋慕
 			PRINTFORML 「あっ、こんな時間……すみません、買い出しがあるので……」
-			PRINTFORMW 妖夢は申し訳なさそうに頭を下げると、大八車を押して商家町へと向かって行った
+			PRINTFORMDW 妖夢は申し訳なさそうに頭を下げると、大八車を押して商家町へと向かって行った
 		ELSE
 			PRINTFORML 「そろそろ買い出しに行かないと……失礼しますね」
-			PRINTFORMW 妖夢はどこから用意したのか、大八車を押しながら商家町へと向かった
+			PRINTFORMDW 妖夢はどこから用意したのか、大八車を押しながら商家町へと向かった
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1853,7 +1855,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		SELECTCASE RAND:7
 			CASE 0
-				PRINTFORMW 荷物を載せた半霊が忙しなく往復している
+				PRINTFORMDW 荷物を載せた半霊が忙しなく往復している
 			CASE 1
 				PRINTFORMW 「お米はよし、後は%TEXTR("肉/鳥肉/")%と%TEXTR("野菜/果物/")%と%TEXTR("茶菓子/お酒/")%と――」
 			CASE 2
@@ -1904,10 +1906,10 @@ IF LOCAL
 			ELSE
 				PRINTFORML 「%TEXTR("手伝って/お力添え/")%いただき、ありがとうございました」
 			ENDIF
-			PRINTFORMW 妖夢は深々と%CALLNAME:MASTER%にお辞儀をした
+			PRINTFORMDW 妖夢は深々と%CALLNAME:MASTER%にお辞儀をした
 		;手伝ってない
 		ELSE
-			PRINTFORMW 仕事を終えた妖夢は軽く体をほぐしている
+			PRINTFORMDW 仕事を終えた妖夢は軽く体をほぐしている
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -1945,10 +1947,10 @@ IF LOCAL
 			;ブチギレ
 			ELSEIF CFLAG:318 == 1
 				PRINTFORML 「…………」
-				PRINTFORMW 妖夢は%CALLNAME:MASTER%と料理を一瞥すると、興味なさげに去って行った
+				PRINTFORMDW 妖夢は%CALLNAME:MASTER%と料理を一瞥すると、興味なさげに去って行った
 			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 				PRINTFORML 「…………？」
-				PRINTFORMW 妖夢は%CALLNAME:MASTER%の持っている料理に興味を示したが、すぐに目を逸らして立ち去った
+				PRINTFORMDW 妖夢は%CALLNAME:MASTER%の持っている料理に興味を示したが、すぐに目を逸らして立ち去った
 			ELSE
 				PRINTFORML 「あれ、その料理は%CALLNAME:MASTER%さんが？」
 				PRINTFORMW 「……えっ？　い、いえ、勝手に手を付けたりはしませんけど……」
@@ -2001,14 +2003,14 @@ IF LOCAL
 						PRINTFORML 「おや？　%CALLNAME:MASTER%さん、些か顔色が……」
 						PRINTFORML 「配慮に欠けていました、申し訳ありません……私でしたら時間の限りお供しますので、少し休まれて下さい」
 				ENDSELECT
-				PRINTFORMW 妖夢が心配そうに%CALLNAME:MASTER%の顔を覗き込んでいる……
+				PRINTFORMDW 妖夢が心配そうに%CALLNAME:MASTER%の顔を覗き込んでいる……
 			ELSEIF CFLAG:23:溜まってる度 > 750
 				PRINTDATAL
 					DATAFORM 「……って、あれ！？　お、終わり……？　ぃ、いえ、特に不満は……」
 					DATAFORM （……ま、まだ身体が、疼く……でもはしたない女と思われたくは……）
 					DATAFORM 「え～っと……もしかしてこの後急ぎのご用事が……？」
 				ENDDATA
-				PRINTFORMW 妖夢は顔を赤らめて自らの肩を抱いている……
+				PRINTFORMDW 妖夢は顔を赤らめて自らの肩を抱いている……
 			ELSE
 				SELECTCASE RAND:3
 					CASE 0
@@ -2018,7 +2020,7 @@ IF LOCAL
 					CASE 2
 						PRINTFORML 「少しだけ、こうして寄り添っていても――ぁ……えへへ……」
 				ENDSELECT
-				PRINTFORMW 照れくさそうに%CALLNAME:MASTER%へと向けられた微笑が、事後の倦怠感をより心地よい物へと変えてくれた
+				PRINTFORMDW 照れくさそうに%CALLNAME:MASTER%へと向けられた微笑が、事後の倦怠感をより心地よい物へと変えてくれた
 			ENDIF
 		ELSE
 			PRINTDATAW
@@ -2074,10 +2076,10 @@ IF LOCAL
 					DATAFORM 「あっ……少々お待ちください、ここが皴に――」
 					DATAFORM 「ここをこうして――はい、最近は殿方の召し物についても学んでいまして」
 				ENDDATA
-				PRINTFORMW 手早く自身の身形を整えた妖夢が%CALLNAME:MASTER%の身支度を手伝ってくれた
+				PRINTFORMDW 手早く自身の身形を整えた妖夢が%CALLNAME:MASTER%の身支度を手伝ってくれた
 			ELSE
 				PRINTFORML 「…………」
-				PRINTFORMW 妖夢は%CALLNAME:MASTER%の方を警戒しながら身形を整えている……
+				PRINTFORMDW 妖夢は%CALLNAME:MASTER%の方を警戒しながら身形を整えている……
 			ENDIF
 			RETURN 1
 		ENDIF
@@ -2363,11 +2365,11 @@ IF LOCAL
 		RETURN 1
 	ELSEIF CFLAG:318 == 1
 		PRINTFORML 「…………」
-		PRINTFORMW 妖夢は何も告げず足早に去って行った……
+		PRINTFORMDW 妖夢は何も告げず足早に去って行った……
 		RETURN 1
 	ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 		PRINTFORML 「……それでは」
-		PRINTFORMW 妖夢は淡々と頭を下げると足早に立ち去った
+		PRINTFORMDW 妖夢は淡々と頭を下げると足早に立ち去った
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2385,19 +2387,19 @@ IF LOCAL
 				PRINTFORMW 「申し訳ありません、%CALLNAME:MASTER%さん……流石に戻らないと明日が怖いので……」
 			ELSE
 				PRINTFORML 「……っ！　じ、時間ですから、私はこれで……」
-				PRINTFORMW 妖夢は身形を整えるとそそくさと去って行った……
+				PRINTFORMDW 妖夢は身形を整えるとそそくさと去って行った……
 			ENDIF
 		ELSE
 			IF TALENT:恋慕
 				PRINTFORML 「あっ、もうこんな時間……私、そろそろお暇しますね」
 				PRINTFORML 「おやすみなさい、%CALLNAME:MASTER%さん」
-				PRINTFORMW 妖夢は半霊と共に%CALLNAME:MASTER%へ深く一礼して去って行った
+				PRINTFORMDW 妖夢は半霊と共に%CALLNAME:MASTER%へ深く一礼して去って行った
 			ELSEIF TALENT:思慕
 				PRINTFORML 「時間も遅いので、私はこれで……失礼します」
-				PRINTFORMW 妖夢は時折%CALLNAME:MASTER%の方を窺いながら去って行った
+				PRINTFORMDW 妖夢は時折%CALLNAME:MASTER%の方を窺いながら去って行った
 			ELSE
 				PRINTFORML 「時間も遅いので、私はこれで」
-				PRINTFORMW 妖夢は%CALLNAME:MASTER%に軽く会釈して去って行った
+				PRINTFORMDW 妖夢は%CALLNAME:MASTER%に軽く会釈して去って行った
 			ENDIF
 		ENDIF
 		RETURN 1
@@ -2413,7 +2415,7 @@ IF LOCAL
 				IF CFLAG:衰弱
 					;うふふ中に疲れて帰る
 					PRINTFORML 「す、すみません……体力が、もう……」
-					PRINTFORMW 疲弊しきった妖夢は布団に倒れ込むとすぐに寝息を立て始めた……
+					PRINTFORMDW 疲弊しきった妖夢は布団に倒れ込むとすぐに寝息を立て始めた……
 				ELSE
 					;うふふ中に眠くて帰る
 					PRINTFORML 「……ぁ、うぇっ！？　こ、こんな時間……！」
@@ -2440,7 +2442,7 @@ IF LOCAL
 					PRINTFORMW 「申し訳ありません、%CALLNAME:MASTER%さん……流石に戻らないと明日が怖いので……」
 				ELSE
 					PRINTFORML 「……っ！　じ、時間ですから、私はこれで……」
-					PRINTFORMW 妖夢は身形を整えるとそそくさと去って行った……
+					PRINTFORMDW 妖夢は身形を整えるとそそくさと去って行った……
 				ENDIF
 			ELSE
 				PRINTFORMW 「あっ、時間が……」
@@ -2464,7 +2466,7 @@ IF LOCAL
 		IF TALENT:恋慕
 			PRINTFORML 「ここまでしていただけるなんて……自分が使用人である事を忘れてしまいそうです」
 			PRINTFORMW 「……%CALLNAME:MASTER%さん、今日は本当にありがとうございました」
-			PRINTFORMW 妖夢は%CALLNAME:MASTER%へ照れくさそうに小さく手を振った
+			PRINTFORMDW 妖夢は%CALLNAME:MASTER%へ照れくさそうに小さく手を振った
 		ELSE
 			PRINTFORML 「送っていただけるとはなんだか恐縮です……」
 			PRINTFORMW 「%CALLNAME:MASTER%さん、今日はありがとうございました」
@@ -2560,11 +2562,11 @@ IF LOCAL
 		IF CFLAG:うふふ
 			;うふふ中に疲れて帰る
 			PRINTFORML 「す、すみません……体力が、もう……」
-			PRINTFORMW 妖夢は這う這うの体で身形を整えると、覚束ない足取りで去って行った……
+			PRINTFORMDW 妖夢は這う這うの体で身形を整えると、覚束ない足取りで去って行った……
 		ELSE
 			PRINTFORML 「うぅ……己の限界を見誤るとは、不覚です……」
 			PRINTFORML 「%CALLNAME:MASTER%さん、今日は、失礼します……」
-			PRINTFORMW 妖夢は覚束ない足取りで去って行った……
+			PRINTFORMDW 妖夢は覚束ない足取りで去って行った……
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -2588,45 +2590,45 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTFORML
-		PRINTFORMW ――瞼を開ける
-		PRINTFORML こうして夜中に目が醒めるようになってから、どれほど経ったのだろう
-		PRINTFORMW そうしてまたいつものように胸の上に手を当てる
+		PRINTFORMDW ――瞼を開ける
+		PRINTFORMDL こうして夜中に目が醒めるようになってから、どれほど経ったのだろう
+		PRINTFORMDW そうしてまたいつものように胸の上に手を当てる
 		PRINTFORML
-		PRINTFORMW 幾日か前、思い切って主に自分の抱えている迷いが何なのか訊ねてみた
-		PRINTFORML 纏まらない有様ではあったが、包み隠さず感じたままを吐露し終えると
-		PRINTFORMW それを聞いた主はいつものような含みは持たない、優しげな微笑を浮かべていた
+		PRINTFORMDW 幾日か前、思い切って主に自分の抱えている迷いが何なのか訊ねてみた
+		PRINTFORMDL 纏まらない有様ではあったが、包み隠さず感じたままを吐露し終えると
+		PRINTFORMDW それを聞いた主はいつものような含みは持たない、優しげな微笑を浮かべていた
 		PRINTFORML
 		PRINTFORMW 「名前……」
 		PRINTFORML
-		PRINTFORMW この気持ちには自分で名前を付けなければならないと、主はそう諭してくれた
-		PRINTFORML 荒唐無稽な話だと諦めかけていたものの、それから毎夜胸中を探る内に大分輪郭が見えてきた
-		PRINTFORMW 多分もう、あと一押し
+		PRINTFORMDW この気持ちには自分で名前を付けなければならないと、主はそう諭してくれた
+		PRINTFORMDL 荒唐無稽な話だと諦めかけていたものの、それから毎夜胸中を探る内に大分輪郭が見えてきた
+		PRINTFORMDW 多分もう、あと一押し
 		PRINTFORML
-		PRINTFORML 掌の先にある感情はあの時とは比するべくもなく熱を持ち、そして大きくなってしまった
-		PRINTFORMW これ以上大きくなればきっと零れてしまうほどに
-		PRINTFORMW ならば、いっそ
+		PRINTFORMDL 掌の先にある感情はあの時とは比するべくもなく熱を持ち、そして大きくなってしまった
+		PRINTFORMDW これ以上大きくなればきっと零れてしまうほどに
+		PRINTFORMDW ならば、いっそ
 		PRINTFORML
 		PRINTFORMW 「……%CALLNAME:MASTER%さん」
 		PRINTFORML
-		PRINTFORMW 溢れて零れた言葉が偽りの無い本心なら、私はそれに従おう
+		PRINTFORMDW 溢れて零れた言葉が偽りの無い本心なら、私はそれに従おう
 		PRINTFORML
 		PRINTFORMW 「――好き、です」
 		PRINTFORML
-		PRINTFORML 音にしてみればたったの二文字。しかも酷くありふれた単語だ
-		PRINTFORMW 鍛錬が好き、甘い物が好き、幽々子様が好き
-		PRINTFORML ただ今しがた口にしたそれは、自分の知るいずれとも決定的に違う響きがあった
-		PRINTFORMW ……ああ、そうか
+		PRINTFORMDL 音にしてみればたったの二文字。しかも酷くありふれた単語だ
+		PRINTFORMDW 鍛錬が好き、甘い物が好き、幽々子様が好き
+		PRINTFORMDL ただ今しがた口にしたそれは、自分の知るいずれとも決定的に違う響きがあった
+		PRINTFORMDW ……ああ、そうか
 		PRINTFORML
 		PRINTFORMW 「私、%CALLNAME:MASTER%さんの事が……」
 		PRINTFORML
-		PRINTFORMW 隣にいるだけで楽しくて、からかわれるのだって嫌いじゃない
-		PRINTFORML 一緒にもっと色々な事が出来たら、それはどれほど幸せなんだろう
-		PRINTFORMW 彼に好きになってもらうために、自分には何が出来るだろう
+		PRINTFORMDW 隣にいるだけで楽しくて、からかわれるのだって嫌いじゃない
+		PRINTFORMDL 一緒にもっと色々な事が出来たら、それはどれほど幸せなんだろう
+		PRINTFORMDW 彼に好きになってもらうために、自分には何が出来るだろう
 		PRINTFORML
-		PRINTFORMW ――瞼を落とす
-		PRINTFORML 大きな煩悶に答えを得られた安堵からなのか、急に眠気が襲ってきた
-		PRINTFORMW まだまだ考えたい事は尽きないけれど、今は大人しくこの微睡に沈んでおこう
-		PRINTFORMW 自分で名付けたこの想いとは、誠実に向き合っていきたいから
+		PRINTFORMDW ――瞼を落とす
+		PRINTFORMDL 大きな煩悶に答えを得られた安堵からなのか、急に眠気が襲ってきた
+		PRINTFORMDW まだまだ考えたい事は尽きないけれど、今は大人しくこの微睡に沈んでおこう
+		PRINTFORMDW 自分で名付けたこの想いとは、誠実に向き合っていきたいから
 		PRINTFORML
 		RETURN 1
 	ENDIF
@@ -2637,27 +2639,27 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		PRINTFORML
-		PRINTFORMW ――瞼を開ける
-		PRINTFORML 暫く前から床に就いて間も無く目が醒めてしまう事が、些か増えた
-		PRINTFORMW 胸に手を当てるとその原因が指先で微かに騒めく
+		PRINTFORMDW ――瞼を開ける
+		PRINTFORMDL 暫く前から床に就いて間も無く目が醒めてしまう事が、些か増えた
+		PRINTFORMDW 胸に手を当てるとその原因が指先で微かに騒めく
 		PRINTFORML
 		PRINTFORMW 「……%CALLNAME:MASTER%、さん」
 		PRINTFORML
-		PRINTFORML 彼の名を呟く度に、彼と顔を合わせる度に、この奥で何かが疼く
-		PRINTFORMW ただそれは不快な蟠りかと問われれば、寧ろ手放すのが惜しい不可解な感覚だった
-		PRINTFORML もしもこれが彼に起因する迷いなら、少しの間距離を置いてみるべきなのだろうか
-		PRINTFORMW 幾度もそう考えて、試してみる気を露ほども起きなかった
+		PRINTFORMDL 彼の名を呟く度に、彼と顔を合わせる度に、この奥で何かが疼く
+		PRINTFORMDW ただそれは不快な蟠りかと問われれば、寧ろ手放すのが惜しい不可解な感覚だった
+		PRINTFORMDL もしもこれが彼に起因する迷いなら、少しの間距離を置いてみるべきなのだろうか
+		PRINTFORMDW 幾度もそう考えて、試してみる気を露ほども起きなかった
 		PRINTFORML
-		PRINTFORMW ふと寝返りを打つと刀掛けに置かれた白楼剣が視界に入る
-		PRINTFORML ……そういえば
-		PRINTFORMW 以前竹林の胡散臭い兎に、この刀で自分を突くと幸せになれると嘯かれた事がある
-		PRINTFORML 出鱈目と斬って捨てるのは余りにも容易いけれど
-		PRINTFORMW 今は“もしかしたら”に縋ろうとする浅慮が無いとは言い切れなかった
+		PRINTFORMDW ふと寝返りを打つと刀掛けに置かれた白楼剣が視界に入る
+		PRINTFORMDL ……そういえば
+		PRINTFORMDW 以前竹林の胡散臭い兎に、この刀で自分を突くと幸せになれると嘯かれた事がある
+		PRINTFORMDL 出鱈目と斬って捨てるのは余りにも容易いけれど
+		PRINTFORMDW 今は“もしかしたら”に縋ろうとする浅慮が無いとは言い切れなかった
 		PRINTFORML
-		PRINTFORML 嘗て師は事象を斬るのに必要な大まかな月日を教えてくれた
-		PRINTFORMW 雨は三十年、空気は五十年、時は二百年
-		PRINTFORMW ならば
-		PRINTFORMW この煩悶を断ち斬るには、いつまでかかる？
+		PRINTFORMDL 嘗て師は事象を斬るのに必要な大まかな月日を教えてくれた
+		PRINTFORMDW 雨は三十年、空気は五十年、時は二百年
+		PRINTFORMDW ならば
+		PRINTFORMDW この煩悶を断ち斬るには、いつまでかかる？
 		PRINTFORML
 		RETURN 1
 	ENDIF
@@ -3060,13 +3062,13 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 1
 		IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 			PRINTFORML 「は？」
-			PRINTFORMW 妖夢が刀を抜こうとするのを見た%CALLNAME:MASTER%は即座に提案を撤回した……
+			PRINTFORMDW 妖夢が刀を抜こうとするのを見た%CALLNAME:MASTER%は即座に提案を撤回した……
 		ELSEIF TALENT:恋慕
 			PRINTFORML 「い、一緒に！？　いやいやいやいや……！　それはまた、その……刺激が強すぎるかとぉ……！」
-			PRINTFORMW 顔を真っ赤にした妖夢が凄まじい勢いで後退って行った……
+			PRINTFORMDW 顔を真っ赤にした妖夢が凄まじい勢いで後退って行った……
 		ELSE
 			PRINTFORML 「……は？　いやいや……懇意でもない男女が共に湯浴みなど、避けるべきでしょう」
-			PRINTFORMW 数歩後退った妖夢は言外でも不承の意を示した
+			PRINTFORMDW 数歩後退った妖夢は言外でも不承の意を示した
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -3078,12 +3080,12 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 2
 		IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
 			PRINTFORML 「……丁度身体を洗おうとは思っていたので」
-			PRINTFORMW 他意は無いとばかりにするすると衣服を脱いだ妖夢は、%CALLNAME:MASTER%には目もくれず浴場に入って行った……
+			PRINTFORMDW 他意は無いとばかりにするすると衣服を脱いだ妖夢は、%CALLNAME:MASTER%には目もくれず浴場に入って行った……
 		ELSEIF TALENT:恋慕
 			SELECTCASE RAND:3
 				CASE 0
 					PRINTFORML 「い、一緒にですかっ？　あ、ゎ……わ、私で良ければ、お供します……」
-					PRINTFORMW 湯船につかる前から半霊がのぼせたようにふらふらしている……
+					PRINTFORMDW 湯船につかる前から半霊がのぼせたようにふらふらしている……
 				CASE 1
 					PRINTFORML 「これから湯浴みに？　でしたら私は……私もっ！？」
 					PRINTFORMW 「ぅ、ぁ……は、はいぃ……では僭越ながら、お背中を……」
@@ -3094,8 +3096,8 @@ IF LOCAL
 							PRINTFORMW 「――う！？　それはっ、全く以て、その通りなんですけどっ……！」
 							PRINTFORMW 「幾らそういうコトの経験があったとしても、恥ずかしいものは恥ずかしいんですよぅ……」
 						ELSE
-							PRINTFORML 準備をしてきますので……」
-							PRINTFORMW そわそわと端の方へ移動した妖夢は半霊を盾にして服を脱ぎ始めた
+							PRINTFORMDL 準備をしてきますので……」
+							PRINTFORMDW そわそわと端の方へ移動した妖夢は半霊を盾にして服を脱ぎ始めた
 							PRINTFORMW （意中の殿方に自ら肌を晒すには、並大抵の覚悟では……！！）
 						ENDIF
 			ENDSELECT
@@ -3345,7 +3347,7 @@ IF LOCAL
 					PRINTFORMW （……それが憐れみだとしても……構わない）
 				ELSE
 					PRINTFORML 「ありがとうございます！　それでは早速参りましょう」
-					PRINTFORMW 弾んでいる半霊を見るに相当喜んでくれているようだ
+					PRINTFORMDW 弾んでいる半霊を見るに相当喜んでくれているようだ
 				ENDIF
 			ELSEIF TALENT:思慕
 				PRINTFORML 「で、では始まるまで時間を潰していましょうか」
@@ -3363,7 +3365,7 @@ IF LOCAL
 			IF TALENT:恋慕
 				IF CFLAG:23:2001 == 1
 					PRINTFORML 「……そう、ですよね。図々しいお願いでした、申し訳ありません」
-					PRINTFORMW 妖夢は目を伏せると一歩%CALLNAME:MASTER%から距離を置いた……
+					PRINTFORMDW 妖夢は目を伏せると一歩%CALLNAME:MASTER%から距離を置いた……
 				ELSE
 					PRINTFORML 「う……唐突過ぎましたよね、どうか気になさらないで下さい」
 					PRINTFORMW （少し……いや、かなり気が逸ってしまった……）
@@ -3460,7 +3462,7 @@ IF LOCAL
 				IF TALENT:処女
 					PRINTFORMW 「――は、はい。暫しお待ち下さい」
 					PRINTFORMW （信じられないほど恥ずかしいけど、%CALLNAME:MASTER%さんになら……）
-					PRINTFORMW ぎこちない動作で妖夢が脱衣を終えると、仄かに紅潮した白い肢体が%CALLNAME:MASTER%の前に晒された
+					PRINTFORMDW ぎこちない動作で妖夢が脱衣を終えると、仄かに紅潮した白い肢体が%CALLNAME:MASTER%の前に晒された
 				ELSEIF OUTROOF(CFLAG:現在位置)
 					PRINTFORML 「えぇ！？　た、確かに汗その他諸々を気にする必要は無くなりますけど……」
 					PRINTFORMW （それとはまた別の懸念が……誰か来たらどうしよう……！？）
@@ -3470,8 +3472,8 @@ IF LOCAL
 							PRINTFORML 「躊躇いなく殿方に肌を許す私を昔の自分が見れば、紛い物と断じて斬ってかかられるかもしれませんね」
 							CALL HPH_PRINT,@"「ですが、こういう時は何も着ていない方が都合が良いですから……HPH」","W"
 						CASE 1
-							PRINTFORML %CALLNAME:MASTER%の意に沿い妖夢が身に付けた布地を手際よく脱いでいく
-							PRINTFORMW 目の前に晒された白磁の肌へ思わず伸ばした指が触れると、小さく声を上げた妖夢が恥ずかしそうに身を捩った
+							PRINTFORMDL %CALLNAME:MASTER%の意に沿い妖夢が身に付けた布地を手際よく脱いでいく
+							PRINTFORMDW 目の前に晒された白磁の肌へ思わず伸ばした指が触れると、小さく声を上げた妖夢が恥ずかしそうに身を捩った
 					ENDSELECT
 				ENDIF
 			ELSE
@@ -3504,7 +3506,7 @@ IF LOCAL
 							PRINTFORMW （どうしても動きやすさ重視になってしまう……周りはどうしてるのかしら？）
 						CASE 1
 							PRINTFORML 「…………」
-							PRINTFORML %CALLNAME:MASTER%の要望通り下着だけの姿になった妖夢は、自らの身体を無言で見下ろしている……
+							PRINTFORMDL %CALLNAME:MASTER%の要望通り下着だけの姿になった妖夢は、自らの身体を無言で見下ろしている……
 							PRINTDATAW
 								DATAFORM （自分で言うのもどうかと思うけど…………色気が足りない……！）
 								DATAFORM （何故、今……幽々子様がお持ちの凄まじい下着の数々を思い出してしまったんだろう……）
@@ -3592,7 +3594,7 @@ IF LOCAL
 							CASE 1
 								PRINTFORML 「お譲りする事に異論はないのですが……私の下着など一体何に使われるんですか？」
 								PRINTFORML 「人目に触れないよう保管するのは大変でしょうし、手直しして他の物にするとしても……」
-								PRINTFORMW 本当の用途を教えてもそれはそれで混乱されそうだ……
+								PRINTFORMDW 本当の用途を教えてもそれはそれで混乱されそうだ……
 						ENDSELECT
 					ELSE
 						PRINTFORML 「…………はぁ」
@@ -3666,13 +3668,13 @@ IF LOCAL
 				DATAFORM 「お戯れが過ぎます……！」
 				DATAFORM 「……揶揄うにも限度はありますよ」
 			ENDDATA
-			PRINTFORMW 砥がれた刃を彷彿させる敵意が、%CALLNAME:MASTER%の喉元へと切先を突き付ける……
+			PRINTFORMDW 砥がれた刃を彷彿させる敵意が、%CALLNAME:MASTER%の喉元へと切先を突き付ける……
 		ELSE
 			PRINTDATAL
 				DATAFORM 「私を馬鹿にしているのですかッ！」
 				DATAFORM 「……他者を弄して悦に浸りたいのなら、別を当たって下さい」
 			ENDDATA
-			PRINTFORMW 妖夢は刀の柄に手をかけ、鋭く%CALLNAME:MASTER%を睨め付けている……
+			PRINTFORMDW 妖夢は刀の柄に手をかけ、鋭く%CALLNAME:MASTER%を睨め付けている……
 		ENDIF
 		RETURN 1
 	ENDIF
@@ -3771,12 +3773,12 @@ IF LOCAL
 							PRINTFORML （もしかして、気付かない内に何か粗相を……？　だとしたら原因が……）
 							PRINTFORMW （こういう時こそご本人に伺ってみるべきだけど、それで更に状況を悪くしてしまったら……）
 							PRINTFORML 「どうすれば……うう～……っ！」
-							PRINTFORMW 妖夢は半霊と共に布団の上を悶々と転がり回っている……
+							PRINTFORMDW 妖夢は半霊と共に布団の上を悶々と転がり回っている……
 						ELSE
 							PRINTFORML （ご多忙な方なのだから、会いたいのならこちらが赴かなければいけない事など分かり切っている筈なのに！）
 							PRINTFORMW 「……たとえ短慮と謗られようと、都合の良い展開に期待するのは止めです」
 							PRINTFORML 「よしっ、明日は何としても時間を作ってみせる……！」
-							PRINTFORMW 妖夢は布団の上で半霊と顔を見合わせ意気込んでいる……
+							PRINTFORMDW 妖夢は布団の上で半霊と顔を見合わせ意気込んでいる……
 						ENDIF
 						CFLAG:23:翌日来訪 = 1
 				;一週間
@@ -3795,7 +3797,7 @@ IF LOCAL
 							PRINTFORML （少しの間お会いしていないだけなのに……こんなに心がざわつくなんて。私、本当に……）
 							PRINTFORML 「明日……時間、作れるかな……」
 						ENDIF
-					PRINTFORMW 布団の中で妖夢が零した小さな呟きが、夜の帳へ溶けていく……
+					PRINTFORMDW 布団の中で妖夢が零した小さな呟きが、夜の帳へ溶けていく……
 					CFLAG:23:翌日来訪 = 1
 				ENDIF
 			ELSEIF TALENT:思慕
@@ -4490,7 +4492,7 @@ IF ARG == 1
 			PRINTFORML 「日頃のお礼……とするには全然足りないんですけど」
 			PRINTFORMW 「こういった機会にお渡ししていかないと、お返ししきれなくなってしまいますから……」
 			PRINTFORML
-			PRINTFORML %CALLNAME:MASTER%が感謝を伝えると、妖夢は緊張を解いて安堵の息を吐いた
+			PRINTFORMDL %CALLNAME:MASTER%が感謝を伝えると、妖夢は緊張を解いて安堵の息を吐いた
 			PRINTFORMW 「そう仰っていただけて光栄です」
 				SELECTCASE RAND:2
 					CASE 0
@@ -4925,7 +4927,7 @@ IF LOCAL:1
 ENDIF
 
 ;外出先特殊遭遇イベント
-@RUN_INTO_別人版_K23(MAP_ID)
+@RUN_INTO_別人版_EVENT_K23(MAP_ID)
 #DIM MAP_ID
 ;K23をキャラ番号に置換
 ;最後に必ずRETURN 1すること

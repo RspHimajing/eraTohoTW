@@ -53,8 +53,8 @@ CASE "普段着：靴"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "靴"))
 CASE "普段着：ワンピース"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "ワンピース"))
-CASE "普段着：その他１"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "ブレスレット"))
+CASE "普段着：腕部装束"
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("腕部装束", "ブレスレット"))
 
 CASE "固有下着形容詞"
 	CALLF MAKE_STR(V_NAME, "苦楽を共にした")
@@ -130,8 +130,18 @@ IF CFLAG:CHARA:差し替え適用
 		;服
 		IF FLAG:立ち絵種類
 			;顔絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+				IF TCVAR:CHARA:弾幕勝負結果 == 1
+					RESULTS = _ボロ
+				ENDIF
+			ENDIF
 		ELSE
 			;立ち絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+				IF TCVAR:CHARA:弾幕勝負結果 == 1
+					RESULTS = _ボロ
+				ENDIF
+			ENDIF
 		ENDIF
 	ENDIF
 ELSE
@@ -148,7 +158,8 @@ ELSE
 		IF CFLAG:CHARA:衣装一時変更 == 55 || (CFLAG:CHARA:基本服装セット == 55 && CFLAG:CHARA:衣装一時変更==0)
 			IF FLAG:立ち絵種類
 				;顔絵
-				RESULTS = _バニー
+				;no facial image at the moment
+				;RESULTS = _バニー
 			ELSE
 				;立ち絵
 				RESULTS = _バニー
@@ -156,3 +167,92 @@ ELSE
 		ENDIF
 	ENDIF
 ENDIF
+
+;IMAGE_I97_特殊表情(CHARA)--------------------------------------------------------------------
+;キャラクター特有の表情表示条件
+;時間停止中でも維持する表情はこちら
+;使用時注意点:
+;	RESULTS:0に表情を格納
+;	RESULTS:1にマウスオーバー時の表情を格納すること
+;	"通常","笑顔","怒り","発情","睡眠"は本編で実装済み
+;-------------------------------------------------------------------------------------------
+@IMAGE_I97_特殊表情(CHARA)
+#DIM CHARA
+
+IF CFLAG:CHARA:差し替え適用
+	;差し替え画像
+	IF FLAG:立ち絵種類
+		;顔絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+			IF CFLAG:CHARA:睡眠 ;prevents overlapping status breaking the sprite
+				RESULTS:0 = 睡眠
+				RESULTS:1 = 睡眠
+			ELSE
+				SIF TCVAR:CHARA:弾幕勝負結果 == 1 && RESULTS:0 == "通常"
+					RESULTS:0 = 恥ずい
+				IF IS_FALLEN(97) && GROUPMATCH(RESULTS:0, "通常", "笑顔", "怒り")
+					RESULTS:0 '= @"%RESULTS:0%" + "1"
+				ENDIF
+			ENDIF
+		ENDIF
+	ELSE
+		;立ち絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+			SIF TCVAR:CHARA:弾幕勝負結果 == 1 && RESULTS:0 == "通常"
+				RESULTS:0 = 恥ずい
+		ENDIF
+	ENDIF
+ELSE
+	;通常画像
+	IF FLAG:立ち絵種類
+		;顔絵
+	ELSE
+		;立ち絵
+	ENDIF
+ENDIF
+
+;IMAGE_I97_特殊表情COM(CHARA, コマンド)-------------------------------------------------------
+;直前のコマンドで変化するキャラクター特有の表情表示条件
+;時間停止中は変化しない表情はこちら
+;使用時注意点:
+;	RESULTS:0に表情を格納
+;	RESULTS:1にマウスオーバー時の表情を格納すること
+;	"オナニー","愛撫","性交"は本編で実装済み
+;-------------------------------------------------------------------------------------------
+@IMAGE_I97_特殊表情COM(CHARA, コマンド)
+#DIM CHARA
+#DIM コマンド
+
+IF CFLAG:CHARA:差し替え適用
+	;差し替え画像
+	IF FLAG:立ち絵種類
+		;顔絵
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+			SIF RESULTS:0 == "性交"
+				RESULTS:0 '= @"性交%COND_STR("1", RAND:2 > 0)%"
+			SIF RESULTS:0 == "愛撫"
+				RESULTS:0 '= @"愛撫%COND_STR("1", RAND:2 > 0)%"
+		ENDIF
+	ELSE
+		;立ち絵
+	ENDIF
+ELSE
+	;通常画像
+	IF FLAG:立ち絵種類
+		;顔絵
+	ELSE
+		;立ち絵
+	ENDIF
+ENDIF
+
+@IMAGE_EX_I97_PREリソースチェック(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
+#DIM CHARA
+#DIMS 表示形式
+#DIMS 服装
+#DIMS 表情
+#DIMS 表情_マウスオーバー
+#DIMS 差分
+#DIMS 乳量
+
+SIF CFLAG:CHARA:差し替え適用 == 2
+	CALL COMPOSE_SPRITE_97

@@ -28,7 +28,7 @@ LOCAL = 1
 IF LOCAL
 	IF TALENT:MASTER:年齢 == -1 || TALENT:MASTER:幼児／幼児退行 || CFLAG:6:1001 == 1
 		IF FLAG:時間停止
-		ELSEIF CFLAG:318 == 1
+		ELSEIF CFLAG:318 == 1 || TFLAG:193 == -3
 			PRINTFORML 「………」
 		ELSEIF TALENT:恋慕
 			SELECTCASE RAND:11
@@ -2584,8 +2584,84 @@ CALL M_KOJO_MESSAGE_COM_K6_436_1
 RETURN RESULT
 
 @M_KOJO_MESSAGE_COM_K6_436_1
-;660,読書を参照
-CALL M_KOJO_MESSAGE_COM_K6_660_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TALENT:MASTER:年齢 == -1 || TALENT:MASTER:幼児／幼児退行 || CFLAG:6:1001 == 1
+		IF FLAG:時間停止
+		ELSEIF CFLAG:318 == 1
+			PRINTFORML
+		ELSEIF TALENT:恋慕
+			SELECTCASE TFLAG:193
+				CASE 1
+				;忍殺
+					PRINTFORML 「えと…あいええ？にんじゃ？な、なんで？」
+					PRINTFORMW 「全然違う？もっと激しく？？」
+					PRINTFORMW %CALLNAME:MASTER%とルナはしばらく忍者ごっこに勤しんだ。
+				CASE 2
+				;文学失敗
+					PRINTFORML 「いたたたた…妖精の私には荷が重すぎたかも…」
+					PRINTFORMW ルナは頭を抑えてクラクラしている。
+				CASE 3
+				;文学成功
+					PRINTFORML 「なるほど…」
+					PRINTFORMW 「サニーだったら難しくて本を蹴飛ばしてるでしょうね」
+				CASE 4
+				;実用書失敗
+					PRINTFORML 「いっぺんに覚えようとすると逆に入っていかないわよ」
+				CASE 5
+				;実用書成功
+					PRINTFORML 「ふーん…これは参考になりそう」
+					PRINTFORMW ルナも新しい知恵を身に着けたようだ。
+				CASE 6
+				;薄い高い本
+					PRINTFORML 「…没収。このスケベ！」
+					PRINTFORMW %CALLNAME:MASTER%は肝心なところでルナに本を回収されてしまった。
+				CASE 7
+				;保健体育
+					PRINTFORML 「いや、これはまだ早いというか…」
+					PRINTFORMW 「わ、悪い本じゃないんだけど…ううぅ…」
+				CASE 8
+				;カーマスートラ
+					PRINTFORML 「…なんなのよぉこの本\/\/\/」
+				CASEELSE
+					PRINTFORMW 「ふむ、何を書かれているのかさっぱり」
+			ENDSELECT
+		ELSEIF TALENT:思慕
+			SELECTCASE RAND:3
+				CASE 1
+					PRINTFORML 「………………」
+					PRINTFORMW 静かな時が流れている。
+				CASE 0
+					PRINTFORML 「%CALLNAME:MASTER%の読んでる本の方が面白そうね」
+					PRINTFORMW 「後で私にも貸してもらえる？」
+				CASEELSE
+					PRINTFORML 「…クスッ」
+					PRINTFORMW ルナは外の世界の漫画本を読んでいるようだ。
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:4
+				CASE 2
+					PRINTFORML 「他の本も読んでみたい？」
+					PRINTFORML 「魔理沙さんとか人里の半妖先生とか家に沢山本を持ってるけど…」
+					PRINTFORMW 「仲良くしないと本を読ませてもらえないんじゃない？」
+				CASE 1
+					PRINTFORML 「妖魔本みたいにたまに碌でもない本があるから注意しないと」
+					PRINTFORMW 「私も前それでひどい目にあったもの…」
+				CASE 0
+					PRINTFORML 「実用書ねぇ」
+					PRINTFORML 「空手指南書…当流料理献立抄…自然の鉛筆…他にも色々あるみたいだけど」
+					PRINTFORMW 「必ず経験が身につくわけじゃないから根詰めて読まないほうがいいんじゃない？」
+				CASEELSE
+					PRINTFORML メガネをかけたルナはいつもより可愛らしく見える。
+					PRINTFORMW 「…今いいところだから邪魔しないで」
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
 ;==================================================
 ;440,待つ
 ;==================================================
@@ -2632,7 +2708,7 @@ IF LOCAL
 				PRINTFORMW 「読むのはいいけど汚さないでよ…」
 		ENDSELECT
 	ELSE
-		SELECTCASE RAND:3
+		SELECTCASE RAND:4
 			CASE 2
 				PRINTFORML 「ただ待ってるだけでも意外と疲れるわね…」
 				PRINTFORMW 
@@ -3460,93 +3536,6 @@ IF LOCAL
 				CASEELSE
 					PRINTFORML 「魚ねぇ…。魚なら三途の川の牛鬼のところから取ってくれば楽なのに」
 					PRINTFORMW 「でも%CALLNAME:MASTER%なら穏便に何かと交換してもらったほうが安全かも」
-			ENDSELECT
-		ENDIF
-	ENDIF
-ENDIF
-RETURN 1
-;==================================================
-;660,読書
-;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
-;==================================================
-@M_KOJO_MESSAGE_COM_K6_660
-CALL M_KOJO_MESSAGE_COM_K6_660_1
-RETURN RESULT
-
-@M_KOJO_MESSAGE_COM_K6_660_1
-;-------------------------------------------------
-;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 1
-;-------------------------------------------------
-IF LOCAL
-	IF TALENT:MASTER:年齢 == -1 || TALENT:MASTER:幼児／幼児退行 || CFLAG:6:1001 == 1
-		IF FLAG:時間停止
-		ELSEIF CFLAG:318 == 1
-			PRINTFORML
-		ELSEIF TALENT:恋慕
-			SELECTCASE TFLAG:193
-				CASE 1
-				;忍殺
-					PRINTFORML 「えと…あいええ？にんじゃ？な、なんで？」
-					PRINTFORMW 「全然違う？もっと激しく？？」
-					PRINTFORMW %CALLNAME:MASTER%とルナはしばらく忍者ごっこに勤しんだ。
-				CASE 2
-				;文学失敗
-					PRINTFORML 「いたたたた…妖精の私には荷が重すぎたかも…」
-					PRINTFORMW ルナは頭を抑えてクラクラしている。
-				CASE 3
-				;文学成功
-					PRINTFORML 「なるほど…」
-					PRINTFORMW 「サニーだったら難しくて本を蹴飛ばしてるでしょうね」
-				CASE 4
-				;実用書失敗
-					PRINTFORML 「いっぺんに覚えようとすると逆に入っていかないわよ」
-				CASE 5
-				;実用書成功
-					PRINTFORML 「ふーん…これは参考になりそう」
-					PRINTFORMW ルナも新しい知恵を身に着けたようだ。
-				CASE 6
-				;薄い高い本
-					PRINTFORML 「…没収。このスケベ！」
-					PRINTFORMW %CALLNAME:MASTER%は肝心なところでルナに本を回収されてしまった。
-				CASE 7
-				;保健体育
-					PRINTFORML 「いや、これはまだ早いというか…」
-					PRINTFORMW 「わ、悪い本じゃないんだけど…ううぅ…」
-				CASE 8
-				;カーマスートラ
-					PRINTFORML 「…なんなのよぉこの本\/\/\/」
-				CASEELSE
-					PRINTFORMW 「ふむ、何を書かれているのかさっぱり」
-			ENDSELECT
-		ELSEIF TALENT:思慕
-			SELECTCASE RAND:3
-				CASE 1
-					PRINTFORML 「………………」
-					PRINTFORMW 静かな時が流れている。
-				CASE 0
-					PRINTFORML 「%CALLNAME:MASTER%の読んでる本の方が面白そうね」
-					PRINTFORMW 「後で私にも貸してもらえる？」
-				CASEELSE
-					PRINTFORML 「…クスッ」
-					PRINTFORMW ルナは外の世界の漫画本を読んでいるようだ。
-			ENDSELECT
-		ELSE
-			SELECTCASE RAND:4
-				CASE 2
-					PRINTFORML 「他の本も読んでみたい？」
-					PRINTFORML 「魔理沙さんとか人里の半妖先生とか家に沢山本を持ってるけど…」
-					PRINTFORMW 「仲良くしないと本を読ませてもらえないんじゃない？」
-				CASE 1
-					PRINTFORML 「妖魔本みたいにたまに碌でもない本があるから注意しないと」
-					PRINTFORMW 「私も前それでひどい目にあったもの…」
-				CASE 0
-					PRINTFORML 「実用書ねぇ」
-					PRINTFORML 「空手指南書…当流料理献立抄…自然の鉛筆…他にも色々あるみたいだけど」
-					PRINTFORMW 「必ず経験が身につくわけじゃないから根詰めて読まないほうがいいんじゃない？」
-				CASEELSE
-					PRINTFORML メガネをかけたルナはいつもより可愛らしく見える。
-					PRINTFORMW 「…今いいところだから邪魔しないで」
 			ENDSELECT
 		ENDIF
 	ENDIF

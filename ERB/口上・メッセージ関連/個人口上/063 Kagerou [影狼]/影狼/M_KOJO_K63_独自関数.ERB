@@ -8,7 +8,7 @@ SIF CFLAG:1001
 PRINTL [0]手を握る [1]頬を撫でる [2]頭の耳に触る [3]顎を擽る [4]髪に触る [98]ランダム
 PRINTL [5]肩を揉む [6]背を撫でる [7]脇腹をつつく [8]鼻を擽る [9]ぺたぺた [99]毎回ランダム
 PRINTL [10]肉球を触る
-DRAWLINE
+CALL D_LINE
 PRINTFORML [999] 影狼さんの秘密
 INPUT
 SELECTCASE RESULT
@@ -189,8 +189,8 @@ CASEELSE
 	CASE 3,4
 		PRINTFORMW 「あら%CALLNAME:MASTER%、おはよう！」
 		PRINTFORMW 「お昼は一日のはじまりだからね」
-	SIF TIME:0 < 901
-		PRINTFORMW 「……ふぁ～…眠い……」
+		SIF TIME:0 < 901
+			PRINTFORMW 「……ふぁ～…眠い……」
 	;夜は分岐
 	CASE 5,6,7
 		SELECTCASE TIME:0
@@ -648,13 +648,13 @@ CASE 9
 				PRINTFORMW 「私もその…%CALLNAME:MASTER%のこと……」
 				IF TALENT:63:恋人 == 1
 					PRINTFORMW 「好きよ……大好き……」
-					EXP:キス経験 += 1
+					CALL MUTUAL_KISS
 				ELSE
 					PRINTFORMW 「ううん、なんでもないわ……」
 				ENDIF
 				TIME += 10
 				SOURCE:情愛 += 200
-				EXP:63:愛情経験 += 1
+				CALL AddEXP("愛情経験", 63, 1)
 				CFLAG:63:4 += (ABL:MASTER:話術技能)
 				DOWNBASE:気力 -= 60
 			;和歌クイズ
@@ -672,7 +672,7 @@ CASE 9
 					PRINTFORMW 「十五夜ってのはほんと、侘寂が効いていて感慨深いわぁ」
 					SOURCE:歓楽 += 100
 					SOURCE:情愛 += 50
-					EXP:MASTER:会話経験 += (ABL:MASTER:話術技能) * 2
+					CALL AddEXP("会話経験", MASTER, (ABL:MASTER:話術技能) * 2)
 					CFLAG:63:4 += (ABL:MASTER:話術技能) * 2
 					DOWNBASE:気力 -= 160
 				CASEELSE
@@ -680,7 +680,7 @@ CASE 9
 					PRINTFORMW 「い、言いたいことは分かるわよ。うん…」
 					PRINTFORMW 「今度百人一首でもやろうかしら？ねえ、%CALLNAME:MASTER%」
 					SOURCE:歓楽 += 30
-					EXP:MASTER:会話経験 += 1
+					CALL AddEXP("会話経験", MASTER, 1)
 					DOWNBASE:気力 += 40
 				ENDSELECT
 				TIME += 10
@@ -695,8 +695,8 @@ CASE 9
 				;料理システムは改変がくるかもいれないので要チェック
 				CALL 料理生成("月見団子", [[影狼]])
 				SOURCE:歓楽 += 100 + (ABL:MASTER:料理技能) * 20
-				EXP:MASTER:料理経験 += 1
-				EXP:63:料理経験 += 1
+				CALL AddEXP("料理経験", MASTER, 1)
+				CALL AddEXP("料理経験", 63, 1)
 				DOWNBASE:MASTER:体力 += 50
 				DOWNBASE:MASTER:気力 += 100
 				TIME += 20
@@ -730,7 +730,7 @@ CASE 9
 		SOURCE:恐怖 += 50
 		SOURCE:達成 += 10
 		SOURCE:逸脱 += 10
-		EXP:63:愛情経験 += 1
+		CALL AddEXP("愛情経験", 63, 1)
 		DOWNBASE:気力 -= 100
 		BASE:63:体力 += 100
 		CFLAG:63:信頼度 += (ABL:MASTER:話術技能)
@@ -1062,7 +1062,7 @@ IF TALENT:[[影狼]]:恋慕
 ENDIF
 
 IF TCVAR:[[影狼]]:料理評価値 >= 700
-	K63_WADAI:1 '= DISH_TYPE
+	K63_WADAI:1 '= DISH_NAME
 	K63_WADAI:0 = 料理
 	IF DISH_TYPE == "主食" && STRCOUNT(DISH_TASTE, ESCAPE("肉料理/"))
 		CALL K63_DEVOUR
@@ -1125,8 +1125,7 @@ ELSEIF TALENT:[[影狼]]:恋慕
 		IF GET_TARGETNUM() == 1
 			PRINTFORMW 顔を寄せられ…舐め取られた
 			PRINTFORMW 「ふふふ、ご馳走様」
-			CALL COLORMESSAGE(@"キス経験＋1",C_PINK,1)
-			EXP:[[影狼]]:キス経験 ++
+			CALL AddEXP("キス経験", TARGET, 1)
 		ELSE
 			PRINTFORMW ハンカチで拭いてもらった
 		ENDIF
@@ -2141,6 +2140,7 @@ SELECTCASE CritterMeat_Value
 	CASEELSE
 		PRINTFORML 「獲物かかってたわよ」
 ENDSELECT
+RESETCOLOR
 DRAWLINE
 PRINTFORML 　【かかっていた獲物】
 PRINTFORM 　　
@@ -2235,7 +2235,7 @@ SELECTCASE RAND:5
 		ELSE
 			PRINTFORML 「%TEXTR("ハーブ臭きついわー/蹄どこやったっけ、蹄/蛮奇の分も足りそうね/お酢お酢……")%」
 		ENDIF
-		EXP:[[影狼]]:調合経験 ++
+		CALL AddEXP("調合経験", 63, 1)
 	CASE 4
 		IF ABL:[[影狼]]:料理技能 < 2
 			PRINTFORML 影狼は保管しておいた肉の味を見ている
@@ -2245,7 +2245,7 @@ SELECTCASE RAND:5
 			PRINTFORMW 「%TEXTR("もうちょっと備蓄が欲しいかしら/最近余裕あるし、誰かにあげるかな/う～ん、まあいいでしょ")%」
 		ELSE
 			PRINTFORML 影狼は肉を調理している
-			EXP:[[影狼]]:料理経験 ++
+			CALL AddEXP("料理経験", 63, 1)
 			{
 			PRINTFORML 「%TEXTR("残った肉汁をパンにつけて…うん、完璧/もうちょっと塩かな～/コンフィって便利ねえ/やっぱり生より消化にいいわね/
 			最近あんまり生で食べてないわね……影響されてるな～")%」
@@ -2264,6 +2264,7 @@ ENDSELECT
 ;画像表示フラグ
 SIF !CFLAG:63:1008
 	RETURN
+CALL IMAGE_EX_I63_PREリソースチェック(63) ;make sure images are composed
 ;口上色
 FONTCOLOR = 0xe35858
 CALL 画像セット(基本画像, 0, 0, 100, 0)

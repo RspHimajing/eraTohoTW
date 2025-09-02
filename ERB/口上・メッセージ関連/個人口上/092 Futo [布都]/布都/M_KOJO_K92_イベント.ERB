@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld proto4.560用布都ちゃん口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;【コンセプト】
@@ -91,38 +91,44 @@ SETCOLOR 0xA5A5A5
 ;"UPDATE判定"
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 @M_KOJO_UPDATE_K92
-		IF CFLAG:92:1001 == 0 && (ABL:92:12 < 3 || TALENT:92:13 < 3 || TALENT:92:11 < 0 || TALENT:92:70 < 1)
-			PRINTFORML 本口上による素質の変更を許可しますか？
-			PRINTFORML 許可した場合、技巧、奉仕精神が3上がり、【素直】が消失し、【快感に素直】を得ます。
-			PRINTFORML (後に【素直】は復活します)
-			PRINTFORML
-			PRINTFORML [0]-いいよ
-			PRINTFORML [1]-だめよ
-			INPUT
-			SELECTCASE RESULT
-				;いいよ
-				CASE 0
-					CFLAG:92:1001 = 1
-					PRINTFORML 変更しました
-					;変更内容はここに記述
-					SIF ABL:92:12 < 3
-						ABL:92:12 = 3
-					SIF ABL:92:13 < 3
-						ABL:92:13 = 3
-					SIF TALENT:92:11 < 0
-						TALENT:92:11 = 0
-					IF TALENT:92:70 < 1
-						TALENT:92:70 = 1
-				ENDIF
-				PRINTFORMW
-				;だめよ
-				CASEELSE
-					CFLAG:92:1001 = -1
-					PRINTFORML 変更させません
-					PRINTFORMW
-				ENDSELECT
-			ENDIF
+
 RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K92
+CALL KOJO_OPTION_ITEM("口上推奨素質", 1, "cond", (ABL:92:12 < 3 || ABL:92:13 < 3 || TALENT:92:11 < 0 || TALENT:92:70 < 1))
+
+;process the input portion
+@KOJO_OPTION_K92_RESULT_1
+PRINTFORML 本口上による素質の変更を許可しますか？
+PRINTFORML 許可した場合、技巧、奉仕精神が3上がり、【素直】が消失し、【快感に素直】を得ます。
+PRINTFORML (後に【素直】は復活します)
+PRINTFORML
+CALL ASK_YN("いいよ", "だめよ")
+SELECTCASE RESULT
+	;いいよ
+	CASE 0
+		CFLAG:92:1001 = 1
+		PRINTFORML 変更しました
+		;変更内容はここに記述
+		SIF ABL:92:12 < 3
+			CALL SET_ABL_AND_XP([[布都]], "技巧", 3)
+		SIF ABL:92:13 < 3
+			CALL SET_ABL_AND_XP([[布都]], "奉仕精神", 3)
+		TALENT:92:11 = 0
+		TALENT:92:70 = 1
+		PRINTFORMW
+;だめよ
+CASEELSE
+	CFLAG:92:1001 = -1
+	PRINTFORML 変更させません
+	PRINTFORMW
+ENDSELECT
+
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -132,13 +138,16 @@ RETURN 1
 PRINTL  
 ;遭遇した回数を＋１する
 TCVAR:350 += 1
-		PRINTFORMW 「ほれ、そこのお主。こっちを見るのじゃ」
-		PRINTFORMW 「そうじゃお主じゃ。その方、ほれこっちに近う寄れ」
-		PRINTFORMW 「見かけない顔じゃな？さては新顔と見受けた！名を名乗るのじゃ！」
-		PRINTFORMW 「なるほど%CALLNAME:MASTER%か。なに我は人間の味方じゃ。そう警戒せんでもよい」
-		PRINTFORMW 「我の名は物部布都。かの聖徳王に仕える尸解仙である！」
-		PRINTFORMW 「我が道教は来るもの拒まず、入信者はいつでも歓迎しておるぞ！」
-		PRINTFORMW 袖についた紐をひらひらとはためかせながら、決めポーズを取る布都だった。
+PRINTFORMW 「ほれ、そこのお主。こっちを見るのじゃ」
+PRINTFORMW 「そうじゃお主じゃ。その方、ほれこっちに近う寄れ」
+PRINTFORMW 「見かけない顔じゃな？さては新顔と見受けた！名を名乗るのじゃ！」
+PRINTFORMW 「なるほど%CALLNAME:MASTER%か。なに我は人間の味方じゃ。そう警戒せんでもよい」
+PRINTFORMW 「我の名は物部布都。かの聖徳王に仕える尸解仙である！」
+PRINTFORMW 「我が道教は来るもの拒まず、入信者はいつでも歓迎しておるぞ！」
+PRINTFORMW 袖についた紐をひらひらとはためかせながら、決めポーズを取る布都だった。
+PRINTFORML
+PRINTFORML
+CALL KOJO_OPTION_K92_RESULT_1
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -624,7 +633,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;睡眠中（起きていないので会話というよりは寝言？）
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
 		SELECTCASE RAND:6
@@ -1259,11 +1268,11 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		SELECTCASE RAND: 6
+		SELECTCASE RAND:6
 		CASE 1
 			PRINTFORML 布都は皿を回しながら勧誘活動を行っている……
 		CASE 2
-			PRINTFORML 布都は道教の必要性を大声で訴えている……			
+			PRINTFORML 布都は道教の必要性を大声で訴えている……
 		CASE 3
 			PRINTFORML 布都は太子様か如何に偉大なのかを熱心に訴えている……
 		CASE 4

@@ -1,4 +1,4 @@
-﻿;-------------------------------------------------
+;-------------------------------------------------
 ; eraTheWorld 4.810用 メディスン口上（キャラクターの名前を入れる、下にコンセプトなど一言あれば入れる）
 ;-------------------------------------------------
 ;他者による修正、加筆、改変については、同梱のライセンス条項に従ってください。
@@ -80,23 +80,30 @@ ENDIF
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
 
-IF !CFLAG:75:1111
-	PRINTFORML メディスンの身体を口上に合わせて変化させますか？
-	PRINTL 
-	PRINTFORML ※※※※※※※※※※※※※注　意※※※※※※※※※※※※※※※
-	PRINTFORML ※適用した場合、イベントを達成するまで　　　　　　　　　　　※
-	PRINTFORML ※メディスンにはヴァギナとアナルによる性交が不可能になります※
-	PRINTFORML ※また、愛撫などによる快感を得ることができなくなります　　　※
-	PRINTFORML ※変化させなかった場合、性交は可能になりますが、　　　　　　※
-	PRINTFORML ※本口上と大きな齟齬が発生するようになります　　　　　　　　※
-	PRINTFORML ※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※
-	PRINTFORML
-	PRINTFORML [0] する (UPDATE時に再び変更できます)
-	PRINTFORML [1] 保留する
-	PRINTFORML [2] もう変更しない
-	$INPUT_LOOP_K75_BC
-	INPUT
-	IF RESULT == 0
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;Custom dialogue settings, custom code
+;※※※※※※※※※※※※※※※※※※※※※※※※※※
+;made it as a way to speed up the update process and separate simple flag updates from various customization options
+;note: options start from 1!
+@KOJO_OPTION_K75
+CALL KOJO_OPTION_ITEM(@"メディスンの身体変化: \@ TALENT:75:人形 == 99 ? 有効 # 無効 \@", 1)
+CALL KOJO_OPTION_ITEM(@"メディスンの淫語、男性器: %CSTR:75:80%　精液: %CSTR:75:81%　女性器: %CSTR:75:82%", 2)
+
+;process the input portion
+@KOJO_OPTION_K75_RESULT_1
+PRINTFORML メディスンの身体を口上に合わせて変化させますか？
+PRINTL 
+PRINTFORML ※※※※※※※※※※※※※注　意※※※※※※※※※※※※※※※※※
+PRINTFORML ※　%"適用した場合、イベントを達成するまで", 58, LEFT%　※
+PRINTFORML ※　%"メディスンにはヴァギナとアナルによる性交が不可能になります", 58, LEFT%　※
+PRINTFORML ※　%"また、愛撫などによる快感を得ることができなくなります", 58, LEFT%　※
+PRINTFORML ※　%"変化させなかった場合、性交は可能になりますが、", 58, LEFT%　※
+PRINTFORML ※　%"本口上と大きな齟齬が発生するようになります", 58, LEFT%　※
+PRINTFORML ※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※
+PRINTFORML
+CALL ASK_M("する", 1, "いいえ", 1, "変更しません", 1)
+SELECTCASE RESULT
+	CASE 0
 		PRINTFORML
 		PRINTFORML メディスンの身体を口上に合わせたものに変化させます
 		PRINTL 
@@ -105,39 +112,30 @@ IF !CFLAG:75:1111
 		PRINTFORML メディスンはクリトリスを失った…
 		TALENT:75:人形 = 99
 		PRINTW 
-	ELSEIF RESULT == 1
-		PRINTFORMW メディスンの身体変化を適用しません
-	ELSEIF RESULT == 2
-		PRINTFORMW 今後、この選択肢は表示されません
-		CFLAG:75:1111 = 1
-	ELSE
-		GOTO INPUT_LOOP_K75_BC
-	ENDIF
-ENDIF
+	CASE 1
+		IF TALENT:75:人形 == 99
+			PRINTFORMW メディスンの身体変化は元に戻されました
+		ELSE
+			PRINTFORMW メディスンの身体変化は適用されませんでした
+		ENDIF
+		TALENT:75:人形 = 1
+	CASE 2
+		PRINTFORMW 現状を維持します。
+ENDSELECT
 
-IF !CFLAG:75:1112 && (CFLAG:75:1003 == 0 || CFLAG:75:1004 == 0 || CFLAG:75:1005 == 0)
-	PRINTFORML メディスンからの性器および精液の呼称を変更させます
-	PRINTFORML 変更しますか？
+@KOJO_OPTION_K75_RESULT_2
+PRINTFORML メディスンからの性器および精液の呼称を変更させます
+PRINTFORML 変更しますか？
+PRINTFORML
+CALL ASK_YN
+IF RESULT == 0
 	PRINTFORML
-	PRINTFORML [0] する (UPDATE時に再び変更できます)
-	PRINTFORML [1] 保留する
-	PRINTFORML [2] もう変更しない
-	$INPUT_LOOP_K75_TN
-	INPUT
-	IF RESULT == 0
-		PRINTFORML
-		CALL PENIS_NAME_SET_K75
-		CALL SAMEN_NAME_SET_K75
-		CALL OMANKO_NAME_SET_K75
-		PRINTFORML
-	ELSEIF RESULT == 1
-		PRINTFORMW 名称変更を保留します。
-	ELSEIF RESULT == 2
-		PRINTFORMW 今後、この選択肢は表示されません。
-		CFLAG:75:1112 = 1
-	ELSE
-		GOTO INPUT_LOOP_K75_TN
-	ENDIF
+	CALL PENIS_NAME_SET_K75
+	CALL SAMEN_NAME_SET_K75
+	CALL OMANKO_NAME_SET_K75
+	PRINTFORML
+ELSEIF RESULT == 1
+	PRINTFORMW 名称変更を保留します。
 ENDIF
 
 RETURN 1
@@ -149,6 +147,8 @@ RETURN 1
 ;初対面、挨拶のタイミング
 ;TALENTの変更はここでどうぞ。
 ;経験の変更は齟齬が出る場合がありますので、CSVを修正し同梱する事を推奨します
+
+CALL KOJO_OPTION_K75_RESULT_1
 ;竹林拠点
 IF MAIN_MAP == 4
 	;無明の丘
@@ -1732,6 +1732,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
+		SIF FLAG:時間停止
+			RETURN 1
 		IF TALENT:恋慕 || TALENT:恋人
 			SELECTCASE RAND:4
 			CASE 0
@@ -1782,7 +1784,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		IF TALENT:恋慕 || TALENT:恋人
-			SELECTCASE RAND:4
+			SELECTCASE IFRAND("0TO2", 1, "3", CFLAG:MASTER:初期位置 == CFLAG:75:初期位置)
 			CASE 0
 				PRINTFORML 「ああ、行っちゃったね、スーさん」
 				PRINTW 
@@ -1792,7 +1794,7 @@ IF LOCAL
 			CASE 2
 				PRINTFORML 「ねぇ、%CALLNAME:MASTER%…ああん、行っちゃった…」
 				PRINTW 
-			CASE 3 && (CFLAG:MASTER:初期位置 == CFLAG:75:初期位置)
+			CASE 3
 			;#DEFINE 天候 TIME:5
 			;0= 晴れ 1=晴天 2=薄曇 3=曇 4=雨 5=大雨 6=霧雨 7=霧 8=雪 9=吹雪 10=細雪 11=霧雪 12=みぞれ 13=あられ
 				IF DAY:2 == 4
@@ -1836,6 +1838,8 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 3
+		SIF FLAG:時間停止
+			RETURN 1
 		IF TALENT:恋慕 || TALENT:恋人
 			SELECTCASE RAND:3
 			CASE 0
@@ -2262,7 +2266,7 @@ IF LOCAL
 	;-------------------------------------------------
 	;追い出された
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
 		PRINTFORML 「出て行ってちょうだい」

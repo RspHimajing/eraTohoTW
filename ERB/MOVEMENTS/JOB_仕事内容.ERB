@@ -189,7 +189,6 @@ CASE [[ルーミア]]
 		CFLAG:ARG:職種 = JOB_戦闘
 		TCVAR:ARG:給料 = 0
 		TCVAR:ARG:お礼 = GETNUM(ITEM, "得体の知れない肉")
-		RETURN
 	ENDIF
 CASE [[大妖精]]
 	IF IS_WEEKEND(DAY)
@@ -292,6 +291,23 @@ CASE [[ルナサ]], [[メルラン]], [[リリカ]]
 		CFLAG:ARG:職場 = P202中央広場
 		TCVAR:ARG:手伝えない = 1
 		CFLAG:ARG:職種 = JOB_音楽
+		TCVAR:ARG:給料 = 5
+	ENDIF
+CASE [[雷鼓]]
+	IF DAY % 28 == 21 && !TFLAG:大荒れ予報の日
+		MAXBASE:ARG:仕事量 = 600 * 6
+		TCVAR:ARG:仕事開始 = CLOCK_TO_TIME(13, 0)
+		TCVAR:ARG:仕事終了 = CLOCK_TO_TIME(19, 0)
+		CFLAG:ARG:職場 = P202中央広場
+		TCVAR:ARG:手伝えない = 1
+		CFLAG:ARG:職種 = JOB_音楽
+		TCVAR:ARG:給料 = 5
+	ELSEIF YOUBI_MATCH(DAY, "火")
+		MAXBASE:ARG:仕事量 = 600 * 1
+		TCVAR:ARG:仕事開始 = CLOCK_TO_TIME(20, 0)
+		TCVAR:ARG:仕事終了 = CLOCK_TO_TIME(21, 0)
+		CFLAG:ARG:職場 = P830玄雲海
+		CFLAG:ARG:職種 = JOB_会話
 		TCVAR:ARG:給料 = 5
 	ENDIF
 CASE [[妖夢]]
@@ -676,6 +692,7 @@ CASE [[勇儀]]
 		CFLAG:ARG:職種 = JOB_お酒
 		TCVAR:ARG:給料 = 0
 		TCVAR:ARG:手伝えない = 1
+		TCVAR:ARG:着替え = OBJNAME_TO_ID(ARG, "GET", "衣装セット", "勇儀着物セット")
 	ENDIF
 CASE [[椛]]
 	;水木日はお休み、6時おき22時就寝
@@ -904,23 +921,6 @@ CASE [[弁々]], [[八橋]]
 		CFLAG:ARG:職場 = P202中央広場
 		TCVAR:ARG:手伝えない = 1
 		CFLAG:ARG:職種 = JOB_音楽
-		TCVAR:ARG:給料 = 5
-	ENDIF
-CASE [[雷鼓]]
-	IF  DAY % 28 == 7 && !TFLAG:大荒れ予報の日
-		MAXBASE:ARG:仕事量 = 600 * 6
-		TCVAR:ARG:仕事開始 = CLOCK_TO_TIME(15, 0)
-		TCVAR:ARG:仕事終了 = CLOCK_TO_TIME(21, 0)
-		CFLAG:ARG:職場 = P202中央広場
-		TCVAR:ARG:手伝えない = 1
-		CFLAG:ARG:職種 = JOB_音楽
-		TCVAR:ARG:給料 = 5
-	ELSEIF YOUBI_MATCH(DAY, "火")
-		MAXBASE:ARG:仕事量 = 600 * 1
-		TCVAR:ARG:仕事開始 = CLOCK_TO_TIME(20, 0)
-		TCVAR:ARG:仕事終了 = CLOCK_TO_TIME(21, 0)
-		CFLAG:ARG:職場 = P830玄雲海
-		CFLAG:ARG:職種 = JOB_会話
 		TCVAR:ARG:給料 = 5
 	ENDIF
 CASE [[正邪]]
@@ -1234,6 +1234,12 @@ CASE [[夢子]]
 	LOCALS = 掃除
 CASE [[ルナサ]], [[メルラン]], [[リリカ]]
 	LOCALS = コンサート
+CASE [[雷鼓]]
+	IF DAY % 28 == 21
+		LOCALS = コンサート
+	ELSE
+		LOCALS = 会話
+	ENDIF
 CASE [[妖夢]]
 	LOCALS = 買い出し
 CASE [[藍]]
@@ -1382,12 +1388,6 @@ CASE [[布都]]
 	LOCALS = 勧誘
 CASE [[弁々]], [[八橋]]
 	LOCALS = コンサート
-CASE [[雷鼓]]
-	IF DAY % 28 == 7
-		LOCALS = コンサート
-	ELSE
-		LOCALS = 会話
-	ENDIF
 CASE [[幽々子]]
 	IF YOUBI_MATCH(DAY, "日") && INRANGE(DAY:3, 8, 14)
 		LOCALS = 定例女子会

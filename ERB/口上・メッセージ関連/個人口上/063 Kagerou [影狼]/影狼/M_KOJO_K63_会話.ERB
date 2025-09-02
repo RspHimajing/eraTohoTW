@@ -80,14 +80,12 @@ IF LOCAL && !FLAG:70
 	ELSEIF TCVAR:350 && !TCVAR:351 && MOON_WATCH(DAY:3) > 0
 		CALL K63_OTSUKIMI_TALK
 	;人狼ゲーム
-	ELSEIF TALENT:恋慕 && (CFLAG:63:現在位置 == 9 || CFLAG:63:現在位置 == 10 || CFLAG:63:現在位置 == 15 || (FLAG:住み込みキャラ == 63 && CFLAG:63:現在位置 == 16)) && CFLAG:63:現在位置 == CFLAG:1:現在位置 && CFLAG:63:現在位置 == CFLAG:11:現在位置
+	;ELSEIF TALENT:恋慕 && (CFLAG:63:現在位置 == 9 || CFLAG:63:現在位置 == 10 || CFLAG:63:現在位置 == 15 || (FLAG:住み込みキャラ == 63 && CFLAG:63:現在位置 == 16)) && CFLAG:63:現在位置 == CFLAG:1:現在位置 && CFLAG:63:現在位置 == CFLAG:11:現在位置
+	ELSEIF TALENT:恋慕 && INROOM(CFLAG:63:現在位置) && CFLAG:63:現在位置 == CFLAG:1:現在位置 && CFLAG:63:現在位置 == CFLAG:11:現在位置 ;support other locations
 		PRINTFORMW 「そうだ！せっかく集まったことだし人狼ゲームしましょ！」
-		$JINROU_INPUT_LOOP
-		PRINTL ※人狼ゲームを簡略化したワンナイト人狼をさらに簡略化したeratoho人狼が遊べます。
-		PRINTL 　ゲーム内容には一切影響ありません。
-		PRINTL  [0] 遊ぶ！
-		PRINTL  [1] 過程を飛ばす！
-		INPUT
+		PRINTFORML ※人狼ゲームを簡略化したワンナイト人狼をさらに簡略化したeratoho人狼が遊べます。
+		PRINTFORML 　ゲーム内容には一切影響ありません。
+		CALL ASK_YN("遊ぶ！", "過程を飛ばす！")
 		SIF !RESULT
 			CALL ERATOHO_JINROU_GAME
 		PRINTL
@@ -107,9 +105,9 @@ IF LOCAL && !FLAG:70
 		CALL K63_GET_GRAPE
 	;ウルフ・レッドムーン
 	ELSEIF !RAND:15
-		EXP:歌唱経験 ++
 		PRINTFORMW 「叫べーこの声がとーどくーかぎりー」
 		PRINTFORMW 「きりさーく静寂どーこまでーもー♪」
+		CALL AddEXP("歌唱経験", TARGET, 1)
 	ELSEIF (CFLAG:現在位置 == OMANEKIBEYA() || CFLAG:現在位置 == 432) && !RAND:10
 		PRINTFORML よく見るとインテリアの中にやけに高級そうなものが紛れている
 		IF !RAND:2

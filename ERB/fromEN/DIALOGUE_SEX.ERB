@@ -6,6 +6,16 @@
 ;There are no hard limits, e.g. you can force more orgasms than allowed by energy, or use more TSP than the player has. This is to avoid complicating usage.
 ;Each character is assigned a body part to use for as many orgasms as defined by SexCount.
 ;Virginity loss is also processed if a penis and vagina are used on one another.
+;(1)Character1: First character's ID.
+;(2)Character2: Second character's ID. Set to -1 to only process Character 1 for masturbation, or -2 for sex with characters not represented in the game code.
+;(3)Part1: Character 1's body part. -2 = genitals with condom, -1 = deep genitals (V service, cervix tease), 0 = genitals, 1 = hand, 2 = mouth, 3 = breasts, 4 = thighs, 5 = feet/other sadistic, 6 = anus, 7 = toy, 8 = other service, 9+ = other.
+;(4)Part2: Character 2's body part. -2 = genitals with condom, -1 = deep genitals (V service, cervix tease), 0 = genitals, 1 = hand, 2 = mouth, 3 = breasts, 4 = thighs, 5 = feet/other sadistic, 6 = anus, 7 = toy, 8 = other service, 9+ = other.
+;(5)SexCount: Number of orgasms for both characters. If 0, will calculate from the character with the higher Energy. If -1, will perform one round without orgasms. If -2, will perform one round with only the first character experiencing orgasm. If -3, only the second character orgasms.
+;(6)ExposureGain: Exposure. 1 = Character 1 gains exposure experience and gems, 2 = Character 2 gains, 3 = both gain.
+;(7)SadoMasoGain: Sadomaso. 1 = Character 1 gains sado, Character 2 gains maso, 2 = other way around, 3&4 = as 1&2, but the maso character gains bondage experience. Stacks with feet.
+;(8)UnawareGain: 1 = Time stop rapes first character, 2 = time stop rapes second character, 3 = sleep rapes first character, 4 = sleep rapes second character. TSP is deducted if the player is the rapist.
+;(9)WaitAfter: Defaults to 1. If 1, will wait after processing. If calling the function more than once at the same time, set it to 0 on all but the last call. If -1, will hide output altogether.
+;(10)FavorGain: Defaults to 1. If 1, will add favor if the player is involved and the target is aware. If -1, will lose favor instead.
 ;これと@DIALOGUE_GROUP_SEXは口上内Hシーンで使うための関数だよ
 ;2キャラ間で経験、珠、精液を変化させるよ。PLAMが上がったり欲求不満が下がったりするよ。
 ;数値は完璧じゃないけどまあ妥当。
@@ -13,27 +23,16 @@
 ;特に制約はないから気力やTSP上限を超えた絶頂数が可能だよ。
 ;SexCountによって決まる絶頂数が加算される仕様部位が各キャラに割り当てられるよ
 ;仕様部位によっては処女喪失が発生するよ
-
-;(1)Character1: First character's ID.
-;最初のキャラID
-;(2)Character2: Second character's ID. Set to -1 to only process Character 1 for masturbation, or -2 for sex with characters not represented in the game code.
-;二人目のID、-1のときは自慰。-2だとキャラとして設定されてない相手。
-;(3)Part1: Character 1's body part. -2 = genitals with condom, -1 = deep genitals (V service, cervix tease), 0 = genitals, 1 = hand, 2 = mouth, 3 = breasts, 4 = thighs, 5 = feet/other sadistic, 6 = anus, 7 = toy, 8 = other service, 9+ = other.
-;一人目の仕様部位。-2=性器ゴム有　 -1 = deep genitals (子宮口など)　0=性器　1=手　2=口　3=胸　4≃太もも　5=足などサド　6=アナル　7≃道具　8≃その他奉仕　9＝その他
-;(4)Part2: Character 2's body part. -2 = genitals with condom, -1 = deep genitals (V service, cervix tease), 0 = genitals, 1 = hand, 2 = mouth, 3 = breasts, 4 = thighs, 5 = feet/other sadistic, 6 = anus, 7 = toy, 8 = other service, 9+ = other.
-;二人目の仕様部位。
-;(5)SexCount: Number of orgasms for both characters. If 0, will calculate from the character with the higher Energy. If -1, will perform one round without orgasms. If -2, will perform one round with only the first character experiencing orgasm. If -3, only the second character orgasms.
-;両者の絶頂数。0=気力が高い方を基準に算出。-1=絶頂なしで一回戦。-2=一人目のみ絶頂で一回戦。-3=二人目のみ絶頂
-;(6)ExposureGain: Exposure. 1 = Character 1 gains exposure experience and gems, 2 = Character 2 gains, 3 = both gain.
-;1=一人目に露出経験と珠が入る　2=二人目に入る　3=両者に入る
-;(7)SadoMasoGain: Sadomaso. 1 = Character 1 gains sado, Character 2 gains maso, 2 = other way around, 3&4 = as 1&2, but the maso character gains bondage experience. Stacks with feet.
-;1=一人目のS、二人目のMがアップ　2一人目のM、二人目のSがアップ　3,4=1,2と同様だがM側に緊縛経験が入る
-;(8)UnawareGain: 1 = Time stop rapes first character, 2 = time stop rapes second character, 3 = sleep rapes first character, 4 = sleep rapes second character. TSP is deducted if the player is the rapist.
-;1=一人目を時姦　2=二人目を時姦　3=一人目を睡眠姦　4=二人目を睡眠姦
-;(9)WaitAfter: Defaults to 1. If 1, will wait after processing. If calling the function more than once at the same time, set it to 0 on all but the last call. If -1, will hide output altogether.
-;デフォは1。処理の後にウェイトを入れるか。この関数を一度に複数回呼び出した場合、最後のを除いて0となる。-1にするとシステムメッセージも省略する。
-;(10)FavorGain: Defaults to 1. If 1, will add favor if the player is involved and the target is aware. If -1, will lose favor instead.
-;デフォは1。プレイヤーが参加しており相手に意識があると好感度が上がる。-1だと下がる。
+;(1)最初のキャラID
+;(2)二人目のID、-1のときは自慰。-2だとキャラとして設定されてない相手。
+;(3)一人目の仕様部位。-2=性器ゴム有　 -1 = deep genitals (子宮口など)　0=性器　1=手　2=口　3=胸　4≃太もも　5=足などサド　6=アナル　7≃道具　8≃その他奉仕　9＝その他
+;(4)二人目の仕様部位。
+;(5)両者の絶頂数。0=気力が高い方を基準に算出。-1 = 絶頂なしで一回戦。-2=一人目のみ絶頂で一回戦。-3=二人目のみ絶頂
+;(6)1=一人目に露出経験と珠が入る　2=二人目に入る　3=両者に入る
+;(7)1=一人目のS、二人目のMがアップ　2一人目のM、二人目のSがアップ　3,4=1,2と同様だがM側に緊縛経験が入る
+;(8)1=一人目を時姦　2=二人目を時姦　3=一人目を睡眠姦　4=二人目を睡眠姦
+;(9)デフォは1。処理の後にウェイトを入れるか。この関数を一度に複数回呼び出した場合、最後のを除いて0となる。-1にするとシステムメッセージも省略する。
+;(10)デフォは1。プレイヤーが参加しており相手に意識があると好感度が上がる。-1だと下がる。
 ;----------------------------------------------------------------------
 @DIALOGUE_SEX(Character1,Character2,Part1,Part2,SexCount,ExposureGain,SadoMasoGain,UnawareGain,WaitAfter=1,FavorGain=1)
 #DIM DYNAMIC Character1
@@ -55,17 +54,13 @@
 #DIM DYNAMIC FirstKiss2
 #DIM DYNAMIC VirginityLoss
 #DIM DYNAMIC MaleVirginityLoss
+#DIM DYNAMIC AnalVirginityLoss
 #DIM DYNAMIC OutsideEjaculation
 #DIM DYNAMIC LowGain
 #DIM DYNAMIC MediumGain
 #DIM DYNAMIC HighGain
 #DIM DYNAMIC LearningGain
 #DIM DYNAMIC OutputMode
-FirstKiss1 = 0
-FirstKiss2 = 0
-VirginityLoss = 0
-MaleVirginityLoss = 0
-OutsideEjaculation = 0
 OutputMode = 1
 ;If WaitAfter is -1, mute all outputs.
 IF WaitAfter != -1
@@ -101,7 +96,6 @@ ELSE
 	SexCountActual = MIN(SexCountActual, 20 * 60 / 10)
 ENDIF
 
-LOCAL = (SexCountActual/3)+1
 CurrentCharacter = Character1
 IF Character2 > -1 ;Set up some variables for our arguments because we'll change them later.
 	OtherCharacter = Character2
@@ -116,6 +110,8 @@ SIF Character2 < 0
 $DIALOGUE_SEX_PARTS_PROCESS
 LOCALS = 奉仕精神
 LearningGain = CurrentPart > 0
+VARSET LOCAL
+LOCAL = (SexCountActual/3)+1
 SELECTCASE CurrentPart ;Begin processing for which body part is being used. We loop back here later if there are two characters.
 	CASE -2,-1,0 ;Genitals.
 		IF HAS_VAGINA(CurrentCharacter) && CurrentPart == -1 && OtherPart > 0 ;Use V sense, etc if the other character is going deep with something other than genitals.
@@ -149,10 +145,11 @@ SELECTCASE CurrentPart ;Begin processing for which body part is being used. We l
 				IF !TALENT:(CurrentCharacter):非童貞
 					MaleVirginityLoss = 1
 					TALENT:(CurrentCharacter):非童貞 = 1
+					CALL DIALOGUE_SEX_SET_VIRGINITY_HISTORY(CurrentCharacter,OtherCharacter,Character1,Character2,SadoMasoGain,UnawareGain,"膣","Penis")
 				ENDIF
 				IF TALENT:(OtherCharacter):処女 == 1
 					VirginityLoss = 1
-					CALL SET_HISTORY_LOST_V(OtherCharacter, CurrentCharacter, "ペニス")
+					CALL DIALOGUE_SEX_SET_VIRGINITY_HISTORY(OtherCharacter,CurrentCharacter,Character1,Character2,SadoMasoGain,UnawareGain)
 				ENDIF
 				CALL AddEXPOrdered("挿入経験", CurrentCharacter, MediumGain*SexCountActual,OutputMode)
 				SIF (UnawareGain == 2 && CurrentCharacter == Character1) || (UnawareGain == 1 && CurrentCharacter == Character2)
@@ -200,6 +197,10 @@ SELECTCASE CurrentPart ;Begin processing for which body part is being used. We l
 			ENDIF
 		ELSEIF OtherPart == 6
 			IF HAS_PENIS(CurrentCharacter) ;Manage insertion and ejaculation for anal penetration.
+				IF !CFLAG:OtherCharacter:アナル処女喪失記念日
+					AnalVirginityLoss = 1
+					CALL DIALOGUE_SEX_SET_VIRGINITY_HISTORY(OtherCharacter,CurrentCharacter,Character1,Character2,SadoMasoGain,UnawareGain,"ペニス","A")
+				ENDIF
 				CALL AddEXPOrdered("挿入経験", CurrentCharacter, MediumGain*SexCountActual,OutputMode)
 				SIF (UnawareGain == 2 && CurrentCharacter == Character1) || (UnawareGain == 1 && CurrentCharacter == Character2)
 					CALL AddEXPOrdered("時姦経験", CurrentCharacter, SexCountActual,OutputMode) ;Add time rape experience if the character is time raping.
@@ -349,8 +350,14 @@ SELECTCASE CurrentPart ;Begin processing for which body part is being used. We l
 			IF HAS_VAGINA(OtherCharacter)
 				IF TALENT:(OtherCharacter):処女 == 1
 					VirginityLoss = 1
-					CALL SET_HISTORY_LOST_V(CurrentCharacter, OtherCharacter, "バイブ")
+					CALL DIALOGUE_SEX_SET_VIRGINITY_HISTORY(OtherCharacter,CurrentCharacter,Character1,Character2,SadoMasoGain,UnawareGain,"バイブ")
 				ENDIF
+			ENDIF
+		ELSEIF OtherPart == 6
+				;Take anal virginity if using it on the anus.
+			IF !CFLAG:OtherCharacter:アナル処女喪失記念日
+				AnalVirginityLoss = 1
+				CALL DIALOGUE_SEX_SET_VIRGINITY_HISTORY(OtherCharacter,CurrentCharacter,Character1,Character2,SadoMasoGain,UnawareGain,"バイブ","A")
 			ENDIF
 		ENDIF
 		SIF (UnawareGain == 3 && CurrentCharacter == Character1) || (UnawareGain == 1 && CurrentCharacter == Character2)
@@ -504,18 +511,22 @@ SIF FirstKiss1
 	CALL SET_FIRSTKISS(Character1, Character2, 0)
 SIF FirstKiss2
 	CALL SET_FIRSTKISS(Character2, Character1, 0)
-IF MaleVirginityLoss && WaitAfter != -1 ;Display virginity loss messages.
-	FONTBOLD
+IF WaitAfter != -1
 	LOCAL:5 = GETCOLOR()
-	SETCOLOR 255,100,255
-	PRINTFORML Male Virginity Loss
-	FONTREGULAR
-	SETCOLOR LOCAL:5
-ENDIF
-IF VirginityLoss && WaitAfter != -1
-	LOCAL:5 = GETCOLOR()
-	SETCOLOR 247,171,166
-	PRINTFORML Virginity Loss
+	IF MaleVirginityLoss ;Display virginity loss messages.
+		FONTBOLD
+		SETCOLOR 255,100,255
+		PRINTFORML 童貞喪失
+		FONTREGULAR
+	ENDIF
+	IF VirginityLoss
+		SETCOLOR 247,171,166
+		PRINTFORML 処女喪失
+	ENDIF
+	IF AnalVirginityLoss
+		SETCOLOR 255,100,255
+		PRINTFORML アナル処女喪失
+	ENDIF
 	SETCOLOR LOCAL:5
 ENDIF
 IF FavorGain != 0 && (UnawareGain == 0 || (UnawareGain == 1 && Character1 == MASTER) || (UnawareGain == 2 && Character2 == MASTER) || (UnawareGain == 3 && Character1 == MASTER) || (UnawareGain == 4 && Character2 == MASTER)) && Character2 > -1
@@ -566,36 +577,105 @@ ENDIF
 SIF WaitAfter == 1
 	WAIT
 
+@DIALOGUE_SEX_SET_VIRGINITY_HISTORY(LosingCharacter,TakingCharacter,Character1,Character2,SadoMasoGain,UnawareGain,TakingPart="ペニス",TakenPart="V")
+	;Manipulate flags so that virginity history is set correctly.
+	;To make it say virginity was lost somewhere specific, move the player there before calling DIALOGUE_SEX.
+#DIM DYNAMIC LosingCharacter
+#DIM DYNAMIC TakingCharacter
+#DIM DYNAMIC Character1
+#DIM DYNAMIC Character2
+#DIM DYNAMIC SadoMasoGain
+#DIM DYNAMIC UnawareGain
+#DIM DYNAMIC StoppedFlag
+#DIM DYNAMIC AsleepFlag
+#DIM DYNAMIC TimeRape
+#DIM DYNAMIC SleepRape
+#DIM DYNAMIC ConsciousRape
+#DIMS DYNAMIC TakingPart
+#DIMS DYNAMIC TakenPart
+#DIM DYNAMIC GaveSetting
+StoppedFlag = FLAG:70
+AsleepFlag = CFLAG:LosingCharacter:睡眠
+FLAG:70 = 0
+IF (LosingCharacter == Character1 && UnawareGain == 1) || (LosingCharacter == Character2 && UnawareGain == 2)
+		;Character is being time stop raped.
+	TimeRape = 1
+ELSEIF (LosingCharacter == Character1 && UnawareGain == 2) || (LosingCharacter == Character2 && UnawareGain == 1)
+		;Character is time stop raping.
+	TimeRape = 2
+ENDIF
+FLAG:70 = LIMIT(TimeRape,0,1)
+CFLAG:LosingCharacter:睡眠 = 0
+IF (LosingCharacter == Character1 && UnawareGain == 3) || (LosingCharacter == Character2 && UnawareGain == 4)
+		;Character is being sleep raped.
+	SleepRape = 1
+ELSEIF (LosingCharacter == Character1 && UnawareGain == 4) || (LosingCharacter == Character2 && UnawareGain == 3)
+		;Character is sleep raping.
+	SleepRape = 2
+ENDIF
+CFLAG:LosingCharacter:睡眠 = LIMIT(SleepRape,0,1)
+IF (GROUPMATCH(SadoMasoGain,1,3) && LosingCharacter == Character2) || (GROUPMATCH(SadoMasoGain,2,4) && LosingCharacter == Character1)
+		;Character is being consciously raped.
+		;SadoMaso isn't strictly rape, but even if it's consensual, it should still result in an appropriate history message.
+	ConsciousRape = 1
+ELSEIF (GROUPMATCH(SadoMasoGain,2,4) && LosingCharacter == Character2) || (GROUPMATCH(SadoMasoGain,1,3) && LosingCharacter == Character1)
+		;Character is raping a conscious character.
+	ConsciousRape = 2
+ENDIF
+LOCAL = CFLAG:LosingCharacter:現在位置
+LOCAL:1 = TARGET
+CFLAG:LosingCharacter:現在位置 = CFLAG:MASTER:現在位置
+TARGET = LosingCharacter
+IF GROUPMATCH(1,TimeRape,SleepRape,ConsciousRape)
+	GaveSetting = 0
+ELSEIF GROUPMATCH(2,TimeRape,SleepRape,ConsciousRape)
+	GaveSetting = 3
+ELSE
+	GaveSetting = 1
+ENDIF
+SELECTCASE TakenPart
+	CASE "A"
+		CALL SET_HISTORY_LOST_A(LosingCharacter,TakingCharacter,TakingPart,,@"GaveSetting:{GaveSetting}")
+	CASE "Penis"
+		CALL SET_HISTORY_LOST_DT(LosingCharacter,TakingCharacter,TakingPart,,@"GaveSetting:{GaveSetting}")
+	CASEELSE
+		CALL SET_HISTORY_LOST_V(LosingCharacter,TakingCharacter,TakingPart,,@"GaveSetting:{GaveSetting}")
+ENDSELECT
+CFLAG:LosingCharacter:現在位置 = LOCAL
+TARGET = LOCAL:1
+FLAG:70 = StoppedFlag
+CFLAG:LosingCharacter:睡眠 = AsleepFlag
+
 ;----------------------------------------------------------------------
 ;Group handling for DIALOGUE_SEX. Allows one character to have sex with up to five others, dividing Energy between each.
 ;(1)Character1: First character, who is paired with the rest.
-;一人目。他のキャラ全員と順に絡む。
 ;(2)Character2: Second character.
-;二人目
 ;(3)Character3: Third character. -1 to omit.
-;3人目、-1でオミット
 ;(4)Character4: Fourth character. -1 to omit.
-;4人目、-1でオミット
 ;(5)Character5: Fifth character. -1 to omit.
-;5人目、-1でオミット
 ;(6)Character6: Sixth character. -1 to omit.
-;6人目、-1でオミット
 ;(7)Part1: Character 1's body part. -2 = genitals with condom, -1 = deep genitals (V service, cervix tease), 0 = genitals, 1 = hand, 2 = mouth, 3 = breasts, 4 = thighs, 5 = feet/other sadistic, 6 = anus, 7 = toy, 8 = other service, 9+ = other.
-;一人目の仕様部位。-2=性器ゴム有　 -1 = deep genitals (子宮口など)　0=性器　1=手　2=口　3=胸　4≃太もも　5=足などサド　6=アナル　7≃道具　8≃その他奉仕　9＝その他
 ;(8)Part2: Character 2's body part. -2 = genitals with condom, -1 = deep genitals (V service, cervix tease), 0 = genitals, 1 = hand, 2 = mouth, 3 = breasts, 4 = thighs, 5 = feet/other sadistic, 6 = anus, 7 = toy, 8 = other service, 9+ = other.
-;2人目の仕様部位。-2=性器ゴム有　 -1 = deep genitals (子宮口など)　0=性器　1=手　2=口　3=胸　4≃太もも　5=足などサド　6=アナル　7≃道具　8≃その他奉仕　9＝その他
 ;(9)SexCount: Number of orgasms for both characters. If 0, will calculate from the character with the higher Energy. If -1, will perform one round without orgasms. If -2, will perform one round with only the first character experiencing orgasm. If -3, only the second character orgasms.
-;両者の絶頂数。0=気力が高い方を基準に算出。-1=絶頂なしで一回戦。-2=一人目のみ絶頂で一回戦。-3=二人目のみ絶頂
-;(10)ExposureGain: Exposure. 1 = Character 1 gains exposure experience and gems, 2 = Character 2 gains, 3 = both gain.
-;1=一人目に露出経験と珠が入る　2=二人目に入る　3=両者に入る
-;(11)SadoMasoGain: Sadomaso. 1 = Character 1 gains sado, Character 2 gains maso, 2 = other way around, 3&4 = as 1&2, but the maso character gains bondage experience. Stacks with feet.
-;1=一人目のS、二人目のMがアップ　2一人目のM、二人目のSがアップ　3,4=1,2と同様だがM側に緊縛経験が入る
+;(10)ExposureGain: 1 = Character 1 gains exposure experience and gems, 2 = Character 2 gains, 3 = both gain.
+;(11)SadoMasoGain: 1 = Character 1 gains sado, Character 2 gains maso, 2 = other way around, 3&4 = as 1&2, but the maso character gains bondage experience. Stacks with feet.
 ;(12)UnawareGain: 1 = Time stop rapes first character, 2 = time stop rapes second character, 3 = sleep rapes first character, 4 = sleep rapes second character. TSP is deducted if the player is the rapist.
-;1=一人目を時姦　2=二人目を時姦　3=一人目を睡眠姦　4=二人目を睡眠姦
-;(13)WaitAfter: Defaults to 1. If 1, will wait after processing. If calling the function more than once at the same time, set it to 0 on all but the last call. If -1, will hide output altogether.
-;デフォは1。処理の後にウェイトを入れるか。この関数を一度に複数回呼び出した場合、最後のを除いて0となる。-1にするとシステムメッセージも省略する。
+;(13)WaitAfter: Defaults to 1. If 1, will wait after processing all characters. If -1, will hide output altogether.
 ;(14)FavorGain: Defaults to 1. If 1, will add favor if the player is involved and the target is aware. If -1, will lose favor instead.
-;デフォは1。プレイヤーが参加しており相手に意識があると好感度が上がる。-1だと下がる。
+;(1)一人目。他のキャラ全員と順に絡む。
+;(2)二人目
+;(3)3人目、-1でオミット
+;(4)4人目、-1でオミット
+;(5)5人目、-1でオミット
+;(6)6人目、-1でオミット
+;(7)一人目の仕様部位。-2=性器ゴム有　 -1 = deep genitals (子宮口など)　0=性器　1=手　2=口　3=胸　4≃太もも　5=足などサド　6=アナル　7≃道具　8≃その他奉仕　9＝その他
+;(8)2人目の仕様部位。-2=性器ゴム有　 -1 = deep genitals (子宮口など)　0=性器　1=手　2=口　3=胸　4≃太もも　5=足などサド　6=アナル　7≃道具　8≃その他奉仕　9＝その他
+;(9)両者の絶頂数。0=気力が高い方を基準に算出。-1=絶頂なしで一回戦。-2=一人目のみ絶頂で一回戦。-3=二人目のみ絶頂
+;(10)1=一人目に露出経験と珠が入る　2=二人目に入る　3=両者に入る
+;(11)1=一人目のS、二人目のMがアップ　2一人目のM、二人目のSがアップ　3,4=1,2と同様だがM側に緊縛経験が入る
+;(12)1=一人目を時姦　2=二人目を時姦　3=一人目を睡眠姦　4=二人目を睡眠姦
+;(13)デフォは1。全キャラの処理の後にウェイトを入れるか。-1にするとシステムメッセージも省略する。
+;(14)デフォは1。プレイヤーが参加しており相手に意識があると好感度が上がる。-1だと下がる。
 ;----------------------------------------------------------------------
 @DIALOGUE_GROUP_SEX(ARG,ARG:1=-1,ARG:2=-1,ARG:3=-1,ARG:4=-1,ARG:5=-1,Part1,Part2,SexCount,ExposureGain,SadoMasoGain,UnawareGain,WaitAfter=1,FavorGain=1)
 #DIM DYNAMIC Character1
@@ -652,3 +732,91 @@ FOR LOCAL, 1, CharacterCount
 		CALL DIALOGUE_SEX(Character1,ARG:LOCAL,Part1,Part2,SexCountActual,ExposureGain,SadoMasoGain,UnawareGain,WaitAfter,FavorGain)
 	ENDIF
 NEXT
+
+;----------------------------------------------------------------------
+;Like AddEXP, but unbolded and with the name at the front. Can be spaced out with OutputMode = 1 or hidden with OutputMode = -1.
+;----------------------------------------------------------------------
+@AddEXPOrdered(VAR_NAME,C_ID,変動数,OutputMode)
+#DIMS VAR_NAME
+#DIM VAR_ID
+#DIM C_ID
+#DIM 変動数
+#DIM OutputMode
+SIF 変動数 == 0
+	RETURN
+VAR_ID = FINDELEMENT(EXPNAME, VAR_NAME,,,1)
+EXP:C_ID:VAR_ID += 変動数
+IF OutputMode == 1
+	CALL COLORMESSAGE(@"%CALLNAME:C_ID+"の",14,LEFT%%VAR_NAME,18,LEFT% ＋%DIGIT_GROUP(変動数)%",C_YELLOW,1)
+ELSEIF OutputMode == 0
+	CALL COLORMESSAGE(@"%CALLNAME:C_ID+"の"%%VAR_NAME% ＋%DIGIT_GROUP(変動数)%",C_YELLOW,2)
+ENDIF
+
+;----------------------------------------------------------------------
+;Like JUEL_UP_SPECIAL, but with the name at the front. Can be spaced out with OutputMode = 1 or hidden with OutputMode = -1.
+;----------------------------------------------------------------------
+@JUEL_UP_SPECIAL_ORDERED(ARG,増やす珠,参照能力,PERCENTAGE,OutputMode,PATTERN)
+#DIMS 増やす珠
+#DIMS 参照能力
+#DIM UP_JL
+#DIM UP_ABL
+#DIM PERCENTAGE
+#DIM OutputMode
+#DIM PATTERN
+#DIM 上昇量
+UP_ABL = FINDELEMENT(ABLNAME, 参照能力,,,1)
+UP_JL = FINDELEMENT(PALAMNAME, 増やす珠,,,1)
+SELECTCASE UP_ABL
+	CASE 0
+		LOCAL = JUEL_DEMAND_0(PATTERN,UP_JL,ARG)
+		LOCAL = LOCAL * (2 + TALENT:ARG:Ｃ感度) / 2
+	CASE 1
+		LOCAL = JUEL_DEMAND_1(PATTERN,UP_JL,ARG)
+		LOCAL = LOCAL * (2 + TALENT:ARG:Ｖ感度) / 2
+	CASE 2
+		LOCAL = JUEL_DEMAND_2(PATTERN,UP_JL,ARG)
+		LOCAL = LOCAL * (2 + TALENT:ARG:Ａ感度) / 2
+	CASE 3
+		LOCAL = JUEL_DEMAND_3(PATTERN,UP_JL,ARG)
+		LOCAL = LOCAL * (2 + TALENT:ARG:Ｂ感度) / 2
+	CASE 4
+		LOCAL = JUEL_DEMAND_4(PATTERN,UP_JL,ARG)
+		LOCAL = LOCAL * (2 + TALENT:ARG:Ｍ感度) / 2
+	CASE 10
+		LOCAL = JUEL_DEMAND_10(PATTERN,UP_JL,ARG)
+	CASE 11
+		LOCAL = JUEL_DEMAND_11(PATTERN,UP_JL,ARG)
+	CASE 12
+		LOCAL = JUEL_DEMAND_12(PATTERN,UP_JL,ARG)
+	CASE 13
+		LOCAL = JUEL_DEMAND_13(PATTERN,UP_JL,ARG)
+	CASE 14
+		LOCAL = JUEL_DEMAND_14(PATTERN,UP_JL,ARG)
+	CASE 15
+		LOCAL = JUEL_DEMAND_15(PATTERN,UP_JL,ARG)
+	CASE 16
+		LOCAL = JUEL_DEMAND_16(PATTERN,UP_JL,ARG)
+	CASE 17
+		LOCAL = JUEL_DEMAND_17(PATTERN,UP_JL,ARG)
+	CASE 18
+		LOCAL = JUEL_DEMAND_18(PATTERN,UP_JL,ARG)
+	CASE 30
+		LOCAL = JUEL_DEMAND_30(PATTERN,UP_JL,ARG)
+	CASE 31
+		LOCAL = JUEL_DEMAND_31(PATTERN,UP_JL,ARG)
+	CASE 32
+		LOCAL = JUEL_DEMAND_32(PATTERN,UP_JL,ARG)
+	CASE 33
+		LOCAL = JUEL_DEMAND_33(PATTERN,UP_JL,ARG)
+	CASE 34
+		LOCAL = JUEL_DEMAND_34(PATTERN,UP_JL,ARG)
+	CASE 35
+		LOCAL = JUEL_DEMAND_35(PATTERN,UP_JL,ARG)
+ENDSELECT
+上昇量 = MAX(LOCAL * PERCENTAGE / 100, PERCENTAGE)
+JUEL:ARG:UP_JL += 上昇量
+IF OutputMode == 1
+	CALL COLORMESSAGE(@"%CALLNAME:ARG+"の",14,LEFT%%PALAMNAME:UP_JL + "の珠",18,LEFT% ＋%DIGIT_GROUP(上昇量)%",C_PINK,1)
+ELSEIF OUTPUTMODE == 0
+	CALL COLORMESSAGE(@"%CALLNAME:ARG+"の"%%PALAMNAME:UP_JL + "の珠"% ＋%DIGIT_GROUP(上昇量)%",C_PINK,1)
+ENDIF

@@ -8,7 +8,9 @@
 ;押し倒す
 NUM_TARGET = GET_TARGETNUM()
 IF TFLAG:パール期限
-	IF TARGET == TFLAG:パール入れた人
+	IF FLAG:70
+		PRINTFORML こんな状態では情事どころではない
+	ELSEIF TARGET == TFLAG:パール入れた人
 		PRINTFORML %CALLNAME:TARGET%は時間が来るまでお預け、と言って%CALLNAME:MASTER%を拒んだ
 	ELSE
 		PRINTFORML こんな状態では情事どころではない
@@ -119,15 +121,17 @@ ELSE
 		NEXT
 	ENDIF
 	CFLAG:MASTER:うふふ = 1
-	SIF !FLAG:70
-		TIME += 1
 ENDIF
+SIF !FLAG:70 ;to trigger the action description
+	TIME += 5
 ;経過時間表示用に開始時間を取っておく
 IF !UFUFU_START_TIME
 	UFUFU_START_TIME = TIME
 	UFUFU_START_DAY = DAY
 ENDIF
-RETURN 1
+SIF GROUPMATCH(TCVAR:抱き寄せ初回, 6, 7, 8) ;in case of rejection, send the appropriate flag so it shows first no matter if it's in public etc
+	TFLAG:194 = 0
+RETURN !GROUPMATCH(TCVAR:抱き寄せ初回, 6, 7, 8) && TFLAG:押し倒せない ? 0 # 1 ;cancel favor gain when unsuccessful
 
 
 ;連れ込み宿ラブホ以外の出かけ先でうふふするための特殊条件

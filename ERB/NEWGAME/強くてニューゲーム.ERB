@@ -13,6 +13,7 @@ CALL BITE_THE_DUST_NEW
 CALL BITE_THE_DUST_SWEEP
 ゲーム引き継ぎ処理中 = 0
 CALL NEWGAME_VERUP
+CALL INIT_STARTINGLV
 RETURN 1
 
 
@@ -62,10 +63,10 @@ NEXT
 ;変数クリア
 ;-----------------------------------------------------------
 @BITE_THE_DUST_CLEAR
-VARSET JUEL
 VARSET MOBGIRL_PLACE, 99
 CALL BITE_THE_DUST_CLEAR_FLAG
 CALL BITE_THE_DUST_CLEAR_GLOBAL_VARIABLE
+CALL IRAI_RESET_PROCESS
 ;貸本リセット
 VARSET ITEM, 0, 101, 110
 CFLAG:MASTER:お招き = 0
@@ -95,6 +96,10 @@ IF !RESULT
 	NEXT
 	PRINTFORMW リセットしました。
 ENDIF
+;reset flags for ng+
+FOR LOCAL, 0, 10
+	TRYCALLFORM NG_CUSTOM_RESET_VAR_{LOCAL}
+NEXT
 
 ;-----------------------------------------------------------
 ;FLAGリセット
@@ -146,7 +151,7 @@ FOR LOCAL, 1, 前回のキャラ人数
 		CONTINUE
 	ENDIF
 	IF GETCHARA (LOCAL) == -1
-		ADDCHARA LOCAL
+		CALL ADDCHARA_INIT(LOCAL)
 		;試しにCALL KOJO_MULTIPLEをFOR~NEXTループの外に出す
 		;CALL KOJO_MULTIPLE(LOCAL)
 	ENDIF
@@ -165,11 +170,15 @@ FOR LOCAL, 1, 前回のキャラ人数
 	SIF EXP:LOCAL:キス経験 == 0
 		 TALENT:LOCAL:キス未経験 = 1
 NEXT
+CALL PREGNANCY_TYPES_NEWGAME_SET()
 
 ;上のループから引っ越し
-FOR LOCAL,1,前回のキャラ人数
-	CALL KOJO_MULTIPLE(LOCAL)
+FOR LOCAL, 1, CHARANUM
+	CALL KOJO_COUNT_CHECK(LOCAL)
 NEXT
+gDialogueUpdateInit = 1
+CALL NEWGAME_DIALOGUE_SELECT
+gDialogueUpdateInit = 0
 ;なりきっているキャラの出禁をチェック
 IF 前回のなりきり出禁
 	CFLAG:(FLAG:なりきり):出禁 = 前回のなりきり出禁
@@ -256,6 +265,14 @@ SIF LOCAL
 CALL SET_MAINHOME
 CALL NEWGAME_OPTION
 
+IF HAS_VAGINA(MASTER)
+	IF TALENT:MASTER:処女 == 1 && CSTR:MASTER:処女喪失履歴 != ""
+		CSTR:MASTER:処女喪失履歴 = 
+		CFLAG:MASTER:処女喪失記念日 = 0
+		CFLAG:MASTER:処女喪失対象 = 0
+	ENDIF
+ENDIF
+
 ;初期地点設定
 FOR LOCAL, 0, CHARANUM
 	;開始位置
@@ -287,148 +304,6 @@ VARSET 前回のなりきり出禁
 VARSET 前回のCFLAG
 VARSET 前回のパンツ
 
-
-
-
-;-----------------------------------------------------------
-;同キャラ口上複数存在判定
-;ARG=キャラナンバー
-;現在同キャラ口上は最大で四つまで想定
-;-----------------------------------------------------------
-@KOJO_MULTIPLE(C_ID)
-#DIM C_ID
-#DIM DYNAMIC 口上カウント
-#DIM DYNAMIC 口上数
-#DIM DYNAMIC 口上実装数
-#DIMS DYNAMIC kojoNamesList, 4
-#DIM DYNAMIC kojoIdList, 4
-#DIM DYNAMIC vernier
-VARSET RESULTS
-;同キャラ口上複数確認 and record the name of kojo
-FOR 口上カウント,0,5
-	RESULT = 0
-	IF 口上カウント
-		TRYCALLFORM M_KOJO_K{C_ID}_{口上カウント}
-	ELSE
-		TRYCALLFORM M_KOJO_K{C_ID}
-	ENDIF
-	IF RESULT
-		SIF RESULTS:1 == ""
-			RESULTS:1 = 初期
-		kojoNamesList:vernier = %CALLNAME:C_ID%%RESULTS:1%口上
-		kojoIdList:vernier = 口上カウント
-		vernier ++
-		IF !GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
-			口上数 += 1
-			口上実装数 += 1
-			SETBIT CFLAG:C_ID:口上実装状況,口上カウント
-		ELSEIF GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
-			口上実装数 += 1
-		ENDIF
-	ENDIF
-NEXT
-IF !口上数
-	SIF 口上実装数
-		RETURN 1
-RETURN 0
-ENDIF
-IF 口上実装数 > 1
-	PRINTFORML %CALLNAME:C_ID%には複数の口上が存在します
-	PRINTFORML 変更しますか
-	CALL ASK_YN
-	;口上選択
-	IF !RESULT
-		LOCALS:0 = どの口上を使いますか
-		CALL CHOICE("どの口上を使いますか", kojoNamesList:0, kojoNamesList:1, kojoNamesList:2, kojoNamesList:3)
-		CFLAG:C_ID:口上セレクタ = kojoIdList:RESULT
-		RETURN 2
-	ELSE
-		PRINTFORML 変更しませんでした
-		RETURN 1
-	ENDIF
-ELSE
-	RETURN 2
-ENDIF
-[SKIPSTART]
-#DIM C_ID
-#DIM DYNAMIC 口上カウント
-#DIM DYNAMIC 口上数
-#DIM DYNAMIC 口上実装数
-VARSET LOCALS
-;同キャラ口上複数確認
-FOR 口上カウント,0,5
-	IF 口上カウント
-		RESULT = 0
-		TRYCALLFORM M_KOJO_K{C_ID}_{口上カウント}
-		IF RESULT
-			IF !GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
-				口上数 += 1
-				口上実装数 += 1
-				SETBIT CFLAG:C_ID:口上実装状況,口上カウント
-			ELSEIF GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
-				口上実装数 += 1
-			ENDIF
-		ENDIF
-	ELSE
-		TRYCALLFORM M_KOJO_K{C_ID}
-		IF RESULT
-			IF !GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
-				口上数 += 1
-				口上実装数 += 1
-				SETBIT CFLAG:C_ID:口上実装状況,口上カウント
-			ELSEIF GETBIT(CFLAG:C_ID:口上実装状況,口上カウント)
-				口上実装数 += 1
-			ENDIF
-		ELSE
-			CFLAG:C_ID:口上実装状況 = 0
-		ENDIF
-	ENDIF
-	SIF !RESULT
-		BREAK
-NEXT
-;口上存在判定
-IF 口上数
-	;新規別人口上追加
-	IF 口上実装数 > 1
-		RESULTS:1 = 
-		;口上名の保存及び実装状況の上書き
-		FOR 口上カウント,0,口上実装数 + 1
-			IF 口上カウント
-				RESULT = 0
-				TRYCALLFORM M_KOJO_K{C_ID}_{口上カウント}
-			ELSE
-				TRYCALLFORM M_KOJO_K{C_ID}
-			ENDIF
-			SIF !RESULT
-				BREAK
-			SIF RESULTS:1 == ""
-				RESULTS:1 = 初期
-			IF RESULT
-				LOCALS:(口上カウント + 1) = %CALLNAME:C_ID%%RESULTS:1%口上
-				RESULT = 0
-			ENDIF
-		NEXT
-		PRINTFORML %CALLNAME:C_ID%には複数の口上が存在します
-		PRINTFORML 変更しますか
-		CALL ASK_YN
-		;口上選択
-		IF !RESULT
-			LOCALS:0 = どの口上を使いますか
-			CALL CHOICE(LOCALS:0, LOCALS:1, LOCALS:2, LOCALS:3, LOCALS:4)
-			CFLAG:C_ID:口上セレクタ = RESULT
-			RETURN 2
-		ELSE
-			PRINTFORML 変更しませんでした
-			RETURN 1
-		ENDIF
-	ELSE
-		RETURN 2
-	ENDIF
-ENDIF
-SIF 口上実装数
-	RETURN 1
-RETURN 0
-[SKIPEND]
 ;-----------------------------------------------------------
 ;ユーザー定義の広域変数クリア
 ;-----------------------------------------------------------

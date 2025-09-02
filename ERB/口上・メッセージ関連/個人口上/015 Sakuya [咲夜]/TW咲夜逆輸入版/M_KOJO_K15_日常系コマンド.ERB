@@ -1,4 +1,4 @@
-﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;日常系コマンド
 ;※※※※※※※※※※※※※※※※※※※※※※※※※
 ;==================================================
@@ -26,27 +26,44 @@ IF LOCAL
 		;TODO
 	;ENDIF
 	
+	IF TFLAG:193 == -3 ;hate mark 3
+		IF K15_LIKES_PLAYER()
+			PRINTFORMW 「I don't think we should be speaking.」
+			PRINTFORMW 「I'm still very, very angry with you.」
+		ELSEIF CHK_DATENOW(CFLAG:TARGET:デート中)
+			PRINTFORMW 「No.」
+			PRINTFORMW 「Don't think we can speak just because we're "dating".」
+			PRINTFORMW 「This was a waste of time to begin with, so hurry up and let me finally get back to work.」
+		ELSEIF FIRSTTIME("HateSpeech")
+			PRINTFORMW 「Do you have a death wish perhaps?」
+			PRINTFORMW 「Don't associate with me anymore.」
+			PRINTFORMW 「Haven't you received enough punishment already?」
+			PRINTFORMW 「Or should I really cripple you to drive the point home?」
+		ELSE
+			PRINTFORMW 「%TEXTR("You're annoying. Shut up.", "Can I plug your mouth with this I wonder?", @"...\n...\n...!", "What did I tell you?")%」
+			CALL K15_KNIFEATTACK_STEALTH
+		ENDIF
 	;Drunk
-	IF TCVAR:泥酔
-		CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_DRUNK
+	ELSEIF TCVAR:泥酔
+		CALL M_KOJO_MESSAGE_COM_K15_300_DRUNK
 	;Date
 	ELSEIF CHK_DATENOW(CFLAG:TARGET:デート中)
-		CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_DATE
+		CALL M_KOJO_MESSAGE_COM_K15_300_DATE
 	;in bed
 	ELSEIF CFLAG:TARGET:添い寝中
-		CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_SLEEP
+		CALL M_KOJO_MESSAGE_COM_K15_300_SLEEP
 	;in bath
 	ELSEIF BATHROOM()
-		CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_BATH
+		CALL M_KOJO_MESSAGE_COM_K15_300_BATH
 	;other
 	ELSE
-		CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_OTHER
+		CALL M_KOJO_MESSAGE_COM_K15_300_OTHER
 	ENDIF
 	
 ENDIF
 RETURN 1
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_300_DATE
+@M_KOJO_MESSAGE_COM_K15_300_DATE
 	IF TFLAG:193 == 1
 		SELECTCASE RAND:10
 			CASE 0
@@ -176,12 +193,12 @@ RETURN 1
 					DATAFORM 「この時期のこの場所は良いわよね。」
 				ENDDATA
 			CASEELSE
-				CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_GENERICS
+				CALL M_KOJO_MESSAGE_COM_K15_300_GENERICS
 		ENDSELECT
 	ENDIF
 RETURN 1
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_300_SLEEP
+@M_KOJO_MESSAGE_COM_K15_300_SLEEP
 	IF TFLAG:193 == -1
 		;PRINTFORMDW %CALLNAME:15% closed her eyes, trying to fall asleep while occasionally peeking at you.
 		PRINTFORMDW %CALLNAME:15%は瞳を閉じつつも、時折あなたを見つめながら眠りに付こうとしている。
@@ -217,14 +234,14 @@ RETURN 1
 			CASE 14
 				;child talking
 				IF CFLAG:妊娠自覚状態
-					;PRINTFORML 「Yes, I also hope our child will grow up healthy as well.」
-					;PRINTFORMW 「I wonder if you have you chosen a name already?」
+					;PRINTFORML 「Yes, I also hope our %BABYPLNOUN("child",15)% will grow up healthy as well.」
+					;PRINTFORMW 「I wonder if you have you chosen%BABYCONDSTR(" a",15,1)% %BABYPLNOUN("name",15)% already?」
 					PRINTFORML 「そうね、私もこの子にはすくすくと育ってほしいわ。」
 					PRINTFORMW 「ねえ、もう名前は考えた？」
 				;birth talk
 				;already had children
 				ELSEIF EXP:出産経験
-					;PRINTFORMW 「I'm not sure, but if you want, I would gladly bear another.」
+					PRINTFORMW 「I'm not sure, but if you want, I would gladly bear \@ PREGNANCY_MULTIPLES(15) ? even more # another \@.」
 					PRINTFORMW 「もう一人くらい、あの子に兄弟がいても良いと思わない……？」
 						;お誘いみたいになっちゃった。 09/01/2023
 				;no children yet
@@ -268,9 +285,8 @@ RETURN 1
 	ENDIF
 RETURN 1
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_300_BATH
+@M_KOJO_MESSAGE_COM_K15_300_BATH
 	IF TFLAG:193 == 1
-		;PRINTFORMDL %CALLNAME:15% comes close to you and rests her head on your shoulder while talking to you.
 		PRINTFORMDL %CALLNAME:15% comes close to you and rests her head on your shoulder while talking to you.
 		PRINTDATAW
 			;DATAFORM 「You think so too?」
@@ -305,12 +321,12 @@ RETURN 1
 				PRINTFORMW 「%CALLNAME:MASTER%、もうのぼせてきたんじゃない？」
 					;風呂場なんで「のぼせる」で訳した 09/01/2023
 			CASEELSE
-				CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_GENERICS
+				CALL M_KOJO_MESSAGE_COM_K15_300_GENERICS
 		ENDSELECT
 	ENDIF
 RETURN 1
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_300_DRUNK
+@M_KOJO_MESSAGE_COM_K15_300_DRUNK
 	IF TALENT:恋慕 && !TALENT:MASTER:恋人 && RAND:5 == 0
 		;PRINTFORML 「Why do the fairy maids think we're a couple? Even the Mistress... sometimes...」
 		;PRINTFORMW 「Ufufu～ couple with %CALLNAME:MASTER%～」
@@ -330,7 +346,7 @@ RETURN 1
 				;DATAFORM 「Ah nevermind～」
 				;DATAFORM 「Miss %CALLNAME:16%'s hair is so soft, soft like silk. I want to pat～」
 				;DATAFORM 「Ufufu～ Watching %CALLNAME:MASTER% sleep～ somehow soothing～」
-				;DATAFORM 「Will %CALLNAME:MASTER% be a good parent? I wonder～ 」
+				;DATAFORM 「Will %CALLNAME:MASTER% be a good parent? I wonder～」
 				;DATAFORM 「Cuddling with %CALLNAME:MASTER% together with Mistress～ That must be... Ah, I mustn't think of such things with the Mistress.」
 				;DATAFORM 「I got a good story～♪」
 				DATAFORM 「うふふふ、%CALLNAME:MASTER%たらだきついたまま ねちゃうだなんて...あったかい...」
@@ -400,7 +416,7 @@ RETURN 1
 					;DATAFORM 「Mistress, why didn't you enjoy my tea today?」
 					;DATAFORM 「Mistress, why didn't you enjoy the tea I made you today?」
 					
-					;DATAFORM 「Why do they say I stuff them!? They've taking that joke too far.」
+					;DATAFORM 「Why do they say I stuff them?! They've taking that joke too far.」
 					;DATAFORM 「I-I'm not a dog!...」
 					;DATAFORM 「Charisma～♪ So cute～♪」
 					;DATAFORM 「If anyone calls me calls me a dog one more time...」
@@ -436,7 +452,7 @@ RETURN 1
 	ENDIF
 RETURN 1
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_300_OTHER
+@M_KOJO_MESSAGE_COM_K15_300_OTHER
 	IF TALENT:機嫌 == -1
 		;PRINTFORMDW She is a bit angry while talking.
 		PRINTFORMDW 咲夜は少し不機嫌そうに会話している。
@@ -535,14 +551,14 @@ RETURN 1
 		;PRINTFORMW 「Excuse me, I have duties to attend to.」
 		PRINTFORMW 「ごめんなさい、私まだ仕事があるの。」
 	ELSE
-		CALL M_KOJO_ENG01_MESSAGE_COM_K15_300_GENERICS
+		CALL M_KOJO_MESSAGE_COM_K15_300_GENERICS
 	ENDIF
 	
 	CALL K15_SAKUYA_SPECIAL_EVENTS()
 RETURN 1
 
 ;small talk
-@M_KOJO_ENG01_MESSAGE_COM_K15_300_GENERICS
+@M_KOJO_MESSAGE_COM_K15_300_GENERICS
 	;commentary lover and love
 	IF RAND:30 == 0
 		;Sakuya is lover
@@ -558,7 +574,7 @@ RETURN 1
 					PRINTFORMW 「妖精メイド達が一緒にいる私達を見て噂をする事があるけど、全然気にならないわ。あなたがいるもの。」
 						;分かりづらいかなってつけ足しといたんご。気に入らなかったらめんご。 09/01/2023
 				CASEELSE
-					;PRINTFORML 「You really want to see me in that kind outfit?...」
+					;PRINTFORML 「You really want to see me in that kind of outfit?...」
 					;PRINTFORMW 「It's a bit embarrassing, but I wouldn't mind wearing it for you.」
 					PRINTFORML 「本当に似合うと思う...？」
 					PRINTFORMW 「少し恥ずかしいけど、あなたのためなら、いいわよ。」
@@ -653,7 +669,7 @@ RETURN 1
 			PRINTFORMW 「残念なことに、日光を遮る程じゃないのよね。」
 		CASE 8
 			;PRINTFORML 「The Mistress's pet chupacabra can be a bit troublesome at times.」
-			;PRINTFORMW 「Better be careful to not let it out of it's cage.」
+			;PRINTFORMW 「Better be careful to not let it out of its cage.」
 			;PRINTFORMW 「Especially with that strange rumor that's been going around...」
 			PRINTFORML 「お嬢様のペットのチュパカブラは悩みの種ね。」
 			PRINTFORMW 「ケージの外には出さない様に気を付けてね。」
@@ -709,15 +725,13 @@ RETURN 1
 			;PRINTFORMW 「It is kind of frustrating to clean, even as the head maid.」
 			PRINTFORML 「紅魔館の赤い絨毯は血が目立たないの。」 
 			PRINTFORMW 「メイド長としても、一々掃除するのは少し手間がかかり過ぎて、ね。」
-		;CASE 23,24
-		CASE 24,25	;勝手に条件式変えちゃった、許してくれメンス。 09/01/2023
+		CASE 24, 25
 			;PRINTFORML 「I always liked the calmness of the night.」 
 			;PRINTFORMW 「Serving the Mistress made me appreciate it even more.」
 			PRINTFORML 「静謐な夜が好きだったの。」
 				;静寂な夜じゃなくて夜の静寂さなんだけど敢えて無視してる 09/01/2023 
 			PRINTFORMW 「お嬢様に仕えてからはもっと好きになったわ。」
-		;CASE 25,26,28
-		CASE 26,27,28	;同上 09/01/2023
+		CASE 26,28
 			;PRINTFORML 「I would say spring. I love seeing all the flowers in the garden blooming.」 
 			;PRINTFORMW 「Not to mention the cherry trees when I visit that shrine.」
 			PRINTFORML 「春と言えば、庭園に咲く花を眺めるのが好きなのよ。」 
@@ -725,7 +739,7 @@ RETURN 1
 			PRINTFORMW 「神社に行って、桜の花を見るのもね。」
 		CASE 29
 			;PRINTFORML 「They are made of silver, why do you ask?」
-			;PRINTFORMDW She is very evasive while talking about that for some reason .
+			;PRINTFORMDW She is very evasive while talking about that for some reason.
 			PRINTFORML 「もちろんこのナイフは銀製よ、どうしてそんなことを聞いてくるのかしら？」
 				;ナイフって言及してないけど訳の都合上ナイフってことにした。 09/01/2023
 			PRINTFORMDW 咲夜は何故かはぐらかそうとしているようだ。
@@ -793,7 +807,7 @@ IF LOCAL
 	IF FIRSTTIME(SELECTCOM)
 		;PRINTFORML 「You made some tea for me?」
 		;PRINTFORML 「I was just about to make some myself, but it would be rude to refuse.」
-		;PRINTFORMDW She takes a sip from your tea
+		;PRINTFORMDW She takes a sip from your tea.
 		;PRINTFORMW 「It doesn't taste too bad.」
 		PRINTFORML 「私のためにお茶を？」
 		PRINTFORML 「ちょうど今淹れようとしてたところなんだけど、でも断るのも悪いわよね。」
@@ -871,7 +885,7 @@ SIF !BATHROOM()
 	RETURN 0
 RETURN 1
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_302	
+@M_KOJO_ENG01_MESSAGE_COM_K15_302
 CALL M_KOJO_ENG01_MESSAGE_COM_K15_302_1
 RETURN RESULT
 
@@ -897,7 +911,7 @@ IF LOCAL
 			;PRINTFORMW 「Please enjoy me cleaning you.」
 			;PRINTFORMDL She starts to clean you with her soaped up body using all of her body.
 			;PRINTFORMDL Caressing, rubbing her breasts and hips against you, kissing and even licking you.
-			;PRINTFORMDL She saved your genitals for last and started to clean thoroughly it with her mouth, but stops right before you orgasm.
+			;PRINTFORMDL She saved your genitals for last and started to clean it thoroughly with her mouth, but stops right before you orgasm.
 			;PRINTFORML 「Ufufu♪～ Did I excite you?」
 			;PRINTFORMDW You haven't felt so clean in a while, yet you want more.
 			PRINTFORMW 「%CALLNAME:MASTER%、キ レ イ にしてあげましょうか？」
@@ -987,7 +1001,7 @@ IF LOCAL
 	IF FIRSTTIME(SELECTCOM)
 		;PRINTFORML 「Kya! What are you doing?」
 		;PRINTFORMDW %CALLNAME:15% reacts very cutely and loses her composure as if you touched one of her sensitive spots during a sneak attack.
-		;PRINTFORML 「%CALLNAME:MASTER%, It is very impolite to touch someone all of the sudden.」
+		;PRINTFORML 「%CALLNAME:MASTER%, It is very impolite to touch someone all of a sudden.」
 		;PRINTFORMDW She regains her composure pretty quickly and has a bossy look on her face.
 		PRINTFORML 「キャ！ なにするのよ！？」
 		PRINTFORMDW あなたがコッソリと近づいて驚かすと、%CALLNAME:15%は敏感な所を触られたように可愛らしく取り乱した。
@@ -1083,7 +1097,7 @@ IF LOCAL
 						DATAFORM 「も～...」
 					ENDDATA
 					
-					;PRINTFORMDW %CALLNAME:15% pouts in cute way as you tickle her.
+					;PRINTFORMDW %CALLNAME:15% pouts in a cute way as you tickle her.
 					PRINTFORMDW あなたのイタズラに%CALLNAME:15%は可愛らしく唇をとがらせた。
 				CASE 5
 					;PRINTFORMDW You hold %CALLNAME:15%'s hands and you see her smile warmly.
@@ -1278,7 +1292,7 @@ IF LOCAL && FIRSTTIME(SELECTCOM)
 		;PRINTFORML 「%GREETING_K15()%, %CALLNAME:MASTER%. Are you ready to work as a servant?」
 		;PRINTFORML 「Do you remember the rules I explained?」
 		;PRINTFORMDL She looks at you for a moment.
-		;PRINTFORML 「The Mistress expects some standards from her servants in exchange of living in her mansion, so please don't try to disappoint her.」
+		;PRINTFORML 「The Mistress expects some standards from her servants in exchange for living in her mansion, so please don't try to disappoint her.」
 		PRINTFORML 「%GREETING_K15()%、%CALLNAME:MASTER%。従者として働く覚悟は良い？」
 		PRINTFORML 「私が言ったルールはちゃんと覚えてる？」
 		PRINTFORMDL 咲夜は少しだけあなたを見定めるように見た。
@@ -1286,7 +1300,7 @@ IF LOCAL && FIRSTTIME(SELECTCOM)
 	ELSE
 		;PRINTFORML 「So, you would like to help out at the mansion as a servant?」
 		;PRINTFORML 「Very well, I will explain all the rules.」
-		;PRINTFORMDL She starts to explain about manners, cleaning and how much of an privilege it is to work for the Mistress.
+		;PRINTFORMDL She starts to explain about manners, cleaning, and how much of a privilege it is to work for the Mistress.
 		;PRINTFORML 「It is also important to keep your appearance as neat and clean as possible.」
 		;PRINTFORMDL %CALLNAME:15% looks at you for a moment.
 		;PRINTFORML 「I will also expect you to get a new pair of clothes next time, the Mistress expects some standards from her servants.」
@@ -1486,8 +1500,8 @@ IF LOCAL
 								CFLAG:好感度 -= 10
 								CFLAG:信頼度 -= 25
 								
-								;PRINTFORMDL Favorability - 10
-								;PRINTFORMDL Reliability - 25
+								;PRINTFORMDL Favor - 10
+								;PRINTFORMDL Trust - 25
 								PRINTFORMDL 好感度 -10
 								PRINTFORMDL 信頼度 -25
 				
@@ -1544,7 +1558,7 @@ IF LOCAL
 	;pregnant
 	IF TALENT:妊娠
 		IF TALENT:恋慕
-				;PRINTFORMW 「Can you hear our child?」
+				;PRINTFORMW 「Can you hear our %BABYPLNOUN("child",15)%?」
 				PRINTFORMW 「私達の子供の音、聞こえるの？」
 				;if hate 3 somehow
 				SIF K15_HATE_ANGER()
@@ -1555,7 +1569,7 @@ IF LOCAL
 				;PRINTFORMW 「Please be careful. I will not forgive you if something happens.」
 				PRINTFORMW 「気を付けるのよ、この子に何かあったら私、あなたのことを許せないから。」
 				SIF K15_HATE()
-					;PRINTFORMW 「To think I got pregnant from someone like you, I'm horrible mother...」
+					;PRINTFORMW 「To think I got pregnant from someone like you, I'm a horrible mother...」
 					PRINTFORMW 「あなたみたいな人を父親にするんだから、私は酷い母親よね...」
 						;微妙な訳だ 27/01/2023
 			ELSE
@@ -1625,7 +1639,7 @@ IF LOCAL
 	ELSE
 		;PRINTFORML 「You want me to give you a lap pillow?」
 		;PRINTFORML 「What a strange thing to ask.」
-		;PRINTFORMDL %CALLNAME:15% welcomes you with a awkward smile.
+		;PRINTFORMDL %CALLNAME:15% welcomes you with an awkward smile.
 		;PRINTFORMW 「Is this alright?」
 		PRINTFORML 「膝枕をしてほしいって？」
 		PRINTFORML 「変なお願いね。」
@@ -1668,9 +1682,9 @@ IF LOCAL
 		;pregnant
 		ELSEIF TALENT:妊娠
 			IF TALENT:恋慕
-				;PRINTFORML 「Can you feel our child?」
+				;PRINTFORML 「Can you feel our %BABYPLNOUN("child",15)%?」
 				;PRINTFORMDL She smiles very warmly as you caress her pregnant belly very gently.
-				;PRINTFORMW 「I'm so happy to have your child.」
+				;PRINTFORMW 「I'm so happy to have your %BABYPLNOUN("child",15)%.」
 				PRINTFORML 「子供がいるの、わかるかしら？」
 				PRINTFORMDL あなたが咲夜の膨らんだお腹をとても優しく撫でると、咲夜はとてもあたたかく微笑んだ。
 				PRINTFORMW 「あなたの子供を授かれて、私とても幸せよ。」
@@ -1679,10 +1693,10 @@ IF LOCAL
 					;PRINTFORMW 「Even though, you should learn to behave yourself before I give birth.」
 					PRINTFORMW 「この子が生まれる前までには、せめて慎みという物だけはもってね。」
 			ELSEIF K15_HATE_ANGER()
-				;PRINTFORMW 「Don't touch me. I will never forgive you if you hurt it.」
+				;PRINTFORMW 「Don't touch me. I will never forgive you if you hurt %BABYPLNOUN("it",15)%.」
 				PRINTFORMW 「触らないで。この子にもしもの事があったら、絶対にあなたの事を許せないわ。」
 				SIF K15_HATE()
-					;PRINTFORMW 「To think I got pregnant from someone like you, I'm horrible mother...」
+					;PRINTFORMW 「To think I got pregnant from someone like you, I'm a horrible mother...」
 					PRINTFORMW 「あなたみたいな人を父親にするんだから、私は酷い母親よね...」
 			ELSE
 				;PRINTFORMW 「Please be careful.」
@@ -1820,7 +1834,7 @@ IF LOCAL
 		
 		PRINTFORMDL
 		;PRINTFORMDL You gently start to caress %CALLNAME:15%'s hair.
-		;PRINTFORMDL It feels somewhat fluffy, soft and very well cared.
+		;PRINTFORMDL It feels somewhat fluffy, soft, and very well cared for.
 		;PRINTFORMDW As your hand strokes over her hair some groups of strands spring back immediately, slightly tickling your hand.
 		PRINTFORMDL あなたは優しく%CALLNAME:15%の髪を優しく撫で始めた。
 		PRINTFORMDL とてもさわり心地が良く、やわらかくそしてとてもサラサラとしていた。
@@ -1828,7 +1842,7 @@ IF LOCAL
 		PRINTFORMDL
 		
 		IF !FLAG:70 && !CFLAG:睡眠
-			;PRINTFORMDL You see that she is blushing a bit by your care, yet doesn't really react to it.
+			;PRINTFORMDL You see that she is blushing a bit from your touch, yet doesn't really react to it.
 			;PRINTFORMW 「You seem to enjoy this a little too much, %CALLNAME:MASTER%.」
 			PRINTFORMDL 咲夜はあなたの行為に顔を僅かに赤らめたが、その事を自覚できてないようだ。
 			PRINTFORMW 「もう十分じゃないかしら、%CALLNAME:MASTER%.」
@@ -1860,7 +1874,7 @@ IF LOCAL
 	;love
 	ELSEIF TALENT:恋慕
 		IF TFLAG:193 == -1
-			;PRINTFORMW 「%CALLNAME:MASTER%, Please stop. It's kind of embarrassing.」
+			;PRINTFORMW 「%CALLNAME:MASTER%, please stop. It's kind of embarrassing.」
 			PRINTFORMW 「%CALLNAME:MASTER%、お願いやめて。少し恥ずかしいもの。」
 		ELSE 
 			SIF TFLAG:193 == 1
@@ -1956,7 +1970,7 @@ IF LOCAL
 					;DATAFORM 「It's kind of embarrassing.」
 					;DATAFORM 「It's kind of embarrassing. Please stop.」
 					;DATAFORM 「Is playing with my hair that enjoyable?」
-					;DATAFORM 「%CALLNAME:MASTER%, remember that you can't go pat other girls all of the sudden.」
+					;DATAFORM 「%CALLNAME:MASTER%, remember that you can't go pat other girls all of a sudden.」
 					;DATAFORM 「%CALLNAME:MASTER%, you seem to enjoy this a little bit too much.」
 					DATAFORM 「まったく... こういうのを続けてると、お嬢様に恥をかかせ事になりかねないわよ。」
 					DATAFORM 「何しようとしているのよ？」
@@ -2061,11 +2075,11 @@ LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF CFLAG:妊娠自覚状態
-		;PRINTFORMW 「I'm sorry to decline, but that is very unhealthy for my child.」
+		;PRINTFORMW 「I'm sorry to decline, but that is very unhealthy for my %BABYPLNOUN("child",15)%.」
 		PRINTFORMW 「ごめんなさい。お腹に子供がいるから...」
 	;大成功  ;成功
 	ELSEIF TFLAG:193 >= 0
-		;PRINTFORMW 「I wouldn't mind having a taste, Thank you.」
+		;PRINTFORMW 「I wouldn't mind having a taste, thank you.」
 		PRINTFORMW 「味見程度ならいいわよ、ありがとう。」
 	;失敗
 	ELSE
@@ -2092,7 +2106,7 @@ IF LOCAL
 		CASE 6
 		;大成功（酔い）
 			;PRINTFORMDL %CALLNAME:15% gives you a smile after venting.
-			;PRINTFORMW 「You're right... My behaviour might be embarrassing to the Mistress.」
+			;PRINTFORMW 「You're right... My behavior might be embarrassing to the Mistress.」
 			PRINTFORMDL %CALLNAME:15%は愚痴を吐き切るとあなたに笑顔をむけた。
 			PRINTFORMW 「そうね...今の私の行いはお嬢様に相応しいものではなかったでしょうね。」
 		CASE 5
@@ -2145,7 +2159,7 @@ LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF CFLAG:妊娠自覚状態
-		;PRINTFORMW 「I'm sorry to decline, but that is very unhealthy for my child.」
+		;PRINTFORMW 「I'm sorry to decline, but that is very unhealthy for my %BABYPLNOUN("child",15)%.」
 		PRINTFORMW 「申し訳ないけどお酒は控えさせていただくわ、子供に良くないから。」
 	;大成功  ;成功
 	ELSEIF TFLAG:193 >= 0
@@ -2154,7 +2168,7 @@ IF LOCAL
 	;失敗
 	ELSE
 		;PRINTFORMW 「I'm sorry, but as the head maid I would have to refuse.」
-		PRINTFORMW 「ごめんなさい、でもメイド長として控えさせていただくわ。。」
+		PRINTFORMW 「ごめんなさい、でもメイド長として控えさせていただくわ。」
 	ENDIF
 ENDIF
 RETURN 1
@@ -2303,21 +2317,19 @@ IF LOCAL
 					PRINTFORMW 「私を辱めようとでも？」
 				ELSE
 					;PRINTFORML 「%CALLNAME:MASTER%, what are you doing?」
-					;PRINTFORML 「It's too improper to do that kind of things outdoors for everyone to see.」
+					;PRINTFORML 「It's too improper to do that kind of thing outdoors for everyone to see.」
 					;PRINTFORMW 「Please keep your urges under control, %CALLNAME:MASTER%.」
 					PRINTFORML 「%CALLNAME:MASTER%、何をしようしてるのよ？」
 					PRINTFORML 「外の、誰の目にも入りうる場所で、そういった行為におよぼうだなんて！」
 					PRINTFORMW 「自制することは覚えなきゃダメよ、%CALLNAME:MASTER%。」
 				ENDIF
 			;does not want to participate in an orgy
-				;ランコーはさすがに。
 			CASE 3
 				IF K15_HATE_ANGER()
-					;PRINTFORMW 「Are you trying to humiliate me?」
-					PRINTFORMW 「私を辱めたいの？」
+					PRINTFORMW 「Are you trying to humiliate me?」
 				ELSE
-					;PRINTFORML 「I have to refuse, %CALLNAME:MASTER%.」
-					;PRINTFORMW 「Doing that kind of things with others... I should discipline you for suggesting it.」
+					PRINTFORML 「I have to refuse, %CALLNAME:MASTER%.」
+					PRINTFORMW 「Doing that kind of thing with others... I should discipline you for suggesting it.」
 					PRINTFORML 「イヤよ、%CALLNAME:MASTER%。」
 					PRINTFORMW 「他の人とそんな... そんな悪いコトいう子にはオシオキしちゃうわよ？」
 						;やれる関係かつdisciplineなのでちょっと軽く。 04/02/2023
@@ -2326,7 +2338,7 @@ IF LOCAL
 			CASE 4
 				IF K15_HATE_ANGER()
 					;PRINTFORML 「That's a very impolite thing to ask so suddenly.」
-					;PRINTFORMW 「Do you want me discipline you?」
+					;PRINTFORMW 「Do you want me to discipline you?」
 					PRINTFORML 「いきなりそんなことを言い出すなんて、本当に失礼ね。」
 					PRINTFORMW 「それともオシオキされたいのかしら？」
 				ELSEIF TALENT:恋慕
@@ -2342,8 +2354,8 @@ IF LOCAL
 					PRINTFORML 「そうやって分別なく他人に迫るのは良くないわ。」
 					PRINTFORMW 「特に、そうやっていきなり迫るのはね。」
 				ELSE
-					;PRINTFORML 「That's a very impolite thing to ask so suddenly.」
-					;PRINTFORMW 「Do you want me discipline you?」
+					PRINTFORML 「That's a very impolite thing to ask so suddenly.」
+					PRINTFORMW 「Do you want me to discipline you?」
 					PRINTFORML 「いきなりそんなことを言い出すなんて、本当に失礼ね。」
 					PRINTFORMW 「それともオシオキされたいのかしら？」
 				ENDIF
@@ -2359,11 +2371,11 @@ IF LOCAL
 					;PRINTFORML 「%CALLNAME:MASTER%～」
 					;PRINTFORML 「I... I have been dreaming of this moment.」
 					;PRINTFORML 「I love you. Please embrace me, %CALLNAME:MASTER%～」
-					;PRINTFORMW %CALLNAME:15% holds out her arms inviting you warmly while tears of joy flow down her blushing face.
+					;PRINTFORMDW %CALLNAME:15% holds out her arms inviting you warmly while tears of joy flow down her blushing face.
 					PRINTFORML 「%CALLNAME:MASTER%～」
 					PRINTFORML 「私...私、今この瞬間をずっと夢見てたの。」
 					PRINTFORML 「愛してるわ。ねえ、抱きしめて？ %CALLNAME:MASTER%～」
-					PRINTFORMW %CALLNAME:15%は赤らめた顔に喜びの涙を流しながら、両手を広げあなたを暖かく受け入れた。
+					PRINTFORMDW %CALLNAME:15%は赤らめた顔に喜びの涙を流しながら、両手を広げあなたを暖かく受け入れた。
 				ELSEIF K15_LIKES_PLAYER()
 					;PRINTFORML 「%CALLNAME:MASTER%?!」
 					;PRINTFORML 「I'm sorry, I'm a bit surprised. I didn't expect you to be so aggressive.」
@@ -2372,7 +2384,7 @@ IF LOCAL
 					PRINTFORML 「ごめんなさい、少し驚いちゃって。あなたがそんなに積極的とは思ってなくて。」
 					PRINTFORMW 「%CALLNAME:MASTER%、やさしく、ね？」
 				ELSE
-					;PRINTFORML 「What are you doing!?」
+					;PRINTFORML 「What are you doing?!」
 					;PRINTFORMDL %CALLNAME:15% already has her knives drawn at you, but shrugs and blushes after she realized your intentions.
 					;PRINTFORML 「%CALLNAME:MASTER%, what you're doing is very inappropriate.」
 					;PRINTFORMW 「Do as you must to keep your sexual urges under control, but please try to be gentle.」
@@ -2387,22 +2399,22 @@ IF LOCAL
 					;PRINTFORML 「%CALLNAME:MASTER%～」
 					;PRINTFORML 「I have been dreaming of this moment for so long.」
 					;PRINTFORMW 「Please kiss me...」
-					;PRINTFORMW %CALLNAME:15% holds out her arms inviting you warmly while blushing.
+					;PRINTFORMDW %CALLNAME:15% holds out her arms inviting you warmly while blushing.
 					PRINTFORML 「%CALLNAME:MASTER%～」
 					PRINTFORML 「ずっとこの瞬間を待ってたわ。」
 					PRINTFORMW 「ねえ、キスして...」
-					PRINTFORMW %CALLNAME:15%は顔を赤らめながら両手であなたを受け入れた。
+					PRINTFORMDW %CALLNAME:15%は顔を赤らめながら両手であなたを受け入れた。
 				ELSEIF K15_LIKES_PLAYER()
 					;PRINTFORML 「%CALLNAME:MASTER%?!」
 					;PRINTFORML 「I'm sorry, I'm a bit surprised. I didn't expect you to be so aggressive.」
-					;PRINTFORML 「%CALLNAME:MASTER%, it's improper to start these kind of things without a first kiss.」
+					;PRINTFORML 「%CALLNAME:MASTER%, it's improper to start these kinds of things without a first kiss.」
 					;PRINTFORMW 「Well... I... don't really mind if you'll promise me to kiss me first.」
 					PRINTFORML 「%CALLNAME:MASTER%！？」
 					PRINTFORML 「ごめんなさい、少し驚いちゃって。あなたがそんなに積極的とは思ってなくて。」
 					PRINTFORML 「%CALLNAME:MASTER%、キスもしてないのにこういう関係になるのは良くないのよ。」
 					PRINTFORMW 「だから...ね...キスしてからなら、いいわよ...？」
 				ELSE
-					;PRINTFORML 「What are you doing so suddenly!?」
+					;PRINTFORML 「What are you doing so suddenly?!」
 					;PRINTFORMDL %CALLNAME:15% already has her knives drawn at you, but shrugs and blushes after she realized your intentions.
 					;PRINTFORML 「%CALLNAME:MASTER%, what you're doing is very inappropriate.」
 					;PRINTFORMW 「Do as you must to keep your sexual urges under control, but please try to be gentle.」
@@ -2416,13 +2428,13 @@ IF LOCAL
 					;PRINTFORML 「%CALLNAME:MASTER%～ Ahn♪」
 					;PRINTFORML 「Haa♪ I love you～%UNICODE(0x2665)%」
 					;PRINTFORML 「%CALLNAME:MASTER%～♪」
-					;PRINTFORMW %CALLNAME:15% embraces you tightly and warmly while panting.
+					;PRINTFORMDW %CALLNAME:15% embraces you tightly and warmly while panting.
 					PRINTFORML 「%CALLNAME:MASTER%～ あぁん♪」
 					PRINTFORML 「はぁ～♪ 大好きよ%UNICODE(0x2665)%」
 					PRINTFORML 「%CALLNAME:MASTER%～♪」
-					PRINTFORMW %CALLNAME:15%は嬌声を上げながらあなたを強く、そして暖かく抱きしめた。
+					PRINTFORMDW %CALLNAME:15%は嬌声を上げながらあなたを強く、そして暖かく抱きしめた。
 				ELSEIF K15_LIKES_PLAYER()
-					;PRINTFORML 「%CALLNAME:MASTER%!?」
+					;PRINTFORML 「%CALLNAME:MASTER%?!」
 					;PRINTFORMDL %CALLNAME:15% blushes and you see that she is very excited.
 					;PRINTFORML 「Can't keep your urges under control anymore? Did I excite you too much?」
 					;PRINTFORMW 「%CALLNAME:MASTER%, please be gentle with me♪」
@@ -2431,7 +2443,7 @@ IF LOCAL
 					PRINTFORML 「もう我慢できなくなっちゃの？ そんなに私、あなたを誘惑しちゃったかしら？」
 					PRINTFORMW 「%CALLNAME:MASTER%、やさしくしてね♪」
 				ELSE
-					;PRINTFORML 「Kya! %CALLNAME:MASTER%, what are you doing!?」
+					;PRINTFORML 「Kya! %CALLNAME:MASTER%, what are you doing?!」
 					;PRINTFORMDL %CALLNAME:15% shrugs after she realized your intentions but you see that she is getting excited.
 					;PRINTFORML 「So you can't keep your perversion under control anymore. So hopeless.」
 					;PRINTFORMW 「I'm a bit nervous, so please be gentle with me.」
@@ -2494,14 +2506,14 @@ IF LOCAL
 				ELSEIF TALENT:思慕
 					;PRINTFORMDL %CALLNAME:15% draws her knives as you attempt to embrace her.
 					;PRINTFORML 「I'm sorry, but I have to refuse.」
-					;PRINTFORMW 「Do you want me discipline you?」
+					;PRINTFORMW 「Do you want me to discipline you?」
 					PRINTFORMDL %CALLNAME:15%はあなたに押し倒されかけ、ナイフを引き抜いた。
 					PRINTFORML 「ごめんなさい、でもダメよ。」
 					PRINTFORMW 「それとも、オシオキされたいの？」
 				ELSE
 					;PRINTFORMDL %CALLNAME:15% draws her knives as you attempt to embrace her and glares at you with murderous intent.
 					;PRINTFORML 「That's a very impolite thing to ask.」
-					;PRINTFORMW 「I think you need a lesson in proper behaviour.」
+					;PRINTFORMW 「I think you need a lesson in proper behavior.」
 					PRINTFORMDL 抱きつこうとしてきたあなたに%CALLNAME:15%はナイフを引き抜いて殺意の篭った瞳で睨みつけた。
 					PRINTFORML 「そんな風に誰かに迫るの、本当に良くない事よ。」
 					PRINTFORMW 「正しい振る舞いの指導が必要なようね。」
@@ -2509,7 +2521,7 @@ IF LOCAL
 			CASE 8
 				IF TCVAR:泥酔
 					$SAKUYA_PUSHED_DOWN_DRUNK_REJECTION
-					;PRINTFORMW 「What do you think you are doing!? Yah!」
+					;PRINTFORMW 「What do you think you are doing?! Yah!」
 					;PRINTFORMDW The drunk %CALLNAME:15% suddenly throws dozens of knives in every direction in desperation.
 					PRINTFORMW 「何をしようとしてるのよ！？ ねぇっ！？」
 					PRINTFORMDW 泥酔した%CALLNAME:15%は突然、遮二無二になって何十本ものナイフを投げつけだした！
@@ -2531,12 +2543,12 @@ IF LOCAL
 					PRINTFORMW 「もう、妖精メイド達からどんなことを吹き込まれたのかしら？」
 				ELSEIF TALENT:思慕
 					;PRINTFORMDL %CALLNAME:15% draws her knives as you attempt to embrace her.
-					;PRINTFORMW 「I think you need a lesson in proper behaviour.」
+					;PRINTFORMW 「I think you need a lesson in proper behavior.」
 					PRINTFORMDL %CALLNAME:15%は抱きつこうとしてきたあなたにナイフを向けた。
 					PRINTFORMW 「正しい振舞いの指導が必要なようね。」
 				ELSE
 					;PRINTFORMDL %CALLNAME:15% draws her knives as you attempt to embrace her and glares at you with murderous intent.
-					;PRINTFORMW 「I think you need a lesson in proper behaviour.」
+					;PRINTFORMW 「I think you need a lesson in proper behavior.」
 					PRINTFORMDL 抱きつこうとしてきたあなたに%CALLNAME:15%はナイフを引き抜いて殺意の篭った瞳で睨みつけた。
 					PRINTFORMW 「正しい振舞いの指導が必要なようね。」
 				ENDIF
@@ -2548,7 +2560,7 @@ IF LOCAL
 		;drunk
 		IF TCVAR:15:泥酔 == 1
 			IF K15_HATE_ANGER()
-				;PRINTFORML 「Huh? What are you doing!?」
+				;PRINTFORML 「Huh? What are you doing?!」
 				;PRINTFORMDW As you embrace the drunk maid, she closes her eyes, but doesn't try to resist.
 				PRINTFORML 「はぁ？ 何をしようとしてるの！？」
 				PRINTFORMDW 泥酔したメイドを抱きしめたが、彼女は目を閉ざすだけであなたを拒まなかった。
@@ -2604,7 +2616,7 @@ IF LOCAL
 					PRINTFORMW 「私だけじゃ満足できなかったってわけ。 
 					PRINTFORML 「良いでしょう、それがあなたが満たされるのなら、受け入れるわよ。」 
 				ELSE
-					;PRINTFORMW 「you're so hopeless.」
+					;PRINTFORMW 「You're so hopeless.」
 					PRINTFORMW 「救いようのない...。」
 				ENDIF
 			ENDIF
@@ -2621,7 +2633,7 @@ IF LOCAL
 				PRINTFORMW 「ねぇ、止めて...」
 					;ここは「（私を）とめて」とも読める様にしたいからあえて開かない。 04/02/2023
 			ELSE
-				;PRINTFORML 「What are you doing!?」
+				;PRINTFORML 「What are you doing?!」
 				;PRINTFORMDL %CALLNAME:15% looks at you with contempt and disgust as she realizes your intentions.
 				;PRINTFORML 「You are the worst.」
 				;PRINTFORMW 「Can't even keep your perversions to yourself.」
@@ -2693,9 +2705,7 @@ IF LOCAL
 						PRINTFORMW 「%CALLNAME:MASTER%、好きな様に使って♪\/\/\/」
 				ENDSELECT
 			ELSE
-				;SELECTCASE RAND:2
 				SELECTCASE RAND:3
-					;caseelseが出ないので変えた。 10/02/2023
 					CASE 0
 						;PRINTFORML 「%CALLNAME:MASTER%?」
 						;PRINTFORML 「There is no helping you isn't there?」
@@ -2723,7 +2733,7 @@ IF LOCAL
 		;likes
 		ELSEIF K15_LIKES_PLAYER()
 			IF K15_LUST(850)
-				;PRINTFORML 「%CALLNAME:MASTER%!?」
+				;PRINTFORML 「%CALLNAME:MASTER%?!」
 				;PRINTFORMDL %CALLNAME:15% blushes and you see that she is very excited.
 				;PRINTFORML 「Did I excite you too much? Ufufu♪」
 				;PRINTFORMW 「%CALLNAME:MASTER%, please be gentle with me.」
@@ -2753,7 +2763,7 @@ IF LOCAL
 		;indifferent
 		ELSE
 			IF K15_LUST(850)
-				;PRINTFORML 「Kya! %CALLNAME:MASTER%, what are you doing!?」
+				;PRINTFORML 「Kya! %CALLNAME:MASTER%, what are you doing?!」
 				;PRINTFORMDL %CALLNAME:15% shrugs after she realized your intentions but you see that she is getting excited.
 				;PRINTFORML 「So you can't keep your perversion under control anymore. So hopeless.」
 				;PRINTFORMW 「I'm a bit nervous, so please be gentle with me.」
@@ -2773,7 +2783,7 @@ IF LOCAL
 				PRINTFORML 「でも、もう我慢できないのよね。本当にしょうがない子。」
 				PRINTFORMW 「少し緊張するわ。だから、優しくしてね？」
 			ELSE
-				;PRINTFORML 「What are you doing!?」
+				;PRINTFORML 「What are you doing?!」
 				;PRINTFORMDL %CALLNAME:15% already has her knives drawn, but shrugs after she realized your intentions.
 				;PRINTFORML 「%CALLNAME:MASTER%, what you're doing is very inappropriate.」
 				;PRINTFORMW 「Do as you must to keep your urges under control, but please try to be gentle.」
@@ -2789,7 +2799,7 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;351,連れ出す
+;351,連れ出す added
 ;==================================================
 @M_KOJO_ENG01_MESSAGE_COM_K15_351
 ;連れ出しにはTRAIN_MESSAGEが無い
@@ -2799,13 +2809,27 @@ RETURN RESULT
 @M_KOJO_ENG01_MESSAGE_COM_K15_351_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止 || CFLAG:睡眠
+		RETURN 0
 	;TARGET連れ出し
 	IF CFLAG:同行 == 60
+		IF K15_HATE_ANGER()
+			PRINTFORMW 「What is it? My time is valuable. I'll make you regret it if it's something stupid again.」
+		ELSEIF TALENT:恋人 || TALENT:恋慕 || TALENT:愛欲
+			PRINTFORMW 「Fufu, take me somewhere nice.」
+		ELSE
+			PRINTFORMW 「You need me somewhere else? Sure, I don't mind.」
+		ENDIF
 	;TARGET以外連れ出し(TARGET同行中のみ
 	ELSE
+		IF TALENT:恋人 || TALENT:恋慕 || TALENT:愛欲
+			PRINTFORMW 「Am I a part of the group too?」
+		ELSE
+			PRINTFORMW 「Are you going somewhere?」
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1
@@ -2840,15 +2864,15 @@ IF LOCAL
 			PRINTFORMW 「あっ、ちがうの。断ってないの。」
 			PRINTFORMW 「なんて言えばいいのかわからないの。」
 			PRINTFORMDW %CALLNAME:15%はあなたと目を合わせられずにスカートの裾を恥ずかしそうに弄っていた。
-			
-			;PRINTFORMW 「If you didn't asked, then I would have... probably.」
+
+			;PRINTFORMW 「If you didn't ask, then I would have... probably.」
 			;PRINTFORMDW She gives you a deep look in the eyes.
 			;PRINTFORMW 「%CALLNAME:MASTER%, I love you too and I would more than happily accept to be with you.」
 			;PRINTFORMDW She embraces you very tightly while crying a bit.
 			;PRINTFORMW 「I'm so happy. %CALLNAME:MASTER%, I love you.」
 			;PRINTFORMDW She couldn't stop cuddling with you for a while.
 			PRINTFORMW 「あなたから言って貰えなかったら、きっと私...」
-				;asked, ここでは告白として拾った。
+				;ask, ここでは告白として拾った。
 			PRINTFORMDW 咲夜はあなたの瞳をじっと覗き込んだ。
 			PRINTFORMW 「%CALLNAME:MASTER%、私も愛してるわ。あなたと一緒にいられるのなら、喜んで。」
 			PRINTFORMDW 咲夜はあなたを涙ぐみながらあなたを力強く抱きしめた。
@@ -2862,8 +2886,8 @@ IF LOCAL
 			PRINTFORMW 「つまり、 ただ一緒に過ごすだけじゃなくて」
 			PRINTFORMW 「恋人に...本気で言ってるの？」
 			PRINTFORMW 
-			;PRINTFORMW 「Ah, so you really mean it.」
-			;PRINTFORMDW After a moment, %CALLNAME:15% starts to blush and smiling a bit.
+			;PRINTFORMW 「Ah, so you do mean it.」
+			;PRINTFORMDW After a moment, %CALLNAME:15% starts to blush and smile a bit.
 			;PRINTFORMW 「I didn't realize you had such feelings for me.」
 			;PRINTFORMW 「But somehow hearing your confession... I feel happy.」
 			;PRINTFORMDW %CALLNAME:15% smiles brightly while she tries to feel her heart beat.
@@ -2897,7 +2921,7 @@ IF LOCAL
 			PRINTFORML 「はぁ？...笑えない冗談ね。」
 			PRINTFORMW 「\@ K15_HATE() ? あなたの事好きじゃないの、お断りよ。 # もう少しムードってものを考えて。\@」
 				;moodの指し示すものが日英間で微妙に違う気がする！けど無視した。 04/02/2023
-		ELSEIF TALENT: 恋慕
+		ELSEIF TALENT:恋慕
 			;PRINTFORMDW %CALLNAME:15% clutches her chest and blushes, stunned by your confession.
 			;PRINTFORMW 「...」
 			;PRINTFORMW 「Oh.. Oh.. I apologize.」
@@ -2917,7 +2941,7 @@ IF LOCAL
 				;卑下するニュアンスはないんだけど日本語訳的に。 04/02/2023
 			PRINTFORMDW %CALLNAME:15%は早足であなたから離れて行った。追いかけていくと、どこからか消え入りそうな声が聞こえてきた。
 			PRINTFORMW 「ぐすっ...せっかく告白されたのに、私どうして...」
-		ELSEIF TALENT: 思慕
+		ELSEIF TALENT:思慕
 			;PRINTFORMW 「You want to go out with me? As in...」
 			;PRINTFORMW 「Is that so? I didn't know you would think about me in that way.」
 			;PRINTFORMW
@@ -2939,7 +2963,7 @@ IF LOCAL
 			PRINTDATAW
 				;DATAFORM 「Please don't listen to the fairy maids on how to pull pranks.」
 				;DATAFORM 「Do I look like someone who enjoys being pranked on?」
-				;DATAFORM 「Please keep your behaviour properly, it's embarrassing.」
+				;DATAFORM 「Please keep your behavior properly, it's embarrassing.」
 				DATAFORM 「妖精メイド達からなに吹き込まれたか知らないけど、イタズラはダメよ。」
 					;ちょっと変えた。 04/02/2023
 				DATAFORM 「私、そんなイタズラを一々本気にするような人間に思える？」
@@ -3266,11 +3290,18 @@ RETURN RESULT
 @M_KOJO_ENG01_MESSAGE_COM_K15_405_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	SIF FLAG:時間停止
+		RETURN 0
+		
 	;TARGETとデート
 	IF CFLAG:同行
+		IF K15_HATE_ANGER()
+			PRINTFORML 「Are you trying to redeem yourself? I don't have much hope left in you, but...」
+			PRINTFORML 「Surprise me, if you can.」
+		ENDIF
 	;TARGET以外とデート
 	ELSEIF CFLAG:MASTER:同行
 	;お出かけお見送り
@@ -3431,10 +3462,13 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	
+	SIF CFLAG:睡眠
+		RETURN 0
+	SIF FLAG:時間停止
+		RETURN 0
 	IF K15_HATE_ANGER()
-		;PRINTFORMW %CALLNAME:15% didn't say anything while studying.
-		PRINTFORMW %CALLNAME:15%はあなたの勉強している姿を無言で眺めた。
+		;PRINTFORMDW %CALLNAME:15% didn't say anything while studying.
+		PRINTFORMDW %CALLNAME:15%はあなたの勉強している姿を無言で眺めた。
 			;紅魔館の一員として頑張ってる間は害意が減るの良いよね。 13/01/2023
 	ELSEIF K15_LIKES_PLAYER()
 		;PRINTFORML 「May I offer some tea while we study, %CALLNAME:PLAYER%?」
@@ -3486,8 +3520,10 @@ RETURN RESULT
 LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	SIF FLAG:70
-		RETURN 1
+	SIF CFLAG:睡眠
+		RETURN 0
+	SIF FLAG:時間停止
+		RETURN 0
 
 	;first time
 	IF FIRSTTIME(SELECTCOM)
@@ -3510,8 +3546,8 @@ IF LOCAL
 	ENDIF
 	
 	IF K15_HATE_ANGER()
-		;PRINTFORMW %CALLNAME:15% didn't say anything while cooking with you.
-		PRINTFORMW %CALLNAME:15%はあなたの料理の手際を静かに眺めた。
+		;PRINTFORMDW %CALLNAME:15% didn't say anything while cooking with you.
+		PRINTFORMDW %CALLNAME:15%はあなたの料理の手際を静かに眺めた。
 			;眺めた よりも あなたが料理している間,無言だった。 の方が良いかな？堅いかも。 13/01/2023
 	ELSEIF TFLAG:194 >= 100
 		;PRINTFORML 「What kind of dish is that?」
@@ -3526,9 +3562,9 @@ IF LOCAL
 	ELSE
 			;cooking skill > 5
 		IF ABL:MASTER:料理技能 >= 5
-			;PRINTFORML %CALLNAME:15% looks at you impressed by your cooking.
+			;PRINTFORMDL %CALLNAME:15% looks at you impressed by your cooking.
 			;PRINTFORMW 「Truly a %DISHNAME% worthy of the Mistress.」
-			PRINTFORML %CALLNAME:15%はあなたの料理を感心したように見た。
+			PRINTFORMDL %CALLNAME:15%はあなたの料理を感心したように見た。
 			PRINTFORMW 「この%DISHNAME%はお嬢様に出しても良いわね。」
 				;cooking skill > 2
 		ELSEIF ABL:MASTER:料理技能 > 2
@@ -3642,7 +3678,7 @@ IF LOCAL
 				PRINTFORMW 「良い夢は見れたかしら？」
 					;ユメは見れたかよ？ パロネタは差っ引くにしても自然な訳文でよく眠れた？と差異を出すことが難しいので思い切った。 13/01/2023
 			CASE 5
-				;PRINTFORMW 「Good morning♪ Ufufu♪～ 」
+				;PRINTFORMW 「Good morning♪ Ufufu♪～」
 				PRINTFORMW 「おはよ♪ うふふ♪ 」
 					;う～ふ～ふ～♪だと日本人の頭に青だぬきがよぎる。 12/01/2023
 		ENDSELECT
@@ -3722,11 +3758,12 @@ RETURN 1
 ;436,読書
 ;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_COM_K15_436
-CALL M_KOJO_ENG01_MESSAGE_COM_K15_436_1
-RETURN RESULT
+;custom code edited
+; @M_KOJO_ENG01_MESSAGE_COM_K15_436
+; CALL M_KOJO_ENG01_MESSAGE_COM_K15_436_1
+; RETURN RESULT
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_436_1
+; @M_KOJO_ENG01_MESSAGE_COM_K15_436_1
 ;==================================================
 ;440,待つ
 ;==================================================
@@ -3790,12 +3827,12 @@ RETURN 1
 ;==================================================
 ;600,デート会話
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_COM_K15_600
+@M_KOJO_MESSAGE_COM_K15_600
 CALL TRAIN_MESSAGE
-CALL M_KOJO_ENG01_MESSAGE_COM_K15_600_1
+CALL M_KOJO_MESSAGE_COM_K15_600_1
 RETURN RESULT
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_600_1
+@M_KOJO_MESSAGE_COM_K15_600_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
@@ -3808,12 +3845,12 @@ RETURN 1
 ;==================================================
 ;601,デートスキンシップ
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_COM_K15_601
+@M_KOJO_MESSAGE_COM_K15_601
 CALL TRAIN_MESSAGE
-CALL M_KOJO_ENG01_MESSAGE_COM_K15_601_1
+CALL M_KOJO_MESSAGE_COM_K15_601_1
 RETURN RESULT
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_601_1
+@M_KOJO_MESSAGE_COM_K15_601_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
@@ -3826,12 +3863,12 @@ RETURN 1
 ;==================================================
 ;602,デートキス
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_COM_K15_602
+@M_KOJO_MESSAGE_COM_K15_602
 CALL TRAIN_MESSAGE
-CALL M_KOJO_ENG01_MESSAGE_COM_K15_602_1
+CALL M_KOJO_MESSAGE_COM_K15_602_1
 RETURN RESULT
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_602_1
+@M_KOJO_MESSAGE_COM_K15_602_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
@@ -3968,8 +4005,8 @@ IF LOCAL
 				PRINTFORMDL 彼女は食事を楽しむ事よりも分析する事に熱心になり、メモを取っている。
 				PRINTFORMW 「うーん、たぶんこれは必要よね... あれは...」
 				IF EXP:出産経験
-					;PRINTFORML 「I'm curious what the Mistress and our child\@EXP:出産経験>1?ren#\@ would think of this dish.」
-					PRINTFORML 「これを食べたお嬢様とあの子\@EXP:出産経験>1?たち#\@はどんな反応するかしら」
+					;PRINTFORML 「I'm curious what the Mistress and our %PLURALIZER("child", EXP:出産経験>1)% would think of this dish.」
+					PRINTFORML 「これを食べたお嬢様とあの子%COND_STR("たち", EXP:出産経験>1)%はどんな反応するかしら」
 				ELSE
 					;PRINTFORML 「I'm curious what the Mistress would think of this dish.」
 					PRINTFORML 「お嬢様にこの料理を出したら気に入って頂けるかしら」
@@ -4046,7 +4083,7 @@ IF LOCAL
 			;ピクニックの準備をしたって言うとなんか前日の荷づくりとかがチラつく。 11/01/2023
 		SELECTCASE TFLAG:193
 			CASE 1
-				;PRINTFORMDW She is a bit a hungry and eats the food you prepared for her.
+				;PRINTFORMDW She is a bit hungry and eats the food you prepared for her.
 				;PRINTFORMDW She gives you a small smile.
 				PRINTFORMDW あなたは彼女のために作ってきたお弁当をふるまった。
 				PRINTFORMDW 咲夜は少しだけあなたに笑みを漏らした。
@@ -4054,7 +4091,7 @@ IF LOCAL
 				;PRINTFORMDW She ignores you and you had to eat it yourself.
 				PRINTFORMDW しかし、咲夜はあなたを無視しているのでしかたがなく自分で食べた。
 			CASEELSE
-				;PRINTFORMDW She is a bit a hungry and eats the food you prepared for her.
+				;PRINTFORMDW She is a bit hungry and eats the food you prepared for her.
 				;PRINTFORMDW She reluctantly finished it and had a grumpy look on her face.
 				PRINTFORMDW あなたは彼女のために作ったお弁当をふるまった。
 				PRINTFORMDW 咲夜はしぶしぶ顔をしかめつつあなたのお弁当を食べた。
@@ -4141,8 +4178,8 @@ IF LOCAL
 				PRINTFORMDL %CALLNAME:15%は様々な甘味を味見し購入していった。
 				
 				IF EXP:出産経験
-					;PRINTFORML 「I'm curious what the Mistress and our child\@EXP:出産経験>1?ren#\@ would think of these.」
-					PRINTFORML 「お嬢様とあの子\@EXP:出産経験>1?たち#\@がどんな反応するか楽しみだわ。」
+					;PRINTFORML 「I'm curious what the Mistress and our %PLURALIZER("child", EXP:出産経験>1)% would think of these.」
+					PRINTFORML 「お嬢様とあの子%COND_STR("たち", EXP:出産経験)%がどんな反応するか楽しみだわ。」
 				ELSE
 					;PRINTFORML 「I'm curious what the Mistress would think of these.」
 					PRINTFORMW 「お嬢様がどんな反応するか楽しみだわ」
@@ -4218,14 +4255,14 @@ IF LOCAL
 ENDIF
 RETURN 1
 ;==================================================
-;660,読書
+;464,読書
 ;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_COM_K15_660
-CALL M_KOJO_ENG01_MESSAGE_COM_K15_660_1
+@M_KOJO_ENG01_MESSAGE_COM_K15_436
+CALL M_KOJO_ENG01_MESSAGE_COM_K15_436_1
 RETURN RESULT
 
-@M_KOJO_ENG01_MESSAGE_COM_K15_660_1
+@M_KOJO_ENG01_MESSAGE_COM_K15_436_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
@@ -4276,35 +4313,37 @@ RETURN 1
 ;前ターン膝枕後スキンシップコマンド
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗するのはTARGET
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_60
-CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_60_1
-RETURN RESULT
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_60_1
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_60
+;CALL TRAIN_MESSAGE
+;CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_60_1
+;RETURN RESULT
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_60_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+;LOCAL = 0
 ;-------------------------------------------------
-IF LOCAL
+;IF LOCAL
 
-ENDIF
-RETURN 1
+;ENDIF
+;RETURN 1
 ;==================================================
 ;61,抱きまくら
 ;(TARGET睡眠時間or衰弱)添い寝中、前ターン抱きつく後就寝コマンド
 ;分岐無し
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_61
-CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_61_1
-RETURN RESULT
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_61_1
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_61
+;CALL TRAIN_MESSAGE
+;CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_61_1
+;RETURN RESULT
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_61_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 0
 ;-------------------------------------------------
-IF LOCAL
+;IF LOCAL
 
-ENDIF
-RETURN 1
+;ENDIF
+;RETURN 1
 ;==================================================
 ;62,デコちゅー
 ;前ターン頭撫で後キスする
@@ -4312,41 +4351,44 @@ RETURN 1
 ;ABL:欲望(5以上=物足りない
 ;ABL:親密(5以上=照れる
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_62
-CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_62_1
-RETURN RESULT
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_62_1
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_62
+;CALL TRAIN_MESSAGE
+;CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_62_1
+;RETURN RESULT
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_62_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+;LOCAL = 0
 ;-------------------------------------------------
-IF LOCAL
+;IF LOCAL
 
-ENDIF
-RETURN 1
+;ENDIF
+;RETURN 1
 ;==================================================
 ;63,もっとキスする
 ;前ターンキスする後キスする
 ;分岐条件はEVENT_MESSAGE_COM500.ERB参照
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_63
-CALL K15_KISS_ECCHI_COMMENT(0)
-RETURN RESULT
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_63
+;CALL TRAIN_MESSAGE
+;CALL K15_KISS_ECCHI_COMMENT(0)
+;RETURN RESULT
 
 ;==================================================
 ;80,手を引く
 ;デート出発後目的地に着くまでの間
 ;TFLAG:193(1=大成功 0=成功 -1=失敗)
 ;==================================================
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_80
-CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_80_1
-RETURN RESULT
-@M_KOJO_ENG01_MESSAGE_SCOM_K15_80_1
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_80
+;CALL TRAIN_MESSAGE
+;CALL M_KOJO_ENG01_MESSAGE_SCOM_K15_80_1
+;RETURN RESULT
+;@M_KOJO_ENG01_MESSAGE_SCOM_K15_80_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+;LOCAL = 0
 ;-------------------------------------------------
-IF LOCAL
+;IF LOCAL
 
-ENDIF
-RETURN 1
+;ENDIF
+;RETURN 1
