@@ -14,9 +14,10 @@
 ;**** FlagManagement **********************************************************
 ;本口上にて使用しているCFLAG・TCVAR等
 ;CFLAG:23:2001 振られている状態か否か
-;CFLAG:23:2002 固有依頼でカリスマを渡した回数（最大5）
+;CFLAG:23:2002 固有依頼でカリスマを渡した回数（最大4）
 ;CFLAG:23:2003 食事を取る、食事をふるまうの判別に使用
 ;CFLAG:23:2004 ローターを知っているか否か
+;CFLAG:23:2005 固有依頼のイベントが発生しているか否か
 ;
 ;CFLAG:23:3303～3320 一緒に特定の虫を捕った事があるか
 ;
@@ -65,6 +66,13 @@ RETURN 1
 ;	CFLAG:X:押し倒し禁止 = 0
 ;ENDIF
 
+;恋慕以上且つ発情時以外は押し倒してこないように
+IF TALENT:23:恋慕 && TCVAR:23:発情
+	CFLAG:23:押し倒し禁止 = 0
+ELSE
+	CFLAG:23:押し倒し禁止 = 1
+ENDIF
+
 ;来訪不能に1を入れると、来訪してこなくなります
 ;以下は面識があるまで来訪してこなくなる使用例
 ;IF !CFLAG:X:面識
@@ -108,17 +116,17 @@ RETURN 1
 			IF INRANGE(CFLAG:MASTER:初期位置, 630, 639)
 				PRINTFORMW 貴方が紫様の所に寄宿されているという外来人の方でしたか」
 			ELSE
-				PRINTFORMDW 貴方が幽々子様が仰っていた外来人の方でしたか」
+				PRINTFORMW 貴方が幽々子様が仰っていた外来人の方でしたか」
 			ENDIF
 		ELSE
-			PRINTFORMDW 貴方が最近幻想郷に住み始めたという外来人の方でしたか」
+			PRINTFORMW 貴方が最近幻想郷に住み始めたという外来人の方でしたか」
 		ENDIF
 	PRINTFORML
 	PRINTFORM 「申し遅れました。私は魂魄妖夢、
 		IF (MAIN_MAP == 6 && INRANGE(CFLAG:MASTER:現在位置, 621, 629)) || (MAIN_MAP != 6 && INRANGE(CFLAG:MASTER:現在位置, 650, 660))
 			PRINTFORMW この屋敷で庭師を務めている者です」
 		ELSE
-			PRINTFORMDW 白玉楼で庭師を務めている者です」
+			PRINTFORMW 白玉楼で庭師を務めている者です」
 		ENDIF
 	PRINTFORML
 	PRINTFORMDL そう頭を下げた彼女の傍には、まるで寄り添うように奇妙な白い塊が浮かんでいた
@@ -4198,16 +4206,16 @@ LOCAL = 1
 ;-------------
 IF LOCAL
 	IF TALENT:恋慕
-		PRINTFORMW 「ええと……申し上げづらいのですが、幽々子様のお召し物もあるので今は遠慮していただけると」
+		PRINTFORML 「ええと……申し上げづらいのですが、幽々子様のお召し物もあるので今は遠慮していただけると」
 		PRINTFORMW 「……へ？　はっ、はい、お渡しいただければ私の方で洗っておきますけど……」
 		PRINTFORML
-		PRINTFORMW （つ、つい預かってきてしまった……傷めないよう慎重にやらないと）
+		PRINTFORML （つ、つい預かってきてしまった……傷めないよう慎重にやらないと）
 		PRINTFORMW 「…………」
 		PRINTFORMW 「…………ごくり」
 	ELSE
 		PRINTFORMW 「こ、困ります！　幽々子様のお召し物もあるのに、一緒に洗われては……！」
 		PRINTFORML
-		PRINTFORMW （勢いで持ってきてしまったけど……この下着、どうしよう……？）
+		PRINTFORML （勢いで持ってきてしまったけど……この下着、どうしよう……？）
 		PRINTFORMW 「…………」
 		PRINTFORMW 「……ちゃんと洗って乾かしてから、こっそり返しておこう……」
 	ENDIF
@@ -4237,17 +4245,17 @@ LOCAL = 1
 IF LOCAL
 	IF TALENT:恋慕
 		PRINTFORML 「あ……」
-		PRINTFORMW （……唐突に%CALLNAME:MASTER%さんにお会いしたくなってしまった）
+		PRINTFORML （……唐突に%CALLNAME:MASTER%さんにお会いしたくなってしまった）
 		PRINTFORMW （…………）
 		PRINTFORMW （明日、時間を作って伺ってみよう。お邪魔にならなければいいけど……）
 	ELSEIF TALENT:思慕
 		PRINTFORML 「……？」
-		PRINTFORMW （……何故、唐突に%CALLNAME:MASTER%さんの事を）
+		PRINTFORML （……何故、唐突に%CALLNAME:MASTER%さんの事を）
 		PRINTFORMW （…………）
 		PRINTFORMW （折角だし、明日訪ねてみようかな。会えるといいけど……）
 	ELSE
 		PRINTFORML 「……ん？」
-		PRINTFORMW （何故、ここであの人の顔が……？）
+		PRINTFORML （何故、ここであの人の顔が……？）
 		PRINTFORMW （…………）
 		PRINTFORMW （気にはなるし、明日ちょっと様子を見に行ってみよう……）
 	ENDIF
