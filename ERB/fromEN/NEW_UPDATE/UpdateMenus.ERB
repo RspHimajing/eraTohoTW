@@ -256,15 +256,22 @@ IF PAGE == 0
 ELSEIF PAGE == 1
 	PRINTFORML 個別キャラのアップデートの実行・カスタマイズができます
 	PRINTFORML 一回クリックで選択、再度クリックでアップデート・カスタマイズが可能です
+	PRINTFORML 口上切り替えには原則的にリセットが伴います
 	PRINTL 
+	SIF UPDATE_KOJO_CUSTOMIZE
+		SETCOLOR C_ORANGE 
 	PRINTBUTTON "[口上カスタマイズ]", 701
-	PRINTFORML : \@ !UPDATE_KOJO_CUSTOMIZE ? Off # On \@
+	PRINTFORML 
+	RESETCOLOR
+	SIF Ask_SwitchDialogue
+		SETCOLOR C_ORANGE 
 	PRINTBUTTON "[口上切り替え]", 702
-	PRINTFORML : \@ !Ask_SwitchDialogue ? Off # On \@
+	PRINTFORML 
+	RESETCOLOR
 	SIF ResetToggle
 		SETCOLOR C_RED
 	PRINTBUTTON "[キャラクターリセット]", 703
-	PRINTFORML : \@ !ResetToggle ? Off # On \@
+	PRINTFORML 
 	PRINTL
 	RESETCOLOR
 	CALL HIGHLIGHT_CHARA_DISPLAY(HL_CHARA)
@@ -321,11 +328,17 @@ DO
 	;CASE 603
 		;CALL DEBUG_TRANSLATION_MENU
 	CASE 701
-		UPDATE_KOJO_CUSTOMIZE = !UPDATE_KOJO_CUSTOMIZE
+		ResetToggle = 0
+		Ask_SwitchDialogue = 0
+		UPDATE_KOJO_CUSTOMIZE = 1
 	CASE 702
-		Ask_SwitchDialogue = !Ask_SwitchDialogue
+		ResetToggle = 0
+		Ask_SwitchDialogue = 1
+		UPDATE_KOJO_CUSTOMIZE = 0
 	CASE 703
-		ResetToggle = !ResetToggle
+		ResetToggle = 1
+		Ask_SwitchDialogue = 0
+		UPDATE_KOJO_CUSTOMIZE = 0
 	CASE 8002 TO VARSIZE("DISP_NAME")+8002
 		IF UPDATE_MENU_PAGE_BANNED_COND(INPUT_RESULT-8002)
 			PRINTFORMW 現在開けません。
@@ -365,14 +378,12 @@ DO
 			ELSEIF ResetToggle
 				PRINTFORML 本当に%CALLNAME:C_ID%をリセットしますか？
 				PRINTFORML 関係、イベント、能力、フラグなどがリセットされます
-				CALL PRINTBUTTON_EX(@"[はい]",1, , , ,)
-				PRINT   
-				CALL PRINTBUTTON_EX(@"[やめる]",0, , , ,)
-				INPUT
-				SELECTCASE INPUT_RESULT
-					CASE 1
-						CALL RESET_KOJO_CHARA(C_ID)
-				ENDSELECT
+				CALL ASK_YN
+				IF !RESULT
+					CALL RESET_KOJO_CHARA(C_ID)
+				ELSE
+					
+				ENDIF
 			ELSE
 				CALL UPDATE_DIALOGUE_INDIVIDUAL(C_ID, 1, 1)
 			ENDIF
@@ -493,13 +504,11 @@ IF !Reset_NeverAskAgain
 	PRINTFORML 相性・イベント・能力・フラグなどが初期化されます
 	PRINTFORML 
 	PRINTFORML ご理解の上で決定してください。これ以上の再確認はありません
-	CALL PRINTBUTTON_EX("[リセットする]",0,)
-	$YESIAMOVER18
-	INPUT
+	CALL ASK_YN("リセットする","やめる")
 	IF RESULT == 0
 		Reset_NeverAskAgain = 1
 	ELSE
-		GOTO YESIAMOVER18
+		Reset_NeverAskAgain = 0
 	ENDIF
 ENDIF
 
