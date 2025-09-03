@@ -513,7 +513,7 @@ IF LOCAL
 		PRINTFORMDW 苛立った様子の妖夢は渋々ではあるが湯呑を受け取った……
 	
 	;不機嫌
-	ELSEIF TALENT:機嫌 == -1 && RAND:3 == 0
+	ELSEIF TALENT:機嫌 == -1 && RAND:3 == 0 && !PREVCOM == 414 && !PREVCOM == 415
 		IF TALENT:思慕 || TALENT:恋慕
 			PRINTFORMW 「……お茶は美味しいのに」
 			PRINTFORML （気分が晴れない……）
@@ -581,8 +581,13 @@ IF LOCAL
 		ENDSELECT
 	
 	;食後
-	ELSEIF (PREVCOM == 414 || PREVCOM == 415) && TALENT:機嫌 > -1
-		IF TALENT:恋慕
+	ELSEIF (PREVCOM == 414 || PREVCOM == 415) && TCVAR:23:前回料理評価値
+		IF TCVAR:23:前回料理評価値 < 400
+			PRINTFORML 「……すみません。丁度口の中をすっきりさせたかったので、遠慮なく」
+			PRINTFORMDW %CALLNAME:MASTER%からお茶を受け取った妖夢は、それを飲み干すと静かに長く息を吐いた……
+			SIF TALENT:機嫌 < 0
+				TALENT:機嫌 = 0
+		ELSEIF TALENT:恋慕
 			PRINTFORML 「食事にお茶まで用意していただけるなんて、何から何まで申し訳ありません……」
 			PRINTFORMW 「……ん……ありがとうございます。この瞬間もまた、紛れもなく至福の一時ですよ」
 		ELSE
@@ -1192,7 +1197,7 @@ IF LOCAL
 				DATAFORM 「っ！？　こ、このっ、ふざけ……ッ」
 				DATAFORM 「ぅ、うあっ！？　こ、んな物をぉ……！！」
 			ENDDATA
-			PRINTDATAW
+			PRINTDATADW
 				DATAFORM 無遠慮に注ぎ込まれた子種が中で静かに疼いているのを感じる……
 				DATAFORM 存分に吐き捨てられた精液が窮屈とばかりに自己主張している……
 			ENDDATA
@@ -4811,31 +4816,39 @@ IF LOCAL
 		SELECTCASE RAND:3
 			CASE 0
 				PRINTFORML 「ふう、これで洗い残しは無さそうです……ではお背中を流しますね」
-				PRINTDATAW
-					DATAFORM 「――おっと、確かに前が……前！？　そ、それは……恥ずかし過ぎるので、どうかご寛恕を……」
-					DATAFORM 妖夢が隅々まで丁寧に背中を洗ってくれた
-				ENDDATA
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORMW 「――おっと、確かに前が……前！？　そ、それは……恥ずかし過ぎるので、どうかご寛恕を……」
+						CASE 1
+							PRINTFORMDW 妖夢が隅々まで丁寧に背中を洗ってくれた
+					ENDSELECT
 			CASE 1
 				PRINTFORML （%CALLNAME:MASTER%さんの背中……間近で見ると普段よりずっと大きく見える）
 				PRINTFORMW （こうして触れていると、すごく……安心する……）
-				PRINTDATAW
-					DATAFORM 「――へ？　ぁ……す、すみません、少し呆けてしまって。すぐに流しますので……！」
-					DATAFORM 静かに背をなぞる指先の感触が何ともこそばゆい……
-				ENDDATA
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORMW 「――へ？　ぁ……す、すみません、少し呆けてしまって。すぐに流しますので……！」
+						CASE 1
+							PRINTFORMDW 静かに背をなぞる指先の感触が何ともこそばゆい……
+					ENDSELECT
 			CASE 2
 				PRINTFORML 「～♪」
 				PRINTFORMDW 鼻歌交じりに妖夢が身体を洗っている一方、%CALLNAME:MASTER%の隣で半霊が湯船に浮かんでいる
-				PRINTDATAW
-					DATAFORM 何気なく載せてみた手拭いがなかなか様になっている……
-					DATAFORM 何気なく摘まんでみた直後、肩を跳ねさせた妖夢の手から石鹸がすっぽ抜けた
-				ENDDATA
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORMDW 何気なく載せてみた手拭いがなかなか様になっている……
+						CASE 1
+							PRINTFORMDW 何気なく摘まんでみた直後、肩を跳ねさせた妖夢の手から石鹸がすっぽ抜けた
+					ENDSELECT
 		ENDSELECT
 	ELSE
 		PRINTFORML 「…………」
-		PRINTDATAW
-			DATAFORM 妖夢は気まずそうに湯船の隅で縮こまっている……
-			DATAFORM （この状況、とても寛ぐどころでは……）
-		ENDDATA
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORMDW 妖夢は気まずそうに湯船の隅で縮こまっている……
+				CASE 1
+					PRINTFORMW （この状況、とても寛ぐどころでは……）
+			ENDSELECT
 	ENDIF
 ENDIF
 RETURN 1
@@ -4908,6 +4921,126 @@ CALL M_KOJO_別人版_MESSAGE_COM_K23_436_1
 RETURN RESULT
 
 @M_KOJO_別人版_MESSAGE_COM_K23_436_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TCVAR:泥酔 == 1
+	
+	ELSEIF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		PRINTFORML 「…………」
+		PRINTFORMDW %CALLNAME:MASTER%を意識の外にする為なのか、妖夢は黙々と文面に集中している……
+	ELSEIF TALENT:思慕 || TALENT:恋慕
+		SELECTCASE TFLAG:193
+			;忍殺（%CALLNAME:MASTER%は神秘的なカラテの極意に触れた）
+			CASE 1
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「……このデス・キリなる技、もしや私も習得できるのでは？」
+						PRINTFORML （ベッピンっていう刀が重要そうだけど、楼観剣でも大丈夫かしら……）
+						PRINTFORMDW 妖夢が神妙な面持ちで顎に指を添えている……
+					CASE 1
+						PRINTFORML 「な、成程……確かに100回斬ってもダメならば、1000回斬れば良いんです！」
+						PRINTFORML 「まさに不撓不屈の精神、この教えは是非実践しなくては……！！」
+						PRINTFORMDW 妖夢が良くないインスピレーションを受けている気がする……
+				ENDSELECT
+			;失敗（何が面白いのか分からない…）
+			CASE 2
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「合う合わないも人それぞれですから、きっと偶々その話が%CALLNAME:MASTER%さんには合わなかっただけですよ」
+						PRINTFORMW 「尤も、私は自分に合う本を探す方が難しいんですけど……」
+					CASE 1
+						PRINTFORML 「…………%TEXTR("すぅ/ぐぅ/")%」
+						PRINTFORMDW 内容の退屈さに抗えなかったのか、隣の妖夢は早々に白旗を上げていた
+				ENDSELECT
+			;成功（期待してなかったが想像以上に面白かった）
+			CASE 3
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「人里ではアガサクリスQなる作家が人気なんだそうです」
+						PRINTFORMW 「……少し思うところがあって鈴奈庵へ行ったのですが、間違えて似た名前の別の作者の著書を借りてきてしまったんですよね」
+						PRINTFORML 「折角だからと読み始めたんですけど、これが幽々子様から夕飯の催促を受けるまですっかりのめり込んでしまいまして！」
+						PRINTFORMW 「質の良い推理小説って面白いんですねぇ……ちょっと怖い物もありますし、私が怪しいと睨む人物は真っ先に死んじゃうんですけど」
+					CASE 1
+						PRINTFORML 「紙面が文字だけで構成されているというのも不自然ではありませんけど……活字に弱い者が本を避ける理由としては十分すぎると思うんです」
+						PRINTFORML 「その点マンガって手に取りやすいですよね、絵が中心だと読みやすさが何倍も違いますよ」
+						PRINTFORMW 「という訳で%CALLNAME:MASTER%さん、何かオススメのマンガがあれば是非教えていただきたいのですが……」
+						PRINTDATA
+							DATAFORM 「――ぶりーち？　へえ～、BLEACHって綴るんですか。
+							DATAFORM 「――ばがぼんど？　変わった名前ですねぇ、その分目に留まりやすそうです。
+							DATAFORM 「――べるせるく？　おお～……意味は分かりませんが勇ましい語感です。
+						ENDDATA
+						PRINTFORMW ありがとうございます、見かけたら読んでみますね！」
+				ENDSELECT
+			;失敗（特に目ぼしい知識は得られなかった）
+			CASE 4
+				PRINTFORML 「むむむ……記された知識が必ずしも読み手にとって実用的とは限りませんね」
+				PRINTDATAW
+					DATAFORM 「アリの巣の全長を推測する方法なんて、日常生活では何の役にも立ちませんよ……」
+					DATAFORM 「カタツムリの歯の本数なんて、覚えておく必要はあるんでしょうか……？」
+					DATAFORM 「美味しい桑の葉の見分け方って……野菜とか果物の方が助かるんですけど」
+					DATAFORM 「鵺の正体に関する考察とは……考えるだけ不毛ですよ、アレはそういうモノなんですから」
+					DATAFORM 「死後の裁きには袖の下が有効などと……どうやら著者はお会いした事が無いようですね、裁きを行うご本人に」
+				ENDDATA
+			;成功（ためになる知識を得ることが出来た）
+			CASE 5
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「鍛錬の時間は削れない、しかし書物からも新たな知識が得られるかもしれない……」
+						PRINTFORMW 「そんな葛藤を解消すべく、試しに私が鍛錬している間半霊に本を読ませてみる事にしたんです」
+						PRINTFORML 「ところが程なく読書の押し付け合いになって……その日の鍛錬は自分との果し合いになっていました」
+						PRINTFORMW 「私自身の活字に対する忌避感が薄れれば上手くいくと思うんですが、果たして剣の道を究めるのとどちらが先か……」
+					CASE 1
+						PRINTFORML 「ためになるにはなりますけれど、何かしら読み進める気力を保つ要素が欲しいですね……」
+						PRINTFORML 「例えば偶然にも埋もれていた奥義書を見つけるとか、隠された暗号を繋げると秘伝に辿り着くとか」
+						PRINTFORMW 「そんな都合の良い展開は望めませんよねぇ……えっ、料理本から錬金術を！？」
+				ENDSELECT
+			;薄い本（%CALLNAME:MASTER%は先人たちの叡智に深い敬意を抱いた）
+			CASE 6
+				IF !TALENT:無知
+					PRINTFORML 「……その手の薄い本なら偶に無縁塚に転がっていますよ」
+					PRINTFORMW 「見境なくあそこの物を拾っていく輩がいるので、もしかすると近くのガラクタ置き場にも紛れ込んでいるかもしれませんね」
+				ELSE
+					PRINTFORML 「%CALLNAME:MASTER%さん、その薄い本は一体……それにどうして手元を隠して……？」
+					PRINTFORMW （表紙はなんだか……いかがわしいけど、内容はどうなんだろう）
+				ENDIF
+			;保健体育（%CALLNAME:MASTER%は女体に関する理解を深めた）
+			CASE 7
+				IF !TALENT:無知
+					PRINTFORML 「…………あの」
+					PRINTFORMW 「流石にもう、そういうコトは分かるので……教科書で学び直す必要は……」
+						IF TALENT:恋慕 && CFLAG:1 > 0 && !TALENT:処女 && RAND:2 == 0
+							PRINTFORMW 「っていうか私達、その……しっ、シた事あるでしょう！？　今更過ぎませんか！？」
+						ELSE
+							PRINTFORMW （しかもよく見たらこの本、あの時幽々子様が説明に使われていたのと同じ……うわぁ……うわぁ……っ）
+						ENDIF
+				ELSE
+					PRINTFORMW 「これは寺子屋で使うような……教科書、ですよね？」
+					PRINTFORML 「いえ……どうして私の前に広げられているのかな～、と……」
+					PRINTFORMW （精子が、卵子に……？　ちょっと字面だけじゃ想像しづらい……）
+				ENDIF
+			;カーマ・スートラ（欲望が湧き上がってきた）
+			CASE 8
+				PRINTFORML 「カーマ・スートラ？　それがその本の名前なんですか？」
+					IF !TALENT:無知
+						PRINTFORMW 「……まあ、絵を見ればどういう本かは察せますけど。堂々と広げるような物では……」
+						PRINTFORMW 「――貴重な資料には違いない、と？　う、う～ん、それを疑うつもりはないのですが……」
+					ELSE
+						PRINTFORMW 「見たところ肌色が多い気もしますが……雰囲気からして歴史の資料か何かですかね」
+						PRINTFORMW 「――間違いではない、と？　なにやら含みのある言い方ですね……」
+					ENDIF
+		ENDSELECT
+	ELSE
+		PRINTDATAL
+			DATAFORM 「え？　別にお一人でも……わ、分かりましたよ」
+			DATAFORM 「私は遠慮……はあ、確かに偶には活字にも触れるべきですか……」
+		ENDDATA
+		PRINTFORMDW 妖夢は%CALLNAME:MASTER%から渡された本を渋々手に取った
+	ENDIF
+ENDIF
+RETURN 1
 ;==================================================
 ;440,待つ
 ;==================================================
@@ -5243,7 +5376,7 @@ IF LOCAL
 			PRINTFORML
 			PRINTFORML 「お、惜しかったのになぁ～……あっ、もしや%CALLNAME:MASTER%さんも成果が？」
 			PRINTFORML 「私もあと一歩だったのですけど、まんまと逃げられてしまいまして……あは、あはは……」
-			PRINTDATAW
+			PRINTDATADW
 				DATAFORM 何故か妖夢は口元を引き攣らせて苦笑している……
 				DATAFORM 隣の半霊が若干蒼褪めているように見える……
 			ENDDATA
@@ -5799,9 +5932,8 @@ IF LOCAL
 						CASE 1
 							PRINTFORML 「ぁ、あぁ……%CALLNAME:MASTER%さん……ここのお品書き、値段が書いていないのですが……」
 							PRINTFORMDW 案の定会計は高く付いたが、結局どうしても払うと譲らない妖夢と割り勘するところで収まった
-								IF TALENT:機嫌 == 1
-									TALENT:機嫌 = 0
-								ENDIF
+							SIF TALENT:機嫌 > 0
+								TALENT:機嫌 = 0
 					ENDSELECT
 		ENDSELECT
 	;迷いの竹林
