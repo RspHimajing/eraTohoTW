@@ -2,7 +2,6 @@
 ;条件についてはCHECK_CHARA関数を参照
 ;条件に合致するキャラのリストを作成する
 @MAKE_CHARA_LIST(LIST_TYPE, L_ID, CHARA_LIST, CHARA_CNT)
-#FUNCTION
 #LOCALSIZE 1
 #LOCALSSIZE 1
 #DIMS LIST_TYPE
@@ -14,12 +13,12 @@ VARSET CHARA_LIST
 VARSET CHARA_CNT
 L_ID = OBJNAME_TO_ID(0, "GET", "キャラリスト", LIST_TYPE)
 SIF FLAG:並び替え
-	CALLF CHARASORT_EX
+	CALL CHARASORT_EX
 IF L_ID == -1
 	FOR LOCAL, 0, EX_CHARANUM
 		IF FLAG:並び替え
 			C_ID = RESULT:LOCAL
-			SIF C_ID == -1 ;replace check for 0 to include player character in the list
+			SIF C_ID < 0
 				CONTINUE
 		ELSE
 			C_ID = LOCAL
@@ -35,7 +34,7 @@ ELSE
 	FOR LOCAL, 0, EX_CHARANUM
 		IF FLAG:並び替え
 			C_ID = RESULT:LOCAL
-			SIF C_ID == -1
+			SIF C_ID < 0
 				CONTINUE
 		ELSE
 			C_ID = LOCAL
