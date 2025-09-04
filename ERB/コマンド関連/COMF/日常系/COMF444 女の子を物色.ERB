@@ -226,6 +226,15 @@ IF FIND_CHARADATA(TOSTR(LOCAL))
 	CALL モブ子画像リセット(RANDOM_CHARANUM)
 	DELCHARA RANDOM_CHARANUM
 	LOADCHARA TOSTR(LOCAL)
+	;when loading mobs from older saves, ensure that if new characters have been added in the interim we update the NO for the mob
+    ;subsequently save the mob and reload it to ensure all the correct sprites are loaded
+    IF NO:RANDOM_CHARANUM != RANDOM_CHARANUM
+        NO:RANDOM_CHARANUM = RANDOM_CHARANUM
+        SAVECHARA TOSTR(LOCAL), CSTR:RANDOM_CHARANUM:モブ子プロフィール１, RANDOM_CHARANUM
+        CALL モブ子画像リセット(RANDOM_CHARANUM)
+        DELCHARA RANDOM_CHARANUM
+        LOADCHARA TOSTR(LOCAL)
+    ENDIF
 	PRINTFORML %CALLNAME:RANDOM_CHARANUM%を\@ ARG ? 指名した # 見つけた \@
 	IF MOBGIRL_FP:LOCAL != ""
 		モブ子一人称 = %MOBGIRL_FP:LOCAL%
