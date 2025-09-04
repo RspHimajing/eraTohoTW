@@ -190,8 +190,8 @@ ELSE
 		PRINTFORML 誰の？
 		DRAWLINE
 		SIF FLAG:並び替え
-			CALLF CHARASORT_EX
-		FOR LOCAL:1, 1, EX_CHARANUM
+			CALL CHARASORT_EX
+		FOR LOCAL:1, 0, EX_CHARANUM
 			IF FLAG:並び替え
 				LOCAL = RESULT:(LOCAL:1)
 				SIF LOCAL < 0
@@ -201,15 +201,17 @@ ELSE
 				SIF LOCAL >= CHARANUM
 					BREAK
 			ENDIF
+			SIF IS_MALE(LOCAL)
+				CONTINUE
 			SIF CFLAG:LOCAL:出禁
 				CONTINUE
 			SIF TALENT:LOCAL:行きずり
 				CONTINUE
 			IF ARG > 0
-				SIF TALENT:LOCAL:バストサイズ >= 2
+				SIF TALENT:LOCAL:バストサイズ - CFLAG:LOCAL:乳ランクアップ >= 2
 					CONTINUE
 			ELSE
-				SIF TALENT:LOCAL:バストサイズ <= -2
+				SIF TALENT:LOCAL:バストサイズ - CFLAG:LOCAL:乳ランクアップ <= -2
 					CONTINUE
 			ENDIF
 			SELECTCASE TALENT:LOCAL:バストサイズ
@@ -224,28 +226,52 @@ ELSE
 			CASE IS >= 2 
 				LOCALS = (爆)
 			ENDSELECT
+			SIF CFLAG:LOCAL:乳ランクアップ ;pregnant
+				LOCALS = %LOCALS%(+)
 			PRINTFORMLC [{LOCAL, 3}] %CALLNAME:LOCAL + LOCALS,15,LEFT%
 		NEXT
 		PRINTFORML 
 		DRAWLINE
 		PRINTFORML [999] やめる
+		
+		$INPUT_LOOP
 		INPUT
-		SELECTCASE RESULT
-			CASE 0 TO CHARANUM
-				SETCOLOR C_AQUA
-				FONTBOLD
-				PRINTFORMW %CALLNAME:RESULT%のおっぱいに祝福を……
-				RESETCOLOR
-				FONTREGULAR
-				IF ARG > 0
-					TALENT:RESULT:バストサイズ ++
-					PRINTFORMW %CALLNAME:RESULT%の胸が大きくなった！
-				ELSE
-					TALENT:RESULT:バストサイズ --
-					PRINTFORMW %CALLNAME:RESULT%の胸が小さくなった！
-				ENDIF
-			CASEELSE
-		ENDSELECT
+		IF RESULT == 999 ;exit
+			RETURN
+		ELSEIF RESULT < 0 || RESULT >= CHARANUM ;must be within character range
+			CLEARLINE 1
+			GOTO INPUT_LOOP
+		ELSEIF IS_MALE(RESULT) ;not if male
+			CLEARLINE 1
+			GOTO INPUT_LOOP
+		ELSEIF ARG > 0 && TALENT:RESULT:バストサイズ - CFLAG:RESULT:乳ランクアップ >= 2 ;already max size
+			CLEARLINE 1
+			GOTO INPUT_LOOP
+		ELSEIF ARG <= 0 && TALENT:RESULT:バストサイズ - CFLAG:RESULT:乳ランクアップ <= -2 ;already min size
+			CLEARLINE 1
+			GOTO INPUT_LOOP
+		ENDIF
+		SETCOLOR C_AQUA
+		FONTBOLD
+		PRINTFORMW %CALLNAME:RESULT%のおっぱいに祝福を……
+		RESETCOLOR
+		FONTREGULAR
+		IF ARG > 0
+			TALENT:RESULT:バストサイズ ++
+			IF TALENT:RESULT:バストサイズ == 2 && CFLAG:RESULT:乳ランクアップ ;remove pregnancy adjustment if already at max
+				CFLAG:RESULT:乳ランクアップ = 0
+			ELSE
+				TALENT:RESULT:バストサイズ ++
+			ENDIF
+			PRINTFORMW %CALLNAME:RESULT%の胸が大きくなった！
+		ELSE
+			IF TALENT:RESULT:バストサイズ == 2 && !CFLAG:RESULT:乳ランクアップ && PREGNANCY_BREAST_GROWTH_PERIOD(RESULT) ;add pregnancy adjustment if coming from max
+				CFLAG:RESULT:乳ランクアップ = 1
+			ELSE
+				TALENT:RESULT:バストサイズ --
+			ENDIF
+			PRINTFORMW %CALLNAME:RESULT%の胸が小さくなった！
+		ENDIF
 	ELSE
 		;揉ませてもらえる分岐は未完成
 		SETCOLOR C_AQUA
