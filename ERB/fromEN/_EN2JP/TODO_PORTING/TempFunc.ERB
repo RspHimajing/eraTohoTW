@@ -231,13 +231,13 @@ ENDIF
 	"弾幕", "ムシバトル", "料理"
 }
 ;2
-;6
-;12
-;21
-;26
-;35
-;38
-;41
+;7
+;13
+;22
+;27
+;36
+;39
+;42
 
 IF LABEL >= 0
 	;Temporary code, stopgap since the original flag used isn't set correctly
@@ -593,11 +593,24 @@ CASEELSE
 	THROW 不正なDISP_MEMO:MEMO_TYPE %DISP_MEMO:MEMO_TYPE%、MEMO_TYPE {MEMO_TYPE}
 ENDSELECT
 
-IF SORT_TYPE < 1075
+IF SORT_TYPE < 1050
 	CHECK_TYPE '= ">="
-ELSEIF SORT_TYPE >= 1075
+ELSEIF SORT_TYPE >= 1050
 	CHECK_TYPE '= "<="
 ENDIF
+
+;ソート実処理
+LOCAL:0 = 1
+WHILE LOCAL:0 < CHARA_CNT
+	SIF !(LOCAL:0)
+		LOCAL:0 ++
+	IF CHARA_COMPARE(CHECK_VAR, MEMO_ID:MEMO_TYPE, CHARA_LIST:(LOCAL:0 - 1), CHECK_TYPE, CHARA_LIST:(LOCAL:0))
+		LOCAL:0 ++
+	ELSE
+		SWAP CHARA_LIST:(LOCAL:0 - 1), CHARA_LIST:(LOCAL:0)
+		LOCAL:0 --
+	ENDIF
+WEND
 
 
 ;###############################################
@@ -640,10 +653,6 @@ ELSEIF SORT_TYPE < StartingValue+SortListSize ;this is the sum of <button value>
 ELSEIF SORT_TYPE >= StartingValue+SortListSize
 	PRINTBUTTON @"▲%DISP_MEMO:BUTTON%", StartingValue+BUTTON
 ENDIF
-;DEBUGPRINTFORML DISP_MEMO:BUTTON = %DISP_MEMO:BUTTON%
-;DEBUGPRINTFORML StartingValue = {StartingValue}
-;DEBUGPRINTFORML BUTTON = {BUTTON}
-;DEBUGPRINTFORML SortListSize = {SortListSize}
 
 ;#####################################################
 
