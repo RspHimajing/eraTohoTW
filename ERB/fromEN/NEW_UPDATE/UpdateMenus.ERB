@@ -504,11 +504,13 @@ IF !Reset_NeverAskAgain
 	PRINTFORML 相性・イベント・能力・フラグなどが初期化されます
 	PRINTFORML 
 	PRINTFORML ご理解の上で決定してください。これ以上の再確認はありません
-	CALL ASK_YN("リセットする","やめる")
+	CALL PRINTBUTTON_EX("[リセットする]",0,)
+	$YESIAMOVER18
+	INPUT
 	IF RESULT == 0
 		Reset_NeverAskAgain = 1
 	ELSE
-		Reset_NeverAskAgain = 0
+		GOTO YESIAMOVER18
 	ENDIF
 ENDIF
 
@@ -555,8 +557,12 @@ IF validKojoCount > 1
 		RESULTS:1 = 初期
 	PRINTFORML %CALLNAME:C_ID%現在の口上: %RESULTS:1%口上
 	CALL ASK_CHOICES_TITLE(kojoNameList, kojoDescriptions, kojoListPointer)
+	IF RESULT == -1 ;cancelled
+		PRINTFORMW %CALLNAME:C_ID%の口上を変更しません
+		RETURN -1
+	ENDIF
 	kojoSelectResult = kojoIndexList:RESULT
-	IF CFLAG:C_ID:口上セレクタ == kojoSelectResult
+	IF CFLAG:C_ID:口上セレクタ == kojoSelectResult ;the dialogue is already in use
 		PRINTFORMW %CALLNAME:C_ID%の口上を変更しません
 	ELSE
 		IF kojoSelectResult
