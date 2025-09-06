@@ -249,7 +249,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_SCOM_K111_6_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	;-------------------------------------------------
@@ -259,31 +259,29 @@ IF LOCAL
 	;記入チェック
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
-		PRINTFORMW 
-		RETURN 1
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
 	ENDIF
-	;基本セット
-	;時姦中
-	IF FLAG:70
-		PRINTFORMW 
+	;-------------------------------------------------
+	;挿入継続
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && TCVAR:101 == PLAYER
+		;前回射精した
+		IF TCVAR:104
+			PRINTFORMW 
+			RETURN 1
+		ELSE
+			PRINTFORMW 
+			RETURN 1
+		ENDIF
+	ENDIF
+	IF FLAG:時間停止
 		RETURN 1
-	;恋慕
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
-	;それ以外
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		PRINTFORMW 「ふぁっ%UNICODE(0x2764)% そこっ！ いいっ%UNICODE(0x2764)% もっとっ%UNICODE(0x2764)% ああんっ%UNICODE(0x2764)%」
 	ENDIF
 ENDIF
-;未記入
-;CALLFORM M_KOJO_MESSAGE_COM_K111_{SELECTCOM}_1
 RETURN 1
 
 ;==================================================
