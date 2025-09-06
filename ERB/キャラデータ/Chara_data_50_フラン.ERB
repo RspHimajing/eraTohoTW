@@ -119,25 +119,8 @@ RETURN 1
 @IMAGE_I50_特殊服装(CHARA)
 #DIM CHARA
 VARSET RESULTS
-IF IS_BUNNY(CHARA) && CFLAG:CHARA:差し替え適用
+IF IS_BUNNY(CHARA) && CFLAG:[[フラン]]:差し替え適用
 	RESULTS = _バニー
-ENDIF
-
-;IMAGE_I50_特殊表情(CHARA)--------------------------------------------------------------------
-;キャラクター特有の表情表示条件
-;時間停止中でも維持する表情はこちら
-;使用時注意点:
-;	RESULTS:0に表情を格納
-;	RESULTS:1にマウスオーバー時の表情を格納すること
-;	"通常","笑顔","怒り","発情","睡眠"は本編で実装済み
-;-------------------------------------------------------------------------------------------
-@IMAGE_I50_特殊表情(CHARA)
-#DIM CHARA
-IF CFLAG:CHARA:差し替え適用 && CFLAG:CHARA:口上セレクタ == 1
-	IF !TALENT:CHARA:恋慕 && (!CFLAG:CHARA:ブチギレ && TALENT:CHARA:機嫌 >= 0)
-		RESULTS:0 = 通常２
-		RESULTS:1 = 通常２
-	ENDIF
 ENDIF
 
 @IMAGE_EX_I50_PREリソースチェック(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
@@ -149,7 +132,7 @@ ENDIF
 #DIMS 差分
 #DIMS 乳量
 
-IF CFLAG:CHARA:差し替え適用 == 1
+IF CFLAG:[[フラン]]:差し替え適用 == 1
 	CALL COMPOSE_SPRITE_PRESET([[フラン]],"別顔_裸_/別顔_服_/別顔_服_バニー_/","通常/笑顔/怒り/発情/トロ顔/イキ顔/通常２")
 	CALL COMPOSE_SPRITE_PRESET([[フラン]],"別立ち_裸_/別立ち_服_/別立ち_服_バニー_/別立ち_妊娠裸_/別立ち_妊娠服_/別立ち_妊娠服_バニー_/","通常/笑顔/怒り/発情/トロ顔/イキ顔/通常２",,"別立ち")
 ENDIF
@@ -157,14 +140,14 @@ ENDIF
 @IMAGE_I50_体形(CHARA)
 #DIM CHARA
 VARSET RESULTS
-IF CFLAG:CHARA:差し替え適用
+IF CFLAG:[[フラン]]:差し替え適用
 	;差し替え画像
 	IF FLAG:立ち絵種類
 		;顔絵
 	ELSE
 		;立ち絵
 		IF TALENT:CHARA:妊娠 && CFLAG:CHARA:妊娠経過日数 >= 41 
-			IF CFLAG:CHARA:衣装一時変更 == 74
+			IF CURRENT_CLOTHES_SET(CHARA) == 74
 			ELSE
 				RESULTS = 妊娠
 			ENDIF
