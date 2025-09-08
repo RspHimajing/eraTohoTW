@@ -7,6 +7,7 @@
 #DIMS エフェクト
 #DIMS ツールチップ
 #DIM CID
+#DIM DYNAMIC PREV_立ち絵種類
 
 SIF !FLAG:画像表示
 	RETURN
@@ -15,8 +16,11 @@ SIF !FLAG:画像表示
 SIF 表情 == ""
 	表情 = 通常
 
+PREV_立ち絵種類 = FLAG:立ち絵種類
+
 IF CID
-	TRYCALLFORM IMAGE_EX_I{CID}_PREリソースチェック(CID, "", "服", "通常", "", "", "")
+	FLAG:立ち絵種類 = 1
+	TRYCALLFORM IMAGE_EX_I{CID}_PREリソースチェック(CID, "顔絵", 服装, 表情, "", 差分, "")
 	CALL GET_BASE_RESOURCE(CID, "顔絵", 服装, 表情, "", 差分)
 	SIF !RESULT
 		RESULTS = %GET_BASESTYLE(CID, "顔絵")%_服_通常_{CID}
@@ -42,14 +46,14 @@ DEBUGPRINTFORML PRINT_FACEで%RESULTS%を表示
 CALL 画像セット(RESULTS, 0, 0, キャラ画像表示サイズ比, 0, 1, "100", ツールチップ)
 
 IF エフェクト != ""
-	CALL GET_EFFECT_RESOURCE(CID, エフェクト)
+	CALL GET_EFFECT_RESOURCE(CID, エフェクト, , , 服装)
 	FOR LOCAL, 0, RESULT
 		CALL 画像セット(RESULTS:LOCAL, 0, 0, キャラ画像表示サイズ比, LOCAL + 1)
 	NEXT
 ENDIF
 
 CALL 画像一斉表示(0, 0, 1, -1)
-
+FLAG:立ち絵種類 = PREV_立ち絵種類
 
 @SPTALK,CID,表情="",デフォルト=0,MESSAGE,整形=0,CUSTOMFONTCOLOR
 ;CIDが0の時別途定義のMOBキャラを表示するように
@@ -64,13 +68,14 @@ CALL 画像一斉表示(0, 0, 1, -1)
 #DIMS FONTCOLOR
 #DIMS ツールチップ
 #DIM TEMP_COLOR
+#DIM DYNAMIC PREV_立ち絵種類
 
 #DIMS CUSTOMFONTCOLOR
 
 キャラ画像表示サイズ比 = 100
 TEMP_COLOR = GETCOLOR()
 
-LOCAL:9 = FLAG:立ち絵種類
+PREV_立ち絵種類 = FLAG:立ち絵種類
 
 ;口上色取得判定:通常キャラ
 IF CID
@@ -80,7 +85,6 @@ IF CID
 	ELSE
 		FONTCOLOR = 0%TOSTR(GETCOLOR(), "X")% 
 	ENDIF
-	;tweak to reset color
 	RESETCOLOR
 ENDIF
 VARSET MESSAGE_PRINT
@@ -164,7 +168,7 @@ IF 顔絵付きメッセージ == 1
 	CALL 画像一斉表示(0, 0, 1, -1)
 	PRINTL
 	
-	FLAG:立ち絵種類 = LOCAL:9
+	FLAG:立ち絵種類 = PREV_立ち絵種類
 ELSE
 	IF !CID
 		IF デフォルト >= 90

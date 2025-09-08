@@ -393,6 +393,10 @@ RETURN RESULT
 @PrintOnanismImage(C_ID)
 #DIM C_ID
 #DIM 立ち顔保存
+#DIM 変数保存
+#DIMS DYNAMIC 特殊自慰_主体
+#DIMS DYNAMIC 特殊自慰_エフェクト, 3
+#DIM DYNAMIC LAYER_COUNT
 
 SIF !C_ID
 	RETURN RESULT
@@ -401,40 +405,72 @@ SIF !FLAG:画像表示
 
 キャラ画像表示サイズ比 = 100
 
+変数保存 = nCloseAndPersonal
+nCloseAndPersonal = 0
 立ち顔保存 = FLAG:立ち絵種類
 FLAG:立ち絵種類 = 1
 
-CALL GET_BASE_RESOURCE(C_ID, "顔絵", "裸", "オナニー")
-;無ければ発情、なお無ければ通常表情
-IF !RESULT
-	CALL GET_BASE_RESOURCE(C_ID, "顔絵", "裸", "発情")
-	SIF !RESULT
-		CALL GET_BASE_RESOURCE(C_ID, "顔絵", "裸", "通常")
-ENDIF
-SIF FLAG:マルチサイズ
-	デフォルトキャラ画像横幅 = SPRITEHEIGHT(RESULTS)
-CALL 画像セット(RESULTS, 0, 0, キャラ画像表示サイズ比, 0)
+TRYCALLFORM IMAGE_EX_I{NO:C_ID}_PREリソースチェック(C_ID, "顔絵", "", "", "", "", "")
 
-CALL GET_EFFECT_RESOURCE(C_ID, "吐息")
-SIF RESULT
-	CALL 画像セット(RESULTS, 0, 0, キャラ画像表示サイズ比, 1)
+CALL IMAGE_CHARA_OVERRIDE("特殊自慰", C_ID)
+IF RESULT:1
+	;特殊オナニー
+	特殊自慰_主体 '= @"%RESULTS:0%"
+	FOR LOCAL, 0, VARSIZE("特殊自慰_エフェクト")
+		特殊自慰_エフェクト:LOCAL '= @"%RESULTS:(LOCAL + 1)%"
+	NEXT
 
-TRYCALLFORM SPECIAL_BASE_IMAGE_{C_ID}
-IF RESULTS == "EagloV"
-	CALL GET_EFFECT_RESOURCE(C_ID, "照れ")
-	SIF RESULT
-		CALL 画像セット(RESULTS, 0, 0, キャラ画像表示サイズ比, 1)
-ELSE
-	CALL IMAGE_CHARA_OVERRIDE("自慰エフェクト", C_ID)
-	IF RESULT:1
-		FOR LOCAL, 0, RESULT
-			SIF SPRITECREATED(RESULTS:LOCAL)
-				CALL 画像セット(RESULTS:LOCAL, 0, 0, キャラ画像表示サイズ比, LOCAL + 2)
+	SIF FLAG:マルチサイズ
+		デフォルトキャラ画像横幅 = SPRITEHEIGHT(特殊自慰_主体)
+
+	CALL 画像セット(特殊自慰_主体, 0, 0, キャラ画像表示サイズ比, LAYER_COUNT++)
+
+	IF 特殊自慰_エフェクト:0 != ""
+		FOR LOCAL, 0, VARSIZE("特殊自慰_エフェクト")
+			SIF SPRITECREATED(特殊自慰_エフェクト:LOCAL)
+				CALL 画像セット(特殊自慰_エフェクト:LOCAL, 0, 0, キャラ画像表示サイズ比, LAYER_COUNT++)
 		NEXT
 	ENDIF
+ELSE
+	;通常オナニー
+	CALL GET_BASE_RESOURCE(C_ID, "顔絵", "裸", "オナニー")
+	;無ければ発情、なお無ければ通常表情
+	IF !RESULT
+		CALL GET_BASE_RESOURCE(C_ID, "顔絵", "裸", "発情")
+		SIF !RESULT
+			CALL GET_BASE_RESOURCE(C_ID, "顔絵", "裸", "通常")
+	ENDIF
+
+	SIF FLAG:マルチサイズ
+		デフォルトキャラ画像横幅 = SPRITEHEIGHT(RESULTS)
+
+	CALL 画像セット(RESULTS, 0, 0, キャラ画像表示サイズ比, LAYER_COUNT++)
+
+	CALL GET_EFFECT_RESOURCE(C_ID, "吐息")
+
+	SIF RESULT
+		CALL 画像セット(RESULTS, 0, 0, キャラ画像表示サイズ比, LAYER_COUNT++)
+
+	TRYCALLFORM SPECIAL_BASE_IMAGE_{C_ID}
+	IF RESULTS == "EagloV"
+		CALL GET_EFFECT_RESOURCE(C_ID, "照れ")
+		SIF RESULT
+			CALL 画像セット(RESULTS, 0, 0, キャラ画像表示サイズ比, LAYER_COUNT++)
+	ELSE
+		CALL IMAGE_CHARA_OVERRIDE("自慰エフェクト", C_ID)
+		IF RESULT:1
+			FOR LOCAL, 0, RESULT
+				SIF SPRITECREATED(RESULTS:LOCAL)
+					CALL 画像セット(RESULTS:LOCAL, 0, 0, キャラ画像表示サイズ比, LAYER_COUNT++)
+			NEXT
+		CATCH
+		ENDCATCH
+	ENDIF
 ENDIF
+
 CALL 画像一斉表示(0, 0, 1, -1)
 FLAG:立ち絵種類 = 立ち顔保存
+nCloseAndPersonal = 変数保存
 ;=========================================================
 ;@GET_BASE_RESOURCE(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分)
 ;	基本画像のリソースを返却する
@@ -832,18 +868,19 @@ SIF TEQUIP:ARG:Ｖセックス == MASTER || TEQUIP:ARG:Ａセックス == MASTER
 RETURNF 0
 
 ;=========================================================
-;@GET_EFFECT_RESOURCE(CHARA, エフェクト, 表示形式, 差分)
+;@GET_EFFECT_RESOURCE(CHARA, エフェクト, 表示形式, 差分, 服装)
 ;	エフェクト画像のリソースを返却する
 ;		RETURNS配列 にリソースをそれぞれ格納
 ;		CHARAにキャラクタ番号、エフェクトに入力
 ;		引数を省略または空文字入力で現在のステータスから自動決定
 ;	リソースがあればエフェクト数を返却、無ければ0を返却
 ;=========================================================
-@GET_EFFECT_RESOURCE(CHARA, エフェクト = "", 表示形式 = "", 差分 = "")
+@GET_EFFECT_RESOURCE(CHARA, エフェクト = "", 表示形式 = "", 差分 = "", 服装 = "")
 #DIM CHARA
 #DIMS 表示形式
 #DIMS エフェクト
 #DIMS 差分
+#DIMS 服装
 #DIM DYNAMIC エフェクト数 = 0
 #DIMS DYNAMIC リソース, 100
 #DIMS DYNAMIC エフェクト名
@@ -854,7 +891,7 @@ SIF !FLAG:追加エフェクト
 	RETURN 0
 VARSET RESULTS
 
-;custom code, EagloV's alt images
+;EagloV's alt images
 TRYCCALLFORM SPECIAL_EFFECT_IMAGE_{CHARA}
 IF RESULTS != ""
 	TRYCCALLFORM %RESULTS%_GET_EFFECT_RESOURCE(CHARA, エフェクト)
@@ -882,7 +919,7 @@ IF STRFIND(エフェクト, "照れ") != -1 || (エフェクト == "" && CHECK_B
 	IF RESULT:1
 		エフェクト名 '= RESULTS + エフェクト名
 	ENDIF
-	SIF (CHECK_NUDE(CHARA) || STRFIND(エフェクト, "照れ") != -1) && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
+	SIF ((CHECK_NUDE(CHARA) && 服装 == "") || 服装 == "裸") && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
 		エフェクト名 '= "裸" + エフェクト名
 	IF SPRITECREATED(@"%表示形式%_%エフェクト名%_{CHARA}%差分%")
 		リソース:(エフェクト数) = %表示形式%_%エフェクト名%_{CHARA}%差分%
@@ -897,7 +934,7 @@ IF STRFIND(エフェクト, "吐息") != -1 || (エフェクト == "" && CHECK_E
 	IF RESULT:1
 		エフェクト名 '= RESULTS + エフェクト名
 	ENDIF
-	SIF (CHECK_NUDE(CHARA) || STRFIND(エフェクト, "吐息") != -1) && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
+	SIF ((CHECK_NUDE(CHARA) && 服装 == "") || 服装 == "裸") && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
 		エフェクト名 '= "裸" + エフェクト名
 	IF SPRITECREATED(@"%表示形式%_%エフェクト名%_{CHARA}%差分%")
 		リソース:(エフェクト数) = %表示形式%_%エフェクト名%_{CHARA}%差分%
@@ -912,7 +949,7 @@ IF STRFIND(エフェクト, "汗") != -1 || (エフェクト == "" && CHECK_SWEA
 	IF RESULT:1
 		エフェクト名 '= RESULTS + エフェクト名
 	ENDIF
-	SIF (CHECK_NUDE(CHARA) || STRFIND(エフェクト, "汗") != -1) && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
+	SIF ((CHECK_NUDE(CHARA) && 服装 == "") || 服装 == "裸") && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
 		エフェクト名 '= "裸" + エフェクト名
 	IF SPRITECREATED(@"%表示形式%_%エフェクト名%_{CHARA}%差分%")
 		リソース:(エフェクト数) = %表示形式%_%エフェクト名%_{CHARA}%差分%
