@@ -10,6 +10,7 @@
 #DIM 装備部位
 #DIM パンツ消費
 #DIM なだめ判定
+#DIM DYNAMIC 変数保存
 $LOOP_USERCOM
 ;一般コマンド(COMF)
 IF RESULT >= 0 && RESULT < 800
@@ -571,6 +572,13 @@ ELSEIF RESULT == 3108
 ELSEIF RESULT == 3109
 	FLAG:追加エフェクト = !FLAG:追加エフェクト
 ELSEIF RESULT == 3110
+
+	IF FLAG:現在TARGETのみ顔絵
+		FLAG:現在TARGETのみ顔絵 = 0
+		FLAG:立ち絵種類 = 1
+		変数保存 = 1
+	ENDIF
+
 	;変化中なら対象キャラのフラグを操作
 	LOCAL = TARGET
 	SIF CFLAG:TARGET:変化先
@@ -584,6 +592,12 @@ ELSEIF RESULT == 3110
 			CFLAG:LOCAL:差し替え適用 = 0
 	ENDIF
 	;CFLAG:LOCAL:差し替え適用 = !CFLAG:LOCAL:差し替え適用
+
+	IF 変数保存
+		FLAG:立ち絵種類 = 0
+		FLAG:現在TARGETのみ顔絵 = 1
+	ENDIF
+
 ELSEIF RESULT == 3111
 	IF FLAG:マルチサイズ
 		FLAG:マルチサイズ = !FLAG:マルチサイズ
@@ -599,6 +613,10 @@ ELSEIF RESULT == 3111
 	ELSE
 		FLAG:マルチサイズ = !FLAG:マルチサイズ
 	ENDIF
+
+ELSEIF RESULT == 3199
+	FLAG:現在TARGETのみ顔絵 = !FLAG:現在TARGETのみ顔絵
+
 ELSEIF RESULT == 9999
 	FOR LOCAL,1,CHARANUM
 		PRINTFORMLC %CALLNAME:LOCAL% 現在位置：{CFLAG:LOCAL:現在位置}

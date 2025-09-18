@@ -259,6 +259,8 @@ IF FLAG:画像表示設定
 	;-----------------
 	;表示人数の増減　＜＜＞＞でTARGETを横に移動
 	;-----------------
+	sPrint_Text += @"<button value='3199' title='現在：\@FLAG:現在TARGETのみ顔絵?ON#OFF\@'>"
+	sPrint_Text += @"現在のTARGETのみ顔絵 [\@FLAG:現在TARGETのみ顔絵?ON#OFF\@]　</button>"
 	sPrint_Text += @"<button value='{1000+ターゲット:(MAX(現在ターゲット-1,1))}' title='ターゲット－'>＜＜</button>"
 	sPrint_Text += @"<button value='3101' title='表示人数－'>[－]</button>"
 	sPrint_Text += @"表示人数[{FLAG:画像表示}]"
@@ -302,6 +304,8 @@ PRINTL
 SIF !FLAG:画像表示
 	RETURN RESULT
 
+LOCAL = FLAG:現在TARGETのみ顔絵
+FLAG:現在TARGETのみ顔絵 = 0
 ;画像表示
 キャラ画像表示サイズ比 = 100
 IF iID < CHARANUM
@@ -328,6 +332,8 @@ SIF FLAG:画像枠表示
 	CALL 画像セット("フレーム_通常", 0, 0, キャラ画像表示サイズ比, 1)
 
 CALL 画像一斉表示(0, 0, 1, -1)
+
+FLAG:現在TARGETのみ顔絵 = LOCAL
 
 RETURN RESULT
 
@@ -403,8 +409,8 @@ SIF !FLAG:画像表示
 
 キャラ画像表示サイズ比 = 100
 
-変数保存 = nCloseAndPersonal
-nCloseAndPersonal = 0
+変数保存 = FLAG:現在TARGETのみ顔絵
+FLAG:現在TARGETのみ顔絵 = 0
 立ち顔保存 = FLAG:立ち絵種類
 FLAG:立ち絵種類 = 1
 
@@ -467,7 +473,7 @@ ENDIF
 
 CALL 画像一斉表示(0, 0, 1, -1)
 FLAG:立ち絵種類 = 立ち顔保存
-nCloseAndPersonal = 変数保存
+FLAG:現在TARGETのみ顔絵 = 変数保存
 ;=========================================================
 ;@GET_BASE_RESOURCE(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分)
 ;	基本画像のリソースを返却する
@@ -683,10 +689,13 @@ RETURN 1
 #FUNCTIONS
 #DIM CHARA
 #DIMS 表示形式
+
+SIF FLAG:現在TARGETのみ顔絵
+	FLAG:立ち絵種類 = CHARA == TARGET
 	
 LOCAL = CFLAG:CHARA:差し替え適用
 
-IF 表示形式=="顔絵" || (FLAG:立ち絵種類 && 表示形式=="")
+IF 表示形式 == "顔絵" || (FLAG:現在TARGETのみ顔絵 && CHARA == TARGET) || (!FLAG:現在TARGETのみ顔絵 && FLAG:立ち絵種類 && 表示形式=="")
 	SIF CFLAG:CHARA:差し替え適用 > CFLAG:CHARA:別顔有
 		CFLAG:CHARA:差し替え適用 = 0
 	IF CFLAG:CHARA:差し替え適用 && CFLAG:CHARA:別顔有 && HAS_FACE(CHARA)
@@ -694,7 +703,7 @@ IF 表示形式=="顔絵" || (FLAG:立ち絵種類 && 表示形式=="")
 	ELSE
 		表示形式 = 顔絵
 	ENDIF
-ELSEIF 表示形式=="立ち絵" || (!FLAG:立ち絵種類 && 表示形式=="")
+ELSEIF 表示形式 == "立ち絵" || (FLAG:現在TARGETのみ顔絵 && CHARA != TARGET) || (!FLAG:現在TARGETのみ顔絵 && !FLAG:立ち絵種類 && 表示形式=="")
 	SIF CFLAG:CHARA:差し替え適用 > CFLAG:CHARA:別立ち有
 		CFLAG:CHARA:差し替え適用 = 0
 	IF CFLAG:CHARA:差し替え適用 && CFLAG:CHARA:別立ち有 && HAS_STANDING(CHARA)
