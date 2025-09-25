@@ -225,7 +225,7 @@ ENDIF
 strPrefix += strBodyType
 
 ; 未知時提前退出
-IF !IS_DEBUG() && 選択中キャラID != MASTER && !TALENT:選択中キャラID:思慕 && !TALENT:選択中キャラID:恋慕
+IF !IS_DEBUG() && 選択中キャラID != MASTER && !IS_FALLEN(選択中キャラID)
 	strImgSet1 '= @"%strPrefix%_未知"
 	strImgSet2 '= @"%strPrefix%_未知"
 	strImgSet3 '= @"%strPrefix%_未知"
@@ -306,7 +306,7 @@ ENDIF
 
 
 ; ; 性交合意後才會放開，否則取消HOVER效果及肛門顯示
-IF !IS_DEBUG() && 選択中キャラID != MASTER && !(CFLAG:選択中キャラID:既成事実 && 合意_うふふ)
+IF !IS_DEBUG() && 選択中キャラID != MASTER && !(CFLAG:選択中キャラID:既成事実 & 合意_うふふ)
 	strImgSet2 = %strImgSet1%
 ENDIF
 
@@ -324,7 +324,13 @@ ENDIF
 
 strPrefix '= "bodyGraph_V"
 ; 未知時提前退出
-IF !IS_DEBUG() && 選択中キャラID != MASTER && !TALENT:選択中キャラID:思慕 && !TALENT:選択中キャラID:恋慕
+IF !IS_DEBUG() && 選択中キャラID != MASTER && !IS_FALLEN(選択中キャラID)
+	IF 選択中キャラID == 93
+		strImgSet1 '= @"%strPrefix%_わかさぎ_未知"
+		strImgSet2 '= @"%strPrefix%_わかさぎ_未知"
+		strImgSet3 '= @"%strPrefix%_わかさぎ_未知"
+		RETURN 0
+	ENDIF
 	strImgSet1 '= @"%strPrefix%_未知"
 	strImgSet2 '= @"%strPrefix%_未知"
 	strImgSet3 '= @"%strPrefix%_未知"
@@ -521,7 +527,7 @@ ELSEIF (CFLAG:選択中キャラID:生理周期 == 7 || TCVAR:選択中キャラ
 ENDIF
 
 ; 性交合意後才會放開，否則取消HOVER效果及顯示
-IF !IS_DEBUG() && 選択中キャラID != MASTER && !(CFLAG:選択中キャラID:既成事実 && 合意_うふふ)
+IF !IS_DEBUG() && 選択中キャラID != MASTER && !(CFLAG:選択中キャラID:既成事実 & 合意_うふふ)
 	strImgSet2 = %strImgSet1%
 ENDIF
 RETURN 1
@@ -565,7 +571,7 @@ SELECTCASE TALENT:選択中キャラID:バストサイズ
 ENDSELECT
 
 ; 未知時提前退出
-IF !IS_DEBUG() && 選択中キャラID != MASTER && !TALENT:選択中キャラID:思慕 && !TALENT:選択中キャラID:恋慕
+IF !IS_DEBUG() && 選択中キャラID != MASTER && !IS_FALLEN(選択中キャラID)
 	strImgSet1 '= @"%strPrefix%%strBreastsType%_未知"
 	strImgSet2 '= @"%strPrefix%%strBreastsType%_未知"
 	RETURN 0
@@ -637,7 +643,7 @@ SELECTCASE 選択中キャラID
 ENDSELECT
 
 ; 性交合意後才會放開胸部，否則取消HOVER效果
-IF !IS_DEBUG() && 選択中キャラID != MASTER && !(CFLAG:選択中キャラID:既成事実 && 合意_うふふ)
+IF !IS_DEBUG() && 選択中キャラID != MASTER && !(CFLAG:選択中キャラID:既成事実 & 合意_うふふ)
 	strImgSet2 = %strImgSet1%
 ENDIF
 RETURN 1
@@ -657,6 +663,9 @@ LOCALS '= DT_CELL_GETS("bbas_dataset", 選択中キャラID, "臉型", 1)
 IF LOCALS == "幼"
 	strImgSet1 += @"%strPrefix%_顔2,"
 	strFaceType '= "2"
+ELSEIF LOCALS == "普"
+	strImgSet1 += @"%strPrefix%_顔1,"
+	strFaceType '= "1"
 ELSE
 	; 矮小、幼童用臉2，其餘臉1
 	IF TALENT:選択中キャラID:体型 < 0
