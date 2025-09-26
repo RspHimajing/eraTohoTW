@@ -141,9 +141,15 @@ RETURNF LOCALS
 
 
 @TINKO_DECIDE(ARG)
+#DIM DYNAMIC CHOOSING_FOR_MASTER
+#DIM nLineCount
+SIF GROUPMATCH(ARG, MASTER, FLAG:なりきり)
+	CHOOSING_FOR_MASTER = 1
 SIF !HAS_PENIS(ARG)
 	RETURN
+nLineCount = LINECOUNT
 $LOOP
+CLEARLINE LINECOUNT - nLineCount
 PRINTFORML %CALLNAME:ARG%の男性器形状を設定してください。
 PRINTL [1] 未成熟
 PRINTL [2] 粗チン
@@ -155,53 +161,96 @@ PRINTL [6] ごんぶと
 ;PRINTL [8] ドリル
 ;PRINTL [9] パイプカット済み
 INPUT
-IF RESULT == 5
-	PRINTW そんなの入れられても痛いだけで気持ちよくないですよ？
-	PRINTW 単なる自己満足じゃないんですか？相手を思いやる気持ちを忘れていませんか？
-	PRINTL [0] じゃあやめとく
-	PRINTL [1] 余計なお世話だ
-	INPUT
-	IF RESULT == 1
-		PRINTW この鬼畜！
-		PRINTFORMW %CALLNAME:ARG%の男性器にイボが生えました
-		TALENT:ARG:形状 = 5
-	ELSE
-		GOTO LOOP
+IF RESULT == 1
+	IF !CHOOSING_FOR_MASTER
+		PRINTL そこだけ成長しているのも変な話ですよね。
+		PRINTL [0] アンバランスなのもいいかも
+		PRINTL [1] 丁度いいのが似合ってる
+		INPUT
+		SIF RESULT == 0
+			GOTO LOOP
 	ENDIF
+	PRINTFORMW %CALLNAME:ARG%の男性器は可愛らしいサイズになりました
+	TALENT:ARG:形状 = 1
+ELSEIF RESULT == 2
+	IF !CHOOSING_FOR_MASTER
+		PRINTL そんなのを生やされる身にもなってあげてください。
+		PRINTL [0] 流石にちょっとかわいそう
+		PRINTL [1] それがいい
+		INPUT
+		SIF RESULT == 0
+			GOTO LOOP
+	ENDIF
+	PRINTFORMW %CALLNAME:ARG%の男性器が見るも哀れな姿になりました
+	TALENT:ARG:形状 = 2
+ELSEIF RESULT == 3
+	IF !CHOOSING_FOR_MASTER
+		PRINTL やっぱり普通が一番ですよね？
+		PRINTL [0] 何か物足りない
+		PRINTL [1] それでいい
+		INPUT
+		SIF RESULT == 0
+			GOTO LOOP
+	ENDIF
+	PRINTFORMW %CALLNAME:ARG%の男性器は至って普通の形です
+	TALENT:ARG:形状 = 3
 ELSEIF RESULT == 4
 	PRINTL 意味わかんないんですけど
 	PRINTL [0] ごめん間違えた
 	PRINTL [1] ホタルイカと同じ原理で光るんです
 	INPUT
 	IF RESULT == 1
-		PRINTW そうですか。
+		IF CHOOSING_FOR_MASTER
+			PRINTW そうですか。
+		ELSE
+			PRINTW 物好きですね。
+		ENDIF
 		PRINTFORMW %CALLNAME:ARG%の男性器が発光するようになりました
 		TALENT:ARG:形状 = 4
 	ELSE
 		GOTO LOOP
 	ENDIF
-ELSEIF RESULT == 6
-	PRINTL デカけりゃいいと安易に考えてはいませんか？大きいと血液が行き渡りにくくなる分柔らかくなります。
-	PRINTL それに大事なのはサイズの大小ではなく相手の穴との相性です。サイズが合わないと互いに苦しい思いをするだけですよ。
-	PRINTL [0] ロリXXXに突っ込みたいからやめとく
-	PRINTL [1] 私は自分が苦しい思いをしてでも苦痛に歪む少女の顔が見たいんです
+ELSEIF RESULT == 5
+	PRINTW そんなの入れられても痛いだけで気持ちよくないですよ？
+	SIF CHOOSING_FOR_MASTER
+		PRINTW 単なる自己満足じゃないんですか？相手を思いやる気持ちを忘れていませんか？
+	PRINTL [0] じゃあやめとく
+	PRINTL [1] 余計なお世話だ
 	INPUT
 	IF RESULT == 1
-		PRINTW なんてこった。
+		IF CHOOSING_FOR_MASTER
+			PRINTW この鬼畜！
+		ELSE
+			PRINTW このドＭ！
+		ENDIF
+		PRINTFORMW %CALLNAME:ARG%の男性器にイボが生えました
+		TALENT:ARG:形状 = 5
+	ELSE
+		GOTO LOOP
+	ENDIF
+ELSEIF RESULT == 6
+	PRINTL デカけりゃいいと安易に考えてはいませんか？大きいと血液が行き渡りにくくなる分柔らかくなります。
+	PRINTFORML それに大事なのはサイズの大小ではなく\@ CHOOSING_FOR_MASTER ? 相手 # 自分 \@の穴との相性です。サイズが合わないと互いに苦しい思いをするだけですよ。
+	SELECTCASE CHOOSING_FOR_MASTER
+		CASE 1
+			PRINTL [0] ロリXXXに突っ込みたいからやめとく
+			PRINTL [1] 私は自分が苦しい思いをしてでも苦痛に歪む少女の顔が見たいんです
+			INPUT
+			SIF RESULT == 1
+				PRINTW なんてこった。
+		CASE 0
+			PRINTL [0] ちょっと自信が無いからやめとく
+			PRINTL [1] 私は自分が苦しい思いをしてでも衝動に歪む少女の顔が見たいんです
+			INPUT
+			SIF RESULT == 1
+				PRINTW こじらせてますね。
+	ENDSELECT
+	IF RESULT == 1
 		PRINTFORMW %CALLNAME:ARG%の男性器が大きくなりました
 		TALENT:ARG:形状 = 6
 	ELSE
 		GOTO LOOP
 	ENDIF
-ELSEIF RESULT == 3
-	PRINTFORMW %CALLNAME:ARG%の男性器は至って普通の形です
-	TALENT:ARG:形状 = RESULT
-ELSEIF RESULT == 2
-	PRINTFORMW %CALLNAME:ARG%の男性器が見るも哀れな姿になりました
-	TALENT:ARG:形状 = RESULT
-ELSEIF RESULT == 1
-	PRINTFORMW %CALLNAME:ARG%の男性器は可愛らしいサイズになりました
-	TALENT:ARG:形状 = RESULT
 ENDIF
 @TINKO_VSOURCE(ARG)
 

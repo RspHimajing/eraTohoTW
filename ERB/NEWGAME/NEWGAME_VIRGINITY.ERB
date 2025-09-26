@@ -182,12 +182,12 @@ SELECTCASE ARG:1
 	CASE 6
 		CALL SET_FUTANARI(ARG)
 		SIF 全員ふたなり化 != 1
-			CALL SET_FUTANARI_SHAPE(ARG)
+			CALL TINKO_DECIDE(ARG)
 	CASE 7
 		CALL SET_VIRGIN(ARG)
 		CALL SET_FUTANARI(ARG)
 		SIF 全員ふたなり化 != 1
-			CALL SET_FUTANARI_SHAPE(ARG)
+			CALL TINKO_DECIDE(ARG)
 CASEELSE
 	THROW 貞操設定が不適切です
 ENDSELECT
@@ -302,211 +302,12 @@ IF 全員小人化
 ENDIF
 IF 全員動物耳化
 	FOR LOCAL,1,CHARANUM
-		TALENT:LOCAL:143 = 1
+		SIF CSVTALENT(LOCAL, GETNUM(TALENT, "動物耳")) == 0
+			TALENT:LOCAL:動物耳 = 1
 	NEXT
 ENDIF
 IF 全員ふたなり化
 	FOR LOCAL,1,CHARANUM
 		CALL SET_FUTANARI(LOCAL)
 	NEXT
-ENDIF
-
-;-----------------------------------------------------------
-;初期化
-;強くてニューゲームでも使用される
-;CFLAGのリセットは引き継ぎに支障があるので禁止
-;-----------------------------------------------------------
-@RESET_CHARA(ARG)
-FOR LOCAL, 0, VARSIZE("TALENTNAME")
-	TALENT:ARG:LOCAL = CSVTALENT(ARG, LOCAL)
-NEXT
-FOR LOCAL, 0, VARSIZE("EXPNAME")
-	EXP:ARG:LOCAL = CSVEXP(ARG, LOCAL)
-NEXT
-FOR LOCAL, 0, VARSIZE("ABLNAME")
-	ABL:ARG:LOCAL = CSVABL(ARG, LOCAL)
-NEXT
-FOR LOCAL, 0, VARSIZE("EXPNAME")
-	EXP:ARG:LOCAL = CSVEXP(ARG, LOCAL)
-NEXT
-FOR LOCAL, 0, VARSIZE("BASENAME")
-	BASE:ARG:LOCAL = CSVBASE(ARG, LOCAL)
-	MAXBASE:ARG:LOCAL = BASE:ARG:LOCAL
-NEXT
-CALL PREGNANCY_TYPES_NEWGAME_SET()
-
-;-----------------------------------------------------------
-;処女化
-;-----------------------------------------------------------
-@SET_VIRGIN(ARG)
-TALENT:ARG:処女 = 1
-EXP:ARG:Ｃ経験 = 0
-EXP:ARG:Ｂ経験 = 0
-EXP:ARG:Ｖ経験 = 0
-EXP:ARG:Ａ経験 = 0
-ABL:ARG:Ｖ感覚 = 0
-ABL:ARG:Ａ感覚 = 0
-EXP:ARG:Ｖ性交経験 = 0
-EXP:ARG:Ｖ拡張経験 = 0
-EXP:ARG:子宮口開発経験 = 0
-EXP:ARG:Ａ性交経験 = 0
-EXP:ARG:Ａ拡張経験 = 0
-EXP:ARG:手淫経験 = 0
-EXP:ARG:口淫経験 = 0
-EXP:ARG:パイズリ経験 = 0
-EXP:ARG:キス経験 = 0
-EXP:ARG:奉仕快楽経験 = 0
-EXP:ARG:愛情経験 = 0
-EXP:ARG:苦痛快楽経験 = 0
-EXP:ARG:嗜虐快楽経験 = 0
-EXP:ARG:露出快楽経験 = 0
-EXP:ARG:緊縛経験 = 0
-EXP:ARG:絶頂経験 = 0
-EXP:ARG:射精経験 = 0
-EXP:ARG:噴乳経験 = 0
-EXP:ARG:放尿経験 = 0
-EXP:ARG:精液経験 = 0
-EXP:ARG:精飲経験 = 0
-EXP:ARG:出産経験 = 0
-TALENT:ARG:キス未経験 = 1
-TALENT:ARG:ヤリマン = 0
-TALENT:ARG:性別嗜好 = CSVTALENT(ARG,81)
-TALENT:ARG:貞操 = CSVTALENT(ARG,30)
-ABL:ARG:腰 = CSVABL(ARG, GETNUM(ABL, "腰"))
-ABL:ARG:欲望 = CSVABL(ARG, GETNUM(ABL, "欲望"))
-
-;-----------------------------------------------------------
-;経験豊富
-;-----------------------------------------------------------
-@SET_WELL_EXP(ARG)
-TALENT:ARG:処女 = 0
-SIF TALENT:ARG:性別嗜好 == 1
-	TALENT:ARG:性別嗜好 = 0
-EXP:ARG:Ｖ経験 = MAX(EXP:ARG:Ｖ経験, 50)
-ABL:ARG:Ｖ感覚 = MAX(ABL:ARG:Ｖ感覚, 2)
-ABL:ARG:腰 = MAX(ABL:ARG:腰, 2)
-EXP:ARG:Ｖ性交経験 = MAX(EXP:ARG:Ｖ経験, 50)
-EXP:ARG:Ｖ拡張経験 = MAX(EXP:ARG:Ｖ拡張経験, 3)
-EXP:ARG:精液経験 = MAX(EXP:ARG:精液経験, 10)
-
-;-----------------------------------------------------------
-;ヤリマン
-;-----------------------------------------------------------
-@SET_YARIMAN(ARG)
-TALENT:ARG:処女 = 0
-SIF TALENT:ARG:性別嗜好 == 1
-	TALENT:ARG:性別嗜好 = 0
-EXP:ARG:Ｖ経験 = MAX(EXP:ARG:Ｖ経験, 100)
-ABL:ARG:Ｖ感覚 = MAX(ABL:ARG:Ｖ感覚, 3)
-ABL:ARG:腰 = MAX(ABL:ARG:腰, 3)
-ABL:ARG:欲望 = 3
-EXP:ARG:Ｖ性交経験 = MAX(EXP:ARG:Ｖ経験, 100)
-EXP:ARG:Ｖ拡張経験 = MAX(EXP:ARG:Ｖ拡張経験, 3)
-EXP:ARG:精液経験 = MAX(EXP:ARG:精液経験, 50)
-TALENT:ARG:ヤリマン = 1
-TALENT:ARG:貞操 = -1
-
-;-----------------------------------------------------------
-;ロリ
-;-----------------------------------------------------------
-@SET_LOLI(ARG)
-TALENT:ARG:バストサイズ = MAX(TALENT:ARG:バストサイズ - 2, -2)
-TALENT:ARG:ヒップサイズ = MAX(TALENT:ARG:ヒップサイズ - 2, -2)
-TALENT:ARG:体型 = -2
-
-;-----------------------------------------------------------
-;ふたなり
-;-----------------------------------------------------------
-@SET_FUTANARI(ARG)
-;PRINTFORML %CALLNAME:ARG%のふたなり関数呼び出し
-TALENT:ARG:性別 = 3
-TALENT:ARG:形状 = 3
-MAXBASE:ARG:勃起 = 1500
-MAXBASE:ARG:精力 = 1000
-
-;-----------------------------------------------------------
-;ふたなり形状
-;-----------------------------------------------------------
-@SET_FUTANARI_SHAPE(ARG)
-;PRINTFORML %CALLNAME:ARG%のふたなり形状関数呼び出し
-$LOOP
-PRINTFORML %CALLNAME:ARG%の男性器形状を設定してください。
-PRINTL [1] 未成熟
-PRINTL [2] 粗チン
-PRINTL [3] 普通
-PRINTL [4] 発光する
-PRINTL [5] イボ付き
-PRINTL [6] ごんぶと
-INPUT
-IF RESULT == 5
-	PRINTW そんなの入れられても痛いだけで気持ちよくないですよ？
-	PRINTL [0] じゃあやめとく
-	PRINTL [1] 余計なお世話だ
-	INPUT
-	IF RESULT == 1
-		PRINTW このドＭ！
-		PRINTFORMW %CALLNAME:ARG%の男性器にイボが生えました
-		TALENT:ARG:形状 = 5
-	ELSE
-		GOTO LOOP
-	ENDIF
-ELSEIF RESULT == 4
-	PRINTL 意味わかんないんですけど
-	PRINTL [0] ごめん間違えた
-	PRINTL [1] ホタルイカと同じ原理で光るんです
-	INPUT
-	IF RESULT == 1
-		PRINTW 物好きですね。
-		PRINTFORMW %CALLNAME:ARG%の男性器が発光するようになりました
-		TALENT:ARG:形状 = 4
-	ELSE
-		GOTO LOOP
-	ENDIF
-ELSEIF RESULT == 6
-	PRINTL デカけりゃいいと安易に考えてはいませんか？大きいと血液が行き渡りにくくなる分柔らかくなります。
-	PRINTL それに大事なのはサイズの大小ではなく自分の穴との相性です。サイズが合わないと互いに苦しい思いをするだけですよ。
-	PRINTL [0] ちょっと自信が無いからやめとく
-	PRINTL [1] 私は自分が苦しい思いをしてでも衝動に歪む少女の顔が見たいんです
-	INPUT
-	IF RESULT == 1
-		PRINTW こじらせてますね。
-		PRINTFORMW %CALLNAME:ARG%の男性器が大きくなりました
-		TALENT:ARG:形状 = 6
-	ELSE
-		GOTO LOOP
-	ENDIF
-ELSEIF RESULT == 3
-	PRINTL やっぱり普通が一番ですよね？
-	PRINTL [0] 何か物足りない
-	PRINTL [1] それでいい
-	INPUT
-	IF RESULT == 1
-		PRINTFORMW %CALLNAME:ARG%の男性器は至って普通の形です
-		TALENT:ARG:形状 = 3
-	ELSE
-		GOTO LOOP
-	ENDIF
-ELSEIF RESULT == 2
-	PRINTL そんなのを生やされる身にもなってあげてください。
-	PRINTL [0] 流石にちょっとかわいそう
-	PRINTL [1] それがいい
-	INPUT
-	IF RESULT == 1
-		PRINTW せっかく生やしたのに……。
-		PRINTFORMW %CALLNAME:ARG%の男性器が見るも哀れな姿になりました
-		TALENT:ARG:形状 = 2
-	ELSE
-		GOTO LOOP
-	ENDIF
-ELSEIF RESULT == 1
-	PRINTL そこだけ成長しているのも変な話ですよね。
-	PRINTL [0] アンバランスなのもいいかも
-	PRINTL [1] 丁度いいのが似合ってる
-	INPUT
-	IF RESULT == 1
-		PRINTFORMW %CALLNAME:ARG%の男性器は可愛らしいサイズになりました
-		TALENT:ARG:形状 = 1
-	ELSE
-		GOTO LOOP
-	ENDIF
 ENDIF
