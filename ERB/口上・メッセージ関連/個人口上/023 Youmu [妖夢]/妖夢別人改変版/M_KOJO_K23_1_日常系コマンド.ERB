@@ -3597,6 +3597,17 @@ IF LOCAL
 								PRINTFORMW 「焼きいもにするなら種類によって味は勿論、特に焼き上がりの食感には差がありますので、好みに合わせた物を選びたいですね」
 						ENDSELECT
 				ENDSELECT
+			CASE "カレーライス", "フィッシュカレー", "水兵カレー"
+				SELECTCASE DISHNAME
+					CASE "カレーライス"
+						PRINTFORML 「材料はほぼ肉じゃがなので、香辛料さえ揃えば献立に加えられない事はないんですけど……」
+					CASE "フィッシュカレー"
+						PRINTFORML 「肉の代わりに魚を？　あまり見かけない魚の切り身もありますけど、それはそれで美味しそうですねえ」
+					CASE "水兵カレー"
+						PRINTFORML 「外では金曜日にこのカレーを食べる習慣があるんですか？　\@ YOUBI_MATCH(DAY, "金") ? 今日がまさにその金曜日ですし、試してみるにはいい機会ですね # 週一食とはいえ献立に悩まず済むのはちょっと羨ましいですね…… \@」
+				ENDSELECT
+				PRINTFORMW 「恥ずかしながら辛いのはあまり得意ではなくて、食べられても中辛までなんですよ。……そういえば、今作っているのはどれくらいの辛さに？」
+				PRINTFORMDW %CALLNAME:MASTER%がこのレシピが辛口である事を思い出したのは、煮込み終えたカレーを盛り付けた後だった
 			CASE "義大莉而鳥苗鳥肉"
 				PRINTFORMW 「いーだあ……な、何ですって？　材料は鳥肉と……ひっ！？　む、虫ですよそれ……！？」
 				PRINTFORML 「食用とかそれ以前の量なんですけど……っ、これではダメです！」
@@ -3913,7 +3924,7 @@ SELECTCASE DISHNAME
 					CASE 1
 						PRINTFORML この季節にとはなかなか珍しいですね……ありがとうございます」
 					CASEELSE
-						PRINTFORMDL また随分と沢山焼かれましたね……え、私にもいただけるんですか？　ありがとうございます！」
+						PRINTFORML また随分と沢山焼かれましたね……え、私にもいただけるんですか？　ありがとうございます！」
 				ENDSELECT
 		ENDIF
 		;食事を取る
@@ -3922,6 +3933,17 @@ SELECTCASE DISHNAME
 		;食事をふるまう
 		ELSE
 			PRINTFORMW 「……へっ、%CALLNAME:MASTER%さんは召し上がらないんですか？　えっと、私の物を半分……でも厳しそうですか」
+		ENDIF
+	CASE "カレーライス", "フィッシュカレー", "水兵カレー"
+		IF DISH_ASSI == 23
+			PRINTFORML （結局どれくらいの辛さか聞きそびれてしまった……ただ見た目は綺麗に盛り付けられたカレー）
+			PRINTFORMW （あのラーメンに然りトウガラシに然り、辛い物は赤く自己主張している事が多い……水も用意されてるし、多分大丈夫よね）
+				SIF CFLAG:23:2003 == 0
+					PRINTFORMW 「――えﾞ、召し上がらないんですか？　こ、ここで梯子を外されるのは予想外なんですけど……！」
+		ELSE
+			PRINTFORML 「この香りは……カレー？　――わっ、いただけるんですか？　ありがとうございます！」
+			PRINTFORMW 「私は断然甘党でして、こちらのカレーも甘口だと嬉しいですね……あっ、でも中辛までなら何とかいけますよ！」
+			PRINTFORMW 「……あの。そこで目を逸らされると凄まじく不安になるのですが……」
 		ENDIF
 	;CASE 281
 	CASE "義大莉而鳥苗鳥肉"
@@ -3942,6 +3964,7 @@ SELECTCASE DISHNAME
 					PRINTFORMW 「……ってなんで%CALLNAME:MASTER%さんは食べようとしてないんですか！？　せめて毒見はして見せて下さいよ！！」
 				ENDIF
 		ENDIF
+	
 	CASE "おせち料理"
 		IF DISH_ASSI == 23
 			IF DAY:2 == 1 && DAY:3 <= 3
@@ -4215,6 +4238,32 @@ SELECTCASE DISHNAME
 					PRINTFORMW 「旬の味覚を旬にいただける贅沢、秋神様にも感謝しなくては……あむ……んん～、美味しい……♪」
 				CASE 4
 					PRINTFORMW 「美味しい上に手元で暖まで取れるなんて、寒い冬にはうってつけの食べ物ですよ……はむ、あちち……」
+			ENDSELECT
+		ENDIF
+	CASE "カレーライス", "フィッシュカレー", "水兵カレー"
+		IF TFLAG:193 == -1
+			PRINTFORMW 「っ！？！　か、からぁい……このカレー、辛口だったんですか……」
+			PRINTFORML 「――い、いえ、私も不用意が過ぎましたので。箸……じゃなかった、スプーンをつけたからには責任を持って食べます……！」
+			PRINTFORMDW 一口食べる毎に半霊と共に悶絶しつつも、宣言通り妖夢は目の前の一皿を完食してみせた
+		ELSE
+			SELECTCASE DISHNAME
+				CASE "カレーライス", "フィッシュカレー"
+					PRINTFORML 「っ！　辛い……ですが十分美味しいと言える範疇ですね。これくらいなら無理なく完食できそうです」
+						SELECTCASE DISHNAME
+							CASE "カレーライス"
+								PRINTFORMW 「一晩寝かせたカレーはより美味しくなるとは聞くものの、自分で試せた事はないんですよ……ほら、屋敷だと幾ら作っても一食分なので」
+							CASEELSE
+								PRINTFORMW 「魚と野菜以外に具を足してみるのも面白そうですね……どこかに都合良く巨大な貝でも転がっていれば幾らでも試せるのですが」
+						ENDSELECT
+				CASEELSE
+					IF YOUBI_MATCH(DAY, "金")
+						PRINTFORML 「っ！！　……お、美味しい。辛さが殆ど気にならないくらい」
+						PRINTFORMW 「……もしや何か凄い隠し味を使われたりとか。だとすれば、是非私にもその正体を教えていただきたいのですが……！」
+						PRINTFORMW 「――き、金曜日に作ったから？　それって味にも影響するんですか……！？」
+					ELSE
+						PRINTFORML 「っ！　辛い……ですが十分美味しいと言える範疇ですね。これなら無理なく完食できそうです」
+						PRINTFORMW 「口当たりが軽くて食べやすいですし、付け合わせで彩りにも気が遣われている……\@ DISH_ASSI == 23 ? 曜日に拘らずとも素晴らしい逸品ですよ # 上品なカレーという表現がしっくりきますよ \@」
+					ENDIF
 			ENDSELECT
 		ENDIF
 	CASE "義大莉而鳥苗鳥肉"
@@ -4551,6 +4600,16 @@ IF LOCAL
 		PRINTFORML 「……耳障り」
 		PRINTFORMDW %CALLNAME:MASTER%に背を向けた妖夢は小さくそう呟いた……
 
+	;仕事中　書いたものの仕事場所では演奏出来なかった、今はCOしておこう…
+;	ELSEIF CFLAG:行動 == 5 && ((MAIN_MAP == 2 && CFLAG:MASTER:現在位置 == 216) || (MAIN_MAP != 2 && CFLAG:MASTER:現在位置 == 220))
+;		IF TALENT:恋慕
+;			PRINTFORML 「……はっ！？　し、しまった……」
+;			PRINTFORMW 「すみません！　仕事中はどうしてもそちらに集中してしまっているので……」
+;			PRINTFORMW 「また仕事が終わってから、ゆっくり聞かせていただけませんか？」
+;		ELSE
+;			PRINTFORML 「……あっ、手が勝手に……」
+;			PRINTFORMW 「で、でも態々横で騒がしくしたのは%CALLNAME:MASTER%さんですし、これに関してはお相子ですよ」
+;		ENDIF
 	;失敗
 	ELSEIF TFLAG:193 == -1
 		IF TALENT:恋慕
