@@ -1,9 +1,10 @@
 ﻿;-----------------------------------------------------------
 ;キャラカスタマイズ
 ;-----------------------------------------------------------
-@CUSTOM_TERMINAL(ARG, HIKITSUGI)
+@CUSTOM_TERMINAL(ARG, HIKITSUGI, DEBUG = 0)
 #DIM HIKITSUGI
 #DIM nLineCnt_Head
+#DIM DEBUG
 
 CALL CUSTOM_INIT(ARG)
 
@@ -18,7 +19,7 @@ DRAWLINE
 CALL CUSTOM_NAME_BUTTON(ARG)
 ;基礎ボタン付き表示
 DRAWLINE
-CALL CUSTOM_BASE_BUTTON(ARG)
+CALL CUSTOM_BASE_BUTTON(ARG, DEBUG)
 ;能力・性技表示
 CALL PRINT_STATE_ABL(ARG)
 PRINTL
@@ -49,17 +50,17 @@ SELECTCASE RESULT
 		CALL CUSTOM_NAME(ARG, RESULT)
 	;BASE
 	CASE 1000 TO 1999
-		CALL CUSTOM_BASE(ARG, RESULT - 1000)
+		CALL CUSTOM_BASE(ARG, RESULT - 1000, DEBUG)
 	;ABL
 	CASE 2000
-		CALL CUSTOM_MENU("ABL", ARG)
+		CALL CUSTOM_MENU("ABL", ARG, DEBUG)
 	;TALENT
 	CASE 3000
-		CALL CUSTOM_MENU("TALENT", ARG)
+		CALL CUSTOM_MENU("TALENT", ARG, DEBUG)
 		CALL CUSTOM_INIT(ARG)
 	;EXP
 	CASE 4000
-		CALL CUSTOM_MENU("EXP", ARG)
+		CALL CUSTOM_MENU("EXP", ARG, DEBUG)
 		CALL CUSTOM_INIT(ARG)
 	CASE 5000
 		IF HIKITSUGI
@@ -176,7 +177,6 @@ IF ARG == 0
 		TALENT:ARG:追加種族 = 0
 	SIF TALENT:ARG:人妻 && IS_MALE(ARG)
 		TALENT:ARG:人妻 = 0
-	;-----------------
 
 	LOCAL:9 = 0
 	FOR LOCAL, 0, VARSIZE("nTalentCheck")
@@ -228,24 +228,32 @@ ENDSELECT
 ;-----------------------------------------------------------
 ;基礎変更ボタン
 ;-----------------------------------------------------------
-@CUSTOM_BASE_BUTTON(ARG)
+@CUSTOM_BASE_BUTTON(ARG, DEBUG = 0)
 #DIM baseButtonVal = 1000
+#DIM DEBUG
 PRINT  
 CALL BASE_BAR(ARG, "体力", 28, "緑")
-
 IF BASE:ARG:体力 > 1000
 	SETCOLOR 0x70C070
+	SIF DEBUG
+		PRINTBUTTON "[－－]", 4 + baseButtonVal
 	PRINTBUTTON "[－]", 0 + baseButtonVal
 ELSE
 	SETCOLOR 0x969696
+	SIF DEBUG
+		PRINT [－－]
 	PRINT [－]
 ENDIF
-IF BASE:ARG:体力 < 2500
+IF (BASE:ARG:体力 < 2500 && !DEBUG) || (BASE:ARG:体力 < 10000 && DEBUG)
 	SETCOLOR 0x70C070
 	PRINTBUTTON "[＋]", 1 + baseButtonVal
+	SIF DEBUG
+		PRINTBUTTON "[＋＋]", 5 + baseButtonVal
 ELSE
 	SETCOLOR 0x969696
 	PRINT [＋]
+	SIF DEBUG
+		PRINT [＋＋]
 ENDIF
 RESETCOLOR
 PRINTL
@@ -253,17 +261,25 @@ PRINT
 CALL BASE_BAR(ARG, "気力", 28, "青")
 IF BASE:ARG:気力 > 1000
 	SETCOLOR 0x70C070
+	SIF DEBUG
+		PRINTBUTTON "[－－]", 6 + baseButtonVal
 	PRINTBUTTON "[－]", 2 + baseButtonVal
 ELSE
 	SETCOLOR 0x969696
+	SIF DEBUG
+		PRINT [－－]
 	PRINT [－]
 ENDIF
-IF BASE:ARG:気力 < 2500
+IF (BASE:ARG:気力 < 2500 && !DEBUG) || (BASE:ARG:気力 < 10000 && DEBUG)
 	SETCOLOR 0x70C070
 	PRINTBUTTON "[＋]", 3 + baseButtonVal
+	SIF DEBUG
+		PRINTBUTTON "[＋＋]", 7 + baseButtonVal
 ELSE
 	SETCOLOR 0x969696
 	PRINT [＋]
+	SIF DEBUG
+		PRINT [＋＋]
 ENDIF
 RESETCOLOR
 PRINTL
@@ -272,9 +288,11 @@ PRINTL
 ;-----------------------------------------------------------
 ;基礎変更
 ;ARG:0 キャラ登録番号
-;ARG:1 0=体力減少, 1=体力増加, 2=気力減少, 3=気力増加
+;ARG:1 0=体力減少, 1=体力増加, 2=気力減少, 3=気力増加,
+;4=体力大減少, 5=体力大増加, 6=気力大減少, 7=気力大増加 (Debug)
 ;-----------------------------------------------------------
-@CUSTOM_BASE(ARG, ARG:1)
+@CUSTOM_BASE(ARG, ARG:1, DEBUG = 0)
+#DIM DEBUG
 SELECTCASE ARG:1
 	CASE 0
 		MAXBASE:ARG:体力 -= 100
@@ -285,21 +303,40 @@ SELECTCASE ARG:1
 	CASE 3
 		MAXBASE:ARG:気力 += 100
 	CASE 4
+		MAXBASE:ARG:体力 -= 500
+	CASE 5
+		MAXBASE:ARG:体力 += 500
+	CASE 6
+		MAXBASE:ARG:気力 -= 500
+	CASE 7
+		MAXBASE:ARG:気力 += 500
 ENDSELECT
-MAXBASE:ARG:体力 = LIMIT(MAXBASE:ARG:体力, 1000, 2500)
+
+IF DEBUG
+	MAXBASE:ARG:体力 = LIMIT(MAXBASE:ARG:体力, 1000, 10000)
+ELSE
+	MAXBASE:ARG:体力 = LIMIT(MAXBASE:ARG:体力, 1000, 2500)
+ENDIF
 BASE:ARG:体力 = MAXBASE:ARG:体力
-MAXBASE:ARG:気力 = LIMIT(MAXBASE:ARG:気力, 1000, 2500)
+
+IF DEBUG
+	MAXBASE:ARG:気力 = LIMIT(MAXBASE:ARG:気力, 1000, 10000)
+ELSE
+	MAXBASE:ARG:気力 = LIMIT(MAXBASE:ARG:気力, 1000, 2500)
+ENDIF
 BASE:ARG:気力 = MAXBASE:ARG:気力
 
 ;-----------------------------------------------------------
 ;メニュー呼び出し
 ;-----------------------------------------------------------
-@CUSTOM_MENU(ARGS, ARG)
+@CUSTOM_MENU(ARGS, ARG, DEBUG = 0)
 #DIM CURRENTLINE
+#DIM DEBUG
+
 CURRENTLINE = LINECOUNT
 PRINTL
 PRINTL
-CALLFORM CUSTOM_%ARGS%_MENU(ARG)
+CALLFORM CUSTOM_%ARGS%_MENU(ARG, DEBUG)
 RESETCOLOR
 PRINTL
 PRINTL
@@ -308,28 +345,31 @@ PRINTL
 INPUT
 SIF RESULT == 9999
 	RETURN
-CALLFORM CUSTOM_%ARGS%(RESULT, ARG)
+CALLFORM CUSTOM_%ARGS%(RESULT, ARG, DEBUG)
 CLEARLINE LINECOUNT - CURRENTLINE
 RESTART
 
 ;-----------------------------------------------------------
 ;能力変更
 ;-----------------------------------------------------------
-@CUSTOM_ABL_MENU(ARG)
+@CUSTOM_ABL_MENU(ARG, DEBUG = 0)
+#DIM DEBUG
 LOCAL:1 = 0
-FOR LOCAL,0,50
-	SIF CUSTOM_選べない能力(LOCAL, ARG)
+
+PRINTFORML 変更したい能力をクリックして目標レベルを直接入力するか、ボタンをクリックしてください
+FOR LOCAL,0,59
+	SIF CUSTOM_選べない能力(LOCAL, ARG, DEBUG)
 		CONTINUE
-	PRINTFORM %ABLNAME:LOCAL,12%:{ABL:ARG:LOCAL,5,LEFT} 
+	PRINTBUTTON @"%ABLNAME:LOCAL,12%: {ABL:ARG:LOCAL,6,LEFT}", LOCAL
 	IF ABL:ARG:LOCAL != 0
-		PRINTBUTTON "[－]", LOCAL * 2
+		PRINTBUTTON "[－]", 200 + (LOCAL * 2)
 	ELSE
 		SETCOLOR 0x969696
 		PRINT [－]
 		RESETCOLOR
 	ENDIF
-	IF ABL:ARG:LOCAL != 2
-		PRINTBUTTON "[＋]", LOCAL * 2 + 1
+	IF (((LOCAL < 40 && ABL:ARG:LOCAL != 99) || (LOCAL >= 40 && ABL:ARG:LOCAL != 6)) && DEBUG) || (ABL:ARG:LOCAL != 2 && !DEBUG)
+		PRINTBUTTON "[＋]", 200 + (LOCAL * 2 + 1)
 	ELSE
 		SETCOLOR 0x969696
 		PRINT [＋]
@@ -342,26 +382,58 @@ NEXT
 
 ;-----------------------------------------------------------
 ;-----------------------------------------------------------
-@CUSTOM_ABL(ARG, ARG:1)
-	LOCAL = ARG / 2
-;例外処理
-SIF CUSTOM_選べない能力(LOCAL, ARG:1)
-	RETURN 0
-;増減と正常化
-;奇数(+)
-IF (ARG) % 2
-	ABL:(ARG:1):LOCAL ++
-;偶数(-)
+@CUSTOM_ABL(ARG, ARG:1, DEBUG = 0)
+#DIM DEBUG
+#DIM MAX_ABL
+#DIM TARGET_ABL
+#DIM DYNAMIC DIRECT_INPUT_MODE
+
+IF ARG < 200
+	TARGET_ABL = ARG
+	DIRECT_INPUT_MODE = 1
 ELSE
-	ABL:(ARG:1):LOCAL --
+	TARGET_ABL = (ARG - 200) / 2
 ENDIF
-ABL:(ARG:1):LOCAL = LIMIT(ABL:(ARG:1):LOCAL, 0, 2)
+;例外処理
+SIF CUSTOM_選べない能力(TARGET_ABL, ARG:1, DEBUG)
+	RETURN 0
+
+IF DEBUG
+	IF TARGET_ABL < 40
+		MAX_ABL = 99
+	ELSE
+		MAX_ABL = 6
+	ENDIF
+ELSE
+	MAX_ABL = 2
+ENDIF
+
+IF DIRECT_INPUT_MODE
+	PRINTFORML %ABLNAME:TARGET_ABL%のレベルを入力してください (範囲: 0～{MAX_ABL})
+	INPUT
+	ABL:(ARG:1):TARGET_ABL = RESULT
+ELSE
+	;増減と正常化
+	;奇数(+)
+	IF ARG % 2
+		ABL:(ARG:1):TARGET_ABL ++
+	;偶数(-)
+	ELSE
+		ABL:(ARG:1):TARGET_ABL --
+	ENDIF
+ENDIF
+
+
+ABL:(ARG:1):TARGET_ABL = LIMIT(ABL:(ARG:1):TARGET_ABL, 0, MAX_ABL)
+
 RETURN 1
 
 ;-----------------------------------------------------------
 ;-----------------------------------------------------------
-@CUSTOM_選べない能力(argAbl, ARG)
+@CUSTOM_選べない能力(argAbl, ARG, DEBUG = 0)
 #DIM argAbl
+#DIM DEBUG
+
 #FUNCTION
 ;個別処理
 SELECTCASE ABLNAME:argAbl
@@ -379,29 +451,32 @@ SELECTCASE ABLNAME:argAbl
 		SIF TALENT:ARG:2 & 1
 			RETURNF 1
 ENDSELECT
-;汎用処理
-SELECTCASE argAbl
-	;中毒関係
-	CASE 30 TO 39
-		RETURNF 1
-	;生活系
-	CASE 40 TO 49
-		RETURNF 1
-	;性技
-	CASE 50 TO 59
-		RETURNF 1
-ENDSELECT
+IF !DEBUG
+	;汎用処理
+	SELECTCASE argAbl
+		;中毒関係
+		CASE 30 TO 39
+			RETURNF 1
+		;生活系
+		CASE 40 TO 49
+			RETURNF 1
+		;性技
+		CASE 50 TO 59
+			RETURNF 1
+	ENDSELECT
+ENDIF
 RETURNF 0
 
 ;-----------------------------------------------------------
 ;素質変更
 ;-----------------------------------------------------------
-@CUSTOM_TALENT_MENU(ARG)
+@CUSTOM_TALENT_MENU(ARG, DEBUG = 0)
+#DIM DEBUG
 VARSET LOCAL
 FOR LOCAL, 0, 200
-	IF CUSTOM_選べない素質(LOCAL, ARG) == 1
+	IF CUSTOM_選べない素質(LOCAL, ARG, DEBUG) == 1
 		CONTINUE
-	ELSEIF CUSTOM_選べない素質(LOCAL, ARG) == 2
+	ELSEIF CUSTOM_選べない素質(LOCAL, ARG, DEBUG) == 2
 		;表示はさせる
 		SETCOLOR 50, 50, 50
 		LOCALS = [{LOCAL,3}]%TALENTNAME:LOCAL%
@@ -412,7 +487,9 @@ FOR LOCAL, 0, 200
 	;TALENT.CSVに登録されていない
 	CASE ""
 		CONTINUE
-	CASE "氷精", "人間", "妖怪", "神霊", "幽霊", "人形", "人妻" ;exceptions for listing
+	CASE "氷精", "人間", "妖怪", "神霊", "幽霊", "人形", "人妻"
+		GOTO LIST
+	CASE "動物耳"
 		GOTO LIST
 	;オンオフ型の素質(TALENTNAMEと素質表示が一致)
 	CASE GET_TALENTNAME(LOCAL,1)
@@ -449,7 +526,7 @@ FOR LOCAL, 0, 200
 		PRINTL 
 		PRINT   
 	ENDIF
-	IF CUSTOM_選べない素質(LOCAL, ARG) == 2
+	IF CUSTOM_選べない素質(LOCAL, ARG, DEBUG) == 2
 		PRINTPLAINFORM %LOCALS, 30, LEFT%
 	ELSE
 		PRINTFORM %LOCALS, 30, LEFT%
@@ -458,19 +535,22 @@ FOR LOCAL, 0, 200
 NEXT
 
 ;-----------------------------------------------------------
-@CUSTOM_TALENT(inputed, chara)
+@CUSTOM_TALENT(inputed, chara, DEBUG = 0)
 #DIM inputed
 #DIM chara
-SIF inputed < 0|| inputed > 500
+#DIM DEBUG
+#DIM RACE_COUNT
+
+SIF inputed < 0 || inputed > 500
 	RETURN 0
 SIF TALENTNAME:inputed == ""
 	RETURN 0
-SIF CUSTOM_選べない素質(inputed, chara)
+SIF CUSTOM_選べない素質(inputed, chara, DEBUG)
 	RETURN 0
+
 SELECTCASE TALENTNAME:inputed
-	;addition custom code, but this looks like it should be on JP as well
-	CASE "氷精" ;female only for yuki onna
-		IF !GETBIT(TALENT:CHARA:性別, 0)
+	CASE "氷精"
+		IF !IS_FEMALE(CHARA)
 			TALENT:chara:inputed = !TALENT:chara:inputed
 		ELSE
 			IF TALENT:chara:inputed == 2
@@ -479,88 +559,59 @@ SELECTCASE TALENTNAME:inputed
 				TALENT:chara:inputed ++
 			ENDIF
 		ENDIF
-	CASE "人間" ;button handling
+	CASE "人間"
 		IF TALENT:chara:inputed == 6
 			TALENT:chara:inputed = 0
 		ELSE
 			TALENT:chara:inputed ++
 		ENDIF
-	CASE "人妻" ;button handling
-		IF TALENT:chara:inputed == 2
-			TALENT:chara:inputed = 0
-		ELSE
-			TALENT:chara:inputed ++
-		ENDIF
-	CASE "幽霊" ;button handling
+	CASE "幽霊"
 		IF TALENT:chara:inputed == 4
 			TALENT:chara:inputed = 0
 		ELSE
 			TALENT:chara:inputed ++
 		ENDIF
-	CASE "妖怪" ;skip vampire, skip angel
-		IF TALENT:chara:inputed == 2
-			TALENT:chara:inputed = 4
-		ELSEIF TALENT:chara:inputed == 11
-			TALENT:chara:inputed = 0
-			;TALENT:chara:inputed = 90
-		ELSE
-			TALENT:chara:inputed ++
-		ENDIF
-	CASE "神霊" ;skip enma
-		IF TALENT:chara:inputed == 2
+	CASE "妖怪"
+		IF TALENT:chara:inputed == 12
 			TALENT:chara:inputed = 0
 		ELSE
 			TALENT:chara:inputed ++
 		ENDIF
-	CASE "人形" ;skip puppet maiden
+	CASE "神霊"
+		IF TALENT:chara:inputed == 3
+			TALENT:chara:inputed = 0
+		ELSE
+			TALENT:chara:inputed ++
+		ENDIF
+	CASE "人形"
 		IF TALENT:chara:inputed == 5
 			TALENT:chara:inputed = 0
 		ELSE
 			TALENT:chara:inputed ++
 		ENDIF
-	CASE "追加種族" ;female only for shrine maiden/maid, skip hourai
-		IF TALENT:chara:inputed == 0 && !GETBIT(TALENT:CHARA:性別, 0)
+	CASE "追加種族"
+		IF TALENT:chara:inputed == 0 && !IS_FEMALE(CHARA)
 			TALENT:chara:inputed = 2
-		ELSEIF TALENT:chara:inputed == 2 && !GETBIT(TALENT:CHARA:性別, 0)
+		ELSEIF TALENT:chara:inputed == 2 && !IS_FEMALE(CHARA)
 			TALENT:chara:inputed = 0
 		ELSEIF TALENT:chara:inputed == 3
 			TALENT:chara:inputed = 0
 		ELSE
 			TALENT:chara:inputed ++
 		ENDIF
-	CASE "人形" ;skip puppet maiden
-		IF TALENT:chara:inputed == 5
-			TALENT:chara:inputed = 0
-		ELSE
-			TALENT:chara:inputed ++
-		ENDIF
-	CASE "追加種族" ;female only for shrine maiden/maiden, skip hourai
-		IF TALENT:chara:inputed == 0 && !GETBIT(TALENT:CHARA:性別, 0)
-			TALENT:chara:inputed = 2
-		ELSEIF TALENT:chara:inputed == 2 && !GETBIT(TALENT:CHARA:性別, 0)
-			TALENT:chara:inputed = 0
-		ELSEIF TALENT:chara:inputed == 3
-			TALENT:chara:inputed = 0
-		ELSE
-			TALENT:chara:inputed ++
-		ENDIF
-	;----------------------------
 
-	;Bugfix, special handling of virginity
 	CASE "処女"
 		IF TALENT:chara:処女 == 1
 			TALENT:chara:処女 = 0
 		ELSE
 			TALENT:chara:処女++
 		ENDIF
-	;Bugfix, special handling of m sensitivity
 	CASE "Ｍ感度"
 		IF TALENT:chara:Ｍ感度 == 1
 			TALENT:chara:Ｍ感度 = -1
 		ELSE
 			TALENT:chara:Ｍ感度++
 		ENDIF
-	;Bugfix, special handling of animal ears
 	CASE "動物耳"
 		IF TALENT:chara:動物耳 == 4
 			TALENT:chara:動物耳 = 0
@@ -620,28 +671,33 @@ SELECTCASE TALENTNAME:inputed
 ENDSELECT
 
 ;-----------------------------------------------------------
-@CUSTOM_選べない素質(ARG, CHARA)
+@CUSTOM_選べない素質(ARG, CHARA, DEBUG = 0)
 #FUNCTION
 #DIM CHARA
+#DIM DEBUG
+
 ;RETURNF 2は表示はさせるもの
 SELECTCASE ARG
-	CASE 164,166,190,191,192,193,194,195,196,197 ;allow racial talents (some)
-		SIF !FLAG:周回数 ;ng+ only
+	;変化
+	CASE 139
+		RETURNF 1
+
+	;氷精, 半白澤, 人間, 妖怪, 妖精, 神霊, 幽霊, 付喪神, 人形, 追加種族
+	CASE 164,166,190,191,192,193,194,195,196,197
+		SIF DEBUG
+			RETURNF 0
+		SIF !FLAG:周回数 && CHARA == MASTER
 			RETURNF 2
-		RETURNF 0
-	CASE 198 ;female only
-		SIF !FLAG:周回数 ;ng+ only
-			RETURNF 2
-		SIF !GETBIT(TALENT:CHARA:性別, 0)
-			RETURNF 2
+		SIF CHARA != MASTER
+			RETURNF 1
 		RETURNF 0
 
-	;skip logging, 46
+	;伐採Lv
 	CASE 46
 		RETURNF 1
 		
 	;劣情察知～,ボーナス素質および特殊陥落,種族,孕ませ系
-	CASE IS >=157
+	CASE IS >= 157
 		RETURNF 1
 	;あなたは選べない１
 	CASE GETNUM(TALENT, "習得速度") TO GETNUM(TALENT, "針さばき"), GETNUM(TALENT, "薬毒耐性"), GETNUM(TALENT, "即落ち"), GETNUM(TALENT, "盲信"), GETNUM(TALENT, "小悪魔")
@@ -655,11 +711,11 @@ SELECTCASE ARG
 	CASE GETNUM(TALENT, "母乳体質"), GETNUM(TALENT, "妊娠願望") 
 		SIF CHARA == NO:MASTER
 			RETURNF 1
-		SIF !GETBIT(TALENT:CHARA:性別, 0)
+		SIF !IS_FEMALE(CHARA)
 			RETURNF 2
 	;女性器がないと選べない
 	CASE GETNUM(TALENT, "処女"), GETNUM(TALENT, "ヤリマン"), GETNUM(TALENT, "Ｖ感度"), GETNUM(TALENT, "バストサイズ")
-		SIF !GETBIT(TALENT:CHARA:性別, 0)
+		SIF !IS_FEMALE(CHARA)
 			RETURNF 2
 	;男性器がないと選べない
 	CASE GETNUM(TALENT, "非童貞")
@@ -684,7 +740,7 @@ SELECTCASE ARG
 		RETURNF 1
 	;女性器があって幼児か幼稚がないと選べない
 	CASE GETNUM(TALENT, "初潮")
-		SIF !GETBIT(TALENT:CHARA:性別, 0)
+		SIF !IS_FEMALE(CHARA)
 			RETURNF 2
 		SIF !TALENT:CHARA:幼児／幼児退行 && !TALENT:CHARA:幼稚
 			RETURNF 2
@@ -694,7 +750,8 @@ RETURNF 0
 ;-----------------------------------------------------------
 ;経験変更
 ;-----------------------------------------------------------
-@CUSTOM_EXP_MENU(ARG)
+@CUSTOM_EXP_MENU(ARG, DEBUG = 0)
+#DIM DEBUG
 VARSET LOCAL
 FOR LOCAL,0,100
 	SIF CUSTOM_選べない経験(LOCAL, ARG)
@@ -706,10 +763,11 @@ FOR LOCAL,0,100
 NEXT
 
 ;-----------------------------------------------------------
-@CUSTOM_EXP(argExp, argChara)
+@CUSTOM_EXP(argExp, argChara, DEBUG = 0)
 #DIM argExp
 #DIM argChara
-SIF CUSTOM_選べない経験(argExp, argChara)
+#DIM DEBUG
+SIF CUSTOM_選べない経験(argExp, argChara, DEBUG)
 	RETURN 0
 PRINTFORM %EXPNAME:argExp%を入力してください    (0-30)  
 	PRINTBUTTON "[キャンセル]",-1
@@ -723,10 +781,11 @@ EXP:argChara:argExp = LIMIT(EXP:argChara:argExp, 0, 30)
 RETURN 1
 
 ;-----------------------------------------------------------
-@CUSTOM_選べない経験(argExp, argChara)
+@CUSTOM_選べない経験(argExp, argChara, DEBUG = 0)
 #FUNCTION
 #DIM argExp
 #DIM argChara
+#DIM DEBUG
 SELECTCASE EXPNAME:argExp
 	CASE "", "肛射経験", "膣射経験"
 		RETURNF 1
