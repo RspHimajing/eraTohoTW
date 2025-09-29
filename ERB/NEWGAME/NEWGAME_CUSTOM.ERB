@@ -767,9 +767,14 @@ NEXT
 #DIM argExp
 #DIM argChara
 #DIM DEBUG
+#DIM MAX_EXP
+
 SIF CUSTOM_選べない経験(argExp, argChara, DEBUG)
 	RETURN 0
-PRINTFORM %EXPNAME:argExp%を入力してください    (0-30)  
+MAX_EXP = 30
+SIF DEBUG
+	MAX_EXP = 9999
+PRINTFORM %EXPNAME:argExp%を入力してください    (0-{MAX_EXP})  
 	PRINTBUTTON "[キャンセル]",-1
 	PRINTL   [ 0]  [ 1]  [ 5]  [10]  [20]  [30]
 	PRINTL
@@ -777,7 +782,7 @@ INPUT
 SIF RESULT < 0
 	RETURN 0
 EXP:argChara:argExp = RESULT
-EXP:argChara:argExp = LIMIT(EXP:argChara:argExp, 0, 30)
+EXP:argChara:argExp = LIMIT(EXP:argChara:argExp, 0, MAX_EXP)
 RETURN 1
 
 ;-----------------------------------------------------------
@@ -786,6 +791,10 @@ RETURN 1
 #DIM argExp
 #DIM argChara
 #DIM DEBUG
+
+SIF DEBUG
+	RETURNF 0
+
 SELECTCASE EXPNAME:argExp
 	CASE "", "肛射経験", "膣射経験"
 		RETURNF 1
