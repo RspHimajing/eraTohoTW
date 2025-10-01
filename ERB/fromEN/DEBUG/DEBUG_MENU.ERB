@@ -1,0 +1,1113 @@
+;-------------------------------------------------
+;Debug menu
+;-------------------------------------------------
+@DEBUG_MENU
+#DIM nLineCnt_Head
+
+VARSET LOCAL
+DEBUG_Target = TARGET
+DRAWLINE
+PRINTL 
+
+nLineCnt_Head = LINECOUNT
+REDRAW 0
+DO
+	SIF LINECOUNT - nLineCnt_Head > 0
+		CLEARLINE LINECOUNT - nLineCnt_Head
+
+	CALL DEBUG_MENU_STATE
+	SELECTCASE RESULT
+		CASE 0
+			RETURN
+	CASEELSE
+	ENDSELECT
+LOOP 1
+
+;==========================================================================
+;General
+;==========================================================================
+@DEBUG_MENU_PAGE_0
+#DIMS DebugHeader,1000
+#DIMS DebugName,1000
+#DIMS DebugDescription,1000
+VARSET DebugName
+
+
+DebugName:100 '= @"(HESOYAM)"
+DebugDescription:100 '= @"%CALLNAME:DEBUG_Target%の体力、気力%COND_STR("、精力", HAS_PENIS(DEBUG_Target))%を最大化"
+DebugName:101 '= @"(TP)"
+DebugDescription:101 '= @"%CALLNAME:DEBUG_Target%を呼び寄せる"
+
+DebugName:103 '= @"(PantsuGet)"
+DebugDescription:103 '= @"%CALLNAME:DEBUG_Target%の下着を奪う"
+
+DebugName:104 '= @"(CalmMe)"
+DebugDescription:104 '= @"%CALLNAME:DEBUG_Target%の全ての反発刻印と怒りを消去"
+
+DebugName:105 '= @"%CALLNAME:DEBUG_Target%を怒らせる"
+
+DebugName:107 '= @"(BreakTime)"
+DebugDescription:107 '= @"%CALLNAME:DEBUG_Target%の仕事を中断させる"
+
+DebugName:108 '= @"(DATEME)"
+DebugDescription:108 '= @"%CALLNAME:DEBUG_Target%を従わせる"
+
+DebugName:109 '= @"(DEBUG_DIARY)"
+DebugDescription:109 '= @"%CALLNAME:DEBUG_Target%の日記を読む"
+
+DebugHeader:600 '= @"Requests"
+DebugName:600 '= @"(DEBUG_IRAI_HAPPEN)"
+DebugDescription:600 '= @"依頼を発生させる"
+
+DebugHeader:700 '= "Disabling"
+IF !CFLAG:DEBUG_Target:313
+	DebugName:795 '= @"(Go2Sleep)"
+	DebugDescription:795 '= @"%CALLNAME:DEBUG_Target%を眠らせる"
+ELSE
+	DebugName:796 '= @"(WakeUp)"
+	DebugDescription:796 '= @"%CALLNAME:DEBUG_Target%を無理やり起こし、丸一日休みさせない"
+ENDIF
+DebugName:797 '= @"(WeakMe)"
+DebugDescription:797 '= @"%CALLNAME:DEBUG_Target%の体力を600に設定"
+DebugName:798 '= @"(BeGone)"
+DebugDescription:798 '= @"%CALLNAME:DEBUG_Target%をスキマ空間へ移動させる"
+
+DebugHeader:900 '= "Editing"
+DebugName:998 '= @"%CALLNAME:DEBUG_Target%を編集する"
+
+FOR LOCAL, 0, 1000
+	CALL PRINT_CUSTOM_DEBUG(LOCAL, DebugName:LOCAL, DebugHeader:LOCAL, DebugDescription:LOCAL)
+NEXT
+
+;==========================================================================
+;Heals the character
+;==========================================================================
+@DEBUG_MENU_RESULT_0_100
+CALL HESOYAM(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Teleports the character to your location
+;==========================================================================
+@DEBUG_MENU_RESULT_0_101
+CALL TP(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Takes panties
+;==========================================================================
+@DEBUG_MENU_RESULT_0_103
+TRYCALL PANTSUGET(DEBUG_Target)
+
+;==========================================================================
+;Removes hate marks and anger from the character
+;==========================================================================
+@DEBUG_MENU_RESULT_0_104
+CALL CALMME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Makes a character mad
+;==========================================================================
+@DEBUG_MENU_RESULT_0_105
+TALENT:DEBUG_Target:機嫌 = -1
+RETURN 1
+
+;==========================================================================
+;Makes working characters not work
+;==========================================================================
+@DEBUG_MENU_RESULT_0_107
+CALL BreakTime(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Puts the character on a date
+;==========================================================================
+@DEBUG_MENU_RESULT_0_108
+CALL DATEME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Allows you to view a character's diary
+;==========================================================================
+@DEBUG_MENU_RESULT_0_109
+CALL DEBUG_DIARY(DEBUG_Target)
+
+;==========================================================================
+;Forces a character to go out to your home
+;==========================================================================
+@DEBUG_MENU_RESULT_0_110
+#DIM C_ID
+
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+FOR LOCAL,0,CHARANUM
+	C_ID = SHAFFLE_ARRAY:LOCAL
+	SIF C_ID == MASTER ;you
+		CONTINUE
+	SIF !VISIT(C_ID)   ;can't visit
+		CONTINUE
+	SIF !C_ID		   ;mc-tan
+		CONTINUE
+	SIF CFLAG:C_ID:出禁 ;ignore banned characters
+		CONTINUE
+	BREAK
+NEXT
+CALL TP(C_ID)
+CFLAG:C_ID:態度 = 3
+TRYCALL 主人公物件へ向かう(C_ID)
+LOOP_BREAK = 1
+
+;==========================================================================
+;Makes the character go to sleep
+;==========================================================================
+@DEBUG_MENU_RESULT_0_795
+CALL Go2Sleep(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Makes the character either wake up or go to sleep
+;==========================================================================
+@DEBUG_MENU_RESULT_0_796
+CALL WakeUp(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Sets the character STA to 100 above fainting threshold and removes their energy
+;==========================================================================
+@DEBUG_MENU_RESULT_0_797
+CALL WeakMe(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Banishes the character
+;==========================================================================
+@DEBUG_MENU_RESULT_0_798
+CALL BeGone(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Edit the character
+;==========================================================================
+@DEBUG_MENU_RESULT_0_998
+CALL CUSTOM_TERMINAL(DEBUG_Target, , 1)
+
+;==========================================================================
+;Make a request for the character
+;==========================================================================
+@DEBUG_MENU_RESULT_0_600
+#DIMS TEMP_NAME
+#DIM TEMP_ID
+CALL DEBUG_IRAI_HAPPEN(DEBUG_Target)
+
+;==========================================================================
+;Sexual Section
+;==========================================================================
+@DEBUG_MENU_PAGE_1
+#DIMS DebugHeader,1000
+#DIMS DebugName,1000
+#DIMS DebugDescription,1000
+VARSET DebugName
+
+DebugName:100 '= @"(WetMe)"
+DebugDescription:100 '= @"%CALLNAME:MASTER%%COND_STR(@"と%CALLNAME:DEBUG_Target%", !IS_MASTER(DEBUG_Target))%の潤滑をレベル5に設定"
+IF !IS_MASTER(DEBUG_Target)
+	DebugName:101 '= @"(PushMe)"
+	DebugDescription:101 '= @"%CALLNAME:DEBUG_Target%の欲情・ムード・溜まってる度を最大化し、9999欲情PALAMを付与、媚薬を付与、ディレイを解除"
+ENDIF
+DebugName:102 '= @"(MaxMe)"
+DebugDescription:102 '= @"%CALLNAME:DEBUG_Target%の能力と感度を最大にし、すべてのエロ素質を与え"
+IF !IS_MASTER(DEBUG_Target)
+	DebugName:103 '= @"(FallForMe)"
+	DebugDescription:103 '= @"%CALLNAME:DEBUG_Target%に%GET_TALENTNAME(3,1)%および1000愛情経験を与え"
+	DebugName:104 '= @"(HornyMe)"
+	DebugDescription:104 '= @"%CALLNAME:DEBUG_Target%の溜まってる度を編集する"
+	DebugName:105 '= @"(HeatMe)"
+	DebugDescription:105 '= @"%CALLNAME:DEBUG_Target%を発情させる"
+	DebugName:107 '= @"(MilkMe)"
+	DebugDescription:107 '= @"%CALLNAME:DEBUG_Target%を母乳体質にする"
+ENDIF
+
+IF HAS_PENIS(DEBUG_Target)
+	DebugName:108 '= @"(Ikisou)"
+	DebugDescription:108 '= @"%CALLNAME:DEBUG_Target%の射精を100\%に設定"
+ENDIF
+IF !HAS_PENIS(DEBUG_Target)
+	DebugName:109 '= @"(SET_FUTANARI)"
+	DebugDescription:109 '= @"%CALLNAME:DEBUG_Target%にペニスと1000精を与える"
+ENDIF
+IF IS_FUTA(DEBUG_Target)
+	DebugName:110 '= @"(UNSET_FUTANARI)"
+	DebugDescription:110 '= @"%CALLNAME:DEBUG_Target%のペニスを除去する"
+ENDIF
+
+DebugHeader:200 '= "Childcare"
+DebugName:200 '= @"(BIRTH)"
+DebugDescription:200 '= @"\@ PREGNANCY_NESTER(DEBUG_Target) ? %CALLNAME:DEBUG_Target%に卵を産ませる # %CALLNAME:DEBUG_Target%に出産させる\@"
+DebugName:201 '= @"%CALLNAME:DEBUG_Target%の生理周期を危険日に設定"
+DebugName:202 '= @"(ADD_WITH_CHILD)"
+DebugDescription:202 '= @"%CALLNAME:DEBUG_Target%を\@ PREGNANCY_NESTER(DEBUG_Target) ? 産卵させる # 妊娠させる \@"
+
+DebugHeader:400 '= @"Other"
+DebugName:400 '= @"(FemurBreaker)"
+DebugDescription:400 '= @"%CALLNAME:DEBUG_Target%に全ての性感帯から快感を与える"
+
+
+FOR LOCAL, 0, 1000
+	CALL PRINT_CUSTOM_DEBUG(LOCAL, DebugName:LOCAL, DebugHeader:LOCAL, DebugDescription:LOCAL)
+NEXT
+
+;==========================================================================
+;Sets lubrication of Player and Target to level 5
+;==========================================================================
+@DEBUG_MENU_RESULT_1_100
+CALL WETME(MASTER)
+CALL WETME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;100% sexual frustration
+;==========================================================================
+@DEBUG_MENU_RESULT_1_101
+CALL PUSHME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Gives maxed out stats
+;==========================================================================
+@DEBUG_MENU_RESULT_1_102
+CALL MAXME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Gives the character [恋慕]
+;==========================================================================
+@DEBUG_MENU_RESULT_1_103
+CALL FALLFORME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Makes the character horny
+;==========================================================================
+@DEBUG_MENU_RESULT_1_104
+#DIM DM_STATS,2
+
+DO
+PRINTFORML 溜まってる度を入力してください（%CALLNAME:DEBUG_Target%現在の：%DIGIT_GROUP(CFLAG:DEBUG_Target:溜まってる度)%）
+	PRINTBUTTON @"%DIGIT_GROUP(0)%",0
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(333)%",1
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(500)%",2
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(750)%",3
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(900)%",4
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(1000)%",5
+	PRINTL
+
+	SIF DM_STATS:1
+		SETCOLOR C_AQUA
+	PRINTFORML [-2] - 他のキャラクター全員にも適用
+	RESETCOLOR
+		PRINTL
+	PRINTFORML [-1] - %CALLNAME:DEBUG_Target%に適用
+	PRINTFORML [-99] - 戻る
+	INPUT
+	SELECTCASE RESULT
+	CASE -99
+		RETURN
+	CASE -1
+		BREAK
+	CASE -2
+		DM_STATS:1 = !DM_STATS:1
+	CASEELSE
+		DM_STATS = RESULT
+	ENDSELECT
+LOOP 1
+CALL HornyMe(DM_STATS:1 == 1 ? -2 # DEBUG_Target,DM_STATS)
+
+;==========================================================================
+;Gives the target [In Heat] status
+;==========================================================================
+@DEBUG_MENU_RESULT_1_105
+CALL HEATME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Makes the character lactate
+;==========================================================================
+@DEBUG_MENU_RESULT_1_107
+CALL MILKME(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;100% EJAC command
+;==========================================================================
+@DEBUG_MENU_RESULT_1_108
+CALL IKISOU(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Gives the character a penis
+;==========================================================================
+@DEBUG_MENU_RESULT_1_109
+CALL SET_FUTANARI(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Remove a character's penis
+;==========================================================================
+@DEBUG_MENU_RESULT_1_110
+CALL UNSET_FUTANARI(DEBUG_Target)
+RETURN 1
+
+
+;==========================================================================
+;Makes a character give birth
+;==========================================================================
+@DEBUG_MENU_RESULT_1_200
+FOR LOCAL,1,MAXCHILD
+		;Advance the current litter to the birth stage so that all of them are born together.
+	SIF !PregnancyProgress:DEBUG_Target:LOCAL
+		BREAK
+	SIF PregnancyProgress:DEBUG_Target:LOCAL != PregnancyProgress:DEBUG_Target:0
+		BREAK
+	PregnancyProgress:DEBUG_Target:LOCAL = 101
+NEXT
+CALL Birth(DEBUG_Target)
+
+;==========================================================================
+;Sets a character's menstrual cycle to a dangerous day
+;==========================================================================
+@DEBUG_MENU_RESULT_1_201
+CALL DangerMe(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Makes a character pregnant
+;==========================================================================
+@DEBUG_MENU_RESULT_1_202
+#DIM DM_STATS,2
+SIF !DM_STATS:0
+	DM_STATS:0 = -1
+SIF !DM_STATS:1
+	DM_STATS:1 = 1
+DO
+	PRINTL
+	CALL D_LINE
+	PRINTL
+	PRINTFORML 子供の人数を入力してください（現在\@ DM_STATS:0 == -1 ? 妊娠タイプに依存 # {DM_STATS:0} \@）
+	PRINTBUTTON @"1",1
+	PRINTL
+	PRINTBUTTON @"2",2
+	PRINTL
+	PRINTBUTTON @"3",3
+	PRINTL
+	PRINTBUTTON @"4",4
+	PRINTL
+	PRINTBUTTON @"5",5
+	PRINTL
+	PRINTBUTTON @"6",6
+	PRINTL
+	PRINTL
+	PRINTFORML [-1] - 妊娠タイプに従う
+	PRINTL
+	PRINTL
+	PRINTFORML [-2] - 次へ
+	PRINTL
+	PRINTFORML [-99] - 戻る
+	INPUT
+	SELECTCASE RESULT
+		CASE -99
+			RETURN
+		CASE -2
+			BREAK
+		CASE -1
+			DM_STATS:0 = RESULT
+		CASE IS < 1
+			CONTINUE
+		CASEELSE
+			DM_STATS:0 = RESULT
+	ENDSELECT
+LOOP 1
+DO
+	PRINTL
+	CALL D_LINE
+	PRINTL
+	PRINTFORML 妊娠段階を入力してください（現在{DM_STATS:1}）
+	PRINTBUTTON @"1 (受精)",1
+	PRINTL
+	PRINTBUTTON @"20 (自覚)",20
+	PRINTL
+	PRINTBUTTON @"30 (安定期上)",30
+	PRINTL
+	PRINTBUTTON @"40 (安定期下)", 40
+	PRINTL
+	PRINTBUTTON @"60 (母乳)",60
+	PRINTL
+	PRINTBUTTON @"70 (出産間近)",70
+	PRINTL
+	PRINTBUTTON @"100 (出産)",100
+	PRINTL
+	PRINTL
+	PRINTFORML [-1] - 次へ
+	PRINTL
+	PRINTFORML [-99] - 戻る
+	INPUT
+	SELECTCASE RESULT
+		CASE -99
+			RETURN
+		CASE -1
+			BREAK
+		CASE IS < 1
+			CONTINUE
+		CASEELSE
+			DM_STATS:1 = RESULT
+	ENDSELECT
+LOOP 1
+CALL ADD_WITH_CHILD(DEBUG_Target,DM_STATS:0,DM_STATS:1)
+SIF RESULT
+	CALL PERCIEVE(DEBUG_Target)
+
+;==========================================================================
+;100% EJAC command
+;==========================================================================
+@DEBUG_MENU_RESULT_1_300
+CALL IKISOU(DEBUG_Target)
+RETURN 1
+
+;==========================================================================
+;Give pleasure
+;==========================================================================
+@DEBUG_MENU_RESULT_1_400
+DO
+	PRINTL
+	CALL D_LINE
+	PRINTL
+	PRINTFORML 付与する快感を入力してください（現在：%DIGIT_GROUP(LOCAL)%）
+	PRINTBUTTON @"%DIGIT_GROUP(0)%",0
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(10000)%",10000
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(20000)%",20000
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(30000)%",30000
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(50000)%",50000
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(100000)%",100000
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(2147483647)%",2147483647
+	PRINTL					
+	PRINTL
+	PRINTFORML [-1] - Start!
+	INPUT
+	SELECTCASE RESULT
+	CASE -1
+		BREAK
+	CASEELSE
+		LOCAL = RESULT
+	ENDSELECT
+LOOP 1
+CALL FEMURBREAKER(DEBUG_Target,LOCAL)
+
+;==========================================================================
+;Item spawning section
+;==========================================================================
+@DEBUG_MENU_PAGE_2
+#DIMS DebugHeader,1000
+#DIMS DebugName,1000
+#DIMS DebugDescription,1000
+VARSET DebugName
+
+PRINTFORML 以下のオプションを使用すると、各カテゴリのアイテムを{所持数制限}個入手できます
+PRINTL
+DebugHeader:100 '= @"Item"
+DebugName:100 '= @"酒"
+DebugName:101 '= @"性に関する"
+DebugName:102 '= @"種"
+DebugName:103 '= @"食べ物"
+DebugName:104 '= @"野菜"
+DebugName:105 '= @"薬品"
+DebugName:106 '= @"罠と肉"
+DebugName:107 '= @"素材"
+DebugName:108 '= @"スペルカード"
+DebugName:110 '= @"特定"
+DebugHeader:200 '= @"Other"
+DebugName:200 '= @"現金"
+DebugName:201 '= @"カリスマ"
+DebugName:202 '= @"パンツ"
+DebugName:203 '= @"実績解除（デバッグ）"
+
+FOR LOCAL, 0, 1000
+	CALL PRINT_CUSTOM_DEBUG(LOCAL, DebugName:LOCAL, DebugHeader:LOCAL, DebugDescription:LOCAL)
+NEXT
+
+;==========================================================================
+;Gives all alcohol
+;==========================================================================
+@DEBUG_MENU_RESULT_2_100
+FOR LOCAL, 1, OBJ_ID_LAST
+	IF GET_INT(0, "酒データ", LOCAL, "酒気増加量") > 0
+		CALL GET_ITEM(GET_STR(0, "酒データ", LOCAL, "名称"), 99, 1)
+	ENDIF
+NEXT
+WAIT
+
+;==========================================================================
+;Gives all sex items
+;==========================================================================
+@DEBUG_MENU_RESULT_2_101
+CALL GET_ITEM("ローション", 99, 1)
+CALL GET_ITEM("媚薬", 99, 1)
+CALL GET_ITEM("利尿剤", 99, 1)
+CALL GET_ITEM("コンドーム", 99, 1)
+CALL GET_ITEM("ピル", 99, 1)
+CALL GET_ITEM("排卵誘発剤", 99, 1)
+WAIT
+
+;==========================================================================
+;Gives all seeds
+;==========================================================================
+@DEBUG_MENU_RESULT_2_102
+CALL GET_ITEM("キャベツの苗", 99, 1)
+CALL GET_ITEM("イチゴの苗", 99, 1)
+CALL GET_ITEM("カブの苗", 99, 1)
+CALL GET_ITEM("キュウリの苗", 99, 1)
+CALL GET_ITEM("トマトの苗", 99, 1)
+CALL GET_ITEM("タマネギの苗", 99, 1)
+CALL GET_ITEM("スイカの苗", 99, 1)
+CALL GET_ITEM("ナスの苗", 99, 1)
+CALL GET_ITEM("イモの苗", 99, 1)
+CALL GET_ITEM("カボチャの苗", 99, 1)
+CALL GET_ITEM("ハクサイの苗", 99, 1)
+CALL GET_ITEM("ニンジンの苗", 99, 1)
+CALL GET_ITEM("ネギの苗", 99, 1)
+CALL GET_ITEM("ローターの苗", 99, 1)
+WAIT
+
+;==========================================================================
+;Gives all foods
+;==========================================================================
+@DEBUG_MENU_RESULT_2_103
+CALL GET_ITEM("安物食材", 99, 1)
+CALL GET_ITEM("上質食材", 99, 1)
+CALL GET_ITEM("高級食材", 99, 1)
+CALL GET_ITEM("甘味材", 99, 1)
+CALL GET_ITEM("栄養強化剤", 99, 1)
+WAIT
+
+;==========================================================================
+;Gives all vegetables
+;==========================================================================
+@DEBUG_MENU_RESULT_2_104
+CALL GET_ITEM("キャベツ", 99, 1)
+CALL GET_ITEM("イチゴ", 99, 1)
+CALL GET_ITEM("カブ", 99, 1)
+CALL GET_ITEM("キュウリ", 99, 1)
+CALL GET_ITEM("トマト", 99, 1)
+CALL GET_ITEM("タマネギ", 99, 1)
+CALL GET_ITEM("スイカ", 99, 1)
+CALL GET_ITEM("ナス", 99, 1)
+CALL GET_ITEM("イモ", 99, 1)
+CALL GET_ITEM("カボチャ", 99, 1)
+CALL GET_ITEM("ハクサイ", 99, 1)
+CALL GET_ITEM("ニンジン", 99, 1)
+CALL GET_ITEM("ネギ", 99, 1)
+WAIT
+
+;==========================================================================
+;Gives all medicine
+;==========================================================================
+@DEBUG_MENU_RESULT_2_105
+CALL GET_ITEM("惚れ薬", 99, 1)
+CALL GET_ITEM("スポーツドリンク", 99, 1)
+CALL GET_ITEM("睡眠薬", 99, 1)
+CALL GET_ITEM("青汁", 99, 1)
+CALL GET_ITEM("精力剤", 99, 1)
+CALL GET_ITEM("ギンギンＺ", 99, 1)
+CALL GET_ITEM("ギンギラギンＸ", 99, 1)
+CALL GET_ITEM("精力剤『天元凸破』", 99, 1)
+CALL GET_ITEM("ポーション", 99, 1)
+CALL GET_ITEM("マジックポーション", 99, 1)
+CALL GET_ITEM("破眠ポーション", 99, 1)
+CALL GET_ITEM("ウコンドリンク", 99, 1)
+CALL GET_ITEM("エリクサー", 99, 1)
+CALL GET_ITEM("仙丹", 99, 1)
+CALL GET_ITEM("一夜のクシナダ", 99, 1)
+CALL GET_ITEM("仙香玉兎", 99, 1)
+CALL GET_ITEM("国士無双の薬", 99, 1)
+CALL GET_ITEM("ガシングガーデン", 99, 1)
+CALL GET_ITEM("ポイズンボディ", 99, 1)
+CALL GET_ITEM("包帯", 99, 1)
+WAIT
+
+;==========================================================================
+;Gives all traps and meat
+;==========================================================================
+@DEBUG_MENU_RESULT_2_106
+CALL GET_ITEM("罠猟用品【小型】", 99, 1)
+CALL GET_ITEM("罠猟用品【中型】", 99, 1)
+CALL GET_ITEM("罠猟用品【大型】", 99, 1)
+CALL GET_ITEM("ヤマドリ", 99, 1)
+CALL GET_ITEM("獣肉", 99, 1)
+CALL GET_ITEM("鳥肉", 99, 1)
+CALL GET_ITEM("得体の知れない肉", 99, 1)
+CALL GET_ITEM("カエル", 99, 1)
+CALL GET_ITEM("魚", 99, 1)
+CALL GET_ITEM("うまい魚", 99, 1)
+WAIT
+
+;==========================================================================
+;Gives all materials
+;==========================================================================
+@DEBUG_MENU_RESULT_2_107
+CALL GET_ITEM("普通のキノコ", 99, 1)
+CALL GET_ITEM("毒キノコ", 99, 1)
+CALL GET_ITEM("ねばねばキノコ", 99, 1)
+CALL GET_ITEM("冬虫夏草", 99, 1)
+CALL GET_ITEM("やばいキノコ", 99, 1)
+CALL GET_ITEM("魔法のキノコ", 99, 1)
+CALL GET_ITEM("龍の爪", 99, 1)
+CALL GET_ITEM("薬草", 99, 1)
+CALL GET_ITEM("上薬草", 99, 1)
+CALL GET_ITEM("氷の鱗", 99, 1)
+CALL GET_ITEM("木材", 99, 1)
+CALL GET_ITEM("山菜", 99, 1)
+CALL GET_ITEM("毒草", 99, 1)
+CALL GET_ITEM("特薬草", 99, 1)
+CALL GET_ITEM("彼岸花", 99, 1)
+CALL GET_ITEM("雪の霊草", 99, 1)
+CALL GET_ITEM("山芋", 99, 1)
+CALL GET_ITEM("ウコン", 99, 1)
+CALL GET_ITEM("高麗人参", 99, 1)
+CALL GET_ITEM("苦い根っこ", 99, 1)
+CALL GET_ITEM("マンドラゴラ", 99, 1)
+CALL GET_ITEM("白い樹脂", 99, 1)
+CALL GET_ITEM("黄色い樹脂", 99, 1)
+CALL GET_ITEM("芳しい樹脂", 99, 1)
+CALL GET_ITEM("悪華の乳液", 99, 1)
+CALL GET_ITEM("竜血", 99, 1)
+CALL GET_ITEM("キイチゴ", 99, 1)
+CALL GET_ITEM("はちみつ", 99, 1)
+CALL GET_ITEM("アケビ", 99, 1)
+CALL GET_ITEM("たけのこ", 99, 1)
+CALL GET_ITEM("仙桃", 99, 1)
+CALL GET_ITEM("骨くず", 99, 1)
+CALL GET_ITEM("石膏", 99, 1)
+CALL GET_ITEM("滑石", 99, 1)
+CALL GET_ITEM("竜骨", 99, 1)
+CALL GET_ITEM("辰砂", 99, 1)
+CALL GET_ITEM("ふん", 99, 1)
+CALL GET_ITEM("湯の花", 99, 1)
+CALL GET_ITEM("彷徨う魂", 99, 1)
+CALL GET_ITEM("ダークマター", 99, 1)
+CALL GET_ITEM("蝦蟇の油", 99, 1)
+CALL GET_ITEM("魚粕", 99, 1)
+CALL GET_ITEM("龍涎香", 99, 1)
+CALL GET_ITEM("青竹", 99, 1)
+CALL GET_ITEM("香木", 99, 1)
+CALL GET_ITEM("龍珠", 99, 1)
+CALL GET_ITEM("肉骨粉", 99, 1)
+CALL GET_ITEM("もろみ(芋)", 99, 1)
+CALL GET_ITEM("熟成前フランボワーズ", 99, 1)
+CALL GET_ITEM("発酵した砂糖汁", 99, 1)
+CALL GET_ITEM("熟成前ラム", 99, 1)
+CALL GET_ITEM("熟成前ブランデー", 99, 1)
+CALL GET_ITEM("ヤマブドウ", 99, 1)
+CALL GET_ITEM("かびたブドウ", 99, 1)
+CALL GET_ITEM("草木灰", 99, 1)
+CALL GET_ITEM("ポマース", 99, 1)
+CALL GET_ITEM("携帯タコス", 99, 1)
+WAIT
+
+;==========================================================================
+;Gives all Spell Cards
+;==========================================================================
+@DEBUG_MENU_RESULT_2_108
+CALL GET_ITEM("パワフルドラッグ", 99, 1)
+CALL GET_ITEM("アイシクルボム", 99, 1)
+CALL GET_ITEM("太乙の火種", 99, 1)
+CALL GET_ITEM("魅惑のエサ", 99, 1)
+CALL GET_ITEM("賢者の石", 99, 1)
+CALL GET_ITEM("バレットゴーレム", 99, 1)
+CALL GET_ITEM("エピタフ", 99, 1)
+CALL GET_ITEM("キング・クリムゾン", 99, 1)
+WAIT
+
+;==========================================================================
+;Item picker
+;==========================================================================
+@DEBUG_MENU_RESULT_2_110
+#DIM DYNAMIC nLineCount
+#DIMS DYNAMIC RECEIVED_ITEMNAME
+
+nLineCount = LINECOUNT
+LOCALS:2 = 0
+
+$LOOP
+CLEARLINE LINECOUNT - nLineCount
+LOCAL:1 = 0
+FOR LOCAL:2,0,VARSIZE("ITEMNAME")
+	SIF ITEMNAME:(LOCAL:2) == ""
+		CONTINUE
+	IF LOCAL:1 % 4 == 0
+		PRINTL 
+		PRINT   
+	ENDIF
+	PRINTFORM %@"[{LOCAL:2}] %ITEMNAME:(LOCAL:2)%", 30, LEFT%%@"({ITEM:(LOCAL:2)})", 5, LEFT%
+	LOCAL:1 ++
+NEXT
+PRINTL
+DRAWLINE
+PRINTFORML [999] やめる
+SIF RECEIVED_ITEMNAME != ""
+	PRINTFORML アイテムを入手しました：%RECEIVED_ITEMNAME%
+INPUT
+IF RESULT != 999
+	IF STRLENS(ITEMNAME:RESULT)
+		RECEIVED_ITEMNAME '= @"%ITEMNAME:RESULT%"
+		CALL GET_ITEM(ITEMNAME:RESULT, 99, 3)
+		GOTO LOOP
+	ENDIF
+ENDIF
+
+;==========================================================================
+;Set money
+;==========================================================================
+@DEBUG_MENU_RESULT_2_200
+#DIM DYNAMIC nLineCount
+
+nLineCount = LINECOUNT
+
+$LOOP
+CLEARLINE LINECOUNT - nLineCount
+PRINTL
+PRINTFORML 希望する所持金を入力してください（現在の所持金：%金額表示(MONEY)%）
+PRINTFORML [-99]　戻る
+INPUT
+IF RESULT == -99
+	RETURN
+ELSEIF RESULT < 0
+	PRINTFORML 悪いけど、負債はよくないぞ
+	GOTO LOOP
+ELSE
+	MONEY = RESULT
+ENDIF
+
+;==========================================================================
+;Set charisma
+;==========================================================================
+@DEBUG_MENU_RESULT_2_201
+#DIM DYNAMIC nLineCount
+
+nLineCount = LINECOUNT
+
+$LOOP
+CLEARLINE LINECOUNT - nLineCount
+PRINTL
+PRINTFORML 希望するカリスマを入力してください（現在の所持カリスマ：CM%三桁区切(MONEY:2)%）
+PRINTFORML [-99]　戻る
+INPUT
+IF RESULT == -99
+	RETURN
+ELSEIF RESULT < 0
+	PRINTFORML 悪いけど、負債はよくないぞ
+	GOTO LOOP
+ELSE
+	MONEY:2 = RESULT
+ENDIF
+
+;==========================================================================
+;Gives you a random amount of panties
+;==========================================================================
+@DEBUG_MENU_RESULT_2_202
+LOCAL = FLAG:獲得パンツ種数
+CALL ROLL_PANTIES
+LOCAL = (LOCAL - FLAG:獲得パンツ種数) * -1
+PRINTFORML どうやら天気が妙だ……
+PRINTFORMW 突然{LOCAL}枚のパンツが降ってきた
+
+;==========================================================================
+;Unlocks achievements and gives rewards
+;==========================================================================
+@DEBUG_MENU_RESULT_2_203
+CALL BONUS(1)
+
+;==========================================================================
+;Non-character-specific general debug functions
+;==========================================================================
+@DEBUG_MENU_PAGE_3
+#DIMS DebugHeader,1000
+#DIMS DebugName,1000
+#DIMS DebugDescription,1000
+VARSET DebugName
+
+DebugHeader:800 '= "Other"
+DebugName:877 '= @"(TP_RAND)"
+DebugDescription:877 '= @"ランダムなキャラクターを現在位置に転送"
+DebugName:878 '= @"(PlugMe)"
+DebugDescription:878 '= @"%CALLNAME:MASTER%にアナルビーズを挿入"
+DebugName:879 '= @"(WorshipMe)"
+DebugDescription:879 '= @"全員に%GET_TALENTNAME(3,1)%および1000愛情経験を与え"
+
+DebugName:894 '= @"(MADE_IN_HEAVEN)"
+DebugDescription:894 '= @"時間を進める"
+
+IF GET_MAPID(CFLAG:MASTER:現在位置) != MAIN_MAP
+	DebugName:110 '= @"(主人公物件へ向かう)"
+	DebugDescription:110 '= @"ランダムな適切なキャラクターが%GET_MAPNAME(MAIN_MAP)%を訪れる"
+ENDIF
+
+DebugName:898 '= @"日常イベントを発生させる"
+DebugName:899 '= @"今日を終わりにする"
+
+DebugHeader:900 '= "Redirect"
+DebugName:997 '= @"(CALL)"
+DebugDescription:997 '= "任意の関数を呼び出す"
+
+FOR LOCAL, 0, 1000
+	CALL PRINT_CUSTOM_DEBUG(LOCAL, DebugName:LOCAL, DebugHeader:LOCAL, DebugDescription:LOCAL)
+NEXT
+
+;==========================================================================
+;Random teleportations
+;==========================================================================
+@DEBUG_MENU_RESULT_3_877
+#DIM DM_STATS,2
+DO
+	PRINTL
+	CALL D_LINE
+	PRINTL
+	PRINTFORML 転送するキャラクターの人数を入力（現在：%DIGIT_GROUP(DM_STATS)%）
+	PRINTBUTTON @"%DIGIT_GROUP(0)%",0
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(1)%",1
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(5)%",5
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(10)%",10
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(25)%",25
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(50)%",50
+	PRINTL
+	PRINTBUTTON @"%DIGIT_GROUP(100)%",100
+	PRINTL
+	PRINTBUTTON @"全員",CHARANUM-1
+	PRINTL
+	PRINTL
+	PRINTFORML [-1] - 次へ
+	PRINTL
+	PRINTFORML [-99] - 戻る
+	INPUT
+	SELECTCASE RESULT
+	CASE -99
+		RETURN
+	CASE -1
+		BREAK
+	CASEELSE
+		DM_STATS = RESULT
+	ENDSELECT
+LOOP 1
+CALL TP_RAND(DM_STATS)
+RETURN 1
+
+;==========================================================================
+;Get anal beads shoved into you
+;==========================================================================
+@DEBUG_MENU_RESULT_3_878
+CALL PlugMe()
+RETURN 1
+
+;==========================================================================
+;Makes everyone have "Love"
+;==========================================================================
+@DEBUG_MENU_RESULT_3_879
+CALL WorshipMe()
+RETURN 1
+
+;==========================================================================
+;Allows you to pass time
+;==========================================================================
+@DEBUG_MENU_RESULT_3_894
+CALL MADE_IN_HEAVEN()
+SIF RESULT == 1
+	LOOP_BREAK = 1
+
+;==========================================================================
+;Menu to cause a daily event
+;==========================================================================
+@DEBUG_MENU_RESULT_3_898
+#DIMS EVENT_NAME
+FOR LOCAL:2,0,100
+	VARSET EVENT_NAME
+	EVENT_NAME '= GETMETHS(@"DAILY_NAME_EV{LOCAL:2}", "Null")
+	SIF EVENT_NAME == "Null"
+		CONTINUE
+	PRINTFORMLC [{LOCAL:2,3}] %EVENT_NAME, 30, LEFT%
+NEXT
+PRINTL
+DRAWLINE
+PRINTFORML [-1] Stop
+INPUT
+IF RESULT == 11 ;子宝祈願
+	CALL DAILY_EV11(DEBUG_Target)
+ELSEIF RESULT == 13 ;自宅でオナバレ
+	PRINTFORML このイベントには二つの段階がある
+	PRINTFORML [0] - 初めから
+	PRINTFORML [1] - オナバレ
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			CALL DAILY_EV13
+		CASE 1
+			CALL ONABARE(DEBUG_Target)
+	ENDSELECT
+ELSEIF RESULT != -1
+	TRYCALLFORM DAILY_EV{RESULT}
+ELSE
+ENDIF
+
+;==========================================================================
+;End the day
+;==========================================================================
+@DEBUG_MENU_RESULT_3_899
+CALL OYASUMI
+LOOP_BREAK = 1
+
+;==========================================================================
+;Function caller
+;==========================================================================
+@DEBUG_MENU_RESULT_3_997
+PRINTL
+CALL D_LINE
+PRINTL
+PRINTFORML 関数名を入力してください
+INPUTS
+RESULT = 0
+TRYCALLFORM %RESULTS%
+RETURN RESULT
+
+;-------------------------------------------------
+; DEBUG_MENU_STATE
+; The main selection part of the menu
+;-------------------------------------------------
+@DEBUG_MENU_STATE(C_ID,OP)
+#DIMS    OP         ;実行オプション
+#DIM     C_ID       ;登録番号
+#DIM     PAGE       ;表示中のページ
+#DIMS CONST DISP_NAME = "通常","肉体","資源","その他"
+#DIM CREDRAW
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+LOOP_BREAK = 0
+$REPRINT
+CLEARLINE LINECOUNT - FIRST_LINE
+CREDRAW = CURRENTREDRAW()
+REDRAW 0
+
+CALL PRINT_STATE_IMAGE(DEBUG_Target)
+PRINTFORML 今のTarget: %NAME:DEBUG_Target%
+PRINTFORML [1000] - Targetを変更する
+PRINTFORML [1001] - 現在のTargetに設定
+PRINTFORML [1002] - %CALLNAME:MASTER%に設定
+PRINTFORML
+TRYCALLFORM DEBUG_MENU_PAGE_{PAGE}
+DRAWLINE
+FOR LOCAL, 0, VARSIZE("DISP_NAME")
+	SIF !STRLENS(DISP_NAME:LOCAL)
+		CONTINUE
+	SIF PAGE == LOCAL
+		SETCOLOR 0x00FFFF
+	;exception for player character
+	PRINTBUTTON DISP_NAME:LOCAL, LOCAL + 2
+	RESETCOLOR
+	PRINTFORM 　　
+NEXT
+PRINTFORML 
+PRINTBUTTON "[0] 戻る", 0
+DO
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			RETURN 0
+		CASE 1
+			GOTO RETRY
+		CASE 2 TO VARSIZE("DISP_NAME")+2
+			PAGE = RESULT-2
+		CASE 画像切り替え
+			IF !FLAG:画像表示
+				FLAG:画像表示 = !FLAG:画像表示
+				FLAG:立ち絵種類 = 0
+			ELSEIF !FLAG:立ち絵種類
+				FLAG:立ち絵種類 = !FLAG:立ち絵種類
+			ELSEIF FLAG:立ち絵種類
+				FLAG:画像表示 = !FLAG:画像表示
+			ENDIF
+		CASE 98
+		;alt portraits
+			SIF CFLAG:DEBUG_Target:別顔有 || CFLAG:DEBUG_Target:別立ち有
+				CFLAG:DEBUG_Target:差し替え適用 += 1
+			SIF (CFLAG:DEBUG_Target:差し替え適用 > CFLAG:DEBUG_Target:別顔有 && FLAG:立ち絵種類) || (CFLAG:DEBUG_Target:差し替え適用 > CFLAG:DEBUG_Target:別立ち有 && !FLAG:立ち絵種類)
+				CFLAG:DEBUG_Target:差し替え適用 = 0
+		CASE 1000
+			$REPRINT_1000
+			PRINTFORML 誰？
+			DRAWLINE
+			FOR LOCAL,0,CHARANUM
+				PRINTFORMLC [{LOCAL}] %CALLNAME:LOCAL%
+			NEXT
+			PRINTFORML
+			DRAWLINE
+			PRINTFORMLC [990] やめる
+			PRINTFORMLC [998] Charater List
+			INPUT
+			SELECTCASE RESULT
+				CASE 0 TO CHARANUM
+					DEBUG_Target = RESULT
+				CASE 998
+					CALL TEMP_FULL_ROSTER
+					DEBUG_Target = RESULT
+				CASE 999
+					GOTO REPRINT_1000
+			ENDSELECT
+		CASE 1001
+			DEBUG_Target = TARGET
+		CASE 1002
+			DEBUG_Target = MASTER
+		CASE IS >= 100
+			TRYCALLFORM DEBUG_MENU_RESULT_{PAGE}_{RESULT}
+			SIF LOOP_BREAK == 1
+				RETURN 0
+			SIF RESULT
+				PRINTFORMW 正常に呼び出されました
+		CASEELSE
+			$RETRY
+			REUSELASTLINE 不正な入力です
+			CONTINUE
+	ENDSELECT
+	BREAK
+LOOP 1
+GOTO REPRINT
+
+@PRINT_CUSTOM_DEBUG(ARG, ARGS, ARGS:1, ARGS:2)
+IF ARGS != "" || ARGS:1 != ""
+	IF ARGS:1 != ""
+		SETCOLOR C_YELLOW
+		PRINTFORML %ARGS:1%
+		RESETCOLOR
+		SIF ARGS == ""
+		RETURN
+	ENDIF
+	$BYPASS
+	SIF ARGS != ""
+	PRINTFORM [{ARG}] - %ARGS%
+	IF ARGS:2 != ""
+		SETCOLOR C_GRAY
+		PRINTFORM  %ARGS:2%
+		RESETCOLOR
+	ENDIF 
+	PRINTL
+ENDIF
