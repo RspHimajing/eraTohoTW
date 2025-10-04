@@ -1048,11 +1048,61 @@ ENDIF
 ;----------------------------------------------------
 ;性別判定用
 ;----------------------------------------------------
+@IS_MALE(ARG:0)
+#FUNCTION
+RETURNF TALENT:ARG:性別 == 2
+
+@IS_FEMALE(ARG:0)
+#FUNCTION
+RETURNF !IS_MALE(ARG:0)
+
+@IS_FUTA(ARG:0)
+#FUNCTION
+RETURNF TALENT:ARG:性別 == 3
+
+;ARG:0番のキャラとARG:1番のキャラが同性かどうかを返す関数
+@IS_SAMESEX(ARG:0, ARG:1)
+#FUNCTION
+RETURNF IS_MALE(ARG:0) == IS_MALE(ARG:1)
+
 @HAS_PENIS(ARG)
 #FUNCTION
 SIF GETBIT(TALENT:ARG:性別, 1)
 	RETURNF 1
 RETURNF 0
+
+@HAS_VAGINA(ARG:0)
+#FUNCTION
+RETURNF GETBIT(TALENT:ARG:性別, 0)
+
+@IS_VIRGIN(ARG:0)
+#FUNCTION
+RETURNF TALENT:(ARG:0):処女
+
+@IS_DOUTEI(ARG:0)
+#FUNCTION
+RETURNF !TALENT:ARG:非童貞 && HAS_PENIS(ARG)
+
+;Determines if the player has all their applicable non-anal virginities (vaginal if female, penile if male, vaginal
+;and penile if futa)
+@MASTER_IS_VIRGIN()
+#FUNCTION
+RETURNF (IS_FEMALE(MASTER) && IS_VIRGIN(MASTER)) || (IS_MALE(MASTER) && IS_DOUTEI(MASTER)) || (IS_FUTA(MASTER) && IS_DOUTEI(MASTER) && IS_VIRGIN(MASTER))
+
+;Returns 1 if the character can impregnate others and/or get pregnant
+@CAN_REPRODUCE(ARG)
+#FUNCTION
+IF !IS_CHILD(ARG)
+	RETURNF 1
+ELSE
+	IF HAS_VAGINA(ARG) && TALENT:ARG:初潮 ;First Menstruation
+		RETURNF 1
+	ELSEIF HAS_PENIS(ARG) && IS_SPERMARCHE(ARG)
+		RETURNF 1
+	ELSE
+		RETURNF 0
+	ENDIF
+ENDIF
 
 ;-------------------------------------------------
 ;イベントなどでキレた場合の処理
@@ -3047,23 +3097,6 @@ ELSE
 	RETURNF 1
 ENDIF
 
-;==========================================================================
-;Returns 1 if the character can impregnate others and/or get pregnant
-;==========================================================================
-@CAN_REPRODUCE(ARG)
-#FUNCTION
-IF !IS_CHILD(ARG)
-	RETURNF 1
-ELSE
-	IF HAS_VAGINA(ARG) && TALENT:ARG:初潮 ;First Menstruation
-		RETURNF 1
-	ELSEIF HAS_PENIS(ARG) && IS_SPERMARCHE(ARG)
-		RETURNF 1
-	ELSE
-		RETURNF 0
-	ENDIF
-ENDIF
-
 ;==================================================
 ;Counts the number of lovers the player has
 ;==================================================
@@ -3156,56 +3189,6 @@ RETURNF STRCOUNT( TOLOWER(CSTR:ARG:処女喪失履歴), "stolen")
 ;SIF ARG == -1
 ;	ARG = TARGET
 ;RETURNF STRCOUNT( TOLOWER(CSTR:ARG:童貞喪失履歴), "stolen")
-
-;==================================================
-;Determines if the player has all their applicable non-anal virginities (vaginal if female, penile if male, vaginal
-;and penile if futa)
-;==================================================
-@MASTER_IS_VIRGIN()
-#FUNCTION
-RETURNF (IS_FEMALE(MASTER) && IS_VIRGIN(MASTER)) || (IS_MALE(MASTER) && IS_DOUTEI(MASTER)) || (IS_FUTA(MASTER) && IS_DOUTEI(MASTER) && IS_VIRGIN(MASTER))
-
-;-------------------------------------------------
-;ARG:0番のキャラにＶがあるかどうかを返す関数
-;reminder: getbit TALENT:ARG:性別, 0 <- has vagina (futa, female), 1 <- has penis (male, futa)
-;again shithead (me): 性別 = 1 - female, 性別 = 2 - male, 性別 = 3 - futa
-;-------------------------------------------------
-@HAS_VAGINA(ARG:0)
-#FUNCTION
-RETURNF GETBIT(TALENT:ARG:性別, 0)
-
-@IS_VIRGIN(ARG:0)
-#FUNCTION
-RETURNF TALENT:(ARG:0):処女
-
-;-------------------------------------------------
-;ARG:0番のキャラがベースとして男扱いなら1を返す関数
-;-------------------------------------------------
-@IS_MALE(ARG:0)
-#FUNCTION
-RETURNF TALENT:ARG:性別 == 2
-
-@IS_DOUTEI(ARG:0)
-#FUNCTION
-RETURNF !TALENT:ARG:非童貞 && HAS_PENIS(ARG)
-
-;-------------------------------------------------
-;ARG:0番のキャラがベースとして女扱いなら1を返す関数
-;-------------------------------------------------
-@IS_FEMALE(ARG:0)
-#FUNCTION
-RETURNF !IS_MALE(ARG:0)
-
-@IS_FUTA(ARG:0)
-#FUNCTION
-RETURNF TALENT:ARG:性別 == 3
-
-;-------------------------------------------------
-;ARG:0番のキャラとARG:1番のキャラが同性かどうかを返す関数
-;-------------------------------------------------
-@IS_SAMESEX(ARG:0, ARG:1)
-#FUNCTION
-RETURNF IS_MALE(ARG:0) == IS_MALE(ARG:1)
 
 ;-------------------------------------------------
 ;キャラARG:0のバストサイズを数値に変換する
