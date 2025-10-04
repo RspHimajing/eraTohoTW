@@ -1076,18 +1076,34 @@ MARK:ARG:反発取得履歴 = MAX(MARK:ARG:反発取得履歴,MARK:ARG:反発刻
 ;-----------------------------------------------------------
 @ALCOHOL_FACE(ARG)
 #FUNCTIONS
-SIF BASE:ARG:酒気 <= 2
-	RETURNF "　素面　"
-SELECTCASE BASE:ARG:酒気
-	CASE IS > (MAXBASE:ARG:酒気 / 10) * 8
+SELECTCASE IS_DRUNK(ARG)
+	CASE 酒気_素面
+		RETURNF "　素面　"
+	CASE 酒気_ぐでぐで
 		RETURNF "ぐでぐで"
-;	CASE IS > (MAXBASE:ARG:酒気 / 10) * 7
-;		RETURNF "へべれけ"
-	CASE IS > (MAXBASE:ARG:酒気 / 10) * 5
+	CASE 酒気_酔いどれ
 		RETURNF "酔いどれ"
-	CASE IS <= (MAXBASE:ARG:酒気 / 10) * 5
+	CASE 酒気_ほろ酔い
 		RETURNF "ほろ酔い"
 ENDSELECT
+
+;Returns 0 if the character is sober, 1 if the character is Tipsy, 2 if the character is Drunk, and 3 if the character is Wasted
+@IS_DRUNK(CHARA)
+#FUNCTION
+#DIM CHARA
+SIF BASE:CHARA:酒気 <= 2
+	RETURNF 酒気_素面
+SELECTCASE BASE:CHARA:酒気
+	CASE IS > (MAXBASE:CHARA:酒気 / 10) * 8
+		RETURNF 酒気_ほろ酔い
+	;	CASE IS > (MAXBASE:ARG:酒気 / 10) * 7
+	;		RETURNF 酒気_へべれけ
+	CASE IS > (MAXBASE:CHARA:酒気 / 10) * 5
+		RETURNF 酒気_酔いどれ
+	CASE IS <= (MAXBASE:CHARA:酒気 / 10) * 5
+		RETURNF 酒気_ぐでぐで
+ENDSELECT
+
 ;-------------------------------------------------
 ;はい／いいえ の選択肢を表示し入力結果を返す関数
 ;引数 0=肯定選択肢の文字列、1=否定選択肢の文字列
@@ -2942,21 +2958,6 @@ ELSEIF BASE:ARG:勃起 >= 500 ;(Soft)
 ELSE ;(Flaccid)
 	RETURNF 0
 ENDIF
-
-;Returns 0 if the character is sober, 1 if the character is Tipsy, 2 if the character is Drunk, and 3 if the character is Wasted
-@IS_DRUNK(CHARA)
-#FUNCTION
-#DIM CHARA
-SIF BASE:CHARA:酒気 <= 2
-	RETURNF 0
-SELECTCASE BASE:CHARA:酒気
-	CASE IS > (MAXBASE:CHARA:酒気 / 10) * 8
-		RETURNF 3
-	CASE IS > (MAXBASE:CHARA:酒気 / 10) * 5
-		RETURNF 2
-	CASE IS <= (MAXBASE:CHARA:酒気 / 10) * 5
-		RETURNF 1
-ENDSELECT
 
 ;returns true if all passed characters are in the same location as MASTER
 @IS_HERE(ARG, ARG:1=-1, ARG:2=-1, ARG:3=-1, ARG:4=-1, ARG:5=-1, ARG:6=-1, ARG:7=-1, ARG:8=-1, ARG:9=-1)
