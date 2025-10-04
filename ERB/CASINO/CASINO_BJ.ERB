@@ -70,30 +70,36 @@ WHILE P_BET
 	CALLF CARD_PLAYER("RENEW_BJ_POINT_ALL")
 	INS = 0
 	P_WIN = 0
+	SIF CARD_PLAYER("GET_BJ_POINT", PL) == 21 && CARD_CHECK("RANK", CARD_HAND:DL:0) != 1
+		GOTO BLACKJACK_RESOLVE
 	;初期盤面, お互い手札は２枚, ホールカード１枚
 	DO
+		LOCAL:10 = LINECOUNT
+		$BLACKJACK_INPUT
+		CLEARLINE LINECOUNT - LOCAL:10
 		CALL CASINO_DISP("BJ_CLOSE")
-		SIF NEW_CARD < NUM_CARD
+		SIF NEW_CARD < NUM_CARD && CARD_PLAYER("GET_BJ_POINT", PL) < 21
 			PRINTL [1] - ヒット
 		PRINTL [2] - スタンド
-		SIF NEW_CARD < NUM_CARD && NUM_HAND:PL == 2 && MONEY:2 >= P_BET
+		SIF NEW_CARD < NUM_CARD && NUM_HAND:PL == 2 && MONEY:2 >= P_BET && CARD_PLAYER("GET_BJ_POINT", PL) < 21
 			PRINTL [3] - ダブル
 		IF NUM_HAND:PL == 2 && CARD_CHECK("RANK", CARD_HAND:DL:0) == 1
-			IF CARD_PLAYER("BJ_BJ", PL)
+			IF CARD_PLAYER("GET_BJ_BJ", PL)
 				PRINTL [4] - イーブンマネー
 			ELSEIF !INS && MONEY:2 >= P_BET / 2
 				PRINTL [4] - インシュアランス
 			ENDIF
 		ENDIF
+		SIF CARD_PLAYER("GET_BJ_POINT", PL) < 21
 		PRINTL [0] - サレンダー
 		INPUT
 		DRAWLINEFORM ━
-		PRINTFORML メイド妖精
 		SELECTCASE RESULT
 		CASE 1
 		;ヒット枚数を無制限に変更
-			SIF NEW_CARD >= NUM_CARD
-				GOTO SURRENDER
+			SIF NEW_CARD >= NUM_CARD || CARD_PLAYER("GET_BJ_POINT", PL) >= 21
+				GOTO BLACKJACK_INPUT
+			PRINTFORML メイド妖精
 			PRINTFORMW 　ではカードをどうぞ
 			CALL PLAY_CARDS("HIT_BJ", PL)
 			SIF CARD_PLAYER("GET_BJ_POINT", PL) >= 21
@@ -103,8 +109,9 @@ WHILE P_BET
 		;スタンド, 即勝負します
 		CASE 3
 		;ダブル, 賭け金を２倍にしてカード１枚追加, 賭け金を用意できるときのみ
-			SIF MONEY:2 < P_BET || NUM_HAND:PL > 2 || NEW_CARD >= NUM_CARD
-				GOTO SURRENDER
+			SIF MONEY:2 < P_BET || NUM_HAND:PL > 2 || NEW_CARD >= NUM_CARD || CARD_PLAYER("GET_BJ_POINT", PL) >= 21
+				GOTO BLACKJACK_INPUT
+			PRINTFORML メイド妖精
 			PRINTFORML 　かしこまりました
 			PRINTFORML 　賭け金は{P_BET * 2}カリスマとなります
 			PRINTFORMW 　ではカードをどうぞ
@@ -117,6 +124,7 @@ WHILE P_BET
 				IF CARD_PLAYER("GET_BJ_BJ", PL)
 				;イーブンマネー, 引き分けが怖いので２倍の配当で我慢する, 気になるのでホールカードを見せてくれる
 				;表のカードがＡであなたの手札が２１点の時のみ
+					PRINTFORML メイド妖精
 					PRINTFORML 　かしこまりました
 					PRINTFORML 　こちらが配当の{P_BET * 2}カリスマとなります
 					PRINTFORMW 　どうぞお受取りください
@@ -135,6 +143,7 @@ WHILE P_BET
 				;インシュアランス, ブラックジャックが怖いので保険金を追加BETする
 				;表のカードがＡでINSをしておらず保険金分のカリスマが用意できるときのみ
 				;その後再度選択肢を選ぶ
+					PRINTFORML メイド妖精
 					PRINTFORML 　かしこまりました
 					PRINTFORMW 　賭け金の半分、{P_BET / 2}カリスマを保険金として追加します
 					INS = P_BET / 2
@@ -142,19 +151,24 @@ WHILE P_BET
 					CALL CASINO_MONEY("カリスマ", -P_BET / 2)
 					CONTINUE
 				ELSE
-					GOTO SURRENDER
+					GOTO BLACKJACK_INPUT
 				ENDIF
 			ELSE
-				GOTO SURRENDER
+				GOTO BLACKJACK_INPUT
 			ENDIF
-		CASEELSE
+		CASE 0
 		;手入力したりするとサレンダー, ゲームを降りて半額返してもらう
+			SIF CARD_PLAYER("GET_BJ_POINT", PL) == 21
+				GOTO BLACKJACK_INPUT
 			$SURRENDER
+			PRINTFORML メイド妖精
 			PRINTFORML 　あら、降りるんですか
 			PRINTFORMW 　それでは配当の{P_BET / 2}カリスマをお受取りください
 			TOTAL:2 += P_BET / 2
 			CALL CASINO_MONEY("カリスマ", P_BET / 2)
 			GOTO CHECK_NEXTGAME
+		CASEELSE
+			GOTO BLACKJACK_INPUT
 		ENDSELECT
 		BREAK
 	LOOP 1
@@ -168,13 +182,14 @@ WHILE P_BET
 			GOTO YOULOSE
 		ENDIF
 	ENDIF
+	$BLACKJACK_RESOLVE
 
 	;ホールカードを公開して盤面を見る
 	PRINTW 
 	PRINTFORML メイド妖精
 	PRINTFORMW 　ではカードをめくります
 	PRINTFORML 
-	WHILE CARD_PLAYER("GET_BJ_POINT", DL) < 17
+	WHILE CARD_PLAYER("GET_BJ_POINT", DL) < 17 && !CARD_PLAYER("GET_BJ_BJ", PL), dealer doesn't have to draw cards if player has a blackjack
 		IF NEW_CARD >= 52
 			PRINTFORML メイド妖精
 			PRINTFORMW 　もうカードがありませんね
