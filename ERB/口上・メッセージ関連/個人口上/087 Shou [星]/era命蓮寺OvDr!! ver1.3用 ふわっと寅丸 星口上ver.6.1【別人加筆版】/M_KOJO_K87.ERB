@@ -130,102 +130,7 @@ IF FIRSTTIME("U87-1",0,87) && CFLAG:87:面識
 	PRINTFORML 呼び名が変わってしまった場合の救済措置です
 	PRINTFORML 呼び名が変わって居ない方には手数をおかけします、申し訳ありません
 	MASTERNAME:87 = 
-	PRINTFORMW 「では、あなたの名前を教えて下さい」
-	PRINTL 名前を入力してください(直接入力するか、ボタンで選択してください)
-	IF NAME:MASTER != "あなた"
-		LOCALS = %NAME:MASTER%
-	ELSE
-		LOCALS = %CALLNAME:MASTER%
-	ENDIF
-	PRINTBUTTON @"[名前(%LOCALS%)を名乗る]", @"%LOCALS%"
-	PRINTL 　
-	;名前を入力するループ
-	$INPUT_LOOP_ONAMAE
-	INPUTS
-	;/見事な響子口上の丸パクだと感心するがどこもおかしくはない
-	; 行頭行尾の空白文字削除
-	LOCALS = %RESULTS%
-	REPLACE LOCALS, "\(\^\\s\+\|\\s\+\$)", ""
-	;10文字以上は受け付けない
-	IF STRLENS(LOCALS) > 10
-		CLEARLINE 1
-		REUSELASTLINE 「…ちょっと長すぎますね。通称とかニックネームはお持ちですか？」
-		GOTO INPUT_LOOP_ONAMAE
-	;空白は受け付けない
-	ELSEIF RESULTS == ""
-		PRINTL 名前を入力してください
-		GOTO INPUT_LOOP_ONAMAE
-	ELSE
-		; 同姓同名
-		IF FLAG:なりきり != 87 && STRCOUNT(LOCALS, "\(寅丸\)\*\\s\*星")
-			CLEARLINE 1
-			REUSELASTLINE 「…からかってますよね」
-			GOTO INPUT_LOOP_ONAMAE
-		; 白蓮が主人ではなく、白蓮というフレーズが含まれている。もしくは
-		; 響子が主人ではなく、幽谷もしくは響子というフレーズが含まれている
-		ELSEIF (FLAG:なりきり != 55 && STRCOUNT(LOCALS, "聖\*\\s\*白蓮")) || (FLAG:なりきり != 88 && STRCOUNT(LOCALS, "\(幽谷\)\*\\s\*響子\$"))
-			CLEARLINE 1
-			REUSELASTLINE 「…あのですねえ」
-			GOTO INPUT_LOOP_ONAMAE
-		; 命蓮寺勢はじき
-		; うんそうだね多々良勝五郎とか教える人もいるかもしれないもんね
-		ELSEIF (FLAG:なりきり != 39 && LOCALS == "ナズーリン") || (FLAG:なりきり != 40 && STRCOUNT(LOCALS, "\(多々良\)\*\\s\*小傘")) || (FLAG:なりきり != 85 && STRCOUNT(LOCALS, "\(雲居\)\*\\s\*一輪")) || (FLAG:なりきり != 86 && STRCOUNT(LOCALS, "\(\(村紗\)*\\s\*水蜜\|ムラサ\)"))
-			CLEARLINE 1
-			REUSELASTLINE 「…うちの者と紛らわしいので、出来れば他のに」
-			GOTO INPUT_LOOP_ONAMAE
-		ELSEIF (FLAG:なりきり != 41 && STRCOUNT(LOCALS, "\(封獣\)\*\\s\*ぬえ")) || (FLAG:なりきり != 69 && STRCOUNT(LOCALS, "\(二ツ岩\)\*\\s\*マミゾウ"))
-			CLEARLINE 1
-			REUSELASTLINE 「え…もしかしていたずらですか？」
-			GOTO INPUT_LOOP_ONAMAE
-		; 道教勢力はじき
-		ELSEIF (FLAG:なりきり != 89 && STRCOUNT(LOCALS, "\(宮古\)\*\\s\*芳香")) || (FLAG:なりきり != 90 && STRCOUNT(LOCALS, "\^霍\*\\s\*青娥")) || (FLAG:なりきり != 91 && STRCOUNT(LOCALS, "\(蘇我\)\*\\s\*屠自古")) || (FLAG:なりきり != 92 && STRCOUNT(LOCALS, "\(物部\)\*\\s\*布都")) || (FLAG:なりきり != 56 && STRCOUNT(LOCALS, "\(\(豊聡耳\)\*\\s\*神子\|聖徳太子\)"))
-			CLEARLINE 1
-			REUSELASTLINE 
-			GOTO INPUT_LOOP_ONAMAE
-		; 博麗霊夢というフレーズが含まれてる。もしくは
-		; 東風谷早苗というフレーズが含まれている
-		ELSEIF STRCOUNT(LOCALS, "\(博麗\)\*\\s\*霊夢") || STRCOUNT(LOCALS, "\(東風谷\)\*\\s\*早苗")
-			PRINTFORML 「あなたは見た感じ、彼女ほどはっちゃけてませんが…それでいいんですか？」
-		; 霧雨魔理沙というフレーズが含まれてる。
-		ELSEIF STRCOUNT(LOCALS, "\(霧雨\)\*\\s\*魔理沙")
-			PRINTFORML 「まっすぐより曲がるレーザーのが強いんです！…それでいいんですか？」
-		; 直接入力ならいけると思ったか？弾くぜ！
-		ELSEIF FIRSTTIME("U87-1") && ABL:親密 < 4 && STRCOUNT(LOCALS, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(さん\|ちゃん\)\)\$")
-			CLEARLINE 1
-			REUSELASTLINE 「さすがにそれはちょっと…」
-			GOTO INPUT_LOOP_ONAMAE
-		ELSEIF FIRSTTIME("U87-1") && ABL:親密 < 7 && STRCOUNT(LOCALS, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(様\|さま\)\)\$")
-			CLEARLINE 1
-			REUSELASTLINE 「さすがにそれはちょっと…」
-			GOTO INPUT_LOOP_ONAMAE
-		ELSEIF FIRSTTIME("U87-1") && (ABL:従順 < 7 || ABL:奉仕精神 < 7) && STRCOUNT(LOCALS, "\(\(御\|ご\)\(主人\|しゅじん\)\(様\|さま\)\)$")
-			CLEARLINE 1
-			REUSELASTLINE 「さすがにそれはちょっと…」
-			GOTO INPUT_LOOP_ONAMAE
-		ELSEIF FIRSTTIME("U87-1") && (!TALENT:恋人 || !TALENT:恋慕) && STRCOUNT(LOCALS, "\(\(旦那\|だんな\)\(様\|さま\)\)\$")
-			CLEARLINE 1
-			REUSELASTLINE 「さすがにそれはちょっと…」
-			GOTO INPUT_LOOP_ONAMAE
-		ELSE
-			PRINTFORML 「%RESULTS%…ですね」
-		ENDIF
-		PRINTL [0] はい
-		PRINTL [1] いいえ
-		;入力した名前を確定するループ
-		$INPUT_LOOP_KAKUTEI
-		INPUT
-		IF RESULT == 0
-			;あなたの名前を%MASTERNAME:87%に格納
-			MASTERNAME:87 = %RESULTS%
-			PRINTFORML 
-		ELSEIF RESULT == 1
-			PRINTL 名前を入力してください
-			GOTO INPUT_LOOP_ONAMAE
-		ELSE
-			PRINTL 名前を入力してください
-			GOTO INPUT_LOOP_ONAMAE
-		ENDIF
-	ENDIF
+	CALL NAME_SET_K87
 ENDIF
 SIF TALENT:87:プライド == -1
 	TALENT:87:プライド = 1
@@ -236,6 +141,103 @@ ENDIF
 SIF ABL:87:舌 == 6 && TALENT:87:舌使い == 0
 	TALENT:87:舌使い = 1
 RETURN 1
+
+@NAME_SET_K87
+PRINTL 名前を入力してください(直接入力するか、ボタンで選択してください)
+IF NAME:MASTER != "あなた"
+	LOCALS = %NAME:MASTER%
+ELSE
+	LOCALS = %CALLNAME:MASTER%
+ENDIF
+PRINTBUTTON @"[名前(%LOCALS%)を名乗る]", @"%LOCALS%"
+PRINTL 　
+;名前を入力するループ
+$INPUT_LOOP_ONAMAE
+INPUTS
+;/見事な響子口上の丸パクだと感心するがどこもおかしくはない
+; 行頭行尾の空白文字削除
+LOCALS = %RESULTS%
+REPLACE LOCALS, "(^[ 　]+|[ 　]+$)", ""
+;10文字以上は受け付けない
+IF STRLENS(LOCALS) > 10
+	CLEARLINE 1
+	REUSELASTLINE 「…ちょっと長すぎますね。通称とかニックネームはお持ちですか？」
+	GOTO INPUT_LOOP_ONAMAE
+;空白は受け付けない
+ELSEIF RESULTS == ""
+	PRINTL 名前を入力してください
+	GOTO INPUT_LOOP_ONAMAE
+ELSE
+	; 同姓同名
+	IF FLAG:なりきり != [[星]] && STRCOUNT(LOCALS, "(^星$|寅丸[ 　]*星)")
+		CLEARLINE 1
+		REUSELASTLINE 「…からかってますよね」
+		GOTO INPUT_LOOP_ONAMAE
+	; 白蓮が主人ではなく、白蓮というフレーズが含まれている。もしくは
+	; 響子が主人ではなく、幽谷もしくは響子というフレーズが含まれている
+	ELSEIF (FLAG:なりきり != [[白蓮]] && STRCOUNT(LOCALS, "(^白蓮$|聖[ 　]*白蓮)")) || (FLAG:なりきり != [[響子]] && STRCOUNT(LOCALS, "(^響子$|幽谷[ 　]*響子)"))
+		CLEARLINE 1
+		REUSELASTLINE 「…あのですねえ」
+		GOTO INPUT_LOOP_ONAMAE
+	; 命蓮寺勢はじき
+	; うんそうだね多々良勝五郎とか教える人もいるかもしれないもんね
+	ELSEIF (FLAG:なりきり != [[ナズーリン]] && LOCALS == "ナズーリン") || (FLAG:なりきり != [[小傘]] && STRCOUNT(LOCALS, "(^小傘$|多々良[ 　]*小傘)")) || (FLAG:なりきり != [[一輪]] && STRCOUNT(LOCALS, "(^一輪$|雲居[ 　]*一輪)")) || (FLAG:なりきり != [[ムラサ]] && STRCOUNT(LOCALS, "^(水蜜|ムラサ)$|村紗[ 　]*(水蜜|ムラサ)"))
+		CLEARLINE 1
+		REUSELASTLINE 「…うちの者と紛らわしいので、出来れば他のに」
+		GOTO INPUT_LOOP_ONAMAE
+	ELSEIF (FLAG:なりきり != [[ぬえ]] && STRCOUNT(LOCALS, "(^ぬえ$|封獣[ 　]*ぬえ)")) || (FLAG:なりきり != [[マミゾウ]] && STRCOUNT(LOCALS, "(^マミゾウ$|二ツ岩[ 　]*マミゾウ)"))
+		CLEARLINE 1
+		REUSELASTLINE 「え…もしかしていたずらですか？」
+		GOTO INPUT_LOOP_ONAMAE
+	; 道教勢力はじき
+	ELSEIF (FLAG:なりきり != [[芳香]] && STRCOUNT(LOCALS, "(^芳香$|宮古[ 　]*芳香)")) || (FLAG:なりきり != [[青娥]] && STRCOUNT(LOCALS, "(^青娥$|霍[ 　]*青娥)")) || (FLAG:なりきり != [[屠自古]] && STRCOUNT(LOCALS, "(^屠自古$|蘇我[ 　]*屠自古)")) || (FLAG:なりきり != [[布都]] && STRCOUNT(LOCALS, "(^布都$|物部[ 　]*布都)")) || (FLAG:なりきり != [[神子]] && STRCOUNT(LOCALS, "(^神子$|豊聡耳[ 　]*神子)|(聖徳太子)"))
+		CLEARLINE 1
+		REUSELASTLINE 
+		GOTO INPUT_LOOP_ONAMAE
+	; 博麗霊夢というフレーズが含まれてる。もしくは
+	; 東風谷早苗というフレーズが含まれている
+	ELSEIF STRCOUNT(LOCALS, "(^霊夢$|博麗[ 　]*霊夢)") || STRCOUNT(LOCALS, "(^早苗$|東風谷[ 　]*早苗)")
+		PRINTFORML 「あなたは見た感じ、彼女ほどはっちゃけてませんが…それでいいんですか？」
+	; 霧雨魔理沙というフレーズが含まれてる。
+	ELSEIF STRCOUNT(LOCALS, "(^魔理沙$|霧雨[ 　]*魔理沙)")
+		PRINTFORML 「まっすぐより曲がるレーザーのが強いんです！…それでいいんですか？」
+	; 直接入力ならいけると思ったか？弾くぜ！
+	ELSEIF FIRSTTIME("U87-1") && ABL:[[星]]:親密 < 4 && STRCOUNT(LOCALS, "(お(兄|にい|姉|ねえ)(さん|ちゃん))$")
+		CLEARLINE 1
+		REUSELASTLINE 「さすがにそれはちょっと…」
+		GOTO INPUT_LOOP_ONAMAE
+	ELSEIF FIRSTTIME("U87-1") && ABL:[[星]]:親密 < 7 && STRCOUNT(LOCALS, "(お(兄|にい|姉|ねえ)(様|さま))$")
+		CLEARLINE 1
+		REUSELASTLINE 「さすがにそれはちょっと…」
+		GOTO INPUT_LOOP_ONAMAE
+	ELSEIF FIRSTTIME("U87-1") && (ABL:[[星]]:従順 < 7 || ABL:[[星]]:奉仕精神 < 7) && STRCOUNT(LOCALS, "((御|ご)(主人|しゅじん)(様|さま))$")
+		CLEARLINE 1
+		REUSELASTLINE 「さすがにそれはちょっと…」
+		GOTO INPUT_LOOP_ONAMAE
+	ELSEIF FIRSTTIME("U87-1") && (!TALENT:[[星]]:恋人 || !TALENT:[[星]]:恋慕) && STRCOUNT(LOCALS, "((旦那|だんな)(様|さま))$")
+		CLEARLINE 1
+		REUSELASTLINE 「さすがにそれはちょっと…」
+		GOTO INPUT_LOOP_ONAMAE
+	ELSE
+		PRINTFORML 「%RESULTS%…ですね」
+	ENDIF
+	PRINTL [0] はい
+	PRINTL [1] いいえ
+	;入力した名前を確定するループ
+	$INPUT_LOOP_KAKUTEI
+	INPUT
+	IF RESULT == 0
+		;あなたの名前を%MASTERNAME:87%に格納
+		MASTERNAME:87 = %RESULTS%
+		PRINTFORML 
+	ELSEIF RESULT == 1
+		PRINTL 名前を入力してください
+		GOTO INPUT_LOOP_ONAMAE
+	ELSE
+		PRINTL 名前を入力してください
+		GOTO INPUT_LOOP_ONAMAE
+	ENDIF
+ENDIF
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
 ;"ENCOUNTER"系イベント（エクストラ構文）
@@ -251,102 +253,7 @@ RETURN 1
 	PRINTFORML 　なにかありましたら気楽に話しかけていただいて構いませんよ？　その方が私も気が楽ですから」
 	PRINTFORMW そう言うと彼女は柔らかくほほ笑んだ
 	PRINTFORMW 「では、あなたの名前を教えて下さい」
-		SIF FIRSTTIME("U87-1")
-			PRINTL 名前を入力してください(直接入力するか、ボタンで選択してください)
-		IF NAME:MASTER != "あなた"
-			LOCALS = %NAME:MASTER%
-		ELSE
-			LOCALS = %CALLNAME:MASTER%
-		ENDIF
-		PRINTBUTTON @"[名前(%LOCALS%)を名乗る]", @"%LOCALS%"
-		PRINTL 　
-		;名前を入力するループ
-		$INPUT_LOOP_ONAMAE
-		INPUTS
-		;/見事な響子口上の丸パクだと感心するがどこもおかしくはない
-		; 行頭行尾の空白文字削除
-		LOCALS = %RESULTS%
-		REPLACE LOCALS, "\(\^\\s\+\|\\s\+\$)", ""
-		;10文字以上は受け付けない
-		IF STRLENS(LOCALS) > 10
-			CLEARLINE 1
-			REUSELASTLINE 「…ちょっと長すぎますね。通称とかニックネームはお持ちですか？」
-			GOTO INPUT_LOOP_ONAMAE
-		;空白は受け付けない
-		ELSEIF RESULTS == ""
-			PRINTL 名前を入力してください
-			GOTO INPUT_LOOP_ONAMAE
-		ELSE
-			; 同姓同名
-			IF STRCOUNT(LOCALS, "\(寅丸\)\*\\s\*星")
-				CLEARLINE 1
-				REUSELASTLINE 「…からかってますよね」
-				GOTO INPUT_LOOP_ONAMAE
-			; 白蓮が主人ではなく、白蓮というフレーズが含まれている。もしくは
-			; 響子が主人ではなく、幽谷もしくは響子というフレーズが含まれている
-			ELSEIF (NO:MASTER != 5 && STRCOUNT(LOCALS, "聖\*\\s\*白蓮")) || (NO:MASTER != 4 && STRCOUNT(LOCALS, "\(幽谷\)\*\\s\*響子\$"))
-				CLEARLINE 1
-				REUSELASTLINE 「…あのですねえ」
-				GOTO INPUT_LOOP_ONAMAE
-			; 命蓮寺勢はじき
-			; うんそうだね多々良勝五郎とか教える人もいるかもしれないもんね
-			ELSEIF (NO:MASTER != 1 && LOCALS == "ナズーリン") || (NO:MASTER != 2 && STRCOUNT(LOCALS, "\(多々良\)\*\\s\*小傘")) || (NO:MASTER != 3 && STRCOUNT(LOCALS, "\(雲居\)\*\\s\*一輪")) || (NO:MASTER != 4 && STRCOUNT(LOCALS, "\(\(村紗\)*\\s\*水蜜\|ムラサ\)"))
-				CLEARLINE 1
-				REUSELASTLINE 「…うちの者と紛らわしいので、出来れば他のに」
-				GOTO INPUT_LOOP_ONAMAE
-			ELSEIF (NO:MASTER != 7 && STRCOUNT(LOCALS, "\(封獣\)\*\\s\*ぬえ")) || (NO:MASTER != 9 && STRCOUNT(LOCALS, "\(二ツ岩\)\*\\s\*マミゾウ"))
-				CLEARLINE 1
-				REUSELASTLINE 「え…もしかしていたずらですか？」
-				GOTO INPUT_LOOP_ONAMAE
-			; 道教勢力はじき
-			ELSEIF STRCOUNT(LOCALS, "\(宮古\)\*\\s\*芳香") || STRCOUNT(LOCALS, "\^霍\*\\s\*青娥") || STRCOUNT(LOCALS, "\(蘇我\)\*\\s\*屠自古") || STRCOUNT(LOCALS, "\(物部\)\*\\s\*布都") || STRCOUNT(LOCALS, "\(\(豊聡耳\)\*\\s\*神子\|聖徳太子\)")
-				CLEARLINE 1
-				REUSELASTLINE 
-				GOTO INPUT_LOOP_ONAMAE
-			; 博麗霊夢というフレーズが含まれてる。もしくは
-			; 東風谷早苗というフレーズが含まれている
-			ELSEIF STRCOUNT(LOCALS, "\(博麗\)\*\\s\*霊夢") || STRCOUNT(LOCALS, "\(東風谷\)\*\\s\*早苗")
-				PRINTFORML 「あなたは見た感じ、彼女ほどはっちゃけてませんが…それでいいんですか？」
-			; 霧雨魔理沙というフレーズが含まれてる。
-			ELSEIF STRCOUNT(LOCALS, "\(霧雨\)\*\\s\*魔理沙")
-				PRINTFORML 「まっすぐより曲がるレーザーのが強いんです！…それでいいんですか？」
-			; 直接入力ならいけると思ったか？弾くぜ！
-			ELSEIF ABL:親密 < 4 && STRCOUNT(LOCALS, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(さん\|ちゃん\)\)\$")
-				CLEARLINE 1
-				REUSELASTLINE 「さすがにそれはちょっと…」
-				GOTO INPUT_LOOP_ONAMAE
-			ELSEIF ABL:親密 < 7 && STRCOUNT(LOCALS, "\(お\(\(兄\|にい\)\|\(姉\|ねえ\)\)\(様\|さま\)\)\$")
-				CLEARLINE 1
-				REUSELASTLINE 「さすがにそれはちょっと…」
-				GOTO INPUT_LOOP_ONAMAE
-			ELSEIF (ABL:従順 < 7 || ABL:奉仕精神 < 7) && STRCOUNT(LOCALS, "\(\(御\|ご\)\(主人\|しゅじん\)\(様\|さま\)\)$")
-				CLEARLINE 1
-				REUSELASTLINE 「さすがにそれはちょっと…」
-				GOTO INPUT_LOOP_ONAMAE
-			ELSEIF (!TALENT:恋人 || !TALENT:恋慕) && STRCOUNT(LOCALS, "\(\(旦那\|だんな\)\(様\|さま\)\)\$")
-				CLEARLINE 1
-				REUSELASTLINE 「さすがにそれはちょっと…」
-				GOTO INPUT_LOOP_ONAMAE
-			ELSE
-				PRINTFORML 「%RESULTS%…ですね」
-			ENDIF
-			PRINTL [0] はい
-			PRINTL [1] いいえ
-			;入力した名前を確定するループ
-			$INPUT_LOOP_KAKUTEI
-			INPUT
-			IF RESULT == 0
-				;あなたの名前を%MASTERNAME:87%に格納
-				MASTERNAME:87 = %RESULTS%
-				PRINTFORML 
-			ELSEIF RESULT == 1
-				PRINTL 名前を入力してください
-				GOTO INPUT_LOOP_ONAMAE
-			ELSE
-				PRINTL 名前を入力してください
-				GOTO INPUT_LOOP_ONAMAE
-			ENDIF
-		ENDIF
+	CALL NAME_SET_K87
 	PRINTFORMW 「改めまして、%MASTERNAME:87%さん」
 	PRINTFORMW 「これから、よろしくお願いしますね」
 

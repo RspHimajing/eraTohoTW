@@ -125,7 +125,7 @@ DO
 	INPUTS
 	; 行頭行尾の空白文字削除
 	NAME_RESULTS = %RESULTS%
-	REPLACE NAME_RESULTS, "\(\^\\s\+\|\\s\+\$)", ""
+	NAME_RESULTS '= REPLACE(NAME_RESULTS, "(^[ 　]+|[ 　]+$)", "")
 	;10文字以上は受け付けない
 	IF STRLENS(NAME_RESULTS) > 10
 		CLEARLINE 1
@@ -142,24 +142,24 @@ DO
 			CALL CHARA_TEXT([[はたて]], "「え、まさか同じ名前？　そんなわけないよね」", "w")
 			CONTINUE
 		; うんそうだね多々良勝五郎とか教える人もいるかもしれないもんね
-		ELSEIF FLAG:なりきり != [[文]] && STRCOUNT(NAME_RESULTS, "射命丸|文") || FLAG:なりきり != [[にとり]] && STRCOUNT(NAME_RESULTS, "河城|にとり") || FLAG:なりきり != [[椛]] && STRCOUNT(NAME_RESULTS, "犬走|椛")
+		ELSEIF (FLAG:なりきり != [[文]] && STRCOUNT(NAME_RESULTS, "(^文$|射命丸[ 　]*文)")) || (FLAG:なりきり != [[にとり]] && STRCOUNT(NAME_RESULTS, "(^にとり$|河城[ 　]*にとり)")) || (FLAG:なりきり != [[椛]] && STRCOUNT(NAME_RESULTS, "(^椛$|犬走[ 　]*椛)"))
 			CLEARLINE 1
 			CALL CHARA_TEXT([[はたて]], "「え、あんた、人間かと思ってたけど実は妖怪？　そんなわけないよね」", "w")
 			CONTINUE
 		; 直接入力ならいけると思ったか？弾くぜ！
-		ELSEIF ABL:親密 < 4 && STRCOUNT(NAME_RESULTS, "\(お(兄|にい|姉|ねえ)(さん|ちゃん)\)\$")
+		ELSEIF ABL:親密 < 4 && STRCOUNT(NAME_RESULTS, "(お(兄|にい|姉|ねえ)(さん|ちゃん))$")
 			CLEARLINE 1
 			CALL CHARA_TEXT([[はたて]], "「そんなわけないじゃん」", "w")
 			CONTINUE
-		ELSEIF ABL:親密 < 7 && STRCOUNT(NAME_RESULTS, "\(お(兄|にい|姉|ねえ)(様|さま)\)\$")
+		ELSEIF ABL:親密 < 7 && STRCOUNT(NAME_RESULTS, "(お(兄|にい|姉|ねえ)(様|さま))$")
 			CLEARLINE 1
 			CALL CHARA_TEXT([[はたて]], "「はぁ？」", "w")
 			CONTINUE
-		ELSEIF (ABL:従順 < 7 || ABL:奉仕精神 < 7) && STRCOUNT(NAME_RESULTS, "\((御|ご)(主人|しゅじん)(様|さま)\)\$")
+		ELSEIF (ABL:従順 < 7 || ABL:奉仕精神 < 7) && STRCOUNT(NAME_RESULTS, "((御|ご)(主人|しゅじん)(様|さま))$")
 			CLEARLINE 1
 			CALL CHARA_TEXT([[はたて]], "「はぁ？　何その発想、キモーい」", "w")
 			CONTINUE
-		ELSEIF (!TALENT:恋人 || !TALENT:恋慕) && STRCOUNT(NAME_RESULTS, "\((旦那|だんな)(様|さま)\)\$")
+		ELSEIF (!TALENT:恋人 || !TALENT:恋慕) && STRCOUNT(NAME_RESULTS, "((旦那|だんな)(様|さま))$")
 			CLEARLINE 1
 			CALL CHARA_TEXT([[はたて]], "「はぁ？　何その発想、キモーい」", "w")
 			CONTINUE

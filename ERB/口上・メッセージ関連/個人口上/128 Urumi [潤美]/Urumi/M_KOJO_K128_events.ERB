@@ -143,38 +143,38 @@ RETURN 1
 @NAME_SET_K128
 LOCAL = GETCOLOR()
 RESETCOLOR
-PRINTDL Input a name Urumi should use when referring to you. (Type it in or press a button)
+PRINTDL 名前を入力してください
 IF !GROUPMATCH(NAME:MASTER, "あなた", "Player")
 	LOCALS = %CALLNAME:MASTER%
 ELSE
 	LOCALS = %NAME:MASTER%
 ENDIF
-PRINTBUTTON @"[Set to %LOCALS%]", @"%LOCALS%"
+PRINTBUTTON @"[%LOCALS%で決定]", @"%LOCALS%"
 PRINTL 　
 ;名前を入力するループ
 $INPUT_LOOP_ONAMAE
 INPUTS
 ; 行頭行尾の空白文字削除
 LOCALS = %RESULTS%
-REPLACE LOCALS, "\(\^\\s\+\|\\s\+\$)", ""
+REPLACE LOCALS, "(^[ 　]+|[ 　]+$)", ""
 ;10文字以上は受け付けない
 IF STRLENS(LOCALS) > 16
 	CLEARLINE 1
-	REUSELASTLINE Name is too long.
+	REUSELASTLINE 名前が長すぎます
 	GOTO INPUT_LOOP_ONAMAE
 ;空白は受け付けない
 ELSEIF RESULTS == ""
-	PRINTDL You have to input something.
+	PRINTDL 名前を入力してください
 	GOTO INPUT_LOOP_ONAMAE
 ELSE
-	PRINTFORML Name will be set to %RESULTS%, confirm?
+	PRINTFORML %RESULTS%で決定しますか？
 	CALL ASK_YN
 	IF RESULT == 0
-		;あなたの名前を%MASTERNAME:64%に格納
+		;あなたの名前を%MASTERNAME:128%に格納
 		MASTERNAME:128 = %RESULTS%
 		PRINTFORML 
 	ELSE
-		PRINTDL Input your name.
+		PRINTDL 名前を入力してください
 		GOTO INPUT_LOOP_ONAMAE
 	ENDIF
 ENDIF
