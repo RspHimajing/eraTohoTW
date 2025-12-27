@@ -359,13 +359,8 @@ FOR C_ID, 1, CHARANUM - 1
 	NEXT
 
 	;種族系素質を更新 update race identifiers (e.g. Human) according to CSV values
-	FOR LOCAL:1, 190, 199
-		TALENT:C_ID:(LOCAL:1) = CSVTALENT(NO:C_ID, LOCAL:1)
-	NEXT
-
-	;水棲、氷精、種族(未使用？)、半白澤、動物耳も変動しないと思われるので更新 this was added to update some other race-ish talents
-	FOR LOCAL:1, 163, 167
-		TALENT:C_ID:(LOCAL:1) = CSVTALENT(NO:C_ID, LOCAL:1)
+	FOR LOCAL:1, 1, MAP_SIZE("TALENT_RACE_MAP")
+		TALENT:C_ID:(TOINT(MAP_GET("TALENT_RACE_MAP", TOSTR(LOCAL:1)))) = CSVTALENT(NO:C_ID, TOINT((MAP_GET("TALENT_RACE_MAP", TOSTR(LOCAL:1)))))
 	NEXT
 
 	;update pain sensitivity according to CSV; may be undesired
@@ -400,7 +395,7 @@ FOR C_ID, 1, CHARANUM - 1
 			CFLAG:C_ID:(LOCAL:1) = CSVCFLAG(C_ID, LOCAL:1)
 		CONTINUE
 	NEXT
-	;来訪確率補正を読み込み set visit rate adjustment value, supposedly
+	;来訪確率補正を読み込み set visit rate adjustment value
 	FOR LOCAL:1, 420, 432
 		CFLAG:C_ID:(LOCAL:1) = CSVCFLAG(NO:C_ID, LOCAL:1)
 	NEXT
@@ -519,12 +514,6 @@ FOR C_ID, 1, CHARANUM - 1
 			GIFT_GOT:C_ID:1 = CFLAG:C_ID:貰った贈り物
 		ENDIF
 	ENDIF
-
-	;custom code
-	;==========================================
-	;CALL UPDATE_MAIN_ENG_CHARA_NAMEARRAY(C_ID)
-	;CALL UPDATE_MAIN_ENG_CHARA_CUSTOM_TRAITS(C_ID)
-	;==========================================
 
 	;if a character has a penis but doesn't have a size for their tool defined, do so now
 	SIF HAS_PENIS(C_ID) && !TALENT:C_ID:形状
@@ -784,10 +773,6 @@ IF FLAG:住み込みキャラ && SUMIKOMI_ROOM
 	CFLAG:(FLAG:住み込みキャラ):デート中 = MAIN_MAP
 ENDIF
 
-;=== custom code =========
-;CALL ALTNAME_INITIALIZE() ;custom code
-;CALL CHARACTER_DIALOG_STATUS
-;=========================
 
 @UPDATE_MAIN_COMPLETE(UPDATE_TYPE="full")
 #DIMS UPDATE_TYPE
@@ -797,8 +782,6 @@ ENDIF
 #DIM DYNAMIC C_DIALOGUE_COUNT
 
 SAVESTR:本体バージョン = %eraTW_Version%
-;custom code
-;SAVESTR:ATW_SAVE_VER = %ATW_VERSION%
 
 UPDATE_KOJO_CUSTOMIZE = 0
 
@@ -889,20 +872,6 @@ NEXT
 CALL RESET_CHARA(ARG)
 
 PRINTFORMW %CALLNAME:ARG%はリセットされました
-
-[SKIPSTART]
-@UPDATE_MAIN_ENG_CHARA_NAMEARRAY(C_ID)
-#DIM C_ID
-;set name
-NAME:C_ID '= nameArray:C_ID:na_Name
-CALLNAME:C_ID '= nameArray:C_ID:na_Callname
-
-@UPDATE_MAIN_ENG_CHARA_CUSTOM_TRAITS(C_ID)
-#DIM C_ID
-;custom code, custom trait updates
-SIF !CFLAG:C_ID:HYPNO_TRAITS_UPDATED
-	CALLF CustomTraits_HypnoResistance(C_ID)
-[SKIPEND]
 
 @UPDATE_MAIN_DRAWLINE_SECTION(TEXT = "Undefined")
 #DIMS TEXT
