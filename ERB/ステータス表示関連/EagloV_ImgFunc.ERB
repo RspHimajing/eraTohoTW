@@ -37,11 +37,11 @@ ENDIF
 
 @SPECIAL_BASE_IMAGE_72
 SIF CFLAG:72:差し替え適用 == 2
-	RESULTS = EagloV2
+	RESULTS = EagloV
 
 @SPECIAL_EFFECT_IMAGE_72
 SIF CFLAG:72:差し替え適用 == 2
-	RESULTS = EagloV2
+	RESULTS = EagloV
 
 @EagloV_特殊服装_72
 RESULTS = 
@@ -114,10 +114,38 @@ IF TALENT:11:バストサイズ <= 0 && CHARISMA_TENDENCY:(NOW_PERIOD()) >= 6
 ENDIF
 RETURN 0
 
+@SPECIAL_BASE_IMAGE_33
+SIF CFLAG:33:差し替え適用 == 2
+	RESULTS = EagloV
+
+@SPECIAL_EFFECT_IMAGE_33
+SIF CFLAG:33:差し替え適用 == 2
+	RESULTS = EagloV
+
+@SPECIAL_BASE_IMAGE_55
+SIF CFLAG:55:差し替え適用 == 3
+	RESULTS = EagloV
+
+@SPECIAL_EFFECT_IMAGE_55
+SIF CFLAG:55:差し替え適用 == 3
+	RESULTS = EagloV
+
+@EagloV_特殊服装_55
+RESULTS = 
+IF IS_BUNNY(55)
+	RESULTS = 兔女郎
+	RETURN 1
+ELSEIF CFLAG:55:睡眠
+	RESULTS = 薄纱睡衣
+	RETURN 1
+ENDIF
+RETURN 0
 
 ; GET_BASE_RESOURCE{
 ;函数被单独调用时，表情可能是 "オナニー" "通常"，服装可能是 "服" "裸"。
-@EagloV_GET_BASE_RESOURCE(CHARA, 服装 = "", 表情:0 = "")
+;Iteration 2: 与[EagloV]唯一的差异在 EagloV_BUILD_下着体差分 函数里。在下着状态时，胸罩的拼接规则不同，不再是裸胸上覆盖胸罩，而是选择胸罩或裸胸之一
+;目前使用此套方法的角色有 [永琳]
+@EagloV_GET_BASE_RESOURCE(CHARA, 服装 = "", 表情:0 = "", 種類 = "")
 #DIM CHARA
 #DIMS 妊肚
 #DIMS 乳量
@@ -128,6 +156,15 @@ RETURN 0
 #DIMS 表情, 2
 #DIMS 全图索引, 2
 #DIMS Version
+#DIMS 種類
+#DIMS Iteration
+
+SELECTCASE CHARA
+	CASE [[永琳]]
+		Iteration = "2"
+	CASEELSE
+		Iteration = ""
+ENDSELECT
 
 ;EagloV_{妊肚}_{乳量}_{丁日}_{服装}_{表情}_{CHARA}
 
@@ -170,23 +207,31 @@ ENDIF
 
 全图索引:0 = %EagloV_全图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:0)%
 SIF !SPRITECREATED(全图索引:0)
-	CALL EagloV_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:0, 特服种类)
+	CALLFORM EagloV_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:0, 特服种类, Iteration)
 
 IF 表情:1 == ""
 	全图索引:1 = 
 ELSE
 	全图索引:1 = %EagloV_全图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:1)%
 	SIF !SPRITECREATED(全图索引:1)
-		CALL EagloV_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:1, 特服种类)
+		CALLFORM EagloV_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:1, 特服种类, Iteration)
 ENDIF
 
+SELECTCASE 種類
+	CASE "立ち絵"
+		GOTO 立ち絵生成
+	CASE "顔絵"
+		GOTO 顔像生成
+ENDSELECT
 
 IF !FLAG:立ち絵種類
 	; 立绘
+	$立ち絵生成
 	RESULTS:0 = %全图索引:0%
 	RESULTS:1 = %全图索引:1%
 ELSE
 	; 颜绘
+	$顔像生成
 	CALL EagloV_颜像生成(Version, CHARA, 全图索引:0, 全图索引:1)
 ENDIF
 
@@ -195,7 +240,7 @@ RETURN
 
 
 ; 立像生成{
-@EagloV_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情, 特服种类)
+@EagloV_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情, 特服种类, Iteration = "")
 #DIMS Version
 #DIM G_ID
 #DIM CHARA
@@ -209,6 +254,7 @@ RETURN
 #DIMS 体图索引
 #DIMS 表情索引
 #DIMS 全图索引
+#DIMS Iteration
 
 体图索引 = %EagloV_体图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服)%
 表情索引 = %EagloV_表情索引(Version, CHARA, 表情)%
@@ -220,7 +266,7 @@ IF !SPRITECREATED(体图索引)
 	ELSEIF 服装 == "服"
 		CALL EagloV_BUILD_服体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服)
 	ELSEIF 服装 == "下着" || 服装 == "胸罩" || 服装 == "胖次"
-		CALL EagloV_BUILD_下着体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
+		CALL EagloV_BUILD_下着体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类, Iteration)
 	ENDIF
 ENDIF
 
@@ -565,7 +611,7 @@ SPRITECREATE 体图索引, G_ID
 RETURN
 
 
-@EagloV_BUILD_下着体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
+@EagloV_BUILD_下着体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类, Iteration = "")
 #DIMS Version
 #DIM G_ID
 #DIM CHARA
@@ -577,6 +623,7 @@ RETURN
 #DIM 特服种类
 #DIMS 体图索引
 #DIMS 下着差分暂存,2	; 0是胖次，1是胸罩
+#DIMS Iteration
 
 体图索引 = %EagloV_体图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服)%
 SIF SPRITECREATED(体图索引)
@@ -585,36 +632,74 @@ SIF SPRITECREATED(体图索引)
 G_ID = 0
 CALL 画像合成(G_ID, "ダミー", 0, 0, 300, 300)
 
-; 下着差分，由于有些特殊下着不支持膨腹状态，故优先判定
-CALL EagloV_GET_下着差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
-下着差分暂存:0 = %RESULTS:0%
-下着差分暂存:1 = %RESULTS:1%
 
-; 躯干差分
-CALL EagloV_GET_裸躯差分(Version, CHARA, 妊肚)
-SIF RESULT
-	CALL 画像合成(G_ID, RESULTS)
+SELECTCASE Iteration
+	CASE "2"
+		; 下着差分，由于有些特殊下着不支持膨腹状态，故优先判定
+		CALL EagloV_GET_下着差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
+		下着差分暂存:0 = %RESULTS:0%
+		下着差分暂存:1 = %RESULTS:1%
 
-; 胸部差分
-CALL EagloV_GET_裸胸差分(Version, CHARA, 乳量)
-SIF RESULT
-	CALL 画像合成(G_ID, RESULTS)
+		; 躯干差分
+		CALL EagloV_GET_裸躯差分(Version, CHARA, 妊肚)
+		SIF RESULT
+			CALL 画像合成(G_ID, RESULTS)
 
-; 腹部差分
-CALL EagloV_GET_裸腹差分(Version, CHARA, 妊肚, 乳量)
-SIF RESULT
-	CALL 画像合成(G_ID, RESULTS)
+		; 腹部差分
+		CALL EagloV_GET_裸腹差分(Version, CHARA, 妊肚, 乳量)
+		SIF RESULT
+			CALL 画像合成(G_ID, RESULTS)
 
-; 下着差分
-SIF 下着差分暂存:0 != ""
-	CALL 画像合成(G_ID, 下着差分暂存:0)
-SIF 下着差分暂存:1 != ""
-	CALL 画像合成(G_ID, 下着差分暂存:1)
+		; 下着差分
+		SIF 下着差分暂存:0 != ""
+			CALL 画像合成(G_ID, 下着差分暂存:0)
+		IF 下着差分暂存:1 != ""
+			CALL 画像合成(G_ID, 下着差分暂存:1)
+		ELSE
+			CALL EagloV_GET_裸胸差分(Version, CHARA, 乳量)
+			SIF RESULT
+				CALL 画像合成(G_ID, RESULTS)
+		ENDIF
 
-; 丁日差分
-CALL EagloV_GET_丁日差分(Version, CHARA, 丁日)
-SIF RESULT
-	CALL 画像合成(G_ID, RESULTS)
+		; 丁日差分
+		CALL EagloV_GET_丁日差分(Version, CHARA, 丁日)
+		SIF RESULT
+			CALL 画像合成(G_ID, RESULTS)
+
+		; 合成体图
+		SPRITECREATE 体图索引, G_ID
+		RETURN
+	CASEELSE
+		; 下着差分，由于有些特殊下着不支持膨腹状态，故优先判定
+		CALL EagloV_GET_下着差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
+		下着差分暂存:0 = %RESULTS:0%
+		下着差分暂存:1 = %RESULTS:1%
+		; 躯干差分
+		CALL EagloV_GET_裸躯差分(Version, CHARA, 妊肚)
+		SIF RESULT
+			CALL 画像合成(G_ID, RESULTS)
+
+		; 胸部差分
+		CALL EagloV_GET_裸胸差分(Version, CHARA, 乳量)
+		SIF RESULT
+			CALL 画像合成(G_ID, RESULTS)
+
+		; 腹部差分
+		CALL EagloV_GET_裸腹差分(Version, CHARA, 妊肚, 乳量)
+		SIF RESULT
+			CALL 画像合成(G_ID, RESULTS)
+
+		; 下着差分
+		SIF 下着差分暂存:0 != ""
+			CALL 画像合成(G_ID, 下着差分暂存:0)
+		SIF 下着差分暂存:1 != ""
+			CALL 画像合成(G_ID, 下着差分暂存:1)
+
+		; 丁日差分
+		CALL EagloV_GET_丁日差分(Version, CHARA, 丁日)
+		SIF RESULT
+			CALL 画像合成(G_ID, RESULTS)
+ENDSELECT
 
 ; 合成体图
 SPRITECREATE 体图索引, G_ID
@@ -2289,191 +2374,6 @@ ENDSELECT
 RETURNF 0
 
 ;}
-
-
-
-; [EagloV2]系列
-; 与[EagloV]唯一的差异在 EagloV_BUILD_下着体差分 函数里。如[EagloV]有修改需即使同步
-; 在下着状态时，胸罩的拼接规则不同，不再是裸胸上覆盖胸罩，而是选择胸罩或裸胸之一
-; 目前使用此套方法的角色有 [永琳]
-;{
-@EagloV2_GET_BASE_RESOURCE(CHARA, 服装 = "", 表情:0 = "")
-#DIM CHARA
-#DIMS 妊肚
-#DIMS 乳量
-#DIMS 丁日
-#DIMS 服装
-#DIMS 特服
-#DIM 特服种类		; 0:无，1:胸罩胖次，2:连体下着
-#DIMS 表情, 2
-#DIMS 全图索引, 2
-#DIMS Version
-
-;EagloV_{妊肚}_{乳量}_{丁日}_{服装}_{表情}_{CHARA}
-
-;初步判定
-SIF 服装 == ""
-	服装 = %EagloV_服装初步判定(CHARA)%
-妊肚 = %EagloV_妊肚判定(CHARA)%
-乳量 = %EagloV_乳量判定(CHARA)%
-丁日 = %EagloV_丁日判定(CHARA, 服装)%
-特服 = 
-
-Version = 
-RESULT = 0
-TRYCALLFORM EagloV_Version{CHARA}
-SIF RESULT
-	Version = %RESULTS%
-
-IF 服装 == "服"
-	TRYCCALLFORM EagloV_特殊服装%Version%_{CHARA}
-	IF RESULT
-		特服 = %RESULTS%
-	ENDIF
-	CATCH
-	ENDCATCH
-ELSEIF 服装 == "下着" || 服装 == "胸罩" || 服装 == "胖次"
-	TRYCCALLFORM EagloV_特殊下着%Version%_{CHARA}
-	IF RESULT
-		特服 = %RESULTS%
-		特服种类 = RESULT
-	ENDIF
-	CATCH
-	ENDCATCH
-ENDIF
-
-IF 表情:0 == ""
-	CALL EagloV_表情判定(CHARA)
-	表情:0 = %RESULTS:0%
-	表情:1 = %RESULTS:1%
-ENDIF
-
-全图索引:0 = %EagloV_全图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:0)%
-SIF !SPRITECREATED(全图索引:0)
-	CALL EagloV2_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:0, 特服种类)
-
-IF 表情:1 == ""
-	全图索引:1 = 
-ELSE
-	全图索引:1 = %EagloV_全图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:1)%
-	SIF !SPRITECREATED(全图索引:1)
-		CALL EagloV2_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情:1, 特服种类)
-ENDIF
-
-
-IF !FLAG:立ち絵種類
-	; 立绘
-	RESULTS:0 = %全图索引:0%
-	RESULTS:1 = %全图索引:1%
-ELSE
-	; 颜绘
-	CALL EagloV_颜像生成(Version, CHARA, 全图索引:0, 全图索引:1)
-ENDIF
-
-RETURN
-
-
-@EagloV2_BUILD_BASE_IMAGE(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情, 特服种类)
-#DIMS Version
-#DIM G_ID
-#DIM CHARA
-#DIMS 妊肚
-#DIMS 乳量
-#DIMS 丁日
-#DIMS 服装
-#DIMS 特服
-#DIMS 表情
-#DIM 特服种类
-#DIMS 体图索引
-#DIMS 表情索引
-#DIMS 全图索引
-
-体图索引 = %EagloV_体图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服)%
-表情索引 = %EagloV_表情索引(Version, CHARA, 表情)%
-全图索引 = %EagloV_全图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 表情)%
-
-IF !SPRITECREATED(体图索引)
-	IF 服装 == "裸"
-		CALL EagloV_BUILD_裸体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服)
-	ELSEIF 服装 == "服"
-		CALL EagloV_BUILD_服体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服)
-	ELSEIF 服装 == "下着" || 服装 == "胸罩" || 服装 == "胖次"
-		CALL EagloV2_BUILD_下着体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
-	ENDIF
-ENDIF
-
-IF !SPRITECREATED(表情索引)
-	CALL EagloV_BUILD_表情差分(Version, CHARA, 表情)
-ENDIF
-
-G_ID = 0
-CALL 画像合成(G_ID, "ダミー", 0, 0, 300, 300)
-CALL 画像合成(G_ID, 体图索引)
-CALL 画像合成(G_ID, 表情索引)
-
-SPRITECREATE 全图索引, G_ID
-RETURN
-
-
-@EagloV2_BUILD_下着体差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
-#DIMS Version
-#DIM G_ID
-#DIM CHARA
-#DIMS 妊肚
-#DIMS 乳量
-#DIMS 丁日
-#DIMS 服装
-#DIMS 特服
-#DIM 特服种类
-#DIMS 体图索引
-#DIMS 下着差分暂存,2	; 0是胖次，1是胸罩
-
-体图索引 = %EagloV_体图索引(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服)%
-SIF SPRITECREATED(体图索引)
-	RETURN
-
-G_ID = 0
-CALL 画像合成(G_ID, "ダミー", 0, 0, 300, 300)
-
-; 下着差分，由于有些特殊下着不支持膨腹状态，故优先判定
-CALL EagloV_GET_下着差分(Version, CHARA, 妊肚, 乳量, 丁日, 服装, 特服, 特服种类)
-下着差分暂存:0 = %RESULTS:0%
-下着差分暂存:1 = %RESULTS:1%
-
-; 躯干差分
-CALL EagloV_GET_裸躯差分(Version, CHARA, 妊肚)
-SIF RESULT
-	CALL 画像合成(G_ID, RESULTS)
-
-; 腹部差分
-CALL EagloV_GET_裸腹差分(Version, CHARA, 妊肚, 乳量)
-SIF RESULT
-	CALL 画像合成(G_ID, RESULTS)
-
-; 下着差分
-SIF 下着差分暂存:0 != ""
-	CALL 画像合成(G_ID, 下着差分暂存:0)
-IF 下着差分暂存:1 != ""
-	CALL 画像合成(G_ID, 下着差分暂存:1)
-ELSE
-	CALL EagloV_GET_裸胸差分(Version, CHARA, 乳量)
-	SIF RESULT
-		CALL 画像合成(G_ID, RESULTS)
-ENDIF
-
-; 丁日差分
-CALL EagloV_GET_丁日差分(Version, CHARA, 丁日)
-SIF RESULT
-	CALL 画像合成(G_ID, RESULTS)
-
-; 合成体图
-SPRITECREATE 体图索引, G_ID
-RETURN
-
-
-@EagloV2_GET_EFFECT_RESOURCE(ARG, ARGS = "")
-CALL EagloV_GET_EFFECT_RESOURCE(ARG, ARGS)
-RETURN RESULT
 
 ;}
 
