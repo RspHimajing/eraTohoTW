@@ -686,6 +686,37 @@ ENDIF
 RETURN 1
 
 ;==================================================
+;73,挿入子宮口責め
+;==================================================
+@M_KOJO_MESSAGE_COM_K63_73
+CALL M_KOJO_MESSAGE_COM_K63_73_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K63_73_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL && !FLAG:70
+	IF EXP:子宮口開発経験 < 25
+		IF FIRSTTIME(SELECTCOM)
+			PRINTFORML 「んんっ……ちょっと、痛いってば！」
+			PRINTFORML 「赤ちゃん育てるところなんだから乱暴にしないでよ！」
+		ELSE
+			PRINTFORML 「んっ、くっ、んんっ……」
+			PRINTFORML また怒られないように、丁寧に奥を責める
+			SIF EXP:子宮口開発経験 > 10
+				PRINTFORML まだちょっと苦しそうだが、心なしかこなれるのが早い気がする
+		ENDIF
+		EXP:子宮口開発経験 ++
+	ELSEIF EXP:子宮口開発経験 < 50
+		CALL HPH_PRINT,@"「ふーッ……　はぁ～～～～っHPH」","W"
+	ELSE
+		CALL HPH_PRINT,@"「%TEXTR("お“っHPH おほっHPH ひいっHPH/お“っHPH お”っHPH んお“お”っHPH")% %TEXTR("しきゅうっHPH 子宮あついっHPH/")%」","W"
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
 ;74,Ｓ状結腸責め
 ;==================================================
 @M_KOJO_MESSAGE_COM_K63_74
@@ -945,13 +976,21 @@ ELSEIF CFLAG:1100 < 30
 		PRINTFORML 少しずつ動きを変えて反応を見る
 		PRINTFORMW 最初はぎこちなかったが将来有望そうだ
 	ENDSELECT
+ELSEIF TALENT:妊娠
+	CALL UFUFU_IMAGE_63(0)
+	SELECTCASE posture
+		CASE "対面座位", "騎乗位", "背面座位"
+			PRINTFORML 「どう、二人分は重い？」
+			CALL HPH_PRINT,@"「幸せの重み、たっぷり味わいなさいHPH」","W"
+		CASE "後背立位", "後背位", "正常立位"
+			PRINTFORML 「あんまり揺らさないでよ、赤ちゃんいるんだから」
+		CASE "正常位"
+			PRINTFORML 「ほら、この姿勢ならよく見えるでしょ」
+			CALL HPH_PRINT,@"「狼さんのお腹はどうしてそんなに大きいのかって？それはあなたの赤ちゃんが育っているからよHPH」","W"
+	ENDSELECT
 ELSE
-	IF K63_SHOW_UFUFU_IMG(ABL:Ｖ感覚 >= 10)
-		IF TEQUIP:体位２ == 1
-			CALL K63_PRINT_IMG("63_pic_正常位Ａ_0")
-		ELSEIF TEQUIP:体位２ == 2
-			CALL K63_PRINT_IMG("63_pic_後背位Ａ_0")
-		ENDIF
+	IF K63_SHOW_UFUFU_IMG(ABL:Ｖ感覚 >= 5)
+		CALL UFUFU_IMAGE_63(0)
 	ENDIF
 	SELECTCASE RAND:4
 		CASE 0
@@ -974,51 +1013,3 @@ ELSE
 ENDIF
 CFLAG:1100 ++
 RETURN
-
-;==================================================
-;7,挿入子宮口責め
-;==================================================
-@M_KOJO_MESSAGE_SCOM_K63_7
-CALL M_KOJO_MESSAGE_SCOM_K63_7_1
-RETURN RESULT
-@M_KOJO_MESSAGE_SCOM_K63_7_1
-;-------------------------------------------------
-;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 1
-;-------------------------------------------------
-IF LOCAL
-	;-------------------------------------------------
-	;小分岐
-	;-------------------------------------------------
-	;挿入継続
-	;記入チェック
-	LOCAL:1 = 0
-	;-------------------------------------------------
-	IF LOCAL:1 && TCVAR:101 == PLAYER
-		;前回射精した
-		IF TCVAR:104
-			PRINTFORMW 
-			RETURN 1
-		ELSE
-			PRINTFORMW 
-			RETURN 1
-		ENDIF
-	ENDIF
-	;基本セット
-	;恋慕
-	IF EXP:子宮口開発経験 < 25
-		IF FIRSTTIME(SELECTCOM)
-			PRINTFORML 「んんっ……ちょっと、痛いってば！」
-			PRINTFORML 「赤ちゃん育てるところなんだから乱暴にしないでよ！」
-		ELSE
-			PRINTFORML 「んっ、くっ、んんっ……」
-			PRINTFORML また怒られないように、丁寧に奥を責める
-			SIF EXP:子宮口開発経験 > 10
-				PRINTFORML まだちょっと苦しそうだが、心なしかこなれるのが早い気がする
-		ENDIF
-		EXP:子宮口開発経験 ++
-	;ELSEIF EXP:子宮口開発経験 < 50
-	;	PRINTFORML 
-	ENDIF
-ENDIF
-RETURN 1

@@ -178,6 +178,15 @@ CASEELSE
 		TCVAR:63:370 = 0
 		TCVAR:350 = 1
 		RETURN 1
+	ELSEIF TALENT:育児中 && CFLAG:出産経過日 < CHILD_よちよち
+		CALL K63_PRINT_IMG("with_baby")
+		PRINTFORML 「おはよう、%CALLNAME:MASTER%」
+		PRINTFORML 「ほら%SHOW_CHILDNAME(63)%、お父さんよ」
+		PRINTFORML %SHOW_CHILDNAME(63)%は%TEXTR(@"%CALLNAME:MASTER%をじっと見つめた/影狼にしがみついた/微笑んでいる")%
+	ELSEIF TALENT:育児中
+		CALL K63_PRINT_IMG("with_child")
+		PRINTFORML 「おはよう、%CALLNAME:MASTER%」
+		PRINTFORML 「お父さんおはよー！」
 	ENDIF
 	SELECTCASE TIME:2
 	;朝は寝てるんで死に分岐ですが
@@ -472,9 +481,12 @@ ENDIF
 
 PRINTFORMW 影狼は草の根の仲間と雑談している
 
-CALL 画像セット(@"別顔_服_通常_{[[影狼]]}", 0, 0, 100, 0, 0, "", "デフォルト顔絵")
-CALL 画像セット(@"顔絵_服_通常_{LOCAL}", 0, 0, 100, 0, 0, "", "デフォルト顔絵")
-CALL 画像一斉表示("左", 0, 1)
+IF 会話相手 == "姫"
+	CALL K63_PRINT_IMG("kagewaka", RAND:2)
+ELSE
+	CALL K63_PRINT_IMG("kageban",RAND:2)
+ENDIF
+
 PRINTFORML 
 IF TALENT:恋慕 && !RAND:2
 	IF TALENT:育児中
@@ -889,7 +901,7 @@ ENDIF
 ;━━━━━━━━━━━━━━━━━━━━━━━━━
 ;ふるまうでも使うので関数化
 @MOGUMOGU_KAGEROU
-CALL PRINT_IMAGE("63_eating")
+CALL K63_PRINT_IMG("eating")
 ;恋慕
 IF TALENT:[[影狼]]:恋慕
 ;吟味前
@@ -1017,7 +1029,12 @@ IF TALENT:[[影狼]]:恋慕
 			ELSEIF STRCOUNT(DISH_TASTE, ESCAPE("麺類/"))
 				IF TCVAR:[[影狼]]:353
 					PRINTFORMW 「たまごたまご……」
-					PRINTFORMW 「ほら、これで月見%DISHNAME%！」
+					IF !RAND:7
+						PRINTFORML 「あっ！見て見てアタリ入ってた！」
+						PRINTFORML ふ化直前だったようで麺の上にバロットみたいなのが乗っている
+					ELSE
+						PRINTFORMW 「ほら、これで月見%DISHNAME%！」
+					ENDIF
 				ELSE
 					PRINTFORMW 「美味しそうな%DISHNAME%ね」
 					PRINTFORMW 「あら、たまごは入れないの？」
@@ -1910,10 +1927,12 @@ RETURN 1
 TCVAR:354 = 1
 ;初回
 IF !GETBIT(FLAG_DAILY_EV29, 0)
+	CALL K63_PRINT_IMG("irai")
 	PRINTFORML 「蛮奇は人里の料理屋で人間のふりして働いてるらしいのよね」
 	PRINTFORML 「姫と行ってみたいんだけど、やっぱりちょっと怖くって……%CALLNAME:MASTER%がエスコートしてくれない？」
 	CALL ASK_YN("喜んで","ちょっと無理")
 	IF !RESULT
+		CALL K63_PRINT_IMG("irai",1)
 		PRINTFORML 「本当？じゃあ今夜、人里からちょっと離れたところで待ち合わせね！」
 		CALL COLORMESSAGE(@"一日の終了時にイベントが発生します（実際に移動する必要はありません）",C_YELLOW,2)
 		K63_KENGAKU = 1
@@ -1922,9 +1941,11 @@ IF !GETBIT(FLAG_DAILY_EV29, 0)
 		PRINTFORML 「そう…気が変わったら教えてね」
 	ENDIF
 ELSE
+	CALL K63_PRINT_IMG("irai")
 	PRINTFORML 「そうそう、また例の店に行きたいんだけど、今夜都合つく？」
 	CALL ASK_YN("大丈夫","今夜は無理")
 	IF !RESULT
+		CALL K63_PRINT_IMG("irai",1)
 		PRINTFORML 「じゃあ今夜、いつもの場所でね」
 		CALL COLORMESSAGE(@"一日の終了時にイベントが発生します（実際に移動する必要はありません）",C_YELLOW,2)
 		K63_KENGAKU = 1
@@ -2254,33 +2275,6 @@ SELECTCASE RAND:5
 		
 ENDSELECT
 
-@K63_PRINT_IMG(基本画像, エフェクト, MESSAGE)
-#DIMS 基本画像
-#DIMS エフェクト
-#DIMS MESSAGE
-#DIMS MESSAGE_PRINT,50
-#DIMS FONTCOLOR
-
-;画像表示フラグ
-SIF !CFLAG:63:1008
-	RETURN
-CALL IMAGE_EX_I63_PREリソースチェック(63) ;make sure images are composed
-;口上色
-FONTCOLOR = 0xe35858
-CALL 画像セット(基本画像, 0, 0, 100, 0)
-SIF エフェクト != ""
-	CALL 画像セット(エフェクト, 0, 0, 100, 1)
-IF MESSAGE != ""
-	MESSAGE = %SPTALK整形(MESSAGE)%
-	SPLIT MESSAGE,"/",MESSAGE_PRINT
-	FOR LOCAL,0,RESULT
-		SIF LOCAL > 1 ||  (LOCAL == 1 && エフェクト == "")
-			CALL ダミーセット(0, 0, キャラ画像表示サイズ比, LOCAL)
-		TEMP_HTML:LOCAL += @"<font color='#%FONTCOLOR%'>%MESSAGE_PRINT:LOCAL%</font>"
-	NEXT
-ENDIF
-CALL 画像一斉表示(0, 0, 1, -1)
-
 @K63_GET_GRAPE
 #DIM AMT
 AMT = 10 + RAND:10
@@ -2306,6 +2300,121 @@ SIF !BEDROOM(CFLAG:MASTER:現在位置)
 	RETURNF 0
 SIF !SHIRAHU(63)
 	RETURNF 0
-SIF PALAM:63:欲情 < PALAMLV:5 && !TCVAR:63:発情
-	RETURNF 0
-RETURNF ARG
+RETURNF 1
+
+@UFUFU_IMAGE_63(POSE, TYPE, 絶頂)
+#DIMS RESOURCENAME
+#DIM IMAGE_POSE, 6
+#DIM ORGASM_POSE, 6
+#DIM PREGIMAGE_POSE, 6
+#DIM POSE
+#DIM TYPE
+#DIM 絶頂
+
+;体位ごとにリソース種数を登録しておく
+;それぞれの体位差分のパターン数
+;もうちょっとスマートにやりたい
+
+;通常は現状一種類のみ
+IMAGE_POSE:1 = 1
+IMAGE_POSE:2 = 1
+IMAGE_POSE:3 = 1
+IMAGE_POSE:4 = 1
+IMAGE_POSE:5 = 1
+
+;絶頂はよく見るだろうから複数作る
+ORGASM_POSE:1 = 3
+ORGASM_POSE:2 = 3
+ORGASM_POSE:3 = 3
+ORGASM_POSE:4 = 2
+ORGASM_POSE:5 = 2
+
+PREGIMAGE_POSE:1 = 2
+PREGIMAGE_POSE:2 = 2
+PREGIMAGE_POSE:3 = 3
+PREGIMAGE_POSE:4 = 1
+PREGIMAGE_POSE:5 = 1
+
+;表示条件が整ってなければパス
+SIF !K63_SHOW_UFUFU_IMG()
+	RETURN
+SIF !POSE
+	POSE = TEQUIP:63:体位
+
+IF TALENT:63:妊娠
+	SIF !TYPE
+		TYPE = RAND:(PREGIMAGE_POSE:POSE)
+	RESOURCENAME = K63_PREGNANT_SEX_{POSE}_{TYPE}
+ELSEIF 絶頂
+	SIF !TYPE
+		TYPE = RAND:(ORGASM_POSE:(TEQUIP:63:体位))
+	RESOURCENAME = K63_SEX_ORGASM_{POSE}_{TYPE}
+	SIF !SPRITECREATED(@"%RESOURCENAME%") 
+		RESOURCENAME = K63_SEX_ORGASM_{POSE}
+ELSE
+	SIF !TYPE
+		TYPE = RAND:(IMAGE_POSE:(TEQUIP:63:体位))
+	RESOURCENAME = K63_SEX_{POSE}_{TYPE}
+	SIF !SPRITECREATED(@"%RESOURCENAME%") 
+		RESOURCENAME = K63_SEX_{POSE}
+ENDIF
+CALL PRINT_IMAGE(@"%RESOURCENAME%")
+
+@K63_PRINT_FACE(基本画像, エフェクト, MESSAGE)
+#DIMS 基本画像
+#DIMS エフェクト
+#DIMS MESSAGE
+#DIMS MESSAGE_PRINT,50
+#DIMS FONTCOLOR
+
+;画像表示フラグ
+SIF !CFLAG:63:1008
+	RETURN
+CALL IMAGE_EX_I63_PREリソースチェック(63) ;make sure images are composed
+;口上色
+FONTCOLOR = 0xe35858
+
+CALL 画像セット(基本画像, 0, 0, 100, 0)
+SIF エフェクト != ""
+	CALL 画像セット(エフェクト, 0, 0, 100, 1)
+IF MESSAGE != ""
+	MESSAGE = %SPTALK整形(MESSAGE)%
+	SPLIT MESSAGE,"/",MESSAGE_PRINT
+	FOR LOCAL,0,RESULT
+		SIF LOCAL > 1 ||  (LOCAL == 1 && エフェクト == "")
+			CALL ダミーセット(0, 0, キャラ画像表示サイズ比, LOCAL)
+		TEMP_HTML:LOCAL += @"<font color='#%FONTCOLOR%'>%MESSAGE_PRINT:LOCAL%</font>"
+	NEXT
+ENDIF
+CALL 画像一斉表示(0, 0, 1, -1)
+
+@K63_PRINT_IMG(RESOURCENAME, PATTERN)
+#DIMS RESOURCENAME
+#DIM PATTERN
+
+;画像表示フラグ
+SIF !CFLAG:63:1008
+	RETURN
+
+IF PATTERN
+	RESOURCENAME '= @"K63_%RESOURCENAME%_{PATTERN}"
+ELSE
+	RESOURCENAME '= @"K63_%RESOURCENAME%"
+ENDIF
+IF !SPRITECREATED(@"%RESOURCENAME%") 
+	PRINTFORML リソース「%RESOURCENAME%」が未設定です
+ELSE
+	CALL PRINT_IMAGE(@"%RESOURCENAME%")
+ENDIF
+
+@K63_GATHER
+LOCAL = 0
+IF CFLAG:[[蛮奇]]:現在位置 / 100 == CFLAG:MASTER:現在位置 / 100 && CFLAG:[[蛮奇]]:現在位置 != MAXROOM
+	CFLAG:[[蛮奇]]:現在位置 =  CFLAG:MASTER:現在位置
+	LOCAL += 1
+ENDIF
+IF CFLAG:[[わかさぎ姫]]:現在位置 / 100 == CFLAG:MASTER:現在位置 / 100 && CFLAG:[[わかさぎ姫]]:現在位置 != MAXROOM
+	CFLAG:[[わかさぎ姫]]:現在位置 =  CFLAG:MASTER:現在位置
+	LOCAL += 2
+ENDIF
+RETURN LOCAL
