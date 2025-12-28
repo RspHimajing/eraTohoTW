@@ -899,41 +899,16 @@ SELECTCASE ARGS
 	;カスタム素質
 	CASE "CUSTOM_TALENT"
 		RESULTS = 
-		OriginTarget = TARGET
+		LOCAL = TARGET
 		TARGET = ARG:2
 		CALL KOJO_ACTIVE_INFO(TARGET)
 		TRYCALLFORM KOJO%RESULTS%_CUSTOM_TALENT_SET_K{NO:TARGET}
-		TARGET = OriginTarget
-
-	;custom shop button appear condition
-	CASE "SHOP_BUTOON_CONDITION"
-		RESULTS =
-		;TARGET退让
-		OriginTarget = TARGET
-		TARGET = ARG:2
-		CALL KOJO_ACTIVE_INFO(TARGET)
-		TRYCCALLFORM KOJO%RESULTS%_CUSTOM_BUTTON_CONDITION_K{NO:TARGET}_{ARG:1}
-			TARGET = OriginTarget
-			RETURN RESULT
-		CATCH
-			TARGET = OriginTarget
-			RETURN 0
-		ENDCATCH
-
-	;execute custon shop button 
-	CASE "SHOP_BUTOON"
-		RESULTS =
-		;TARGET退让
-		OriginTarget = TARGET
-		TARGET = ARG:2
-		CALL KOJO_ACTIVE_INFO(TARGET)
-		TRYCALLFORM KOJO%RESULTS%_CUSTOM_BUTTON_K{NO:TARGET}_{ARG:1}
-		TARGET = OriginTarget
+		TARGET = LOCAL
 
 	;kojo update
 	;copy from ckr
 	CASE "KOJO_VERSION"
-		OriginTarget = TARGET
+		LOCAL = TARGET
 		TARGET = ARG:2
 		CALL KOJO_ACTIVE_INFO(TARGET)
 		;get the version of this kojo
@@ -948,7 +923,7 @@ SELECTCASE ARGS
 		CATCH
 			CFLAG:kojo_version = 0
 		ENDCATCH
-		TARGET = OriginTarget
+		TARGET = LOCAL
 ;------------------------------------------------------------
 ;kojo custom button
 ;------------------------------------------------------------
@@ -1350,129 +1325,3 @@ SIF GROUPMATCH(ARG,39,41,54,86,87,88)
 	NEXT
 	PRINTL
 [SKIPEND]
-;create the list of who have custon shop button kojo
-@createKojoShopButtonTargetList
-	#DIM chara
-	#DIM index
-	VARSET ShopButtonTargetList, 0
-	ShopButtonTargetNum = 0
-	FOR chara, 0, CHARANUM
-		;judge the chara if have custom shop button kojo
-		FOR index, 0, 10
-			CALL KOJO_MESSAGE_SEND("SHOP_BUTOON_CONDITION", index, chara)
-			IF RESULT == 1
-				ShopButtonTargetList:ShopButtonTargetNum = chara
-				ShopButtonTargetNum ++
-				BREAK
-			ENDIF
-		NEXT
-	NEXT
-	;don't have
-	SIF ShopButtonTargetNum == 0
-		RETURN
-	ShopButtonTargetId = FINDELEMENT(ShopButtonTargetList, ShopButtonTarget)
-	;defaul the first chara
-	IF ShopButtonTargetId == -1 || ShopButtonTargetId >= ShopButtonTargetNum
-		ShopButtonTargetId = 0
-		ShopButtonTarget = ShopButtonTargetList:ShopButtonTargetId
-	ENDIF
-
-;show the ui of kojo button
-@showKojoShopButton
-	#DIM index
-	#DIMS DYNAMIC buttonList, 10
-	#DIM DYNAMIC buttonIndex
-	#DIM DYNAMIC printNum
-	;no
-	SIF ShopButtonTargetNum == 0
-		RETURN
-	PRINTL
-	SETCOLOR 103,228,126
-	PRINT 【口上のメニュー】
-	IF ShopButtonTargetId <= 0
-		SETCOLOR 0x747474
-		PRINTPLAIN 【＜】
-		RESETCOLOR
-	ELSE
-		SETCOLOR 103,228,126
-		PRINTBUTTON "【＜】", 798
-	ENDIF
-	SETCOLOR 103,228,126
-	PRINTBUTTON @"【%CALLNAME:ShopButtonTarget%】", 797
-	RESETCOLOR
-	IF ShopButtonTargetId + 1 >= ShopButtonTargetNum
-		SETCOLOR 0x747474
-		PRINTPLAIN 【＞】
-	ELSE
-		SETCOLOR 103,228,126
-		PRINTBUTTON "【＞】", 799
-	ENDIF
-	RESETCOLOR
-	;统计可用的button
-	FOR index, 0, 10
-		CALL KOJO_MESSAGE_SEND("SHOP_BUTOON_CONDITION", index, ShopButtonTarget)
-		IF RESULT
-			SIF printNum % 3 == 0
-				PRINTL
-			PRINTFORMLC [{800 + index}] %custom_button_name:ShopButtonTarget:index%
-			printNum ++
-		ENDIF
-	NEXT
-	PRINTL
-
-;use custon kojo button
-@useKojoShopButton, comId
-	#DIM comId
-	;PRINTFORML comid {comId} ShopButtonTarget{ShopButtonTarget}
-	CALL KOJO_MESSAGE_SEND("SHOP_BUTOON_CONDITION", comId, ShopButtonTarget)
-	SIF RESULT
-		CALL KOJO_MESSAGE_SEND("SHOP_BUTOON", comId, ShopButtonTarget)
-	WAIT
-;check the chara who have the custon button
-@choiceButtonTarget
-	#DIM line
-	#DIM DYNAMIC page
-	#DIM DYNAMIC maxPage
-	#DIM index
-	maxPage = ShopButtonTargetNum / 20
-	SIF ShopButtonTargetNum % 20
-		maxPage ++
-	line = LINECOUNT
-	WHILE 1
-		DRAWLINE
-		;need to translate
-		;PRINTFORML the chara whose kojo have custom shop button＜page.{page + 1}/{maxPage}＞
-		PRINTFORML カスタムSHOPボタン対応口上＜page.{page + 1}/{maxPage}＞
-		DRAWLINE
-		FOR index, page * 20, MIN(page * 20 + 20, ShopButtonTargetNum)
-			CALL CHARA_BUTTON(index, ShopButtonTargetList:index)
-		NEXT
-		DRAWLINE
-		IF page > 0
-			PRINTLC [4444] 前のキャラ
-		ELSE
-			PRINTLC 　
-		ENDIF
-		PRINTLC [5555] もどる
-		IF page + 1 < maxPage
-			PRINTLC [6666] 次のキャラ
-		ELSE
-			PRINTLC 　
-		ENDIF
-		INPUT
-		SELECTCASE RESULT
-			CASE page * 20 TO MIN(page * 20 + 20, ShopButtonTargetNum)
-				ShopButtonTargetId = RESULT
-				ShopButtonTarget = ShopButtonTargetList:ShopButtonTargetId
-				RETURN
-			CASE 4444
-				SIF page > 0
-					page --
-			CASE 6666
-				SIF page + 1 < maxPage
-					page ++
-			CASE 5555
-				RETURN
-		ENDSELECT
-		CLEARLINE LINECOUNT - line
-	WEND
