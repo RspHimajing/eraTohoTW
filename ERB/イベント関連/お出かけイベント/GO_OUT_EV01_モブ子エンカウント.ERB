@@ -19,8 +19,11 @@ RETURN RESULT
 #DIM REWARD
 #DIM 発情フラグ
 #DIM 満月バフ効果
+#DIM RACEBUFF
+
 発情フラグ = 0
 満月バフ効果 = 0
+RACEBUFF = 0
 ;相手が変わるとかやりたい
 SELECTCASE CFLAG:MASTER:デート中
 	;湖
@@ -54,6 +57,11 @@ SELECTCASE CFLAG:MASTER:デート中
 	CASEELSE
 		RETURN 0
 ENDSELECT
+;バフイベ発生時、1/2で当該種族に
+IF BUFFED_RACE != "" && !RAND:2
+	ENEMY_RACE = %BUFFED_RACE%
+	RACEBUFF = 1
+ENDIF
 
 PRINTFORMW 道中、不意に%ENEMY_RACE%が襲い掛かってきた！
 SETBIT TFLAG:一日一回, 9
@@ -63,9 +71,20 @@ IF (FLAG:異常気象 == 8 && TCVAR:RANDOM_CHARANUM:発情) || TCVAR:RANDOM_CHAR
 ENDIF
 CALL MAKE_YUKIZURI(RANDOM_CHARANUM, ENEMY_RACE, 1)
 ENEMY = RANDOM_CHARANUM
+HANDICAP_FIXED = RAND:(ABL:ENEMY:戦闘能力 * 5 + 1) + 10
+HANDICAP_RAND = 0
 
+;種族バフ
+IF RACEBUFF
+	CALL COLORMESSAGE(@"%CALLNAME:ENEMY%ははりきっている…！",C_YELLOW,1)
+	CALL COLORMESSAGE(@"%CALLNAME:ENEMY%の戦闘力がアップ！",C_YELLOW,1)
+	満月バフ効果 = 1 + RAND:(MAX(2, ABL:MASTER:戦闘能力 - ABL:ENEMY:戦闘能力))
+	ABL:ENEMY:戦闘能力 += 満月バフ効果
+	TIMES HANDICAP_FIXED, 1.1 
+	TCVAR:ENEMY:発情 = 1
+	CFLAG:ENEMY:溜まってる度 += LIMIT((10 + RAND:20 + RAND:20 + RAND:20) * ABL:ENEMY:欲望,200,1000)
 ;満月時
-IF TALENT:ENEMY:動物耳 && MOON_WATCH(DAY:3) == 9
+ELSEIF TALENT:ENEMY:動物耳 && MOON_WATCH(DAY:3) == 9
 	発情フラグ = 2
 	CALL COLORMESSAGE(@"満月の光が%CALLNAME:ENEMY%の本能をかき立てる…！",C_YELLOW,1)
 	CALL COLORMESSAGE(@"%CALLNAME:ENEMY%の戦闘力がアップ！",C_YELLOW,1)
@@ -75,7 +94,6 @@ ENDIF
 IF 発情フラグ
 	TCVAR:ENEMY:発情 = 1
 	CFLAG:ENEMY:溜まってる度 += LIMIT((10 + RAND:20 + RAND:20 + RAND:20) * ABL:ENEMY:欲望,200,1000)
-	
 	IF 発情フラグ == 2
 		;満月時は危険日確定
 		CFLAG:ENEMY:900 = 7
@@ -92,8 +110,7 @@ IF 発情フラグ
 	ENDIF
 ENDIF
 
-HANDICAP_FIXED = RAND:(ABL:ENEMY:戦闘能力 * 5 + 1) + 10
-HANDICAP_RAND = 0
+
 
 CALL KOJO_MESSAGE_SEND("DANMAKU", 0, ENEMY, 1, -1, "戦闘前")
 TEQUIP:ENEMY:上半身着衣状況 = 1
@@ -125,12 +142,14 @@ SELECTCASE RESULT
 			ELSE
 				PRINTFORML %CALLNAME:MASTER%はすたこら逃げ出した
 				CFLAG:ENEMY:現在位置 = SUKIMA()
+				CFLAG:ENEMY:デート中 = MAIN_MAP
 				RETURN 1
 			ENDIF
 		ENDIF
 	CASE 1
 		PRINTFORML %CALLNAME:MASTER%はすたこら逃げ出した
 		CFLAG:ENEMY:現在位置 = SUKIMA()
+		CFLAG:ENEMY:デート中 = MAIN_MAP
 		RETURN 1
 	CASE 2
 		CALL SHOW_DANMAKU_RULE
@@ -227,17 +246,53 @@ SELECTCASE RESULT
 		;ADDCHARA RANDOM_CHARANUM
 		RETURN 1
 	CASE 2
-		PRINTFORML %CALLNAME:ENEMY%に、巫女に突き出されたくなければ今日一日%CALLNAME:MASTER%に従うように命じた
-		IF TALENT:ENEMY:マゾ
-			PRINTFORM %CALLNAME:ENEMY%はこの後に行われるであろう%TEXTR("償い/お仕置き/仕返し/懲罰/懲らしめ")%を
-			PRINTFORM %TEXTR("予想/予感/期待/想像")%して、
-			PRINTFORML %TEXTR("胸が高鳴って/うずうずして/待ち望んで/ぞくぞくして")%いるようだ
-			PALAM:ENEMY:欲情 = PALAMLV:3
-			ABL:ENEMY:欲望 = MAX(3, ABL:ENEMY:欲望)
+		IF RACEBUFF
+			SELECTCASE BUFFED_RACE
+				;CASE "白狼天狗"
+				CASE "鴉天狗"
+					PRINTFORMDL %CALLNAME:ENEMY%はこれも新聞のネタになるかと考え、大人しく従うことにした
+				;CASE "河童"
+				;CASE "山童"
+				;CASE "イナバ"
+				CASE "玉兎"
+					PRINTFORMDL %CALLNAME:MASTER%はジュネーブ条約に基づく捕虜の待遇とか適当なことを言って%CALLNAME:ENEMY%を丸め込んだ
+				CASE "化け狐", "化け狸"
+					PRINTFORMDL %CALLNAME:MASTER%は上手い化かしかたを教えてやると言って%CALLNAME:ENEMY%を丸め込んだ
+				CASEELSE
+					PRINTFORMDL 絶好調のところを完膚なきまでに叩きのめされ、すっかり意気消沈した%CALLNAME:ENEMY%は、大人しく従った
+			ENDSELECT
+			CALL COLORMESSAGE(@"強化モブ撃破ボーナス",C_YELLOW,1,1)
+			CALL COLORMESSAGE(@"欲情がアップ！",C_YELLOW,1)
+			CALL COLORMESSAGE(@"潤滑がアップ！",C_YELLOW,1)
+			PALAM:ENEMY:欲情 = PALAMLV:4
+			PALAM:ENEMY:潤滑 = PALAMLV:3
+			IF ABL:ENEMY:欲望 < 4
+				CALL COLORMESSAGE(@"欲望がアップ！",C_YELLOW,1)
+				ABL:ENEMY:欲望 = 4
+			ENDIF
+			IF ABL:ENEMY:従順 < 3
+				CALL COLORMESSAGE(@"従順がアップ！",C_YELLOW,1)
+				ABL:ENEMY:従順 = 3
+			ENDIF
+			CALL COLORMESSAGE(@"理性がダウン！",C_YELLOW,1)
+			CALL BUFF_BASE(ENEMY,BASE_体力,300)
+			CALL BUFF_BASE(ENEMY,BASE_気力,300)
+			BASE:ENEMY:理性 = 200
+			CFLAG:ENEMY:溜まってる度 = 700
 			CALL COLORMESSAGE(@"%CALLNAME:ENEMY%を人前でなければいつでも押し倒せるようになった",C_YELLOW,1)
 		ELSE
-			MARK:ENEMY:反発刻印 = 1
-			CALL COLORMESSAGE(@"%CALLNAME:ENEMY%に反発刻印がついたが、人前でなければいつでも押し倒せるようになった",C_YELLOW,1)
+			PRINTFORML %CALLNAME:ENEMY%に、巫女に突き出されたくなければ今日一日%CALLNAME:MASTER%に従うように命じた
+			IF TALENT:ENEMY:マゾ
+				PRINTFORM %CALLNAME:ENEMY%はこの後に行われるであろう%TEXTR("償い/お仕置き/仕返し/懲罰/懲らしめ")%を
+				PRINTFORM %TEXTR("予想/予感/期待/想像")%して、
+				PRINTFORML %TEXTR("胸が高鳴って/うずうずして/待ち望んで/ぞくぞくして")%いるようだ
+				PALAM:ENEMY:欲情 = PALAMLV:3
+				ABL:ENEMY:欲望 = MAX(3, ABL:ENEMY:欲望)
+				CALL COLORMESSAGE(@"%CALLNAME:ENEMY%を人前でなければいつでも押し倒せるようになった",C_YELLOW,1)
+			ELSE
+				MARK:ENEMY:反発刻印 = 1
+				CALL COLORMESSAGE(@"%CALLNAME:ENEMY%に反発刻印がついたが、人前でなければいつでも押し倒せるようになった",C_YELLOW,1)
+			ENDIF
 		ENDIF
 		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:ENEMY%を連れて意気揚々と帰路についた
 	CASE 3
@@ -304,6 +359,8 @@ BEGIN AFTERTRAIN
 @MOB_BATTLE_ENCOUNT
 #FUNCTION
 #DIM 月の状態
+SIF BUFFED_RACE != ""
+	RETURNF 1
 IF FLAG:異常気象 == 8 && TCVAR:RANDOM_CHARANUM:発情
 	RETURNF 1
 ELSEIF  TCVAR:RANDOM_CHARANUM:願掛け桃色の風
