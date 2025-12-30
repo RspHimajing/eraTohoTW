@@ -6,8 +6,17 @@ ELSE
 ENDIF
 RETURN 1
 
-@GO_OUT_EV3
+@DEPARTURE_CONDITION_EV3
+IF !RAND:10 && (MAIN_MAP == 2 || CFLAG:MASTER:デート中 == 2)
+	CALL GO_OUT_EV3(1)
+ELSE
+	RETURN 0
+ENDIF
+RETURN 1
+
+@GO_OUT_EV3(DEPARTURE)
 #DIM PAIR
+#DIM DEPARTURE	;帰宅じゃない場合
 PAIR = FLAG:デート相手
 SETCOLOR C_L_GRAY
 PRINTFORMDW 道中、何やら怪しげな男が近づいてきた…！？
@@ -26,7 +35,7 @@ SETCOLOR C_L_GRAY
 IF !RESULT
 	PRINTFORMDL むさ苦しい男の相手なんてお断りだ
 	PRINTFORML 「ああ！　待ってくれ！　無視しないで助けてくれ～」
-	PRINTFORMDL %CALLNAME:MASTER%\@ PAIR ? 達 # \@は振り返りもせず帰路についた
+	PRINTFORMDL %CALLNAME:MASTER%\@ PAIR ? 達 # \@は振り返りもせず\@ DEPARTURE ? 歩き出した # 帰路についた\@…
 	PRINTFORMW
 	RESETCOLOR
 	RETURN 1
@@ -54,12 +63,12 @@ IF CFLAG:MASTER:今日の運勢 / 100 + TFLAG:幸運補正 < 5
 	PRINTFORMDL いやになった%CALLNAME:MASTER%\@ PAIR ? と%CALLNAME:PAIR% # \@は適当なところで逃げ出した
 	PRINTFORMW 
 	IF PAIR
-		PRINTFORML せっかくのデートに水を差され、しらけた雰囲気のまま二人は帰路についた…
+		PRINTFORML せっかくのデートに水を差され、しらけた雰囲気のまま二人は\@ DEPARTURE ? 歩き出した # 帰路についた\@…
 		CALL RECOVER(MASTER, -300, "気力", "憂鬱な話")
 		CALL RECOVER(PAIR, -300, "気力", "憂鬱な話")
 		BASE:PAIR:ムード = BASE:PAIR:ムード / 3
 	ELSE
-		PRINTFORMDL 時間と気力を無駄にした%CALLNAME:MASTER%はうんざりしながら帰路についた…
+		PRINTFORMDL 時間と気力を無駄にした%CALLNAME:MASTER%はうんざりしながら\@ DEPARTURE ? 歩き出した # 帰路についた\@…
 		CALL RECOVER(MASTER, -300, "気力", "憂鬱な話")
 	ENDIF
 	PRINTFORMDL +60分
@@ -82,7 +91,7 @@ ELSE
 		CALL GET_ITEM("媚薬", 2, 2)
 	ENDIF
 	PRINTFORML 
-	PRINTFORMDL これを使って大丈夫なのか悩みつつ%CALLNAME:MASTER%\@ PAIR ? 達 # \@は帰路についた…
+	PRINTFORMDL これを使って大丈夫なのか悩みつつ%CALLNAME:MASTER%\@ PAIR ? 達 # \@は\@ DEPARTURE ? 歩き出した # 帰路についた\@…
 	CALL RECOVER(MASTER, -100, "気力", "疲れる話")
 	SIF PAIR
 		CALL RECOVER(PAIR, -100, "気力", "疲れる話")
