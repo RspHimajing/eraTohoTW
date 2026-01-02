@@ -4,10 +4,11 @@
 #DIM 欲求不満
 #DIM 傘ダメージ
 #DIM Lapse
-#DIM 地底
+#DIM DYNAMIC 地底
 #DIMS 低気圧位置
 低気圧位置 = %GET_LOCATION_LOW()%
 Lapse = TIME_PROGRESS(TIME:1)
+地底 = IS_IN_UNDERGROUND()
 
 ;MASTERと同じ場所にいないとき
 IF CFLAG:ARG:現在位置 != CFLAG:MASTER:現在位置
@@ -157,7 +158,7 @@ IF AT_HOME(ARG) || CFLAG:ARG:現在位置 == OMANEKIBEYA()
 	SIF CFLAG:ARG:大掃除 > 0
 		TCVAR:ARG:汚す量 = CFLAG:ARG:睡眠 ? 0 # 1 + TALENT:ARG:幼稚 - 3 * (ABL:ARG:清掃技能 + 1)
 	;掃除をしてる場合、汚れが減少
-	IF CFLAG:ARG:職種 == 40 && CFLAG:ARG:行動 == 5
+	IF CFLAG:ARG:職種 == JOB_清掃 && CFLAG:ARG:行動 == 5
 		TCVAR:ARG:汚す量 = -2 * (ABL:ARG:清掃技能 * 20 + 100)
 	;掃除係は12～18時の間掃除する,あなたの技能が高いと掃除させてもらえない
 	ELSEIF TALENT:ARG:掃除係 && CFLAG:ARG:神社在住 && BETWEENTIME(720,1080)
@@ -325,12 +326,6 @@ IF OUTROOF(CFLAG:ARG:現在位置) && (AT_HOME(ARG) || ARG == MASTER || FLAG:デ
 ENDIF
 
 ;(天候パッチ)雷・竜巻遭遇判定
-地底 = 0
-IF CFLAG:MASTER:デート中 == 9
-	地底 = 1
-ELSEIF CFLAG:MASTER:現在位置 == OMANEKIBEYA() && GROUPMATCH(CFLAG:MASTER:お招き, 36, 37, 38, 49, 60, 64, 83, 84)
-	地底 = 1
-ENDIF
 IF OUTROOF(CFLAG:ARG:現在位置) && ARG == MASTER && Lapse && !CFLAG:ARG:うふふ && !CFLAG:ARG:睡眠 && CFLAG:MASTER:現在位置 != 天界 && !地底
 	IF GET_FRONTAL_THUNDERSTORM() == 1 && GET_HEAT_THUNDERSTORM() == 1 && GET_WEATHER_THUNDERSTORM() == 1
 		CALL COLORMESSAGE(@"雷が激しく轟いている",C_YELLOW,2)

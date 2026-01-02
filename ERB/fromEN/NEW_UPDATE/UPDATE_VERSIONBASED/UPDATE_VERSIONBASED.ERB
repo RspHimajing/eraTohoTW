@@ -133,6 +133,78 @@ FOR C_ID, 1, CHARANUM - 1
 	CALL 履歴文字列変換(C_ID)
 NEXT
 
+@履歴文字列変換(ARG)
+#DIM 日付
+VARSET LOCALS
+IF CFLAG:ARG:ファーストキス喪失記念日 && CSTR:ARG:ファーストキス喪失履歴 == ""
+	日付 = CFLAG:ARG:ファーストキス喪失記念日
+	LOCALS = %PRINT_DATE_F(日付)%、%CALLNAME:(CFLAG:ARG:ファーストキス喪失相手)%に
+	SIF CSTR:ARG:ファーストキス位置 != ""
+		LOCALS += @"%CSTR:ARG:ファーストキス位置%で"
+	IF CFLAG:ARG:ファーストキス喪失対象 & (喪失_自分で | 喪失_恋慕 | 喪失_思慕)
+		LOCALS += "ファーストキスを捧げた"
+	ELSE
+		SIF CFLAG:ARG:ファーストキス喪失対象 & 喪失_なし崩し
+			LOCALS += "流されるままに"
+		LOCALS += "ファーストキスを奪われた"
+	ENDIF
+	CSTR:ARG:ファーストキス喪失履歴 = %LOCALS%
+	PRINTFORML %CALLNAME:ARG%のファーストキス履歴を新形式に変換しました
+ENDIF
+
+IF CFLAG:ARG:アナル処女喪失記念日 && CSTR:ARG:アナル処女喪失履歴 == ""
+	日付 = CFLAG:ARG:アナル処女喪失記念日
+	LOCALS:1 = %PRINT_DATE_F(日付)%、\@ CFLAG:ARG:アナル処女喪失対象 & 喪失_時間停止? 時間停止中# \@
+	SIF CSTR:ARG:Ａ処女喪失位置 != ""
+		LOCALS:1 += @"%CSTR:ARG:Ａ処女喪失位置%で"
+	IF GETBIT (CFLAG:ARG:アナル処女喪失対象,3)
+		LOCALS:1 += @"%CALLNAME:(CFLAG:ARG:アナル処女喪失相手)%にペニスバンドで"
+	ELSEIF GETBIT (CFLAG:ARG:アナル処女喪失対象,2)
+		LOCALS:1 += @"%CALLNAME:(CFLAG:ARG:アナル処女喪失相手)%にアナルバイブで"
+	ELSEIF GETBIT (CFLAG:ARG:アナル処女喪失対象,1)
+		LOCALS:1 += @"%CALLNAME:(CFLAG:ARG:アナル処女喪失相手)%のペニスに"
+	ENDIF
+	IF CFLAG:ARG:アナル処女喪失対象 & 喪失_時間停止
+		LOCALS:1 += "尻穴処女を奪われた"
+	ELSE
+		LOCALS:1 += "尻穴処女を捧げた"
+	ENDIF
+	CSTR:ARG:アナル処女喪失履歴 = %LOCALS:1%
+	PRINTFORML %CALLNAME:ARG%のアナル処女喪失履歴を新形式に変換しました
+ENDIF
+
+IF CFLAG:ARG:処女喪失記念日 && CSTR:ARG:処女喪失履歴 == ""
+	日付 = CFLAG:ARG:処女喪失記念日
+	LOCAL = CFLAG:ARG:処女喪失対象
+	LOCALS:2 = %PRINT_DATE_F(日付)%、
+	SIF LOCAL & 喪失_時間停止
+		LOCALS:2 += "時間停止中に"
+	SIF GETBIT (LOCAL,9)
+		LOCALS:2 += "酔いつぶれているとき"
+	SIF GETBIT (LOCAL,16)
+		LOCALS:2 += "眠っている間に"
+	SIF CSTR:ARG:処女喪失位置 != ""
+		LOCALS:2 += @"%CSTR:ARG:処女喪失位置%で\@ LOCAL & 喪失_恋慕 ? 愛する# \@%CALLNAME:(CFLAG:ARG:処女喪失相手)%"
+	IF GETBIT (LOCAL,3)
+		LOCALS:2 += "にペニスバンドで"
+	ELSEIF GETBIT (LOCAL,2)
+		LOCALS:2 += "にバイブで"
+	ELSEIF GETBIT (LOCAL,1)
+		LOCALS:2 += "のペニスに"
+	ENDIF
+	SIF LOCAL & 喪失_なし崩し
+		LOCALS:2 += "なし崩し的に"
+	IF (GETBIT (LOCAL, 11) || GETBIT (LOCAL, 12)) && ((!GETBIT (LOCAL,9) && !GETBIT (LOCAL,13) && !GETBIT (LOCAL,16)) || GETBIT (LOCAL,14))
+		LOCALS:2 += "処女を捧げた"
+	ELSE
+		SIF LOCAL & 喪失_無理矢理
+			LOCALS:2 += "力ずくで"
+		LOCALS:2 += @"処女を\@ARG == MASTER ? 与えた# 奪われた\@"
+	ENDIF
+	CSTR:ARG:処女喪失履歴 = %LOCALS:2%
+	PRINTFORML %CALLNAME:ARG%の処女喪失履歴を新形式に変換しました
+ENDIF
+
 ;============================
 ; Utility
 ;============================
