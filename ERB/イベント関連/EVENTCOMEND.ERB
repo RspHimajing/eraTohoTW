@@ -24,7 +24,7 @@ SIF TFLAG:102 < 2 && TARGET && SHIRAHU(TARGET) && !FLAG:70
 	CALL ボッシュート
 IF BASE:MASTER:酒気 >= MAXBASE:MASTER:酒気
 	;AT_HOMEみるだけでも良いかもしれない
-	IF !AT_HOME(MASTER) && GET_MAPID(CFLAG:MASTER:現在位置) != MAIN_MAP
+	IF !AT_HOME(MASTER) && !AT_HOME(MASTER)
 		CALL デート終了タイムアップ処理
 	ELSE
 		PRINTFORMW 限界まで飲み続けた%CALLNAME:MASTER%は、そのままバッタリと倒れてしまった…
@@ -57,7 +57,7 @@ ELSEIF (BASE:MASTER:体力 <= 500 && !TCVAR:TARGET:好きにして) || BASE:MAST
 	PRINTW 　一日を終了します
 	IF BASE:MASTER:体力 <= 0 && !CHK_DATENOW(CFLAG:MASTER:デート中)
 		PRINTFORMW %CALLNAME:MASTER%は体力を使い果たして失神してしまった…
-		FLAG:気絶中断 = 100 + CFLAG:MASTER:現在位置 / 100
+		FLAG:気絶中断 = 100 + GET_MAPID(CFLAG:MASTER:現在位置)
 	ENDIF
 	;押し倒され中ならTARGETに嗜虐経験
 	IF TFLAG:102 == 3
@@ -108,7 +108,7 @@ ELSEIF (BASE:MASTER:体力 <= 500 && !TCVAR:TARGET:好きにして) || BASE:MAST
 		CALL 泡風呂終了判定("あなた限界")
 		IF MAIN_MAP != 9
 			PRINTFORMW %CALLNAME:MASTER%は最後の力を振り絞って、%GET_MAPNAME(MAIN_MAP)%まで戻ってきた
-			FLAG:気絶中断 = 100 + CFLAG:MASTER:現在位置 / 100
+			FLAG:気絶中断 = 100 + GET_MAPID(CFLAG:MASTER:現在位置)
 			CFLAG:MASTER:現在位置 = ENTRANCE
 		ELSE
 			PRINTFORMW %CALLNAME:MASTER%はふらつく足取りで、私室へと戻った
@@ -136,7 +136,7 @@ ELSEIF (BASE:MASTER:体力 <= 500 && !TCVAR:TARGET:好きにして) || BASE:MAST
 		PRINTFORMW いつの間にか%CALLNAME:MASTER%は縁側に転がっていた…
 	ELSEIF CHK_DATENOW(CFLAG:MASTER:デート中)
 		PRINTFORMW %CALLNAME:MASTER%は最後の力を振り絞って、%GET_MAPNAME(MAIN_MAP)%まで戻ってきた
-		FLAG:気絶中断 = 100 + CFLAG:MASTER:現在位置 / 100
+		FLAG:気絶中断 = 100 + GET_MAPID(CFLAG:MASTER:現在位置)
 		CFLAG:MASTER:現在位置 = ENTRANCE
 		PRINTFORMW 
 	ELSE
@@ -157,7 +157,7 @@ ELSEIF (BASE:MASTER:体力 <= 500 && !TCVAR:TARGET:好きにして) || BASE:MAST
 			TEQUIP:LOCAL:お風呂場プレイ = 0
 	NEXT
 ;	数値変数が小数点以下を切り捨てる特性を悪用したものがこちら、他の変数を使わない分こちらのほうがいいのかも？
-	CFLAG:MASTER:デート中 = CFLAG:MASTER:現在位置 / 100
+	CFLAG:MASTER:デート中 = GET_MAPID(CFLAG:MASTER:現在位置)
 	TFLAG:106 = 0
 	BEGIN AFTERTRAIN
 ENDIF

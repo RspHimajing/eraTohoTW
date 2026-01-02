@@ -523,7 +523,7 @@ CFLAG:K60EN_PARSEE_MASTER_STARTING_GENDER = TALENT:MASTER:性別
 ;Don't show this if the player is playing as a character who already lives in the Underworld (Rin, Okuu, Satori, etc.)
 DEBUGPRINTFORML Playing as ID is {FLAG:なりきり}
 IF !GROUPMATCH(FLAG:なりきり, 36, 37, 38, 49, 64, 83, 84)
-    IF (CFLAG:TARGET:職種 == 49 && FLAG:参加人数 == 1) || CFLAG:MASTER:現在位置 / 100 != 9
+    IF (CFLAG:TARGET:職種 == 49 && FLAG:参加人数 == 1) || GET_MAPID(CFLAG:MASTER:現在位置) != 9
 		;At a banquet (and Parsee and you aren't the only people there)
         IF CFLAG:TARGET:職種 == 49 && FLAG:参加人数 == 1
             ;PRINTFORMDW As you chat and share drinks with your fellow partygoers, you notice someone glaring at you out of the corner of your eye.
@@ -533,7 +533,7 @@ IF !GROUPMATCH(FLAG:なりきり, 36, 37, 38, 49, 64, 83, 84)
             PRINTFORMDW 金色の短髪に尖った耳、周囲から離れてひとり隅に立っている。
             PRINTFORMDW 顔色から察するに、抱えている酒杯は一杯目ではなさそうだ。
 		;Outside the Underworld
-        ELSEIF CFLAG:MASTER:現在位置 / 100 != 9
+        ELSEIF GET_MAPID(CFLAG:MASTER:現在位置) != 9
             ;PRINTFORMDW While going about your business, you notice someone glaring at you out of the corner of your eye.
             ;PRINTFORMDW You turn to see who it is. It's a short blonde woman with pointy ears.
             ;PRINTFORMDW She's biting her thumb and muttering something under her breath.
@@ -1734,7 +1734,7 @@ IF LOCAL
                             ;PRINTFORMW 「Ah, I was hoping you'd come and visit.」
                             PRINTFORMW 「うふ、来てくれないかなって思ってた。」
                         CASE 2
-                            ;PRINTFORML 「You came all \@ CFLAG:MASTER:現在位置 / 100 == 9 ? the way down here # this way\@ just to see me? That means a lot to me...」
+                            ;PRINTFORML 「You came all \@ GET_MAPID(CFLAG:MASTER:現在位置) == 9 ? the way down here # this way\@ just to see me? That means a lot to me...」
                             ;PRINTFORMW 「Thank you, %K60_MASTER()%.」
                             PRINTFORML 「私に会うためはるばる来てくれたの？嬉しいわ……」
                             PRINTFORMW 「ありがと、 %K60_MASTER()%」
@@ -1767,7 +1767,7 @@ IF LOCAL
                 CASE 2
                     SELECTCASE RAND:3
                         CASE 0
-                            ;PRINTFORMW 「Why do you insist on coming all the way \@ CFLAG:MASTER:現在位置 / 100 == 9 ? down # out\@ here just to hang around me?」
+                            ;PRINTFORMW 「Why do you insist on coming all the way \@ GET_MAPID(CFLAG:MASTER:現在位置) == 9 ? down # out\@ here just to hang around me?」
                             PRINTFORMW 「私の目の前でウロチョロするためにわざわざここまで来たわけ？」
                         CASE 1
                             ;PRINTFORMW 「You again? Don't you have anything better to do?」
@@ -3078,7 +3078,7 @@ IF LOCAL
             PRINTFORMW 「I'm going to store them in my house until I can restore them to their rightful owners.」
             PRINTFORML
 			;Move player and Parsee to her house
-            IF MAIN_MAP == MAP地底
+            IF MAIN_MAP == 9
                 CFLAG:MASTER:現在位置 = P940パルスィの家
                 CFLAG:[[パルスィ]]:現在位置 = P940パルスィの家
             ELSE

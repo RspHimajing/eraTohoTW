@@ -464,15 +464,23 @@ RETURNF LOCALS
 ;拠点の住人かをチェックする関数
 ;ARG    MAPID
 ;CHARA  判定するキャラ
+;GET_CSV 1=CSV取得,0=フラグ判定
 ;-----------------------------------------------------------
-@MAP_住人(ARG, CHARA)
+@MAP_住人(ARG, CHARA, GET_CSV)
 #FUNCTION
 #DIM CHARA
-;CSVの初期位置を取得
-LOCAL = CSVCFLAG(CHARA, GETNUM(CFLAG, "初期位置"))
-SIF LOCAL == 99 || !LOCAL
+#DIM GET_CSV
+
+;初期位置を取得
+IF GET_CSV
+	LOCAL = CSVCFLAG(CHARA, GETNUM(CFLAG, "初期位置"))
+ELSE
+	LOCAL = CFLAG:CHARA:初期位置
+ENDIF
+
+SIF GROUPMATCH(LOCAL, SUKIMA(), 99) || !LOCAL
 	RETURNF 0
-SIF LOCAL / 100 == ARG
+SIF GET_MAPID(LOCAL) == ARG
 	RETURNF 1
 
 ;-----------------------------------------------------------

@@ -414,9 +414,13 @@ FOR C_ID, 1, CHARANUM - 1
 	CFLAG:C_ID:固有コマンド = CSVCFLAG (NO:C_ID, GETNUM(CFLAG, "固有コマンド"))
 	CFLAG:C_ID:地位 = CSVCFLAG (NO:C_ID, GETNUM(CFLAG, "地位"))
 	CFLAG:C_ID:初期位置 = CSVCFLAG (NO:C_ID, GETNUM(CFLAG, "初期位置"))
-	;set the initial position to 神社在住 if 神社在住 is set
-	SIF FLAG:一時滞在 == C_ID
+	IF FLAG:一時滞在 == C_ID
 		CFLAG:C_ID:初期位置 = CFLAG:C_ID:神社在住
+	ELSEIF IN_HOME(GET_CHARAHOME(C_ID))
+		CFLAG:C_ID:神社在住 = CFLAG:C_ID:初期位置
+	ELSE
+		CFLAG:C_ID:神社在住 = 0
+	ENDIF
 	CFLAG:C_ID:来訪時間 = CSVCFLAG (NO:C_ID, GETNUM(CFLAG, "来訪時間"))
 	CFLAG:C_ID:帰宅時間 = CSVCFLAG (NO:C_ID, GETNUM(CFLAG, "帰宅時間"))
 	CFLAG:C_ID:就寝時間 = CSVCFLAG (NO:C_ID, GETNUM(CFLAG, "就寝時間"))
@@ -761,7 +765,7 @@ ELSE
 	FORCEWAIT
 ENDIF
 
-;fix for the character that moved in with the New Shrine Dweller event at area 0
+;fix for the character that moved in with the New Shrine Dweller event
 ;moved down to ensure it's triggered last
 IF FLAG:住み込みキャラ && SUMIKOMI_ROOM
 	CFLAG:(FLAG:住み込みキャラ):神社在住 = SUMIKOMI_ROOM

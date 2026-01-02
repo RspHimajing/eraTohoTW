@@ -401,7 +401,7 @@ ENDIF
 #DIM 自宅地域
 #DIM 現在地域
 
-自宅地域 = CFLAG:ARG:自宅位置 / 100
+自宅地域 = GET_MAPID(CFLAG:ARG:自宅位置)
 現在地域 = GET_MAPID(CFLAG:MASTER:現在位置)
 ;仕事がある日は誘わない
 SIF !CHARA_HOLIDAY(ARG)
@@ -423,8 +423,9 @@ IF TALENT:ARG:恋慕 && !RAND:5 && !CFLAG:ARG:宴会参加
 		IF !RESULT
 			PRINTFORML %CALLNAME:ARG%に誘われるまま、%CALLNAME:MASTER%は彼女の部屋へと向かった……
 			CALL KOJO_MESSAGE_SEND("EVENT",27,ARG,4,自宅地域)
-			PRINTFORMW +{TIME_REQUIRED(現在地域, 自宅地域)}分
-			TIME += TIME_REQUIRED(現在地域, 自宅地域)
+			LOCAL = TIME_REQUIRED(現在地域, 自宅地域)
+			PRINTFORMW +{LOCAL}分
+			TIME += LOCAL
 			CFLAG:ARG:デート中 = 自宅地域
 			CFLAG:MASTER:デート中 = 自宅地域
 			FLAG:デート相手 = ARG

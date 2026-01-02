@@ -5,7 +5,7 @@
 #FUNCTION
 SIF TALENT:ARG:妄想の産物
 	RETURNF 1
-SIF FLAG:守矢くじデート相手 == ARG && GET_MAPID(CFLAG:MASTER:現在位置) != MAIN_MAP
+SIF FLAG:守矢くじデート相手 == ARG && !AT_HOME(MASTER)
 	RETURNF 1
 SIF CFLAG:ARG:出禁
 	RETURNF 1
@@ -130,7 +130,7 @@ IF 睡眠時間(ARG)
 ;				;デート中に就寝時間になったら強制的に中止して帰宅
 ;				CALL 睡眠時デート中断(ARG)
 ;			ENDIF
-			IF !CFLAG:ARG:お招き && !(CFLAG:ARG:神社在住 && CFLAG:ARG:現在位置 == CFLAG:ARG:初期位置)
+			IF !CFLAG:ARG:お招き && !(CFLAG:ARG:神社在住 && (CFLAG:ARG:現在位置 == CFLAG:ARG:初期位置))
 				IF CFLAG:MASTER:現在位置 == CFLAG:ARG:現在位置 && !CFLAG:MASTER:睡眠
 					IF CFLAG:ARG:うふふ || CHK_DATENOW(CFLAG:ARG:デート中)
 						PRINTFORMW %CALLNAME:ARG%は眠気に堪えられなくなったので、\@ CFLAG:ARG:神社在住 ? 自室 # 自宅 \@に帰ることにした
@@ -249,7 +249,7 @@ IF CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置 && !CHK_DATENOW(CFLAG:ARG
 			PRINTFORMW %CALLNAME:ARG%とデートすることにした
 			CFLAG:MASTER:同行 = 60
 			CFLAG:ARG:同行 = 60
-			CFLAG:ARG:デート中 = CFLAG:MASTER:現在位置 / 100
+			CFLAG:ARG:デート中 = GET_MAPID(CFLAG:MASTER:現在位置)
 			FLAG:デート相手 = ARG
 			TFLAG:デート前好感度 = CFLAG:ARG:好感度
 		ELSEIF RESULT == 2
