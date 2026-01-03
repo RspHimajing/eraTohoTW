@@ -162,8 +162,21 @@ ENDIF
 SIF FLAG:時間停止 || CFLAG:ARG:衰弱 || TCVAR:ARG:泥酔 || CFLAG:ARG:お招き || CFLAG:ARG:うふふ || 仕事中チェック(ARG)
 	RETURN
 
-;住み込みキャラ・宴会に参加するキャラは来訪・帰宅の処理を行わない
-IF !CFLAG:ARG:神社在住 && !CFLAG:ARG:宴会参加
+;拠点住人の外出からの帰宅処理
+IF CFLAG:ARG:神社在住
+	;遭遇位置が設定されていて、MAIN_MAP外にいるの場合
+	IF CFLAG:ARG:遭遇位置 && GET_MAPID(CFLAG:ARG:現在位置) != MAIN_MAP
+		;活動時間外になったら帰宅
+		IF !VISIT(ARG)
+			SIF GETBIT(TALENT:MASTER:居場所察知, 1) && AT_HOME(MASTER) == 1 && !CFLAG:MASTER:睡眠 && !CFLAG:MASTER:うふふ
+				PRINTFORMW 【%CALLNAME:ARG%が帰ってきたようだ】
+			;参道の向こうへ移動
+			CFLAG:ARG:現在位置 = MAXROOM
+			CFLAG:ARG:遭遇位置 = 0
+		ENDIF
+	ENDIF
+;通常キャラの来訪・帰宅処理
+ELSEIF !CFLAG:ARG:宴会参加
 	;活動時間内
 	IF VISIT(ARG)
 		IF CFLAG:ARG:拠点来訪
@@ -186,27 +199,33 @@ ENDIF
 SIF FLAG:時間停止 || CFLAG:ARG:衰弱 || TCVAR:ARG:泥酔 || CFLAG:ARG:睡眠 || CFLAG:ARG:お招き || CFLAG:ARG:うふふ
 	RETURN
 
-;神社に行く予定のキャラ、当日仕事のあるキャラ、神社に住んでいるキャラは無視
-SIF CFLAG:ARG:拠点来訪 || 仕事日チェック(ARG) || CFLAG:ARG:神社在住
+;神社に行く予定のキャラは無視
+SIF CFLAG:ARG:拠点来訪
 	RETURN
+
+;仕事中のキャラは無視（仕事が終わっていれば外出可能）
+SIF 仕事中チェック(ARG)
+	RETURN
+
+;神社在住キャラは遭遇位置が設定されている場合のみ外出可能
+IF CFLAG:ARG:神社在住
+	SIF !CFLAG:ARG:遭遇位置
+		RETURN
+ENDIF
 
 ;訪問時間でまだ移動していない場合
 IF VISIT(ARG) && CFLAG:ARG:現在位置 != CFLAG:ARG:遭遇位置
-	LOCAL = 0
 	IF CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置
-		;お泊まりすると起きる現象（連動キャラを考慮すると面倒なことに）
-		LOCAL = 1
-	ENDIF
-	;全員共通の処理
-	CFLAG:ARG:現在位置 = CFLAG:ARG:遭遇位置 ? CFLAG:ARG:遭遇位置 # SUKIMA()
-	CFLAG:ARG:同行 = 0
-	IF CFLAG:ARG:現在位置 != CFLAG:MASTER:現在位置 && LOCAL
-		IF TALENT:ARG:恋慕 && !GROUPMATCH(NAME_FROM_PLACE(CFLAG:ARG:遭遇位置), "", "不明", "スキマ空間")
+		IF ABL:ARG:親密 >= 3 && !GROUPMATCH(NAME_FROM_PLACE(CFLAG:ARG:遭遇位置), "", "不明", "スキマ空間")
 			PRINTFORMW %CALLNAME:ARG%は%NAME_FROM_PLACE(CFLAG:ARG:遭遇位置)%へ行くと言って出掛けた
 		ELSE
 			PRINTFORMW %CALLNAME:ARG%はどこかへ出掛けたようだ
 		ENDIF
+		MOVEMENT_ANNOUNCE_PRINTED = 1
 	ENDIF
+	;全員共通の処理
+	CFLAG:ARG:現在位置 = CFLAG:ARG:遭遇位置 ? CFLAG:ARG:遭遇位置 # SUKIMA()
+	CFLAG:ARG:同行 = 0
 ENDIF
 
 

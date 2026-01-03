@@ -24,42 +24,63 @@ ENDSELECT
 
 ;連動設定もあるのでこの処理は出禁キャラも行う
 FOR LOCAL, 1, CHARANUM
-	;自宅在住キャラは遭遇しない
-	SIF MAP_住人(MAIN_MAP, LOCAL)
+	SIF TALENT:LOCAL:行きずり || CFLAG:LOCAL:出禁
 		CONTINUE
-	SIF TALENT:LOCAL:行きずり
+
+	;神社在住キャラの外出判定
+	IF MAP_住人(MAIN_MAP, LOCAL, 1)
+		;20%基本外出率
+		遭遇率 = 20
+		SIF 遭遇率 > RAND:100
+			CALL 遭遇フラグ決定(LOCAL)
 		CONTINUE
+	ENDIF
+
+	;通常キャラの遭遇判定
 	IF !(CFLAG:LOCAL:拠点来訪 && CFLAG:LOCAL:宴会参加)
-		遭遇率 = 基本遭遇率 + TALENT:LOCAL:思慕 * 3 + TALENT:LOCAL:恋慕 * 6 + CFLAG:LOCAL:依頼状況 * 6
+		遭遇率 = 基本遭遇率
 		SIF 遭遇率 > RAND:100
 			CALL 遭遇フラグ決定(LOCAL)
 	ENDIF
 NEXT
 
-;全キャラ決定後、連動キャラを設定する
+;apply character linking, only reads 遭遇位置 set in the previous pass, checks validity before copying
 FOR LOCAL, 1, CHARANUM
 	VARSET RESULT
 	CALLFORM CHARAMOVE_DATA_{LOCAL}(1)
-	;依存連動
+
+	;依存連動, character follows target
 	IF RESULT
+		;copy target's position unconditionally, if target isn't going to spawn today, this character also won't spawn
 		CFLAG:LOCAL:遭遇位置 = CFLAG:RESULT:遭遇位置
-	;対等連動
+
+	;対等連動, characters move together
+	;preferred partner > other partners > get one's own 遭遇位置
 	ELSEIF RESULT:1
-		;連動設定する
-		CFLAG:LOCAL:遭遇位置 = CFLAG:連動キャラ設定(RESULT:1, RESULT:2, RESULT:3):遭遇位置
+		;連動設定する, determine preferred partner
+		LOCAL:10 = 連動キャラ設定(RESULT:1, RESULT:2, RESULT:3)
+
+		;follow preferred partner if they have 遭遇位置
+		IF CFLAG:(LOCAL:10):遭遇位置
+			CFLAG:LOCAL:遭遇位置 = CFLAG:(LOCAL:10):遭遇位置
+		ELSEIF RESULT:2 && CFLAG:(RESULT:2):遭遇位置
+			CFLAG:LOCAL:遭遇位置 = CFLAG:(RESULT:2):遭遇位置
+		ELSEIF RESULT:3 && CFLAG:(RESULT:3):遭遇位置
+			CFLAG:LOCAL:遭遇位置 = CFLAG:(RESULT:3):遭遇位置
+		ENDIF
 	ENDIF
 NEXT
 [IF_DEBUG]
 	PRINTL 【今日の遭遇位置】※デバッグ用
 	FOR LOCAL, 1, CHARANUM
 		IF CFLAG:LOCAL:遭遇位置
-			PRINTFORM %CALLNAME:LOCAL, 18, LEFT%%NAME_FROM_PLACE(CFLAG:LOCAL:遭遇位置)%
+			PRINTFORM %@"ID:{LOCAL, 3}  %CALLNAME:LOCAL%", 24, LEFT%%NAME_FROM_PLACE(CFLAG:LOCAL:遭遇位置)%
 			VARSET RESULT
 			CALLFORM CHARAMOVE_DATA_{LOCAL}(1)
 			IF RESULT
-				PRINTFORM （依存連動）
+				PRINTFORM （依存連動：%CALLNAME:RESULT%）
 			ELSEIF RESULT:1
-				PRINTFORM （対等連動）
+				PRINTFORM （対等連動：%CALLNAME:(RESULT:1)%%COND_STR(@"、%CALLNAME:(RESULT:2)%", RESULT:2)%%COND_STR(@"、%CALLNAME:(RESULT:3)%", RESULT:3)%）
 			ENDIF
 			PRINTL 
 		ENDIF
@@ -72,56 +93,110 @@ NEXT
 @遭遇フラグ決定(CHARA)
 #DIM CHARA
 #DIM P_ID
-#DIM LPCOUNT
-VARSET LOCAL
+#DIM MAPID
+#DIM 有効数
+#DIM 出現タイプ
+#DIM よく行く地域
+
+;initialize outdoor locations map if doesnt already exist
+CALL SPOT_MAP_INITIALIZE
+
+よく行く地域 = CFLAG:CHARA:よく行く地域
+
 ;最初に出現タイプを決定,他のタイプになったらその位置には出現しないように
 ;自宅位置：よく行く地域：その他＝１：２：１
-WHILE !LOCAL
-	SELECTCASE RAND:1000
-	CASE IS < 250
+WHILE !出現タイプ
+	SELECTCASE RAND:101
+	CASE IS <= 25
 		;自宅位置はそのまま決定
 		IF CFLAG:CHARA:自宅位置
-			LOCAL = 1
 			CFLAG:CHARA:遭遇位置 = CFLAG:CHARA:自宅位置
 			RETURN
 		ENDIF
-	CASE IS < 750
-		SIF CFLAG:CHARA:よく行く地域 >= 0 && CFLAG:CHARA:よく行く地域 != MAIN_MAP
-			LOCAL = 2
+	CASE IS <= 75
+		SIF よく行く地域 >= 0 && よく行く地域 != MAIN_MAP
+			出現タイプ = 2
 	CASEELSE
-		LOCAL = 3
+		出現タイプ = 3
 	ENDSELECT
 WEND
 
-LPCOUNT = 0
-;遭遇位置の決定
-WHILE 1
-	LPCOUNT ++
-	P_ID = RANDOM_ODEKAKE()
-	;よく行く地域に自宅しかない、よく行く地域しか行かない場合は無限ループになるので100で妥協する
-	IF LPCOUNT < 100
-		;自宅位置はなるべく行かない
-		IF P_ID == CFLAG:CHARA:自宅位置
-			CONTINUE
+MAP_RELEASE "CHARA_VALID_LOCATIONS"
+MAP_CREATE "CHARA_VALID_LOCATIONS"
+有効数 = 0
+
+;first pass: strict search, either go favorite region (よく行く地域) or go outside of their region
+FOR LOCAL, 1, MAP_SIZE("ODEKAKE_LOCATIONS")
+	P_ID = TOINT(MAP_GET("ODEKAKE_LOCATIONS", TOSTR(LOCAL)))
+	MAPID = GET_MAPID(P_ID)
+	SIF MAPID == MAIN_MAP
+		CONTINUE
+	;自宅位置はなるべく行かない
+	SIF P_ID == CFLAG:CHARA:自宅位置
+		CONTINUE
+	;apply preferences based on 出現タイプ
+	IF 出現タイプ == 2
 		;よく行く地域の場合,よく行く地域以外には行かない
-		ELSEIF LOCAL == 2
-			SIF GET_MAPID(P_ID) != CFLAG:CHARA:よく行く地域
-				CONTINUE
+		SIF MAPID != よく行く地域
+			CONTINUE
+	ELSE
 		;その他の地域の場合,よく行く地域にはなるべく行かない
-		ELSE
-			SIF GET_MAPID(P_ID) == CFLAG:CHARA:よく行く地域
-				CONTINUE
-		ENDIF
+		SIF MAPID == よく行く地域
+			CONTINUE
 	ENDIF
-	;出現場所かチェック
+	;check if character can spawn on P_ID, if true, collect into valid locations map
 	RESULT = 0
 	CALLFORM CHARAMOVE_DATA_{CHARA}(7, P_ID)
-	SIF !RESULT
-		CONTINUE
-	CFLAG:CHARA:遭遇位置 = P_ID
-	BREAK
-WEND
+	IF RESULT
+		有効数++
+		MAP_SET "CHARA_VALID_LOCATIONS", TOSTR(有効数), TOSTR(P_ID)
+	ENDIF
+NEXT
+
+;second pass: if unable to find valid locations, use a more relaxed search
+;ignore preference, no longer avoid 自宅位置, just dont go MAIN_MAP
+IF 有効数 == 0
+	FOR LOCAL, 1, MAP_SIZE("ODEKAKE_LOCATIONS")
+		P_ID = TOINT(MAP_GET("ODEKAKE_LOCATIONS", TOSTR(LOCAL)))
+		SIF GET_MAPID(P_ID) == MAIN_MAP
+			CONTINUE
+		RESULT = 0
+		CALLFORM CHARAMOVE_DATA_{CHARA}(7, P_ID)
+		IF RESULT
+			有効数++
+			MAP_SET "CHARA_VALID_LOCATIONS", TOSTR(有効数), TOSTR(P_ID)
+		ENDIF
+	NEXT
+ENDIF
+
+;still no valid locations, give up
+SIF 有効数 == 0
+	RETURN
+
+;randomly select from valid locations
+CFLAG:CHARA:遭遇位置 = TOINT(MAP_GET("CHARA_VALID_LOCATIONS", TOSTR(RAND:有効数 + 1)))
 RETURN
+
+;-----------------------------------------------------------
+;全てのおでかけ可能な位置をMAPに格納する
+;-----------------------------------------------------------
+@SPOT_MAP_INITIALIZE
+SIF MAP_EXIST("ODEKAKE_LOCATIONS")
+	RETURN
+
+MAP_CREATE "ODEKAKE_LOCATIONS"
+LOCAL = 0
+FOR LOCAL:1, 0, MAXHOME
+	;expand this when we have more than 10 SPOTs on a map
+	FOR LOCAL:2, 1, 10
+		LOCAL:3 = LOCAL:1 * 100 + LOCAL:2 * 10
+		SIF NAME_FROM_PLACE(LOCAL:3) == ""
+			CONTINUE
+		LOCAL++
+		MAP_SET "ODEKAKE_LOCATIONS", TOSTR(LOCAL), TOSTR(LOCAL:3)
+	NEXT
+NEXT
+DEBUGPRINTFORML 遭遇位置MAP初期化完了: {MAP_SIZE("ODEKAKE_LOCATIONS")}
 
 ;-----------------------------------------------------------
 ;キャラが他のキャラに依存した挙動をするのを設定する
