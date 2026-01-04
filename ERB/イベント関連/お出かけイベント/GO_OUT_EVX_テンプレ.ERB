@@ -1,4 +1,5 @@
 ﻿;イベント発生判定。EVXのXを一括置換で空いてる数字に変えてください。
+;発生タイミングは時止め無しの拠点帰還時、一日一回
 @GO_OUT_CONDITION_EVX
 IF !RAND:10
 	CALL GO_OUT_EVX
@@ -7,8 +8,21 @@ ELSE
 	RETURN 0
 ENDIF
 
+;帰宅時以外でのイベント発生判定。EVXのXを一括置換で空いてる数字に変えてください。
+;こちらは時止め無しなら拠点からの出発や、地域間の移動でも判定が発生する。
+;拠点機関時のものとは別枠で一日一回
+@DEPARTURE_CONDITION_EVX
+IF !RAND:15
+	CALL GO_OUT_EVX(1)
+	RETURN 1
+ELSE
+	;イベント不成立ならRETURN 0
+	RETURN 0
+ENDIF
+
 ;イベント本体。最後はRETURN 1でお願いします。
-@GO_OUT_EVX
+@GO_OUT_EVX(DEPARTURE)
+#DIM DEPARTURE	;帰宅じゃない場合
 RETURN 1
 
 [SKIPSTART]
