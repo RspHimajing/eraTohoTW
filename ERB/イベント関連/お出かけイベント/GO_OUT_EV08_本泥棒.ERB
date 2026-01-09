@@ -1,0 +1,58 @@
+﻿;イベント発生判定。
+;発生タイミングは時止め無しの拠点帰還時、一日一回
+@GO_OUT_CONDITION_EV8
+;帰還で発生するのは紅魔館在住時のみ
+SIF MAIN_MAP != 3
+    RETURN 0
+SIF RAND:15 > 0
+    RETURN 0
+SIF FLAG:デート相手 == [[魔理沙]]
+    RETURN 0
+SIF CFLAG:[[魔理沙]]:出禁 || CFLAG:[[魔理沙]]:神社在住
+    RETURN 0
+;訪問予定/仕事/宴会参加キャラを弾く
+SIF CFLAG:[[魔理沙]]:拠点来訪 || 仕事日チェック([[魔理沙]]) || CFLAG:[[魔理沙]]:宴会参加
+    RETURN 0
+CALL GO_OUT_EV8
+RETURN 1
+
+
+;こちらは時止め無しなら拠点からの出発や、地域間の移動でも判定が発生する。
+;拠点機関時のものとは別枠で一日一回
+@DEPARTURE_CONDITION_EV8
+;移動先が紅魔館の時のみ
+SIF CFLAG:MASTER:デート中 != 3
+    RETURN 0
+SIF RAND:12 > 0
+    RETURN 0
+SIF FLAG:デート相手 == [[魔理沙]]
+    RETURN 0
+SIF CFLAG:[[魔理沙]]:出禁
+    RETURN 0
+;訪問予定/仕事/宴会参加キャラを弾く
+SIF CFLAG:[[魔理沙]]:拠点来訪 || 仕事日チェック([[魔理沙]]) || CFLAG:[[魔理沙]]:宴会参加
+    RETURN 0
+CALL GO_OUT_EV8(1)
+RETURN 1
+
+;イベント本体。最後はRETURN 1でお願いします。
+@GO_OUT_EV8(DEPARTURE)
+#DIM DEPARTURE	;帰宅じゃない場合
+PRINTFORMW 紅魔館が見えてきたあたりで、上空を魔理沙がすごい速度で飛び去って行った
+PRINTFORMW おおかたまた本泥棒に入ったのだろう
+;このへんキャラ解釈が入るからあんまり勝手に書かないほうがいいかな
+SELECTCASE FLAG:デート相手
+    CASE [[パチュリー]]
+        PRINTFORMDW %CALLNAME:(FLAG:デート相手)%は苦々し気な顔をしている…
+   ;CASE 
+;    PRINTFORMDW 
+ENDSELECT 
+PRINTFORMW 少し進むと、魔理沙の落とし物らしきものが道端に落ちていた
+IF !RAND:3
+		LOCALS = %TEXTR("マジックポーション/破眠ポーション/ポーション")%
+		CALL GET_ITEM(LOCALS, 1, 1)
+ELSE
+    LOCALS = %TEXTR("冬虫夏草/やばいキノコ/魔法のキノコ")%
+    CALL GET_ITEM(LOCALS, 3, 1)
+ENDIF
+RETURN 1
