@@ -4,16 +4,25 @@ IF !RAND:10
 ELSE
 	RETURN 0
 ENDIF
-@GO_OUT_EV6
+
+@DEPARTURE_CONDITION_EV6
+IF !RAND:15
+	CALL GO_OUT_EV6(1)
+	RETURN 1
+ELSE
+	RETURN 0
+ENDIF
+
+@GO_OUT_EV6(DEPARTURE)
 #DIM PAIR
 #DIM LUCK
 #DIM SPENT
 #DIMS PREY
+#DIM DEPARTURE	;帰宅じゃない場合
 SPENT = 1
 PREY = %\@ RAND:2 ? 狸 # 狐 \@%
 PAIR = FLAG:デート相手
 LUCK = CFLAG:MASTER:今日の運勢 / 100 + TFLAG:幸運補正
-
 PRINTFORML 道中、猟師の罠にかかった%PREY%を見かけた
 IF (GROUPMATCH(PAIR, [[藍]], [[典]]) && PREY == "狐") || (PAIR == [[マミゾウ]] && PREY == "狸")
 	PRINTFORMW %CALLNAME:PAIR%が何か言いたげにこちらを見つめている
@@ -32,7 +41,7 @@ IF !RESULT
 	PRINTFORML かわいそうだがどうすることもできない
 	SIF PAIR
 		PRINTFORM %CALLNAME:PAIR%も後ろ髪を引かれるようだが、
-	PRINTFORMDL そのままにして\@ PAIR ? 二人 # %CALLNAME:MASTER% \@は帰路についた
+	PRINTFORMDL そのままにして\@ PAIR ? 二人 # %CALLNAME:MASTER% \@は\@ DEPARTURE ? 歩み去った # 帰路についた\@…
 	PRINTFORMW
 	RETURN 1
 ENDIF
@@ -69,7 +78,7 @@ IF LUCK > 4
 		PRINTFORML %PREY%娘は%CALLNAME:RANDOM_CHARANUM%と名乗り%CALLNAME:MASTER%に何度も感謝を述べている
 		SIF !INRANGE(TIME, 540, 1140)
 			GOTO SKIP
-		PRINTFORML お礼に家までついていくと言っているが…
+		PRINTFORML お礼に%CALLNAME:MASTER%についていくと言っているが…
 		CALL ASK_M("今日はそのまま帰す", 1, "ついてきてもらう", 1)
 		IF RESULT
 			FLAG:デート相手 = RANDOM_CHARANUM
@@ -89,7 +98,7 @@ IF LUCK > 4
 		CFLAG:RANDOM_CHARANUM:現在位置 = SUKIMA()
 		GOTO END_PHASE
 	ENDIF
-	PRINTFORML 助けた%PREY%に見送られながら\@ PAIR ? 二人 # %CALLNAME:MASTER% \@は帰路についた
+	PRINTFORML 助けた%PREY%に見送られながら\@ PAIR ? 二人 # %CALLNAME:MASTER% \@は\@ DEPARTURE ? 歩み去った # 帰路についた\@…
 ELSE
 	IF PAIR
 		PRINTFORML 手当てをしている間も%PREY%は暴れて%CALLNAME:MASTER%を引っかきまくった
@@ -107,7 +116,7 @@ ELSE
 			CASE 5
 				PRINTFORMW は憐れみの目を%CALLNAME:MASTER%に向けている…
 		ENDSELECT
-		PRINTFORML 特に何も得ることもなく二人は帰路についた
+		PRINTFORML 特に何も得ることもなく二人は\@ DEPARTURE ? その場を去った # 帰路についた\@…
 	ELSE
 		PRINTFORMW 手当てを終えると%PREY%はダッシュで逃げていった…何という恩知らず！
 		PRINTFORML しかたないので帰ろうとするが後ろに誰かいるようだ
@@ -119,7 +128,7 @@ ELSE
 		PRINTFORML 猟師に説教された…
 		CALL RECOVER(MASTER, -300, "気力")
 		WAIT
-		PRINTFORML ヒドい目にあった%CALLNAME:MASTER%はトボトボと帰路についた
+		PRINTFORML ヒドい目にあった%CALLNAME:MASTER%はトボトボと\@ DEPARTURE ? その場を去った # 帰路についた\@…
 		SPENT = 4
 	ENDIF
 ENDIF

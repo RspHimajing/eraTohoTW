@@ -4,8 +4,18 @@ IF !RAND:10 && !FLAG:デート相手 && 顔絵付きメッセージ
 ELSE
 	RETURN 0
 ENDIF
-@GO_OUT_EV5
+
+@DEPARTURE_CONDITION_EV5
+IF !RAND:12 && !FLAG:デート相手 && 顔絵付きメッセージ
+	CALL GO_OUT_EV5(1)
+	RETURN 1
+ELSE
+	RETURN 0
+ENDIF
+
+@GO_OUT_EV5(DEPARTURE)
 #DIMS NAM
+#DIM DEPARTURE	;帰宅じゃない場合
 NAM = お%\@ TALENT:MASTER:性別 == 2 ? 兄 # 姉 \@%さん
 
 PRINTFORMDW 道中、見知らぬ女が近づいてきた…
@@ -19,7 +29,7 @@ RESETCOLOR
 CALL ASK_M("振り払って帰る", 1, "ホイホイついていく", 1)
 IF !RESULT
 	PRINTFORML あまりにもうさんくさい
-	PRINTFORML %CALLNAME:MASTER%は無言で腕を振り払い帰路を急いだ
+	PRINTFORML %CALLNAME:MASTER%は無言で腕を振り払い\@ DEPARTURE ? 先 # 帰路\@を急いだ
 	PRINTFORMW
 	RETURN 1
 ENDIF
@@ -47,7 +57,7 @@ IF CFLAG:MASTER:今日の運勢 / 100 + TFLAG:幸運補正 > 4
 	PRINTFORML 「わぁ～きれいになった！　噂どおりですね%NAM%♪」
 	PRINTFORML 「疲れたでしょ？　これをどうぞ」
 	CALL GET_ITEM("スポーツドリンク", 2, 2)
-	PRINTFORMDL %CALLNAME:MASTER%は掃除ができたことに満足しながら帰路についた
+	PRINTFORMDL %CALLNAME:MASTER%は掃除ができたことに満足しながら\@ DEPARTURE ? 歩き出した # 帰路についた\@
 ELSE
 	PRINTFORMW 「ん～、楽しみ♥」
 	PRINTFORMDL 二人で茂みに隠れると女は%CALLNAME:MASTER%に背を向ける
@@ -65,7 +75,7 @@ ELSE
 	PRINTFORMDL 痛い！　途中で派手に転んでしまった…
 	CALL RECOVER(MASTER, -250, "体力", "コケた")
 	WAIT
-	PRINTFORMDL 這々の体で%CALLNAME:MASTER%は帰路についた…
+	PRINTFORMDL 這々の体で%CALLNAME:MASTER%は\@ DEPARTURE ? 歩き出した # 帰路についた\@…
 ENDIF
 TIME += 60
 PRINTFORMDL +60分

@@ -205,6 +205,7 @@ TCVAR:CHARA:疲労度 += VALUE
 #DIM 所要時間
 #DIM 時間停止ジャンプ
 #DIM 現在地MAPID
+#DIM GO_OUT_EVENT, GO_OUT_MAX_NO
 ;お出掛け終了
 IF P_ID >= MAXHOME
 	;整合性チェック
@@ -248,6 +249,8 @@ ELSE
 		CFLAG:C_ID:遭遇位置 = 0
 		;開始時は+1000する
 		TFLAG:デート道中 = 所要時間 + 1000
+		SIF !GETBIT(TFLAG:一日一回, 15)
+			CALL SET_DATE_EVENT
 	;一人でお出掛け
 	ELSE
 		CFLAG:MASTER:現在位置 = GET_ENTRANCE(P_ID)
@@ -255,6 +258,19 @@ ELSE
 			BASE:MASTER:TSP -= 所要時間 * 3
 		ELSE
 			TIME += 所要時間
+			;モブ出現率上昇時、通常のお出かけイベント（帰宅時に判定）とは別枠でモブエンカ判定を入れる
+			;一部の他のお出かけイベントも、このタイミングで発生判定挟んでもいいかも	
+			IF !GETBIT(TFLAG:一日一回, 15)
+				IF  MOB_BATTLE_ENCOUNT()
+					TRYCALLFORM GO_OUT_CONDITION_EV1
+					IF RESULT
+						SETBIT TFLAG:一日一回, 15
+						RETURN
+					ENDIF
+				ENDIF
+				CALL SET_DATE_EVENT
+				RETURN
+			ENDIF
 		ENDIF
 	ENDIF
 	CALL HappenToChild
@@ -312,3 +328,18 @@ ELSE
 			CFLAG:(ARG:1):ディレイ = 0
 	ENDSELECT
 ENDIF
+
+;お出かけイベントの発生判定
+@SET_DATE_EVENT
+#DIM GO_OUT_EVENT, GO_OUT_MAX_NO
+VARSET GO_OUT_EVENT, -1
+CALLF FUNC_FISHER_YATES_SHAFFLE(GO_OUT_EVENT, GO_OUT_MAX_NO)
+FOR COUNT, 0, GO_OUT_MAX_NO
+	RESULT = 0
+	;PRINTFORMW お出かけイベント{GO_OUT_EVENT:COUNT}の条件判定を行います
+	TRYCALLFORM DEPARTURE_CONDITION_EV{GO_OUT_EVENT:COUNT}
+	IF RESULT
+		SETBIT TFLAG:一日一回, 15
+		BREAK
+	ENDIF
+NEXT
