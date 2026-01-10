@@ -12,6 +12,7 @@
 ;          引力点   徐々に移動していく目的地
 ;なるべく動かない   1ターンだけ持続する無差別移動にならないかぎり移動しない状態,移動直後や特定の行動を取った際になる
 ;-----------------------------------------------------------
+;2025/9/28  SKIP_MOVE_関数を省略するため、@CAN_MOVE_BY_DTに置き換え
 @キャラ移動処理(ARG)
 #DIM 留まり率
 #DIM 移動先
@@ -111,14 +112,29 @@ WHILE 1
 		;引力点かG_POINTを目指す
 		移動先 = TCVAR:ARG:引力点 ? TCVAR:ARG:引力点 # G_POINT
 		;スキップムーブでルート検索
+		RESULT:1 = 移動先
+		[SKIPSTART]
 		WHILE !(CAN_MOVE(N_ID, 移動先) & 1)
 			TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(移動先, N_ID)
 			移動先 = RESULT
 		WEND
+		[SKIPEND]
+
+		CALL CAN_MOVE_BY_DT(MAIN_MAP , N_ID , RESULT:1)
+		IF RESULT == -1
+			;もし到達不能なルートが指定されたらどうしたらいいか分からないので現在位置で置き換え、不正な指定があったことを強制表示
+			PRINTFORML @キャラ移動処理  移動不能な地点が引力点に設定されているよ  移動先={N_ID}
+			RESULT = CFLAG:ARG:現在位置
+		ENDIF
+		;#;PRINTFORML TW既存={移動先}　A*={RESULT}
+		移動先 = RESULT
+
 		;移動先があなた私室であり、そのキャラの私室でなく、そこであなたがウフフ中の場合は入ってこれない
 		IF 移動先 == CFLAG:MASTER:初期位置 && 移動先 != CFLAG:ARG:初期位置 && 移動先 == CFLAG:MASTER:現在位置 && CFLAG:MASTER:うふふ
+			
 		;結界発動中
 		ELSEIF TEQUIP:MASTER:結界発動 && 移動先 == CFLAG:MASTER:現在位置
+			
 		ELSE
 			;留まり率に補正をかけて動きやすくする（要調整,-100だとほぼ動く）
 			CALL キャラ移動率(ARG, 移動先, 留まり率 - 100)

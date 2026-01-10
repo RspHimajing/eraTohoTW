@@ -192,6 +192,8 @@ NEXT
 
 ;集合コストの算出
 ;F関数化したかったがSKIPMOVE使ってるから断念、残念
+;2025/9/28  SKIP_MOVE_系関数の省略を目指してCAN_MOVE_BY_DTに置き換え
+;           元の処理をコメントアウトで残しておくので何かあったら戻してください
 @CALC_SYUGOS_COST(集合, 対象)
 #LOCALSIZE 1
 #LOCALSSIZE 1
@@ -200,16 +202,20 @@ NEXT
 #DIM 移動コスト
 #DIM 暫定目的地
 #DIM 最終目的地
+#DIM 初期位置
 #DIM TEMP_現在位置
 #DIM C_ID
 C_ID = 集合:対象:0
 TEMP_現在位置 = CFLAG:MASTER:現在位置
 最終目的地 = CFLAG:C_ID:現在位置
+初期位置 = TEMP_現在位置
 暫定目的地 = 最終目的地
+;戻せるように一応残しておく
+[SKIPSTART]
 [IF_DEBUG]
-PRINTFORML %CALLNAME:C_ID%の移動コストを計算
+PRINTFORML %CALLNAME:C_ID%の移動コストを計算(対象現在地：{最終目的地}　あなた現在地：{TEMP_現在位置})
 [ENDIF]
-IF CAN_MOVE(TEMP_現在位置, 暫定目的地) & 1
+IF CAN_MOVE(TEMP_現在位置, 最終目的地) & 1
 	移動コスト = 1
 ELSE
 	FOR 移動コスト, 1, 20
@@ -218,10 +224,13 @@ ELSE
 			SIF !暫定目的地
 				THROW 暫定目的地が異常です
 			[IF_DEBUG]
-			PRINTFORML {TEMP_現在位置}から{暫定目的地}に直接行けないから{RESULT}を目指すよ	
+			;PRINTFORML {TEMP_現在位置}から{暫定目的地}に直接行けないから{RESULT}を目指すよ	
 			[ENDIF]
 			暫定目的地 = RESULT
 		WEND
+		[IF_DEBUG]
+		PRINTFORML {TEMP_現在位置}から{暫定目的地}に行くことにしたよ
+		[ENDIF]
 		SIF CAN_MOVE(暫定目的地, 最終目的地) & 1
 			BREAK
 		TEMP_現在位置 = 暫定目的地
@@ -229,9 +238,20 @@ ELSE
 	NEXT
 ENDIF
 集合:対象:2 = 移動コスト
+[SKIPEND]
+
+;[SKIPSTART]
+IF CAN_MOVE(初期位置, 最終目的地) & 1
+	RESULT:1 = 1
+ELSE
+	CALL CAN_MOVE_BY_DT(MAIN_MAP , 初期位置 , 最終目的地)
+ENDIF
+集合:対象:2 = RESULT:1
 [IF_DEBUG]
-PRINTFORML %CALLNAME:C_ID%の移動コストは{移動コスト}
+;PRINTFORML 所要コストはTW={移動コスト}、A*={RESULT:1}だよ
 [ENDIF]
+;[SKIPEND]
+
 
 @AssembleForMeal
 #DIM 集合, キャラクタ数上限, 3 ;集合:X:Y

@@ -256,14 +256,16 @@ SIF AT_HOME(MASTER) == 0
 	RETURN 0
 RETURN 1
 
+;ARGから最終目的地への移動を中継地点ごとに段階的に行う
+;ARG取ってるけど変数"出発地点"がMASTERの現在位置に設定されててほとんど使ってない？
 @SKIP_MOVE(ARG, 最終目的地)
-#DIM 暫定目的地,10
+#DIM 暫定目的地 , 10
 #DIM 暫定目的地決定回数
 #DIM 最終目的地
 #DIM 直前位置
 #DIM 出発地点
 #DIM 経過時間
-#DIM 中継地点,20
+#DIM 中継地点 , 20
 #DIM 中継回数
 #DIM RELAY_COUNT
 #DIM 直前の目的地
@@ -283,6 +285,7 @@ TFLAG:マップ切り替え = 0
 ;自動掃除
 CALL AUTO_SWEEP
 
+;現在位置から
 IF (CAN_MOVE(CFLAG:MASTER:現在位置, 暫定目的地) & 1)
 	直前位置 = ARG
 	経過時間 = 1
@@ -290,13 +293,16 @@ IF (CAN_MOVE(CFLAG:MASTER:現在位置, 暫定目的地) & 1)
 	RESULT = 最終目的地
 	GOTO STOP
 ELSE
-	TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(最終目的地)
+	;TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(最終目的地)
 ENDIF
 
 出発地点 = CFLAG:MASTER:現在位置
 直前の目的地 = -1
 
-FOR 中継回数,0,20
+[SKIPSTART]
+;目的地へのノードを検索する。20よりも中継地点が多い場合は到達不能
+FOR 中継回数 , 0 , 20
+	;現在地点からとりあえずで移動できる中間地点を捜索
 	WHILE !(CAN_MOVE(出発地点, 暫定目的地) & 1)
 		TRYCALLFORM SKIP_MOVE_{MAIN_MAP}(暫定目的地,出発地点)
 		[IF_DEBUG]
@@ -321,6 +327,19 @@ FOR 中継回数,0,20
 	暫定目的地 = 最終目的地
 NEXT
 直前位置 = 暫定目的地
+[SKIPEND]
+
+;[SKIPSTART]
+CALL CAN_MOVE_BY_DT(MAIN_MAP , 出発地点 , 最終目的地)
+;このFORはBREAKせずに全部回すこと
+FOR 中継回数 , 0 , MIN(RESULT:3 , 20)
+	SIF TOINT(SPLIT_SINGLE(RESULTS , 中継回数 , ",")) == 最終目的地
+		BREAK
+	中継地点:中継回数 = TOINT(SPLIT_SINGLE(RESULTS , 中継回数 , ","))
+	SIF 中継回数 == MIN(RESULT:1 , 20) - 2
+		直前位置 = 中継地点:中継回数
+NEXT
+;[SKIPEND]
 
 FOR RELAY_COUNT,1,中継回数 + 1
 	LOCAL:3 = 0
@@ -507,8 +526,8 @@ SIF NEXTCOM == 0
 ;ARG=移動しようとした場所ID
 ;-----------------------------------------------------------
 @CANNOT_MOVE_MESSAGE(ARG)
-IF !ARG || TFLAG:移動不能メッセージ == 998 || NAME_FROM_PLACE(ARG) == ""
-	PRINTFORMW 不正な入力です
+IF !ARG || NAME_FROM_PLACE(ARG) == "" || TFLAG:移動不能メッセージ == 998
+	PRINTFORMW 不正な入力です({ARG})
 	CLEARLINE 2
 	REUSELASTLINE
 ELSEIF TFLAG:移動不能メッセージ == 999
