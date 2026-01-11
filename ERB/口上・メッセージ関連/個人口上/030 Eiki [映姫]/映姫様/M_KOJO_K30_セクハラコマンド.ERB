@@ -594,7 +594,7 @@ IF LOCAL
 					CALL HPH_PRINT, LOCALS, "L"
 					PRINTDATADW
 						DATAFORM 二人の人目をはばからない激しいキスは声を出すより目立ってしまいそうだ…
-						DATAFORM 映姫は情事を交わす時と同じくらいの激しさで口唇を求めてくる…
+						DATAFORM 映姫は情を交わす時と同じくらいの激しさで口唇を求めてくる…
 						DATAFORM 快感に晒され続けた映姫の口づけには全くもって余裕がない…
 					ENDDATA
 				ELSEIF TALENT:恋慕 && ABL:欲望 >= 5
@@ -607,10 +607,14 @@ IF LOCAL
 					ELSE
 						SELECTCASE RAND:3
 							CASE 0
-								PRINTFORML 「ちゅ、ちゅう……ちゅっ……ちゅぱ……ぷはっ」
-								PRINTFORML 「ふふっ、もっとどうですか♥……ちゅっ…ちゅっ」
-								PRINTFORMDW 今度は映姫からまぶたや鼻先にまで、キスをサービスしてくれた…
-								
+								IF K30_CHECK_HEN_T()
+									PRINTFORML 「んちゅっ…じゅるっ………んんっ！　じゅるっ…」
+									PRINTFORMDW 溜まった鬱憤をキスで解消したいのか、今日の映姫はとても情熱的だ…
+								ELSE
+									PRINTFORML 「ちゅ、ちゅう……ちゅっ……ちゅぱ……ぷはっ」
+									PRINTFORML 「ふふっ、もっとどうですか♥……ちゅっ…ちゅっ」
+									PRINTFORMDW 今度は映姫からまぶたや鼻先にまで、キスをサービスしてくれた…
+								ENDIF
 							CASE 1
 								PRINTFORML 「んっ…じゅっ………ちゅっ……ぷはっ」
 								PRINTFORMDW ようやく映姫が唇を離すと、唾液の糸が二人の間を伝った…
@@ -626,6 +630,10 @@ IF LOCAL
 						PRINTFORML 「ちゅっ…………ん……んん
 						PRINTFORML 「…………ん…………ぷはっ………はぁ…はぁ…」
 						PRINTFORMDW キスが終わった後も映姫は上気した顔で呆けている…
+					ELSEIF K30_CHECK_HEN_T()
+						PRINTFORML 「ちゅっ………んちゅ………ぷはぁ」
+						PRINTFORMW 「………こんな格好だもの、今日はもう…人目なんて」
+						PRINTFORMW 「んむっ、……んちゅ…………ちゅる…」
 					ELSE
 						SELECTCASE RAND:3
 							CASE 0
@@ -752,7 +760,7 @@ RETURN 1
 ;-------------------------------------------------
 ;キス分岐地の文
 @K30_TRAIN_MESSAGE_KISS
-DRAWLINE
+CALL K30_D_LINE
 RESULT = 1
 IF PREVCOM == 305
 	PRINTFORMD %CALLNAME:PLAYER%は膝元から身体を起こし%CALLNAME:TARGET%の唇にそっと口づけを
@@ -777,7 +785,7 @@ ELSEIF CFLAG:1602 == 4
 	ENDIF
 	PRINTFORMDL %CALLNAME:TARGET%は驚き、目を泳がせている…
 ;成功
-ELSEIF (K30_TRY_HARASS() && TFLAG:193 > -1 ) || TCVAR:30:364
+ELSEIF (K30_TRY_HARASS() && TFLAG:193 > -1 ) || TCVAR:30:364 || K30_CHECK_HEN_T()
 	IF PREVCOM == 305
 		PRINTFORMDL した…
 	ELSE

@@ -421,7 +421,7 @@ ELSEIF CFLAG:出産経過日 < 75
 		CASE 67
 			キャラ名 = %\@ RAND:3 ? けーね # \@%せんせい
 		CASE 76
-			キャラ名 = %\@ RAND:2 ? こまち # \@%おねえちゃん
+			キャラ名 = %\@ RAND:4 ? こまち # おひるね \@%おねえちゃん
 		CASE 113
 			キャラ名 = %\@ RAND:2 ? へかーてぃあ # すてきな \@%
 		CASE 127
@@ -429,7 +429,7 @@ ELSEIF CFLAG:出産経過日 < 75
 		CASE 128
 			キャラ名 = %\@ RAND:3 ? うるみ # %TEXTR("もーもー/さかなやの")% \@%
 		CASE 129
-			キャラ名 = %\@ RAND:2 ? くたか # \@%おねえちゃん
+			キャラ名 = %\@ RAND:4 ? くたか # ぴよぴよ \@%おねえちゃん
 		CASE 130
 			キャラ名 = %\@ RAND:3 ? やちえ # かめの \@%
 		CASE 131
@@ -455,16 +455,20 @@ ELSEIF CFLAG:出産経過日 < 75
 		PRINTFORMDL %SHOW_CHILDNAME(30)%は%\@ CHR == 30 ? 映姫に繰り返し挨拶している # 元気よく%CALLNAME:CHR%に挨拶した \@%
 	ELSE
 		あいさつ = おえかきしよー/%\@ TALENT:CHR:体型 < 0 ? いっしょにあそぼー # だっこしてー \@%/
-		あいさつ += @"%\@ TALENT:CHR:音楽知識 == 2 ? おうたをうたいましょ！ # おはなししましょっ！ \@%/%\@ TALENT:CHR:動物耳 ? おみみをさわらせてっ！ # \@%/"
-		あいさつ += @"%\@ CFLAG:CHR:妊娠経過日数 > 39 ? おなかおっきいねっ！ # げんきですかー？ \@%/%\@ TALENT:CHR:機嫌 > 0 ? いいことあったの？ # \@%/"
-		あいさつ += @"%\@ K30_JOBCHECK(CHR) ? おしごといそがしい？ # \@%/%\@ BASE:CHR:酒気 <= 2 ? # おさけくさーい！ \@%/%\@ TALENT:CHR:機嫌 < 0 ? おこっちゃだめー！ # \@%/"
-		あいさつ += @"%\@ PALAM:CHR:潤滑 >= PALAMLV:7 ? おもらししてるー！？ # \@%/"
-		あいさつ += @"%\@ TCVAR:CHR:発情 || CFLAG:CHR:溜まってる度 > 850 || TCVAR:CHR:媚薬 ? おかおがあかいよ？　だいじょうぶ？ # \@%/"
-		CALL COLORMESSAGE, @"「%キャラ名%、%TEXTR(あいさつ)%」", K30_CHILDWORD() ,1 ,0
-		IF キャラ名 == "おねえさん"
-			PRINTFORMDL %SHOW_CHILDNAME(30)%は%CALLNAME:CHR%に話しかけている
-		ELSE
+		あいさつ += @"%\@ TALENT:CHR:音楽知識 == 2 ? おうたをうたいましょ！ # おはなししましょっ！ \@%/%\@ TALENT:CHR:動物耳 ? 、おみみをさわらせてっ！ # \@%/"
+		あいさつ += @"%\@ CFLAG:CHR:妊娠経過日数 > 39 ? 、おなかおっきいねっ！ # げんきですかー？ \@%/%\@ TALENT:CHR:機嫌 > 0 ? いいことあったの？ # \@%/"
+		あいさつ += @"%\@ K30_JOBCHECK(CHR) ? 、おしごといそがしい？ # \@%/%\@ BASE:CHR:酒気 <= 2 ? # おさけくさーい！ \@%/%\@ TALENT:CHR:機嫌 < 0 ? 、おこっちゃだめー！ # \@%/"
+		あいさつ += @"%\@ PALAM:CHR:潤滑 >= PALAMLV:9 ? ……おもらししてるー！？ # \@%/"
+		あいさつ += @"%\@ TCVAR:CHR:発情 || CFLAG:CHR:溜まってる度 > 850 || TCVAR:CHR:媚薬 ? ……おかおがあかいよ？　だいじょうぶ？ # \@%/"
+		あいさつ += @"%\@ CHR == 30 && K30_CHECK_HEN_T() ? 、そのかっこう……へんだよー！！ # \@%/"
+		LOCALS = %TEXTR(あいさつ)%
+		CALL COLORMESSAGE, @"「%キャラ名%%LOCALS%」", K30_CHILDWORD() ,1 ,0
+		IF STRCOUNT(LOCALS, "へんだよ") > -1
+			PRINTFORMDL %SHOW_CHILDNAME(30)%の容赦ないひとことに映姫は固まってしまった…
+		ELSEIF GROUPMATCH(CHR, 30, 76, 129)
 			PRINTFORMDL %SHOW_CHILDNAME(30)%は%CALLNAME:CHR%に構ってほしいようだ
+		ELSE
+			PRINTFORMDL %SHOW_CHILDNAME(30)%は%CALLNAME:CHR%に話しかけている
 		ENDIF
 	ENDIF
 ELSEIF ONCE(@"自%TOSTR(CHR)%")
@@ -477,7 +481,7 @@ ELSEIF ONCE(@"自%TOSTR(CHR)%")
 			ELSE
 				CALL COLORMESSAGE, @"「母さん、あのさ…」", K30_CHILDWORD() ,1 ,0
 			ENDIF
-			PRINTFORMDL %SHOW_CHILDNAME(30)%は映姫と話し込んでいる
+			PRINTFORMDL %SHOW_CHILDNAME(30)%は映姫%\@ K30_CHECK_HEN_T() ? からなるべく目を逸らしつつ話している # と話し込んでいる \@%
 		;小町/久侘歌
 		CASE 76, 129
 			CALL COLORMESSAGE, @"「%CALLNAME:CHR%姉さん%あいさつ%」", K30_CHILDWORD() ,1 ,0

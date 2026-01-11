@@ -13,10 +13,10 @@
 IF TARGET == [[映姫]] && CFLAG:差し替え適用
 	;差し替え画像
 	;朝フェラ終了、朝うふふ開始直後の表情
-	IF ((CFLAG:うふふ == 2 && TIME:0 == TIME:3) || (TCVAR:363 == TIME:0 && TCVAR:363 > 0)) && SHIRAHU(TARGET)
+	IF ((CFLAG:うふふ == 2 && TIME:0 == TIME:3) || (TCVAR:30:363 == TIME:0 && TCVAR:30:363 > 0)) && SHIRAHU(TARGET)
 		RESULTS:0 = LOVE
 		RESULTS:1 = 笑顔
-		SIF TCVAR:363 == TIME:0 && TCVAR:363 > 0
+		SIF TCVAR:30:363 == TIME:0 && TCVAR:30:363 > 0
 			SWAP RESULTS:0, RESULTS:1
 		RETURN 1
 	ENDIF
@@ -29,10 +29,10 @@ IF TARGET == [[映姫]] && CFLAG:差し替え適用
 		RESULTS:1 = 無表情
 	ENDIF
 	;バイブデート中
-	SIF TCVAR:364 > 0
+	SIF TCVAR:30:364 > 0
 		RESULTS:1 = 愛撫
 	;スイッチ強
-	SIF TCVAR:365 == 2
+	SIF TCVAR:30:365 == 2
 		RESULTS:0 = 発情
 	SIF !FLAG:立ち絵種類 || CFLAG:衣装一時変更 == 62
 		RETURN 1
@@ -75,7 +75,11 @@ IF TARGET == [[映姫]] && CFLAG:差し替え適用
 			RESULTS:0 = 赤面
 		;尻を撫でる、スカートをめくる
 		CASE 310, 330
-			RESULTS:0 = %\@ TCVAR:356 ? 反発 # 赤面 \@%
+		IF CFLAG:うふふ && TALENT:恋慕
+			RESULTS:0 = LOVE
+		ELSE
+			RESULTS:0 = %\@ TCVAR:30:356 ? 反発 # 赤面 \@%
+		ENDIF
 		;メシの顔
 		CASE 413, 414, 415
 			IF  STRFIND(COM_STR, "K30_辛味") > -1
@@ -149,7 +153,7 @@ IF TARGET == [[映姫]] && CFLAG:差し替え適用
 		RETURN エフェクト数
 	ENDIF
 	;バイブデート中
-	IF TCVAR:364 > 0
+	IF TCVAR:30:364 > 0
 		RESULTS:エフェクト数 = 吐息
 		エフェクト数 += 1
 		RESULTS:エフェクト数 = 断面
@@ -162,7 +166,7 @@ IF TARGET == [[映姫]] && CFLAG:差し替え適用
 	ENDIF
 	IF FLAG:立ち絵種類
 		;顔絵
-		IF CFLAG:口に精液 || (TCVAR:363 == TIME && INRANGE(TIME, 360, 540))
+		IF CFLAG:口に精液 || (TCVAR:30:363 == TIME && INRANGE(TIME, 360, 540))
 			;顔ぶっかけ
 			RESULTS:エフェクト数 = 精液上
 			エフェクト数 += 1

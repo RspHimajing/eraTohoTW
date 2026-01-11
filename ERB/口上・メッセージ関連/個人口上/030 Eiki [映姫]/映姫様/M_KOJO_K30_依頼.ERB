@@ -64,7 +64,11 @@ CASE "依頼提示時"
 CASE "依頼非受託時"
 ;●内容だけ見て受託しなかった時
 ;【L ［あなた］は丁重にお断りした】
-PRINTFORML 「…そうですか。無理強いはできませんね」
+PRINTDATAL
+	DATAFORM 「…そうですか。無理強いはできませんね」
+	DATAFORM 「…残念ですが、気が変わったらまた声をかけてください」
+	DATAFORM 「…何か先約があるのなら、しかたありません」
+ENDDATA
 ;【W ［彼女］は残念そうな顔をしている】
 	
 CASE "依頼受託時"
@@ -514,18 +518,16 @@ CASE "依頼実行直後"
 	CALL K30_D_LINE
 	PRINTFORML
 	IF K30_CHECK_HEN_T()
-		PRINTDATADL
-			DATAFORM 映姫の苛烈な弾幕を前にして、%CALLNAME:MASTER%は見せ場なく負けてしまった…
-			DATAFORM 映姫の容赦ない攻撃により、%CALLNAME:MASTER%は文字通りボコボコにされた…
-			DATAFORM 映姫の手加減のない弾幕により、%CALLNAME:MASTER%は速攻で落ちてしまった…
-		ENDDATA
+		PRINTFORM 映姫の%TEXTR("苛烈な弾幕を前にして/容赦ない攻撃によって/手加減のない弾幕により")%、
+		PRINTFORML %CALLNAME:MASTER%は%TEXTR("見せ場なく負けてしまった/文字通りボコボコにされた/速攻で落ちてしまった")%…
+		PRINTFORML
 		PRINTFORML 「…すみません」
 		PRINTDATAL
 			DATAFORM 「つい…手加減を忘れてしまいました」
 			DATAFORM 「今日はちょっと…やりすぎてしまったようです」
 			DATAFORM 「閻魔としたことが…決まりも忘れて全力を出してしまいました…」
 		ENDDATA
-		PRINTFORMW 映姫は\@ TALENT:機嫌 == -1 ? 苛立ちを隠しきれない様子で # 死んだ目のまま \@%CALLNAME:MASTER%に一言だけ詫びた
+		PRINTFORMDW 映姫は\@ TALENT:機嫌 == -1 ? 苛立ちを隠しきれない様子で # 死んだ目のまま \@%CALLNAME:MASTER%に一言だけ詫びた
 		RETURN 1
 	ELSEIF RAND:2 == 1
 		PRINTDATADL
@@ -533,7 +535,7 @@ CASE "依頼実行直後"
 			DATAFORM 結果は一進一退の攻防の末、%CALLNAME:MASTER%の勝利に終わった
 			DATAFORM 結果は終始%CALLNAME:MASTER%が場を支配し、映姫を圧倒したまま勝利に終わった
 		ENDDATA
-		PRINTDATAW
+		PRINTDATAL
 			DATAFORM 「私ももっと精進しないとだめですね」
 			DATAFORM 「貴方が凄まじいのを差し引いても、ちょっと私も不甲斐ないですね…」
 			DATAFORM 「貴方の強さ…本当に底が知れませんね」
@@ -544,13 +546,13 @@ CASE "依頼実行直後"
 			DATAFORM 結果は一進一退の攻防の末、映姫の勝利に終わった
 			DATAFORM 結果は終始映姫が場を支配し、%CALLNAME:MASTER%を圧倒したまま勝利に終わった
 		ENDDATA
-		PRINTDATAW
+		PRINTDATAL
 			DATAFORM 「何とか面目が保てました」
 			DATAFORM 「日頃の行いの差が出ましたね……実際実力には差がありませんから」
 			DATAFORM 「…次も同じ結果とは限りません」\n「私もまだまだ精進が必要です」
 		ENDDATA
 	ENDIF
-	
+	PRINTFORML 
 	PRINTFORML 「では今日の勝負を最初から振り返ってみましょうか」
 	PRINTFORMDW 特訓終了後も映姫とじっくり感想戦を行った…
 ;【▼そのまま下の口上へ】
@@ -1079,6 +1081,7 @@ CASE "依頼破棄時"
 	RETURN 0
 CASE "依頼実行直前"
 ;○この依頼では討伐される側の口上です
+;"神霊"の選出確率は極小なのでほぼ死に分岐
 	IF CANNOT_DANMAKU() == 1
 	;屋内のとき（勝負できない）
 	;【◆口上】
@@ -1110,11 +1113,18 @@ CASE "依頼実行直前"
 		
 		RETURN 0
 	ELSE
-	;【◆口上】
+		IF K30_CHECK_HEN_T()
+			PRINTFORMDL …映姫は一言も話さず表情も変えないまま%CALLNAME:MASTER%を迎え撃った
+		ELSEIF TCVAR:30:364
+			PRINTFORML 「えっ…ええっ！？　今から…！？」
+		ELSE
+			PRINTFORML 「私を…懲らしめる…？？　全く身に覚えが無いのですが…」
+			PRINTFORML 「けど、理由はどうあれ私は逃げも隠れもいたしません」
+			PRINTFORML 「その弾幕勝負、正々堂々受けて立ちましょう」
+		ENDIF
 	;【W 勝負開始！！】
 	;【以降はそのまま弾幕口上が呼ばれます】
-		
-		RETURN 0
+		RETURN 1
 	ENDIF
 	;【▼そのまま下の口上へ】
 CASE "依頼実行直後"
@@ -1125,8 +1135,17 @@ CASE "依頼実行直後"
 			;【▲上の口上から続き】
 			;【L ［彼女］の討伐に失敗した……】
 			;【W ……こうなったら後日出直すしかない】
-			;【◆口上】
-			RETURN 0
+			IF K30_CHECK_HEN_T()
+				PRINTFORMW 「………今日は相手してられません」
+			ELSE
+				PRINTDATAL
+					DATAFORM 「私に非がない以上、この勝負の結果は当然のことです」
+					DATAFORM 「閻魔を懲らしめようなど、天に唾するのと同じことです」
+					DATAFORM 「身にかかる火の粉を払っただけですが、やはり腑に落ちませんね」
+				ENDDATA
+				PRINTFORMW 「貴方もこんな頼まれ事を引き受けたことについて、よく反省してください」
+			ENDIF
+			RETURN 1
 		ELSE
 			;挑めなかった場合
 			;【▲上の口上から続き】
@@ -1245,7 +1264,7 @@ CASE "依頼受託時"
 	ELSE
 		PRINTFORML 「では、きちんと聞いて下さい」
 	ENDIF
-	RETURN 0
+	RETURN 1
 CASE "依頼確認時"
 	PRINTFORML 「わざわざ確認なんてしなくても」
 	PRINTFORML 「ただ聞いてもらうだけでいいんですが」
@@ -1299,7 +1318,7 @@ CASE "成功報告時"
 		PRINTFORML 「お礼にほんの気持ちですが」
 		PRINTFORML 「こちらをどうぞ」
 	ELSE
-		PRINTFORML 「では、貴方もより精進するよう心掛けてください」
+		PRINTFORML 「では、これからもより精進するよう心掛けてください」
 	ENDIF
 	RETURN 1
 CASE "失敗報告時"
@@ -1408,6 +1427,7 @@ ENDSELECT
 #DIMS ROLE     ;キャラの立場、依頼者かそうでないか
 #DIMS SCENE    ;セリフの表示されるタイミング
 #DIM  CLIENT_ID;依頼者IDだけ抜き出したもの
+#DIM TEMP
 #DIMS TEMPS
 ;--------------------------------------------------
 ;RETURN 0 の部分は共通の口上が表示されます
@@ -1421,7 +1441,7 @@ CASE "依頼提示時"
 		PRINTFORML 「ねえ、良いかしら…？」
 	ELSE
 		PRINTFORML 「%K30_C_NAME(MASTER)%、よろしいですか」
-		PRINTFORML 「私から皆に振る舞いたい料理があるのですが、ちょっと作る都合がつかなくて」
+		PRINTFORML 「私から皆に振る舞いたい料理があるのですが、ちょっと都合がつかなくて」
 		PRINTFORML 「代わりに作ってもらえないでしょうか？」
 	ENDIF
 	RETURN 1
@@ -1437,7 +1457,7 @@ CASE "依頼受託時"
 		PRINTFORML 「楽しみに待ってますよ」
 		RETURN 1
 	ENDIF
-	RETURN 1
+	RETURN 0
 CASE "依頼確認時"
 	IF !LOCAL
 		IF TALENT:30:恋慕
@@ -1459,7 +1479,7 @@ CASE "依頼実行直前"
 		TEMPS '= REQUEST_DISHNAME:30:0
 		SPLIT TEMPS, "／", LOCALS
 	ELSE
-		LOCALS:0 = "無"
+		LOCALS:0 = 無
 	ENDIF
 	LOCALS:1 '= DISH_NAME 
 	RETURN 0
@@ -1468,18 +1488,24 @@ CASE "依頼実行直後"
 		;大成功
 		CASE 1000
 			IF LOCALS:0 == "無"
-				PRINTFORML 「えっ…！？」
-				PRINTFORML 「どうしてこの料理が欲しいってわかったんですか…？」
-				PRINTFORML 「…えっ？？」
+				IF LOCALS:1 == "地獄ラーメン（極辛）"
+					PRINTFORML 「何も聞かずに、よく作ってほしい料理がわかりましたね…」
+					PRINTFORML 「……もしかして」
+					PRINTFORMW 「私相手には、これを作っとけばいいと思われてるんでしょうか？」
+				ELSE
+					PRINTFORML 「えっ…！？」
+					PRINTFORML 「どうしてこの料理が欲しいって、わかったんですか…？」
+					PRINTFORMW 「…えっ？？」
+				ENDIF
 			ELSEIF TALENT:30:恋慕
 				IF LOCALS:0 == LOCALS:1
 					PRINTFORML 「さすが%K30_C_NAME(MASTER)%、完璧ですね」
 					PRINTFORML 「ふふっ…」
-					PRINTFORML 「貴方が私のために作ってくれた%LOCALS:1%、大事にいただきます…♥」
+					PRINTFORMW 「貴方が私のために作ってくれた%LOCALS:1%、大事にいただきます…♥」
 				ELSE
 					PRINTFORML 「%K30_C_NAME(MASTER)%がすることには、いつも驚かされてばかりだけど」
 					PRINTFORML 「こういう不意打ちもあるから…楽しいですね」
-					PRINTFORML 「%LOCALS:1%、ありがとうございます」
+					PRINTFORMW 「%LOCALS:1%、ありがとうございます」
 				ENDIF
 			ELSE
 				PRINTFORML 「これは…素晴らしい出来栄えの%LOCALS:1%ですね」
@@ -1488,60 +1514,66 @@ CASE "依頼実行直後"
 				ELSE
 					PRINTFORML 「これなら%LOCALS:0%ではなくとも、皆納得してくれるでしょう」
 				ENDIF
-				PRINTFORML 「%K30_C_NAME(MASTER)%、ありがとうございました」
+				PRINTFORMW 「%K30_C_NAME(MASTER)%、ありがとうございました」
 			ENDIF
 		;成功
 		CASE 300
 			IF LOCALS:0 == "無"
-				PRINTFORML 「美味しそうな%LOCALS:1%ですけど…」
-				PRINTFORML 「どうしてこれを作ろうと思ったのかしら？」
-				PRINTFORML 「いえ、期待どおりなのは素晴らしいんですが、なんだか不思議ですね…」
+				PRINTFORML 「美味しそうな%LOCALS:1%は、すごく\@ TALENT:恋慕 ? うれしい # ありがたいです \@けど…」
+				PRINTFORML 「今後のためにも、%K30_C_NAME(MASTER)%は人の話をきちんと聞くべきですよ」
+				PRINTFORMW 「いつも当てずっぽうが上手くいくとは限りませんから」
 			ELSEIF TALENT:30:恋慕
 				IF LOCALS:0 == LOCALS:1
+					PRINTFORML 「美味しそうな%LOCALS:1%ですね」
 					PRINTFORML 「やっぱり%K30_C_NAME(MASTER)%にお任せして正解でした」
-					PRINTFORML 「ありがとうございます」
+					PRINTFORMW 「ありがとうございます」
 				ELSE
 					PRINTFORML 「…%LOCALS:1%？」
 					PRINTFORML 「あっ、でも…これはこれで良いものだと思います」
-					PRINTFORML 「%K30_C_NAME(MASTER)%、ありがとうございます」
+					PRINTFORMW 「%K30_C_NAME(MASTER)%、ありがとうございます」
 				ENDIF
 			ELSE
 				IF LOCALS:0 == LOCALS:1
+					PRINTFORML 「%LOCALS:1%、上手に出来ていますね」
 					PRINTFORML 「代わりに作って頂いて助かります」
 				ELSE
 					PRINTFORML 「%LOCALS:0%は都合つきませんでしたか？」
 					PRINTFORML 「でも、替わりに%LOCALS:1%なら助かります」
 				ENDIF
-				PRINTFORML 「%K30_C_NAME(MASTER)%、ありがとうございました」
+				PRINTFORMW 「%K30_C_NAME(MASTER)%、ありがとうございました」
 			ENDIF
 		;失敗
 		CASEELSE
 			IF LOCALS:0 == "無"
 				PRINTFORML 「……%K30_C_NAME(MASTER)%、料理を作るのは結構ですが」
 				PRINTFORML 「何を作ればいいか、私の話まったく聞いてませんよね？？」
+				IF LOCALS:1 == "地獄ラーメン（極辛）"
+					PRINTFORMW 「しかも、どういう作り方をしたら…こんな味になるのでしょうか…」
+				ELSE
+					PRINTFORMW 「いきなり%LOCALS:1%を渡されて、私いったいにどうしろと…」
+				ENDIF
 			ELSEIF TALENT:30:恋慕
 				PRINTFORML 「えーっと……これは、なんでしょうか…？？」
 				IF LOCALS:0 == LOCALS:1
 					PRINTFORML 「見た目は%LOCALS:0%…っぽい、なにか、ですが…」
-					PRINTFORML 「正直…どうやって作れば、こうなるんでしょう？」
+					PRINTFORMW 「正直…どうやって作れば、こうなるんでしょう？」
 				ELSE
 					PRINTFORML 「%LOCALS:0%と伝えたはず、ですけど…%LOCALS:1%？」
-					PRINTFORML 「私、何か言い間違えていたかしら…」
+					PRINTFORMW 「私、何か言い間違えていたかしら…」
 				ENDIF
 			ELSE
 				PRINTFORML 「…お任せした私にも非があるとは思いますが」
 				IF LOCALS:0 == LOCALS:1
 					PRINTFORML 「%LOCALS:1%を作るのは初めてですか？」
-					PRINTFORML 「もし料理が苦手というのなら、先に言ってくださると助かります」
+					PRINTFORMW 「もし料理が苦手というのなら、先に言ってくださると助かります」
 				ELSE
 					PRINTFORML 「貴方には%LOCALS:0%を作ってほしいと、ちゃんと確認したはずです」
 					PRINTFORML 「なのに作ってきたのは%LOCALS:1%…」
-					PRINTFORML 「その場しのぎで適当なことをしても、評価なんてされませんよ」
+					PRINTFORMW 「その場しのぎで適当なことをしても、評価なんてされませんよ」
 				ENDIF
 			ENDIF
 	ENDSELECT
 	CALL K30_D_LINE
-	PRINTFORML
 	RETURN 1
 CASE "成功報告時"
 	PRINTFORML 「では、こちらが報酬です」
