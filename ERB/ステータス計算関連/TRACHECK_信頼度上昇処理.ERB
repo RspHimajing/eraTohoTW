@@ -16,17 +16,17 @@ SIF !ARG
 	RETURN 0
 
 ;失敗コマンドフラグ
-SIF TFLAG:98 < 0
+SIF TFLAG:信頼度管理 < 0
 	TFLAG:99 ++
 
-信頼度上昇値 = TFLAG:98
+信頼度上昇値 = TFLAG:信頼度管理
 
 ;親密度に合わせて上昇修正
 信頼度上昇値 += ABL:ARG:親密 / 5
 DEBUGPRINTFORML 【TRUST_CALC】初期値 TFLAG98={信頼度上昇値} 失敗フラグ {TFLAG:99}
 
 ;怒り値によって信頼度DOWN
-SIF BASE:ARG:怒り > 0 && TFLAG:98 < 0
+SIF BASE:ARG:怒り > 0 && TFLAG:信頼度管理 < 0
 	信頼度上昇値 -= (BASE:ARG:怒り / 100)
 DEBUGPRINTFORML 【TRUST_CALC】怒り変動 TFLAG98={信頼度上昇値}
 
@@ -38,7 +38,7 @@ SIF TALENT:ARG:態度 > 0 && !TALENT:ARG:恋慕
 ;機嫌
 信頼度上昇値 += TALENT:ARG:15
 ;素直
-SIF TALENT:ARG:態度 < 0 && TFLAG:98 > 0
+SIF TALENT:ARG:態度 < 0 && TFLAG:信頼度管理 > 0
 	信頼度上昇値 += 1
 ;陽気同士
 SIF TALENT:ARG:陽気／陰気 > 0 && TALENT:MASTER:陽気／陰気 > 0
@@ -55,7 +55,7 @@ SIF TALENT:ARG:感情乏しい
 SIF TALENT:ARG:抵抗
 	信頼度上昇値 -= 2
 ;献身的
-SIF TALENT:ARG:献身的 && TFLAG:98 > 0
+SIF TALENT:ARG:献身的 && TFLAG:信頼度管理 > 0
 	信頼度上昇値 += 1
 ;男嫌い,女嫌い
 SIF OTOKOGIRAI(ARG)
@@ -258,6 +258,6 @@ SIF !LOCAL:1
 SIF 信頼度上昇値
 PRINTFORML \@(信頼度上昇値 >= 0) ? 信頼度＋{信頼度上昇値} # 信頼度－{-信頼度上昇値}\@
 ENDIF
-TFLAG:98 = 0
+TFLAG:信頼度管理 = 0
 TFLAG:99 = 0
 信頼度上昇値 = 0
