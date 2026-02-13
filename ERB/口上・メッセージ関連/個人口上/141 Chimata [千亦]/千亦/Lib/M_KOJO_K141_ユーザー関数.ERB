@@ -158,10 +158,10 @@ SIF 愛情経験
 @F_KOJO_K141_SUPER_CHIMATA()
 ABL:[[千亦]]:戦闘能力 += 1
 SETBIT CFLAG:[[千亦]]:弾幕特能,7
+SETBIT CFLAG:[[千亦]]:弾幕特能,9
 TCVAR:[[千亦]]:361 = 1 ;千亦怒りの弾幕戦フラグ
 CALL COLORMESSAGE("千亦の戦闘力が1ランク上がった！",C_YELLOW,2)
-CALL COLORMESSAGE("更に、命のカードで残機を増やしてきた！",C_YELLOW,2)
-CALL COLORMESSAGE("更に更に、スペルのカードで一時的に「乾坤一擲」を習得した！",C_YELLOW,2)
+CALL COLORMESSAGE("更に、アビリティカードで一時的に【乾坤一擲】,【幽愁暗恨】を習得した！",C_YELLOW,2)
 ;==================================================
 ;@F_KOJO_K141_SUPER_KAIJO(L_素の戦闘能力)
 ;弾幕戦のちまたん強化解除関数
@@ -170,8 +170,12 @@ CALL COLORMESSAGE("更に更に、スペルのカードで一時的に「乾坤�
 #DIM L_素の戦闘能力
 ABL:[[千亦]]:戦闘能力 = L_素の戦闘能力 
 CLEARBIT CFLAG:[[千亦]]:弾幕特能,7
+CLEARBIT CFLAG:[[千亦]]:弾幕特能,9
 TCVAR:[[千亦]]:361 = 0 ;千亦怒りの弾幕戦フラグ解消
-CALL COLORMESSAGE("千亦の戦闘力が元に戻った",C_YELLOW,2)
+TCVAR:[[千亦]]:362 = 0 ;命のカード使用フラグ解除 
+SIF TALENT:[[千亦]]:機嫌 == -1
+	TALENT:[[千亦]]:機嫌 == 0 ;おこだったらスッキリ
+CALL COLORMESSAGE("千亦の戦闘力、特殊能力が元に戻った",C_YELLOW,2)
 
 
 ;==================================================
@@ -192,7 +196,7 @@ CALL COLORMESSAGE("飯綱丸龍",0x6687F7,0,1)
 ;龍口上からカラーコードをお借りしています。
 PRINTFORMDL であった。
 PRINTFORMDL 千亦は彼女と結託、アビリティカードの流通によって力を取り戻した。
-PRINTFORMDL その後、紆余曲折あり飯綱丸に差し向けられた自機達によって成敗される─これが『東方虹龍洞』における顛末である。
+PRINTFORMDL その後、紆余曲折の末に、飯綱丸に差し向けられた自機達によって成敗される─これが『東方虹龍洞』における顛末である。
 PRINTFORMDL 現在は飯綱丸龍とは和解し、にわかに活発化した幻想郷の市場を見守ったり、介入したりしているようだ。
 
 RETURN 1
@@ -565,6 +569,7 @@ ENDSELECT
 ;==================================================
 ;@F_KOJO_K141_GAYA_TALKING
 ;月虹市場専用色付きガヤ台詞
+;左右起点はランダム、同一方向からにならないように台詞を出す
 ;==================================================
 
 @F_KOJO_K141_GAYA_TALKING
@@ -593,7 +598,7 @@ LOCAL:20 = RAND:(LOCAL:10);上のガヤへアクセスする配列数
 LOCAL:30 = RAND:(LOCAL:10);下のガヤへアクセスする配列数
 LOOP LOCAL:20 == LOCAL:30
 
-WHILE !(LOCAL:0 >= 2) ;セーフティ
+WHILE !(LOCAL:0 >= 2) ;一応。2ループ目には抜けるはず
 SELECTCASE RAND:7
     CASE 0
         SETCOLOR 0xFF5555 ; 赤
@@ -610,25 +615,25 @@ SELECTCASE RAND:7
     CASE 6
         SETCOLOR 0xFF55FF ; 紫
 ENDSELECT
-	SIF LOCAL:0
+	SIF LOCAL:0 ;2回目のループは染色後にBREAK
 		BREAK
-	SELECTCASE LOCAL:1
-		CASE 0
+	SELECTCASE LOCAL:1 ;左右判定
+		CASE 0 ;左
 			PRINTFORML ＜ %L_TEXTLIST:(LOCAL:20) %
-			LOCAL:1 = 1
-		CASE 1
+			LOCAL:1 = 1 ;次の行は左右反転
+		CASE 1 ;右
 			LOCALS = %L_TEXTLIST:(LOCAL:20) % ＞
 			LOCAL:2 = ( STRLENS(DRAWLINESTR) - STRLENS(LOCALS) )/ 3
 			PRINTFORM %" " * MAX(0,LOCAL:2)%
 			PRINTFORML %LOCALS% 
-			LOCAL:1 = 0
+			LOCAL:1 = 0 ;次の行は左右反転
 	ENDSELECT
-	LOCAL:0 += 1
+	LOCAL:0 += 1 ;ループ回数判定
 WEND
-	SELECTCASE LOCAL:1
-		CASE 0
+	SELECTCASE LOCAL:1 ;左右判定
+		CASE 0 ;左
 			PRINTFORML ＜ %L_TEXTLIST:(LOCAL:30) %
-		CASE 1
+		CASE 1 ;右
 			LOCALS = %L_TEXTLIST:(LOCAL:30) % ＞
 			LOCAL:2 = ( STRLENS(DRAWLINESTR) - STRLENS(LOCALS) )/ 3
 			PRINTFORM %" " * MAX(0,LOCAL:2)%

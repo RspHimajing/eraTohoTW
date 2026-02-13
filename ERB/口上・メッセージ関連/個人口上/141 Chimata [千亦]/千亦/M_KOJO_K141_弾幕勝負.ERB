@@ -40,10 +40,9 @@ SIF FLAG:口上色
 			PRINTFORMDL そう言うと千亦は持っているアビリティカードをフル稼働し始めた！
 			PRINTFORMDL どうやら\@ TALENT:MASTER:性別 == 2 ? 自分の # 私の \@行いに相当頭に来ているらしい…本気の中の本気だ！
 			PRINTFORMW 「すべて無─かみ─に返そう！神の見えざる手で！」
-			相手残機 += 1
 			L_素の戦闘能力 = ABL:[[千亦]]:戦闘能力 
 			CALL F_KOJO_K141_SUPER_CHIMATA()
-			;能力的には戦闘力S相当に補正、残機を1個増加、一時的に乾坤一擲を取得。
+			;能力的にはデフォルト+1ランク相当に補正、一時的に乾坤一擲,幽愁暗恨を取得。
 
 		ELSEIF TFLAG:GipsLV >= 5 && CFLAG:[[千亦]]:930 >= 1 ;勝利済みでプレイヤー側でギプスLVが5以上（ハードモード相当）に設定してる時
 			PRINTFORML 「弾幕戦ですか、いいでしょう」
@@ -130,13 +129,13 @@ SIF FLAG:口上色
 		;別に一律で「やられたー」だけでもいいよ
 		SELECTCASE 相手残機
 			;残り残機3が表示されるのは【洽覧深識】持ちのみ
-			CASE 4 ;千亦が命のカードを使った場合はLife:5になるのでテキストを一つ上にズラす
-				IF TCVAR:[[千亦]]:361 == 1
-					PRINTFORMW 「この程度でダメージを受けないでくださいね？」
-					PRINTFORMW 「お楽しみは こ れ か ら なんですから…」
-					PRINTFORMDW 目が据わったまま笑っている…コワイ！
-				ELSE
-				ENDIF
+			;CASE 4 ;仕様上Life5は出来ないので、一旦没化。
+			;	IF TCVAR:[[千亦]]:361 == 1
+			;		PRINTFORMW 「この程度でダメージを受けないでくださいね？」
+			;		PRINTFORMW 「お楽しみは こ れ か ら なんですから…」
+			;		PRINTFORMDW 目が据わったまま笑っている…コワイ！
+			;	ELSE
+			;	ENDIF
 			CASE 3
 				IF TCVAR:[[千亦]]:361 == 1
 					PRINTFORMW 「弾幕自由市場」！！
@@ -151,7 +150,7 @@ SIF FLAG:口上色
 			CASE 2 ;ハードモード以上はCase2に「XXのバレットドミニオン」を追加
 				IF TCVAR:[[千亦]]:361 == 1
 					PRINTFORML 「いい加減、神に対する不敬を悔い改めなさい！」
-					PRINTFORML 「「無動のバレットドミニオン」！！」
+					PRINTFORML 「「無道のバレットドミニオン」」！！」
 				ELSEIF TCVAR:[[千亦]]:360 == 1
 					PRINTFORML 「神の見えざる手からは逃れられない」
 					PRINTFORMW 「「暴虐のバレットドミニオン」！！」
@@ -230,9 +229,9 @@ SIF FLAG:口上色
 	IF LOCAL:1 && ARGS == "戦闘後" 
 		PRINTFORML 
 		;残り残機4が表示されうるのは【洽覧深識】持ちのみ
-		;[口上オリジナル要素]残り残機5が表示されうるのは「命のカード」使用時のみ
 		;残機が1以上ならあなたの負け、0の場合はあなたの勝利
 		SELECTCASE 相手残機
+		[SKIPSTART]
 			CASE 5
 				IF 	MARK:[[千亦]]:反発刻印 >= 2 && TCVAR:[[千亦]]:361 == 1
 					PRINTFORMDL 千亦の全身全霊の弾幕"ごっこ"の前に手も足も出なかった…
@@ -255,19 +254,18 @@ SIF FLAG:口上色
 				ELSE
 					PRINTFORML 「これが表示されてたらそれはイレギュラーよ」
 				ENDIF
-
+		[SKIPEND]
 			CASE 4
 				IF 	MARK:[[千亦]]:反発刻印 >= 2 && TCVAR:[[千亦]]:361 == 1
-					PRINTFORMDL 千亦との全身全霊の弾幕"ごっこ"に完敗した…
-					PRINTFORMW 「…神の怒りを思い知りましたか？」
+					PRINTFORMDL 千亦の全身全霊の弾幕"ごっこ"の前に手も足も出なかった…
+					PRINTFORMW 「…弱すぎる。こんなんじゃ本気出した意味がないわ。」
 					PRINTFORMW 「言っておくけど、私はまだ\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@を許していませんよ。」
 					PRINTFORMDW 目線が恐ろしく冷ややかだ…しっかり謝罪しないと許してもらえそうにない……
 					CALL F_KOJO_K141_SUPER_KAIJO(L_素の戦闘能力)
 				ELSEIF TCVAR:[[千亦]]:361 == 1
-					PRINTFORMDL 千亦との全身全霊の弾幕"ごっこ"に完敗した…
-					PRINTFORMW 「どうだ！神の怒りを思い知ったか！」
-					PRINTFORMDW はい。骨身に染みました…
-					PRINTFORMW 「ふーっ…ケチョンケチョンにしたらスッキリしちゃったわ。」
+					PRINTFORMDL 千亦の全身全霊の弾幕"ごっこ"の前に手も足も出なかった…
+					PRINTFORMW 「ちょっ…こんなに弱いとおもってなかったんだけど？」
+					PRINTFORMW 「はー…なんだか拍子抜けだけどもういいわ。許してあげる。」
 					PRINTFORMW 「これで、\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@の不敬は水に流しましょう。また仲良くしましょ？」
 					PRINTFORMDW どうやら許してはもらえたようだ…
 					CALL F_KOJO_K141_SUPER_KAIJO(L_素の戦闘能力)
@@ -276,9 +274,12 @@ SIF FLAG:口上色
 						PRINTFORMDW %CALLNAME:[[千亦]]%は反発刻印LV{MARK:[[千亦]]:反発刻印}を失った
 						MARK:[[千亦]]:反発刻印 = 0
 					ENDIF
+					SIF TALENT:[[千亦]]:機嫌 == -1
+						TALENT:[[千亦]]:機嫌 = 0 ;おこだったらスッキリ
 				ELSEIF TCVAR:[[千亦]]:360 == 1 ;ハードモード
 					PRINTFORMDL 千亦の弾幕にびっくりして負けてしまった…
 					PRINTFORML 「まだまだですねぇ…もっと精進しなさい」
+					TCVAR:[[千亦]]:360 = 0 ;ハードモード解除
 				ELSE
 				ENDIF
 
@@ -302,9 +303,12 @@ SIF FLAG:口上色
 						PRINTFORMDW %CALLNAME:[[千亦]]%は反発刻印LV{MARK:[[千亦]]:反発刻印}を失った
 						MARK:[[千亦]]:反発刻印 = 0
 					ENDIF
+					SIF TALENT:[[千亦]]:機嫌 == -1
+						TALENT:[[千亦]]:機嫌 = 0 ;おこだったらスッキリ
 				ELSEIF TCVAR:[[千亦]]:360 == 1 ;ハードモード
 					PRINTFORMDL 千亦の弾幕に驚いて負けてしまった…
 					PRINTFORML 「まだまだですねぇ…もっと精進しなさい」
+					TCVAR:[[千亦]]:360 = 0 ;ハードモード解除
 				ELSE
 				ENDIF
 
@@ -328,10 +332,13 @@ SIF FLAG:口上色
 						PRINTFORMDW %CALLNAME:[[千亦]]%は反発刻印LV{MARK:[[千亦]]:反発刻印}を失った
 						MARK:[[千亦]]:反発刻印 = 0
 					ENDIF
+					SIF TALENT:[[千亦]]:機嫌 == -1
+						TALENT:[[千亦]]:機嫌 = 0 ;おこだったらスッキリ
 				ELSEIF TCVAR:[[千亦]]:360 == 1 ;ハードモード
 					PRINTFORMDL 千亦の誘導弾を捌ききれず負けてしまった…
 					PRINTFORML 「中々惜しかったですね！」
 					PRINTFORMW 「今回は私が勝ちましたが、また機会があればいつでも受けて立ちますよ！」
+					TCVAR:[[千亦]]:360 = 0 ;ハードモード解除
 				ELSE
 				ENDIF
 
@@ -355,10 +362,13 @@ SIF FLAG:口上色
 						PRINTFORMDW %CALLNAME:[[千亦]]%は反発刻印LV{MARK:[[千亦]]:反発刻印}を失った
 						MARK:[[千亦]]:反発刻印 = 0
 					ENDIF
+					SIF TALENT:[[千亦]]:機嫌 == -1
+						TALENT:[[千亦]]:機嫌 = 0 ;おこだったらスッキリ
 				ELSEIF TCVAR:[[千亦]]:360 == 1 ;ハードモード
 					PRINTFORMDL 千亦の全力の弾幕を捌ききれず負けてしまった…
 					PRINTFORML 「はぁ…はぁ…惜しかったですね！」
 					PRINTFORMW 「今回は私が勝ちましたが、また機会があればいつでも受けて立ちますよ！」
+					TCVAR:[[千亦]]:360 = 0 ;ハードモード解除
 				ELSE
 				ENDIF
 			CASE 0
@@ -371,7 +381,7 @@ SIF FLAG:口上色
 					PRINTFORMDW … 
 					PRINTFORMDL
 					PRINTFORMW 「うぅ～…もういいわよ、許してあげるからぁ…」
-					PRINTFORMW なんとか許してもらえたが、今回の一件は千亦に浅くない心の傷を残したようだ…
+					PRINTFORMDW なんとか許してもらえたが、今回の一件は千亦に浅くない心の傷を残したようだ…
 					CALL F_KOJO_K141_SUPER_KAIJO(L_素の戦闘能力)
 					CFLAG:[[千亦]]:1502 = 0
 					CFLAG:[[千亦]]:弱み握られ = 1
@@ -379,7 +389,10 @@ SIF FLAG:口上色
 						PRINTFORMDW %CALLNAME:[[千亦]]%は反発刻印LV{MARK:[[千亦]]:反発刻印}を失った
 						MARK:[[千亦]]:反発刻印 = 0
 					ENDIF
+					SIF TALENT:[[千亦]]:機嫌 == -1
+						TALENT:[[千亦]]:機嫌 = 0 ;おこだったらスッキリ
 				ELSEIF TCVAR:[[千亦]]:360 == 1 ;ハードモード
+					TCVAR:[[千亦]]:360 = 0 ;ハードモード解除
 					PRINTFORMW 「うーん、完敗ねぇ！まいった！」
 					PRINTFORMW 「今の私の全力だったんだけど…%CALLNAME:MASTER%が一枚上手だったわねぇ」
 					PRINTFORMDL 仰向けに倒れながらも、からから笑ってみせている…こういう器はやはり神様だなぁと感じさせる。
@@ -398,11 +411,11 @@ SIF FLAG:口上色
 								PRINTFORMW 「毎度あり～」
 							ENDIF
 							CASE 1
-							IF ITEM:GETNUM(ITEM, "青汁") >= 所持数制限
+							IF ITEM:GETNUM(ITEM, "易書") >= 所持数制限
 								PRINTFORML 買おうとしたが、持ちきれなかった
 								PRINTFORMW 「あら…それじゃあ仕方ないわねぇ」
 							ELSE
-								CALL ITEM_CARTON(GETNUM(ITEM, "易書"),100,1,50)
+								CALL ITEM_CARTON(GETNUM(ITEM, "易書"),1000,1,50)
 								PRINTFORMW 「毎度あり～」
 							ENDIF
 							;構想メモ
@@ -416,24 +429,24 @@ SIF FLAG:口上色
 								PRINTFORMDL 物陰で腕を掴み、顔を近付けると千亦は慌てて目を逸らす… 
 								IF TALENT:MASTER:性別 == 2
 									PRINTFORML 「待ってください…落ち着いて…」
-									PRINTFORML 「い、今なら許してあげるから…こんな事はやめましょう…？ね？」
+									PRINTFORMW 「い、今なら許してあげるから…こんな事はやめましょう…？ね？」
 									CALL ASK_M("やめない", 1 , "おれは しょうきに もどった！" , 1 )
 								ELSE
-									PRINTFORML 「待ってください…落ち着いて…
+									PRINTFORML 「待ってください…落ち着いて…」
 									PRINTFORML 「それに…女同士でこんなのおかしいわ…」
 									PRINTFORMW 「い、今なら許してあげるから…こんな事はやめましょう…？ね？」
 									CALL ASK_M("やめません", 1 , "わたしは しょうきに もどった！" , 1 )
 								ENDIF
 								SELECTCASE RESULT
 									CASE 0
-										PRINTFORMDL 涙目になっている千亦に抑えきれない劣情を抱いたあなたは彼女の唇を無理やり塞いだ…
+										PRINTFORMDL 涙目になっている千亦を見て、余計に我慢できなくなったあなたは彼女の唇を無理やり塞いだ…
 										L_喪失固有文 = %PRINT_DATE_F(DAY)%、%NAME_FROM_PLACE(CFLAG:[[千亦]]:現在位置)%で%CALLNAME:MASTER%との弾幕戦後に無理やり買われた
-										IF TALENT:MASTER:キス未経験 && TALENT:[[千亦]]:キス未経験
-											CALL SET_FIRSTKISS(MASTER,[[千亦]], 8)
+										IF TALENT:MASTER:キス未経験 >= 1 && TALENT:[[千亦]]:キス未経験 >= 1
 											CALL F_KOJO_K141_SET_ORIGINAL_FKLOG([[千亦]], MASTER , L_喪失固有文)
-										ELSEIF TALENT:MASTER:キス未経験
 											CALL SET_FIRSTKISS(MASTER,[[千亦]], 8)
-										ELSEIF TALENT:[[千亦]]:キス未経験
+										ELSEIF TALENT:MASTER:キス未経験 >= 1
+											CALL SET_FIRSTKISS(MASTER,[[千亦]], 8)
+										ELSEIF TALENT:[[千亦]]:キス未経験 >= 1
 											CALL F_KOJO_K141_SET_ORIGINAL_FKLOG([[千亦]], MASTER , L_喪失固有文)
 										ENDIF
 										EXP:[[千亦]]:キス経験 ++
@@ -455,29 +468,39 @@ SIF FLAG:口上色
 											CASE 0
 												PRINTFORMDL ここまでやっておいてお金を支払わないのは可哀想だ。
 												PRINTFORMDW 財布からお金を出し、放心している千亦の手に握らせその場を立ち去った…
+												CALL COLORMESSAGE("金5000を失った",C_YELLOW,1)
+												MONEY -= 5000
 												CALL CHANGE_CFLAG(2,[[千亦]],-50)
 												TALENT:[[千亦]]:機嫌 = 0
 												;払えばいいの？いいんです。なんてこった。
 											CASE 1 
 												PRINTFORMDL 千亦もこんなに気持ちよさそうにしている。払う必要はないだろう…
 												PRINTFORMDW 放心している彼女を一瞥すると足早にその場を立ち去った…
-												MARK:[[千亦]]:反発刻印 = 1
-												MARK:[[千亦]]:反発取得履歴 = 1
-												TFLAG:反発刻印取得 = MARK:[[千亦]]:反発刻印
+												CALL CHANGE_CFLAG(2,[[千亦]],-100)
+												IF MARK:[[千亦]]:反発刻印 < 1
+													MARK:[[千亦]]:反発刻印 = 1
+													MARK:[[千亦]]:反発取得履歴 = 1
+													TFLAG:反発刻印取得 = 1
+												ENDIF
 												CFLAG:[[千亦]]:1502 = 1 ;弾幕戦レイプ後未払いフラグ
 												TALENT:[[千亦]]:機嫌 = -1
 											CASE 2
 												PRINTFORMDL …まさか5000ぽっちも財布に入ってないとは。
 												PRINTFORMDW かくなる上は逃げるしかあるまい…急いでこの場を去ることにした…
-												MARK:[[千亦]]:反発刻印 = 1
-												MARK:[[千亦]]:反発取得履歴 = 1
-												TFLAG:反発刻印取得 = MARK:[[千亦]]:反発刻印
+												CALL CHANGE_CFLAG(2,[[千亦]],-100)
+												IF MARK:[[千亦]]:反発刻印 < 1
+													MARK:[[千亦]]:反発刻印 = 1
+													MARK:[[千亦]]:反発取得履歴 = 1
+													TFLAG:反発刻印取得 = 1
+												ENDIF
 												CFLAG:[[千亦]]:1502 = 1 ;弾幕戦レイプ後未払いフラグ
 												TALENT:[[千亦]]:機嫌 = -1
 										ENDSELECT
-										CFLAG[[千亦]]:1503 = 1 ;弾幕戦レイプイベント既読フラグ
+										CFLAG:[[千亦]]:1503 = 1 ;弾幕戦レイプイベント既読フラグ
 									CASE 1
 										PRINTFORML 千亦の必死の訴えに我に返ったあなたは千亦を解放し平謝りした…
+										PRINTW …
+										PRINTL
 										PRINTFORMW 「…はぁ。反省しているようですし、今回は許してあげます。」
 										PRINTFORMW 「こういう事は勢いでやっちゃ駄目ですよ？」
 										PRINTFORMW なんとか許してもらえたようだ…
@@ -500,4 +523,3 @@ SIF FLAG:口上色
 RESETCOLOR
 ENDIF
 RETURN 1
-
