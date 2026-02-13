@@ -1,0 +1,695 @@
+﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;奉仕系コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;80,手淫
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人版_MESSAGE_MESSAGECHECK_COM_K23_80
+RETURN 0
+
+@M_KOJO_別人版_MESSAGE_COM_K23_80
+CALL M_KOJO_別人版_MESSAGE_COM_K23_80_1
+RETURN RESULT
+
+@M_KOJO_別人版_MESSAGE_COM_K23_80_1
+;地の文と映姫様口上を参考に予め関数を定義
+#DIM 挿入
+VARSET 挿入
+IF MASTER_POSE(SET_V,SET_P,1)
+	挿入 = MASTER_POSE(SET_V,SET_P,1)
+ELSEIF MASTER_POSE(SET_A,SET_P,1)
+	挿入 = MASTER_POSE(SET_A,SET_P,1)
+ENDIF
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW
+		RETURN 1
+	;泥酔
+	ELSEIF TCVAR:泥酔 == 1
+		PRINTFORMW
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 1
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+		IF TALENT:恋慕
+			PRINTFORMW 「え、と…………ゆ、指で擦ればいいんでしょうか？」
+			PRINTFORML 「何分経験が皆無でして、力加減が拙ければ遠慮なくご指摘下さると……っ」
+			PRINTFORMW （わ、触ったらビクッって……い、いきなり間違えちゃった……！？）
+		ELSE
+			PRINTFORMW 「……私に非があるならまだしも、何故こんな物を触らなければ」
+			PRINTFORML 「――ふん、気が合いますね？　いいですよ、私もこんな最低の時間はさっさと終わらせたいので」
+			PRINTFORMW （いっそ握り潰せばすぐにでも……やっぱりナシね、暫く嫌な感触が残るだろうし）
+		ENDIF
+		RETURN 1
+	ENDIF
+
+	;MASTERが射精する
+	IF NOWEX:MASTER:11
+		IF TALENT:恋慕
+			;TARGETに挿入中
+			IF 挿入 == TARGET
+				IF ABL:技巧 > 3 && EXP:手淫経験 > 15 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4))
+					SELECTCASE RAND:3
+						CASE 0
+							CALL HPH_PRINT,@"「うぐ、んあぁHPH　そ、そんなにっ、激しく、されてはぁ……ひんっHPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"「あぁ、また大きくなってる……HPH　さっきより、奥にぃ……んおっHPH」","L"
+						CASE 2
+							CALL HPH_PRINT,@"「ひぐっ、もっと、深くにぃHPH　あっ、うあ、ナカでぇ……はひっHPH」","L"
+					ENDSELECT
+					SELECTCASE RAND:3
+						CASE 0
+							CALL HPH_PRINT,@"「はぁ、はぁー……HPH　……あっ、あはぁ……HPH　……はっ！？」","W"
+						CASE 1
+							CALL HPH_PRINT,@"「ふぅ、ふぅー……HPH　……ぇ、えへ、へ……HPH　……へっ！？」","W"
+						CASE 2
+							CALL HPH_PRINT,@"「ひっ、はっ……っHPH　……お、おﾞぉぉ……HPH　……あっ！？」","W"
+					ENDSELECT
+					PRINTFORMW 「わ、私一人が満足していてはいけませんよねっ……すぐにこちらを……！」
+				ELSE
+					PRINTDATAL
+						DATAFORM 「んぅ……く……ぅあ……えっ、あ……っ！？」
+						DATAFORM 「う、ぁ……ん……はっ……っ、え……っ！？」
+					ENDDATA
+					PRINTFORMW 「ぁ、%CALLNAME:TARGET%さん、これで……？　……へ！？　あっ、手でですね、かしこまりました……！」
+				ENDIF
+			ELSEIF ABL:技巧 > 3
+				SELECTCASE RAND:(ABL:精液中毒 > 4 ? 5 # 3)
+					CASE 0
+						PRINTFORML 「指の先から伝わるんです、感じて下さっていると……」
+						CALL HPH_PRINT,@"「何事も努力が実を結ぶのは嬉しいですよね、それが%CALLNAME:TARGET%さんに悦んでいただける成果なら特にHPH」","L"
+						CALL HPH_PRINT,@"「どうか我慢はなさらずに、お好きな時に私の方へ……HPH」","W"
+					CASE 1
+						PRINTFORML 「……んっ、未だに具体的な説明は難しいのですけど」
+						PRINTFORML 「経験の甲斐あって、感覚的にはコツに近いものが掴めてきた自負はあるんですよね」
+						CALL HPH_PRINT,@"「例えば……この辺りをこのくらいの力で擦ると、気持ちよくイっていただけそう、とか……HPH」","W"
+					CASE 2
+						CALL HPH_PRINT,@"「あぁ、また大きく……少し激しくしていきますね……HPH」","L"
+						PRINTFORMDL いきり立った怒張を丹念に愛撫していた手掌の一方が離され、陰嚢を掬うように付け根へとそっと指が添えられる
+						PRINTFORMDW ひやりとした掌の温度が熱を帯びた陰嚢を包み込み、収縮させる錯覚が急激に精液を押し上げる……
+					CASE 3
+						CALL HPH_PRINT,@"「……ぁ……はい。そろそろ、ですよね……？HPH」","L"
+						PRINTFORMDL 浮き出た血管をなぞりつつ弄う指の動きが、徐々に掌全体を用い剛直を搾るものへと変わっていく
+						PRINTFORMDW 奉仕の味を知り、その先にある下賜を待つ妖夢の相好は隠し切れない“雌”を滲ませている
+					CASE 4
+						CALL HPH_PRINT,@"「……っ……はあぁ……ぁ……っ……ん……HPH」","L"
+						PRINTFORMDL 恍惚に頬を上気させ、一心不乱に指での奉仕を続ける少女の吐息と淫靡な水音が絶え間なく空間にさざめく
+						PRINTFORMDW 銀糸を梳く%CALLNAME:TARGET%の手付きから余裕の無さを察したのか、程なく妖夢が亀頭を咥えるように口を寄せてくる……
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「全体的に……満遍なく動かした方が……？　ふむ、む……？」
+						PRINTFORML 「――へ！？　こ、このまま続ければいいんですかっ……ゎ、根元が脈打って――！」
+					CASE 1
+						PRINTFORML （け、経験不足を痛感する……%CALLNAME:TARGET%さん以外の殿方とこんなコトをするつもりはないけれど）
+						PRINTFORML （だからこそ%CALLNAME:TARGET%さんには悦んでいただきたい……あれ、なんだかさっきより大きく――？）
+				ENDSELECT
+				PRINTFORMDW やや戸惑っている妖夢に断る間もなく、尿道を駆け上った白濁が鈴口から堰を切る
+			ENDIF
+		ELSE
+			IF 挿入 == TARGET
+				PRINTFORML 「ぐッ……やめっ…………ッ、うあっ！？」
+				PRINTFORMW 「はっ、は……お、終わった……？　……あ！？　な、なにを握らせて……っ」
+			ELSEIF ABL:技巧 > 3 && RAND:2 == 0
+				IF ABL:精液中毒 > 4 && RAND:2 == 0
+					PRINTFORML 「……何度でも言いますが、こっちはさっさと終わらせたいんですよ」
+					PRINTFORML 「これくらい激しく擦っても別に痛くはないんでしょう？」
+					PRINTFORMDW 偶然か無意識か、今にも精液を噴き出そうとする鈴口は妖夢の口内へと向けられている
+				ELSE
+					PRINTFORML 「……限界が近いなら言葉で申告して欲しいんですよね」
+					PRINTFORML 「下手に飛び散ったら後始末が億劫なので」
+					PRINTFORMDW 絶頂間近の小刻みに震える剛直を冷めた眼が見降ろしている……
+				ENDIF
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML （どうして一切の見返りも無いのに、こんなゲテモノの世話をしなきゃいけないのよ……）
+						PRINTFORM （私が無私を貫けるのは後にも先にも主の為だけ……
+					CASE 1
+						PRINTFORML 「…………いつまで続ければいいんですか、この苦役は」
+						PRINTFORM （半ば強制されているとはいえ、あまりにも自分が惨めだわ……
+				ENDSELECT
+				PRINTFORMW うっ、ビクビクしてきた……）
+			ENDIF
+		ENDIF
+
+	;基本セット
+	;恋慕
+	ELSEIF TALENT:恋慕
+		IF ABL:技巧 > 3 && EXP:手淫経験 > 15
+			;勃起しきっていない
+			IF BASE:MASTER:勃起 < 1000 && RAND:3 == 0
+				PRINTFORML 「おや？　あまり硬く……」
+				PRINTFORML 「ぁ……そ、そうですよね！　私も幾分慣れましたので、すぐに元気になっていただけるかと……！」
+				PRINTFORMDW しなやかな指使いが表面を這う度に怒張へ血流が集まっていくのを感じる……
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「ふふっ、いかがでしょう？」
+						CALL HPH_PRINT,@"「時には“もどかしさ”も快感に繋がるのだと、段々分かってきましたので……HPH」","L"
+						PRINTFORMDW 陰嚢から亀頭の先へと撫で上げる指先が緩慢に射精感を昂らせる……
+					CASE 1
+						PRINTFORML 「……もう少し激しく、ですよね？　お任せ下さい」
+						CALL HPH_PRINT,@"「多少速く動かしても滑りを良くしておけば、し損なう事はありません……んえ……HPH」","L"
+						PRINTFORMDW 突き出された妖夢の舌先から涎の雫が尾を引きながら垂れ落ち、先走りと混じり合って指の間でグチュグチュと音を立てている
+					CASE 2
+						PRINTFORML （軽く触れているだけで脈打っているのを感じる……）
+						PRINTFORML （まるで別の生物のようだけど、これは確かに%CALLNAME:TARGET%さんの一部で、そう思うと――）
+						PRINTFORMDW 知らず寄せられていた瑞々しい唇から零れ、熱を孕んだ少女の吐息が剥き出しの亀頭を舐めるように擽る
+				ENDSELECT
+			ENDIF
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「い、いかがでしょうか……？」
+					PRINTFORML 「まだ自分でもこれ、といった感覚が掴めていなくて。……もし痛かったらお叱り下さいね？」
+					PRINTFORMDW 寧ろもどかしい力加減だが、ひんやりとした指の這う感触は手放しに心地好い
+				CASE 1
+					PRINTFORML （……こ、これくらいならどうだろう？）
+					PRINTFORML （まるで%CALLNAME:PLAYER%さんとは別の独立した生物のようで、だからこそより慎重になってしまうというか……！）
+					PRINTFORMDW 正直若干強いぐらいなのだが、ここで軽率に声をかける方が身の危険を感じる……
+			ENDSELECT
+		ENDIF
+	;それ以外
+	ELSE
+		IF ABL:技巧 > 3 && EXP:手淫経験 > 30 && RAND:3 == 0
+			PRINTFORML 「――は？　じ……上達した？」
+			PRINTFORML 「…………気のせいでしょう、特にやり方は変えていませんよ」
+			PRINTFORMW （……慣れてしまったの？　いつの間にか、こんなふざけた事に……）
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「――少し痛い、と？」
+					PRINTFORML 「こんな物を握らされれば力も入ってしまいますので」
+					PRINTFORMW 「……少し痛い、で済んでいて良かったですね？」
+				CASE 1
+					PRINTFORML 「――ふむ、握る力が足りないと」
+					PRINTFORML 「触りたくもない物を摩れともなれば、及び腰にもなるでしょう」
+					PRINTFORMW 「……ま、本当にもっと強くしても構わないなら、こちらも手加減はしませんが」
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;81,フェラチオ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人版_MESSAGE_MESSAGECHECK_COM_K23_81
+RETURN 0
+
+@M_KOJO_別人版_MESSAGE_COM_K23_81
+CALL M_KOJO_別人版_MESSAGE_COM_K23_81_1
+RETURN RESULT
+
+@M_KOJO_別人版_MESSAGE_COM_K23_81_1
+#DIM 挿入
+VARSET 挿入
+IF MASTER_POSE(SET_V,SET_P,1)
+	挿入 = MASTER_POSE(SET_V,SET_P,1)
+ELSEIF MASTER_POSE(SET_A,SET_P,1)
+	挿入 = MASTER_POSE(SET_A,SET_P,1)
+ENDIF
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW
+		RETURN 1
+	;泥酔
+	ELSEIF TCVAR:泥酔 == 1
+		PRINTFORMW
+		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 1
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+		IF TALENT:恋慕
+			PRINTFORMW 「口を使って……！？　わ、ゎ……手順とか、作法とかがあったりは……」
+			PRINTFORML 「――ぁ、特にそういうのはないんですか……で、でしたら一度実践してみるべきですよね……っ……ぁむ」
+			PRINTFORMW （う、巧く咥えられているだろうか……？　もしかすると、私は自覚するより口が小さいのかもしれない……っ）
+		ELSE
+			PRINTFORML 「咥えて欲しいなどと言われた時は、紫様のお手を煩わせてしまうつもりでしたが」
+			PRINTFORMW 「真剣に頭を下げられると逆に拍子抜けしますね……これは従うのではなく、心底呆れたから付き合うだけですよ」
+			PRINTFORMDW 明らかな攻撃能力のある部位に局所を差し出す手前、ある程度の誠意は必要だろう……
+		ENDIF
+		RETURN 1
+	ENDIF
+
+	;お掃除
+	IF TCVAR:MASTER:112 == 1 || TCVAR:MASTER:112 == 2
+		IF TALENT:恋慕
+			IF ABL:精液中毒 > 4
+				SELECTCASE RAND:2
+					CASE 0
+						CALL HPH_PRINT,@"「あっ……HPH　……お任せ下さい、汚れた部分を掃除するのは元より従者の務めですので」","L"
+						CALL HPH_PRINT,@"「んぇ、れろ……じゅぽ、ぢゅる――ぢゅるるるHPH　ぷぁ……これで中まで綺麗になっていれば良いのですが……HPH」","L"
+						PRINTFORMDW 吐精の残滓を残らず吸い上げようとする吸引は、一度は遠退いた射精感を引き摺り出すかのような貪欲さだ……
+					CASE 1
+						CALL HPH_PRINT,@"「れる、ぢゅるっHPH　……舌だけでは時間がかかりそうですので……あむっ、じゅるる、ぐぽ……っHPH」","L"
+						CALL HPH_PRINT,@"（すごい味……HPH　まるでこの場の空気そのものを舐め取っているみたい……）","L"
+						CALL HPH_PRINT,@"（喉に張り付いて、肺の奥が痺れて、頭の中を掻き乱す……これが秘め事の味なんだ……HPH）","W"
+				ENDSELECT
+			ELSE
+				PRINTFORML 「はぁ、はぁ、っ……？　え、と…………舐めて、綺麗にすればいいんですね……」
+				PRINTFORML （……す、すごい。こんなモノがさっきまで中に入ってたの……？　……ごくり）
+				PRINTFORMDW %CALLNAME:PLAYER%が再び声をかけるまで、妖夢は目を丸くして体液に塗れた怒張を凝視していた
+			ENDIF
+		ELSE
+			IF ABL:精液中毒 > 4 && RAND:2 == 0
+				PRINTFORML 「っ…………はぁ。舐めればいいんでしょう？」
+				PRINTFORML 「いい加減察しもします……不愉快なのでもう少し引っ込めてもらえませんかね？」
+				PRINTFORMDW 眼前に晒される体液塗れの剛直を一瞥し、更に表情を険しくした妖夢が渋々舌を這わせ始めた……
+			ELSE
+				PRINTFORMW 「っ……ぅ……ぇ、は？　な、舐めて欲しいって……これを……？」
+				PRINTFORML 「……いや、ベトベトのこれを？　……ッ……ああもう！　やりますから押し付けないで下さいっ！」
+				PRINTFORMW （く、屈辱が過ぎる……ッ！　一応相手のだけではないと考えれば、多少気は楽になるかしら……？）
+			ENDIF
+		ENDIF
+	;MASTERが射精する
+	ELSEIF NOWEX:MASTER:11
+		IF TALENT:恋慕
+			;TARGETに挿入中
+			IF 挿入 == TARGET
+				IF ABL:舌 > 2 && EXP:口淫経験 > 15 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4))
+					SELECTCASE RAND:3
+						CASE 0
+							CALL HPH_PRINT,@"「うぐ、んあぁHPH　そ、そんなにっ、激しく、されてはぁ……ひんっHPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"「あぁ、また大きくなってる……HPH　さっきより、奥にぃ……んおっHPH」","L"
+						CASE 2
+							CALL HPH_PRINT,@"「ひぐっ、もっと、深くにぃHPH　あっ、うあ、ナカでぇ……はひっHPH」","L"
+					ENDSELECT
+					SELECTCASE RAND:3
+						CASE 0
+							CALL HPH_PRINT,@"「はぁ、はぁー……HPH　……あっ、あはぁ……HPH　……はっ！？」","W"
+						CASE 1
+							CALL HPH_PRINT,@"「ふぅ、ふぅー……HPH　……ぇ、えへ、へ……HPH　……へっ！？」","W"
+						CASE 2
+							CALL HPH_PRINT,@"「ひっ、はっ……っHPH　……お、おﾞぉぉ……HPH　……あっ！？」","W"
+					ENDSELECT
+					PRINTFORMW 「す、すみません！　そのっ、よすぎて、若干正気が……口の方をお望みであればすぐに……ん、じゅるる……っ」
+				ELSE
+					PRINTDATAL
+						DATAFORM 「んぅ……く……ぅあ……えっ、あ……っ！？」
+						DATAFORM 「う、ぁ……ん……はっ……っ、え……っ！？」
+					ENDDATA
+					PRINTFORMW 「ぁ、%CALLNAME:TARGET%さん、これで……？　……へ！？　く、口でですか、すぐにっ……んむぅ……！」
+				ENDIF
+			ELSEIF ABL:舌 > 2
+				SELECTCASE RAND:(ABL:精液中毒 > 4 ? 5 # 3)
+					CASE 0
+						CALL HPH_PRINT,@"「じゅる、れろ、ん～……っ、はぁぁHPH　ぁむ……くちゅ、んぷっ……ぢゅるるHPH」","L"
+						PRINTFORMDL 怒張をしゃぶる妖夢は興奮を煽る為、敢えて大仰に音を出している節さえある
+						PRINTFORMDW 果たして彼女の狙い通りなのか、耳朶から流れ込んだ水音が理性を溶かし、本能からの絶頂を手繰り寄せる
+					CASE 1
+						PRINTFORMDL 然も初めて玩具を与えられた幼子の如く、妖夢が無心で肉棒にしゃぶりついている
+						PRINTFORMDL その光景に稚児へと抱くような微笑ましさは無く、慕情での奉仕に魅せられた彼女が吐き出す婀娜やかな喜悦のみが有った
+						PRINTFORMDW 思わず一瞬腰を浮かせた%CALLNAME:PLAYER%へ少女が嬉しそうに目を細め、舌の動きがより激しいものへと変わる……
+					CASE 2
+						CALL HPH_PRINT,@"（っ……HPH 私の舌で%CALLNAME:PLAYER%さんが感じて下さっている……HPH）","L"
+						CALL HPH_PRINT,@"（どの辺りが敏感なのか凡そ見当がついてきたわ。こうやって尽くす事に嵌ってしまいそう……HPH）","L"
+						PRINTFORMDW 雁首の溝を舌先が丁寧に縁取り、焚き付けられた性感が陰嚢からぐつぐつと精液を押し上げる
+					CASE 3
+						CALL HPH_PRINT,@"「ぐぽっ、じゅぷ、ぢゅる……っHPH　無理に我慢なんて、なさらないで下さいね……？HPH」","L"
+						CALL HPH_PRINT,@"（あぁ……もうすぐ、このままHPH　このまま口の中に出していただける……HPH）","L"
+						PRINTFORMDW あと一押しの為に惜しげもなく舌と唇を用い、妖夢は進んで%CALLNAME:PLAYER%の獣欲を口内で受け止めようとしている……
+					CASE 4
+						CALL HPH_PRINT,@"「飲ませていただけるんですね……HPH　零さないようにできると良いのですが……ちゅっHPH」","L"
+						PRINTFORMDL 充血した亀頭へ愛おしげに口付け、直後張り詰めた怒張が妖夢に深く咥え込まれる
+						PRINTFORMDW 舌と唇のみを用いた器用な奉仕は、喉を固定し嚥下し損ねない為の備え故か
+				ENDSELECT
+			ELSE
+				PRINTDATAL
+					DATAFORM 「ん、れろ……ぐぷ……ん、んむ……っ」
+					DATAFORM 「ちゅる……んん、む……あむ……じゅぷ……」
+				ENDDATA
+				PRINTDATAL
+					DATAFORM （我ながら情けない、弱腰になってるわ……早く慣れないと……？　震えて、大きく――）
+					DATAFORM 「……ちゅぽ、うぅむ……実際のところ上手くできているのか……ぇ、そろそろ――？」
+				ENDDATA
+				PRINTFORMDW 臆する舌先で緩慢に育てられた射精感は既に我慢の極点に達しようとしている……
+			ENDIF
+		ELSE
+			IF 挿入 == TARGET
+				PRINTFORML 「ぎッ……あぐっ…………ッ、うあっ！？」
+				PRINTFORMW 「はっ、ぅ……お、終わった……？　……はあ！？　口でって……ああもう……ッ！」
+			ELSEIF ABL:舌 > 2 && RAND:2 == 0
+				PRINTFORML 「ん、ぐっ……む……ん……ッ」
+					IF ABL:精液中毒 > 4 && RAND:2 == 0
+						PRINTFORMDL 視線を合わせようとしない一方それ以上の敵意はなく、咥える事自体への嫌悪感は薄れているのかもしれない
+						PRINTFORMDW 絶頂が近いと目配せすると、妖夢は眉を顰めつつも張り詰めた亀頭を更に深く唇へ埋めた
+					ELSE
+						PRINTFORML （とりあえず一回満足させれば……出そうになれば何かしら反応があるだろうし、それまでは平気な筈……）
+						PRINTFORMDW 情交を経て培われた舌技は早々に果ててしまうには惜しく、%CALLNAME:TARGET%は絶頂の直前まで身動ぎも我慢する事にした
+					ENDIF
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML （このヌルヌルした先走り、だっけ……？　エグい味……）
+						PRINTFORML （さっきより量が増えてる気がするし、飲み込まずにいるのもそろそろ……っ！　待って、これそろそろ拙いんじゃ――）
+					CASE 1
+						PRINTFORML （いつまで続ければいいのよ、匂いも酷いし……？）
+						PRINTFORML （始めた時より一回りは大きく…………ッ！？　しまっ、ま、間に合わ――）
+				ENDSELECT
+				PRINTFORMDW 一声かける間も無く、鈴口へと殺到する白濁が妖夢の口へと噴き出そうとしている……
+			ENDIF
+		ENDIF
+
+	;基本セット
+	;恋慕
+	ELSEIF TALENT:恋慕
+		IF ABL:舌 > 2 && EXP:口淫経験 > 15
+			;勃起しきっていない
+			IF BASE:MASTER:勃起 < 1000 && RAND:3 == 0
+				PRINTFORML 「あれ？　なんだか元気が……」
+				PRINTFORML 「…………あっ！　察しが悪くて申し訳ありませんっ、お時間は取らせませんので……んぷっ」
+				PRINTFORMDW その小さな口からは想像もできない淫猥な舌使いで、萎びた肉棒が急速に硬度を増していく……
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「ん、じゅる……何かしら似た物で練習すべきと考える事もあるんです」
+						CALL HPH_PRINT,@"「しかしながら、やはりご本人のモノで練習させていただくのが最も勉強になりますので……HPH」","L"
+						CALL HPH_PRINT,@"「何処への刺激が好ましいかは直接身体に伺うべきですし……ぁHPH　ここは良さそうですね……HPH」","W"
+					CASE 1
+						CALL HPH_PRINT,@"「んむ、ちゅっ……む……ぐぽ、ぢゅる……んぷ……っHPH」","L"
+						PRINTFORML （深く咥えても歯を当てないコツは体得できた……経験と慣れは裏切らないわね）
+						CALL HPH_PRINT,@"（味の面では……形容すべきではないけれど、不思議といつまででもしゃぶっていられそう……HPH）","W"
+					CASE 2
+						CALL HPH_PRINT,@"「れろ、んむ、ちゅっ……れる……ふぅ、ん……HPH」","L"
+						PRINTFORMDL 時折視線で%CALLNAME:PLAYER%の反応を窺いながら、妖夢が嬉々として舌を使った奉仕を続けている
+						PRINTFORMDW あどけなさを残す顔が、血管を浮き上がらせた怒張に頬を寄せる様は息を呑むまでに官能的だ……
+				ENDSELECT
+			ENDIF
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML （抑えるべき要点が漠然としすぎている……まだ深く咥えるのは止めておくべきね）
+					PRINTFORML （歯が当たっちゃうとかなり申し訳ない気分になるわ……）
+					PRINTFORMDW 自分なりの手法を模索している最中だからか、亀頭を舐める舌の動きはあくまで控えめだ
+				CASE 1
+					PRINTFORML 「んむ……んっ……れる…………むぅ」
+					PRINTFORML （一体どう舐めていくのが正解なのか……形の近い食べ物か何かで、練習すべきかもしれない……）
+					PRINTFORMDW 探り探り様々な箇所をつつくように舐める舌先からは、不慣れさ故の遠慮がひしひしと伝わってくる
+			ENDSELECT
+		ENDIF
+	;それ以外
+	ELSE
+		IF ABL:舌 > 2 && EXP:口淫経験 > 30 && RAND:3 == 0
+			PRINTFORML 「――は？　う、巧い……？」
+			PRINTFORML 「…………どうも。全く嬉しくありませんけど」
+			PRINTFORMW （こうしている時はやけに神妙な顔になるし、調子狂うなぁ……）
+		ELSE
+			PRINTFORML 「……っ……ん……む……はぁ」
+			PRINTDATAL
+				DATAFORM （今、客観的な自分の姿をあまり想像したくない……）
+				DATAFORM （一応承けたとはいえ、何でこんな事してるのかしら……）
+			ENDDATA
+			PRINTFORMDW 嫌悪感を一切隠そうとはしていないものの、今のところこちらを害そうとする兆候は見えない
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;82,パイズリ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人版_MESSAGE_MESSAGECHECK_COM_K23_82
+RETURN 0
+
+@M_KOJO_別人版_MESSAGE_COM_K23_82
+CALL M_KOJO_別人版_MESSAGE_COM_K23_82_1
+RETURN RESULT
+
+@M_KOJO_別人版_MESSAGE_COM_K23_82_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;83,素股
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人版_MESSAGE_MESSAGECHECK_COM_K23_83
+RETURN 0
+
+@M_KOJO_別人版_MESSAGE_COM_K23_83
+CALL M_KOJO_別人版_MESSAGE_COM_K23_83_1
+RETURN RESULT
+
+@M_KOJO_別人版_MESSAGE_COM_K23_83_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;84,泡踊り
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人版_MESSAGE_MESSAGECHECK_COM_K23_84
+RETURN 0
+
+@M_KOJO_別人版_MESSAGE_COM_K23_84
+CALL M_KOJO_別人版_MESSAGE_COM_K23_84_1
+RETURN RESULT
+
+@M_KOJO_別人版_MESSAGE_COM_K23_84_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;恋慕
+	IF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;85,足扱き
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人版_MESSAGE_MESSAGECHECK_COM_K23_85
+RETURN 0
+
+@M_KOJO_別人版_MESSAGE_COM_K23_85
+CALL M_KOJO_別人版_MESSAGE_COM_K23_85_1
+RETURN RESULT
+
+@M_KOJO_別人版_MESSAGE_COM_K23_85_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;88,バキュームフェラ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_別人版_MESSAGE_MESSAGECHECK_COM_K23_88
+RETURN 0
+
+@M_KOJO_別人版_MESSAGE_COM_K23_88
+CALL M_KOJO_別人版_MESSAGE_COM_K23_88_1
+RETURN RESULT
+
+@M_KOJO_別人版_MESSAGE_COM_K23_88_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+RETURN 1
