@@ -40,6 +40,12 @@ IF LOCAL
 		IF CFLAG:[[千亦]]:1502 || MARK:[[千亦]]:反発刻印 >= 1
 			PRINTFORML 「…%CALLNAME:MASTER%。何か私に謝るべきことがあるんじゃない？」
 			PRINTFORMDW 心当たりがないとは言えない…
+		ELSEIF CFLAG:[[千亦]]:1501 == 1
+			PRINTFORML 「…ごめん、どうもむしゃくしゃしてて…」
+			PRINTFORMDW
+		ELSE
+			PRINTFORML 「あぁ…すみません、今立て込んでて」
+			PRINTFORMDW 取り繕ってはいるが、良い機嫌ではなさそうだ
 		ENDIF
 	;ELSEIF RAND:3 == 0
 
@@ -51,7 +57,7 @@ IF LOCAL
 	;ELSEIF RAND:3 == 0	
 	;どれにも該当しない時の汎用会話/キャラへの言及はここでまとめる
 	ELSE
-		SELECTCASE RAND:7
+		SELECTCASE RAND:8
 		CASE 0 ;龍への言及
 			IF ( TALENT:[[龍]]:3 == 1 || TALENT:[[龍]]:8 == 1 ) && RAND:10 < 8 ;恋慕/思慕かつ80％
 			PRINTFORML 「龍は\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@を随分高く買ってるわねぇ。」
@@ -93,6 +99,10 @@ IF LOCAL
 			PRINTFORML 「カードの闇市場を開く不届き者な妖怪がいてねぇ」
 			PRINTFORML 「気付いたときには人妖達が大勢楽しんでいて…私一人じゃ収拾がつかなかったのよね」
 			PRINTFORMW 「最終的には私の管理下に収まったのですが…もしかして仲間はずれにされてたのかしら」
+		CASE 7 ;ｷｬｰｲｸｻｰﾝ
+			PRINTFORML 「天人にくっついてる妖怪がいるでしょう？」
+			PRINTFORML 「中々イカしたポーズで弾幕戦してるのを見かけてねぇ」
+			PRINTFORMW 「今度じっくり見せてもらおうかしら」
 		ENDSELECT
 	ENDIF
 ENDIF
@@ -301,11 +311,90 @@ IF LOCAL
 	IF CFLAG:318 == 1 || TALENT:機嫌 == -1 
 	PRINTFORML 「… \@ CFLAG:[[千亦]]:1001 >= 1 ? 何？ # 何のつもりですか？ \@」
 	PRINTFORMDW 機嫌が悪いらしい…そっぽを向かれてしまった…
-	
-	ELSEIF CFLAG:[[千亦]]:1001 == 1 ;好感度分岐
-	;CFLAG:1001が1の時、実質的には好感度500～だがCFLAGの更新タイミングはその日初めて会った時なのでその日に500を超えても選択されない
-	;いきなり態度変わると不自然かもと思っての処理です。見えない陥落素質のようなものと思って
-	
+
+		[SKIPSTART]
+	ELSEIF TALENT:[[千亦]]:恋慕 && RAND:100 < 80
+		SELECTCASE RAND:3
+			CASE 0 
+				SIF DAY:2 == 4 ;冬
+					PRINTFORML 「%CALLNAME:MASTER%」
+				SIF !(DAY:2 == 4) ;それ意外
+					PRINTFORML 「%CALLNAME:MASTER%」
+				CALL HPH_PRINT ,@"「…HPH」","L"
+			CASE 1
+
+		ENDSELECT
+		[SKIPEND]
+
+	ELSEIF (TALENT:[[千亦]]:思慕 || TALENT:[[千亦]]:恋慕)&& RAND:100 < 80
+		SELECTCASE RAND:2
+			CASE 0 
+				PRINTFORMDL 千亦の手を握ってみた…
+				PRINTFORMW 「どうしたの？寂しくなった？」
+				SIF DAY:2 == 4 ;冬
+					PRINTFORML 「もしかして、温めてくれてる？」
+			CASE 1
+				PRINTFORMDL 千亦に肩を寄せてみた…
+				IF DAY:2 == 4 ;冬
+					PRINTFORML 「寒いし、もっとこっちに寄っていいわよ」
+					CALL ASK_YN("遠慮なく密着する","それなりに寄る")
+					IF RESULT ;こっちが1
+						PRINTFORML 「そうそう、もっと寄ってもいいぐらいよ」
+						PRINTFORMDW %TEXTR("千亦とほんのり温めあった…/千亦の頬がほんのり朱に染まっている…")%
+					ELSE ;0
+						PRINTFORMDL 遠慮なく、おしくらまんじゅうが如く身体を寄せてみた
+						PRINTFORML 「ちょっ、そこまで寄ると思ってなかったんだけど…」
+					ENDIF
+				ELSE
+					PRINTFORMW 「あら、何か用？」
+					IF TALENT:MASTER:性別 == 2
+						CALL ASK_YN("おもむろに髪を嗅ぐ","特にはない")
+					ELSE
+						CALL ASK_YN("おもむろに髪を嗅ぐ","特にないです")
+					ENDIF
+					IF RESULT ;こっちが1
+						PRINTFORML 「つまり暇を持て余してると」
+						PRINTFORML 「仕方ないわねぇ、暇つぶしに付き合ってあげる」
+						PRINTFORMDW 暫く千亦とのんびりした…
+					ELSE ;0
+						PRINTFORMDL 千亦のうなじを嗅いでみた…
+						PRINTFORML 「んっ…そういうのは、する前に一言いいなさいよ」
+						PRINTW
+					ENDIF
+				ENDIF
+		ENDSELECT
+		
+	ELSEIF CFLAG:[[千亦]]:1001 == 1 && RAND:100 < 80 ;好感度分岐 
+		SELECTCASE RAND:5
+			CASE 0 
+				PRINTFORMDL 千亦の手を握ってみた…
+				PRINTFORMW 「あっ…いきなりどうしたの？」
+			CASE 1
+				PRINTFORMDL 千亦に肩を寄せてみた…
+				PRINTFORMW 「ん…どうしたの？」
+				IF TALENT:MASTER:性別 == 2
+					CALL ASK_YN("髪を嗅いでみる","なんでもない")
+				ELSE
+					CALL ASK_YN("髪を嗅いでみる","なんでもないよ")
+				ENDIF
+				IF RESULT ;こっちが1=なんでもない
+					PRINTFORML 「…？そうなの？」
+					PRINTFORMDW それ以上は何もせず、まったりと過ごした…
+				ELSE ;嗅ぐ
+					PRINTFORML 「！！？い、いきなり何をするんですか、変態！」
+					PRINTFORMDW ちょっと早すぎたようだ…
+				ENDIF
+			CASE 2
+				PRINTFORMDL 千亦にいつもの決めポーズをしてもらった…
+				PRINTFORML 「どう？キマってる？カッコイイでしょう？」
+				PRINTFORMDW こうしてみると神々しいシルエットに見える…
+			CASE 3
+				PRINTFORMDL 千亦の顔をじっと見つめてみた…
+				PRINTFORMW 「…あの、そんなに見られると気恥ずかしいんだけど…」
+			CASE 4	
+				PRINTFORML 「マントに興味あるの？いいわよ」
+				PRINTFORMDW 千亦にマントを見せてもらった…空色の裏地が綺麗だ。
+		ENDSELECT
 
 	ELSE ;そんな仲良くない内は身体に触れられない感
 		SELECTCASE RAND:3 ;どれにも該当しない時の汎用スキンシップはここでまとめる
@@ -347,7 +436,7 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_303_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	SELECTCASE TFLAG:193
@@ -2267,14 +2356,63 @@ IF LOCAL
 		
 		;400点未満（BAD）
 		CASE 1
-			PRINTFORM
+			PRINTFORML 「また変なものを買ったねぇ…何に使うのかしら？」
+			PRINTFORMW 「え、私へのプレゼント…？これを？えぇ…」
+			PRINTFORML 「ま、まぁ経済活動をしたことは評価しておきましょう…」
+			PRINTW
 		
 		;400点～699点（NOMAL）
 		CASE 2
+		IF  CFLAG:[[千亦]]:1051 >= 2
+			PRINTFORML 「素敵なプレゼント…何度貰っても嬉しいものねぇ」
+			SIF TALENT:[[千亦]]:恋慕
+				PRINTFORML 「これは、\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@が贈ってくれた特別なもの。大切にしますね。」
+			PRINTFORML 「ありがとう、%CALLNAME:MASTER%」
+			PRINTW
+		ELSEIF CFLAG:[[千亦]]:1051 == 1 ;信仰をくれると書いてかいものをしてくれると読みます
+			PRINTFORML 「私にとっては、信仰をくれるだけで嬉しいのよ。\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@もそろそろわかってるでしょう？」
+			PRINTFORMW 「わかってるでしょうに…。こんな素敵な物、本当に貰っていいのかしら？」
+			PRINTFORML 「…そうね。\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@が贈ってくれるなら遠慮するのも無粋ね」
+			PRINTFORML 「ありがとう、%CALLNAME:MASTER%」
+			PRINTFORML 千亦は何かが腑に落ちたような表情をしている…
+			CFLAG:[[千亦]]:1051 += 1
+			PRINTW
+		ELSE 
+		;初プレ
+			PRINTFORML 「あら、いい買い物をしたわねぇ。…え？私へのプレゼント？」
+			PRINTFORMDW \@ TALENT:MASTER:性別 == 2 ? 千亦に似合いそうだから。 # 貴女に似合うと思ったから…。 \@
+			PRINTFORML 「…そういうものなのね。ありがとう、受け取らせてもらうわ」
+			PRINTFORML 
+			PRINTW
+			CFLAG:[[千亦]]:1051 += 1
+		ENDIF
 		
 		;700点以上（GOOD）
+		;無主物の神は貢物に慣れていないようです
 		CASE 3
-		
+		IF CFLAG:[[千亦]]:1051 >= 2
+			PRINTFORML 「素敵なプレゼント…何度貰っても嬉しいものねぇ」
+			SIF TALENT:[[千亦]]:恋慕
+				PRINTFORML 「これは、\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@が贈ってくれた大切なもの。大事にしますね。」
+			PRINTFORML 「ありがとう、%CALLNAME:MASTER%」
+			PRINTW
+		ELSEIF CFLAG:[[千亦]]:1051 == 1 ;信仰をくれると書いてかいものをしてくれると読みます
+			PRINTFORML 「私にとっては、信仰をくれるだけで嬉しいのよ。\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@もそろそろわかってるでしょう？」
+			PRINTFORMW 「わかってるでしょうに…。こんな素敵な物、本当に貰っていいのかしら？」
+			PRINTFORML 「…そうね。\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@が贈ってくれるなら遠慮するのも無粋ね」
+			PRINTFORML 「ありがとう、%CALLNAME:MASTER%」
+			PRINTFORML なにか腑に落ちたような表情をしている…
+			CFLAG:[[千亦]]:1051 += 1
+			PRINTW
+		ELSE 
+		;初プレ
+			PRINTFORML 「あら、いい買い物をしたわねぇ。…え？私へのプレゼント？」
+			PRINTFORMDW \@ TALENT:MASTER:性別 == 2 ? 千亦に似合いそうだから。 # 貴女に似合うと思ったから…。 \@
+			PRINTFORML 「…そういうものなのね。ありがとう、受け取らせてもらうわ」
+			PRINTFORML 
+			PRINTW
+			CFLAG:[[千亦]]:1051 += 1
+		ENDIF
 	ENDSELECT
 ENDIF
 RETURN 1
