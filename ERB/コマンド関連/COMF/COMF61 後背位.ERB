@@ -1,8 +1,25 @@
 ﻿;-------------------------------------------------
-;後背位
+;後背位/背面立位
 ;セックス系コマンド、レベル1
 ;-------------------------------------------------
+@COM61_DEFINITION(GET_DEFAULT_DEFINITION = 0)
+#FUNCTIONS
+#DIM GET_DEFAULT_DEFINITION
+
+SIF GET_DEFAULT_DEFINITION
+	RETURNF TRAINNAME:61
+SIF !BEDROOM(CFLAG:PLAYER:現在位置) && !(BATHROOM() && ITEM:20)
+	RETURNF "背面立位"
+RETURNF TRAINNAME:61
+
+@COM61_DISPLAY
+#FUNCTIONS
+RETURNF COM61_DEFINITION()
+
 @COM61
+#DIMS DYNAMIC COM_DEFINITION
+
+COM_DEFINITION '= @"%COM61_DEFINITION()%"
 ;-------------------------------------------------
 ;特殊派生処理
 ;-------------------------------------------------
@@ -14,7 +31,7 @@ IF PREVCOM == 71
 
 ENDIF
 ;室内でないorバスルームでプレイマットが無いと立位に
-SIF !INROOM(CFLAG:PLAYER:現在位置) && !(BATHROOM() && ITEM:20)
+SIF COM_DEFINITION == "背面立位"
 	TFLAG:193 = 1
 ;-------------------------------------------------
 ;COM別FLAGの設定
@@ -126,7 +143,9 @@ ENDIF
 RETURN 1
 
 @CAN_COM61(ARG)
+#DIMS DYNAMIC COM_DEFINITION
 
+COM_DEFINITION '= @"%COM61_DEFINITION()%"
 ;-------------------------------------------------
 ;実行判定処理
 ;-------------------------------------------------
@@ -140,7 +159,7 @@ SIF TFLAG:挿入不可
 	RETURN 0
 IF FLAG:70 == 1 || CFLAG:イタズラ
 	SKIPDISP ARG
-	IF !INROOM(CFLAG:PLAYER:現在位置)
+	IF COM_DEFINITION == "背面立位"
 		PRINTL 背面立位で犯す
 	ELSE
 		PRINTL 後背位で犯す
@@ -149,7 +168,7 @@ ELSE
 	;縄で縛られている場合は無視（縄が無い時のみ実行判定を行う）
 	IF !TEQUIP:縄
 		SKIPDISP ARG
-		IF !INROOM(CFLAG:PLAYER:現在位置)
+		IF COM_DEFINITION == "背面立位"
 			PRINTL 背面立位
 		ELSE
 			PRINTL 後背位
@@ -328,7 +347,7 @@ ELSE
 
 	ELSE
 		SKIPDISP ARG
-		IF !BEDROOM(CFLAG:PLAYER:現在位置) && !(BATHROOM() && ITEM:20)
+		IF COM_DEFINITION == "背面立位"
 			PRINTL 束縛背面立位
 		ELSE
 			PRINTL 束縛後背位
