@@ -1,124 +1,131 @@
-;-------------------------------------------------
-;HŽ–‚ð‚Ó‚é‚Ü‚¤
-;“úíŒnƒRƒ}ƒ“ƒhAƒŒƒxƒ‹1
-;414_[HŽ–‚ðŽæ‚é]‚Æ‚Ù‚Ú“¯‚¶,ŠÖ”‚à‚»‚¿‚ç‚Ì‚à‚Ì‚ð—¬—p
+ï»¿;-------------------------------------------------
+;é£Ÿäº‹ã‚’ãµã‚‹ã¾ã†
+;æ—¥å¸¸ç³»ã‚³ãƒžãƒ³ãƒ‰ã€ãƒ¬ãƒ™ãƒ«1
+;414_[é£Ÿäº‹ã‚’å–ã‚‹]ã¨ã»ã¼åŒã˜,é–¢æ•°ã‚‚ãã¡ã‚‰ã®ã‚‚ã®ã‚’æµç”¨
 ;-------------------------------------------------
 @COM415
 #DIM NOW_TARGET
 #DIM EAT_TIME
 #DIM DYNAMIC TARGET_ONLY
-PRINTFORML %CALLNAME:TARGET%‚¾‚¯‚ÉH‚×‚³‚¹‚Ü‚·‚©H
+PRINTFORML %CALLNAME:TARGET%ã ã‘ã«é£Ÿã¹ã•ã›ã¾ã™ã‹ï¼Ÿ
 CALL ASK_YN
 IF !RESULT
 	TARGET_ONLY = 1
 ELSE
 	CALL AssembleForMeal
 ENDIF
-CVARSET TCVAR, GETNUM(TCVAR, "—¿—•]‰¿’l"), 0
+CVARSET TCVAR, GETNUM(TCVAR, "æ–™ç†è©•ä¾¡å€¤"), 0
 
-IF DISH_TYPE == "ŽåH"
+IF DISH_TYPE == "ä¸»é£Ÿ"
 	EAT_TIME = 40
 ELSE
 	EAT_TIME = 20
 ENDIF
 
-;Œûã‘¤‚É‚æ‚é§Œä
+;å£ä¸Šå´ã«ã‚ˆã‚‹åˆ¶å¾¡
 CALL KOJO_MESSAGE_SEND("SUCCESS",-1,TARGET,-1,-1)
 SELECTCASE TFLAG:192
 CASE 1
-	IF RAND:(100 - MIN(99, ABL:MASTER:—¿—‹Z”\ * 2)) <= 9
-		TCVAR:TARGET:—¿—•]‰¿’l = 700
+	IF RAND:(100 - MIN(99, ABL:MASTER:æ–™ç†æŠ€èƒ½ * 2)) <= 9
+		TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 700
 	ELSE
-		TCVAR:TARGET:—¿—•]‰¿’l = 500
+		TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 500
 	ENDIF
 CASE -1
-	TCVAR:TARGET:—¿—•]‰¿’l = 400
+	TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 400
 CASE -2
 	TFLAG:193 = -2
 	RETURN
 CASEELSE
-	TCVAR:TARGET:—¿—•]‰¿’l = 0
+	TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 0
 ENDSELECT
 NOW_TARGET = TARGET
 SIF TARGET_ONLY
 	GOTO SKIP
-;‚Ü‚¸Œ»Ý‚ÌTARGETˆÈŠO‚Ì‘Sˆõ‚É‰ñ‚·
+;ã¾ãšç¾åœ¨ã®TARGETä»¥å¤–ã®å…¨å“¡ã«å›žã™
 FOR LOCAL, 1, GET_TARGETNUM() + 1
 	TARGET = TARGET:LOCAL
 	SIF TARGET == NOW_TARGET
 		CONTINUE
-	;Œûã‘¤‚É‚æ‚é§Œä
+	;å£ä¸Šå´ã«ã‚ˆã‚‹åˆ¶å¾¡
 	CALL KOJO_MESSAGE_SEND("SUCCESS",-1,TARGET,-1,-1)
 	SELECTCASE TFLAG:192
 	CASE 1
-		IF RAND:(100 - MIN(99, ABL:MASTER:—¿—‹Z”\ * 2)) <= 9
-			TCVAR:TARGET:—¿—•]‰¿’l = 700
+		IF RAND:(100 - MIN(99, ABL:MASTER:æ–™ç†æŠ€èƒ½ * 2)) <= 9
+			TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 700
 		ELSE
-			TCVAR:TARGET:—¿—•]‰¿’l = 500
+			TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 500
 		ENDIF
 	CASE -1
-		TCVAR:TARGET:—¿—•]‰¿’l = 300
+		TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 300
 	CASE -2
 		CONTINUE
 	CASEELSE
-		TCVAR:TARGET:—¿—•]‰¿’l = 0
+		TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ = 0
 	ENDSELECT
-	;ŽÀH
-	CALL COM414_ŽÀH(TARGET, EAT_TIME, TARGET == DISH_ASSI || CFLAG:TARGET:s“® == 5)
+	;å®Ÿé£Ÿ
+	CALL COM414_å®Ÿé£Ÿ(TARGET, EAT_TIME, TARGET == DISH_ASSI || CFLAG:TARGET:è¡Œå‹• == 5)
 NEXT
 $SKIP
-;‚»‚ÌŒã‚ÉTARGET‚ªH‚×‚é
+;ãã®å¾Œã«TARGETãŒé£Ÿã¹ã‚‹
 TARGET = NOW_TARGET
-;Œ»Ý‚ÌTARGET‚Íƒ{[ƒiƒXŠm’è
-CALL COM414_ŽÀH(TARGET, EAT_TIME, 1)
-;M—Š“x,‚â‚â‘å‚«‚ß,•½‹Ï3
-TFLAG:M—Š“xŠÇ— = (TCVAR:TARGET:—¿—•]‰¿’l / 100) / 2 + 1
+;ç¾åœ¨ã®TARGETã¯ãƒœãƒ¼ãƒŠã‚¹ç¢ºå®š
+CALL COM414_å®Ÿé£Ÿ(TARGET, EAT_TIME, 1)
+;ä¿¡é ¼åº¦,ã‚„ã‚„å¤§ãã‚,å¹³å‡3
+TFLAG:ä¿¡é ¼åº¦ç®¡ç† = (TCVAR:TARGET:æ–™ç†è©•ä¾¡å€¤ / 100) / 2 + 1
 TIME += EAT_TIME
-SIF CFLAG:MASTER:“¯s
-	CFLAG:MASTER:“¯s += EAT_TIME
-TFLAG:Žö“ûƒRƒ}ƒ“ƒh = 1
+SIF CFLAG:MASTER:åŒè¡Œ
+	CFLAG:MASTER:åŒè¡Œ += EAT_TIME
+TFLAG:æŽˆä¹³ã‚³ãƒžãƒ³ãƒ‰ = 1
 RETURN 1
 
 ;-------------------------------------------------
-;ŽÀs”»’è
+;å®Ÿè¡Œåˆ¤å®š
 ;-------------------------------------------------
 @COM_ABLE415
-;’âŽ~’†‚Í•s‰Â
+;åœæ­¢ä¸­ã¯ä¸å¯
 SIF FLAG:70 == 1
 	RETURN 0
-;HŽ–ŽÀs”»’è
+;é£Ÿäº‹å®Ÿè¡Œåˆ¤å®š
 SIF !TFLAG:100
 	RETURN 0
-;ˆêŠ‡ŠÇ—
+;ä¸€æ‹¬ç®¡ç†
 SIF GLOBAL_COMABLE(415)
 	RETURN RESULT
-;’âŽ~’†‚Í•s‰Â
+;åœæ­¢ä¸­ã¯ä¸å¯
 SIF FLAG:70 == 1
 	RETURN 0
-;TARGET‚ª‚¢‚È‚¢
+;TARGETãŒã„ãªã„
 SIF TARGET < 1
 	RETURN 0
-;‡–°’†
-SIF CFLAG:‡–°
+;ç¡çœ ä¸­
+SIF CFLAG:ç¡çœ 
 	RETURN 0
-;—¿—‚ª‚È‚¢
+;æ–™ç†ãŒãªã„
 SIF DISH_NAME == ""
 	RETURN 0
-;•—˜Cê”Ñ‹ÖŽ~
-SIF BATHCHECK(CFLAG:MASTER:Œ»ÝˆÊ’u)
+;é¢¨å‘‚å ´é£¯ç¦æ­¢
+SIF BATHCHECK(CFLAG:MASTER:ç¾åœ¨ä½ç½®)
 	RETURN 0
-;ŒyHˆÈŠO‚Í‰®“à‚¶‚á‚È‚«‚á–³—
-SIF DISH_TYPE != "ŒyH" && !INROOM(CFLAG:MASTER:Œ»ÝˆÊ’u)
+;è»½é£Ÿä»¥å¤–ã¯å±‹å†…ã˜ã‚ƒãªãã‚ƒç„¡ç†
+SIF DISH_TYPE != "è»½é£Ÿ" && !INROOM(CFLAG:MASTER:ç¾åœ¨ä½ç½®)
 	RETURN 0
-;H‚×‚½‚Î‚©‚è
-IF DISH_TYPE == "ƒfƒU[ƒg"
-	SIF !TIME_PROGRESS(TCVAR:ƒfƒU[ƒg‹ó• Žž)
+;é£Ÿã¹ãŸã°ã‹ã‚Š
+IF DISH_TYPE == "ãƒ‡ã‚¶ãƒ¼ãƒˆ"
+	SIF !TIME_PROGRESS(TCVAR:ãƒ‡ã‚¶ãƒ¼ãƒˆç©ºè…¹æ™‚åˆ»)
 		RETURN 0
 ELSE
-	SIF !TIME_PROGRESS(TCVAR:‹ó• Žž)
+	SIF !TIME_PROGRESS(TCVAR:ç©ºè…¹æ™‚åˆ»)
 		RETURN 0
 ENDIF
-SIF CFLAG:MASTER:‚¤‚Ó‚Ó
+SIF CFLAG:MASTER:ã†ãµãµ
 	RETURN 0
 RETURN 1
 
+@COM415_TAGS
+#FUNCTION
+LOCAL = 0
+SETBIT LOCAL, BIT_é£Ÿäº‹ã‚³ãƒžãƒ³ãƒ‰
+SETBIT LOCAL, BIT_æ–™ç†ãƒªã‚»ãƒƒãƒˆ
+SETBIT LOCAL, BIT_å®¶äº‹ã‚³ãƒžãƒ³ãƒ‰
+RETURNF LOCAL
