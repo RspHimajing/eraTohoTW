@@ -2,6 +2,12 @@
 ;掃除
 ;日常系コマンド、レベル1
 ;-------------------------------------------------
+@COM410_DISPLAY
+#FUNCTIONS
+SIF OUTROOF(CFLAG:MASTER:現在位置) && DAY:2 == 4
+	RETURNF "雪かき"
+RETURNF TRAINNAME:410
+
 @COM410
 #DIM 掃除前の汚れ
 #DIM 掃除後の汚れ
@@ -160,7 +166,6 @@ ELSE
 		EXP:清掃経験 ++
 	EXP:MASTER:清掃経験 ++
 ENDIF
-TFLAG:風チラあり = 1
 RETURN 1
 
 @OSOUJI(ARG)
@@ -312,6 +317,8 @@ SIF BASE:MASTER:気力 <= 0
 ;あなたの酒気が0以上なら偽
 SIF GETPERCENT(BASE:MASTER:酒気, MAXBASE:MASTER:酒気) > 15
 	RETURN 0
+SIF TCVAR:MASTER:ゴム使用済み && TEQUIP:MASTER:コンドーム
+	RETURN 0
 RETURN 1
 
 ;自動掃除
@@ -435,3 +442,10 @@ IF (GETBIT(FLAG:自動掃除, 1) && !CFLAG:MASTER:同行)
 ENDIF
 
 RETURN 1
+
+@COM410_TAGS
+#FUNCTION
+LOCAL = 0
+SETBIT LOCAL, BIT_風チラあり
+SETBIT LOCAL, BIT_家事コマンド
+RETURNF LOCAL

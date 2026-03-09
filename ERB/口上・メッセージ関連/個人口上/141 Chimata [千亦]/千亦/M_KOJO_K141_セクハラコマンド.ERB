@@ -28,12 +28,35 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_310_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-	IF FLAG:70
+	IF FLAG:70;時間停止
 	ELSEIF CFLAG:睡眠
-	ELSE
+	ELSEIF CFLAG:318 == 1 || TALENT:機嫌 == -1 ;フキゲン時
+		IF TALENT:[[千亦]]:思慕 || TALENT:[[千亦]]:恋慕
+			PRINTFORML 「…もう」
+			PRINTFORMDW 千亦は呆れた顔で%CALLNAME:MASTER%を一瞥した…
+		ELSE
+			PRINTFORMDL 千亦はこちらに一瞥くれるとため息をつき、おもむろに裏拳を繰り出してきた！！
+			;イヤーッ！アブナイ！
+			PRINTFORMDL 咄嗟に時間を止めて回避したが危なかった…
+			;バックフリップ回避！
+			PRINTFORML 「チッ…まあいいわ。神の見えざる手には気をつけなさい」
+			PRINTW 
+		ENDIF
+	ELSEIF TALENT:[[千亦]]:恋慕
+		PRINTFORML 「んっ…どうしたの？」
+		SIF CFLAG:[[千亦]]:既成事実 & 合意_うふふ
+			PRINTFORML 「もしかして…シたくなっちゃった？」
+
+	ELSEIF TALENT:[[千亦]]:思慕 
+		CALL HPH_PRINT ,@"「あっ…HPH」","L"
+		PRINTFORML 「あっ、いやいや違うわよ！変な反応とか、勘違いしないでよ！」
+
+	ELSE 
+		PRINTFORML 「ちょっ、何処触ってんの！変態！」
+		PRINTFORMDW 千亦は%CALLNAME:MASTER%から露骨に距離を取ってマントでガードしている…
 	ENDIF
 ENDIF
 RETURN 1
@@ -62,15 +85,45 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_311_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF FLAG:70
 	ELSEIF CHK_DATENOW(CFLAG:LOCAL:デート中)
 	ELSEIF CFLAG:睡眠
-	ELSE
+	ELSEIF CFLAG:318 == 1 || TALENT:機嫌 == -1 ;フキゲン時
+		IF TALENT:[[千亦]]:恋慕
+			PRINTFORML 「…ずるいですよ」
+			PRINTFORMDW 千亦は複雑な面持ちだ…
+		ELSEIF TALENT:[[千亦]]:思慕 
+			PRINTFORML 「…どういうつもりですか」
+			PRINTFORMDW 千亦は呆れた顔をしている…
+		ELSE
+			PRINTFORMDL 千亦はこちらの胸ぐらを掴むと決断的巴投げした！！グワーッ！
+			PRINTFORMDL 突然の出来事に時を止めて受け身を取るのが精一杯だった…痛い
+			PRINTFORML 「いきなり抱き付くなんて、何を考えてるの？全く…」
+			PRINTW 
+		ENDIF
+	ELSEIF TALENT:[[千亦]]:恋慕 
+		IF TALENT:MASTER:性別 == 2
+			PRINTFORML %TEXTR("（力強い…素敵な抱擁…）/「んっ…そんなに強くしなくても逃げないって…」")%
+		ELSE
+			CALL HPH_PRINT, TEXTR(@"（必死に抱きついてきて…%CALLNAME:MASTER%…可愛い…HPH）/「んっ…そんな必死にしなくても逃げないって…」"), "L"
+		ENDIF
+		CALL HPH_PRINT ,@"「…HPH」","L"
+		IF CFLAG:[[千亦]]:既成事実 & 合意_キス && BASE:10 > 250
+			PRINTFORMDL 物欲しそうな目で唇を指している…
+			PRINTFORML 「ねぇ…ここに頂戴？」
+		ENDIF
+		PRINTW
+	ELSEIF TALENT:[[千亦]]:思慕 
+		PRINTFORML 「もう、いきなり何よ」
+		PRINTFORML 「…悪い気はしないけど」
+		PRINTW
+	ELSE 
+		PRINTFORML 「い、いきなり何！？」
+		PRINTFORMDW びっくりした千亦は%CALLNAME:MASTER%を振り払った…
 	ENDIF
-
 ENDIF
 RETURN 1
 ;==================================================
@@ -83,7 +136,13 @@ RETURN 1
 @M_KOJO_SUCCESS_COM_K141_312
 ;成否判定
 ;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
-TFLAG:192 =0
+
+IF TALENT:[[千亦]]:キス未経験 && !(TALENT:[[千亦]]:思慕 || TALENT:[[千亦]]:恋慕)
+	TFLAG:192 = -1
+ELSE
+	TFLAG:192 = 0
+ENDIF
+
 
 ;==================================================
 ;Optional: Determines if the standard description should be skipped.
@@ -99,14 +158,69 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_312_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF FLAG:70
 	ELSEIF CFLAG:睡眠
-	ELSE
-	ENDIF
+	ELSEIF CFLAG:193 == 99 ;失敗時
+		IF TALENT:[[千亦]]:恋慕 || TALENT:[[千亦]]:思慕 ;あるの？
+			PRINTFORML 「ま、待って！今はダメ！」
+			PRINTW
+		ELSE 
+			PRINTFORML 「そ、そういうのは順序を守って！」
+			PRINTFORMDW 千亦は%CALLNAME:MASTER%を振り払った…
+		ENDIF
+	
+	ELSEIF TALENT:[[千亦]]:キス未経験
+		;初キス用
+		IF TALENT:[[千亦]]:恋慕
+			PRINTFORMDL 千亦の唇に軽く重ね、離した…
+			PRINTFORML 「ん…もう終わり？」
+			PRINTFORMW 「初めてだったけど、してみたらこんなものか」
+			PRINTFORMW 「…%CALLNAME:MASTER%」
+			PRINTFORML 「貰ってくれて、ありがとう」
+		ELSEIF TALENT:[[千亦]]:思慕
+			PRINTFORMDL 隙を見て千亦の唇に軽く重ねた… 
+			PRINTFORML 「……！？」
+			PRINTFORML 慌てた千亦は%CALLNAME:MASTER%を軽く突き飛ばした
+			PRINTFORML 「あっ、ご、ごめんなさい！い、いや、違うわ、いきなりキスしてくる%CALLNAME:MASTER%が悪いって…」
+			PRINTFORML 「うう…もう何なのよ…いきなり…キス、初めてだったのよ…」
+			PRINTFORML （…何か、変な気持ちになるじゃない…）
+		ELSE ;必ず失敗します、多分
+			PRINTFORML 「…ちょっと。随分と気安いわね」
+			PRINTFORML 「そんな安い女じゃないのよ」
+		ENDIF 
+		PRINTW
+	ELSEIF CFLAG:318 == 1 || TALENT:機嫌 == -1 ;フキゲン時
+		IF TALENT:[[千亦]]:恋慕
+			PRINTFORML 「もう…誤魔化そうとして…」
+			PRINTFORML 「……もう一回しませんか」
+			PRINTW
+		ELSEIF TALENT:[[千亦]]:思慕 
+			PRINTFORML 「んっ…強引なんだから…」
+			PRINTFORMDW 千亦は呆れた顔をしている…
+		ELSE
+			PRINTFORMDL 千亦はこちらの身体を掴むとブレーンバスターをぶちかました！！
+			PRINTFORMDL 突然の殺人技に時を止めても身を守るのが精一杯だった…痛い…
+			PRINTFORML 「いきなりキスなんておふざけが過ぎます、全く…」
+			PRINTW 
+		ENDIF
 
+
+	ELSE ;初キス後思慕恋慕以降
+		IF TALENT:[[千亦]]:恋慕 
+			PRINTFORML 「ぷは…%CALLNAME:MASTER%とのキス…心が満たされる感じがします」
+			CALL HPH_PRINT ,@"「もう一回、しませんか…HPH」","L"
+			PRINTW
+		ELSEIF TALENT:[[千亦]]:思慕 
+			PRINTFORML 「ん…しょうがない…\@ TALENT:MASTER:性別 == 2 ? 人 # 子 \@ねぇ…」
+			CALL HPH_PRINT ,@"（…HPH）","L"
+			PRINTW
+		ELSE
+
+		ENDIF
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -135,14 +249,37 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_313_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF FLAG:70
 	ELSEIF CFLAG:睡眠
-	ELSE
+	ELSEIF CFLAG:318 == 1 || TALENT:機嫌 == -1 ;フキゲン時
+		IF TALENT:[[千亦]]:恋慕
+			PRINTFORML 「…何自分だけ楽しんでるんですか」
+			PRINTFORMDW 千亦は口を尖らせている…
+		ELSEIF TALENT:[[千亦]]:思慕 
+			PRINTFORML 「…はぁ。楽しいですか？」
+			PRINTW 
+		ELSE
+			PRINTFORMDL 「…もういいです」
+			PRINTW 
+		ENDIF
+	ELSEIF TALENT:[[千亦]]:恋慕 
+		IF TALENT:MASTER:性別 == 2
+			CALL HPH_PRINT, TEXTR(@"「あんっ…男の人ってやっぱりおっぱいが好きねぇ…HPH」/「もう…がっついちゃって…HPH」"), "L"
+		ELSE
+			CALL HPH_PRINT, TEXTR(@"「んっ…女でもおっぱい好きな子っているのね…HPH」/「私のおっぱい…HPH…そんなに揉み心地がいい？%CALLNAME:MASTER%にもついてるじゃない」"), "L"
+		ENDIF
+		PRINTW
+	ELSEIF TALENT:[[千亦]]:思慕 
+		PRINTFORML 「んっ…ちょっと…」
+		PRINTFORML 「少しは遠慮しなさい…」
+		PRINTW
+	ELSE 
+		PRINTFORML 「…この手はなんですか」
+		PRINTFORMDW 胸を揉みしだかんとする%CALLNAME:MASTER%の手を掴んで振り払った…
 	ENDIF
-
 ENDIF
 RETURN 1
 ;==================================================
@@ -171,10 +308,37 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_314_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF FLAG:70
+	ELSEIF CFLAG:睡眠
+	ELSEIF CFLAG:318 == 1 || TALENT:機嫌 == -1 ;フキゲン時
+		IF TALENT:[[千亦]]:恋慕
+			PRINTFORML 「なっ、何！？そんな汚い所…！」
+			PRINTFORML 「あ、謝るからぁ！不貞腐れてたの認めるからやめてぇ！」
+			PRINTW 
+		ELSEIF TALENT:[[千亦]]:思慕 
+			PRINTFORML 「！！？なな、なんのつもり！？！」
+			PRINTFORML 「今すぐやめてください！！」
+			PRINTW 
+		ELSE
+			PRINTFORML 「ーーーッ！！！」
+			PRINTFORMDL やり過ぎた…もう口も聞いてくれそうにない…
+			PRINTW 
+		ENDIF
+	ELSEIF TALENT:[[千亦]]:恋慕 
+		CALL HPH_PRINT, TEXTR(@"「やっ、やめ…そこは違っ…」/「だっ、ダメっ！」/「やめっ、やめて！」"), "L"
+		PRINTW
+	ELSEIF TALENT:[[千亦]]:思慕 
+		PRINTFORML 「や、やめなさい！！そんな汚い所！！」
+		PRINTFORML 「あ、\@ TALENT:MASTER:性別 == 2 ? 貴方 # 貴女 \@には常識がないんですか！？」
+		PRINTW
+	ELSE 
+		PRINTFORMDW 
+		PRINTFORML 「…あのですね。カンチョーなんて、子供のすることですよ…？」
+		PRINTFORMDW 振り返った千亦は冷ややかな目で\@ TALENT:MASTER:性別 == 2 ? 自分 # 私 \@を見ている…
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -202,14 +366,43 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_315_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF FLAG:70
 	ELSEIF CFLAG:睡眠
-	ELSE
+	ELSEIF CFLAG:318 == 1 || TALENT:機嫌 == -1 ;フキゲン時
+		IF TALENT:[[千亦]]:恋慕
+			CALL HPH_PRINT,@"「んっ…ちょっと…HPH」","L"
+			CALL HPH_PRINT,@"「…駄目、シませんよ…HPHご機嫌取るみたいに愛撫しても、駄目なものは……HPH」","L"
+			PRINTW 
+		ELSEIF TALENT:[[千亦]]:思慕 
+			CALL HPH_PRINT,@"「…あの、今はそういう気分ではないというか」","L"
+			CALL HPH_PRINT,@"「んっ…HPHなにか誤魔化そうとしてますね」","L"
+			PRINTW
+		ELSE
+			PRINTFORML 「ーーーッ！！！」
+			PRINTFORMDL やり過ぎた…もう口も聞いてくれそうにない…
+			PRINTW 
+		ENDIF
+	ELSEIF TALENT:[[千亦]]:恋慕 || TALENT:[[千亦]]:思慕 
+		SELECTCASE ABL:Ｃ感覚
+			CASE 0 TO 3
+			CALL HPH_PRINT,@"「…あのねぇ、いきなりそういう事をされても困るというか」","L"
+			CALL HPH_PRINT,@"「よく…わからない…あンッHPH、から…」","L"
+			PRINTFORMDL まだよくわかってはいないようだ…
+			CASE 4 TO 5
+			CALL HPH_PRINT,@"「んっ…くすぐったいだけ…だって…あっHPH」" , "L"
+			CALL HPH_PRINT,@"「駄目HPHそこイジっちゃやあっHPH」" , "L"
+			PRINTFORMDL だんだん反応が良くなってきた…
+			CASE IS >= 6
+			CALL HPH_PRINT,@"「あっHPHイイッHPHそこ好きっHPH」" , "L"
+			CALL HPH_PRINT,@"「クリイジられるの好きぃHPH」" , "L"
+			PRINTFORMDL 調教の成果か、いい反応を見せてくれるようになった…
+		ENDSELECT
+		PRINTW 
+	ELSE 
 	ENDIF
-
 ENDIF
 RETURN 1
 ;==================================================
@@ -359,11 +552,30 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COM_K141_330_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
+
 IF LOCAL
-	IF FLAG:70
-	ELSE
+	IF FLAG:70;時間停止
+	ELSEIF CFLAG:睡眠
+	ELSEIF CFLAG:318 == 1 || TALENT:機嫌 == -1 ;フキゲン時
+		IF TALENT:[[千亦]]:思慕 || TALENT:[[千亦]]:恋慕
+			PRINTFORML 「…はぁ」
+			PRINTFORMDL 千亦は呆れた顔で%CALLNAME:MASTER%を見下ろしている…
+		ELSE
+			PRINTFORML 「…今すぐ、その手を離してください。冗談では済みませんよ」
+			PRINTFORMDL 普段からは想像できない殺気を放っている…大人しく手を離した
+
+		ENDIF
+	ELSEIF TALENT:[[千亦]]:恋慕 || TALENT:[[千亦]]:思慕
+		PRINTFORML 「…何してるんですか？」
+		PRINTFORML 「あの…とりあえず一旦スカートから手を離してください…お願いします」
+
+	ELSE 
+		PRINTFORML 「ちょっ、いきなり何してるんですか！！」
+		PRINTFORMDL 千亦は%CALLNAME:MASTER%から露骨に距離を取ってマントでガードしている…
 	ENDIF
 ENDIF
+PRINTW
 RETURN 1
+;==================================================

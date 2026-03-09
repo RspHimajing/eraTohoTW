@@ -88,7 +88,7 @@ IF LOCAL
 					ENDDATA
 					PRINTFORMW 「ぁ、%CALLNAME:TARGET%さん、これで……？　……へ！？　あっ、手でですね、かしこまりました……！」
 				ENDIF
-			ELSEIF ABL:技巧 > 3
+			ELSEIF ABL:技巧 > 3 && EXP:手淫経験 > 15
 				SELECTCASE RAND:(ABL:精液中毒 > 4 ? 5 # 3)
 					CASE 0
 						PRINTFORML 「指の先から伝わるんです、感じて下さっていると……」
@@ -124,9 +124,9 @@ IF LOCAL
 			ENDIF
 		ELSE
 			IF 挿入 == TARGET
-				PRINTFORML 「ぐッ……やめっ…………ッ、うあっ！？」
-				PRINTFORMW 「はっ、は……お、終わった……？　……あ！？　な、なにを握らせて……っ」
-			ELSEIF ABL:技巧 > 3 && RAND:2 == 0
+				PRINTFORML 「%TEXTR("ぐッ……やめっ/ぎッ……あぐっ/このッ……ぅ/")%…………ッ、うあっ！？」
+				PRINTFORMW 「%TEXTR("はっ、は/はっ、ぅ/ッ、つっ/")%……お、終わった……？　……あ！？　な、なにを握らせて……っ」
+			ELSEIF ABL:技巧 > 3 && EXP:手淫経験 > 30 && RAND:2 == 0
 				IF ABL:精液中毒 > 4 && RAND:2 == 0
 					PRINTFORML 「……何度でも言いますが、こっちはさっさと終わらせたいんですよ」
 					PRINTFORML 「これくらい激しく擦っても別に痛くはないんでしょう？」
@@ -324,7 +324,7 @@ IF LOCAL
 					ENDDATA
 					PRINTFORMW 「ぁ、%CALLNAME:TARGET%さん、これで……？　……へ！？　く、口でですか、すぐにっ……んむぅ……！」
 				ENDIF
-			ELSEIF ABL:舌 > 2
+			ELSEIF ABL:舌 > 2 && EXP:口淫経験 > 15
 				SELECTCASE RAND:(ABL:精液中毒 > 4 ? 5 # 3)
 					CASE 0
 						CALL HPH_PRINT,@"「じゅる、れろ、ん～……っ、はぁぁHPH　ぁむ……くちゅ、んぷっ……ぢゅるるHPH」","L"
@@ -360,9 +360,9 @@ IF LOCAL
 			ENDIF
 		ELSE
 			IF 挿入 == TARGET
-				PRINTFORML 「ぎッ……あぐっ…………ッ、うあっ！？」
-				PRINTFORMW 「はっ、ぅ……お、終わった……？　……はあ！？　口でって……ああもう……ッ！」
-			ELSEIF ABL:舌 > 2 && RAND:2 == 0
+				PRINTFORML 「%TEXTR("ぐッ……やめっ/ぎッ……あぐっ/このッ……ぅ/")%…………ッ、うあっ！？」
+				PRINTFORMW 「%TEXTR("はっ、は/はっ、ぅ/ッ、つっ/")%……お、終わった……？　……はあ！？　口でって……ああもう……ッ！」
+			ELSEIF ABL:舌 > 2 && EXP:口淫経験 > 30 && RAND:2 == 0
 				PRINTFORML 「ん、ぐっ……む……ん……ッ」
 					IF ABL:精液中毒 > 4 && RAND:2 == 0
 						PRINTFORMDL 視線を合わせようとしない一方それ以上の敵意はなく、咥える事自体への嫌悪感は薄れているのかもしれない
@@ -454,39 +454,209 @@ CALL M_KOJO_別人版_MESSAGE_COM_K23_82_1
 RETURN RESULT
 
 @M_KOJO_別人版_MESSAGE_COM_K23_82_1
+#DIM 挿入
+VARSET 挿入
+IF MASTER_POSE(SET_V,SET_P,1)
+	挿入 = MASTER_POSE(SET_V,SET_P,1)
+ELSEIF MASTER_POSE(SET_A,SET_P,1)
+	挿入 = MASTER_POSE(SET_A,SET_P,1)
+ENDIF
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW
+		RETURN 1
+	;泥酔
+	ELSEIF TCVAR:泥酔 == 1
+		PRINTFORMW
+		RETURN 1
+	ENDIF
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && FIRSTTIME(SELECTCOM)
-		PRINTFORMW 
+		IF TALENT:恋慕
+			PRINTFORML 「……？　……は？　む、胸で？」
+			PRINTFORMW 「%CALLNAME:PLAYER%さん、それは些か無謀が過ぎるのでは……私では挟む？　には大きさが足りませんよ……」
+			PRINTFORMW 「――ぅ、うぅ……それで%CALLNAME:PLAYER%さんがお喜びになるのでしたら……ん、しょ……む、むうぅ……」
+		ELSE
+			PRINTFORML 「……はっ。私の胸で、それを挟めと？」
+			PRINTFORML 「目測は正確にお願いしますよ、まさか刀に関する事情以外で自分の胸に感謝する瞬間が来るとは」
+			PRINTFORMW 「――はっ、はあああぁ～～！？　できますけどぉ！？　大切なのは大きさより技術なんですよ……ッ！」
+		ENDIF
 		RETURN 1
 	ENDIF
+
+	;MASTERが射精する
+	IF NOWEX:MASTER:11
+		IF TALENT:恋慕
+			;TARGETに挿入中
+			IF 挿入 == TARGET
+				IF ABL:胸 > 2 && EXP:パイズリ経験 > 15 && ((TEQUIP:50 == PLAYER && ABL:Ｖ感覚 > 4) || (TEQUIP:51 == PLAYER && ABL:Ａ感覚 > 4))
+					SELECTCASE RAND:3
+						CASE 0
+							CALL HPH_PRINT,@"「うぐ、んあぁHPH　そ、そんなにっ、激しく、されてはぁ……ひんっHPH」","L"
+						CASE 1
+							CALL HPH_PRINT,@"「あぁ、また大きくなってる……HPH　さっきより、奥にぃ……んおっHPH」","L"
+						CASE 2
+							CALL HPH_PRINT,@"「ひぐっ、もっと、深くにぃHPH　あっ、うあ、ナカでぇ……はひっHPH」","L"
+					ENDSELECT
+					SELECTCASE RAND:3
+						CASE 0
+							CALL HPH_PRINT,@"「はぁ、はぁー……HPH　……あっ、あはぁ……HPH　……はっ！？」","W"
+						CASE 1
+							CALL HPH_PRINT,@"「ふぅ、ふぅー……HPH　……ぇ、えへ、へ……HPH　……へっ！？」","W"
+						CASE 2
+							CALL HPH_PRINT,@"「ひっ、はっ……っHPH　……お、おﾞぉぉ……HPH　……あっ！？」","W"
+					ENDSELECT
+					PRINTFORMW 「ぉ、お見苦しいところを……胸ですよね、今屈みますのでほんの少しだけご辛抱を……！」
+				ELSE
+					PRINTDATAL
+						DATAFORM 「んぅ……く……ぅあ……えっ、あ……っ！？」
+						DATAFORM 「う、ぁ……ん……はっ……っ、え……っ！？」
+					ENDDATA
+					PRINTFORMW 「ぁ、%CALLNAME:TARGET%さん、これで……？　……む、胸で！？　ぇ、わ、やっ、やってみます……！」
+				ENDIF
+			ELSEIF ABL:胸 > 2 && EXP:パイズリ経験 > 15
+				SELECTCASE RAND:(ABL:精液中毒 > 4 ? 5 # 3)
+					CASE 0
+						PRINTFORML 「――ぁ……ありがとうございます。そのお言葉に慢心せず研鑽は続けなければなりませんね」
+						PRINTFORML 「そりゃあ幽々子様並みに胸があれば、もっと違う趣向も凝らせそうと思わなくもありませんけど……」
+						CALL HPH_PRINT,@"「満足に挟めなくても悦んでいただけている訳ですから、究めた先だと大小は詭弁になるのかもしれません……っ、キそう……HPH」","W"
+					CASE 1
+						PRINTFORML 「んっ……ん……そろそろ、でしょうか……？」
+						PRINTFORML 「上半身全体を使うようにすると手応えがあるんですけどっ……必死になってしまう分その辺りが曖昧に……んんっ」
+						CALL HPH_PRINT,@"「はあぁ、っ……HPH 私は何時でも大丈夫ですので……HPH」","W"
+					CASE 2
+						CALL HPH_PRINT,@"「あはっ……今更ここで手間取ってしまうようでは、失望させてしまいますよね……んべぇ……HPH」","L"
+						PRINTFORMDL 顎を引き嬉々として突き出された舌先から、胸元へと零れ落ちる涎が橋をかける
+						PRINTFORMDW より潤滑となった胸で滞りなく扱かれた剛直の中を、押し出されるような勢いで白濁が駆け上る……
+					CASE 3
+						CALL HPH_PRINT,@"「我慢などせずに……っ、思い切り出して下さると私も嬉しいです……HPH」","L"
+						PRINTFORML 「たとえ髪にかかってしまっても落とせる物は…………お、恐らく持ち合わせていた筈なので、そこもご心配には及びませんっ」
+						PRINTFORMDW 寧ろ懸念すべき情報だが、膨らみ切った欲念は我慢できる範疇をとうに超えてしまっている……
+					CASE 4
+						PRINTFORML 「こう……このまま口にもいただけないかと、ちょっと欲張った事を考えているんですが」
+						PRINTFORML 「……むっ、く……私だと首の角度がかなり辛くて、こればかりは持たざる者の敗北ですね……」
+						PRINTFORMDW 密着して怒張を抱えなければならない関係上、ほぼ真下を向いても亀頭を深く咥えるのは難しそうだ
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「っ……ぅ……想像以上にままなりませんね、お恥ずかしい限りです……」
+						PRINTFORML 「多少は理解が及んできたと思い上がっていたのかも……ん、あれ……これって――！？」
+					CASE 1
+						PRINTFORML （厚みに頼ろうとしてはダメね……悔しいけど足りない物は当てにできない）
+						PRINTFORML （だとすると指と身体の動きでどうにかしないといけないんだけど……あっ、この感じは――！）
+				ENDSELECT
+				IF ABL:胸 > 1
+					PRINTFORMDW 未だ自信は無さそうなものの、今抱える快悦は紛れもなく妖夢の胸と技術から生じたものだ
+				ELSE
+					PRINTFORMDW 達するに至った性感の殆どは位置を正そうとする指でのものだが、結果が同じであればその過程に貴賤はない
+				ENDIF
+			ENDIF
+		ELSE
+			IF 挿入 == TARGET
+				PRINTFORML 「%TEXTR("ぐッ……やめっ/ぎッ……あぐっ/このッ……ぅ/")%…………ッ、うあっ！？」
+				PRINTFORMW 「%TEXTR("はっ、は/はっ、ぅ/ッ、つっ/")%……お、終わった……？　……はあぁ！？　胸って……勝手に擦り付けてるじゃ……ッ！」
+			ELSEIF ABL:胸 > 2 && EXP:パイズリ経験 > 30 && RAND:2 == 0
+				IF ABL:精液中毒 > 4 && RAND:2 == 0
+					PRINTFORML 「……ふっ……っ……ぁ……――ッ！？」
+					PRINTFORMDL 手練の動きで淡々と与えられる性感で怒張が射精の兆しを見せる
+					PRINTFORMDW 徐に開かれた少女の口が亀頭へと近づき、直後目を見開いた妖夢は弾かれたように顔を引いた
+				ELSE
+					PRINTFORML 「……何か言いたげですね？　望んでこんな苦行に励む者などいる筈がないでしょう」
+					PRINTFORMDL 渋面が示す嫌悪は相当である一方、その下では胸で怒張が冷ややかに扱かれている
+					PRINTFORMDW 何の感慨も無く引き寄せられた絶頂の気配を察し、妖夢が露骨に眉を顰め顔を背けた
+				ENDIF
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML （熱くなり過ぎた……別に挟めなくても微塵も困らないし、好きに言わせておけば良かったのよ）
+						PRINTFORM （平常心が肝要なのは何も剣だけの話じゃないわ
+					CASE 1
+						PRINTFORML （挑発されたとはいえ、もっと早く冷静になるべきだったわ……何故自分からこんな事を……）
+						PRINTFORM （適当にあしらえないと次は何をさせられるか
+				ENDSELECT
+				PRINTFORMW ……うわっ、これはそろそろね……）
+			ENDIF
+		ENDIF
+
 	;基本セット
-	;時姦中
-	IF FLAG:70
-		PRINTFORMW 
-		RETURN 1
 	;恋慕
 	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
+		IF ABL:胸 > 2 && EXP:パイズリ経験 > 15
+			;勃起しきっていない
+			IF BASE:MASTER:勃起 < 1000 && RAND:3 == 0
+				PRINTFORML 「……んん？　柔らかい……」
+				PRINTFORML 「…………はっ！？　この場においては私の役目でしたっ、胸でも問題なく硬くなっていただける筈……！」
+				PRINTFORMDW 胸の大小を苦にしないまでに成長した技巧が、萎れた肉棒へ忽ち活力を取り戻させる……
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「コツを掴めた今なら胸を張ってご奉仕できますよ――ぁ、いやっ、実際に張るとちょっとやりづらくなっちゃうので……」
+						PRINTFORML 「んっ、しょ……まだ技術でどうにかなる範囲で幸いでした。それなら幾らでも努力はできますから」
+						CALL HPH_PRINT,@"「……ふふっHPH 細やかな膨らみには違いありませんけど、見直していただけましたか？」","W"
+					CASE 1
+						PRINTFORML 「……っ……自惚れでなければかなり上達したと思っています。ただその分、自分にも目を向ける余裕ができてしまいましてっ」
+						CALL HPH_PRINT,@"「こう、胸を使っていると、うぁあHPH ……私も先の方が擦れて……く、んんぅHPH」","L"
+						PRINTFORMDW 充血した乳首が怒張と擦れ合う度に、肩を跳ねさせた妖夢が手元を乱しそうになっている
+					CASE 2
+						PRINTFORML 「密着しないと少しやり辛いので……窮屈でしたら、すぐにご指摘下さいね？」
+						PRINTFORMDL 更に妖夢が%CALLNAME:PLAYER%へと身を寄せ、なだらかな双丘の間にやや尺を余らせつつ肉棒が収まる
+						PRINTFORMDW 奉仕にいきり立ち脈打つ怒張からは少女の指付き、息遣い、鼓動、そして内に抱えた煽情を然も己のもののように感じる……
+				ENDSELECT
+			ENDIF
+		ELSEIF ABL:胸 > 1
+			PRINTDATAL
+				DATAFORM 「ん……っと、おお……？　こ、これは……！」
+				DATAFORM 「ふむ……こうっ、するといかがでしょう？　……あっ……！」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM （膨らみを意識するより胸全体を使った方が良い感じ……漠然とだけど見えてきたわ）
+				DATAFORM （%CALLNAME:PLAYER%さんの反応が思いの外良い、武器が頼りなくてもやりようはあるみたいね……！）
+			ENDDATA
+			PRINTFORMDW 段々とコツが掴めてきたのか、試行錯誤する妖夢の面持ちに不安の色は見られない
+		ELSE
+			PRINTDATAL
+				DATAFORM 「くっ……こうすれば……っ……あ、あれぇ……？」
+				DATAFORM 「っ……あまり巧くはできていませんよね、お顔を見れば分かります……」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM （やはりこのような場において胸の大きさは武器そのものっ……私は脇差で戦っているようなものね……）
+				DATAFORM （なんたる、なんたる難題……！　幽々子様の無茶振りでもここまでのものはそうそうないわ……っ）
+			ENDDATA
+			PRINTFORMDW 情事に順応しつつある妖夢だが、胸での奉仕の手掛かりを掴みかねているようだ
+		ENDIF
 	;それ以外
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		IF ABL:胸 > 2 && EXP:パイズリ経験 > 30 && RAND:3 == 0
+			PRINTFORML 「ふ、ふふふ……これなら文句はないでしょう？　“足りない”なんて事はある筈がないんですよ……！」
+			PRINTFORML （この下らない時間の中でも得られる物は確かにあった……断言できる、私は強くなれたわ）
+			PRINTFORMDW 胸全体を惜しみなく使った動きは、肉感の不足をまるで感じさせないほど卓越している……
+		ELSE
+			PRINTDATAL
+				DATAFORM 「ぐっ……ど、どうですか、最低限はできているでしょう……！？」
+				DATAFORM 「多少厚みに劣るだけで、不可能になる事などある筈が……！」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM （この苛立ちは現状に向いているのか、自分の胸に向いているのか……いずれにせよ腹が立つ……ッ）
+				DATAFORM （こんな物を胸に抱えるなんて正気じゃない……でも煽られた以上こちらにも意地があるのよ……ッ）
+			ENDDATA
+				IF ABL:胸 > 2
+					PRINTFORMDW 一見すると自暴気味な動きだが、その実剛直の敏感な部分を痛みにならない力加減で絶えず責め立ててくる
+				ELSE
+					PRINTFORMDW %CALLNAME:PLAYER%は我武者羅に擦り付けられる妖夢の胸が気の毒になり、途中で手を止めてもらった
+				ENDIF
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1

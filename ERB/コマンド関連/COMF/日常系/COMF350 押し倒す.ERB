@@ -2,6 +2,27 @@
 ;押し倒す
 ;日常系コマンド、レベル1
 ;-------------------------------------------------
+@COM350_DISPLAY
+#FUNCTIONS
+IF FLAG:70 == 1 && CFLAG:TARGET:時間停止行動 == 0
+	LOCALS '= "イタズラする"
+ELSEIF (CFLAG:現在位置 == 連れ込み宿 || CFLAG:現在位置 == ラブホ) && !CFLAG:うふふ
+	LOCALS '= "抱き寄せる"
+ELSEIF CFLAG:現在位置 == 寺子屋
+	LOCALS '= "いけない個人授業"
+ELSEIF CFLAG:現在位置 == OMANEKIBEYA() && CHECK_CHARA(TARGET, "仙人")
+	LOCALS '= "房中術の修行"
+;ベッドがない
+;室外
+ELSEIF !INROOM(CFLAG:PLAYER:現在位置)
+	LOCALS '= "抱き寄せる"
+ELSE
+	LOCALS '= "押し倒す"
+ENDIF
+SIF GET_TARGETNUM() > 1
+	LOCALS '= "まとめて" + LOCALS
+RETURNF LOCALS
+
 @COM350
 #DIM NUM_TARGET
 #DIM C_ID
@@ -221,3 +242,8 @@ SIF DATE_HITOGOMI()
 	RETURNF 2
 
 RETURNF 0
+
+@COM350_TAGS
+#FUNCTION
+SETBIT LOCAL, BIT_セクハラコマンド
+RETURNF LOCAL

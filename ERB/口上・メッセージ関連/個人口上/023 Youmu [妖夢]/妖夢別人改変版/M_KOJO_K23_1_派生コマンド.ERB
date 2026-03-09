@@ -230,37 +230,146 @@ RETURN 1
 @M_KOJO_別人版_MESSAGE_SCOM_K23_5_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW
+		RETURN 1
+	;泥酔
+	ELSEIF TCVAR:泥酔 == 1
+		PRINTFORMW
+		RETURN 1
+	ENDIF
 	;-------------------------------------------------
 	;小分岐
 	;-------------------------------------------------
 	;初めて
 	;記入チェック
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
-		PRINTFORMW 
+		IF TALENT:恋慕
+			PRINTFORML 「指と口……どちらも用いれば、より気持ちよくなっていただけるのは自明ですか」
+			PRINTFORMW 「私にそれに足る技量が備わっていれば、なのですが……っ、む……」
+			PRINTFORMW （一方に意識を割きすぎるのは良くないわよね、指の方はこれくらいで……？）
+		ELSE
+			PRINTFORML 「こんな汚らしい物を、そうも慇懃に扱う必要があるとは思えないんですがね」
+			PRINTFORMW 「そこまでの苦行を課した上でダラダラと引き延ばすようなら、後で酷いですよ……」
+			PRINTFORMW （頼み方自体には誠意があったし、こうなった以上一回くらいなら……ぅえっ……）
+		ENDIF
 		RETURN 1
 	ENDIF
+
+	;MASTERが射精する
+	IF NOWEX:MASTER:11
+		IF TALENT:恋慕
+			IF (ABL:技巧 > 3 && EXP:手淫経験 > 15) && (ABL:舌 > 2 && EXP:口淫経験 > 15)
+				SELECTCASE RAND:(ABL:精液中毒 > 4 ? 5 # 3)
+					CASE 0
+						PRINTFORML 「場数を踏んだという表現が適切かは怪しいですけど……こちらの%CALLNAME:PLAYER%さんとも随分親しくなれた気がしますよ」
+						PRINTFORML 「――ええ、親しくなれた実感があるんです。色々教えてもらえるんですよ？」
+						CALL HPH_PRINT,@"「%CALLNAME:PLAYER%さんの限界がもう近い事とか、れろ……この辺りを舐めながらここを擦ると、我慢できなくなりそうとか……HPH」","W"
+					CASE 1
+						PRINTFORMDL 情交の息遣いに満ちた空間で少女が%CALLNAME:PLAYER%へ一心に奉仕を続けている
+						PRINTFORMDL 互いの欲情に塗れた怒張をしなやかな指が擦る粘度のある水音と、体裁を気にせず怒張をしゃぶる妖夢の婀娜な様
+						PRINTFORMDW そしてあどけなさには似つかない性技に引き込まれ、気付けば絶頂は既に制しようのない所まで昇り詰めていた
+					CASE 2
+						PRINTFORML 「あ……いかなる物事も仕上げを疎かにしては、お叱りを受けてしまいますよね」
+						CALL HPH_PRINT,@"「……ですが両手と口も使えるのですから、きっと満足していただける筈です……んむ、ぐぽ、じゅるるHPH」","L"
+						PRINTFORMDW 的確に敏感な箇所を刺激する指先と舌先が、膨らみつつある射精感を瞬く間に引き摺り出す
+					CASE 3
+						CALL HPH_PRINT,@"「じゅる、ぅ……HPH　あむ、んぐっ……ぐぷ、じゅぽHPH」","L"
+						CALL HPH_PRINT,@"（味が濃くなってきた……HPH　早く欲しい、早く……っHPH）","L"
+						PRINTFORMDW 指の動きが根元から搾り出すものへと変わり、今にも達しそうな怒張が妖夢の喉奥へと飲み込まれる……
+					CASE 4
+						PRINTFORML 「……口でも指でも分かるようになったんです、察せない筈がありません」
+						CALL HPH_PRINT,@"「%CALLNAME:PLAYER%さん……じゅぷ、ちゅっ……お預けなんてご無体は、なさらないで下さいね……？HPH」","L"
+						PRINTFORMDW 竿の中頃まで差し掛かった射精感を掬うように裏筋が撫で上げられ、堪える間も無く妖夢の口内へ白濁が噴き上がる
+				ENDSELECT
+			ELSE
+				PRINTDATAL
+					DATAFORM 「ん、んむ……む……れろ、ぅ……っ」
+					DATAFORM 「っ……うぅむ……んぷっ、ぢゅる……」
+				ENDDATA
+				PRINTDATAL
+					DATAFORM （何と言うか、しっくりこない……もっと巧くできると思うんだけど……ん、ん？　これって――）
+					DATAFORM 「ぷあっ……その、%CALLNAME:PLAYER%さん。あまり気持ちよくできては……え、そのまま？　はっ、はい――」
+				ENDDATA
+				PRINTFORMDW 技術的には物足りない部分があるものの、献身的な仕草自体から生じる性感は一度達するには申し分ない具合だ
+			ENDIF
+		ELSE
+			IF (ABL:技巧 > 3 && EXP:手淫経験 > 30) && (ABL:舌 > 2 && EXP:口淫経験 > 30) && RAND:2 == 0
+				PRINTFORML 「……ふん。何をもってそう感じたかは知りませんが、手慣れたつもりなど微塵もありませんよ」
+					IF ABL:精液中毒 > 4 && RAND:2 == 0
+						PRINTFORMDL %CALLNAME:PLAYER%の他意の無い賛辞を一顧だにせず、辟易した様子で指と舌が絶えず動かされている
+						PRINTFORMDW 程なく近い絶頂を察したのか竿の根本へと指が添えられ、きつく目を瞑った妖夢が苛立たしげに剛直を深く咥え込んだ
+					ELSE
+						PRINTFORML 「ぢゅる……或いはこの下らない徒労を1秒でも縮める為に、自ずと効率化されたのかもしれませんね？」
+						PRINTFORMDW 既に彼女の中では方法が確立されており、淡々とした手付きが事務的に剛直を絶頂へ至らせる……
+					ENDIF
+			ELSE
+				PRINTFORML 「……うっ……むぐ……ん……ッ」
+				PRINTDATAL
+					DATAFORM （こんな物に顔を寄せて、しかも触れなきゃいけないなんて……どこかで徳でも積むべきなのかしら、屋敷の近くで石なら積めるのに……）
+					DATAFORM （早く終わってくれないかしら、%TEXTR("庭の手入れの事/明日の献立/")%を考えて気を紛らわせるのもそろそろ限界……）
+				ENDDATA
+				PRINTFORMDW ぼんやりと手元を動かす妖夢は、絶頂を間近にし痙攣する剛直の様子に気付いていない
+			ENDIF
+		ENDIF
+
 	;基本セット
-	;時姦中
-	IF FLAG:70
-		PRINTFORMW 
-		RETURN 1
 	;恋慕
 	ELSEIF TALENT:恋慕
-		PRINTFORMW 
-		RETURN 1
-	;屈服3
-	ELSEIF MARK:不埒刻印 == 3
-		PRINTFORMW 
-		RETURN 1
+		IF (ABL:技巧 > 3 && EXP:手淫経験 > 15) && (ABL:舌 > 2 && EXP:口淫経験 > 15)
+			SELECTCASE RAND:4
+				CASE 0
+					CALL HPH_PRINT,@"「どちらか片方だと私も少し焦れてしまうんですよね……HPH」","L"
+					PRINTFORML 「どちらも使えばもっと巧くご奉仕できるのに……そう考えてしまうんです」
+					CALL HPH_PRINT,@"「……未熟故の浅慮でしょうか？　ですけど、こうしてご要望はいただけた訳ですから……ぢゅる、ちゅぷ……HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「ぐぷ、じゅる、んぁ……あむ、ちゅる……んっ、れろ……HPH」","L"
+					CALL HPH_PRINT,@"（指も舌も自ずと動くようになってくれた、それなりに誇れる域には来れたのかも……HPH）","L"
+					PRINTFORMDW 己の技量に自信が出てきたのか、反り返る怒張を慰撫する妖夢の所作には淀みがない
+				CASE 2
+					CALL HPH_PRINT,@"「ん～……ぇろ、ちゅっHPH　ぢゅる、んむ……ちゅっ……HPH」","L"
+					PRINTFORMDL 舌先が残した唾液の軌跡を白磁の手掌が満遍なく押し広げていく
+					PRINTFORMDW その間にも亀頭への口付けを止めない可憐な唇が背徳と共に優越を擽る……
+				CASE 3
+					PRINTFORML 「――へ？　巧い、ですか？　ぁ……ありがとうございます」
+					CALL HPH_PRINT,@"「元々異なる動作を同時にする、というのは覚えがありましたので。そう仰っていただけると……ちゅっHPH」","L"
+					PRINTFORMDW しおらしく照れる愛らしさ、その間にも奉仕を続ける淫靡さ。いずれもが眼前の少女に内在している……
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「んっ、ちゅ……ぁ……す、すみませんっ、%TEXTR("舌/指/")%があまり使えていませんでしたね……」
+					PRINTFORML （くっ……しっかりなさい魂魄妖夢！　少なくとも左右で異なる動作をする事には慣れている筈でしょうっ）
+					PRINTFORMW （いつまでも上達しないようなら、暫く鍛錬に口でも刀を振る練習を追加するわ……！）
+				CASE 1
+					PRINTFORML 「っ……ふっ、んむ……ぅ……む、むぅ……？」
+					PRINTFORML （半端な所作があるとそれを補おうと注意が傾いてしまう、二刀を扱う心得に通じるかもしれないわ……）
+					PRINTFORMDW 怒張を探る指と舌の動きは、現時点での己の技量を測っているようにも感じられる
+			ENDSELECT
+		ENDIF
 	;それ以外
 	ELSE
-		PRINTFORMW 
-		RETURN 1
+		IF (ABL:技巧 > 3 && EXP:手淫経験 > 30) && (ABL:舌 > 2 && EXP:口淫経験 > 30) && RAND:3 == 0
+			PRINTFORML 「――ぇ？　……何を…………ッ」
+			PRINTFORMDL 行為に向ける嫌悪感は紛れもなく本物だが、行為で磨かれた指と舌使いもまた本物だ
+			PRINTFORMDW 素直にそれを称賛するも、妖夢は気まずそうにただ目線を逸らすのみだった
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「は？　%TEXTR("舌/指/")%が動いていないって……」
+					PRINTFORML 「注文が多いですね……こちらは嫌々やっている事をゆめお忘れなく」
+				CASE 1
+					PRINTFORML 「……っ……ちゅる……うえぇ……ッ」
+					PRINTFORML （不味いし臭いしベトベトするし……早く口と手を濯ぎたい……）
+			ENDSELECT
+			PRINTFORMDW 眉間の皴は紙が挟めそうなほど深いものの、真面目に頼んだからか歯や爪を立てられていない
+		ENDIF
 	ENDIF
 ENDIF
 ;未記入
@@ -467,7 +576,7 @@ IF LOCAL
 							PRINTFORMDW その報恩とばかりに膣襞が絶えず剛直を慰撫し続け、子種を求める子宮口が強烈に吸い付いてくる……
 						CASE 2
 							CALL HPH_PRINT,@"「んうぅHPH ぁ、%CALLNAME:PLAYER%さん、そんなに、されてはHPH 私もっ……ひぃいんHPH」","L"
-							PRINTFORMDL 心地の良い膣肉へより深く怒張を沈めようとする欲念が%CALLNAME:PLAYER%の腰使いを激しいものへと押し進める
+							PRINTFORMDL 心地の好い膣肉へより深く怒張を沈めようとする欲念が%CALLNAME:PLAYER%の腰使いを激しいものへと押し進める
 							PRINTFORMDW 子宮口を荒々しく責め立てられ欲情を焚き付けられた妖夢は、%CALLNAME:PLAYER%に合わせて腰を動かし一層情痴に身を焦がしている
 					ENDSELECT
 				ENDIF

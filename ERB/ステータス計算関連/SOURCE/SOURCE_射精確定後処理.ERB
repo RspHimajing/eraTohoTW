@@ -200,8 +200,6 @@ IF SENDER == MASTER && TALENT:RECEIVER:行きずり == 1
 ENDIF
 
 IF TEQUIP:SENDER:コンドーム
-	;ゴムを外す
-	TEQUIP:SENDER:コンドーム = 0
 	IF RECEIVER
 		SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 			CASE 1
@@ -210,12 +208,12 @@ IF TEQUIP:SENDER:コンドーム
 				CFLAG:RECEIVER:溜まってる度 += ABL:RECEIVER:肛射中毒 * NOWEX:SENDER:射精 * 15
 		ENDSELECT
 	ENDIF
-	;接触のリセット
-	CALL 挿入解除(RECEIVER)
 	TFLAG:ゴム内 = NOWEX:SENDER:射精量
+	TCVAR:MASTER:ゴム使用済み = 1
 	IF CFLAG:RECEIVER:自動ゴム && ITEM:コンドーム && SENDER == MASTER
+		CALL 挿入解除(RECEIVER)
 		ITEM:コンドーム --
-		TEQUIP:SENDER:コンドーム = 1
+		TFLAG:ゴム内 = 0
 	ENDIF
 ELSE
 ;TCVAR:12 射精箇所フラグ（1=膣内 2=アナル 3=手淫 4=口淫 5=パイズリ 6=素股 7=足コキ 8=体表 9=アナル奉仕 10=道具 11=触手）
@@ -235,6 +233,7 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 		ENDIF
 		NOWEX:RECEIVER:膣内精液 = NOWEX:SENDER:射精量
 		EX:RECEIVER:膣内精液 += NOWEX:RECEIVER:膣内精液
+		EX:RECEIVER:精液残量 += NOWEX:SENDER:射精量
 		欲求不満解消係数 = 800 / MIN(100 + ABL:RECEIVER:膣射中毒 * 10,200)
 		SIF NOWEX:RECEIVER:膣内精液 > 0
 			CFLAG:RECEIVER:溜まってる度 -= SQRT(NOWEX:RECEIVER:膣内精液) * 欲求不満解消係数
@@ -327,6 +326,7 @@ SELECTCASE TCVAR:SENDER:射精した箇所フラグ
 		ENDIF
 		NOWEX:RECEIVER:アナル内精液 = NOWEX:SENDER:射精量
 		EX:RECEIVER:アナル内精液 += NOWEX:SENDER:射精量
+		EX:RECEIVER:アナル精液残量 += NOWEX:SENDER:射精量
 		欲求不満解消係数 = 800 / MIN(100 + ABL:RECEIVER:肛射中毒 * 10,200)
 		CFLAG:RECEIVER:溜まってる度 -= SQRT(NOWEX:RECEIVER:アナル内精液) * 欲求不満解消係数
 		CFLAG:RECEIVER:累計アナル精液 += NOWEX:SENDER:射精量

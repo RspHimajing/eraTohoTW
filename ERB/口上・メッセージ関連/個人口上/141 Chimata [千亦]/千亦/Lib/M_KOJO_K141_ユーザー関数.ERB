@@ -173,8 +173,7 @@ CLEARBIT CFLAG:[[千亦]]:弾幕特能,7
 CLEARBIT CFLAG:[[千亦]]:弾幕特能,9
 TCVAR:[[千亦]]:361 = 0 ;千亦怒りの弾幕戦フラグ解消
 TCVAR:[[千亦]]:362 = 0 ;命のカード使用フラグ解除 
-SIF TALENT:[[千亦]]:機嫌 == -1
-	TALENT:[[千亦]]:機嫌 == 0 ;おこだったらスッキリ
+
 CALL COLORMESSAGE("千亦の戦闘力、特殊能力が元に戻った",C_YELLOW,2)
 
 
@@ -588,7 +587,6 @@ L_TEXTLIST:6 = ホッホッ、DA☆ME
 L_TEXTLIST:7 = 温めますか？
 L_TEXTLIST:8 = 一番気に入ってるのは…値段だ
 L_TEXTLIST:9 = 添加物いっぱいで腐らないよ～☆
-L_TEXTLIST:10 =
 
 LOCAL:10 = FINDELEMENT(L_TEXTLIST,"",0,VARSIZE("L_TEXTLIST"),1) 
 ;リスト配列の実質長
@@ -619,10 +617,10 @@ ENDSELECT
 		BREAK
 	SELECTCASE LOCAL:1 ;左右判定
 		CASE 0 ;左
-			PRINTFORML ＜ %L_TEXTLIST:(LOCAL:20) %
+			PRINTFORML ＜ %L_TEXTLIST:(LOCAL:20)%
 			LOCAL:1 = 1 ;次の行は左右反転
 		CASE 1 ;右
-			LOCALS = %L_TEXTLIST:(LOCAL:20) % ＞
+			LOCALS = %L_TEXTLIST:(LOCAL:20)% ＞
 			LOCAL:2 = ( STRLENS(DRAWLINESTR) - STRLENS(LOCALS) )/ 3
 			PRINTFORM %" " * MAX(0,LOCAL:2)%
 			PRINTFORML %LOCALS% 
@@ -634,7 +632,7 @@ WEND
 		CASE 0 ;左
 			PRINTFORML ＜ %L_TEXTLIST:(LOCAL:30) %
 		CASE 1 ;右
-			LOCALS = %L_TEXTLIST:(LOCAL:30) % ＞
+			LOCALS = %L_TEXTLIST:(LOCAL:30)% ＞
 			LOCAL:2 = ( STRLENS(DRAWLINESTR) - STRLENS(LOCALS) )/ 3
 			PRINTFORM %" " * MAX(0,LOCAL:2)%
 			PRINTFORML %LOCALS% 
@@ -643,13 +641,36 @@ RESETCOLOR
 
 ;==================================================
 ;@F_KOJO_K141_WHAT_THE_FUTACHIN
-;ふたなりちんぽ初確認関数
-;未実装
+;ふたなりちんぽ認知関数
+;お風呂メインの汎用
 ;==================================================
-[SKIPSTART]
+
 @F_KOJO_K141_WHAT_THE_FUTACHIN
 
-IF CFLAG:[[千亦]]:1601
-ELSE
+
+
+IF TALENT:MASTER:性別 == 3 && CFLAG:[[千亦]]:1601 == 0 && CFLAG:[[千亦]]:1602 == 0 ;ふたちんぽ始めて見た時
+	PRINTFORML 「…え？…あなたの…股にあるソレって…」
+	PRINTFORMDL 千亦は私の股間を見て驚愕している…
+	PRINTFORMDW 実は紆余曲折でふたなりなのを千亦に伝えた…
+	PRINTFORML 「そ…そうなの？まぁ幻想郷じゃ結構いるみたいだし…」
+	IF TALENT:[[千亦]]:処女 == 1 && TFLAG:5 == 0
+		PRINTFORML （それにしても…おちんちんってこんな形してるんだ…）
+		PRINTFORMDL チラリと股間への視線を感じる…
+	ENDIF
+	CFLAG:[[千亦]]:1601 = 1
+ELSEIF TALENT:MASTER:性別 == 3 && CFLAG:[[千亦]]:1601 == 0 && CFLAG:[[千亦]]:1602 == 1
+	PRINTFORML 「…あれ。また生えてるように見えるんだけど…」
+	PRINTFORMDW またふたなりちんぽが必要になったから生やした、と千亦に伝えた… 
+	PRINTFORML 「ああ、そう…」
+	PRINTFORML 「…あなた、もう殆ど妖怪ね…」
+	CFLAG:[[千亦]]:1601 = 1
+
+ELSEIF CFLAG:[[千亦]]:1601 == 1 && !(TALENT:MASTER:性別 == 3) ;ふたちんぽ取れた時
+	PRINTFORML 「…ねぇ。%CALLNAME:MASTER%…その…モノが無くなってるみたいだけど」
+	PRINTFORML 「私の記憶違いでなければ…あなた、ふたなりだったよね？」
+	PRINTFORMDW かくかくしかじか諸事情で無くしちゃった…と千亦に伝えた…
+	PRINTFORML 「それは…うん…ご愁傷さま…」
+	CFLAG:[[千亦]]:1601 = 0
+	CFLAG:[[千亦]]:1602 = 1
 ENDIF
-[SKIPEND]

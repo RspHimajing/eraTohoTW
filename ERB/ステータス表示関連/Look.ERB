@@ -273,7 +273,7 @@ IF TARGET
 				ELSE
 					LOCAL = 400
 				ENDIF
-				SIF EX:TARGET:膣内精液 > LOCAL || EX:TARGET:アナル内精液 > LOCAL
+				SIF EX:TARGET:精液残量 > LOCAL || EX:TARGET:アナル精液残量 > LOCAL
 					PRINTFORM 溢れ出た\@TALENT:MASTER:濃厚精液 ? 糊のような精液が太腿にへばり付いている # 精液が太腿を伝って垂れ落ちている\@ 
 			;ここからはうふふ中
 			ELSEIF TEQUIP:下半身着衣状況 & 4
@@ -484,23 +484,36 @@ ENDIF
 
 
 ;身体部位 1=V, 2=A, 3=VA 4= 子宮
-@充填率(キャラ登録番号, 身体部位)
+@充填率(キャラ登録番号, 身体部位, GET_ACCUMULATIVE = 0)
 #FUNCTION
 #DIM キャラ登録番号
 #DIM 身体部位
 #DIM 精液量
 #DIM 身体容量
+#DIM GET_ACCUMULATIVE
 
 VARSET 精液量
 
 ;該当部位の精液量の取得
 SELECTCASE 身体部位
 	CASE 1
-		精液量 = EX:キャラ登録番号:膣内精液
+		IF GET_ACCUMULATIVE
+			精液量 = EX:キャラ登録番号:膣内精液
+		ELSE
+			精液量 = EX:キャラ登録番号:精液残量
+		ENDIF
 	CASE 2
-		精液量 = EX:キャラ登録番号:アナル内精液
+		IF GET_ACCUMULATIVE
+			精液量 = EX:キャラ登録番号:アナル内精液
+		ELSE
+			精液量 = EX:キャラ登録番号:アナル精液残量
+		ENDIF
 	CASE 3
-		精液量 = EX:キャラ登録番号:膣内精液 + EX:キャラ登録番号:アナル内精液
+		IF GET_ACCUMULATIVE
+			精液量 = EX:キャラ登録番号:膣内精液 + EX:キャラ登録番号:アナル内精液
+		ELSE
+			精液量 = EX:キャラ登録番号:精液残量 + EX:キャラ登録番号:アナル精液残量
+		ENDIF
 	CASE 4
 		精液量 = EX:キャラ登録番号:子宮内精液
 ENDSELECT

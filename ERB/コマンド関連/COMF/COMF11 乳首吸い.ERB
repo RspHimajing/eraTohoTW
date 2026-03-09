@@ -82,47 +82,45 @@ RETURN 1
 ;-------------------------------------------------
 @EQUIP_COM11(ARG)
 
-SELECTCASE SELECTCOM
-	CASE 0 TO 2,4,8,20,47 TO 49,60 TO 66,68,70,71,81 TO 85,91 TO 94,105,120 TO 126,140,410
-		PRINTL ＜乳首吸い解除＞
-		SIF TEQUIP:乳首吸い
-			TEQUIP:乳首吸い = 0
-	CASEELSE
-;乳首吸い中
-PRINTL ＜乳首吸い中＞
-;-------------------------------------------------
-;ソース追加処理
-;-------------------------------------------------
-IF FLAG:70 == 1
-	BASE:MASTER:TSP -= 20
-	SOURCE:快Ｂ += (ABL:PLAYER:舌 + 1) * 10
+IF COM_TAGS_CHECK(SELECTCOM, BIT_乳首吸い解除)
+	PRINTL ＜乳首吸い解除＞
+	SIF TEQUIP:ARG:乳首吸い
+		TEQUIP:ARG:乳首吸い = 0
 ELSE
-	DOWNBASE:ARG:体力 += 5
-	DOWNBASE:ARG:気力 += 20
-	DOWNBASE:PLAYER:体力 += 5
-	DOWNBASE:PLAYER:気力 += 10
-	SOURCE:快Ｂ += (ABL:PLAYER:舌 + 1) * 10
-	SOURCE:露出 = 20
-	SOURCE:不潔 = 30
-	SOURCE:反感 = 50
-	SOURCE:情愛 += ABL:PLAYER:舌 * 5
+	PRINTL ＜乳首吸い中＞
+	;-------------------------------------------------
+	;ソース追加処理
+	;-------------------------------------------------
+	IF FLAG:70 == 1
+		BASE:MASTER:TSP -= 20
+		SOURCE:ARG:快Ｂ += (ABL:PLAYER:舌 + 1) * 10
+	ELSE
+		DOWNBASE:ARG:体力 += 5
+		DOWNBASE:ARG:気力 += 20
+		DOWNBASE:PLAYER:体力 += 5
+		DOWNBASE:PLAYER:気力 += 10
+		SOURCE:ARG:快Ｂ += (ABL:PLAYER:舌 + 1) * 10
+		SOURCE:ARG:露出 = 20
+		SOURCE:ARG:不潔 = 30
+		SOURCE:ARG:反感 = 50
+		SOURCE:ARG:情愛 += ABL:PLAYER:舌 * 5
 
-	SIF ABL:親密 >= 5
-		SOURCE:情愛 += (ABL:親密 * 3)
+		SIF ABL:ARG:親密 >= 5
+			SOURCE:ARG:情愛 += (ABL:ARG:親密 * 3)
+	ENDIF
+
+	;-------------------------------------------------
+	;汚れの処理
+	;-------------------------------------------------
+	;奴隷のＢ⇔調教者の口の汚れが移動
+	STAIN:ARG:5 |= STAIN:PLAYER:0
+	STAIN:PLAYER:0 |= STAIN:ARG:5
+	;調教者が猫舌持ちの場合は、調教者に嗜虐快楽経験を追加
+	SIF TALENT:PLAYER:猫舌
+		EXP:PLAYER:嗜虐快楽経験 += 1
+	EXP:PLAYER:口淫経験 ++
+	;EXP:乳首 ++
 ENDIF
-
-;-------------------------------------------------
-;汚れの処理
-;-------------------------------------------------
-;奴隷のＢ⇔調教者の口の汚れが移動
-STAIN:5 |= STAIN:PLAYER:0
-STAIN:PLAYER:0 |= STAIN:5
-;調教者が猫舌持ちの場合は、調教者に嗜虐快楽経験を追加
-SIF TALENT:PLAYER:猫舌
-	EXP:PLAYER:嗜虐快楽経験 += 1
-EXP:PLAYER:口淫経験 ++
-;EXP:乳首 ++
-ENDSELECT
 RETURN 1
 
 @MESSAGE_EQUIP_COM11
@@ -190,3 +188,7 @@ IF IN_ROOM_NUMBER(CFLAG:PLAYER:現在位置) > 2
 ENDIF
 
 RETURN 1
+
+@COM11_TOUCH(ARG)
+
+CALL TOUCH_SET(SET_FROM_B,SET_M,ARG)

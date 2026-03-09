@@ -1,0 +1,771 @@
+;-------------------------------------------------
+;抜く/外出し
+;TFLAG:SELECTCOMの分岐 == 99 使用済みのコンドームを外した
+;TFLAG:SELECTCOMの分岐 >= 0 抜く、外出し成功
+;TFLAG:SELECTCOMの分岐 == -1 TARGETが外出しを阻止
+;TFLAG:SELECTCOMの分岐 == -2 気持ちよすぎて膣内で暴発して失敗
+;TFLAG:SELECTCOMの分岐 == -99 コマンド終了
+
+;	追加要望　雑談chで出した案
+;	避妊要求に選択肢「外に出すからナマでやらせて」追加
+;		成功条件や地の文等は基本的に「ナマでやらせて下さいお願いします」に準じる
+;		「外に出すから」フラグを立てる
+;		成功しても中出ししたら怒り状態になる←「中で出したら絶対気持ちいいよ？」等の、挿入してから中出しを了承させるシチュも欲しい…
+;												デフォルトは怒らさず、口上側で怒るか怒らないかを選ばせる方が無難かもしれない
+			;避妊のお願いに「外に出すからナマでやらせて」が実装されたら搭載する。現状ではコメントアウト
+			;IF 絶頂回数8以上
+			;	PRINTFORMW しかし強烈な快楽絶頂に襲われている%CALLNAME:TARGET%は、中出しされたことにさえ気づいていない…
+			;ある程度好感度が高ければ、外出し失敗しても信頼度が下がるだけでなぁなぁで許してくれる
+			;ELSEIF CFLAG:好感度 > 3000
+			;	PRINTFORMW 中出しされた感触に気づいた%CALLNAME:TARGET%は抗議の声を上げたが、何とか言いくるめて許してもらった…
+			;	CFLAG:信頼度 -= 50
+			;このケースで失敗するとTARGETが怒り状態になる
+			;ELSE
+			;	PRINTFORMW %CALLNAME:TARGET%は約束を破った%CALLNAME:MASTER%に猛抗議してきた…
+;-------------------------------------------------
+@COM26_DEFINITION(GET_DEFAULT_DEFINITION = 0)
+#FUNCTIONS
+#DIM GET_DEFAULT_DEFINITION
+
+SIF GET_DEFAULT_DEFINITION
+	RETURNF "抜く"
+SIF TCVAR:PLAYER:イきそう
+	RETURNF "外出し"
+RETURNF "抜く"
+
+@COM26_DISPLAY
+#FUNCTIONS
+;e.g. #000000, C_WHITE, or RGBCOLOR(100, 100, 100)
+;COM_DISPLAY_COLOR =
+;0 = normal, -1 = unselectable
+;COM_DISPLAY_BEHAVIOR =
+
+IF COM26_DEFINITION() == "外出し"
+	IF BASE:MASTER:射精 >= EJAC_ENDURANCE_LIMIT
+		COM_DISPLAY_COLOR = C_RED
+	ELSE
+		COM_DISPLAY_COLOR = C_ORGASM
+	ENDIF
+	IF TEQUIP:MASTER:コンドーム
+		RETURNF "外出し（ゴム）"
+	ELSE
+		RETURNF "外出し"
+	ENDIF
+ENDIF
+SIF TCVAR:MASTER:ゴム使用済み
+	COM_DISPLAY_COLOR = C_ORGASM
+SIF TEQUIP:TARGET:Ｖ接触部位 == SET_P
+	RETURNF "抜く（Ｖ）"
+SIF TEQUIP:TARGET:Ａ接触部位 == SET_P
+	RETURNF "抜く（Ａ）"
+RETURNF "抜く"
+
+;TODO despite having multiple tags the command disappears when V filter is off
+;likely due to functions in OPTION_COM_FILTER returning early
+;if we don't want to mess with that behavior, may as well add unique filter conditions defined by com, helps with COM314 and COM316 as well
+@COM26_TAGS
+#FUNCTION
+LOCAL = 0
+SETBIT LOCAL, BIT_V使用コマンド
+SETBIT LOCAL, BIT_A使用コマンド
+SETBIT LOCAL, BIT_USED_CONDOM_ALLOWED
+RETURNF LOCAL
+
+@COM26
+;行為者
+TCVAR:116 = PLAYER
+
+IF COM26_DEFINITION() == "外出し"
+	COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "EJACULATE_OUTSIDE_ATTEMPT/"
+	;奉仕快楽フラグ
+	TCVAR:MASTER:奉仕フラグ = 1
+	TCVAR:MASTER:童貞喪失 = 1
+
+	CSTR:MASTER:射精判定用 += @"{TARGET}/"
+	CSTR:TARGET:射精判定用 += @"{PLAYER}/"
+	;PRINTFORML Where to ejaculate on %CALLNAME:TARGET%?
+	;CALL ASK_M("体表（前）", 1, "体表（後ろ）", 1, "顔", 1, "舌", 1, "胸", 1, "太もも", 1, "足", 1, "手", 1, "脇", 1, "陰部", 1)
+	;SETBIT TCVAR:MASTER:射精体表箇所, RESULT
+
+	;外出し成功
+	;TCVAR:2 射精箇所フラグ（-1=コンドーム 1=膣内 2=アナル 3=手淫 4=口淫 5=パイズリ 6=素股 7=足コキ 8=体表 9=アナル奉仕 10=道具 11=触手 12=Ａ責め 13=Ｖ責め）
+	IF TFLAG:SELECTCOMの分岐 >= 0
+		TCVAR:MASTER:射精箇所 = 8
+		IF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL")
+			TCVAR:MASTER:射精快感強度 = 350 + ABL:アナル * 50
+			SOURCE:TARGET:快Ａ += 60
+		ELSE
+			TCVAR:MASTER:射精快感強度 = 350 + ABL:膣 * 50
+			SOURCE:TARGET:快Ｖ += 60
+		ENDIF
+		DOWNBASE:MASTER:体力 += 10
+		DOWNBASE:MASTER:気力 += 10
+		IF TEQUIP:MASTER:コンドーム
+			TEQUIP:MASTER:コンドーム = 0
+			TFLAG:ゴム内 = 0
+			COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "CONDOM_ON/"
+			PRINTFORML コンドームを外した（残り{ITEM:コンドーム}枚）
+		ENDIF
+	ELSE
+		COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "EJACULATED_INSIDE/"
+		IF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL")
+			TCVAR:MASTER:射精箇所 = 2
+			TCVAR:MASTER:射精快感強度 = 750 + ABL:アナル * 80
+			TCVAR:TARGET:射精快感強度 = 500 + (100 * ABL:TARGET:Ａ感覚)
+			SOURCE:TARGET:快Ａ += 150
+		ELSE
+			TCVAR:MASTER:射精箇所 = 1
+			TCVAR:MASTER:射精快感強度 = 750 + ABL:膣 * 80
+			TCVAR:TARGET:射精快感強度 = 500 + (100 * ABL:TARGET:Ｖ感覚)
+			SOURCE:TARGET:快Ｖ += 150
+		ENDIF
+		DOWNBASE:MASTER:体力 += 50
+		DOWNBASE:MASTER:気力 += 50
+	ENDIF
+;抜く
+ELSE
+	IF TEQUIP:MASTER:コンドーム
+		COM26_MESSAGE_FLAG '= "CONDOM_ON/"
+		IF TCVAR:MASTER:ゴム使用済み
+			SIF TFLAG:ゴム内
+				COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "CONDOM_LOAD/"
+			SIF TFLAG:ゴム内 >= 100
+				COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "CONDOM_LARGE_LOAD/"
+			TEQUIP:MASTER:コンドーム = 0
+			TFLAG:ゴム内 = 0
+			TCVAR:MASTER:ゴム使用済み = 0
+			IF ITEM:コンドーム
+				ITEM:コンドーム --
+				TEQUIP:MASTER:コンドーム = 1
+				PRINTFORML コンドームを交換した（残り{ITEM:コンドーム}枚）
+			ELSE
+				PRINTFORML 使用済みのコンドームを外した（コンドームの残りなし）
+			ENDIF
+			TFLAG:SELECTCOMの分岐 == 99
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 1
+
+@COM26_TOUCH(CHARA)
+#DIM CHARA
+COM26_体位_RECORD = TEQUIP:CHARA:体位
+SIF TEQUIP:CHARA:Ｖセックス == PLAYER
+	COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "VAGINAL/"
+SIF TEQUIP:CHARA:Ａセックス == PLAYER
+	COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "ANAL/"
+;口上側で指定した場合
+;強制失敗
+IF TFLAG:192 == -1
+	TFLAG:SELECTCOMの分岐 = -1
+	RETURN 0
+;コマンド終了
+ELSEIF TFLAG:192 == -2
+	TFLAG:102 = 0
+	TFLAG:SELECTCOMの分岐 = -99
+	RETURN 0
+;気持ちよすぎて膣内で暴発して失敗
+ELSEIF !TEQUIP:MASTER:コンドーム && BASE:MASTER:射精 >= EJAC_ENDURANCE_LIMIT && TFLAG:192 == 0
+	;暴発して失敗　ABL:TARGET:膣・ABL:TARGET:アナルが4以下だと67％で失敗、4以上だと100％で失敗
+	IF STRCOUNT(COM26_MESSAGE_FLAG, "VAGINAL")
+		IF ABL:膣 >= 4
+			TFLAG:SELECTCOMの分岐 = -2
+			RETURN 0
+		ELSE
+			IF RAND:3 <= 1
+				TFLAG:SELECTCOMの分岐 = -2
+				RETURN 0
+			ENDIF
+		ENDIF
+	ELSEIF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL")
+		IF ABL:アナル >= 4
+			TFLAG:SELECTCOMの分岐 = -2
+			RETURN 0
+		ELSE
+			IF RAND:3 <= 1
+				TFLAG:SELECTCOMの分岐 = -2
+				RETURN 0
+			ENDIF
+		ENDIF
+	ENDIF
+;TARGETが外出しを阻止（だいしゅきホールド）して失敗
+ELSEIF TALENT:妊娠願望 || ABL:TARGET:膣射中毒 > 3 && TFLAG:192 == 0
+	;充填率（子宮内の精液量）が50以下だと外出し阻止。それ以上であれば満足して阻止しない
+	IF TALENT:妊娠願望 && 充填率(TARGET,1, 1) <= 50
+		IF RAND:2
+			TFLAG:SELECTCOMの分岐 = -1
+			RETURN 0
+		ENDIF
+	;阻止率は50％中出しさせた後に後悔する描写が追加
+	ELSE
+		IF RAND:2
+			TFLAG:SELECTCOMの分岐 = -1
+			RETURN 0
+		ENDIF
+	ENDIF
+ENDIF
+
+IF TEQUIP:CHARA:Ｖセックス == PLAYER
+	IF EX:CHARA:精液残量
+		COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "VAGINAL_LOAD_LEAK/"
+		SIF EX:CHARA:精液残量 >= 100
+			COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "VAGINAL_LARGE_LOAD_LEAK/"
+	ENDIF
+	CALL TOUCH_SET(SET_FROM_V,0,CHARA)
+ENDIF
+IF TEQUIP:CHARA:Ａセックス == PLAYER
+	IF EX:CHARA:アナル精液残量
+		COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "ANAL_LOAD_LEAK/"
+		SIF EX:CHARA:アナル精液残量 >= 100
+			COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "ANAL_LARGE_LOAD_LEAK/"
+	ENDIF
+	CALL TOUCH_SET(SET_FROM_A,0,CHARA)
+ENDIF
+
+@MESSAGE_COM26
+VARSET COM26_反応の分岐
+PRINTFORML COM26_MESSAGE_FLAG = %COM26_MESSAGE_FLAG%
+PRINTFORML TFLAG:SELECTCOMの分岐 = {TFLAG:SELECTCOMの分岐}
+PRINTFORMW COM26_体位_RECORD = {COM26_体位_RECORD}
+IF STRCOUNT(COM26_MESSAGE_FLAG, "EJACULATE_OUTSIDE_ATTEMPT")
+	;成功する
+	IF TFLAG:SELECTCOMの分岐 >= 0
+		;騎乗位は少し描写を変える
+		IF COM26_体位_RECORD == 3
+			PRINTFORM %CALLNAME:MASTER%の上で
+			SELECTCASE ABL:TARGET:Ｖ感覚
+				CASE 0,1
+					PRINTFORM ぎこちなく腰を動かす%CALLNAME:TARGET%に限界を伝え、%SLIT(TARGET)%から
+				CASE 3,4
+					PRINTFORM 性交に没頭する%CALLNAME:TARGET%に限界を伝え、%SLIT(TARGET)%から
+				CASEELSE
+					PRINTFORM 夢中で性快楽を貪る%CALLNAME:TARGET%をなんとか宥め、%SLIT(TARGET)%から
+			ENDSELECT
+		ELSE
+			PRINTFORM %CALLNAME:MASTER%は
+			SELECTCASE ABL:TARGET:膣
+				CASE 0,1
+					PRINTFORM 緊張でこわばった不慣れな%CALLNAME:TARGET%の%SLIT(TARGET)%から
+				CASE 2,3
+					PRINTFORM 挿入していた%CALLNAME:TARGET%の%SLIT(TARGET)%から
+				CASEELSE
+					PRINTFORM あまりの快感に危うく腟内で暴発しそうになりながらも、どうにか%CALLNAME:TARGET%の%SLIT(TARGET)%から
+			ENDSELECT
+		ENDIF
+		PRINTFORML %TINKO(PLAYER)%を引き抜いた
+
+		;対面立位または対面座位
+		IF (COM26_体位_RECORD == 1 && COM60_DEFINITION() == "対面立位") || COM26_体位_RECORD == 4
+			IF EQUIP:スカート
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、隠れて見えないスカートの裏側をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、隠れて見えないスカートの裏側にべっとりと貼り付いた…
+				ENDIF
+			;スカートがなかったら上着に
+			ELSEIF TEQUIP:TARGET:上着脱衣済み == 0 || (EQUIP:TARGET:上半身上着１ != 0 || EQUIP:TARGET:上半身上着２ != 0 || EQUIP:TARGET:着物 != 0 || EQUIP:TARGET:ワンピース != 0 || EQUIP:TARGET:レオタード != 0 || EQUIP:TARGET:ボディースーツ != 0)
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の上着をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、べっとりと上着に貼り付いた…
+				ENDIF
+			;上着がなかったらお腹にかかる　大量射精だと胸にもかかる
+			ELSE
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の下腹部から胸にまで降り掛かった…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が%CALLNAME:TARGET%の下腹部を汚していく…
+				ENDIF
+			ENDIF
+
+		;後背位または背面立位
+		ELSEIF COM26_体位_RECORD == 2
+			IF EQUIP:スカート
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、めくれたスカートをギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、めくれたスカートにべっとりと貼り付いた…
+				ENDIF
+			;スカートがなかったら上着に
+			ELSEIF TEQUIP:TARGET:上着脱衣済み == 0 || (EQUIP:TARGET:上半身上着１ != 0 || EQUIP:TARGET:上半身上着２ != 0 || EQUIP:TARGET:着物 != 0 || EQUIP:TARGET:ワンピース != 0 || EQUIP:TARGET:レオタード != 0 || EQUIP:TARGET:ボディースーツ != 0)
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の上着の背をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、べっとりと上着の背に貼り付いた…
+				ENDIF
+			;上着がなかったらお腹にかかる　大量射精だと胸にもかかる
+			ELSE
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の背中を淫らに彩っていく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が%CALLNAME:TARGET%の背中を汚していく…
+				ENDIF
+			ENDIF
+
+		;騎乗位
+		ELSEIF COM26_体位_RECORD == 3
+			IF EQUIP:スカート
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、隠れて見えないスカートの裏側をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、隠れて見えないスカートの裏側にべっとりと貼り付いた…
+				ENDIF
+			;TARGETのスカートがなかったらセルフぶっかけになる。騎乗位でチンコを抜いて発射したらそうなるよなあ？
+			ELSE
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:MASTER%の下腹部から胸にまで降り掛かった…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が%CALLNAME:MASTER%の下腹部を汚していく…
+				ENDIF
+			ENDIF
+
+		;背面座位
+		ELSEIF COM26_体位_RECORD == 5
+			IF EQUIP:スカート
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、隠れて見えないスカートの裏側をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、隠れて見えないスカートの裏側にべっとりと貼り付いた…
+				ENDIF
+			;スカートがなかったら上着に
+			ELSEIF TEQUIP:TARGET:上着脱衣済み == 0 || (EQUIP:TARGET:上半身上着１ != 0 || EQUIP:TARGET:上半身上着２ != 0 || EQUIP:TARGET:着物 != 0 || EQUIP:TARGET:ワンピース != 0 || EQUIP:TARGET:レオタード != 0 || EQUIP:TARGET:ボディースーツ != 0)
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の上着の背をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、べっとりと上着に貼り付いた…
+				ENDIF
+			;上着がなかったらお腹にかかる　大量射精だと胸にもかかる
+			ELSE
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の背中を淫らに彩っていく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が%CALLNAME:TARGET%の背中を汚していく…
+				ENDIF
+			ENDIF
+		;正常位、その他
+		ELSE
+			IF EQUIP:スカート
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、スカートの裏側をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、べっとりとスカートの裏側に貼り付いた…
+				ENDIF
+			;スカートがなかったら上着に
+			ELSEIF TEQUIP:TARGET:上着脱衣済み == 0 || (EQUIP:TARGET:上半身上着１ != 0 || EQUIP:TARGET:上半身上着２ != 0 || EQUIP:TARGET:着物 != 0 || EQUIP:TARGET:ワンピース != 0 || EQUIP:TARGET:レオタード != 0 || EQUIP:TARGET:ボディースーツ != 0)
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の上着をギトギトに汚していく…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が、べっとりと上着に貼り付いた…
+				ENDIF
+			;上着がなかったらお腹にかかる　大量射精だと胸にもかかる
+			ELSE
+				IF NOWEX:MASTER:射精 > 1
+					PRINTFORMW その先端から噴き出した大量の%COND_STR(@"熟成された", TALENT:MASTER:濃厚精液)%白濁液が、%CALLNAME:TARGET%の下腹部から胸にまで降り掛かった…
+				ELSE
+					PRINTFORMW その先端から放たれた%COND_STR(@"糊状の", TALENT:MASTER:濃厚精液)%白濁液が%CALLNAME:TARGET%の下腹部を汚していく…
+				ENDIF
+			ENDIF
+		ENDIF
+
+		;妊娠願望を持っていて充填率が50以下だと不満
+		IF TALENT:妊娠願望 && 充填率(TARGET,1, 1) <= 50
+			PRINTFORMW 注がれるはずだった子種を逃した%CALLNAME:TARGET%の子宮が切なく疼き、%CALLNAME:TARGET%はぶち撒けられた精液を不満げに見つめている…
+		;膣射中毒を持っていると複雑な表情
+		ELSEIF ABL:TARGET:膣射中毒 > 1
+			PRINTFORMW 味わえるはずだった膣射快楽を逃した%CALLNAME:TARGET%の媚膣が切なく疼き、%CALLNAME:TARGET%はぶち撒けられた精液を複雑な表情で見つめている…
+		;精液中毒を持っていると精液に反応する
+		ELSEIF ABL:TARGET:精液中毒 > 1
+			IF TEQUIP:TARGET:上着脱衣済み == 0 || (EQUIP:TARGET:上半身上着１ != 0 || EQUIP:TARGET:上半身上着２ != 0 || EQUIP:TARGET:着物 != 0 || EQUIP:TARGET:ワンピース != 0 || EQUIP:TARGET:レオタード != 0 || EQUIP:TARGET:ボディースーツ != 0)
+				;後背位または背面立位または背面座位
+				IF COM26_体位_RECORD == 2 || COM26_体位_RECORD == 5
+					PRINTFORM %CALLNAME:TARGET%は服を精液でマーキングされ
+				;騎乗位
+				ELSEIF COM26_体位_RECORD == 3
+					PRINTFORM %CALLNAME:TARGET%は%CALLNAME:MASTER%にぶち撒けられた精液を
+				;正常位または対面立位または対面座位、その他
+				ELSE
+					PRINTFORM %CALLNAME:TARGET%は自分の服にぶち撒けられた精液を
+				ENDIF
+			ELSE
+				;後背位または背面立位または背面座位
+				IF COM26_体位_RECORD == 2 || COM26_体位_RECORD == 5
+					PRINTFORM %CALLNAME:TARGET%は背中を直接精液でマーキングされ
+				;騎乗位
+				ELSEIF COM26_体位_RECORD == 3
+					PRINTFORM %CALLNAME:TARGET%は%CALLNAME:MASTER%の腹にぶち撒けられた精液を
+				;正常位または対面立位または対面座位、その他
+				ELSE
+					PRINTFORM %CALLNAME:TARGET%は自分の腹にぶち撒けられた精液を
+				ENDIF
+			ENDIF
+
+			IF ABL:TARGET:精液中毒 > 5
+				;後背位または背面立位または背面座位
+				IF COM26_体位_RECORD == 2 || COM26_体位_RECORD == 5
+					PRINTFORMW ることに恍惚の表情を浮かべている…
+				;騎乗位
+				ELSEIF COM26_体位_RECORD == 3
+					PRINTFORMW 、恍惚の表情で直接舐め取った…
+				;正常位または対面立位または対面座位、その他
+				ELSE
+					PRINTFORMW 指で拭い、恍惚の表情で舐め取った…
+				ENDIF
+			ELSEIF ABL:TARGET:精液中毒 > 3
+				;後背位または背面立位または背面座位
+				IF COM26_体位_RECORD == 2 || COM26_体位_RECORD == 5
+					PRINTFORMW 当然のように指で拭い、舐め取った…
+				;騎乗位
+				ELSEIF COM26_体位_RECORD == 3
+					PRINTFORMW ることに倒錯的な快楽を感じている…
+				;正常位または対面立位または対面座位、その他
+				ELSE
+					PRINTFORMW 、当然のように直接舐め取った…
+				ENDIF
+			;精液中毒1以上
+			ELSE
+				;後背位または背面立位または背面座位
+				IF COM26_体位_RECORD == 2 || COM26_体位_RECORD == 5
+					PRINTFORMW もったいないと言わんばかりの表情で見つめている…
+				;騎乗位
+				ELSEIF COM26_体位_RECORD == 3
+					PRINTFORMW どこか嬉しそうにしている…
+				;正常位または対面立位または対面座位、その他
+				ELSE
+					PRINTFORMW 、もったいないと言わんばかりの表情で見つめている…
+				ENDIF
+			ENDIF
+		ENDIF
+
+	;外出し失敗
+	ELSE
+		;TARGETが外出しを阻止
+		IF TFLAG:SELECTCOMの分岐 == -1
+			IF TALENT:妊娠願望
+				;対面立位または対面座位
+				IF (COM26_体位_RECORD == 1 && COM60_DEFINITION() == "対面立位") || COM26_体位_RECORD == 4
+					PRINTFORMW %TINKO(PLAYER)%を抜こうとする気配を察した%CALLNAME:TARGET%が、%CALLNAME:MASTER%の腰に足を絡めて押さえつけてきた
+				;後背位または背面立位
+				ELSEIF COM26_体位_RECORD == 2
+					PRINTFORMW %CALLNAME:MASTER%が避妊しようとする気配を察した%CALLNAME:TARGET%が、抜かないでと懇願してきた
+				;騎乗位
+				ELSEIF COM26_体位_RECORD == 3
+					PRINTFORMW %TINKO(PLAYER)%を抜こうとする気配を察した%CALLNAME:TARGET%が、%CALLNAME:MASTER%の身体を押さえつけて奥まで咥え込む
+				;背面座位
+				ELSEIF COM26_体位_RECORD == 5
+					PRINTFORMW %CALLNAME:MASTER%が避妊しようとする気配を察した%CALLNAME:TARGET%が、抜かないでと懇願してきた
+				;正常位、その他
+				ELSE
+					PRINTFORMW %TINKO(PLAYER)%を抜こうとする気配を察した%CALLNAME:TARGET%が、%CALLNAME:MASTER%の腰に足を絡めて押さえつけてきた
+				ENDIF
+				;妊娠願望持ちは必ずしも恋慕や恋人を持っているとは限らない（リグル口上など）ことに留意
+				SELECTCASE RAND:5
+					;快楽堕ちタイプ
+					CASE 0
+						PRINTFORMW %CALLNAME:TARGET%はうっとりとした顔で、愛する%CALLNAME:MASTER%から子種を搾り取る快楽を存分に味わっている…
+						COM26_反応の分岐 = 1
+					;生意気メスガキタイプ
+					CASE 1
+						PRINTFORMW なすすべ無く膣内射精してしまった%CALLNAME:MASTER%を見て、%CALLNAME:TARGET%は満足そうにニマニマと笑っている…
+						COM26_反応の分岐 = 2
+					;真面目･貞操重視タイプ
+					CASE 2
+						PRINTFORMW 外に出すタイミングを失った%CALLNAME:MASTER%は、なすすべ無く膣内射精してしまった
+						PRINTFORMW CALLNAME:TARGET%は\@TALENT:恋慕 && TALENT:恋人 ? 私たちの関係なら # \@最後までスるのが当然だと頬を染めながら説教してきた…
+						COM26_反応の分岐 = 3
+					;ツンデレタイプ
+					CASE 3
+						PRINTFORMW %CALLNAME:TARGET%はうっとりとした顔で、愛する%CALLNAME:MASTER%から子種を搾り取る快楽を存分に味わっている…
+						COM26_反応の分岐 = 4
+					;恥ずかしがるタイプ
+					CASE 4
+						PRINTFORMW %CALLNAME:TARGET%はうっとりとした顔で、愛する%CALLNAME:MASTER%から子種を搾り取る快楽を存分に味わっている…
+						COM26_反応の分岐 = 5
+				ENDSELECT
+			ELSEIF ABL:TARGET:膣射中毒 > 3
+				;対面立位または対面座位
+				IF (COM26_体位_RECORD == 1 && COM60_DEFINITION() == "対面立位") || COM26_体位_RECORD == 4
+					PRINTFORMW %TINKO(PLAYER)%を抜こうとする気配を察した%CALLNAME:TARGET%が、反射的に%CALLNAME:MASTER%の腰に足を絡めて押さえつけてきた
+				;後背位または背面立位
+				ELSEIF COM26_体位_RECORD == 2
+					PRINTFORMW %CALLNAME:MASTER%が避妊しようとする気配を察した%CALLNAME:TARGET%が、思わず「抜かないで」と口走ってしまった
+				;騎乗位
+				ELSEIF COM26_体位_RECORD == 3
+					PRINTFORMW %TINKO(PLAYER)%を抜こうとする気配を察した%CALLNAME:TARGET%が、反射的に%CALLNAME:MASTER%の身体を押さえつけて奥まで咥え込む
+				;背面座位
+				ELSEIF COM26_体位_RECORD == 5
+					PRINTFORMW %CALLNAME:MASTER%が避妊しようとする気配を察した%CALLNAME:TARGET%が、思わず「抜かないで」と口走ってしまった
+				;正常位、その他
+				ELSE
+					PRINTFORMW %TINKO(PLAYER)%を抜こうとする気配を察した%CALLNAME:TARGET%が、反射的に%CALLNAME:MASTER%の腰に足を絡めて押さえつけてきた
+				ENDIF
+				PRINTFORMW 外に出すタイミングを失った%CALLNAME:MASTER%は、なすすべ無く膣内射精してしまった…
+				PRINTFORML 胎内に子種を染み込ませる感触を存分に味わった%CALLNAME:TARGET%は
+				PRINTFORMW ふと我に返り、一時の快楽のために中出しさせてしまったことを後悔しているようだ…
+			ENDIF
+		;気持ちよすぎて膣内で暴発して失敗
+		ELSEIF TFLAG:SELECTCOMの分岐 == -2
+			IF ABL:TARGET:膣 >= 4
+				PRINTFORMW %CALLNAME:MASTER%は外に射精しようとしたが、引き抜く%TINKO(PLAYER)%に%CALLNAME:TARGET%の媚肉が子種を求めて縋り付いてきた
+				PRINTFORMW その哀願に耐えられず、%CALLNAME:MASTER%は膣内で果ててしまった…
+			ELSEIF ABL:TARGET:膣 >= 2
+				PRINTFORMW %CALLNAME:MASTER%は外に射精しようとしたが、性交快楽に可愛らしく喘ぐ%CALLNAME:TARGET%の痴態に油断し、思わず膣内で暴発させてしまった…
+			ELSE
+				PRINTFORMW %CALLNAME:MASTER%は外に射精しようとしたが、固さの残った初々しい膣内の感触に、思わず膣内で暴発させてしまった…
+			ENDIF
+		ENDIF
+	ENDIF
+;抜く
+ELSE
+	IF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL")
+		PRINTFORML %CALLNAME:TARGET%に挿入していた%TINKO(PLAYER)%をアヌスから抜き取った…
+		IF STRCOUNT(COM26_MESSAGE_FLAG, "CONDOM_ON")
+			IF STRCOUNT(COM26_MESSAGE_FLAG, "CONDOM_LARGE_LOAD")
+				PRINTFORML 多量の精液を溜め込んだコンドームが腸内に引っかかり外れてしまった
+				PRINTFORMW 肛門からはみ出た避妊具は、白濁をだらしなく垂れ流している…
+			ELSEIF STRCOUNT(COM26_MESSAGE_FLAG, "CONDOM_LOAD")
+				PRINTFORMW 子種を溜め込んだ避妊具の先端が、肛門からズルリと引き抜かれる…
+			ELSE
+				IF AFTERGLOW_LEVEL(BASE:TARGET:Ａ絶頂余韻)
+					SELECTCASE ABL:TARGET:Ａ感覚
+						CASE 0,1,2,3
+							PRINTFORMW %CALLNAME:TARGET%は絶頂の余韻に浸っている…
+						CASEELSE
+							IF CFLAG:TARGET:溜まってる度 / 10 < 20
+								PRINTFORMW 後ろを存分に愛された%CALLNAME:TARGET%は、アヌスをヒクヒクと蠢かせて悦びに浸っている…
+							ELSEIF CFLAG:TARGET:溜まってる度 / 10 >= 20
+								PRINTFORMW まだまだ物足りない%CALLNAME:TARGET%は、もっともっとと目で訴えている…
+							ENDIF
+					ENDSELECT
+				ELSE
+					SELECTCASE ABL:TARGET:Ａ感覚
+						CASE 0,1
+							IF TALENT:TARGET:恋慕
+								PRINTFORMW 不慣れな%CALLNAME:TARGET%は不安そうにあなたを見つめている…
+							ELSE
+								IF TALENT:MASTER:形状 == 1 || TALENT:MASTER:形状 == 2
+									PRINTFORMW %CALLNAME:TARGET%は怪訝そうにあなたを見つめている…
+								ELSE
+									PRINTFORMW %CALLNAME:TARGET%はホッとした表情をしている…
+								ENDIF
+							ENDIF
+						CASE 2,3
+							IF TALENT:TARGET:恋慕
+								PRINTFORMW 行為を中断され、%CALLNAME:TARGET%は不安そうにあなたを見つめている…
+							ELSE
+								PRINTFORMW 絶頂前に行為を中断された%CALLNAME:TARGET%は不満そうだ…
+							ENDIF
+						CASEELSE
+							PRINTFORMW ゴム越しのペニスに密着していた腸壁が、名残惜しそうに腸液を垂らしている
+							PRINTFORMW 絶頂前にお預けを食らった%CALLNAME:TARGET%は、縋るような表情であなたを見つめた…
+					ENDSELECT
+				ENDIF
+			ENDIF
+		ELSE
+			IF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL_LOAD_LEAK")
+				SELECTCASE ABL:TARGET:Ａ感覚
+					CASE 0,1
+						PRINTFORML 挿入前の大きさに戻った%CALLNAME:TARGET%のアヌスから
+					CASE 2,3
+						IF TALENT:MASTER:形状 == 1 || TALENT:MASTER:形状 == 2
+							PRINTFORML 別れを惜しむ%CALLNAME:TARGET%のアヌスから
+						ELSE
+							PRINTFORML ぽっかりと開いた%CALLNAME:TARGET%の肛門から
+						ENDIF
+					CASEELSE
+						PRINTFORML 引き抜かれる雄槍に腸壁が縋り付き、ブポンと下品な音を立てた%CALLNAME:TARGET%のアヌスから
+				ENDSELECT
+				IF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL_LARGE_LOAD_LEAK")
+					PRINTFORMW 直腸内に吐き出された大量の精液が逆流してきた…
+					IF ABL:TARGET:精液中毒 >= 10
+						PRINTFORMW %CALLNAME:TARGET%はもったいないと言わんばかりに、溢れた精液を指で拭って舐め取っている…
+					ELSEIF ABL:TARGET:精液中毒 >= 5 && TALENT:TARGET:恋慕
+						PRINTFORMW %CALLNAME:TARGET%は愛おしそうに、溢れた精液を指で拭って舐め取っている…
+					ENDIF
+				ELSE
+					PRINTFORMW 直腸内に吐き出された精液を垂れ流している…
+					IF ABL:TARGET:精液中毒 >= 10
+						PRINTFORMW %CALLNAME:TARGET%はもったいないと言わんばかりに、溢れた精液を指で拭って舐め取った…
+					ELSEIF ABL:TARGET:精液中毒 >= 5 && TALENT:TARGET:恋慕
+						PRINTFORMW %CALLNAME:TARGET%は愛おしそうに、溢れた精液を指で拭って舐め取った…
+					ENDIF
+				ENDIF
+			ELSE
+				IF AFTERGLOW_LEVEL(BASE:TARGET:Ａ絶頂余韻)
+					SELECTCASE ABL:TARGET:Ａ感覚
+						CASE 0,1,2,3
+							PRINTFORMW %CALLNAME:TARGET%は絶頂の余韻に浸っている…
+						CASEELSE
+							IF CFLAG:TARGET:溜まってる度 / 10 < 20
+								PRINTFORMW 後ろを存分に愛された%CALLNAME:TARGET%は、アヌスをヒクヒクと蠢かせて悦びに浸っている…
+							ELSEIF CFLAG:TARGET:溜まってる度 / 10 >= 20
+								PRINTFORMW まだまだ物足りない%CALLNAME:TARGET%は、もっともっとと目で訴えている…
+							ENDIF
+					ENDSELECT
+				ELSE
+					SELECTCASE ABL:TARGET:Ａ感覚
+						CASE 0,1
+							IF TALENT:TARGET:恋慕
+								PRINTFORMW 不慣れな%CALLNAME:TARGET%は不安そうにあなたを見つめている…
+							ELSE
+								IF TALENT:MASTER:形状 == 1 || TALENT:MASTER:形状 == 2
+									PRINTFORMW %CALLNAME:TARGET%は怪訝そうにあなたを見つめている…
+								ELSE
+									PRINTFORMW %CALLNAME:TARGET%はホッとした表情をしている…
+								ENDIF
+							ENDIF
+						CASE 2,3
+							IF TALENT:TARGET:恋慕
+								PRINTFORMW 行為を中断され、%CALLNAME:TARGET%は不安そうにあなたを見つめている…
+							ELSE
+								PRINTFORMW 絶頂前に行為を中断された%CALLNAME:TARGET%は不満そうだ…
+							ENDIF
+						CASEELSE
+							PRINTFORMW ペニスに密着していた腸壁が、名残惜しそうに腸液を垂らしている
+							PRINTFORMW 絶頂前にお預けを食らった%CALLNAME:TARGET%は、縋るような表情であなたを見つめた…
+					ENDSELECT
+				ENDIF
+			ENDIF
+		ENDIF
+	ELSE
+		PRINTFORMDL %CALLNAME:TARGET%に挿入していた%TINKO(PLAYER)%を%SLIT(TARGET)%から抜き取った…
+		IF STRCOUNT(COM26_MESSAGE_FLAG, "CONDOM_ON")
+			IF STRCOUNT(COM26_MESSAGE_FLAG, "CONDOM_LARGE_LOAD")
+				PRINTFORMDL 多量の精液を溜め込んだコンドームが、膣内に引っかかり外れてしまった
+				PRINTFORMDW 膣口からはみ出た避妊具は、白濁をだらしなく垂れ流している…
+			ELSEIF STRCOUNT(COM26_MESSAGE_FLAG, "CONDOM_LOAD")
+				PRINTFORMDW 子種を溜め込んだ避妊具の先端が、膣口からズルリと引き抜かれる…
+			ELSE
+				IF AFTERGLOW_LEVEL(BASE:TARGET:Ｖ絶頂余韻)
+					SELECTCASE ABL:TARGET:Ｖ感覚
+						CASE 0,1,2,3
+							PRINTFORMW %CALLNAME:TARGET%は絶頂の余韻に浸っている…
+						CASEELSE
+							IF CFLAG:TARGET:溜まってる度 / 10 < 20
+								PRINTFORMW 存分に愛された%CALLNAME:TARGET%は、雌の悦びに浸っている…
+							ELSEIF CFLAG:TARGET:溜まってる度 / 10 >= 20
+								SELECTCASE RAND:3
+									CASE 0
+										PRINTFORMW こなれた%CALLNAME:TARGET%の膣口が、まだ満足していないと言わんばかりにゴム越しのペニスに吸い付いてきた…
+									CASE 1
+										PRINTFORMW %CALLNAME:TARGET%の雌穴は、まだまだ物足りないと言うかのように愛液を垂れ流し、ヒクついている…
+									CASE 2
+										PRINTFORMW まだまだ物足りない%CALLNAME:TARGET%は、もっともっとと目で訴えている…
+								ENDSELECT
+							ENDIF
+					ENDSELECT
+				ELSE
+					SELECTCASE ABL:TARGET:Ｖ感覚
+						CASE 0,1
+							IF TALENT:TARGET:恋慕
+								PRINTFORMDW 不慣れな%CALLNAME:TARGET%は、行為が中断されたことに不安な様子であなたを見つめている…
+							ELSE
+								IF TALENT:MASTER:形状 == 1 || TALENT:MASTER:形状 == 2
+									PRINTFORMW 行為を中断され、%CALLNAME:TARGET%は怪訝そうにあなたを見つめている…
+								ELSE
+									PRINTFORMW %CALLNAME:TARGET%はホッとした表情をしている…
+								ENDIF
+							ENDIF
+						CASE 2,3
+							IF TALENT:TARGET:恋慕
+								PRINTFORMW 行為を中断され、%CALLNAME:TARGET%は不安そうにあなたを見つめている…
+							ELSE
+								PRINTFORMW 絶頂前に行為を中断された%CALLNAME:TARGET%は不満そうだ…
+							ENDIF
+						CASEELSE
+							PRINTFORMW 媚肉が別れを惜しむようにゴム越しのペニスに絡みついてきた
+							PRINTFORMW 絶頂前にお預けを食らった%CALLNAME:TARGET%は、縋るような表情であなたを見つめている…
+					ENDSELECT
+				ENDIF
+			ENDIF
+		ELSE
+			IF STRCOUNT(COM26_MESSAGE_FLAG, "VAGINAL_LOAD_LEAK")
+				SELECTCASE ABL:TARGET:Ｖ感覚
+					CASE 0,1
+						PRINTFORML 挿入前の大きさに戻った%CALLNAME:TARGET%の膣口から
+					CASE 2,3
+						IF TALENT:MASTER:形状 == 1 || TALENT:MASTER:形状 == 2
+							PRINTFORML 別れを惜しむ%CALLNAME:TARGET%の膣口から
+						ELSE
+							PRINTFORML ぽっかりと開いた%CALLNAME:TARGET%の膣口から
+						ENDIF
+					CASEELSE
+						PRINTFORML 引き抜かれる雄槍に媚肉が縋り付き、ぶちゅんと下品な音を立てた%CALLNAME:TARGET%の膣口から
+				ENDSELECT
+				IF STRCOUNT(COM26_MESSAGE_FLAG, "VAGINAL_LARGE_LOAD_LEAK")
+					PRINTFORMW 膣内に吐き出された大量の精液が逆流してきた…
+					IF ABL:TARGET:精液中毒 >= 5
+						PRINTFORMW %CALLNAME:TARGET%はもったいないと言わんばかりに、溢れた精液を指で拭って舐め取っている…
+					ELSEIF ABL:TARGET:精液中毒 >= 3 && TALENT:TARGET:恋慕
+						PRINTFORMW %CALLNAME:TARGET%は愛おしそうに、溢れた精液を指で拭って舐め取っている…
+					ENDIF
+				ELSE
+					PRINTFORMW 膣内に吐き出された精液をだらしなく垂れ流している…
+					IF ABL:TARGET:精液中毒 >= 5
+						PRINTFORMW %CALLNAME:TARGET%はもったいないと言わんばかりに、溢れた精液を指で拭って舐め取った…
+					ELSEIF ABL:TARGET:精液中毒 >= 3 && TALENT:TARGET:恋慕
+						PRINTFORMW %CALLNAME:TARGET%は愛おしそうに、溢れた精液を指で拭って舐め取った…
+					ENDIF
+				ENDIF
+			ELSE
+				IF AFTERGLOW_LEVEL(BASE:TARGET:Ｖ絶頂余韻)
+					SELECTCASE ABL:TARGET:Ｖ感覚
+						CASE 0,1,2,3
+							PRINTFORMW %CALLNAME:TARGET%は絶頂の余韻に浸っている…
+						CASEELSE
+							IF CFLAG:TARGET:溜まってる度 / 10 < 20
+								PRINTFORMW 存分に愛された%CALLNAME:TARGET%は、雌の悦びに浸っている…
+							ELSEIF CFLAG:TARGET:溜まってる度 / 10 >= 20
+								SELECTCASE RAND:3
+									CASE 0
+										PRINTFORMW こなれた%CALLNAME:TARGET%の膣口が、まだ満足していないと言わんばかりにペニスに吸い付いてきた…
+									CASE 1
+										PRINTFORMW %CALLNAME:TARGET%の雌穴は、まだまだ物足りないと言うかのように愛液を垂れ流し、ヒクついている…
+									CASE 2
+										PRINTFORMW まだまだ物足りない%CALLNAME:TARGET%は、もっともっとと目で訴えている…
+								ENDSELECT
+							ENDIF
+					ENDSELECT
+				ELSE
+					SELECTCASE ABL:TARGET:Ｖ感覚
+						CASE 0,1
+							IF TALENT:TARGET:恋慕
+								PRINTFORMW 不慣れな%CALLNAME:TARGET%は不安そうにあなたを見つめている…
+							ELSE
+								IF TALENT:MASTER:形状 == 1 || TALENT:MASTER:形状 == 2
+									PRINTFORMW %CALLNAME:TARGET%は怪訝そうにあなたを見つめている…
+								ELSE
+									PRINTFORMW %CALLNAME:TARGET%はホッとした表情をしている…
+								ENDIF
+							ENDIF
+						CASE 2,3
+							IF TALENT:TARGET:恋慕
+								PRINTFORMW 行為を中断され、%CALLNAME:TARGET%は不安そうにあなたを見つめている…
+							ELSE
+								PRINTFORMW 絶頂前に行為を中断された%CALLNAME:TARGET%は不満そうだ…
+							ENDIF
+						CASEELSE
+							PRINTFORML 媚肉が別れを惜しむように生の雄槍に絡みついてきた
+							PRINTFORMW 絶頂前にお預けを食らった%CALLNAME:TARGET%は、縋るような表情であなたを見つめている…
+					ENDSELECT
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+VARSET COM26_MESSAGE_FLAG
+
+;-------------------------------------------------
+;実行判定
+;-------------------------------------------------
+@COM_ABLE26
+SIF !TARGET
+	RETURN 0
+SIF !TFLAG:100
+	RETURN 0
+SIF GLOBAL_COMABLE(26)
+	RETURN RESULT
+SIF TEQUIP:Ｖセックス != PLAYER && TEQUIP:Ａセックス != PLAYER
+	RETURN 0
+
+RETURN 1
