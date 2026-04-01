@@ -4310,7 +4310,7 @@ IF LOCAL
 				ELSEIF TALENT:恋慕
 					PRINTFORML 「料理ですね、では一緒に作ってみましょう！」
 					PRINTFORMW
-						SELECTCASE RAND:5
+						SELECTCASE RAND:(CFLAG:23:2005 == 1 ? 6 # 5)
 							CASE 0
 								IF ABL:MASTER:料理技能 > 4
 									PRINTFORML 「おお、見事な手際……」
@@ -4338,6 +4338,18 @@ IF LOCAL
 							CASE 4
 								PRINTFORML 「盛り付けはこうして……完成です！」
 								PRINTFORMW 「どうです？　見栄えだって大事ですからね」
+							CASE 5
+								PRINTFORMW 「おっ、それはお贈りしたまな板……気に入って下さったんですね！」
+									IF ABL:MASTER:料理技能 > 4 && RAND:2 == 0
+										PRINTFORML 「能書家といえど藁束では名筆には至れないでしょうし、巧者には相応の利器があって然るべきですよ。……うぅむ、そこまで使いこなされているとは」
+										PRINTFORMDW 隣から注がれる尊敬の眼差しを感じつつ、二人で手際よく調理を終えた
+									ELSEIF ABL:MASTER:料理技能 > 1
+										PRINTFORML 「刃当たりの柔らかさはそのまま腕の疲れづらさに繋がります。多少硬い物を遠慮なくザクっといけるのも良いところですよね～」
+										PRINTFORMDW 手元を動かしつつ妖夢と調理器具について談笑した
+									ELSE
+										PRINTFORML 「傷が付きにくいので多少刃が強く当たっても――ああ！？　%CALLNAME:PLAYER%さん、包丁を使う時はもう少し手を丸めた方が……！」
+										PRINTFORMDW 調理を続けながら妖夢から基礎的な知識の手解きを受けた
+									ENDIF
 						ENDSELECT
 				ELSE
 					PRINTFORML 「料理ですか、私もお手伝いしますよ！」
@@ -6754,10 +6766,41 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_605_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF CFLAG:318 == 1 || MARK:23:反発刻印 > 1
+		PRINTFORML 「道端にご用事でしたか。でしたら、心行くまで」
+		PRINTFORMDW 踵を返そうとする妖夢をどうにか引き留めた……
+	ELSEIF GROUPMATCH(TIME:5,5,9,13) && OUTROOF(CFLAG:現在位置)
+		IF TALENT:恋慕
+			PRINTFORML 「普段ならのんびり道中を楽しめる素敵な時間になると確信していますけどっ」
+		ELSE
+			PRINTFORML 「少し歩を緩めるのも散歩の楽しみ方ではありますがっ」
+		ENDIF
+		PRINTFORMW 「さ、流石に今は目的地に急ぐべきでは……！」
+	ELSEIF TALENT:恋慕
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「無性に遠回りをしたくなる、ふと過るそんな情味は大切にしたいものです」
+				PRINTFORMW 「勿論買い出しの時はそんな事も言っていられないので……意外と貴重な機会をいただけたのかもしれませんね」
+			CASE 1
+				PRINTFORML 「たとえ見慣れていたとしても、今なら大抵の景色を満喫できる自負がありますね」
+				PRINTFORMW 「――そ、それは、ほら……隣から常に新鮮な緊張感が……」
+			CASE 2
+				PRINTFORML 「寄り道ですか？　何かご用事が……いえ、特になかったとしても構いませんよ」
+				PRINTFORMW 「こういった事は過程も楽しんでこそでしょうから、のんびり参りましょうか」
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「あれ、どちらに……？」
+				PRINTFORMW 「も、目的地はあちらでは……！」
+			CASE 1
+				PRINTFORML 「はあ……道中にご用事ですか？」
+				PRINTFORMW 「あまり時間をかけては本末転倒だと思うのですが……」
+		ENDSELECT
+	ENDIF
 ENDIF
 RETURN 1
 
@@ -7634,10 +7677,26 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_698_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		PRINTFORML 「……用件なら手短にお願いします」
+		PRINTFORMDW 明らかに歓迎されている雰囲気ではない……
+	ELSEIF FIRSTTIME(SELECTCOM)
+		PRINTFORML 「はあ……私の部屋に興味がおありですか」
+		PRINTFORMW 「目ぼしい物は鉢が幾つかと刀掛けくらいですし、退屈すると思いますよ？」
+		PRINTFORMW 「大それたおもてなしもできませんけど……それでも宜しければご案内します」
+	ELSEIF TALENT:恋慕
+		PRINTFORML 「私の部屋に？　でしたら私がお茶をご用意する番ですね」
+		PRINTDATAW
+			DATAFORM 「ご希望のお茶請けがあれば可能な限りは……あっ、予備が無くても作ってしまえば問題ありませんか」
+			DATAFORM 「物が少ない分寛ぎやすいとは思いますので、気兼ねなくお使い下さい」
+		ENDDATA
+	ELSE
+		PRINTFORML 「えぇ？　構いませんけど……」
+		PRINTFORMW （友人の部屋に寄る……感覚なのかしら？　ちょっと落ち着かないかも……）
+	ENDIF
 ENDIF
 RETURN 1
 ;==================================================
@@ -7657,10 +7716,24 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_699_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
-
+	IF CFLAG:睡眠 || CFLAG:衰弱
+		PRINTFORMDW \@ CFLAG:衰弱 ? 深い # すやすやと \@寝息を立てる妖夢を起こさないよう、%CALLNAME:PLAYER%は静かに部屋を後にした
+	ELSEIF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		PRINTFORMDW 責めるような視線に追い立てられ、%CALLNAME:PLAYER%はすごすごと妖夢の部屋を後にした
+	ELSEIF TALENT:恋慕
+		PRINTFORML 「承知しました。私も目は凝らしておきますが忘れ物にはお気を付け下さい」
+			IF CFLAG:1 > 0 && RAND:2 == 0
+				PRINTFORMW 「……も、もしそれでも何か置いて行かれてしまったら、また取りにいらして下さると……」
+			ELSE
+				PRINTFORMW 「またご用の際は遠慮なくお立ち寄り下さいね？　足休めでも差し支えありませんよ」
+			ENDIF
+	ELSE
+		PRINTFORML 「あ……お帰りになります？」
+		PRINTFORMW （ほっとしたような、残念なような……）
+	ENDIF
 ENDIF
 RETURN 1
 

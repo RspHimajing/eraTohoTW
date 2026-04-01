@@ -1684,7 +1684,7 @@ CASE "依頼実行直前"
 					
 					PRINTFORMDW %CALLNAME:MASTER%は折角なのでその気になった妖夢に幾つか演技指導をしてみる事にした……
 					PRINTFORMW
-						SELECTCASE RAND:4
+						SELECTCASE RAND:(CFLAG:23:2005 == 1 ? 6 # 4)
 							CASE 0
 								PRINTFORMW 「あまりにも棒過ぎる？　こんな台詞に感情移入するなんて無理ですよぉ……」
 							CASE 1
@@ -1692,7 +1692,11 @@ CASE "依頼実行直前"
 							CASE 2
 								PRINTFORMW 「もっと身振り手振りを？　あ、ぅ……な、なら抱きついちゃいますよ！？　いいですねっ！？」
 							CASE 3
-								PRINTFORMW 「声が小さすぎる？　こ、こんなのが周りに聞こえてしまったら、私の体裁が大変な事に……」
+								PRINTFORMW 「声が小さすぎる？　	こ、こんなのが周りに聞こえてしまったら、私の体裁が大変な事に……」
+							CASE 4
+								PRINTFORMW 「ぜ、前回の経験を……！？　綺麗に忘れたくはありますけど、全く覚えていない訳でもないのが……ッ」
+							CASE 5
+								PRINTFORMW 「う、上手くなった……！？　絶対に上達してはいけない類の技術だと思うんですけど……！」
 						ENDSELECT
 					PRINTFORML
 					PRINTFORMDW ……
@@ -1703,7 +1707,7 @@ CASE "依頼実行直前"
 					PRINTFORMDW この数分間の成果はどれほどなのだろうか、%CALLNAME:MASTER%は息を呑んで妖夢の次の一声を待った
 					PRINTFORML
 					PRINTFORMW 「…………」
-						SELECTCASE RAND:6
+						SELECTCASE RAND:(CFLAG:23:2005 == 1 ? 7 # 1)
 							CASE 0
 								PRINTFORMW 「――よ」
 								PRINTFORML
@@ -1715,11 +1719,11 @@ CASE "依頼実行直前"
 							CASE 2
 								PRINTFORMW 「――こ」
 								PRINTFORML
-								CALL HPH_PRINT,@"「これでもいいけどぉ、もうちょっとだけオマケして欲しいかもぉHPH そしたらぁHPH 二時間だけおにーさんとデートしてあげちゃうよぉ？HPH」","W"
+								CALL HPH_PRINT,@"「これでもいいけどぉ、もうちょっとだけオマケして欲しいかもぉHPH そしたらぁHPH 二時間だけおにーさんとデートしてあげちゃうよぉ～？HPH」","W"
 							CASE 3
 								PRINTFORMW 「――わ」
 								PRINTFORML
-								CALL HPH_PRINT,@"「わぁあHPH すごぉーいHPH こぉ～んなに分けてくれるのぉ？HPH 妖夢ぅ、おにーさんのコトだぁーい好きだよHPH」","W"
+								CALL HPH_PRINT,@"「わぁあHPH すごぉーいHPH こぉ～んなに分けてくれるのぉ？HPH 妖夢ぅ、おにーさんのコトだぁーい好きだよぉ～HPH」","W"
 							CASE 4
 								PRINTFORMW 「――や」
 								PRINTFORML
@@ -1728,6 +1732,10 @@ CASE "依頼実行直前"
 								PRINTFORMW 「――こ」
 								PRINTFORML
 								CALL HPH_PRINT,@"「こぉ～んなに分けてくれるなんてぇHPH おにーさん妖夢のコト好きすぎだよぉHPH 妖夢はぁ、おにーさんのコトぉ……あ～んHPH 恥ずかしくて言えなぁ～いHPH」","W"
+							CASE 6
+								PRINTFORMW 「――え」
+								PRINTFORML
+								CALL HPH_PRINT,@"「え～～～？HPH おにーさんかカリスマかなんて選べなぁ～～いHPH どっちが欠けてもカナシイからぁ……次も一緒に会いに来てねぇ～～？HPH」","W"
 						ENDSELECT
 					PRINTFORML
 					PRINTFORMDW ……
@@ -1736,6 +1744,7 @@ CASE "依頼実行直前"
 					PRINTFORMDL 暫し間を置いて、%CALLNAME:MASTER%は無言で深く頷き今度こそ妖夢へカリスマを手渡した
 					PRINTFORMDW これ以上ないほど顔を真っ赤にした涙目の妖夢は、黙ってそれを受け取り小刻みに震えつつ代金を差し出した
 					PRINTFORMDW 半霊は死んだように横たわったまま動かなかった
+					CFLAG:23:2005 = 1
 				;杞憂だろう
 				CASE 1
 					IF CFLAG:23:2005 == 1
@@ -1763,14 +1772,19 @@ CASE "成功報告時"
 	IF CFLAG:23:2002 < 0
 		PRINTFORML 「ありがとうございます%CALLNAME:MASTER%さん！　自分ではあまりカリスマが集まらなくて、本当に助かりますよ」
 		PRINTFORMW （一瞬不穏な気配がした気もするけど、多分気のせいよね……？）
+		;カウントを変更
 		CFLAG:23:2002 = 0
+		CFLAG:23:2006 += 1
+		
 	ELSEIF CFLAG:23:2002 >= 4
 		PRINTFORMW 「…………その」
 		PRINTFORML 「こちらもお渡ししますので、%TEXTR("今の出来事は綺麗に忘れて/ここ数分の記憶を全て失くして/")%いただけると……」
 		PRINTFORMDW 更に懐から20000円を取り出した妖夢は、有無を言わさずそれを%CALLNAME:MASTER%へ手渡した
 		MONEY += 20000
-		;カウントをリセット
+		;カウントを変更
 		CFLAG:23:2002 = 0
+		CFLAG:23:2006 += 1
+		
 	ELSE
 		IF TALENT:恋慕
 			IF CFLAG:23:2002 > 0 && RAND:2 == 0
@@ -1792,6 +1806,7 @@ CASE "成功報告時"
 							MONEY += 20000
 							;カウントを追加
 							CFLAG:23:2002 += 1
+							CFLAG:23:2006 += 1
 							
 							;2段階目
 							IF CFLAG:23:2002 < 3 && MONEY:2 >= 100
@@ -1805,6 +1820,7 @@ CASE "成功報告時"
 											MONEY += 20000
 											;カウントを追加
 											CFLAG:23:2002 += 1
+											CFLAG:23:2006 += 1
 											
 											;3段階目
 											IF CFLAG:23:2002 < 3 && MONEY:2 >= 100
@@ -1820,6 +1836,8 @@ CASE "成功報告時"
 															MONEY += 20000
 															;カウントを追加
 															CFLAG:23:2002 += 1
+															CFLAG:23:2006 += 1
+															
 														CASE 1
 															PRINTFORMW （合計300カリスマ、これだけあれば暫くは大丈夫な筈……多分、恐らく、きっと……）
 													ENDSELECT
@@ -1838,9 +1856,237 @@ CASE "成功報告時"
 			ELSE
 				PRINTFORMW 「……えﾞ。使い道は……た、大切には使いますので！　そこは%TEXTR("間違いありません/肝に銘じています/")%ので！」
 			ENDIF
-			
 			;カウントを追加
 			CFLAG:23:2002 += 1
+			CFLAG:23:2006 += 1
+			
+			IF MARK:23:反発刻印 == 0
+				IF CFLAG:23:2006 > 9 && CFLAG:23:2007 > 2
+					PRINTFORMW
+					PRINTFORML 「%CALLNAME:PLAYER%さん、少々お時間をいただけますか？」
+					PRINTFORMDW カリスマの受け渡しを終えた%CALLNAME:PLAYER%へ妖夢が声をかけてきた
+					PRINTFORML
+						IF CFLAG:23:2007 > 3
+							PRINTFORML 「いつも交換に応じていただきありがとうございます。心地好い善意には報いたくなるのが道理というもの……」
+							PRINTFORMDW いつの間にか妖夢の隣には巨大な風呂敷包みを載せた半霊が待機している
+							PRINTFORMDW どうやら彼女はまた“お裾分け”を持ってきてくれたらしい
+							PRINTFORML
+							PRINTFORML 「ふふ……はい、今回もお裾分けをご用意しました」
+							PRINTFORMW 「決して惰性や義務感で準備している訳ではありませんよ？　それだけ私が感謝しているのだとお思い下さい」
+							PRINTFORML
+							PRINTFORMDL こちらも返礼が欲しくて続けている訳ではないが、成程。彼女の言は全く以てその通りだ
+							PRINTFORMDW 心地好い善意には報いたくなるのが道理なのだ
+							PRINTFORML
+							PRINTFORML 「そう感じていただけたのなら、これを調えた甲斐は十分すぎるほどありましたね」
+							PRINTFORMW 「すぐに包みを開きますので少々お待ちを……」
+							PRINTFORML
+							PRINTFORMDL 妖夢も半霊も体勢を崩す気配は無いものの、荷物の巨大さ故に視界の確保にはやや手間取っているようだ
+							PRINTFORMDW %CALLNAME:PLAYER%は設置作業を手伝った後、風呂敷包みの中身を拝見する事にした
+						ELSE
+							PRINTFORML 「以前まな板をお贈りした時からまた随分カリスマを交換していただけましたよね」
+							PRINTFORMDW 彼女の背後から巨大な風呂敷包みを載せてやってくる半霊もあれば、もうこの後の流れは予測できる
+							PRINTFORMDW 既に名工のまな板を三つも譲られている手前、これ以上代金とは別の謝礼を貰い受けるのは気が引ける……
+							PRINTFORML
+							PRINTFORMW 「いやいや……あれらは紛れもない傑作と保証しますけど、あくまで安く購えたのでお譲りできたんですよ」
+							PRINTFORML 「先に包丁をお贈りする案もあったのですが……金物の材料を調達するとなると採掘に行かなければなりませんので」
+							PRINTFORMW 「私情で定期的に高価な品ばかりやり取りするような関係では、互いに息が詰まってしまいますからね」
+							PRINTFORML
+							PRINTFORMDL 難なく妖夢に抱えられた包みが慎重に降ろされ、解かれた結び目から中身の全容が露わになる
+							PRINTFORMDW これは……大量の食材だろうか？
+							PRINTFORML
+							PRINTFORML 「ですので今回ご用意したこちらの品々は、いずれも買い出しの際におまけしてもらえて余剰が出た分なんです」
+							PRINTFORMW 「いわばお裾分けのお裾分け。お中元かお歳暮程度に考えて……ささ、気軽にお選び下さい」
+							PRINTFORML
+							PRINTFORMDL 白玉楼の主を考えると果たして余剰分があるのかは疑問だが、そういう事情であればこちらも然程気負わずにいられる
+							PRINTFORMDW そう思い直した%CALLNAME:PLAYER%は妖夢の広げた巨大な風呂敷包みの中身を検めてみる事にした
+							;カウントを追加
+							CFLAG:23:2007 += 1
+						
+						ENDIF
+					PRINTFORML
+					CALL ASK_M("高級食材×5", 1,"上質食材×10", 1,"甘味材×10", 1,"チョコレート×10", 1)
+					SELECTCASE RESULT
+						CASE 0
+							PRINTFORML 「こちらの食材をご所望ですね。可能な限り質の良い物を選び出したつもりですよ」
+							PRINTFORMW 「しかし“高級”と銘打てる物はやはりそこまで余っていなくて……若干少なくはありますが、それでも宜しければ」
+							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、選んだ食材を受け取った
+							CALL GET_ITEM("高級食材", 5, 1)
+						CASE 1
+							PRINTFORML 「そちらの食材をご所望ですね。なるべく質の良い物を選び出したつもりですよ」
+							PRINTFORMW 「量と質の兼ね合いは厨を預かる者の永遠の課題……材料を問わず絶品に仕上げられる腕を目指したいですね」
+							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、選んだ食材を受け取った
+							CALL GET_ITEM("上質食材", 10, 1)
+						CASE 2
+							PRINTFORML 「甘味の材料をご所望ですね。こちらにもある程度纏めた物をご用意していますよ」
+							PRINTFORMW 「和に洋にとかなり節操の無い内容なので、用途に合わせた材料を選んでお使い下さい」
+							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、選んだ食材を受け取った
+							CALL GET_ITEM("甘味材", 10, 1)
+						CASE 3
+							PRINTFORML 「おや、チョコをご所望ですか。屋敷だと幽々子様以外はあまり口にしないお菓子なんですよ」
+							PRINTFORMW 「珍しい物には違いないんですけど持て余している事が多くて……引き取って活用して下さるならチョコ側も本望でしょう」
+							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、チョコの束を受領した
+							CALL GET_ITEM("チョコレート", 10, 1)
+					ENDSELECT
+					WAIT
+					PRINTFORML
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML 「何かを贈る事だけが謝意の伝え方でないのは確と心得ています。しかし何かを贈る事で、目に見える形の謝意を示せるのもまた事実」
+							PRINTFORMW 「親しき仲だからこそお互いに礼を疎かにせず、より睦まじい関係を続けていきたいですね」
+						CASE 1
+							PRINTFORML 「%CALLNAME:PLAYER%さんからするとあまり実感はないかもしれませんが、私としては纏まったカリスマを交換していただけるのはなかなか得難い機会なんです」
+							PRINTFORMW 「きっとまたお礼がしたくなってしまうので、その時は笑って受け取ってやって下さいね？」
+					ENDSELECT
+					PRINTFORML
+					;カウントをリセット
+					CFLAG:23:2006 = 0
+					
+				ELSEIF CFLAG:23:2006 > 59 && CFLAG:23:2007 > 1
+					PRINTFORMW
+					PRINTFORML 「%CALLNAME:PLAYER%さん、宜しければこちらを」
+					PRINTFORMDW 受け取ったカリスマを丁寧に懐にしまった妖夢が、次に%CALLNAME:PLAYER%へ幅のある包みを差し出してきた
+					PRINTFORMDL 些か唐突で面食らったものの、思い返すとこの光景には既視感がある
+					PRINTFORMDW 予想が正しければこれの中身は恐らく――
+					PRINTFORML
+					PRINTFORML 「ええ、お察しの通りです。もう三度目ともなると前置きは鬱陶しいかと思いまして……」
+					PRINTFORMW 「最近まな板を安く仕立ててもらえる好機が巡ってきましたので、お伝えしていた通り持参した次第です」
+					PRINTFORML
+					PRINTFORMDL 多少前置きがあろうが、厚意で進物を用意してくれた相手を無碍にするほど非道なつもりはない
+					PRINTFORMDW 苦笑しながら妖夢が包みを解くと、そこには想像通り見覚えのある美しいまな板が鎮座している
+					PRINTFORMDW ……“見覚えがある”と感じさせる仕上がりは名匠の腕が成せる技巧か
+					PRINTFORML
+					PRINTFORML 「いやぁ、こちらとしても気持ちよく区切りを付けられたと申しましょうか……しっかり三つご用意しきれたので達成感がありますね」
+					PRINTFORMW 「流石にこれ以上お贈りしても厨の肥やしになってしまいますので、今お使いの物が駄目になってしまったらまたご相談下さい」
+						IF ABL:MASTER:料理技能 > 3
+							PRINTFORMDW これほどのまな板が三つもあれば、懐石料理とコース料理とスイーツビュッフェを同時に用意しなければならないような事態にも対応できるだろう
+							PRINTFORML
+							PRINTFORML 「ほほう、頼もしい限りですね……どれほど腕が立とうとそこまで言い切れる料理人はそういませんよ」
+							PRINTFORMW 「幽々子様がその気になれば実現する可能性は大いにありますので、準備が必要になったら真っ先に声をかけさせていただきますね？」
+							PRINTFORML
+							PRINTFORMDW 口調こそ冗談めいているが妖夢の目は微塵も笑っていない。墓穴を掘ってしまったかもしれない……
+							PRINTFORMD 若干の後悔と共に
+						ELSE
+							PRINTFORMDW 妖夢から最初に贈られた物ですら未だガタがくる気配も無い。現状でも十分持て余してしまっているのではないだろうか
+							PRINTFORML
+							PRINTFORML 「ふふん……%CALLNAME:PLAYER%さん、確かに普段の調理でまな板三つが過剰なのは間違いありません」
+							PRINTFORMW 「ですが例えばそれぞれに肉用、魚用、野菜用と役割を与えてみるとどうでしょう？」
+							PRINTFORMW 「主役にする食材によって使い分けるだけでも、衛生面での心配をずっと抑える事ができますよ！」
+							PRINTFORML
+							PRINTFORMDW 力説されてみるとその通りかもしれない。認識を改めた%CALLNAME:PLAYER%にはまな板とは三つ一組であるべきと思えてきた
+						ENDIF
+					PRINTFORMDW %CALLNAME:PLAYER%は妖夢に篤く感謝を述べ、イチョウのまな板を受け取った
+					CALL GET_ITEM("イチョウのまな板", 1, 2)
+					PRINTFORML
+					PRINTFORML 「何かを贈る事だけが謝意の伝え方でないのは確と心得ています。しかし何かを贈る事で、目に見える形の謝意を示せるのもまた事実」
+					PRINTFORMW 「親しき仲だからこそお互いに礼を疎かにせず、より睦まじい関係を続けていきたいですね」
+					PRINTFORML
+					;カウントを変更
+					CFLAG:23:2006 = 0
+					CFLAG:23:2007 += 1
+					
+				ELSEIF CFLAG:23:2006 > 39 && CFLAG:23:2007 > 0
+					PRINTFORMW
+					PRINTFORML 「%CALLNAME:PLAYER%さん、少々お時間をいただけますか？」
+					PRINTFORMDW カリスマの受け渡しを終えた%CALLNAME:PLAYER%へ妖夢が声をかけてくる
+					PRINTFORMDW やはりもう少し交換に応じた方が良かったのだろうか
+					PRINTFORML
+					PRINTFORMW 「い、いえっ！　今日のところは一先ず大丈夫ですので……」
+					PRINTFORML 「以前まな板をお贈りした事がありましたよね。その時お世話になった家具屋へ、度々屋敷の調度品を見に行くようになったんです」
+					PRINTFORMW 「先日また材料を持参すれば格安で道具を作ると、店主の方から持ちかけられたんですよ」
+					PRINTFORML
+					PRINTFORMDL 件の老店主はかなりの頑固者だという話だった。だとすれば妖夢は想像以上に気に入られたのだろう
+					PRINTFORMDW 或いは製材の手間が要るとはいえ、材料を丸ごと持ち込んでくる気骨が認められたのかもしれない
+					PRINTFORML
+					PRINTFORML 「気が変わる前に何か依頼しようと屋敷の備品を確認したところですね……」
+					PRINTFORMDW そこで%CALLNAME:PLAYER%の前へ幅のある包みを載せた半霊が漂ってきた。全く同じではないものの、この光景には見覚えがある……
+					PRINTFORML
+					PRINTFORML 「まな板の予備が欲しい状況だったので、再びイチョウの木を斬って持って行ったんです。そうしたら厚意で一つおまけしてもらえまして」
+					PRINTFORMDW 妖夢が包みを解くと、そこには既存の物と遜色なく仕上げられた木製のまな板が収められていた
+					PRINTFORML
+					PRINTFORML 「今回はお裾分けという形になってしまいますけど、宜しければ前のまな板と合わせてお使いいただければと思います」
+					PRINTFORMW 「あれからも随分カリスマの交換や他の事でも良くしていただけていますので……どうか遠慮なく」
+						IF ABL:MASTER:料理技能 > 3
+							PRINTFORMDW 嘗て譲られたまな板は手入れの甲斐あって十全の状態だ。今回の物も含めれば手のかかる料理を作る際に重宝してくれるだろう
+							PRINTFORML
+							PRINTFORML 「流石は%CALLNAME:PLAYER%さんですね、まな板を複数使う利点など当然ご存じでしたか。釈迦に説法をするところでしたよ」
+							PRINTFORMW 「良い主に使われるなら道具も冥利に尽きましょう、存分に活かしてあげて下さい！」
+						ELSE
+							PRINTFORMDW 良い品自体は嬉しいものの、嘗て譲られたまな板は未だ健在だ。予備として持っておけばいいのだろうか
+							PRINTFORML
+							PRINTFORML 「確かにまな板は一つでも料理は可能ですけど、複数あると調理の過程はより円滑にできますよ」
+							PRINTFORMW 「例えば肉を切るのに用いた物は、一度綺麗にしなければ他の種類の食材には使いづらいですよね？」
+							PRINTFORMW 「しかし予め別のまな板を用意しておけば、その工程を挟まずに調理を続けられるんです！」
+							PRINTFORML
+							PRINTFORMDW 力説されてみるとその通りかもしれない。認識を改めた%CALLNAME:PLAYER%には目の前の贈り物がより輝いて見えてきた
+						ENDIF
+					PRINTFORMDW %CALLNAME:PLAYER%は妖夢に篤く感謝を述べ、イチョウのまな板を受け取った
+					CALL GET_ITEM("イチョウのまな板", 1, 2)
+					PRINTFORML
+					PRINTFORML 「個人的には一度の調理でまな板は三つあれば不足無く使い分けが効くと思っています」
+					PRINTFORMW 「次の機会があればもう一つお贈りできると――で、ですから今回はあくまでお裾分けなので、屋敷の分はお渡しできないんですよ！」
+					PRINTFORML
+					;カウントを追加
+					CFLAG:23:2007 += 1
+					
+				ELSEIF CFLAG:23:2006 > 19
+					PRINTFORMW
+					PRINTFORML 「……あっ！　大切な事を忘れるところでした……！」
+					PRINTFORMDW 受け取ったカリスマを丁寧に懐にしまった直後、はっと顔を上げた妖夢が半霊にぶら下がっていた風呂敷包みを解き始めた
+					PRINTFORML
+					PRINTFORML 「以前からこうして\@ CFLAG:23:2005 == 1 ? ……こ、快く # 快く \@カリスマの交換に応じて下さる%CALLNAME:PLAYER%さんへ、返礼をお渡しできればと準備してきたんですよ」
+					PRINTFORMDL 確かに%CALLNAME:PLAYER%は妖夢にカリスマを渡しているが、その代金をしっかりと彼女から受け取ってもいる
+					PRINTFORMDW 筋が通った取引をしているにも拘らず、追加の謝礼など貰ってしまって良いのだろうか
+					PRINTFORML
+					PRINTFORML 「あ～……確かに仰る通りなのですが、これは私の気持ちの問題ですね」
+					PRINTFORMW 「カリスマ以外にも良くしていただいているのに、感謝を一度も形にできないのは流石に心苦しいと申しますか……」
+					PRINTFORML
+					PRINTFORMDL 妖夢は苦笑しているものの、それだけ慕ってくれているのであれば当然悪い気などしない
+					PRINTFORMDW 一先ずの納得を得た%CALLNAME:PLAYER%の関心は、次に彼女が持参したというお礼の品へと移る
+					PRINTFORML
+					PRINTFORML 「初めは食材か茶菓子の詰め合わせをと考えていたんです」
+					PRINTFORMW 「しかし折角なら手元に残って長く使える物にした方が良いのではと、暫く色々探していたんですよね」
+					PRINTFORML
+					PRINTFORMDL 経緯を語りつつ妖夢が取り出したのは、更に丁重に梱包された幅のある包みだった
+					PRINTFORMDW 程なくそれは怪訝そうに眺める%CALLNAME:PLAYER%へと恭しく差し出される
+					PRINTFORML
+					PRINTFORMW 「そして先日厨の備品を買い足しに行った時、遂にこれだという物を見付けたんですよ！」
+					PRINTFORMDL 確認を込めた目配せに妖夢が首肯で答える
+					PRINTFORMDW ゆっくりと包みを開いてみると、中に収められている洗練された造りの木製の板が露わになった
+					PRINTFORML
+					PRINTFORML 「評判の老舗で仕立てたイチョウのまな板です！　老店主が頑固なのも有名で依頼には苦労しましたけど……」
+					PRINTFORMW 「調理においてまな板は土台そのもの。質が良くなればきっとそれを実感していただきやすいと考えた次第です」
+					PRINTFORML
+						IF ABL:MASTER:料理技能 > 4
+							PRINTFORMDL 料理に精通している%CALLNAME:PLAYER%は眼下のまな板の滑らかな木肌を一目見ただけで、それが芸術の域にある傑作と確信した
+							PRINTFORMDW これほど精密に切り出され、丹念に磨かれたまな板は扱った経験が無い……
+						ELSEIF ABL:MASTER:料理技能 > 1
+							PRINTFORMDW 無意識に眼下のまな板に指を滑らせた%CALLNAME:PLAYER%はその触り心地に驚愕を隠せなかった。これは相当な逸品に違いない……
+						ELSE
+							PRINTFORMDW 調理に対して然程興味の無い%CALLNAME:PLAYER%でさえ、漂う高級感で眼下のこれにかなり値打ちがあると察せるほどの出来栄えだ……
+						ENDIF
+					PRINTFORMDW %CALLNAME:PLAYER%は妖夢に篤く感謝を述べつつ、若干萎縮しながらどれぐらい値が張ったのか訊ねてみた
+					PRINTFORML
+					PRINTFORML 「――いえ、代金については本当に気になさらないで下さい。材料のイチョウを山で斬って持って行ったら随分負けてもらえたんですよ」
+					PRINTFORMDW 顔に出やすい妖夢の口元が引き攣っていないので、どうやら安く買い付けたというのは方便ではないようだ
+					PRINTFORMDW 胸を撫で下ろした%CALLNAME:PLAYER%は改めて妖夢へ礼を告げ、イチョウのまな板を手に取った
+					CALL GET_ITEM("イチョウのまな板", 1,2)
+					PRINTFORM 「喜んでいただけたなら何よりですよ！　
+						IF ABL:MASTER:料理技能 > 4
+							PRINTFORMW %CALLNAME:PLAYER%さんほどの料理人が使うのであれば、些細な食材の質など問題にならないかもしれませんね」
+						ELSEIF ABL:MASTER:料理技能 > 1
+							PRINTFORMW 道具の品質が意欲に繋がるかは人それぞれですけど、%CALLNAME:PLAYER%さんの研鑽の一助になれば幸いです」
+						ELSE
+							PRINTFORMW これを機に料理に興味を持っていただければ、私としても嬉しいですからね」
+						ENDIF
+					PRINTFORML
+					PRINTFORML 「ただイチョウ製のまな板と長く付き合うには手入れがとても重要でして、使った後はなるべく早く洗う意識を――」
+					PRINTFORMDW その後まな板の手入れについて妖夢から幾つか教習を受けた……ありがたく使わせてもらおう
+					PRINTFORML
+					;カウントを追加
+					CFLAG:23:2007 += 1
+					
+				ENDIF
+			ENDIF
 		ELSE
 			PRINTFORML 「ありがとうございました！　%CALLNAME:MASTER%さんに相談して良かったです」
 			PRINTFORMW 「……えﾞ。な、何に使うかは……あ、あはは……」
