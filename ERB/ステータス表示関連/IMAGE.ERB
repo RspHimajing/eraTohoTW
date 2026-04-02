@@ -11,7 +11,7 @@
 #DIM iPrintStart = 1		;描画を開始するTARGET配列番号
 #DIM 最大レイヤー数
 #DIM CHARA
-#DIM CHARATRANS
+#DIM SPRITE_CHARA
 #DIM DYNAMIC 縦位置 = 0
 #DIMS DYNAMIC IMAGE_TITLE
 #DIMS L_EFFECTNAME ;画像特殊効果パッチ：画像にかける処理を記録
@@ -121,10 +121,10 @@ HTML_PRINT sPrint_Text
 FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 	CHARA = ターゲット:LOCAL
 	
-	;変化中のキャラならCHARATRANSに変化先のキャラ番号をセット
-	CHARATRANS = ターゲット:LOCAL
+	;変化中のキャラならSPRITE_CHARAに変化先のキャラ番号をセット
+	SPRITE_CHARA = ターゲット:LOCAL
 	SIF CFLAG:CHARA:変化先 > 0
-		CHARATRANS = CFLAG:CHARA:変化先
+		SPRITE_CHARA = CFLAG:CHARA:変化先
 		
 	SIF !CHARA
 		BREAK
@@ -138,91 +138,25 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 	
 	IMAGE_TITLE '= @"%CALLNAME:CHARA%"
 
-	;変化中処理 対象キャラは自身の状態をもとに変化先キャラの画像リソースを取得
-	IF CFLAG:CHARA:変化先 > 0
-		;基本画像　表示形式_服装_表情_キャラ番号_差分 (RESULTS:0に格納、RESULTS:1にマウスオーバー画像格納)
-		CALL GET_BASE_RESOURCE_TRANS(CHARA,CHARATRANS)
-		;リソースが見つからない場合は通常服状態の通常顔に切り替え
-		RESULTS:2 = %RESULTS:0%
-		IF !RESULT
-			RESULTS:0 = %GET_BASESTYLE_TRANS(CHARA,CHARATRANS)%_服_通常_{CHARATRANS}
-			RESULTS:1 =
-		ENDIF
-
-		VARSET L_EFFECTNAME
-		;縁取りパッチ：夜間効果あり、特定時間内(19:00～4:59)かつ屋外なら画像を薄暗くする
-		IF 画像特殊効果_夜間効果
-			IF INRANGE(TIME , 1140 , 1439) || INRANGE(TIME , 0 , 299)
-				SIF OUTROOF(CFLAG:MASTER:現在位置)
-					L_EFFECTNAME '= ADD_EFFECT_WORD(L_EFFECTNAME , EFFNAME_夜)
-			ENDIF
-		ENDIF
-		;縁取りパッチ：縁取りありなら画像を縁取りしたものに差し替え
-		IF 画像特殊効果_縁取り
-			L_EFFECTNAME '= ADD_EFFECT_WORD(L_EFFECTNAME , EFFNAME_縁取り)
-		ENDIF
-
-		IF STRLENS(L_EFFECTNAME)
-			RESULTS:0 '= PICTURE_EFFECT(RESULTS:0 , L_EFFECTNAME , CHARA)
-			SIF STRLENS(RESULTS:1)
-				RESULTS:1 '= PICTURE_EFFECT(RESULTS:1 , L_EFFECTNAME , CHARA)
-		ENDIF
-
-		;時間停止時はマウスオーバー画像を表示しない
-		SIF FLAG:時間停止
-			RESULTS:1 =
-
-		[IF_DEBUG]
-			IMAGE_TITLE '= @"%CALLNAME:CHARA%<br>%RESULTS:0%<br>%RESULTS:1%"
-		[ENDIF]
-
-		;0番レイヤーに基本画像をセット
-		CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", IMAGE_TITLE, RESULTS:1)
-
-		;エフェクト画像　表示形式_エフェクト_キャラ番号_差分 (RESULTS配列に格納、RESULTにエフェクト数格納)
-		CALL GET_EFFECT_RESOURCE_TRANS(CHARA,CHARATRANS)
-	ELSE
-		;基本画像　表示形式_服装_表情_キャラ番号_差分 (RESULTS:0に格納、RESULTS:1にマウスオーバー画像格納)
-		CALL GET_BASE_RESOURCE(CHARA)
-		;リソースが見つからない場合は通常服状態の通常顔に切り替え
-		IF !RESULT
-			RESULTS:0 = %GET_BASESTYLE(CHARA)%_服_通常_{CHARA}
-			RESULTS:1 =
-		ENDIF
-
-		;縁取りパッチ：夜間効果あり、特定時間内(19:00～4:59)かつ屋外なら画像を薄暗くする
-		VARSET L_EFFECTNAME
-		IF 画像特殊効果_夜間効果
-			IF INRANGE(TIME , 1140 , 1439) || INRANGE(TIME , 0 , 299)
-				SIF OUTROOF(CFLAG:MASTER:現在位置)
-					L_EFFECTNAME '= ADD_EFFECT_WORD(L_EFFECTNAME , EFFNAME_夜)
-			ENDIF
-		ENDIF
-		;縁取りパッチ：縁取りありなら画像を縁取りしたものに差し替え
-		IF 画像特殊効果_縁取り
-			L_EFFECTNAME '= ADD_EFFECT_WORD(L_EFFECTNAME , EFFNAME_縁取り)
-		ENDIF
-
-		IF STRLENS(L_EFFECTNAME)
-			RESULTS:0 '= PICTURE_EFFECT(RESULTS:0 , L_EFFECTNAME , CHARA)
-			SIF STRLENS(RESULTS:1)
-				RESULTS:1 '= PICTURE_EFFECT(RESULTS:1 , L_EFFECTNAME , CHARA)
-		ENDIF
-
-		;時間停止時はマウスオーバー画像を表示しない
-		SIF FLAG:時間停止
-			RESULTS:1 =
-
-		[IF_DEBUG]
-			IMAGE_TITLE '= @"%CALLNAME:CHARA%<br>%RESULTS:0%<br>%RESULTS:1%"
-		[ENDIF]
-
-		;0番レイヤーに基本画像をセット
-		CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", IMAGE_TITLE, RESULTS:1)
-
-		;エフェクト画像　表示形式_エフェクト_キャラ番号_差分 (RESULTS配列に格納、RESULTにエフェクト数格納)
-		CALL GET_EFFECT_RESOURCE(CHARA)
+	;基本画像　表示形式_服装_表情_キャラ番号_差分 (RESULTS:0に格納、RESULTS:1にマウスオーバー画像格納)
+	CALL GET_BASE_RESOURCE(CHARA,,,,,, SPRITE_CHARA)
+	IF !RESULT
+		RESULTS:0 = %GET_BASESTYLE(CHARA,, SPRITE_CHARA)%_服_通常_{SPRITE_CHARA}
+		RESULTS:1 =
 	ENDIF
+
+	;apply night/border picture effects to base image
+	CALL APPLY_INDOMAN_IMAGE_EFFECTS(CHARA)
+
+	[IF_DEBUG]
+		IMAGE_TITLE '= @"%CALLNAME:CHARA%<br>%RESULTS:0%<br>%RESULTS:1%"
+	[ENDIF]
+
+	;0番レイヤーに基本画像をセット
+	CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", IMAGE_TITLE, RESULTS:1)
+
+	;エフェクト画像　表示形式_エフェクト_キャラ番号_差分 (RESULTS配列に格納、RESULTにエフェクト数格納)
+	CALL GET_EFFECT_RESOURCE(CHARA,,,,, SPRITE_CHARA)
 
 	LOCAL:3 = RESULT ;EagloV's alt images
 	;最大レイヤー数 < RESULT の場合、これまでのターゲットに超過したレイヤー分のダミーをセット
@@ -289,12 +223,12 @@ IF FLAG:画像表示設定
 	sPrint_Text += @"　<button value='3109' title='現在：\@FLAG:追加エフェクト?ON#OFF\@'>"
 	sPrint_Text += @"エフェクト[\@FLAG:追加エフェクト?ON#OFF\@]</button>"
 	;変化中キャラは差分管理を相手依存に
-	CHARATRANS = TARGET
+	SPRITE_CHARA = TARGET
 	SIF CFLAG:TARGET:変化先
-		CHARATRANS = CFLAG:TARGET:変化先
-	IF CFLAG:CHARATRANS:別顔有 || CFLAG:CHARATRANS:別立ち有
-		sPrint_Text += @"　<button value='3110' title='現在：\@CFLAG:CHARATRANS:差し替え適用?ON#OFF\@'>"
-		sPrint_Text += @"差分[\@CFLAG:CHARATRANS:差し替え適用?ON({CFLAG:CHARATRANS:差し替え適用})#OFF\@]　</button>"
+		SPRITE_CHARA = CFLAG:TARGET:変化先
+	IF CFLAG:SPRITE_CHARA:別顔有 || CFLAG:SPRITE_CHARA:別立ち有
+		sPrint_Text += @"　<button value='3110' title='現在：\@CFLAG:SPRITE_CHARA:差し替え適用?ON#OFF\@'>"
+		sPrint_Text += @"差分[\@CFLAG:SPRITE_CHARA:差し替え適用?ON({CFLAG:SPRITE_CHARA:差し替え適用})#OFF\@]　</button>"
 	ENDIF
 	sPrint_Text += "<br>"
 
@@ -524,23 +458,27 @@ FLAG:現在TARGETのみ顔絵 = 変数保存
 ;		引数を省略または空文字入力で現在のステータスから自動決定
 ;	リソースがあれば1を返却、無ければ0を返却
 ;=========================================================
-@GET_BASE_RESOURCE(CHARA, 表示形式 = "", 服装 = "", 表情 = "", 表情_マウスオーバー = "", 差分 = "")
+@GET_BASE_RESOURCE(CHARA, 表示形式 = "", 服装 = "", 表情 = "", 表情_マウスオーバー = "", 差分 = "", SPRITE_CHARA = -1)
 #DIM CHARA
 #DIMS 表示形式
 #DIMS 服装
 #DIMS 表情
 #DIMS 表情_マウスオーバー
 #DIMS 差分
+#DIM SPRITE_CHARA
 #DIMS 乳型 = "絶壁", "貧乳", "並乳", "巨乳", "爆乳"
 #DIM CHARA_CSV_乳型
 #DIM LOOP_乳型
 RESULT = 0
 
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
+
 ;EagloV's alt images
 VARSET RESULTS
-TRYCCALLFORM SPECIAL_BASE_IMAGE_{CHARA}
+TRYCCALLFORM SPECIAL_BASE_IMAGE_{SPRITE_CHARA}
 IF RESULTS != ""
-	TRYCCALLFORM %RESULTS%_GET_BASE_RESOURCE(CHARA, 服装, 表情)
+	TRYCCALLFORM %RESULTS%_GET_BASE_RESOURCE(SPRITE_CHARA, 服装, 表情)
 	CATCH
 		VARSET RESULTS
 	ENDCATCH
@@ -550,11 +488,11 @@ CATCH
 ENDCATCH
 
 ;表示形式
-表示形式 = %GET_BASESTYLE(CHARA, 表示形式)%
+表示形式 = %GET_BASESTYLE(CHARA, 表示形式, SPRITE_CHARA)%
 ;差分
 IF 差分 == ""
 	RESULTS:2 = %表情%
-	CALL IMAGE_CHARA_OVERRIDE("差分", CHARA)
+	CALL IMAGE_CHARA_OVERRIDE("差分", SPRITE_CHARA,,,CHARA)
 	IF RESULT:1
         差分 = %RESULTS%
 	ENDIF
@@ -567,7 +505,7 @@ IF 服装 == ""
     ELSE
         服装 = 服
     ENDIF
-	CALL IMAGE_CHARA_OVERRIDE("特殊服装", CHARA)
+	CALL IMAGE_CHARA_OVERRIDE("特殊服装", SPRITE_CHARA,,,CHARA)
 	IF RESULT:1
 		服装 += RESULTS
 	ENDIF
@@ -582,9 +520,9 @@ IF FLAG:巨乳差分表示
 		LOOP_乳型 = MAX(-2, LOOP_乳型)
 		LOOP_乳型 = MIN(2, LOOP_乳型)
 	
-		CALL GET表情体形完整(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳型:(LOOP_乳型+2))
+		CALL GET表情体形完整(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳型:(LOOP_乳型+2), SPRITE_CHARA)
 		SIF !RESULT
-			CALL GET表情体形拆分组合(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳型:(LOOP_乳型+2))
+			CALL GET表情体形拆分组合(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳型:(LOOP_乳型+2), SPRITE_CHARA)
 		
 		SIF RESULT || LOOP_乳型==CHARA_CSV_乳型
 			BREAK
@@ -600,11 +538,11 @@ ELSE
 ENDIF
 
 IF !RESULT
-	CALL GET表情体形完整(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分)
+	CALL GET表情体形完整(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分,, SPRITE_CHARA)
 ENDIF
 RETURN RESULT
 
-@GET表情体形完整(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量 = "")
+@GET表情体形完整(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量 = "", SPRITE_CHARA = -1)
 #DIM CHARA
 #DIMS 表示形式
 #DIMS 服装
@@ -612,11 +550,15 @@ RETURN RESULT
 #DIMS 表情_マウスオーバー
 #DIMS 差分
 #DIMS 乳量
+#DIM SPRITE_CHARA
 #DIMS TEMP_服装
+
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
 
 TEMP_服装 = %服装%
 服装 = %乳量%%服装%
-CALL IMAGE_CHARA_OVERRIDE("体形", CHARA)
+CALL IMAGE_CHARA_OVERRIDE("体形", SPRITE_CHARA,,,CHARA)
 IF RESULT:1
 	服装 = %RESULTS%%服装%
 	TEMP_服装 = %RESULTS%%TEMP_服装%
@@ -624,7 +566,7 @@ ENDIF
 
 ;表情(RESULTSに格納)
 IF 表情 == ""
-    CALL GET_FACETYPE(CHARA, 表示形式, TEMP_服装, 差分)
+    CALL GET_FACETYPE(CHARA, 表示形式, TEMP_服装, 差分, SPRITE_CHARA)
 ELSE
     RESULTS:0 = %表情%
     RESULTS:1 = %表情%
@@ -633,11 +575,11 @@ SIF 表情_マウスオーバー != ""
     RESULTS:1 = %表情_マウスオーバー%
 ;PRINTFORML 表情「%RESULTS:0%」を確認
 
-RESULTS:0 = %表示形式%_%服装%_%RESULTS:0%_{CHARA}%差分%
-RESULTS:1 = %表示形式%_%服装%_%RESULTS:1%_{CHARA}%差分%
+RESULTS:0 = %表示形式%_%服装%_%RESULTS:0%_{SPRITE_CHARA}%差分%
+RESULTS:1 = %表示形式%_%服装%_%RESULTS:1%_{SPRITE_CHARA}%差分%
 
 ;基本画像のリソースをチェック前に別途合成があるかをチェック
-TRYCCALLFORM IMAGE_EX_I{CHARA}_PREリソースチェック(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
+TRYCCALLFORM IMAGE_EX_I{SPRITE_CHARA}_PREリソースチェック(SPRITE_CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
 CATCH
 ENDCATCH
 ;リソースのチェック 見つからない場合は0を返す
@@ -650,7 +592,7 @@ IF !SPRITECREATED(RESULTS:1)
 ENDIF
 RETURN 1
 
-@GET表情体形拆分组合(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
+@GET表情体形拆分组合(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量, SPRITE_CHARA = -1)
 #DIM GID
 #DIM CHARA
 #DIMS 表示形式
@@ -659,10 +601,14 @@ RETURN 1
 #DIMS 表情_マウスオーバー
 #DIMS 差分
 #DIMS 乳量
+#DIM SPRITE_CHARA
 #DIMS SET_RESOURCE = "BASE巨乳拆分", "マウスオーバー巨乳拆分", "BASE", "マウスオーバー", "BASE巨乳", "マウスオーバー巨乳"
 
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
+
 SET_RESOURCE:4 = %乳量%%服装%
-CALL IMAGE_CHARA_OVERRIDE("体形", CHARA)
+CALL IMAGE_CHARA_OVERRIDE("体形", SPRITE_CHARA,,,CHARA)
 IF RESULT:1
 	服装 = %RESULTS%%服装%
 	SET_RESOURCE:4 = %RESULTS%%SET_RESOURCE:4%
@@ -670,7 +616,7 @@ ENDIF
 
 ;表情(RESULTSに格納)
 IF 表情 == ""
-    CALL GET_FACETYPE(CHARA, 表示形式, 服装, 差分)
+    CALL GET_FACETYPE(CHARA, 表示形式, 服装, 差分, SPRITE_CHARA)
 	SET_RESOURCE:2 = %RESULTS:0%
 	SET_RESOURCE:3 = %RESULTS:1%
 ELSE
@@ -681,31 +627,31 @@ SIF 表情_マウスオーバー != ""
     SET_RESOURCE:3 = %表情_マウスオーバー%
 
 ;get 巨乳拆分
-SET_RESOURCE:0 = %表示形式%_%服装%_%SET_RESOURCE:2%_%乳量%拆分_{CHARA}%差分%
+SET_RESOURCE:0 = %表示形式%_%服装%_%SET_RESOURCE:2%_%乳量%拆分_{SPRITE_CHARA}%差分%
 
-TRYCCALLFORM IMAGE_EX_I{CHARA}_PREリソースチェック(CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
+TRYCCALLFORM IMAGE_EX_I{SPRITE_CHARA}_PREリソースチェック(SPRITE_CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分, 乳量)
 CATCH
 ENDCATCH
 
 IF !SPRITECREATED(SET_RESOURCE:0)
-	SET_RESOURCE:0 = %表示形式%_%服装%_%乳量%拆分_{CHARA}%差分%
+	SET_RESOURCE:0 = %表示形式%_%服装%_%乳量%拆分_{SPRITE_CHARA}%差分%
 	SIF !SPRITECREATED(SET_RESOURCE:0)
 		RETURN 0
 ENDIF
-SET_RESOURCE:1 = %表示形式%_%服装%_%SET_RESOURCE:3%_%乳量%拆分_{CHARA}%差分%
+SET_RESOURCE:1 = %表示形式%_%服装%_%SET_RESOURCE:3%_%乳量%拆分_{SPRITE_CHARA}%差分%
 IF !SPRITECREATED(SET_RESOURCE:1)
-	SET_RESOURCE:1 = %表示形式%_%服装%_%乳量%拆分_{CHARA}%差分%
+	SET_RESOURCE:1 = %表示形式%_%服装%_%乳量%拆分_{SPRITE_CHARA}%差分%
 	SIF !SPRITECREATED(SET_RESOURCE:1)
 		RETURN 0
 ENDIF
 
 ;name of combined image
-SET_RESOURCE:5 = %表示形式%_%SET_RESOURCE:4%_%SET_RESOURCE:3%_{CHARA}%差分%
-SET_RESOURCE:4 = %表示形式%_%SET_RESOURCE:4%_%SET_RESOURCE:2%_{CHARA}%差分%
+SET_RESOURCE:5 = %表示形式%_%SET_RESOURCE:4%_%SET_RESOURCE:3%_{SPRITE_CHARA}%差分%
+SET_RESOURCE:4 = %表示形式%_%SET_RESOURCE:4%_%SET_RESOURCE:2%_{SPRITE_CHARA}%差分%
 
 ;get body
-SET_RESOURCE:2 = %表示形式%_%服装%_%SET_RESOURCE:2%_{CHARA}%差分%
-SET_RESOURCE:3 = %表示形式%_%服装%_%SET_RESOURCE:3%_{CHARA}%差分%
+SET_RESOURCE:2 = %表示形式%_%服装%_%SET_RESOURCE:2%_{SPRITE_CHARA}%差分%
+SET_RESOURCE:3 = %表示形式%_%服装%_%SET_RESOURCE:3%_{SPRITE_CHARA}%差分%
 
 SIF !SPRITECREATED(SET_RESOURCE:2) || !SPRITECREATED(SET_RESOURCE:3)
 	RETURN 0
@@ -727,35 +673,39 @@ RETURN 1
 
 
 ;表示形式を返却する
-@GET_BASESTYLE(CHARA, 表示形式 = "")
+@GET_BASESTYLE(CHARA, 表示形式 = "", SPRITE_CHARA = -1)
 #FUNCTIONS
 #DIM CHARA
 #DIMS 表示形式
+#DIM SPRITE_CHARA
+
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
 
 SIF FLAG:現在TARGETのみ顔絵
 	FLAG:立ち絵種類 = CHARA == TARGET
 	
-LOCAL = CFLAG:CHARA:差し替え適用
+LOCAL = CFLAG:SPRITE_CHARA:差し替え適用
 
-IF 表示形式 == "顔絵" || (FLAG:現在TARGETのみ顔絵 && CHARA == TARGET) || (!FLAG:現在TARGETのみ顔絵 && FLAG:立ち絵種類 && 表示形式=="")
-	SIF CFLAG:CHARA:差し替え適用 > CFLAG:CHARA:別顔有
-		CFLAG:CHARA:差し替え適用 = 0
-	IF CFLAG:CHARA:差し替え適用 && CFLAG:CHARA:別顔有 && HAS_FACE(CHARA)
-		表示形式 = %\@CFLAG:CHARA:差し替え適用 >= 2 ?別顔{CFLAG:CHARA:差し替え適用}#別顔\@%
+IF 表示形式 == "顔絵" || (LOCAL:1 && CHARA == TARGET) || (!LOCAL:1 && FLAG:立ち絵種類 && 表示形式=="")
+	SIF CFLAG:SPRITE_CHARA:差し替え適用 > CFLAG:SPRITE_CHARA:別顔有
+		CFLAG:SPRITE_CHARA:差し替え適用 = 0
+	IF CFLAG:SPRITE_CHARA:差し替え適用 && CFLAG:SPRITE_CHARA:別顔有 && HAS_FACE(SPRITE_CHARA)
+		表示形式 = %\@CFLAG:SPRITE_CHARA:差し替え適用 >= 2 ?別顔{CFLAG:SPRITE_CHARA:差し替え適用}#別顔\@%
 	ELSE
 		表示形式 = 顔絵
 	ENDIF
-ELSEIF 表示形式 == "立ち絵" || (FLAG:現在TARGETのみ顔絵 && CHARA != TARGET) || (!FLAG:現在TARGETのみ顔絵 && !FLAG:立ち絵種類 && 表示形式=="")
-	SIF CFLAG:CHARA:差し替え適用 > CFLAG:CHARA:別立ち有
-		CFLAG:CHARA:差し替え適用 = 0
-	IF CFLAG:CHARA:差し替え適用 && CFLAG:CHARA:別立ち有 && HAS_STANDING(CHARA)
-		表示形式 = %\@CFLAG:CHARA:差し替え適用 >= 2 ?別立ち{CFLAG:CHARA:差し替え適用}#別立ち\@%
+ELSEIF 表示形式 == "立ち絵" || (LOCAL:1 && CHARA != TARGET) || (!LOCAL:1 && !FLAG:立ち絵種類 && 表示形式=="")
+	SIF CFLAG:SPRITE_CHARA:差し替え適用 > CFLAG:SPRITE_CHARA:別立ち有
+		CFLAG:SPRITE_CHARA:差し替え適用 = 0
+	IF CFLAG:SPRITE_CHARA:差し替え適用 && CFLAG:SPRITE_CHARA:別立ち有 && HAS_STANDING(SPRITE_CHARA)
+		表示形式 = %\@CFLAG:SPRITE_CHARA:差し替え適用 >= 2 ?別立ち{CFLAG:SPRITE_CHARA:差し替え適用}#別立ち\@%
 	ELSE
 		表示形式 = 立ち絵
 	ENDIF
 ENDIF
 
-CFLAG:CHARA:差し替え適用 = LOCAL
+CFLAG:SPRITE_CHARA:差し替え適用 = LOCAL
 
 RETURNF 表示形式
 
@@ -778,12 +728,16 @@ RETURNF 0
 ;	表情を現在のステータスから自動決定する
 ;		RETURNS:0 にリソース、RETURNS:1 にマウスオーバーリソースをそれぞれ格納
 ;=========================================================
-@GET_FACETYPE(CHARA, 表示形式, 服装, 差分)
+@GET_FACETYPE(CHARA, 表示形式, 服装, 差分, SPRITE_CHARA = -1)
 #DIM CHARA
 #DIMS 表示形式
 #DIMS 服装
 #DIMS 差分
+#DIM SPRITE_CHARA
 #DIMS TEMP, 2
+
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
 
 IF TALENT:CHARA:機嫌 == -1 || CFLAG:CHARA:ブチギレ
 	RESULTS:0 = 怒り
@@ -834,23 +788,23 @@ CASEELSE
 ENDSELECT
 
 ;表情がなければ通常
-SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:0%_{CHARA}%差分%")
+SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:0%_{SPRITE_CHARA}%差分%")
 	RESULTS:0 = 通常
-SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:1%_{CHARA}%差分%")
+SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:1%_{SPRITE_CHARA}%差分%")
 	RESULTS:1 = 通常
 
 ;発情用
-IF TCVAR:CHARA:発情 && SPRITECREATED(@"%表示形式%_%服装%_発情_{CHARA}%差分%")
+IF TCVAR:CHARA:発情 && SPRITECREATED(@"%表示形式%_%服装%_発情_{SPRITE_CHARA}%差分%")
 	RESULTS:0 = 発情
 	RESULTS:1 = 発情
 ENDIF
 
 ;睡眠用
-IF CFLAG:CHARA:睡眠 && SPRITECREATED(@"%表示形式%_%服装%_睡眠_{CHARA}%差分%")
+IF CFLAG:CHARA:睡眠 && SPRITECREATED(@"%表示形式%_%服装%_睡眠_{SPRITE_CHARA}%差分%")
 	RESULTS:0 = 睡眠
 	RESULTS:1 = 睡眠
 ENDIF
-IF CFLAG:CHARA:うふふ && GETPALAMLV(PALAM:CHARA:欲情, 10) >= 7 && SPRITECREATED(@"%表示形式%_%服装%_トロ顔_{CHARA}%差分%")
+IF CFLAG:CHARA:うふふ && GETPALAMLV(PALAM:CHARA:欲情, 10) >= 7 && SPRITECREATED(@"%表示形式%_%服装%_トロ顔_{SPRITE_CHARA}%差分%")
 	RESULTS:0 = トロ顔
 	RESULTS:1 = トロ顔
 	IF NOWEX:CHARA:TotalEX >= 5
@@ -859,12 +813,26 @@ IF CFLAG:CHARA:うふふ && GETPALAMLV(PALAM:CHARA:欲情, 10) >= 7 && SPRITECRE
 	ENDIF
 ENDIF
 ;専用の特殊表情変化
-CALL IMAGE_CHARA_OVERRIDE("特殊表情", CHARA)
+CALL IMAGE_CHARA_OVERRIDE("特殊表情", SPRITE_CHARA,,,CHARA)
 SIF RESULTS:0 == ""
 	RESULTS:0 = 通常
 SIF RESULTS:1 == ""
 	RESULTS:1 = 通常
-;以下コマンドから追加される表情
+CALL GET_FACETYPE_COM(CHARA, 表示形式, 服装, 差分, SPRITE_CHARA)
+RETURN 0
+
+;apply command-specific expression overrides to RESULTS:0/RESULTS:1
+@GET_FACETYPE_COM(CHARA, 表示形式, 服装, 差分, SPRITE_CHARA = -1)
+#DIM CHARA
+#DIMS 表示形式
+#DIMS 服装
+#DIMS 差分
+#DIM SPRITE_CHARA
+#DIMS TEMP, 2
+
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
+
 SIF FLAG:時間停止 || CHARA != TARGET || CFLAG:CHARA:睡眠
 	RETURN 0
 
@@ -873,7 +841,7 @@ TEMP:0 = %RESULTS:0%
 TEMP:1 = %RESULTS:1%
 
 ;挿入中なら性交表情
-SIF IS_SEXING(CHARA) && SPRITECREATED(@"%表示形式%_%服装%_性交_{CHARA}%差分%")
+SIF IS_SEXING(CHARA) && SPRITECREATED(@"%表示形式%_%服装%_性交_{SPRITE_CHARA}%差分%")
 	RESULTS:0 = 性交
 
 SELECTCASE SELECTCOM
@@ -895,19 +863,19 @@ SELECTCASE SELECTCOM
 			RESULTS:1 = 愛撫
 		ENDIF
 ENDSELECT
-;PRINTFORML 表情チェック　%表示形式%_%服装%_%RESULTS:0%_{CHARA}%差分%
+;PRINTFORML 表情チェック　%表示形式%_%服装%_%RESULTS:0%_{SPRITE_CHARA}%差分%
 ;表情がなければ戻す
-SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:0%_{CHARA}%差分%")
+SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:0%_{SPRITE_CHARA}%差分%")
 	RESULTS:0 = %TEMP:0%
-SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:1%_{CHARA}%差分%")
+SIF !SPRITECREATED(@"%表示形式%_%服装%_%RESULTS:1%_{SPRITE_CHARA}%差分%")
 	RESULTS:1 = %TEMP:1%
 
 ;発情時2/3でマウスオーバーと表情交代
-SIF RAND:3 && TCVAR:CHARA:発情 && SPRITECREATED(@"%表示形式%_%服装%_発情_{CHARA}%差分%")
+SIF RAND:3 && TCVAR:CHARA:発情 && SPRITECREATED(@"%表示形式%_%服装%_発情_{SPRITE_CHARA}%差分%")
 	SWAP RESULTS:0, RESULTS:1
 
 ;専用の特殊表情変化
-CALL IMAGE_CHARA_OVERRIDE("特殊表情COM", CHARA, SELECTCOM)
+CALL IMAGE_CHARA_OVERRIDE("特殊表情COM", SPRITE_CHARA, SELECTCOM,,CHARA)
 
 ;性交中判定
 @IS_SEXING(ARG)
@@ -927,26 +895,30 @@ RETURNF 0
 ;		引数を省略または空文字入力で現在のステータスから自動決定
 ;	リソースがあればエフェクト数を返却、無ければ0を返却
 ;=========================================================
-@GET_EFFECT_RESOURCE(CHARA, エフェクト = "", 表示形式 = "", 差分 = "", 服装 = "")
+@GET_EFFECT_RESOURCE(CHARA, エフェクト = "", 表示形式 = "", 差分 = "", 服装 = "", SPRITE_CHARA = -1)
 #DIM CHARA
 #DIMS 表示形式
 #DIMS エフェクト
 #DIMS 差分
 #DIMS 服装
+#DIM SPRITE_CHARA
 #DIM DYNAMIC エフェクト数 = 0
 #DIMS DYNAMIC リソース, 100
 #DIMS DYNAMIC エフェクト名
 
 ;PRINTFORML エフェクトが走ってるよ
 
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
+
 SIF !FLAG:追加エフェクト
 	RETURN 0
 VARSET RESULTS
 
 ;EagloV's alt images
-TRYCCALLFORM SPECIAL_EFFECT_IMAGE_{CHARA}
+TRYCCALLFORM SPECIAL_EFFECT_IMAGE_{SPRITE_CHARA}
 IF RESULTS != ""
-	TRYCCALLFORM %RESULTS%_GET_EFFECT_RESOURCE(CHARA, エフェクト)
+	TRYCCALLFORM %RESULTS%_GET_EFFECT_RESOURCE(SPRITE_CHARA, エフェクト)
 	CATCH
 		VARSET RESULTS
 	ENDCATCH
@@ -956,77 +928,59 @@ CATCH
 ENDCATCH
 
 
-表示形式 = %GET_BASESTYLE(CHARA, 表示形式)%
+表示形式 = %GET_BASESTYLE(CHARA, 表示形式, SPRITE_CHARA)%
 IF 差分 == ""
-	CALL IMAGE_CHARA_OVERRIDE("差分", CHARA)
+	CALL IMAGE_CHARA_OVERRIDE("差分", SPRITE_CHARA,,,CHARA)
 	IF RESULT:1
         差分 = %RESULTS%
 	ENDIF
 ENDIF
 
 ;照れ
-IF STRFIND(エフェクト, "照れ") != -1 || (エフェクト == "" && CHECK_BLUSH(CHARA, 表示形式, 差分))
-	エフェクト名 = 照れ
-	CALL IMAGE_CHARA_OVERRIDE("特殊照れ", CHARA)
-	IF RESULT:1
-		エフェクト名 '= RESULTS + エフェクト名
-	ENDIF
-	SIF ((CHECK_NUDE(CHARA) && 服装 == "") || 服装 == "裸") && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
-		エフェクト名 '= "裸" + エフェクト名
-	IF SPRITECREATED(@"%表示形式%_%エフェクト名%_{CHARA}%差分%")
-		リソース:(エフェクト数) = %表示形式%_%エフェクト名%_{CHARA}%差分%
+IF STRFIND(エフェクト, "照れ") != -1 || (エフェクト == "" && CHECK_BLUSH(CHARA, 表示形式, 差分, SPRITE_CHARA))
+	CALL TRY_RESOLVE_EFFECT(CHARA, "照れ", "特殊照れ", 表示形式, 差分, 服装, SPRITE_CHARA)
+	IF RESULT
+		リソース:(エフェクト数) = %RESULTS:0%
 		エフェクト数 += 1
 	ENDIF
 ENDIF
 
 ;吐息
 IF STRFIND(エフェクト, "吐息") != -1 || (エフェクト == "" && CHECK_EXHALATION(CHARA))
-	エフェクト名 = 吐息
-	CALL IMAGE_CHARA_OVERRIDE("特殊吐息", CHARA)
-	IF RESULT:1
-		エフェクト名 '= RESULTS + エフェクト名
-	ENDIF
-	SIF ((CHECK_NUDE(CHARA) && 服装 == "") || 服装 == "裸") && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
-		エフェクト名 '= "裸" + エフェクト名
-	IF SPRITECREATED(@"%表示形式%_%エフェクト名%_{CHARA}%差分%")
-		リソース:(エフェクト数) = %表示形式%_%エフェクト名%_{CHARA}%差分%
+	CALL TRY_RESOLVE_EFFECT(CHARA, "吐息", "特殊吐息", 表示形式, 差分, 服装, SPRITE_CHARA)
+	IF RESULT
+		リソース:(エフェクト数) = %RESULTS:0%
 		エフェクト数 += 1
 	ENDIF
 ENDIF
 
 ;汗
 IF STRFIND(エフェクト, "汗") != -1 || (エフェクト == "" && CHECK_SWEAT(CHARA))
-	エフェクト名 = 汗
-	CALL IMAGE_CHARA_OVERRIDE("特殊汗", CHARA)
-	IF RESULT:1
-		エフェクト名 '= RESULTS + エフェクト名
-	ENDIF
-	SIF ((CHECK_NUDE(CHARA) && 服装 == "") || 服装 == "裸") && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{CHARA}%差分%")
-		エフェクト名 '= "裸" + エフェクト名
-	IF SPRITECREATED(@"%表示形式%_%エフェクト名%_{CHARA}%差分%")
-		リソース:(エフェクト数) = %表示形式%_%エフェクト名%_{CHARA}%差分%
+	CALL TRY_RESOLVE_EFFECT(CHARA, "汗", "特殊汗", 表示形式, 差分, 服装, SPRITE_CHARA)
+	IF RESULT
+		リソース:(エフェクト数) = %RESULTS:0%
 		エフェクト数 += 1
 	ENDIF
 ENDIF
 
 ;特殊
 RESULT = 0
-CALL IMAGE_CHARA_OVERRIDE("特殊エフェクトチェック", CHARA,,エフェクト)
+CALL IMAGE_CHARA_OVERRIDE("特殊エフェクトチェック", SPRITE_CHARA,,エフェクト, CHARA)
 IF RESULT || エフェクト == ""
-	CALL IMAGE_CHARA_OVERRIDE("特殊エフェクト", CHARA)
+	CALL IMAGE_CHARA_OVERRIDE("特殊エフェクト", SPRITE_CHARA,,,CHARA)
 	FOR LOCAL, 0, RESULT
-		IF SPRITECREATED(@"%表示形式%_%RESULTS:LOCAL%_{CHARA}%差分%")
-			リソース:(エフェクト数) = %表示形式%_%RESULTS:LOCAL%_{CHARA}%差分%
+		IF SPRITECREATED(@"%表示形式%_%RESULTS:LOCAL%_{SPRITE_CHARA}%差分%")
+			リソース:(エフェクト数) = %表示形式%_%RESULTS:LOCAL%_{SPRITE_CHARA}%差分%
 			エフェクト数 += 1
 		ENDIF
 	NEXT
 ENDIF
 ;PRINTFORML 汎用エフェクトチェックが走ってるよ
-IF CSTR:(CHARA):汎用エフェクト != ""
-	;PRINTFORML エフェクト「汎用エフェクト_%CSTR:CHARA:汎用エフェクト%」を確認
-	IF SPRITECREATED(@"汎用エフェクト_%CSTR:(CHARA):汎用エフェクト%")
+IF CSTR:(SPRITE_CHARA):汎用エフェクト != ""
+	;PRINTFORML エフェクト「汎用エフェクト_%CSTR:SPRITE_CHARA:汎用エフェクト%」を確認
+	IF SPRITECREATED(@"汎用エフェクト_%CSTR:(SPRITE_CHARA):汎用エフェクト%")
 		;PRINTFORML あったよ
-		リソース:(エフェクト数) = 汎用エフェクト_%CSTR:(CHARA):汎用エフェクト%
+		リソース:(エフェクト数) = 汎用エフェクト_%CSTR:(SPRITE_CHARA):汎用エフェクト%
 		エフェクト数 += 1
 	ENDIF
 ENDIF
@@ -1034,15 +988,44 @@ ENDIF
 ARRAYCOPY "リソース", "RESULTS"
 RETURN エフェクト数
 
+;resolve an effect sprite name, applying character overrides and nude variants
+;returns 1 with resource name in RESULTS:0 if found, 0 otherwise
+@TRY_RESOLVE_EFFECT(CHARA, エフェクト名, OVERRIDE_TYPE, 表示形式, 差分, 服装, SPRITE_CHARA = -1)
+#DIM CHARA
+#DIMS エフェクト名
+#DIMS OVERRIDE_TYPE
+#DIMS 表示形式
+#DIMS 差分
+#DIMS 服装
+#DIM SPRITE_CHARA
+
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
+
+CALL IMAGE_CHARA_OVERRIDE(OVERRIDE_TYPE, SPRITE_CHARA,,,CHARA)
+SIF RESULT:1
+	エフェクト名 '= RESULTS + エフェクト名
+SIF ((CHECK_NUDE(CHARA) && 服装 == "") || 服装 == "裸") && SPRITECREATED(@"%表示形式%_裸%エフェクト名%_{SPRITE_CHARA}%差分%")
+	エフェクト名 '= "裸" + エフェクト名
+IF SPRITECREATED(@"%表示形式%_%エフェクト名%_{SPRITE_CHARA}%差分%")
+	RESULTS:0 = %表示形式%_%エフェクト名%_{SPRITE_CHARA}%差分%
+	RETURN 1
+ENDIF
+RETURN 0
+
 ;照れの条件
-@CHECK_BLUSH(CHARA, 表示形式, 差分)
+@CHECK_BLUSH(CHARA, 表示形式, 差分, SPRITE_CHARA = -1)
 #FUNCTION
 #DIM CHARA
 #DIMS 表示形式
 #DIMS エフェクト
 #DIMS 差分
+#DIM SPRITE_CHARA
 
-SIF SPRITECREATED(@"%表示形式%_裸_発情_{CHARA}%差分%") && TCVAR:CHARA:発情
+SIF SPRITE_CHARA == -1
+	SPRITE_CHARA = CHARA
+
+SIF SPRITECREATED(@"%表示形式%_裸_発情_{SPRITE_CHARA}%差分%") && TCVAR:CHARA:発情
 	RETURNF 0
 
 SIF TCVAR:CHARA:泥酔 || TCVAR:CHARA:媚薬 || TCVAR:CHARA:発情
@@ -1094,6 +1077,31 @@ SIF SPENT_TIME > 0 && CFLAG:CHARA:うふふ
 SIF BASE:CHARA:体力 < MAXBASE:CHARA:体力*3/4 && BASE:CHARA:気力 < MAXBASE:CHARA:気力/4
 	RETURNF 1
 RETURNF 0
+
+;apply night darkening and border effects to RESULTS:0 and RESULTS:1
+@APPLY_INDOMAN_IMAGE_EFFECTS(CHARA)
+#DIM CHARA
+#DIMS DYNAMIC L_EFFECTNAME
+
+VARSET L_EFFECTNAME
+IF 画像特殊効果_夜間効果
+	IF INRANGE(TIME , 1140 , 1439) || INRANGE(TIME , 0 , 299)
+		SIF OUTROOF(CFLAG:MASTER:現在位置)
+			L_EFFECTNAME '= ADD_EFFECT_WORD(L_EFFECTNAME , EFFNAME_夜)
+	ENDIF
+ENDIF
+IF 画像特殊効果_縁取り
+	L_EFFECTNAME '= ADD_EFFECT_WORD(L_EFFECTNAME , EFFNAME_縁取り)
+ENDIF
+
+IF STRLENS(L_EFFECTNAME)
+	RESULTS:0 '= PICTURE_EFFECT(RESULTS:0 , L_EFFECTNAME , CHARA)
+	SIF STRLENS(RESULTS:1)
+		RESULTS:1 '= PICTURE_EFFECT(RESULTS:1 , L_EFFECTNAME , CHARA)
+ENDIF
+
+SIF FLAG:時間停止
+	RESULTS:1 =
 
 ;check if there's a kojo override for a specific image function
 @IMAGE_KOJO_OVERRIDE(FUNC_TYPE, CHARA, VALUE, STR_VALUE, TARGET_CHARA = -1)
@@ -1173,3 +1181,123 @@ SIF RESULT:1
 	RETURN RESULT:0, 1
 CALL IMAGE_CHARA_DISPATCH(FUNC_TYPE, CHARA, VALUE, STR_VALUE, TARGET_CHARA)
 RETURN RESULT:0, RESULT:1
+
+;=========================================================
+;	リソースの表示2
+;	表示後サイズに合わせて改行を行う
+;	PRINT_IMG の拡張みたいな感じ　文中の挿絵的に使えると思う
+;
+;	sRes_Name	：リソースの名前文字列
+;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
+;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
+;=========================================================
+@PRINT_IMAGE_OVERRAP(sRes_Name,sRes_Name_2,iSize=1000,sAlign="left")
+#DIMS sRes_Name
+#DIMS sRes_Name_2
+#DIM iSize
+#DIMS sAlign
+#DIMS sPrint_Text
+#DIM iEnter_Con
+#DIM iFont_Hei_mag
+
+SIF GETCONFIGS("描画インターフェース") == "WINAPI"
+	THROW 描画インターフェースをTextRendererに変更して下さい
+
+SIF !FLAG:画像表示 || sRes_Name == "" || sRes_Name_2 == ""
+	RETURN RESULT
+
+iEnter_Con = 0
+iFont_Hei_mag = GETCONFIG("一行の高さ") * iSize*10 / GETCONFIG("フォントサイズ")
+iFont_Hei_mag = (iFont_Hei_mag/10) + (iFont_Hei_mag%10 >= 5?1#0)
+
+SIF SPRITECREATED(sRes_Name)
+	HTML_PRINT @"<p align='%sAlign%'><nobr><img src='%sRes_Name%' height='{iFont_Hei_mag}'>"
+iEnter_Con++
+SIF SPRITECREATED(sRes_Name_2)
+	HTML_PRINT @"<p align='%sAlign%'><nobr><img src='%sRes_Name_2%' height='{iFont_Hei_mag}' ypos='-{iEnter_Con * iFont_Hei_mag / 10}'>"
+iEnter_Con++
+IF FLAG:時間停止
+	sPrint_Text =  <p align='%sAlign%'><nobr>
+	sPrint_Text += @"<img src='時間停止' height='{iFont_Hei_mag}' width='{iFont_Hei_mag +20}'"
+	sPrint_Text += @"ypos='-{iEnter_Con * iFont_Hei_mag / 10+1}'>"
+	HTML_PRINT sPrint_Text
+	iEnter_Con++
+ENDIF
+
+IF FLAG:画像枠表示
+	sPrint_Text =  <p align='%sAlign%'><nobr>
+	sPrint_Text += @"<img src='フレーム_通常' height='{iFont_Hei_mag}'"
+	sPrint_Text += @"ypos='-{iEnter_Con * iFont_Hei_mag / 10+1}'>"
+	HTML_PRINT sPrint_Text
+	iEnter_Con++
+ENDIF
+
+
+FOR LOCAL,iEnter_Con-1,(iSize/100)-1
+	HTML_PRINT "<br>"
+NEXT
+RETURN RESULT
+
+;=========================================================
+;	連番画像アニメーション
+;
+;	sRes_Name	：リソースの名前文字列　1番目のキャラ
+;	sRes_Name_2	：リソースの名前文字列　2番目のキャラ
+;	sRes_Name_3	：リソースの名前文字列　アニメーションするエフェクト　この名前の後に連番数字を付ける
+;	iStart		：開始番号
+;	iEnd		：開始からの描画枚数
+;	iAnime_Num	：全体のアニメーション繰り返し回数 省略0でオプション設定したフラグ回数になります
+;	iChenge		：sRes_Nameを表示するフレーム
+;	iWait		：1枚の表示時間 デフォルトで100ms(10fps)
+;	iSize		：一行の高さに対するサイズ％数値　縦基準　縦横比維持　省略で1000(10倍)
+;	sAlign		：align属性　省略で左寄せ　left, center, rightの三種が指定できます
+;=========================================================
+@PRINT_IMAGE_TRANSANIMATION(sRes_Name,sRes_Name_2,sRes_Name_3,iStart=0,iEnd=16,iAnime_Num=1,iChenge=4,iWait=100,iSize=1000,sAlign="left")
+#DIMS sRes_Name
+#DIMS sRes_Name_2
+#DIMS sRes_Name_3
+#DIM iStart
+#DIM iEnd
+#DIM iAnime_Num
+#DIM iChenge
+#DIM iWait
+#DIM iSize
+#DIM txtCount
+#DIM TEMP
+#DIMS sAlign
+
+SIF !FLAG:画像表示 || sRes_Name == "" || sRes_Name_2 == "" || sRes_Name_3 == ""
+	RETURN RESULT
+
+txtCount = 0
+TEMP = CURRENTREDRAW()
+REDRAW 0
+
+CALL PRINT_IMAGE(sRes_Name)
+PRINTFORML
+TWAIT iWait, 0
+CLEARLINE (iSize/100)+1
+
+FOR LOCAL,0,iAnime_Num
+	FOR LOCAL:1,iStart,(iStart+iChenge)
+		CALL PRINT_IMAGE_OVERRAP(sRes_Name,@"%sRes_Name_3%{LOCAL:1}",iSize,sAlign)
+		PRINTFORML ぼふんっ.%"." * txtCount%
+		SIF LOCAL:1 % 3 == 0
+			txtCount++
+		TWAIT iWait, 0
+		CLEARLINE (iSize/100)+1
+	NEXT
+
+
+	FOR LOCAL:1,(iStart+iChenge),(iStart+iEnd)
+		CALL PRINT_IMAGE_OVERRAP(sRes_Name_2,@"%sRes_Name_3%{LOCAL:1}",iSize,sAlign)
+		PRINTFORML ぼふんっ.%"." * txtCount%
+		SIF LOCAL:1 % 3 == 0
+			txtCount++
+		TWAIT iWait, 0
+		CLEARLINE (iSize/100)+1
+	NEXT
+NEXT
+REDRAW TEMP
+
+RETURN RESULT
