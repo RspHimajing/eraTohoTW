@@ -1,0 +1,223 @@
+﻿;雪割あとろ
+;気が小さく、浅はか。まあまあ古参だが保身のためにすぐバレる嘘をつくので仲間から信用されていない。
+;本人に悪気はなく、その場の恐怖から逃れたいという衝動が他のすべてに優先してしまうから。
+;ある意味かわいそうなやつだが、恩人でも簡単に裏切るし格下とみれば居丈高になるので間違っても善人ではない。
+;河童や山童から袖の下を取って蓄財している。がめついわけではなく、小知恵を働かせることが自己効力感を得る数少ない手段なのだ。
+@GO_OUT_NAME_EV9
+#FUNCTIONS
+RETURNF "情けない白狼天狗"
+
+@GO_OUT_CONDITION_EV9
+;帰還で発生するのは山頂在住時のみ
+SIF MAIN_MAP != 8
+    RETURN 0
+;一人の時のみ
+SIF FLAG:デート相手
+    RETURN 0
+;テストプレイ用にいったんコメントアウト
+SIF RAND:15 > 0
+    RETURN 0
+CALL GO_OUT_EV9
+RETURN 1
+
+;こちらは時止め無しなら拠点からの出発や、地域間の移動でも判定が発生する。
+;拠点機関時のものとは別枠で一日一回
+@DEPARTURE_CONDITION_EV9
+;移動先が山頂か山麓
+SIF CFLAG:MASTER:デート中 != 7 && CFLAG:MASTER:デート中 != 8
+    RETURN 0
+;一人の時のみ
+SIF FLAG:デート相手
+    RETURN 0
+;テストプレイ用にいったんコメントアウト
+SIF RAND:15 > 0
+    RETURN 0
+CALL GO_OUT_EV9
+RETURN 1
+
+@GO_OUT_EV9(DEPARTURE)
+#DIM DEPARTURE	;帰宅じゃない場合
+SELECTCASE GO_OUT_FLAG_09
+CASE 0
+    CALL GO_OUT_EV9_FIRST
+    GO_OUT_FLAG_09 = 1
+CASE 1
+    CALL GO_OUT_EV9_SECOND
+    GO_OUT_FLAG_09 = 2
+CASE 2
+    PRINTL 気配を感じて振り向くと、例の情けない天狗がこそこそ様子をうかがっていた
+    CALL ASK_YN("久しぶり","何してんの？")
+    PRINTFORML 「ひぃっ！？人間の旦那……！」
+    PRINTFORML 「わ、私はしがない哨戒天狗なので見張りを……あっ！でも旦那はご自由になさってくれて結構です！」
+    PRINTFORML 職業意識が低くてありがたい
+    PRINTFORML ついでに素材集めを手伝わせた
+    CALL GetRandMaterial(3, 1000)
+    GO_OUT_FLAG_09 = 3
+CASE 3
+    CALL GO_OUT_EV9_REVENGE
+    GO_OUT_FLAG_09 = 4
+CASE 4
+    CALL GO_OUT_EV9_KARAMI
+    GO_OUT_FLAG_09 = 5
+CASEELSE
+    CALL GO_OUT_EV9_USUAL
+ENDSELECT
+RETURN 1
+
+@GO_OUT_EV9_FIRST
+PRINTFORMW 道中、ヤマブドウを見つけたので道を外れて採取していると――
+PRINTFORMW 「おい、そこの人間」
+PRINTFORML ちょっとした崖の上から、白狼天狗がこちらを見下ろしていた。
+PRINTFORMW さっきから視線を感じてはいた。黙認されてるかと思ってたが。
+PRINTFORMW 「ここより先は天狗の領域。立ち入ることはまかりならぬ」
+PRINTFORMW 「守矢への参道はあちらだ。直ちにここから去れ」
+PRINTFORML 立ち姿になんとなく違和感を覚えてよく見ると、足をついておらず半分浮いている。
+PRINTFORMW 椛は不安定な場所でも下駄で綺麗に立つのに。
+PRINTFORMW ――ちょっと試してみよう。
+PRINTFORMW 
+PRINTFORMW 「聞こえたか、人間。その命惜しくば――」
+PRINTFORMW 時間停止して背後に回って押してみた。
+PRINTFORMW 「はえ？」
+PRINTFORMW そのまま彼女は転落し、受け身も取らず地面に衝突した。
+PRINTFORML 「い、痛い……なんなの……」
+PRINTFORMW ヨロヨロ身を起して辺りを見回している。鈍くさい天狗もいたものだ。
+PRINTFORMW 興味を失った%CALLNAME:MASTER%は道に戻り、再び歩き始めた
+CALL GET_ITEM("ヤマブドウ", 3, 2)
+
+@GO_OUT_EV9_SECOND
+#DIM 選択肢, 4
+VARSET 選択肢
+PRINTFORMW 道を外れて素材を漁っていると、頭上の大きく上を矢が通り過ぎて行った
+PRINTFORMW 「動くな侵入者！次は当てるぞ！」
+PRINTFORML いつぞやの鈍くさい天狗だ。
+CALL ASK_YN("動かない",  "近寄る")
+IF RESULT == 1
+    PRINTFORMW 「ちょ、動くなって言っただろ！」
+    PRINTFORMW 矢がだいぶ離れた木に当たる
+    PRINTFORMW 「次は本当に当てるからな！」
+    PRINTFORMW 無視して近づく
+    PRINTFORMW 「来るなってば！」
+    PRINTFORMW 弓を放り出して刀を抜いた
+ELSE
+    PRINTL ここは大人しく従おう
+    PRINTFORMW 「よし、そのままゆっくり手を挙げろ……」
+    PRINTFORMW 言われた通りにする。ところでさっきから頭がかゆい
+    PRINTFORMW かいてしまった
+    PRINTFORMW 「うひゃあ！！」
+    PRINTFORMW 素っ頓狂な声と共に放たれた矢が、明後日の方向に飛んでいく
+    PRINTFORML  
+    PRINTFORMW これ動いてもいいやつだな
+    PRINTFORMW 「ちょ、なに近づいてきてんだ！？」
+    PRINTFORMW もたもたつがえた二の矢も大きく逸れた
+    PRINTFORMW 天狗は三の矢をつがえようとして諦め、弓を放り出して刀を抜いた
+ENDIF
+PRINTFORML 
+PRINTFORMW 「寄らば斬る……！」
+PRINTFORMW へっぴり腰で構えたまま、じりじり後ずさる
+PRINTFORMW そして木の根につまずいてよろけたところをひっぱたくと、あっさり刀を取り落として倒れた
+PRINTFORMW 
+PRINTFORML 「み、見逃してください……」
+PRINTFORMW 
+$LOOP
+CALL ASK_M(@"\@選択肢:0 == 0 ? 誠意を見せなさい # 念入りに身体検査\@ ", 選択肢:0 < 2, "彼氏いる？", 選択肢:1 == 0, "スリーサイズは？", 選択肢:2 == 0, "もう行っていいよ", 選択肢:0 == 2)
+SELECTCASE RESULT
+CASE 0
+    IF 選択肢:0 == 0
+        PRINTFORMW 「えっと、お金ってことですよね……」
+        PRINTFORMDW 懐の小銭入れを差し出す。
+        CALL GET_MONEY_YEN(1000, 2)
+        PRINTFORMW 「すいません、薄給なもので……」
+        選択肢:0 = 1
+    ELSE
+        PRINTFORML 「うひゃあ！何を……！」
+        PRINTL 下っ端でも天狗がこれしか持ってないことなんてあるか？
+        PRINTW 直観に従って入念に服をまさぐると、隠しポケットに金粒があった。
+        PRINTFORMW 「これは、その……」
+        PRINTFORMW 「いや、旦那は実に目が利きますね、ははは……」
+        CALL GET_MONEY_YEN(30000, 2)
+        選択肢:0 = 2
+    ENDIF
+    PRINTFORMW 
+    GOTO LOOP
+CASE 1
+;若手の頃は簡単にやれる女扱いされていた
+;今は簡単にやれるけどやったら馬鹿にされる女扱いされている
+;本人もこの風評は損が大きいと理解した
+    PRINTFORMW 「い、今はいないです」
+    選択肢:1 = 1
+    PRINTFORMW 
+    GOTO LOOP
+CASE 2
+    PRINTFORMW 「えっと、B78, W57, H80です……」
+    PRINTFORMW こんな細かい数値スラスラ出てくるか？平然と出まかせを言うタイプとみた。
+    選択肢:2 = 1
+    PRINTFORMW 
+    GOTO LOOP
+CASE 3
+    PRINTFORML 「あ、ありがとうございます……このご恩は忘れません……」
+    PRINTFORML 天狗は深々と頭を下げる。
+    PRINTFORML 人間に金粒巻き上げられてこの態度がとれるのは、ある意味たいしたものだ。
+    PRINTFORMW %CALLNAME:MASTER%はさっさと立ち去った
+    RETURN
+ENDSELECT
+
+@GO_OUT_EV9_REVENGE
+PRINTFORML 殺気を感じて反射的に時間を止める
+PRINTFORMW 振り向くと背後で例の天狗が刀を振りかぶっていた
+PRINTFORML 
+PRINTFORML 分かりやすいやつだ
+PRINTFORMW 力の差を見せつけるため、向かい合って腕を掴んだ状態で時間停止を解除する
+PRINTFORMW 「あ、あれっ！？」
+PRINTFORMW 頭突き。
+PRINTFORMW 「ふぎゃあ！」
+PRINTFORMW マウントして殴る。
+PRINTFORMW 「な、なんで……」
+LOCAL = 0
+$LOOP
+PRINTL 
+CALL ASK_YN("殴る","許す")
+IF RESULT == 0
+    LOCAL ++
+    PRINTFORMW 「%TEXTR(@"ぎゃん/ひでぶっ/たわばっ/げべっ")%！」
+    PRINTFORMW 「%TEXTR(@"ごめんなさいごめんなさいごめんなさい！/出来心だったんです！/もう逆らいません！旦那にはかないません！/許してください！/心を入れ替えます！")%」
+    GOTO LOOP
+ELSEIF LOCAL < 5
+    PRINTL 一旦手を止めるが、隙をついて逃げようとしている気配を感じてやっぱり殴る。
+    LOCAL ++
+    PRINTFORMW 「%TEXTR(@"ぎゃん/ひでぶっ/たわばっ/げべっ")%！」
+    PRINTFORMW 「%TEXTR(@"ごめんなさいごめんなさいごめんなさい！/出来心だったんです！/もう逆らいません！旦那にはかないません！/許してください！/心を入れ替えます！")%」
+    GOTO LOOP
+ELSE
+    PRINTFORMW もういいか。
+    PRINTFORMW 解放してやると、這いつくばって号泣した
+    PRINTFORMW 「ぐううっ～～！えぐっ、ぐふっ、おぐっ、ううう～！」
+    PRINTFORMW 「ｶﾋｭ…　ﾋｭｯﾋｭｯ　ゲホッ！　ﾊｰｯ…」
+    PRINTFORMW 泣きすぎて過呼吸になったのか顔色が悪い。紙袋被せるのは駄目なんだっけ？
+;（こいつの処世術のひとつ。顔色が悪くなるまで号泣し、相手の意気を削ぐ）
+    PRINTFORMW 「ふーっ……はーっ……もう大丈夫です……」
+    PRINTFORMW 「愚かにも命を狙った私をお許しくださるとは、人間の旦那はお情け深い……」
+    PRINTFORMW 「このご恩は必ず返します！」
+    PRINTFORMW こいつの感謝など信じられたものではないが、しばらくは寝首を掻こうとはしないだろう
+ENDIF
+
+@GO_OUT_EV9_KARAMI
+PRINTFORMDL 道中またあの情けない天狗を見かけた
+PRINTFORMDL 山童にネチネチ絡んでいる
+PRINTFORMDW こっちに気づくと小走りで駆け寄ってきた
+PRINTFORMDL 「人間の旦那！ちょうどいいところに」
+PRINTFORMDL 「あのガキががこすっからくてまあ、袖の下を渋るんですよ」
+PRINTFORMDW 「ここはひとつ、旦那のお力で……ちょっと！？行かないでくださいよ！」
+PRINTFORMDW 無視して参道に戻る。後方から声が聞こえる。
+PRINTFORMDW 「――貴様そこで待っておれと行っただろう！な、なにを言う。この私が人間などに――」
+PRINTFORMDW つくづくどうしようもない奴だ
+
+@GO_OUT_EV9_USUAL
+PRINTFORML 「あっ旦那！本日もご機嫌うるわしゅう……」
+PRINTFORMDW いつもの天狗が素材を差し出してきた
+CALL GetRandMaterial(3, 500)
+;バリエーションは後日増やす
+;SELECTCASE RAND:3
+;    CASE 0
+;    CASE 1
+;    CASEELSE
+;ENDSELECT
