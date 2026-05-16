@@ -60,7 +60,7 @@ SIF TEQUIP:TARGET:Ａ接触部位 == SET_P
 	RETURNF "抜く（Ａ）"
 RETURNF "抜く"
 
-;TODO despite having multiple tags the command disappears when V filter is off
+;[TODO] despite having multiple tags the command disappears when V filter is off
 ;likely due to functions in OPTION_COM_FILTER returning early
 ;if we don't want to mess with that behavior, may as well add unique filter conditions defined by com, helps with COM314 and COM316 as well
 @COM26_TAGS
@@ -77,46 +77,33 @@ TCVAR:116 = PLAYER
 
 IF COM26_DEFINITION() == "外出し"
 	COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "EJACULATE_OUTSIDE_ATTEMPT/"
-	;奉仕快楽フラグ
-	TCVAR:MASTER:奉仕フラグ = 1
 	TCVAR:MASTER:童貞喪失 = 1
 
-	CSTR:MASTER:射精判定用 += @"{TARGET}/"
-	CSTR:TARGET:射精判定用 += @"{PLAYER}/"
-	;PRINTFORML Where to ejaculate on %CALLNAME:TARGET%?
-	;CALL ASK_M("体表（前）", 1, "体表（後ろ）", 1, "顔", 1, "舌", 1, "胸", 1, "太もも", 1, "足", 1, "手", 1, "脇", 1, "陰部", 1)
-	;SETBIT TCVAR:MASTER:射精体表箇所, RESULT
-
 	;外出し成功
-	;TCVAR:2 射精箇所フラグ（-1=コンドーム 1=膣内 2=アナル 3=手淫 4=口淫 5=パイズリ 6=素股 7=足コキ 8=体表 9=アナル奉仕 10=道具 11=触手 12=Ａ責め 13=Ｖ責め）
 	IF TFLAG:SELECTCOMの分岐 >= 0
-		TCVAR:MASTER:射精箇所 = 8
 		IF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL")
-			TCVAR:MASTER:射精快感強度 = 350 + ABL:アナル * 50
+			CALL DECLARE_EJACULATION(MASTER, 0, 射精箇所_体表, TARGET, CHARA_NONE, TARGET, CHARA_NONE, 350 + ABL:アナル * 50)
 			SOURCE:TARGET:快Ａ += 60
 		ELSE
-			TCVAR:MASTER:射精快感強度 = 350 + ABL:膣 * 50
+			CALL DECLARE_EJACULATION(MASTER, 0, 射精箇所_体表, TARGET, CHARA_NONE, TARGET, CHARA_NONE, 350 + ABL:膣 * 50)
 			SOURCE:TARGET:快Ｖ += 60
 		ENDIF
 		DOWNBASE:MASTER:体力 += 10
 		DOWNBASE:MASTER:気力 += 10
 		IF TEQUIP:MASTER:コンドーム
-			TEQUIP:MASTER:コンドーム = 0
-			TFLAG:ゴム内 = 0
+			CALL CONDOM_REMOVE(MASTER)
 			COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "CONDOM_ON/"
 			PRINTFORML コンドームを外した（残り{ITEM:コンドーム}枚）
 		ENDIF
 	ELSE
 		COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "EJACULATED_INSIDE/"
 		IF STRCOUNT(COM26_MESSAGE_FLAG, "ANAL")
-			TCVAR:MASTER:射精箇所 = 2
-			TCVAR:MASTER:射精快感強度 = 750 + ABL:アナル * 80
-			TCVAR:TARGET:射精快感強度 = 500 + (100 * ABL:TARGET:Ａ感覚)
+			CALL DECLARE_EJACULATION(MASTER, 0, 射精箇所_アナル, TARGET, CHARA_NONE, TARGET, CHARA_NONE, 750 + ABL:アナル * 80)
+			CALL DECLARE_EJACULATION(TARGET, 射精場合_Ａ責め, 0, MASTER, CHARA_NONE, MASTER, CHARA_NONE, 500 + (100 * ABL:TARGET:Ａ感覚))
 			SOURCE:TARGET:快Ａ += 150
 		ELSE
-			TCVAR:MASTER:射精箇所 = 1
-			TCVAR:MASTER:射精快感強度 = 750 + ABL:膣 * 80
-			TCVAR:TARGET:射精快感強度 = 500 + (100 * ABL:TARGET:Ｖ感覚)
+			CALL DECLARE_EJACULATION(MASTER, 0, 射精箇所_膣内, TARGET, CHARA_NONE, TARGET, CHARA_NONE, 750 + ABL:膣 * 80)
+			CALL DECLARE_EJACULATION(TARGET, 射精場合_Ｖ責め, 0, MASTER, CHARA_NONE, MASTER, CHARA_NONE, 500 + (100 * ABL:TARGET:Ｖ感覚))
 			SOURCE:TARGET:快Ｖ += 150
 		ENDIF
 		DOWNBASE:MASTER:体力 += 50
@@ -127,20 +114,12 @@ ELSE
 	IF TEQUIP:MASTER:コンドーム
 		COM26_MESSAGE_FLAG '= "CONDOM_ON/"
 		IF TCVAR:MASTER:ゴム使用済み
-			SIF TFLAG:ゴム内
+			SIF TCVAR:MASTER:ゴム内
 				COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "CONDOM_LOAD/"
-			SIF TFLAG:ゴム内 >= 100
+			SIF TCVAR:MASTER:ゴム内 >= 100
 				COM26_MESSAGE_FLAG '= COM26_MESSAGE_FLAG + "CONDOM_LARGE_LOAD/"
-			TEQUIP:MASTER:コンドーム = 0
-			TFLAG:ゴム内 = 0
-			TCVAR:MASTER:ゴム使用済み = 0
-			IF ITEM:コンドーム
-				ITEM:コンドーム --
-				TEQUIP:MASTER:コンドーム = 1
-				PRINTFORML コンドームを交換した（残り{ITEM:コンドーム}枚）
-			ELSE
-				PRINTFORML 使用済みのコンドームを外した（コンドームの残りなし）
-			ENDIF
+			CALL CONDOM_REMOVE(MASTER)
+			PRINTFORML 使用済みのコンドームを外した
 			TFLAG:SELECTCOMの分岐 = 99
 		ENDIF
 	ENDIF
@@ -190,7 +169,7 @@ ELSEIF !TEQUIP:MASTER:コンドーム && BASE:MASTER:射精 >= EJAC_ENDURANCE_LI
 		ENDIF
 	ENDIF
 ;TARGETが外出しを阻止（だいしゅきホールド）して失敗
-ELSEIF TALENT:妊娠願望 || ABL:TARGET:膣射中毒 > 3 && TFLAG:192 == 0
+ELSEIF TALENT:妊娠願望 || ABL:TARGET:膣射中毒 > 3 && TFLAG:192 == 0 && STRCOUNT(COM26_MESSAGE_FLAG, "VAGINAL")
 	;充填率（子宮内の精液量）が50以下だと外出し阻止。それ以上であれば満足して阻止しない
 	IF TALENT:妊娠願望 && 充填率(TARGET,1, 1) <= 50
 		IF RAND:2

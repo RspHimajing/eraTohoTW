@@ -1,4 +1,23 @@
 ﻿;関数置き場
+
+;executes when a command is selected
+@EVENTCOM
+CSTR:SELECTCOM_DEFINITION '= GETMETHS(@"COM{SELECTCOM}_DEFINITION", "")
+;condom variable safeguard in case of some stray ass mutation
+FOR LOCAL, 0, GET_TARGETNUM() + 1
+	IF TEQUIP:(TARGET:LOCAL):コンドーム
+		TCVAR:(TARGET:LOCAL):コンドーム = 1
+		IF TCVAR:(TARGET:LOCAL):ゴム内 > 0
+			TCVAR:(TARGET:LOCAL):ゴム使用済み = 1
+		ELSE
+			TCVAR:(TARGET:LOCAL):ゴム使用済み = 0
+		ENDIF
+	ELSE
+		TCVAR:(TARGET:LOCAL):コンドーム = 0
+		TCVAR:(TARGET:LOCAL):ゴム使用済み = 0
+		TCVAR:(TARGET:LOCAL):ゴム内 = 0
+	ENDIF
+NEXT
 ;-------------------------------------------------
 ;アイテム販売状況@ITEMSTOCK
 ;戻り値1 アイテムが存在しない
@@ -933,6 +952,7 @@ CALL TOUCH_SET(0, 0, 0, 1)
 ;ウフフ時系装備リセット
 ;TEQUIP:ARG:10-TEQUIP:ARG:149を初期化する
 VARSET TEQUIP:ARG:0, 0, 10, 150
+CALL CONDOM_REMOVE(ARG)
 
 ;射精関係リセット
 IF TFLAG:102 < 2
@@ -950,11 +970,12 @@ TCVAR:ARG:好きにして = 0
 TCVAR:ARG:次回カウンター = 0
 
 ;一応MASTERも初期化（しとかないと、終了後も○○装着中が表示される可能性があるので
-IF ARG == 0 || (CFLAG:MASTER:うふふ && CMATCH(CFLAG:うふふ, 0, 1, CHARANUM) >= CHARANUM - 1) ;qol custom code
+IF ARG == 0 || (CFLAG:MASTER:うふふ && CMATCH(CFLAG:うふふ, 0, 1, CHARANUM) >= CHARANUM - 1)
 	CFLAG:MASTER:うふふ = 0
 	CALL CHANGE_CLOTHES(MASTER, "衣装リセット")
 	CALL CLOTHES_SETTING_TRAIN(MASTER)
 	VARSET TEQUIP:MASTER:0, 0, 10, 150
+	CALL CONDOM_REMOVE(MASTER)
 	TEQUIP:MASTER:50 = -1
 	TEQUIP:MASTER:51 = -1
 	TEQUIP:MASTER:上半身はだけ状態 = 0

@@ -22,6 +22,9 @@
 #DIM  DYNAMIC SKIP_KOJO
 #DIM  DYNAMIC KOJO_RESULT
 #DIMS DYNAMIC RESULTS_TEMP, 2
+#DIM DYNAMIC COM_ID
+#DIMS DYNAMIC COM_TYPE
+
 IF ARG:2 == MASTER && ARGS == "MUSHI_BATTLE"
 	RESULTS = 
 	RETURN -1
@@ -150,6 +153,14 @@ SELECTCASE ARGS
 		SIF FLAG:情景テキスト設定 <= 0 && FLAG:口上テキスト設定 <= 0
 			RETURN -1
 
+		IF TFLAG:50
+			COM_ID = TFLAG:50
+			COM_TYPE = SCOM
+		ELSE
+			COM_ID = SELECTCOM
+			COM_TYPE = COM
+		ENDIF
+
 		;テキスト設定
 		IF FLAG:口上テキスト設定 <= 0
 		ELSEIF TEQUIP:(ARG:2):20 && SELECTCOM != 107
@@ -160,17 +171,37 @@ SELECTCASE ARGS
 			KOJO_NAME '= RESULTS
 
 			IF RESULT
-				IF TFLAG:50
-					LOCAL = TFLAG:50
-					LOCALS = SCOM
+				IF TCVAR:(ARG:2):外出し約束 && EJACU_GET_CONTEXT(EJACU_STORAGE_LIVE, MASTER) == 射精場合_外出し成功
+					RESULT = 0
+					TRYCALLFORM M_KOJO%KOJO_NAME%_MESSAGE_MESSAGECHECK_EVENT_K{NO:TARGET}_PSUCCESS
+					SKIP_MESSAGE = GETBIT(RESULT, 0)
+					SKIP_KOJO = GETBIT(RESULT, 1)
+
+					CALL DISPLAY_COM_IMAGE(SELECTCOM)
+
+					SIF !SKIP_MESSAGE && FLAG:情景テキスト設定 > 0
+						CALL PULLOUT_SUCESS_MESSAGE
+
+					RESULT = 0
+					IF KOJO_VALID && !SKIP_KOJO
+						SIF FLAG:口上色
+							TRYCALLFORM M_KOJO%KOJO_NAME%_COLOR_K{NO:TARGET}
+						RESULT = 0
+						TRYCALLFORM M_KOJO%KOJO_NAME%_MESSAGE_EVENT_K{NO:TARGET}_PSUCCESS
+					ENDIF
+					KOJO_RESULT = RESULT
+
+					SIF !KOJO_RESULT && CFLAG:TARGET:オート喘ぎ
+						CALL AUTO_AEGI(TARGET)
+
+					RESETCOLOR
+					RETURN KOJO_RESULT
 				ELSE
-					LOCAL = SELECTCOM
-					LOCALS = COM
-				ENDIF				
-				RESULT = 0
-				TRYCALLFORM M_KOJO%KOJO_NAME%_MESSAGE_MESSAGECHECK_%LOCALS%_K{NO:TARGET}_{LOCAL}
-				SKIP_MESSAGE = GETBIT(RESULT, 0)
-				SKIP_KOJO = GETBIT(RESULT, 1)
+					RESULT = 0
+					TRYCALLFORM M_KOJO%KOJO_NAME%_MESSAGE_MESSAGECHECK_%COM_TYPE%_K{NO:TARGET}_{COM_ID}
+					SKIP_MESSAGE = GETBIT(RESULT, 0)
+					SKIP_KOJO = GETBIT(RESULT, 1)
+				ENDIF
 			ENDIF
 		ENDIF
 		CALL DISPLAY_COM_IMAGE(SELECTCOM)
@@ -183,7 +214,7 @@ SELECTCASE ARGS
 			SIF FLAG:口上色
 				TRYCALLFORM M_KOJO%KOJO_NAME%_COLOR_K{NO:TARGET}
 			RESULT = 0
-			TRYCCALLFORM M_KOJO%KOJO_NAME%_MESSAGE_%LOCALS%_K{NO:TARGET}_{LOCAL}
+			TRYCCALLFORM M_KOJO%KOJO_NAME%_MESSAGE_%COM_TYPE%_K{NO:TARGET}_{COM_ID}
 			CATCH
 				;埋めていないところは汎用的な処理が可能
 				RESULT = 0
@@ -1132,6 +1163,14 @@ ELSE
             RETURN
     ENDIF
     ;-------------------------------------------------
+    ;Pullout promise breach
+    ;-------------------------------------------------
+    IF EJACU_GET_CONTEXT(EJACU_STORAGE_LIVE, MASTER) == 射精場合_約束破り
+		CALL PALAM_MESSAGE_A
+        CALL KOJO_MESSAGE_PALAMCNG_CHECK(ARG, KOJO_NAME, "A", "PBREACH")
+     	RETURN
+    ENDIF
+    ;-------------------------------------------------
     ;コンドーム
     ;-------------------------------------------------
     IF GETBIT(TCVAR:50,0)
@@ -1291,37 +1330,7 @@ SIF FLAG:情景テキスト設定 > 0 && !ARG
 
 @SILENCE_TSTOP(ARG)
 #FUNCTION
+;[TODO] use tag
 ;時間停止中には喋らないキャラを指定
 SIF GROUPMATCH(ARG,39,41,54,86,87,88)
 	RETURNF 1
-
-[SKIPSTART]
-;show custom talent
-@showKojoCustomTalent(chara)
-	#DIM chara
-	#DIM index
-	#DIM DYNAMIC length = 1
-	#DIM DYNAMIC titlePrint
-	FOR index, 0, MAX_CUSTOM_TALENT
-		IF custom_talent:chara:index
-			;初个
-			IF !titlePrint
-				PRINT 　 口上 　：
-				titlePrint = 1
-			ENDIF
-			IF length > 60
-				length = 1
-				PRINTL
-				PRINT 　　　　　　
-			ENDIF
-			;打印
-			SIF custom_talent_color:chara:index
-				SETCOLOR custom_talent_color:chara:index
-			PRINTFORM [%custom_talent_name:chara:index%]
-			RESETCOLOR
-			length += 2
-			length += STRLENS(custom_talent_name:chara:index)
-		ENDIF
-	NEXT
-	PRINTL
-[SKIPEND]
