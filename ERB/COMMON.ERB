@@ -3,6 +3,7 @@
 ;executes when a command is selected
 @EVENTCOM
 CSTR:SELECTCOM_DEFINITION '= GETMETHS(@"COM{SELECTCOM}_DEFINITION", "")
+nRemberTsp = BASE:MASTER:TSP
 ;condom variable safeguard in case of some stray ass mutation
 FOR LOCAL, 0, GET_TARGETNUM() + 1
 	IF TEQUIP:(TARGET:LOCAL):コンドーム
@@ -18,6 +19,22 @@ FOR LOCAL, 0, GET_TARGETNUM() + 1
 		TCVAR:(TARGET:LOCAL):ゴム内 = 0
 	ENDIF
 NEXT
+
+@TIME_SNAPSHOT_UPDATE
+TIME:1 = TIME + 1440 * DAY
+
+;scales an RGB color toward black by a percentage
+;credit goes to indoman on discord
+@COLOR_DARKENING(ARG_COLOR = 0 , ARG_SHADOW_RATIO = 0)
+#FUNCTION
+#DIM ARG_COLOR
+#DIM ARG_SHADOW_RATIO
+IF ARG_SHADOW_RATIO == 100
+	RETURNF ARG_COLOR
+ELSE
+	RETURNF ((((ARG_COLOR >> 16 & 0xFF) * ARG_SHADOW_RATIO / 100) & 0xFF) << 16) + (((ARG_COLOR >> 8 & 0xFF) * ARG_SHADOW_RATIO / 100 & 0xFF) << 8) + ((ARG_COLOR & 0xFF) * ARG_SHADOW_RATIO / 100 & 0xFF)
+ENDIF
+
 ;-------------------------------------------------
 ;アイテム販売状況@ITEMSTOCK
 ;戻り値1 アイテムが存在しない
@@ -3809,3 +3826,18 @@ IF RECORDED_WORD == ""
 ELSE
 	RECORDED_WORD += "/" + ARGS
 ENDIF
+
+@PREVIOUS_LINES_HAVE_TEXT(LINES)
+#FUNCTION
+#DIM LINES
+
+FOR LOCAL, 0, LINES
+	SIF STRCOUNT(HTML_TOPLAINTEXT(HTML_GETPRINTEDSTR(LOCAL)), "\\S")
+		RETURNF 1
+NEXT
+RETURNF 0
+
+;converts celsius to fahrenheit
+@C_TO_F(ARG)
+#FUNCTION
+RETURNF ARG * 9 / 5 + 320

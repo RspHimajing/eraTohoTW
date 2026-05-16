@@ -21,6 +21,7 @@
 #DIM 起床妨害確率
 #DIM 安眠補正
 #DIM 快眠係数
+#DIM 起床時刻
 
 ;TRAGET初期化
 VARSET TARGET
@@ -144,26 +145,27 @@ IF TALENT:同居人:恋慕 && INRANGE(TIME:3, CFLAG:同居人:起床時間 - 180
 	ENDIF
 ENDIF
 
-;30分毎に神社のキャラを移動させる
-LOCAL = 1
-WHILE LOCAL
-	IF TIME + 30 < TIME:3 + 追加睡眠時間
-		TIME:1 = TIME + 1440 * DAY
+;advance time and run character movement in 30-min intervals through sleep until wake-up time
+起床時刻 = TIME:3 + 追加睡眠時間
+DO
+	;not waking up yet
+	IF TIME + 30 < 起床時刻
+		CALL TIME_SNAPSHOT_UPDATE
 		TIME += 30
-		CALL CHARA_MOVEMENT
+	;waking up soon (wake-up timer < 30)
 	ELSE
-		;全キャラの現在位置保存
-		FOR LOCAL:1,0,CHARANUM
-			CFLAG:(LOCAL:1):前ターン位置 = CFLAG:(LOCAL:1):現在位置
+		;save all character positions before final tick
+		FOR LOCAL, 0, CHARANUM
+			CFLAG:LOCAL:前ターン位置 = CFLAG:LOCAL:現在位置
 		NEXT
-		;時間をMASTERの起床予定時刻に
-		TIME =  TIME:3 + 追加睡眠時間
-		TIME:1 = TIME + 1440 * DAY
+		TIME = 起床時刻
+		CALL TIME_SNAPSHOT_UPDATE
 		TFLAG:あなた起床 = TIME + 1440 * DAY
-		CALL CHARA_MOVEMENT
-		BREAK
 	ENDIF
-WEND
+	CALL CHARA_MOVEMENT
+	SIF TIME >= 起床時刻
+		BREAK
+LOOP 1
 CFLAG:MASTER:あなた前ターン位置 = CFLAG:MASTER:初期位置
 CALL CHANGE_TIMEZONE()
 

@@ -8,8 +8,6 @@
 #DIM PLAYER体位保存
 #DIM PLAYERＶセックス保存
 #DIM PLAYERＡセックス保存
-#DIMS ゴム 
-#DIM 中毒補正
 ;retrieve the highest index of SOURCE so we can quickly iterate over them
 #DIM SOURCE_MAX
 IF !SOURCE_MAX
@@ -23,12 +21,8 @@ ENDIF
 
 VARSET LOCAL
 SELECTCOM = TFLAG:3
-中毒補正 = 0
-ゴム =
 ;調教SELECTCOMの時間経過
 CALL TRACHECK_TIME
-
-nTrainMessageCalled = 0
 
 ;-------------------------------------------------
 ;身体接触の継続、解除
@@ -852,11 +846,15 @@ FOR LOCAL,0,CHARANUM
 		PRINTFORML (%CALLNAME:LOCAL%)
 	LOCAL:1 = 0
 NEXT
+
 SIF TIME_PROGRESS(TIME:1) > 0 && SELECTCOM != 400 && SELECTCOM != 402 && SELECTCOM != 604 && !CFLAG:MASTER:うふふ
 	PRINTFORML +{TIME_PROGRESS(TIME:1)}分
+SIF nRemberTsp - BASE:MASTER:TSP > 0
+	CALL COLORMESSAGE(@"TSP-{nRemberTsp - BASE:MASTER:TSP}",0x5090FF, 1, 0)
+PRINTL 
+
 SIF TIME_PROGRESS(TIME:1) >= 40
 	TCVAR:TARGET:なるべく動かない = 1
-PRINTL 
 
 ;-------------------------------------------------
 ;パラメータの上昇＆表示（DOWNもここで）

@@ -9,6 +9,7 @@
 #DIM 天気非表示
 #DIM 元の天気
 VARSET LOCAL
+INFO_LINECOUNT = LINECOUNT
 IF STR:(8000 + (CFLAG:MASTER:現在位置)) == "" && AT_HOME(MASTER)
 	PRINTFORML 現在位置が異常です（現在位置＞{CFLAG:MASTER:現在位置}）
 	PRINTFORMW エラー落ち回避のために%NAME_FROM_PLACE(CFLAG:MASTER:初期位置)%に移動します
@@ -870,7 +871,7 @@ ELSEIF TIME_PROGRESS(TIME:1)
 		ENDIF
 	ENDIF
 ENDIF
-TIME:1 = TIME + 1440 * DAY
+CALL TIME_SNAPSHOT_UPDATE
 CALL SET_SLEEP(0,MASTER,0)
 
 
@@ -1242,51 +1243,60 @@ RESETCOLOR
 ;(天候パッチ)気温
 @INFO_現在の気温
 #DIM 現在気温
-現在気温 = GET_現在気温()
-SELECTCASE 現在気温
-	CASE IS <= -50
-		PRINT 　
-		SETCOLOR C_気温_酷寒
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 0
-		PRINT 　
-		SETCOLOR C_気温_冬
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 50
-		PRINT 　
-		SETCOLOR C_気温_寒
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 100
-		PRINT 　
-		SETCOLOR C_気温_冷
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 150
-		PRINT 　
-		SETCOLOR C_気温_涼
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 200
-		PRINT 　
-		SETCOLOR C_気温_温
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 250
-		PRINT 　
-		SETCOLOR C_気温_暖
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 300
-		PRINT 　
-		SETCOLOR C_気温_夏
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS < 350
-		PRINT 　
-		SETCOLOR C_気温_真夏
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-	CASE IS >= 350
-		PRINT 　
-		SETCOLOR C_気温_猛暑
-		PRINTFORM 気温{現在気温/10}.{ABS(現在気温%10)}℃
-ENDSELECT
+IF useFahrenheit
+	現在気温 = ROUND_NEAREST(C_TO_F(GET_現在気温()), 10) ;don't use tenths for air temp
+	SELECTCASE 現在気温
+		CASE IS < 20
+			SETCOLOR C_気温_酷寒
+		CASE IS < 30
+			SETCOLOR C_気温_冬
+		CASE IS < 40
+			SETCOLOR C_気温_寒
+		CASE IS < 50
+			SETCOLOR C_気温_冷
+		CASE IS < 60
+			SETCOLOR C_気温_涼
+		CASE IS < 70
+			SETCOLOR C_気温_温
+		CASE IS < 80
+			SETCOLOR C_気温_暖
+		CASE IS < 90
+			SETCOLOR C_気温_夏
+		CASE IS < 100
+			SETCOLOR C_気温_真夏
+		CASE IS >= 100
+			SETCOLOR C_気温_猛暑
+	ENDSELECT
+	PRINT 　
+	PRINTBUTTON @"{現在気温}˚F", 814
+ELSE
+	現在気温 = GET_現在気温()
+	SELECTCASE 現在気温
+		CASE IS <= -50
+			SETCOLOR C_気温_酷寒
+		CASE IS < 0
+			SETCOLOR C_気温_冬
+		CASE IS < 50
+			SETCOLOR C_気温_寒
+		CASE IS < 100
+			SETCOLOR C_気温_冷
+		CASE IS < 150
+			SETCOLOR C_気温_涼
+		CASE IS < 200
+			SETCOLOR C_気温_温
+		CASE IS < 250
+			SETCOLOR C_気温_暖
+		CASE IS < 300
+			SETCOLOR C_気温_夏
+		CASE IS < 350
+			SETCOLOR C_気温_真夏
+		CASE IS >= 350
+			SETCOLOR C_気温_猛暑
+	ENDSELECT
+	PRINT 　
+	PRINTBUTTON @"{現在気温/10}.{ABS(現在気温%10)}˚C", 814
+ENDIF
 RESETCOLOR
-
 ;時間停止関連
 ;TSPバーとコマンドの位置はどちらが良い？
 ;暫定に倣って停止解除の位置とX軸が近いのでコマンドを右側にしていますが、スペース（"　"）があるので左側にもできます。
