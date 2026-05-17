@@ -464,7 +464,7 @@ CALL KOJO_MESSAGE_SEND("EVENT", 0, CHARA, RELATIONSHIP, EGG, "EGG_GIFT")
 ITEM:少女の卵 += EGG
 PRINTFORMW %CALLNAME:CHARA%から卵を\@ EGG > 1 ? {EGG}個 # \@貰った！
 
-@CUSTOM_RESET_VAR_1(ARG)
+@PREGNANCY_VAR_RESET(ARG)
 	;Reset custom pregnancy variables when resetting characters.
 CFLAG:ARG:WithChildCount = 0
 CFLAG:ARG:BirthEventsCount = 0
@@ -480,10 +480,7 @@ CVARSET TALENT, GETNUM(TALENT, "PREGNANCY_TYPE"), PREGNANCY_NORMAL
 FOR LOCAL,1,CHARANUM
 	PregnancyProgress:LOCAL:0 = MAX(CFLAG:LOCAL:妊娠経過日数,TALENT:LOCAL:NESTING)
 	IF (CFLAG:LOCAL:妊娠経過日数 || TALENT:LOCAL:NESTING) && !CFLAG:LOCAL:WithChildCount
-		FOR LOCAL:1,0,MAXCHILD
-			SIF PregnancyProgress:LOCAL:(LOCAL:1)
-				CFLAG:LOCAL:WithChildCount++
-		NEXT
+		CFLAG:LOCAL:WithChildCount = PREGNANCY_ENTRY_COUNT(LOCAL)
 	ENDIF
 	SIF !CFLAG:LOCAL:BirthEventsCount && CFLAG:LOCAL:子供人数
 		CFLAG:LOCAL:BirthEventsCount = CFLAG:LOCAL:子供人数
@@ -561,6 +558,16 @@ FOR LOCAL,0,MAXCHILD
 	ENDIF
 NEXT
 RETURNF ChildCount
+
+@PREGNANCY_ENTRY_COUNT(CharacterIndex)
+	;canonical number of active pregnancy entries
+#FUNCTION
+#DIM DYNAMIC CharacterIndex
+FOR LOCAL,0,MAXCHILD
+	SIF PregnancyProgress:CharacterIndex:LOCAL == 0
+		BREAK
+NEXT
+RETURNF LOCAL
 
 @ADD_WITH_CHILD(CharacterIndex,Quantity=1,ProgressDay=1)
 	;Helper function to make a character pregnant or nesting with one or more additional children.
