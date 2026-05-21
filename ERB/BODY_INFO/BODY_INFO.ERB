@@ -87,22 +87,6 @@ SELECTCASE ABL:選択中キャラID:胸
 	CASE IS >= 3
 ENDSELECT
 
-@肉体情報_FINGER(選択中キャラID)
-#DIM 選択中キャラID
-SELECTCASE ABL:選択中キャラID:指
-	CASE IS >= 5
-		PRINTL 凶器　
-	CASE IS >= 3
-		PRINTL 達人　
-ENDSELECT
-IF 選択中キャラID == MASTER
-	IF ABL:選択中キャラID:指 >= 5
-		PRINTFORML しなやかな指での愛撫はたちまち少女を蕩けさせてしまう
-	ELSEIF ABL:選択中キャラID:指 >= 3
-		PRINTFORML 巧みな指裁きで少女を悦ばせる
-	ENDIF
-ENDIF
-
 @肉体情報_A(選択中キャラID)
 #DIM 選択中キャラID
 PRINTL 【アナル】
@@ -330,7 +314,7 @@ IF TALENT:選択中キャラID:2 & 1
 	SIF INRANGE(CFLAG:選択中キャラID:妊娠経過日数, 10, 19) && !TALENT:選択中キャラID:妊娠
 		PRINTFORML 生理が止まっている
 			;Store the character's expectancy count to make the code below easier to read.
-	LOCAL = CFLAG:選択中キャラID:WithChildCount
+	LOCAL = MAX(PREGNANCY_ENTRY_COUNT(選択中キャラID), 1) ;just a crash bandaid for now
 	IF TALENT:選択中キャラID:妊娠
 		IF CFLAG:選択中キャラID:妊娠経過日数 < 20
 			PRINTFORML 生理が止まっている
@@ -356,7 +340,7 @@ IF TALENT:選択中キャラID:2 & 1
 		IF TALENT:選択中キャラID:NESTING == PregnancyProgress:選択中キャラID:(LOCAL-1)
 			PRINTFORML 現在産卵から{TALENT:選択中キャラID:NESTING}日目だ
 		ELSE
-			PRINTFORML 現在産卵から{TALENT:選択中キャラID:NESTING}から{TALENT:選択中キャラID:NESTING}日目だ
+			PRINTFORML 現在産卵から{PregnancyProgress:選択中キャラID:(LOCAL-1)}から{TALENT:選択中キャラID:NESTING}日目だ
 		ENDIF
 	ENDIF
 ENDIF

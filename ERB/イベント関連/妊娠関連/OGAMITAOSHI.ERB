@@ -1,42 +1,77 @@
-﻿@CHK_HININ_LOVE(ARG)
+;[TODO] potentially simplify? this file is rough
+@CHK_HININ_LOVE(ARG, ARG:1)
 #FUNCTION
 LOCAL = 0
-SIF TALENT:ARG:恋人
-	LOCAL += 300
+IF ARG:1
+	SIF TALENT:ARG:恋人
+		LOCAL += 500
+ELSE
+	SIF TALENT:ARG:恋人
+		LOCAL += 300
+ENDIF
 ;愛情経験
 
 LOCAL += EXP:ARG:愛情経験 / 2
 
-;好感度
 SELECTCASE CFLAG:ARG:好感度
 CASE 0 TO 499
 	LOCAL -= 100
 CASE 500 TO 999
-	LOCAL += 30
+	IF ARG:1
+		LOCAL += 50
+	ELSE
+		LOCAL += 30
+	ENDIF
 CASE 1000 TO 2999
-	LOCAL += 50
+	IF ARG:1
+		LOCAL += 80
+	ELSE
+		LOCAL += 50
+	ENDIF
 CASEELSE
-	LOCAL += CFLAG:ARG:好感度 / 30
+	IF ARG:1
+		LOCAL += CFLAG:ARG:好感度 / 20
+	ELSE
+		LOCAL += CFLAG:ARG:好感度 / 30
+	ENDIF
 ENDSELECT
 
-LOCAL += ABL:ARG:親密 * 20
-LOCAL += ABL:ARG:従順 * 7
-LOCAL += ABL:ARG:奉仕精神 * 7
+IF ARG:1
+	LOCAL += ABL:ARG:親密 * 25
+	LOCAL += ABL:ARG:従順 * 25
+	LOCAL += ABL:ARG:奉仕精神 * 10
+ELSE
+	LOCAL += ABL:ARG:親密 * 20
+	LOCAL += ABL:ARG:従順 * 7
+	LOCAL += ABL:ARG:奉仕精神 * 7
+ENDIF
 
 RETURNF LOCAL
 
-@CHK_HININ_REASON(ARG,ARGS)
+@CHK_HININ_REASON(ARG,ARGS,ARG:1)
 #FUNCTION
 #DIM 理性判定値
 VARSET LOCAL
 
-LOCAL:3 += GETPALAMLV(PALAM:欲情,15) * (10 + TALENT:ARG:快感応答 * 3)
-LOCAL:3 += GETPALAMLV(PALAM:恭順,15) * (10 - TALENT:ARG:態度 * 3)
-LOCAL:3 += GETPALAMLV(PALAM:好意,15) * 10
+IF ARG:1
+	LOCAL:3 += GETPALAMLV(PALAM:欲情,25) * (10 + TALENT:ARG:快感応答 * 4)
+	LOCAL:3 += GETPALAMLV(PALAM:恭順,25) * (10 - TALENT:ARG:態度 * 3)
+	LOCAL:3 += GETPALAMLV(PALAM:好意,25) * 10
+ELSE
+	LOCAL:3 += GETPALAMLV(PALAM:欲情,15) * (10 + TALENT:ARG:快感応答 * 3)
+	LOCAL:3 += GETPALAMLV(PALAM:恭順,15) * (10 - TALENT:ARG:態度 * 3)
+	LOCAL:3 += GETPALAMLV(PALAM:好意,15) * 10
+ENDIF
 
-LOCAL:5 += ABL:ARG:膣射中毒 * 15
-LOCAL:5 += ABL:ARG:欲望 * (10 + TALENT:ARG:快感応答 * 2)
-LOCAL:5 += MARK:ARG:快楽刻印 * 10
+IF ARG:1
+	LOCAL:5 += ABL:ARG:膣射中毒 * 30
+	LOCAL:5 += ABL:ARG:欲望 * (10 + TALENT:ARG:快感応答 * 3)
+	LOCAL:5 += MARK:ARG:快楽刻印 * 30
+ELSE
+	LOCAL:5 += ABL:ARG:膣射中毒 * 15
+	LOCAL:5 += ABL:ARG:欲望 * (10 + TALENT:ARG:快感応答 * 2)
+	LOCAL:5 += MARK:ARG:快楽刻印 * 10
+ENDIF
 LOCAL:5 += MARK:ARG:不埒刻印 * 10
 LOCAL:5 += MARK:ARG:苦痛刻印 * 10
 LOCAL:5 -= MARK:ARG:反発刻印 * 100
@@ -48,9 +83,17 @@ SIF ESTRUS_CYCLE(ARG) == 150
 	理性判定値 += 1000
 
 IF TCVAR:ARG:発情 && TALENT:ARG:動物耳 && CFLAG:ARG:900 == 7
-	理性判定値 -= 200
+	IF ARG:1
+		理性判定値 -= 500
+	ELSE
+		理性判定値 -= 200
+	ENDIF
 ELSEIF TCVAR:ARG:惚れ薬 || IsHeat(ARG)
-	理性判定値 -= 50
+	IF ARG:1
+		理性判定値 -= 200
+	ELSE
+		理性判定値 -= 50
+	ENDIF
 ENDIF
 SIF IsInsenceValid(ARG)
 	理性判定値 -= 50
@@ -64,20 +107,39 @@ IF TALENT:ARG:ツンデレ
 ENDIF
 
 ;信頼度
-IF CFLAG:ARG:信頼度 < 100
-	理性判定値 *= 5
-ELSEIF CFLAG:ARG:信頼度 < 300
-	理性判定値 *= 5 / 2
-ELSEIF CFLAG:ARG:信頼度 < 500
-	理性判定値 *= 5 / 3
-ELSEIF CFLAG:ARG:信頼度 < 1000
-	理性判定値 *= 5 / 4
+IF ARG:1
+	IF CFLAG:ARG:信頼度 < 100
+		理性判定値 *= 4
+	ELSEIF CFLAG:ARG:信頼度 < 300
+		理性判定値 *= 2
+	ELSEIF CFLAG:ARG:信頼度 < 500
+		理性判定値 *= 5 / 3
+	ELSEIF CFLAG:ARG:信頼度 < 1000
+		理性判定値 *= 6 / 5
+	ELSE
+		理性判定値 *= 3 / 5
+	ENDIF
+ELSE
+	IF CFLAG:ARG:信頼度 < 100
+		理性判定値 *= 5
+	ELSEIF CFLAG:ARG:信頼度 < 300
+		理性判定値 *= 5 / 2
+	ELSEIF CFLAG:ARG:信頼度 < 500
+		理性判定値 *= 5 / 3
+	ELSEIF CFLAG:ARG:信頼度 < 1000
+		理性判定値 *= 5 / 4
+	ENDIF
 ENDIF
 
 ;カウンターだとここで素質処理しておく
 IF ARGS == "COUNTER"
-	SIF TALENT:ARG:抵抗
-		理性判定値 += 300
+	IF ARG:1
+		SIF TALENT:ARG:抵抗
+			理性判定値 += 200
+	ELSE
+		SIF TALENT:ARG:抵抗
+			理性判定値 += 300
+	ENDIF
 	IF TALENT:ARG:プライド == -1
 		理性判定値  = 理性判定値 * 9 / 10
 	ELSEIF TALENT:ARG:プライド == 1
@@ -87,27 +149,57 @@ IF ARGS == "COUNTER"
 		理性判定値 = 理性判定値 * 3 / 2
 	SIF TALENT:ARG:貞操 == 1
 		理性判定値 = 理性判定値 * 6 / 5
-	SIF TALENT:MASTER:謎の魅力
-		理性判定値 = 理性判定値 * 9 / 10
-	SIF TALENT:ARG:倒錯的
-		理性判定値 = 理性判定値 * 9 / 10
+	IF ARG:1
+		SIF TALENT:MASTER:謎の魅力
+			理性判定値 = 理性判定値 * 2 / 5
+		SIF TALENT:ARG:倒錯的
+			理性判定値 = 理性判定値 * 4 / 5
+	ELSE
+		SIF TALENT:MASTER:謎の魅力
+			理性判定値 = 理性判定値 * 9 / 10
+		SIF TALENT:ARG:倒錯的
+			理性判定値 = 理性判定値 * 9 / 10
+	ENDIF
 	IF TALENT:ARG:一線越えない
-		SELECTCASE EXP:ARG:愛情経験
-			CASE IS >= 500
-				理性判定値 = 理性判定値 / 2
-			CASE IS >= 300
-				理性判定値 = 理性判定値 * 4 / 3
-			CASE IS >= 100
-				理性判定値 = 理性判定値 * 3 / 2
-			CASEELSE
-				理性判定値 *= 2
-		ENDSELECT
+		IF ARG:1
+			SELECTCASE EXP:ARG:愛情経験
+				CASE IS >= 500
+					理性判定値 = 理性判定値 / 3
+				CASE IS >= 300
+					理性判定値 = 理性判定値 * 11 / 10
+				CASE IS >= 100
+					理性判定値 = 理性判定値 * 5 / 4
+				CASEELSE
+					理性判定値 = 理性判定値 * 3 / 2
+			ENDSELECT
+		ELSE
+			SELECTCASE EXP:ARG:愛情経験
+				CASE IS >= 500
+					理性判定値 = 理性判定値 / 2
+				CASE IS >= 300
+					理性判定値 = 理性判定値 * 4 / 3
+				CASE IS >= 100
+					理性判定値 = 理性判定値 * 3 / 2
+				CASEELSE
+					理性判定値 *= 2
+			ENDSELECT
+		ENDIF
 	ENDIF
 	IF TALENT:ARG:ツンデレ
-		IF TALENT:ARG:恋慕
-			理性判定値 = 理性判定値 * 2 / 3
+		IF ARG:1
+			IF TALENT:ARG:恋慕
+				理性判定値 = 理性判定値 / 2
+			ELSEIF TALENT:ARG:思慕
+				理性判定値 = 理性判定値 * 2 / 3
+			ELSE
+				理性判定値 = 理性判定値 * 3 / 2
+			ENDIF
 		ELSE
-			理性判定値 = 理性判定値 * 3 / 2
+			IF TALENT:ARG:恋慕
+				理性判定値 = 理性判定値 * 2 / 3
+			ELSE
+				理性判定値 = 理性判定値 * 3 / 2
+			ENDIF
 		ENDIF
 	ENDIF
 ENDIF
@@ -116,7 +208,7 @@ ENDIF
 理性判定値 = MAX(理性判定値,0)
 RETURNF 理性判定値
 
-@OGAMITAOSHI(ARG)
+@OGAMITAOSHI(ARG, ARG:1)
 #DIM 理性判定値
 #DIM 好意判定値
 #DIM 好意表示
@@ -125,20 +217,24 @@ VARSET LOCAL
 
 PRINTFORMW %CALLNAME:ARG%の胸中
 
-好意判定値 = CHK_HININ_LOVE(ARG) 
+好意判定値 = CHK_HININ_LOVE(ARG, ARG:1)
 CALL SHOW_LOVEPOWER(好意判定値)
 
 WAIT
-理性判定値 = CHK_HININ_REASON(ARG)
+理性判定値 = CHK_HININ_REASON(ARG, "", ARG:1)
 
 CALL SHOW_REASONWALL(理性判定値)
 IF TALENT:MASTER:謎の魅力
 	CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%の謎の魅力に理性がぐらつくのを感じた……",C_PINK,1,1)
-	理性判定値 = 理性判定値 * 9 / 10
+	IF ARG:1
+		理性判定値 = 理性判定値 * 2 / 5
+	ELSE
+		理性判定値 = 理性判定値 * 9 / 10
+	ENDIF
 	CALL SHOW_REASONWALL(理性判定値)
 ENDIF
 IF TALENT:ARG:プライド == -1
-	理性判定値  = 理性判定値 * 9 / 10
+	理性判定値 = 理性判定値 * 9 / 10
 ELSEIF TALENT:ARG:プライド == 1
 	理性判定値 = 理性判定値 * 6 / 5
 	CALL COLORMESSAGE(@"気位の高い%CALLNAME:ARG%は、自分を安売りするような真似はすまいと思っている",C_PINK,1,1)
@@ -160,24 +256,45 @@ IF OTOKOGIRAI(ARG)
 ENDIF
 IF TALENT:ARG:倒錯的
 	CALL COLORMESSAGE(@"%CALLNAME:ARG%は、爛れた関係に倒錯的な魅力を感じている……",C_PINK,1,1)
-	理性判定値 = 理性判定値 * 8 / 10
+	IF ARG:1
+		理性判定値 = 理性判定値 * 4 / 5
+	ELSE
+		理性判定値 = 理性判定値 * 8 / 10
+	ENDIF
 	CALL SHOW_REASONWALL(理性判定値)
 ENDIF
 IF TALENT:ARG:一線越えない
-	SELECTCASE EXP:ARG:愛情経験
-		CASE IS >= 500
-			CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%にはもう何もかも許してしまいたい……！",C_PINK,1,1)
-			理性判定値 = 理性判定値 / 2
-		CASE IS >= 300
-			CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%相手といえどまだわずかに抵抗があるようだ……",C_PINK,1,1)
-			理性判定値 = 理性判定値 * 6 / 5
-		CASE IS >= 100
-			CALL COLORMESSAGE(@"%CALLNAME:ARG%は、親しい相手でもある程度の距離はとっておきたい……",C_PINK,1,1)
-			理性判定値 = 理性判定値 * 3 / 2
-		CASEELSE
-			CALL COLORMESSAGE(@"%CALLNAME:ARG%は、他者をそこまで受け入れたいとは望んでいない……",C_PINK,1,1)
-			理性判定値 *= 2
-	ENDSELECT
+	IF ARG:1
+		SELECTCASE EXP:ARG:愛情経験
+			CASE IS >= 500
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%ならきっと大丈夫と信じているようだ……",C_PINK,1,1)
+				理性判定値 = 理性判定値 / 3
+			CASE IS >= 300
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%相手といえどまだわずかに抵抗があるようだ……",C_PINK,1,1)
+				理性判定値 = 理性判定値 * 11 / 10
+			CASE IS >= 100
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、親しい相手でもある程度の距離はとっておきたい……",C_PINK,1,1)
+				理性判定値 = 理性判定値 * 5 / 4
+			CASEELSE
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、他者をそこまで受け入れたいとは望んでいない……",C_PINK,1,1)
+				理性判定値 = 理性判定値 * 3 / 2
+		ENDSELECT
+	ELSE
+		SELECTCASE EXP:ARG:愛情経験
+			CASE IS >= 500
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%にはもう何もかも許してしまいたい……！",C_PINK,1,1)
+				理性判定値 = 理性判定値 / 2
+			CASE IS >= 300
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%相手といえどまだわずかに抵抗があるようだ……",C_PINK,1,1)
+				理性判定値 = 理性判定値 * 6 / 5
+			CASE IS >= 100
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、親しい相手でもある程度の距離はとっておきたい……",C_PINK,1,1)
+				理性判定値 = 理性判定値 * 3 / 2
+			CASEELSE
+				CALL COLORMESSAGE(@"%CALLNAME:ARG%は、他者をそこまで受け入れたいとは望んでいない……",C_PINK,1,1)
+				理性判定値 *= 2
+		ENDSELECT
+	ENDIF
 	CALL SHOW_REASONWALL(理性判定値)
 ENDIF
 IF TALENT:ARG:ツンデレ
@@ -191,54 +308,73 @@ IF TALENT:ARG:ツンデレ
 	CALL SHOW_REASONWALL(理性判定値)
 ENDIF
 WAIT
-IF CHK_HININ_LOVE(ARG) > 理性判定値
-	IF ESTRUS_CYCLE(ARG) != 150
-		PRINTFORMW %CALLNAME:MASTER%の恥も外聞もない懇願に、%CALLNAME:ARG%もとうとう折れてくれた
-		CFLAG:ARG:生解禁 = 1
-		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,4,0)
-		PRINTW 危険日以外では避妊なしでセックスしていいことになった！
+
+IF CHK_HININ_LOVE(ARG, ARG:1) > 理性判定値
+	IF ARG:1
+		PRINTFORML
+		TCVAR:ARG:外出し約束 = 1
+		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,6,0)
+		CALL COLORMESSAGE(@"膣外に射精するなら避妊せずセックスしていいことになった！",C_GREEN,2,1)
 	ELSE
-		PRINTFORMW %CALLNAME:ARG%の子供が欲しい、と伝えると、%CALLNAME:ARG%は顔を赤らめて頷いた
-		CFLAG:ARG:生解禁 = 2
-		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,5,0)
-		PRINTFORMW %CALLNAME:ARG%から子作りの合意を得た！
+		; Raw sex success
+		IF ESTRUS_CYCLE(ARG) != 150
+			PRINTFORMW %CALLNAME:MASTER%の恥も外聞もない懇願に、%CALLNAME:ARG%もとうとう折れてくれた
+			CFLAG:ARG:生解禁 = 1
+			CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,4,0)
+			PRINTW 危険日以外では避妊なしでセックスしていいことになった！
+		ELSE
+			PRINTFORMW %CALLNAME:ARG%の子供が欲しい、と伝えると、%CALLNAME:ARG%は顔を赤らめて頷いた
+			CFLAG:ARG:生解禁 = 2
+			CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,5,0)
+			PRINTFORMW %CALLNAME:ARG%から子作りの合意を得た！
+		ENDIF
 	ENDIF
 ELSE
-	PRINTFORML	%CALLNAME:ARG%はやんわりと断った
-	CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,2,0)
-	CALL ASK_YN("相手の意志を尊重する","もうひと押し")
-	IF RESULT == 0
+	IF ARG:1
+		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,7,0)
+		PRINTFORMW %CALLNAME:ARG%は説得に応じず、避妊しなければセックスさせないと言い張った…
 		TCVAR:ARG:挿入拒絶 = 1
 		RETURN -1
 	ELSE
-	;口のうまさと相手次第では粘ればどうにかなる
-		LOCAL = (4 - TALENT:ARG:応答 - TALENT:ARG:度胸 - TALENT:ARG:態度) * (ABL:MASTER:話術技能 + 3 * CFLAG:ARG:ダメ出し)
-		LOCAL:2 = 理性判定値 * (100 - LOCAL) / 100
-		CALL SHOW_REASONWALL(LOCAL:2)
-		IF CHK_HININ_LOVE(ARG) > LOCAL:2
-			PRINTFORMW %CALLNAME:MASTER%は舌先三寸でどうにか%CALLNAME:ARG%を丸め込んだ
-			IF ESTRUS_CYCLE(ARG) != 150
-				CFLAG:ARG:生解禁 = 1
-				CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,4,0)
-				PRINTW 危険日以外では避妊なしでセックスしていいことになった！
-			ELSE
-				CFLAG:ARG:生解禁 = 2
-				CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,5,0)
-				PRINTFORMW %CALLNAME:ARG%から子作りの合意を得た！
-			ENDIF
-		ELSE
-			CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,3,0)
-			PRINTFORMW %CALLNAME:ARG%に思いっきり怒られた…
-			CFLAG:ARG:ダメ出し += 1
-			CALL ENDUFUFU(ARG)
-			CALL GET_ANGRY(ARG)
-			MARK:ARG:反発刻印 = MIN(MARK:ARG:反発刻印 + 1, 3)
-			TFLAG:106 = 0
+		PRINTFORML	%CALLNAME:ARG%はやんわりと断った
+		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,2,0)
+		CALL ASK_YN("相手の意志を尊重する","もうひと押し")
+		IF RESULT == 0
 			TCVAR:ARG:挿入拒絶 = 1
 			RETURN -1
+		ELSE
+		;口のうまさと相手次第では粘ればどうにかなる
+			LOCAL = (4 - TALENT:ARG:応答 - TALENT:ARG:度胸 - TALENT:ARG:態度) * (ABL:MASTER:話術技能 + 3 * CFLAG:ARG:ダメ出し)
+			LOCAL:2 = 理性判定値 * (100 - LOCAL) / 100
+			CALL SHOW_REASONWALL(LOCAL:2)
+			IF CHK_HININ_LOVE(ARG) > LOCAL:2
+				PRINTFORMW %CALLNAME:MASTER%は舌先三寸でどうにか%CALLNAME:ARG%を丸め込んだ
+				IF ESTRUS_CYCLE(ARG) != 150
+					CFLAG:ARG:生解禁 = 1
+					CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,4,0)
+					PRINTW 危険日以外では避妊なしでセックスしていいことになった！
+				ELSE
+					CFLAG:ARG:生解禁 = 2
+					CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,5,0)
+					PRINTFORMW %CALLNAME:ARG%から子作りの合意を得た！
+				ENDIF
+			ELSE
+				CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,3,0)
+				PRINTFORMW %CALLNAME:ARG%に思いっきり怒られた…
+				CFLAG:ARG:ダメ出し += 1
+				CALL ENDUFUFU(ARG)
+				CALL GET_ANGRY(ARG)
+				MARK:ARG:反発刻印 = MIN(MARK:ARG:反発刻印 + 1, 3)
+				TFLAG:106 = 0
+				TCVAR:ARG:挿入拒絶 = 1
+				RETURN -1
+			ENDIF
 		ENDIF
 	ENDIF
 ENDIF
+
+SIF ARG:1 && TCVAR:ARG:外出し約束
+	CALL COLORMESSAGE(@"肝心なときに抜くのを忘れないようにしよう！",C_YELLOW,2,1)
 
 @SHOW_REASONWALL(理性判定値, UNIT = 100)
 #DIM 理性判定値

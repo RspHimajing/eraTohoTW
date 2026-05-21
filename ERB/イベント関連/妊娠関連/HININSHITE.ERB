@@ -10,12 +10,12 @@ PRINTFORML %CALLNAME:ARG%は今日は%LOCALS%のでちゃんと避妊してほ�
 CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,1,0)
 {
 	CALL ASK_M("あきらめる",1,@"コンドームをつける（残り{ITEM:45}枚）",ITEM:45,@"ピルを渡す（残り{ITEM:49}錠）",ITEM:49,
-	"ナマでやらせて下さいお願いします", !TCVAR:懇願, "いいや妊娠だけは絶対して貰う", (TEQUIP:TARGET:縄 || TEQUIP:TARGET:拘束 || CFLAG:TARGET:負け犬))
+	"ナマでやらせて下さいお願いします", !TCVAR:懇願, "いいや妊娠だけは絶対して貰う", (TEQUIP:TARGET:縄 || TEQUIP:TARGET:拘束 || CFLAG:TARGET:負け犬),
+	@"外に出すからナマでさせてほしい%COND_STR("（もう信用されていない…）", CFLAG:ARG:外出し約束拒否)%", !CFLAG:ARG:外出し約束拒否)
 }
 IF RESULT == 1
-	ITEM:45 -= 1
 	PRINTL コンドームをつけた
-	TEQUIP:MASTER:コンドーム = 1
+	CALL CONDOM_EQUIP(MASTER)
 ELSEIF RESULT == 2
 	ITEM:49 -= 1
 	TCVAR:ARG:ピル = 1
@@ -27,6 +27,10 @@ ELSEIF RESULT == 3
 		RETURN -1
 ELSEIF RESULT == 4
 	TCVAR:ARG:無理矢理 = 1
+ELSEIF RESULT == 5
+	CALL OGAMITAOSHI(ARG, 1)
+	SIF RESULT == -1
+		RETURN -1
 ELSE
 	PRINTFORML 残念だがあきらめよう
 	RESULT = -1
@@ -50,6 +54,8 @@ SIF !SHIRAHU(ARG)
 	RETURN
 SIF TCVAR:ARG:挿入拒絶
 	RETURN -1
+SIF TCVAR:ARG:外出し約束
+	RETURN
 ;安全日
 SIF ESTRUS_CYCLE(ARG) == 15
 	RETURN
@@ -93,8 +99,7 @@ PRINTFORML 育児中の%CALLNAME:ARG%の負担を増やすべきではないの�
 CALL ASK_M("コンドームをつける",ITEM:コンドーム,"ピルを飲ませる",ITEM:ピル,"諦める",1)
 SELECTCASE RESULT
 	CASE 0
-		ITEM:コンドーム --
-		TEQUIP:PLAYER:コンドーム = 1
+		CALL CONDOM_EQUIP(MASTER)
 		PRINTL コンドームをつけた
 		RETURN 1
 	CASE 1
@@ -108,11 +113,18 @@ SELECTCASE RESULT
 ENDSELECT
 
 @ChkBeforeInsert(ARG)
-CALL AUTO_SKIN_EQUIP
+;RETURN -2 = ARG stopped to preserve virginity
+;RETURN -1 = generic abort
+IF FLAG:自動ゴム
+	CALL CONDOM_EQUIP(MASTER)
+	SIF RESULT == 0
+		RETURN -1
+	PRINTFORML %CALLNAME:MASTER%はコンドームをつけた 残り{ITEM:コンドーム}枚
+ENDIF
 IF GROUPMATCH(TALENT:ARG:処女, 1, -1)
 	CALL LOST_VIRGIN_STOP(ARG)
 	SIF RESULT == -1
-		RETURN -1
+		RETURN -2
 ENDIF
 CALL AUTO_CONTRACEPTION(ARG)
 SIF RESULT == -1

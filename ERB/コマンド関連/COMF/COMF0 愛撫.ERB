@@ -2,17 +2,30 @@
 ;愛撫
 ;愛撫系コマンド　レベル2
 ;-------------------------------------------------
+@COM0_キスする_COND
+#FUNCTION
+
+SIF !EXP:MASTER:キス経験
+	RETURNF 0
+SIF !EXP:TARGET:キス経験
+	RETURNF 0
+SIF MASTER_POSE(SET_M, SET_M) != TARGET && MASTER_POSE(0,4)
+	RETURNF 0
+SIF (STAIN:TARGET:0 >= 2 && (STAIN:TARGET:0 != 16 && STAIN:TARGET:0 != 17) && ASSIPLAY == 0 && TALENT:MASTER:汚臭耐性 < 2)
+	RETURNF 0
+SIF TEQUIP:TARGET:20
+	RETURNF 0
+SIF !(CFLAG:TARGET:既成事実 & 合意_キス)
+	RETURNF 0
+
+RETURNF 1
+
 @COM0
 #DIM キスする
-IF !EXP:PLAYER:キス経験 || !EXP:キス経験 || (MASTER_POSE(SET_M, SET_M) != TARGET && MASTER_POSE(0,4)) || (STAIN:0 >= 2 && (STAIN:0 != 16 && STAIN:0 != 17) && ASSIPLAY == 0 && TALENT:PLAYER:汚臭耐性 < 2) || TEQUIP:20
+
 ;奴隷の口の汚れがあるときキスはない（愛液と母乳よごれはＯＫ、汚れ無視か助手調教時は問題なし）
 ;ボールギャグ使用中もなし
-	キスする = 0
-ELSEIF !(CFLAG:既成事実 & 合意_キス)
-	キスする = 0
-ELSE
-	キスする = 1
-ENDIF
+キスする = COM0_キスする_COND()
 ;-------------------------------------------------
 ;COM別FLAGの設定
 ;-------------------------------------------------
@@ -21,12 +34,7 @@ TCVAR:116 = PLAYER
 ;奉仕快楽
 TCVAR:PLAYER:108 = 1
 
-;TARGETがふたなりの場合には射精可能に
-CSTR:TARGET:10 += @"{PLAYER}/"
-;TCVAR:2 射精箇所フラグ（-1=コンドーム 1=膣内 2=アナル 3=手淫 4=口淫 5=パイズリ 6=素股 7=足コキ 8=体表 9=アナル奉仕 10=道具 11=触手 12=Ａ責め 13=Ｖ責め）
-TCVAR:TARGET:2 = 3
-;強度
-TCVAR:TARGET:4 = 1500
+CALL DECLARE_EJACULATION(TARGET, 0, 射精箇所_手, PLAYER, CHARA_NONE, PLAYER, CHARA_NONE, 1500)
 
 ;-------------------------------------------------
 ;ソース追加処理
@@ -47,7 +55,7 @@ IF FLAG:70 == 1
 	IF キスする
 		SOURCE:快Ｍ = 20
 		SOURCE:快Ｍ += ABL:PLAYER:舌 * 3
-		 SIF TALENT:PLAYER:舌使い
+		SIF TALENT:PLAYER:舌使い
 			TIMES SOURCE:快Ｍ , 1.50
 		;キス経験
 		EXP:PLAYER:キス経験 ++
@@ -56,9 +64,8 @@ IF FLAG:70 == 1
 		STAIN:PLAYER:0 |= STAIN:0
 	ENDIF
 	;同性愛　レズなら戻り値1ゲイなら戻り値2
-	IF HETEROSEX(TARGET,PLAYER)
+	SIF HETEROSEX(TARGET,PLAYER)
 		EXP:PLAYER:(50 + HETEROSEX(TARGET,PLAYER)) += 5
-	ENDIF
 
 	;調教者が猫舌持ちの場合は、調教者に嗜虐快楽経験を追加
 	SIF TALENT:PLAYER:猫舌
