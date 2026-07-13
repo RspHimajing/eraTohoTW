@@ -524,93 +524,7 @@ ENDSELECT
 ;==================================================
 ;依頼口上・一般依頼05：特訓につきあって
 ;==================================================
-@M_KOJO_別人版_IRAI_5_K23(ROLE, SCENE, CLIENT_ID)
-#DIMS ROLE     ;キャラの立場、依頼者かそうでないか
-#DIMS SCENE    ;セリフの表示されるタイミング
-#DIM  CLIENT_ID;依頼者IDだけ抜き出したもの
-;--------------------------------------------------
-;RETURN 0 の部分は共通の口上が表示されます
-;依頼ごとの口上を表示する部分は RETURN 0 を RETURN 1 にしてください
-;--------------------------------------------------
-SELECTCASE SCENE
-CASE "依頼提示時"
-	PRINTFORML 「普段よりも実戦に近い鍛錬がしたくなりまして」
-	PRINTFORMW 「是非とも%CALLNAME:MASTER%さんにお相手していただきたいです！」
-	RETURN 1
-CASE "依頼非受託時"
-	IF GROUPMATCH(TIME:5,5,9,13)
-		PRINTFORML 「うっ……確かにこの天気ですからね」
-		PRINTFORMW 「大人しく日を改めるとします……」
-	ELSEIF TALENT:恋慕
-		PRINTFORMW 「え……も、もしかして既にご予定が？　でしたら別の日に出直してきます……」
-	ELSE
-		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご予定があるでしょうし……」
-	ENDIF
-	RETURN 1
-CASE "依頼受託時"
-	PRINTFORMW 「ありがとうございます！　では準備ができたら声をおかけ下さい」
-	RETURN 1
-CASE "依頼確認時"
-	
-	RETURN 0
-CASE "依頼破棄時"
-	IF TALENT:恋慕
-		PRINTFORMW 「え……も、もしかしてご都合が悪かったでしょうか？　でしたら別の機会に出直します……」
-	ELSE
-		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
-	ENDIF
-	RETURN 1
-CASE "依頼実行直前"
-;○この依頼は依頼主がTARGETです
-;【◆口上】
-;【W ［あなた］は［彼女］と弾幕ごっこの特訓をした】
-;【▼そのまま下の口上へ】
-	IF OUTROOF(CFLAG:現在位置) && DAY:2 == 4
-		PRINTFORML 「なんですかその雪玉の山……ゆ、雪合戦？」
-		PRINTFORML 「ですから私がしたいのはあくまで――ひゃん！？」
-		PRINTFORMW 「や、やりましたね……そっちがその気なら私だって！」
-	ELSE
-		PRINTFORMW 「いきますよ%CALLNAME:MASTER%さん、手加減無用です！」
-	ENDIF
-	RETURN 1
-CASE "依頼実行直後"
-;○この依頼は必ず実行後達成します
-;【▲上の口上から続き】
-;【◆口上】
-;【▼そのまま下の口上へ】
-	IF OUTROOF(CFLAG:現在位置) && DAY:2 == 4
-		PRINTFORML
-		PRINTFORML 「はあ、はあ……思いがけず、没頭してしまった……」
-		PRINTFORMW 「……まあ、確かに弾幕ごっこに通じるものもあった気がしますけど」
-	ELSE
-		PRINTFORML
-		PRINTFORML 「うぅ、流石にお強いですね……」
-		PRINTFORMW 「ですがその分得る物の多い鍛錬でした、ありがとうございます」
-	ENDIF
-	RETURN 1
-CASE "成功報告時"
-;報酬：\500
-;【▲上の口上から続き】
-;【◆口上】
-;【報酬獲得】
-	IF OUTROOF(CFLAG:現在位置) && DAY:2 == 4
-		PRINTFORML
-		PRINTFORML 「意図した内容とは大分違いましたが、こちらがお礼です」
-		PRINTFORMW 「……いい鍛錬になったのは事実ですので」
-	ELSE
-		PRINTFORML
-		PRINTFORML 「ではお礼を……」
-		PRINTFORMW 「えっ、これだけでいいんですか？　な、なんだか恐縮です……」
-	ENDIF
-	RETURN 1
-CASE "失敗報告時"
-	
-	RETURN 0
-;CASE "依頼報告不要"
-;＜この依頼にはありません＞
-;	RETURN 0
-ENDSELECT
-
+;巨大なので別ファイルに移行しました
 ;==================================================
 ;依頼口上・一般依頼06：誰か教えて！
 ;==================================================
@@ -1212,7 +1126,7 @@ CASE "依頼実行直前"
 	;【W 勝負開始！！】
 	;【以降はそのまま弾幕口上が呼ばれます】
 		;ブチギレ
-		IF CFLAG:318 == 1 || MARK:23:反発刻印 > 1
+		IF CFLAG:318 == 1 || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORML 「……私を懲らしめに？」
 			PRINTFORMW 「……」
 			PRINTFORMW 「依頼主には感謝しないといけませんね」
@@ -1222,7 +1136,7 @@ CASE "依頼実行直前"
 				IF TALENT:恋慕
 					PRINTFORMW 「ともあれ、たとえ相手が%CALLNAME:MASTER%さんでも手加減はしませんよ！」
 				ELSE
-					PRINTFORMW 「ともあれ、鍛錬の機会が増えたとでも思っておきましょうか！」
+					PRINTFORMW 「ともあれ、鍛練の機会が増えたとでも思っておきましょうか！」
 				ENDIF
 		ENDIF
 		RETURN 1
@@ -1237,7 +1151,7 @@ CASE "依頼実行直後"
 			;【L ［彼女］の討伐に失敗した……】
 			;【W ……こうなったら後日出直すしかない】
 			;【◆口上】
-			IF CFLAG:318 == 1 || MARK:23:反発刻印 > 1
+			IF CFLAG:318 == 1 || MARK:[[妖夢]]:反発刻印 > 1
 				PRINTFORMW 「多少は溜飲も下がるかと期待したのですが……」
 			ELSE
 				PRINTFORML 「依頼主にお伝え下さい」
@@ -1255,7 +1169,7 @@ CASE "依頼実行直後"
 	;【▲上の口上から続き】
 	;【W ［彼女］を懲らしめた！】
 	;【◆口上】
-		IF CFLAG:318 == 1 || MARK:23:反発刻印 > 1
+		IF CFLAG:318 == 1 || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORMW 「ッ……私の、負けです」
 		ELSE
 			PRINTFORML 「届きませんでしたか……全力で挑んだ以上、言い訳はしません」
@@ -1860,7 +1774,7 @@ CASE "成功報告時"
 			CFLAG:23:2002 += 1
 			CFLAG:23:2006 += 1
 			
-			IF MARK:23:反発刻印 == 0
+			IF MARK:[[妖夢]]:反発刻印 == 0
 				IF CFLAG:23:2006 > 9 && CFLAG:23:2007 > 2
 					PRINTFORMW
 					PRINTFORML 「%CALLNAME:PLAYER%さん、少々お時間をいただけますか？」
@@ -2149,3 +2063,11 @@ CASE "失敗報告時"
 ;	RETURN 0
 ENDSELECT
 [SKIPEND]
+
+@IRAI_K23_BADWEATHER()
+#FUNCTION
+SIF !OUTROOF(CFLAG:現在位置)
+	RETURNF 0
+SIF GROUPMATCH(TIME:5,5,9,13)
+	RETURNF 1
+RETURNF 0
