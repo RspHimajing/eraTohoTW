@@ -62,7 +62,12 @@ CASE "今日のパジャマ"
 	CALLF MAKE_STR(V_NAME, "パジャマ（襦袢）セット")
 
 CASE "普段着：アクセサリ"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("アクセサリ", "傘"))
+	IF (TALENT:26:年齢 == -1 || TALENT:26:幼児／幼児退行 || TALENT:26:体型 < 0)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("アクセサリ", "傘"))
+	ELSEIF DAY:0 % 2 || DAY:2 == 2
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("アクセサリ", "傘"))
+	ENDIF
 CASE "普段着：帽子"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "帽子"))
 CASE "普段着：靴"
@@ -74,16 +79,29 @@ CASE "普段着：靴下"
 		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "靴下"))
 	ENDIF
 CASE "普段着：ワンピース"
-	IF DAY:2 == 1
+	IF (TALENT:26:年齢 == -1 || TALENT:26:幼児／幼児退行 || TALENT:26:体型 < 0)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "イブニングドレス"))
+	ELSEIF DAY:0 % 2 || DAY:2 == 2
 		CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "道士服"))
 	ELSE
 		CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "イブニングドレス"))
 	ENDIF
 CASE "普段着：腕部装束"
-	IF DAY:2 == 1
+	IF (TALENT:26:年齢 == -1 || TALENT:26:幼児／幼児退行 || TALENT:26:体型 < 0)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("腕部装束", "オペラグローブ"))
+	ELSEIF DAY:0 % 2 || DAY:2 == 2
 	ELSE
 		CALLF MAKE_INT(V_NAME, CLOTHES_ID("腕部装束", "オペラグローブ"))
 	ENDIF
+CASE "普段着：その他１"
+	IF (TALENT:26:年齢 == -1 || TALENT:26:幼児／幼児退行 || TALENT:26:体型 < 0)
+	ELSEIF DAY:0 % 2 || DAY:2 == 2
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "扇"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "リボンチョーカー"))
+	ENDIF
+CASE "普段着：その他２"
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "リボン"))
 
 CASE "固有下着形容詞"
 	CALLF MAKE_STR(V_NAME, "怪しげな光沢を放つ")
@@ -159,8 +177,49 @@ IF CFLAG:[[紫]]:差し替え適用
 		;服
 		IF FLAG:立ち絵種類
 			;顔絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+				IF CHECK_CLO("bra_visible", CHARA)
+					RESULTS = _下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF DAY:0 % 2 == 0 && DAY:2 != 2
+					IF (TALENT:26:年齢 == -1 || TALENT:26:幼児／幼児退行 || TALENT:26:体型 < 0)
+					ELSE
+						RESULTS = _ドレス
+					ENDIF
+				ENDIF
+			ENDIF
 		ELSE
 			;立ち絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+								IF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ != 0
+					RESULTS = _下着
+				ELSEIF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ == 0
+					RESULTS = _ノーパン下着
+				{
+				ELSEIF (!EQUIP:CHARA:上半身上着１ && !EQUIP:CHARA:上半身上着２ && !EQUIP:CHARA:外衣 &&
+						!EQUIP:CHARA:着物 && !EQUIP:CHARA:ワンピース &&
+						!EQUIP:CHARA:レオタード && !EQUIP:CHARA:ボディースーツ) &&
+						EQUIP:CHARA:下半身下着２ != 0
+				}
+					RESULTS = _ノーブラ下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF DAY:0 % 2 == 0 && DAY:2 != 2
+					IF (TALENT:26:年齢 == -1 || TALENT:26:幼児／幼児退行 || TALENT:26:体型 < 0)
+					ELSE
+						RESULTS = _ドレス
+					ENDIF
+				ENDIF
+			ENDIF
 		ENDIF
 	ENDIF
 ELSE
@@ -288,6 +347,11 @@ IF CFLAG:[[紫]]:差し替え適用
 	ELSE
 		;立ち絵
 	ENDIF
+		IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+			IF (TALENT:26:年齢 == -1 || TALENT:26:幼児／幼児退行 || TALENT:26:体型 < 0)
+				RESULTS = _幼
+			ENDIF
+		ENDIF
 ELSE
 	;通常画像
 	IF FLAG:立ち絵種類

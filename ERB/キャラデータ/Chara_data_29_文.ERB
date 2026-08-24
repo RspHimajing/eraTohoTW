@@ -60,20 +60,46 @@ CASE "呼び名"
 ;こっから衣装設定
 CASE "今日のパジャマ"
 	CALLF MAKE_STR(V_NAME, "パジャマ（スカート）セット")
+
+CASE "普段着：アクセサリ"
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("アクセサリ", "葉団扇"))
 CASE "普段着：帽子"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "兜巾"))
 CASE "普段着：靴"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "下駄"))
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "一本歯高下駄"))
 CASE "普段着：靴下"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "靴下"))
+	IF !INRANGE(CFLAG:29:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "紐飾り"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "靴下"))
+	ENDIF
 CASE "普段着：スカート"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("スカート", "スカート"))
+	IF !INRANGE(CFLAG:29:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中)
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("スカート", "スカート"))
+	ENDIF
 CASE "普段着：上半身上着２"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("上半身上着２", "ブラウス"))
+	IF !INRANGE(CFLAG:29:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中)
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("上半身上着２", "ブラウス"))
+	ENDIF
+CASE "普段着：着物"
+	IF !INRANGE(CFLAG:29:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("着物", "天狗装束"))
+	ELSE
+	ENDIF
 CASE "普段着：その他１"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "ネクタイ"))
+	IF !INRANGE(CFLAG:29:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "帯"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "リボンタイ"))
+	ENDIF
 CASE "普段着：その他２"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "カメラ"))
+	IF !INRANGE(CFLAG:29:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "梵天"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "カメラ"))
+	ENDIF
 
 CASE "固有下着形容詞"
 	CALLF MAKE_STR(V_NAME, "鴉の濡れ羽色の")
@@ -169,7 +195,7 @@ ENDSELECT
 DISH_NAME = ミックスナッツ
 RESULTS = 軽食
 CALL 材料設定("汎用")
-DISH_TASTE = しょっぱい/淡白/質素/あっさり/サクサク/天狗流/
+DISH_TASTE = しょっぱい/淡泊/質素/あっさり/サクサク/天狗流/
 DISH_COMMENT = おつまみとして優秀なナッツ。豆が欲しいかそらやるぞ。
 RETURN 1
 
@@ -184,7 +210,7 @@ RETURN 1
 #DIM CHARA
 VARSET RESULTS
 
-IF CFLAG:[[文]]:差し替え適用
+IF CFLAG:CHARA:差し替え適用
 	;差し替え画像
 	IF CHECK_NUDE(CHARA)
 		;裸
@@ -197,8 +223,47 @@ IF CFLAG:[[文]]:差し替え適用
 		;服
 		IF FLAG:立ち絵種類
 			;顔絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
+				IF CHECK_CLO("bra_visible", CHARA)
+					RESULTS = _下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF INRANGE(CFLAG:CHARA:現在位置, 200, 299)
+					RESULTS = _人里
+				ELSEIF !INRANGE(CFLAG:CHARA:現在位置, 200, 299) && CHK_DATENOW(CFLAG:29:デート中)
+					RESULTS = _正装
+				ENDIF
+			ENDIF
 		ELSE
 			;立ち絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
+				IF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ != 0
+					RESULTS = _下着
+				ELSEIF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ == 0
+					RESULTS = _ノーパン下着
+				{
+				ELSEIF (!EQUIP:CHARA:上半身上着１ && !EQUIP:CHARA:上半身上着２ && !EQUIP:CHARA:外衣 &&
+						!EQUIP:CHARA:着物 && !EQUIP:CHARA:ワンピース &&
+						!EQUIP:CHARA:レオタード && !EQUIP:CHARA:ボディースーツ) &&
+						EQUIP:CHARA:下半身下着２ != 0
+				}
+					RESULTS = _ノーブラ下着
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF INRANGE(CFLAG:CHARA:現在位置, 200, 299)
+					RESULTS = _人里
+				ELSEIF !INRANGE(CFLAG:CHARA:現在位置, 200, 299) && CHK_DATENOW(CFLAG:29:デート中)
+					RESULTS = _正装
+				ENDIF
+			ENDIF
 		ENDIF
 	ENDIF
 ELSE
@@ -350,6 +415,15 @@ IF CFLAG:[[文]]:差し替え適用
 	;差し替え画像
 	IF FLAG:立ち絵種類
 		;顔絵
+		IF GROUPMATCH(CFLAG:29:差し替え適用, 1)
+			IF INRANGE(CFLAG:CHARA:現在位置, 200, 297) && !CHECK_NUDE(CHARA)
+				RESULTS = 人里
+			ELSEIF !INRANGE(CFLAG:CHARA:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中) && !CHECK_NUDE(CHARA)
+				RESULTS = 正装
+			ENDIF
+		ELSE
+
+		ENDIF
 	ELSE
 		;立ち絵
 	ENDIF
@@ -377,6 +451,13 @@ IF CFLAG:[[文]]:差し替え適用
 	;差し替え画像
 	IF FLAG:立ち絵種類
 		;顔絵
+		IF GROUPMATCH(CFLAG:29:差し替え適用, 1)
+			IF INRANGE(CFLAG:CHARA:現在位置, 200, 297) && !CHECK_NUDE(CHARA)
+				RESULTS = 人里
+			ELSEIF !INRANGE(CFLAG:CHARA:現在位置, 200, 297) && CHK_DATENOW(CFLAG:29:デート中) && !CHECK_NUDE(CHARA)
+				RESULTS = 正装
+			ENDIF
+		ENDIF
 	ELSE
 		;立ち絵
 	ENDIF

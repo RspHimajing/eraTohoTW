@@ -29,7 +29,7 @@ SELECTCASE ARG
 	;出現場所
 	CASE 7
 		SELECTCASE ARG:2
-			CASE お地蔵通り, 枝垂れ柳の下, 命蓮寺境内, 墓地
+			CASE お地蔵通り, 枝垂れ柳の下, 命蓮寺境内, 墓地, 神霊廟広場
 				RETURN 1
 			CASE 広場, 商家町, 呑屋小道
 				RETURN 1
@@ -60,13 +60,56 @@ CASE "今日のパジャマ"
 	CALLF MAKE_STR(V_NAME, "パジャマ（ズボン）セット")
 
 CASE "普段着：帽子"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "帽子"))
-CASE "普段着：靴"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "靴"))
-CASE "普段着：靴下"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "ニーソックス"))
+	IF CFLAG:28:職種 == 44 && WORKING(28)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "頭巾"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "帽子"))
+	ENDIF
+CASE "普段着：着物"
+	IF CFLAG:28:職種 == 44 && WORKING(28)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("着物", "着物"))
+	ELSE
+	ENDIF
 CASE "普段着：ワンピース"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "ワンピース"))
+	IF CFLAG:28:職種 == 44 && WORKING(28)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "肌襦袢"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("ワンピース", "ワンピース"))
+	ENDIF
+CASE "普段着：靴下"
+	IF CFLAG:28:職種 == 44 && WORKING(28)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "足袋"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "ニーソックス"))
+	ENDIF
+CASE "普段着：靴"
+	IF INRANGE(CFLAG:28:職種, JOB_宴会準備, JOB_酔いつぶれる)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "ブーツ"))
+	ELSEIF CFLAG:28:職種 == 44 && WORKING(28)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "草履"))
+	ELSE
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "靴"))
+	ENDIF
+CASE "普段着：その他１"
+	IF INRANGE(CFLAG:28:職種, JOB_宴会準備, JOB_酔いつぶれる)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "ギター"))
+	ELSEIF CFLAG:28:職種 == 44 && WORKING(28)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "帯"))
+	ELSE
+	ENDIF
+CASE "普段着：その他２"
+	IF INRANGE(CFLAG:28:職種, JOB_宴会準備, JOB_酔いつぶれる)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "首輪"))
+	ELSEIF CFLAG:28:職種 == 44 && WORKING(28)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "襷"))
+	ELSE
+	ENDIF
+CASE "普段着：アクセサリ"
+	IF INRANGE(CFLAG:28:職種, JOB_宴会準備, JOB_酔いつぶれる)
+		CALLF MAKE_INT(V_NAME, CLOTHES_ID("アクセサリ", "サングラス"))
+	ELSE
+	ENDIF
+
 CASE "固有コマンド"
 	CALLF MAKE_STR(V_NAME, "屋台で食事")
 CASE "固有コマンド実行可能"
@@ -134,7 +177,7 @@ RETURN 1
 #DIM CHARA
 VARSET RESULTS
 
-IF CFLAG:[[ミスティア]]:差し替え適用
+IF CFLAG:CHARA:差し替え適用
 	;差し替え画像
 	IF CHECK_NUDE(CHARA)
 		;裸
@@ -147,8 +190,47 @@ IF CFLAG:[[ミスティア]]:差し替え適用
 		;服
 		IF FLAG:立ち絵種類
 			;顔絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
+				IF CHECK_CLO("bra_visible", CHARA)
+					RESULTS = _下着
+				ELSEIF CFLAG:CHARA:職種 == 44 && WORKING(CHARA)
+					RESULTS = _女将
+				ELSEIF INRANGE(CFLAG:CHARA:職種, JOB_宴会準備, JOB_酔いつぶれる)
+					RESULTS = _ライブ
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ENDIF
+			ENDIF
 		ELSE
 			;立ち絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 1)
+				IF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ != 0
+					RESULTS = _下着
+				ELSEIF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ == 0
+					RESULTS = _ノーパン下着
+				{
+				ELSEIF (!EQUIP:CHARA:上半身上着１ && !EQUIP:CHARA:上半身上着２ && !EQUIP:CHARA:外衣 &&
+						!EQUIP:CHARA:着物 && !EQUIP:CHARA:ワンピース &&
+						!EQUIP:CHARA:レオタード && !EQUIP:CHARA:ボディースーツ) &&
+						EQUIP:CHARA:下半身下着２ != 0
+				}
+					RESULTS = _ノーブラ下着
+				ELSEIF CFLAG:CHARA:職種 == 44 && WORKING(CHARA)
+					RESULTS = _女将
+				ELSEIF INRANGE(CFLAG:CHARA:職種, JOB_宴会準備, JOB_酔いつぶれる)
+					RESULTS = _ライブ
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ENDIF
+			ENDIF
 		ENDIF
 	ENDIF
 ELSE
@@ -162,8 +244,11 @@ ELSE
 		ENDIF
 	ELSE
 		;服
-		SIF CFLAG:CHARA:職種 == 44 && WORKING(CHARA)
+		IF CFLAG:CHARA:職種 == 44 && WORKING(CHARA)
 			RESULTS = _女将
+		ELSEIF INRANGE(CFLAG:CHARA:職種, JOB_宴会準備, JOB_酔いつぶれる)
+			RESULTS = _ライブ
+		ENDIF
 	ENDIF
 ENDIF
 

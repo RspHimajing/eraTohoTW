@@ -60,9 +60,7 @@ CASE "今日のパジャマ"
 CASE "普段着：帽子"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("帽子", "髪飾り"))
 CASE "普段着：靴"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "靴"))
-CASE "普段着：靴下"
-	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴下", "靴下"))
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("靴", "草履"))
 CASE "普段着：スカート"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("スカート", "ロングスカート"))
 CASE "普段着：上半身上着２"
@@ -71,6 +69,8 @@ CASE "普段着：上半身上着１"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("上半身上着１", "上着"))
 CASE "普段着：その他１"
 	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他１", "注連縄"))
+CASE "普段着：その他２"
+	CALLF MAKE_INT(V_NAME, CLOTHES_ID("その他２", "鏡"))
 
 CASE "固有下着形容詞"
 	CALLF MAKE_STR(V_NAME, "神に捧げられた")
@@ -89,6 +89,13 @@ CASE "固有下着透ける(後)"
 	CALLF MAKE_INT(V_NAME, 1)
 CASE "固有下着生地厚さ"
 	CALLF MAKE_INT(V_NAME, 3)
+	
+;特殊衣装設定
+CASE "特殊衣装着用"
+	SIF INRANGE(CFLAG:32:現在位置, 200, 299)
+		CALLF MAKE_INT(V_NAME, OBJNAME_TO_ID(ARG, "GET", "衣装セット", "神奈子酔蝶華着物セット"))
+CASE "人里デート衣装"
+	CALLF MAKE_INT(V_NAME, OBJNAME_TO_ID(ARG, "GET", "衣装セット", "神奈子酔蝶華着物セット"))
 
 ;料理関連
 CASE "料理：好きな味"
@@ -181,8 +188,59 @@ IF CFLAG:[[神奈子]]:差し替え適用
 		;服
 		IF FLAG:立ち絵種類
 			;顔絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+				IF CHECK_CLO("bra_visible", CHARA)
+					IF CFLAG:CHARA:661 == 13 || CFLAG:CHARA:661 == 2
+						RESULTS = _固有下着
+					ELSE
+						RESULTS = _下着
+					ENDIF
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 78
+					RESULTS = _酔蝶華
+				ENDIF
+			ENDIF
 		ELSE
 			;立ち絵
+			IF GROUPMATCH(CFLAG:CHARA:差し替え適用, 2)
+				IF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ != 0
+					IF CFLAG:CHARA:651 == 18
+						RESULTS = _固有下着
+					ELSE
+						RESULTS = _下着
+					ENDIF
+				ELSEIF CHECK_CLO("bra_visible", CHARA) && EQUIP:CHARA:下半身下着２ == 0
+					IF CFLAG:CHARA:661 == 13 || CFLAG:CHARA:661 == 2
+						RESULTS = _ノーパン固有下着
+					ELSE
+						RESULTS = _ノーパン下着
+					ENDIF
+				{
+				ELSEIF (!EQUIP:CHARA:上半身上着１ && !EQUIP:CHARA:上半身上着２ && !EQUIP:CHARA:外衣 &&
+						!EQUIP:CHARA:着物 && !EQUIP:CHARA:ワンピース &&
+						!EQUIP:CHARA:レオタード && !EQUIP:CHARA:ボディースーツ) &&
+						EQUIP:CHARA:下半身下着２ != 0
+				}
+					IF CFLAG:CHARA:651 == 18
+						RESULTS = _ノーブラ固有下着
+					ELSE
+						RESULTS = _ノーブラ下着
+					ENDIF
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 55
+					RESULTS = _バニー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 62
+					RESULTS = _変T
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 74
+					RESULTS = _セーラー
+				ELSEIF CURRENT_CLOTHES_SET(CHARA) == 78
+					RESULTS = _酔蝶華
+				ENDIF
+			ENDIF
 		ENDIF
 	ENDIF
 ELSE
@@ -263,3 +321,37 @@ ELSE
 		;立ち絵
 	ENDIF
 ENDIF
+
+;IMAGE_I32_特殊照れ(CHARA)--------------------------------------------------------------------
+;キャラクター特有の照れエフェクト表示条件
+;使用時注意点:
+;	RESULTSに特殊照れを格納すること
+;	書式は %特殊照れ%照れ
+;	"裸"は本編で実装済み %特殊照れ%裸照れ で追記可能
+;-------------------------------------------------------------------------------------------
+@IMAGE_I32_特殊照れ(CHARA)
+#DIM CHARA
+VARSET RESULTS
+
+IF CFLAG:[[神奈子]]:差し替え適用
+	;差し替え画像
+	IF FLAG:立ち絵種類
+		;顔絵
+		IF GROUPMATCH(CFLAG:32:差し替え適用, 2)
+			SIF CURRENT_CLOTHES_SET(CHARA) == 78
+				RESULTS = 酔蝶華
+		ELSE
+
+		ENDIF
+	ELSE
+		;立ち絵
+	ENDIF
+ELSE
+	;通常画像
+	IF FLAG:立ち絵種類
+		;顔絵
+	ELSE
+		;立ち絵
+	ENDIF
+ENDIF
+
