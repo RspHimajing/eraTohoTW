@@ -23,6 +23,7 @@ ENDSELECT
 #DIM GoodsSold, 6
 #DIM Lineup
 #DIM LinesToErase
+#DIM DYNAMIC アビカ話術補正値
 
 ;売却アイテムの種類を増やすときは、★  を検索してください
 ;管理者がはっきりしている人の敷地での無断での商売はしない
@@ -240,8 +241,19 @@ ELSE
 	CHARA = 0
 ENDIF
 
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_話術補助(アビカ話術補正値)
+	;パッチ存在時処理
+	SIF ABL:MASTER:話術技能 + アビカ話術補正値 < 0
+		アビカ話術補正値 = 0
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_話術補助関数を呼び出せました
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_話術補助関数を呼び出せませんでした
+ENDCATCH
+
 ;商人パワー設定
-商人パワーM = ABL:MASTER:話術技能 * 25 + ABL:MASTER:教養 * 10 + TFLAG:幸運補正 * 10
+商人パワーM = ABL:MASTER:話術技能 * 25 + ABL:MASTER:教養 * 10 + TFLAG:幸運補正 * 10 + アビカ話術補正値 * 15
 
 SIF CHARA
 	商人パワーT = ABL:CHARA:話術技能 * 25 + ABL:CHARA:教養 * 10

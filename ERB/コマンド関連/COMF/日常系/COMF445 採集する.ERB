@@ -7,6 +7,7 @@
 #DIM 土地の恵み
 #DIM CHARA
 #DIM 採集位置
+#DIM DYNAMIC アビカ採集補正
 ;あからさまな人の敷地での無断採集はやめる、弾幕勝負で勝ってれば腕づくで
 SELECTCASE CFLAG:MASTER:現在位置
 	CASE 太陽の畑, 438
@@ -50,9 +51,18 @@ ENDIF
 
 SIF ITEM:三粒の天滴
 	土地の恵み += 5
-
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_採集補助(アビカ採集補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_採集補助を呼び出せました
+	SIF TALENT:MASTER:採集Lv + アビカ採集補正 < 0
+		アビカ採集補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_採集補助を呼び出せませんでした
+ENDCATCH
 ;採集パワー設定
-採集パワーM = 10 + TALENT:MASTER:採集Lv * 10 + ABL:MASTER:教養 * 5 + TFLAG:幸運補正 * 10
+採集パワーM = 10 + TALENT:MASTER:採集Lv * 10 + ABL:MASTER:教養 * 5 + TFLAG:幸運補正 * 10 + アビカ採集補正 * 10
 SIF ITEM:108
 	採集パワーM += 10
 

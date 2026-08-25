@@ -24,6 +24,7 @@ RETURNF TRAINNAME:414
 @COM414
 #DIM NOW_TARGET
 #DIM EAT_TIME
+#DIM DYNAMIC L_食事品質補正
 
 IF DISH_TYPE == "主食"
 	EAT_TIME = 40
@@ -53,13 +54,25 @@ ELSEIF DISH_NAME == "ギンギー料理"
 	TFLAG:194 = 34
 ENDIF
 
+;(月虹市場パッチ)追加分
+TRYCCALLFORM FSUB_COM641_AC_食事品質補正記録(0,"LOAD")
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:FSUB_COM641_AC_食事品質補正記録を呼び出せました
+	L_食事品質補正 = RESULT
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:FSUB_COM641_AC_食事品質補正記録を呼び出せませんでした
+ENDCATCH
+
+
+
 ;まずMASTER以外から
 IF TARGET
 	;口上側による制御
 	CALL KOJO_MESSAGE_SEND("SUCCESS",-1,TARGET,-1,-1)
 	SELECTCASE TFLAG:192
 	CASE 1
-		IF RAND:(100 - MIN(99, ABL:MASTER:料理技能 * 2)) <= 9
+		IF RAND:(100 - MIN(99, (ABL:MASTER:料理技能 + L_食事品質補正) * 2)) <= 9
 			TCVAR:TARGET:料理評価値 = 700
 		ELSE
 			TCVAR:TARGET:料理評価値 = 500
@@ -82,7 +95,7 @@ IF TARGET
 		CALL KOJO_MESSAGE_SEND("SUCCESS",-1,TARGET,-1,-1)
 		SELECTCASE TFLAG:192
 		CASE 1
-			IF RAND:(100 - MIN(99, ABL:MASTER:料理技能 * 2)) <= 9
+			IF RAND:(100 - MIN(99, (ABL:MASTER:料理技能 + L_食事品質補正) * 2)) <= 9
 				TCVAR:TARGET:料理評価値 = 700
 			ELSE
 				TCVAR:TARGET:料理評価値 = 500

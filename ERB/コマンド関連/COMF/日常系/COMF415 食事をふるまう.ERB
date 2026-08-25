@@ -7,6 +7,7 @@
 #DIM NOW_TARGET
 #DIM EAT_TIME
 #DIM DYNAMIC TARGET_ONLY
+#DIM DYNAMIC L_食事品質補正
 PRINTFORML %CALLNAME:TARGET%だけに食べさせますか？
 CALL ASK_YN
 IF !RESULT
@@ -22,11 +23,21 @@ ELSE
 	EAT_TIME = 20
 ENDIF
 
+;(月虹市場パッチ)追加分
+TRYCCALLFORM FSUB_COM641_AC_食事品質補正記録(0,"LOAD")
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:FSUB_COM641_AC_食事品質補正記録を呼び出せました
+	L_食事品質補正 = RESULT
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:FSUB_COM641_AC_食事品質補正記録を呼び出せませんでした
+ENDCATCH
+
 ;口上側による制御
 CALL KOJO_MESSAGE_SEND("SUCCESS",-1,TARGET,-1,-1)
 SELECTCASE TFLAG:192
 CASE 1
-	IF RAND:(100 - MIN(99, ABL:MASTER:料理技能 * 2)) <= 9
+	IF RAND:(100 - MIN(99, (ABL:MASTER:料理技能 + L_食事品質補正) * 2)) <= 9
 		TCVAR:TARGET:料理評価値 = 700
 	ELSE
 		TCVAR:TARGET:料理評価値 = 500
@@ -51,7 +62,7 @@ FOR LOCAL, 1, GET_TARGETNUM() + 1
 	CALL KOJO_MESSAGE_SEND("SUCCESS",-1,TARGET,-1,-1)
 	SELECTCASE TFLAG:192
 	CASE 1
-		IF RAND:(100 - MIN(99, ABL:MASTER:料理技能 * 2)) <= 9
+		IF RAND:(100 - MIN(99, (ABL:MASTER:料理技能 + L_食事品質補正) * 2)) <= 9
 			TCVAR:TARGET:料理評価値 = 700
 		ELSE
 			TCVAR:TARGET:料理評価値 = 500

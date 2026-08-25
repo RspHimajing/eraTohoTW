@@ -1,0 +1,405 @@
+﻿;-------------------------------------------------
+;アビリティカード売却メニュー
+;アビリティカードコマンドを一部簡略化
+;-------------------------------------------------
+@F_COM640_LRM_売却メニュー表示
+#DIM DYNAMIC 選択カード番号格納用変数 ;簡易売却モードではこっちを
+#DIM DYNAMIC 詳細確認中カード番号 = -1 ;詳細確認モードではこっちを
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC 表示カウント = 0
+#DIM レイアウトモード ;0:通常表示（横3列表示） 1:リスト表示(補正ステ見れる)ページ送り機能あり
+#DIM 売却モード ;0:詳細確認後に売却（デフォルト） 1:売却カートに挿れる（簡易売却モード）
+#DIM L_ページ先端カード番号
+#DIM L_閲覧中ページ番号
+#DIMS DYNAMIC L_テキスト一時格納変数
+#DIMS DYNAMIC L_行出力バッファ
+#DIM DYNAMIC L_BITチェックカウント
+#DIM DYNAMIC 開始時行数
+#DIM DYNAMIC L_カードタイプBIT格納配列 , 3
+#DIM DYNAMIC L_決済方法 = 0
+#DIM DYNAMIC L_空白行減算数
+;オプション変数
+#DIM DYNAMIC 折り返し配置数 = 3
+#DIM CONST L_やめる = 100
+
+IF 開始時行数 == 0
+	開始時行数 = LINECOUNT
+ENDIF
+
+L_空白行減算数 = 0
+REDRAW 0
+
+DRAWLINE
+PRINTL
+FONTBOLD
+PRINTFORML 「どれを売ってくれるんだい？」
+FONTREGULAR
+DRAWLINE
+FONTBOLD
+IF レイアウトモード == 0 && 売却モード == 0 
+	PRINTFORM 現在のモード：【通常表示/詳細確認】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]リスト表示モードにする
+	PRINTFORML [2]簡易売却モードにする
+ELSEIF レイアウトモード == 0 && 売却モード == 1
+	PRINTFORM 現在のモード：【通常表示/簡易売却】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]リスト表示モードにする
+	PRINTFORML [2]詳細確認モードにする
+ELSEIF レイアウトモード == 1  && 売却モード == 0
+	PRINTFORM 現在のモード：【リスト表示/詳細確認】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]通常表示モードにする
+	PRINTFORML [2]簡易売却モードにする
+ELSEIF レイアウトモード == 1  && 売却モード == 1
+	PRINTFORM 現在のモード：【リスト表示/簡易売却】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]通常表示モードにする
+	PRINTFORML [2]詳細確認モードにする
+ENDIF
+DRAWLINE
+FONTREGULAR
+;WIP
+;簡易売却をまとめて売却に変更
+;C,UCのレアリティ一括売却とか実装できたら・・・・便利だけど
+;ちょっと今は後回し
+
+
+
+IF レイアウトモード == 1
+;LIST_MODEに売却時表示用機能を
+	CALL F_COM641_LIST_MODE(L_ページ先端カード番号,1)
+	L_空白行減算数 = RESULT + 1
+	;L_閲覧中ページ番号 = RESULT 
+	CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,2)
+	DRAWLINE
+	IF RESULT > 0
+		DRAWLINE
+		PRINTFORM [30] <-前のページ
+		PRINTPLAINFORM   -{L_閲覧中ページ番号 +1}ページ目- 
+		PRINTFORM [31]次のページ-> 
+		PRINTL
+	ENDIF
+ELSE
+	PRINTL
+	表示カウント = 0
+	;
+	FOR L_カウント , L_ページ先端カード番号 , COM641_AC_カード全体枚数
+		IF COM641_AC_カード所有数:L_カウント > 0
+			;売却ロック中
+			IF COM641_AC_カードデータ_売却ロック:L_カウント
+				SETCOLOR 0x666666  ; ロック中はグレーアウト
+				PRINTPLAINFORM [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [ロック中]
+				PRINTFORM %" " * 6%
+				RESETCOLOR
+			ELSE
+			;ロック中でない場合
+				IF  COM641_AC_文字データ_カードレアリティ:L_カウント == "UC" || COM641_AC_文字データ_カードレアリティ:L_カウント == "C"
+					IF COM641_AC_カード所有数:L_カウント < 10 + F_COM641_EQUIPED(L_カウント)
+						SETCOLOR 0x666666  ; ロック中はグレーアウト
+						PRINTPLAINFORM [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [枚数不足]
+						PRINTFORM :¥{COM641_AC_カード数値_価格:L_カウント:L_決済方法 / FSUB_COM641_売却時係数(L_カウント),5,LEFT}
+						RESETCOLOR
+					ELSE
+						PRINTFORM [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [売却可能]
+						PRINTFORM :¥{COM641_AC_カード数値_価格:L_カウント:L_決済方法 / FSUB_COM641_売却時係数(L_カウント),5,LEFT}
+					ENDIF
+				ELSEIF COM641_AC_カード所有数:L_カウント > F_COM641_EQUIPED(L_カウント)
+					PRINTFORM [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [売却可能]
+					PRINTFORM :¥{COM641_AC_カード数値_価格:L_カウント:L_決済方法 / FSUB_COM641_売却時係数(L_カウント) ,5,LEFT}
+				ELSE
+						SETCOLOR 0x666666  ; ロック中はグレーアウト
+						PRINTPLAINFORM [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [枚数不足]
+						PRINTFORM :¥{COM641_AC_カード数値_価格:L_カウント:L_決済方法 / FSUB_COM641_売却時係数(L_カウント) ,5,LEFT}
+						RESETCOLOR
+				ENDIF
+			ENDIF
+			表示カウント ++
+			L_空白行減算数 ++
+			IF 表示カウント % 折り返し配置数 == 0 
+				PRINTL
+			ELSE
+				PRINTFORM %" " * 4%
+			ENDIF
+			SIF 表示カウント >= COM641_AC_まとめてページ表示数
+				BREAK
+		ENDIF
+	NEXT
+	PRINTL
+	PRINTL
+	DRAWLINE
+	CALL F_COM641_NORMALPAGES_COUNT(L_閲覧中ページ番号,2)
+	IF RESULT > 0
+		PRINTFORM [30] <-前のページ
+		PRINTPLAINFORM   -{L_閲覧中ページ番号 +1}ページ目-  
+		PRINTFORM [31]次のページ-> 
+		PRINTL
+	ELSE
+	ENDIF
+ENDIF
+
+IF 詳細確認中カード番号 > -1 && 売却モード == 0
+	CALL F_COM641_DETAIL_DISP(詳細確認中カード番号,2)
+	DRAWLINE
+ELSEIF 売却モード == 0
+	PRINTL
+	DRAWLINE
+	IF レイアウトモード == 1
+	;10=詳細確認中に使う最低行 この辺暫定の力技
+		FOR L_カウント , 0 , 10 
+			PRINTL
+		NEXT
+	ELSE
+		FOR L_カウント , 0 , 12
+			PRINTL
+		NEXT
+	ENDIF
+ELSEIF 売却モード == 1
+	PRINTL
+	DRAWLINE
+	IF レイアウトモード == 1
+		FOR L_カウント , 0 , 10 
+			PRINTL
+		NEXT
+	ELSE
+		FOR L_カウント , 0 ,12
+			PRINTL
+		NEXT
+	ENDIF
+ENDIF
+PRINTL
+;PRINTL [998] 選択のリセット
+;----------------------------------------------------------------------
+
+DRAWLINE
+PRINTFORML [{L_やめる}] 売却をやめる
+INPUT
+;----------------------------------------------------------------------
+
+;----------------------------------------------------------------------
+
+
+;選択カード番号格納用変数に配列で呼び出す時のカード格納値を入れておく
+
+
+IF RESULT == L_やめる
+	;終了処理
+	開始時行数 = 0
+	REDRAW 1
+	RETURN 0
+;ELSEIF RESULT == 998 
+;未完成なので一旦パージ
+;	PRINTFORML てすと
+ELSEIF RESULT == 1
+	IF レイアウトモード == 0
+		レイアウトモード = 1
+		PRINTFORML リスト表示モードに変更します
+	ELSE ;レイアウトモード == 1
+		レイアウトモード = 0
+		PRINTFORML 通常表示モードに変更します
+	ENDIF
+	L_閲覧中ページ番号 = 0
+	L_ページ先端カード番号 = 0
+ELSEIF RESULT == 2
+	IF 売却モード == 0
+		売却モード = 1
+		PRINTFORML 簡易売却モードに変更します
+	ELSE ;売却モード == 1
+		売却モード = 0
+		PRINTFORML 詳細確認モードに変更します
+	ENDIF
+ELSEIF RESULT == 10 && 売却モード == 0 && 詳細確認中カード番号 > -1
+	;売却モード0の時に詳細表示画面で[10]売却するをクリックした時
+	IF COM641_AC_カードデータ_売却ロック:詳細確認中カード番号
+		PRINTFORMW ロック中のカードです
+	ELSEIF COM641_AC_文字データ_カードレアリティ:詳細確認中カード番号 == "UC" || COM641_AC_文字データ_カードレアリティ:詳細確認中カード番号 == "C"
+		IF COM641_AC_カード所有数:詳細確認中カード番号 < 10 + F_COM641_EQUIPED(詳細確認中カード番号)
+			PRINTFORMW レアリティがUC以下のカードは10枚単位でしか売却出来ません
+		ELSE
+			;UC以下は１枚1/100の価値に
+			CALL FSUB_COM640_LRM_売却処理(詳細確認中カード番号,L_決済方法,10)
+		ENDIF
+	ELSE
+		CALL FSUB_COM640_LRM_売却処理(詳細確認中カード番号,L_決済方法)
+	ENDIF
+	;売却した場合の返り値は0
+	SIF RESULT == 0
+		詳細確認中カード番号 = -1
+	PRINTW
+ELSEIF RESULT == 11 && 売却モード == 0 && 詳細確認中カード番号 > -1
+;売却モード0の時に詳細表示画面で[11]キャンセルをクリックした時
+	詳細確認中カード番号 = -1
+ELSEIF RESULT == 20 && 詳細確認中カード番号 > -1
+	IF COM641_AC_カードデータ_売却ロック:詳細確認中カード番号
+		COM641_AC_カードデータ_売却ロック:詳細確認中カード番号  = 0
+		PRINTFORMW カードのロックを解除しました
+	ELSE
+		COM641_AC_カードデータ_売却ロック:詳細確認中カード番号  = 1
+		PRINTFORMW カードの売却をロックしました
+	ENDIF
+;[30]前のページへ戻る
+ELSEIF RESULT == 30 && レイアウトモード == 0
+	CALL F_COM641_NORMALPAGES_COUNT(L_閲覧中ページ番号,0)
+	L_ページ先端カード番号 = RESULT
+ELSEIF RESULT == 30 && レイアウトモード == 1
+	CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,0)
+	L_ページ先端カード番号 = RESULT
+;[31]次のページへ進む
+ELSEIF RESULT == 31 && レイアウトモード == 0
+	CALL F_COM641_NORMALPAGES_COUNT(L_閲覧中ページ番号,1)
+	L_ページ先端カード番号 = RESULT
+ELSEIF RESULT == 31 && レイアウトモード == 1
+	CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,1)
+	L_ページ先端カード番号 = RESULT
+ELSE
+	選択カード番号格納用変数 = RESULT - COM641_AC_一覧表示補正数値
+	IF 選択カード番号格納用変数 < 0 || 選択カード番号格納用変数 >= COM641_AC_カード全体枚数 
+		PRINTFORML 不正な入力です
+		PRINTW
+	ELSEIF 売却モード == 0
+	;詳細確認モード
+	;詳細確認中カード番号>-1の時、詳細確認メニューが出る
+		IF 詳細確認中カード番号 == 選択カード番号格納用変数
+			;再選択でキャンセル
+			詳細確認中カード番号 = -1
+		ELSE
+			詳細確認中カード番号 = 選択カード番号格納用変数
+		ENDIF
+	ELSE
+	;簡易売却モード		
+		IF COM641_AC_カードデータ_売却ロック:選択カード番号格納用変数
+			SETCOLOR 0x666666 
+			PRINTPLAINFORM [10]売却ロック中です
+			RESETCOLOR
+		ELSEIF COM641_AC_文字データ_カードレアリティ:選択カード番号格納用変数 == "UC" || COM641_AC_文字データ_カードレアリティ:選択カード番号格納用変数 == "C"
+			IF COM641_AC_カード所有数:選択カード番号格納用変数 < 10 + F_COM641_EQUIPED(選択カード番号格納用変数)
+				CALL COLORMESSAGE(@"売却可能な最低枚数を所有していません",C_GRAY,3,1)
+				PRINTW
+			ELSE
+				;UC以下は10枚から
+				CALL FSUB_COM640_LRM_売却処理(選択カード番号格納用変数,L_決済方法,10)
+			ENDIF
+			
+		ELSE
+			;ここに売却処理
+				CALL FSUB_COM640_LRM_売却処理(選択カード番号格納用変数,L_決済方法)
+		ENDIF
+
+	ENDIF
+	
+ENDIF
+CLEARLINE LINECOUNT - 開始時行数
+REDRAW 1
+RESTART
+
+
+;-------------------------------------------------
+;FSUB_COM640_LRM_売却処理(詳細確認中カード番号,L_売却枚数係数=1)
+;-------------------------------------------------
+
+@FSUB_COM640_LRM_売却処理(詳細確認中カード番号,L_決済方法,L_売却枚数係数 = 1)
+#DIM DYNAMIC 詳細確認中カード番号
+#DIM DYNAMIC L_売却枚数係数
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_一時格納変数
+#DIM DYNAMIC L_売却価格
+#DIM DYNAMIC L_装備中上限補正
+#DIM DYNAMIC L_最大売却可能セット数
+#DIM DYNAMIC L_決済方法
+
+L_装備中上限補正 = F_COM641_EQUIPED(詳細確認中カード番号)
+
+L_最大売却可能セット数 = (COM641_AC_カード所有数:詳細確認中カード番号 - L_装備中上限補正)/L_売却枚数係数 
+
+IF L_最大売却可能セット数 <= 0
+	PRINTFORML 売却可能な数を所有していません
+	PRINTW
+	RETURN -1 
+ENDIF
+
+PRINTFORML %COM641_AC_文字データ_カード名:詳細確認中カード番号%を売却しますか？（{L_売却枚数係数}枚単位）
+FOR L_カウント , 1 , MIN(L_最大売却可能セット数 + 1,11)
+	PRINTFORM [{L_カウント*L_売却枚数係数}] {L_カウント*L_売却枚数係数}枚
+	SIF L_カウント % 5 == 0
+		PRINTL
+NEXT
+PRINTFORML [0]売らない
+INPUT
+L_一時格納変数 = RESULT
+SELECTCASE L_一時格納変数
+	CASE 0
+		PRINTFORMW キャンセルしました
+		RETURN -1
+	CASE IS > 0
+		;ここに売却処理を突っ込む
+		IF L_一時格納変数 > (L_最大売却可能セット数 * L_売却枚数係数) || L_一時格納変数 % L_売却枚数係数 != 0
+			PRINTFORML 不正な入力値です
+			RETURN -1
+		ELSE
+			L_売却価格 = (L_一時格納変数 * COM641_AC_カード数値_価格:詳細確認中カード番号:L_決済方法)/FSUB_COM641_売却時係数(詳細確認中カード番号)
+			PRINTFORML ¥{L_売却価格}で売却しますか？
+			CALL ASK_YN()
+			SELECTCASE RESULT
+				CASE 0
+					COM641_AC_カード所有数:詳細確認中カード番号 = COM641_AC_カード所有数:詳細確認中カード番号 - L_一時格納変数
+					MONEY:0 += L_売却価格
+					CALL COLORMESSAGE(@"{L_一時格納変数}枚売却し、¥{L_売却価格}得た",C_YELLOW,2,1)
+					;yes
+					;CALL F_COM640_未実装だわよん
+				CASE 1
+					;no
+					PRINTFORMW キャンセルしました
+					RETURN -1
+			ENDSELECT
+		ENDIF
+ENDSELECT
+RETURN 0
+
+
+; =====================================================================
+; レアリティに応じた売却時係数を取得する関数
+; =====================================================================
+@FSUB_COM641_売却時係数(ARG)
+#FUNCTION
+IF COM641_AC_カード効果ID_特殊効果:ARG == COM641_AC_特殊効果IDX_勝手に天下の回り物
+	RETURNF 1
+	;COM641_AC_カード効果ID_特殊効果のIDが1なら原価で返す
+ENDIF
+SELECTCASE COM641_AC_文字データ_カードレアリティ:ARG
+	CASE "C"
+		RETURNF 100
+	CASE "UC"
+		RETURNF 100
+	CASE "R"
+		RETURNF 10
+	CASE "SR"
+		RETURNF 10
+	CASE "UR" 
+		RETURNF 10
+	CASEELSE
+		;#;PRINTFORML デバッグメッセージ:レアリティ判定を通過出来てないよ
+		RETURNF 100
+ENDSELECT
+
+; =====================================================================
+;売却できるか判断する関数
+;出来ないなら-1を返す
+; =====================================================================
+@FSUB_COM641_売却可否(ARG)
+#FUNCTION
+IF COM641_AC_カードデータ_売却ロック:ARG
+	RETURNF -1
+ELSEIF COM641_AC_文字データ_カードレアリティ:ARG == "UC" || COM641_AC_文字データ_カードレアリティ:ARG == "C"
+	IF COM641_AC_カード所有数:ARG > 10 + F_COM641_EQUIPED(ARG)
+		RETURNF 1
+	ELSE
+		RETURNF -1
+	ENDIF
+ELSE
+	IF COM641_AC_カード所有数:ARG > F_COM641_EQUIPED(ARG)
+		RETURNF 1
+	ELSE
+		RETURNF -1
+	ENDIF
+ENDIF
+RETURNF 0

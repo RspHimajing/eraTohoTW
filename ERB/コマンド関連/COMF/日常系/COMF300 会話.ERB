@@ -9,6 +9,18 @@ SIF TCVAR:TARGET:302 && ABL:MASTER:教養 >= 3 && ABL:MASTER:話術技能 >= 4
 RETURNF TRAINNAME:300
 
 @COM300
+#DIM DYNAMIC アビカ話術補正値
+
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_話術補助(アビカ話術補正値)
+	;パッチ存在時処理
+	SIF ABL:MASTER:話術技能 + アビカ話術補正値 < 0
+		アビカ話術補正値 = 0
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_話術補助関数を呼び出せました
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_話術補助関数を呼び出せませんでした
+ENDCATCH
 
 ;会話累積値が閾値を超えると失敗
 IF TCVAR:302 && !TALENT:恋慕
@@ -137,7 +149,7 @@ ELSE
 	TIMES SOURCE:受動 , 2.00
 	TCVAR:301 += 50
 ENDIF
-SELECTCASE ABL:MASTER:話術技能
+SELECTCASE ABL:MASTER:話術技能 + アビカ話術補正値
 	CASE 0
 		TIMES SOURCE:歓楽 , 0.20
 		TIMES SOURCE:征服 , 0.20
@@ -166,9 +178,9 @@ ENDSELECT
 
 ;会話累積値
 IF CHK_DATENOW(CFLAG:TARGET:デート中)
-	TCVAR:301 += 150 / (4 + ABL:MASTER:話術技能)
+	TCVAR:301 += 150 / (4 + ABL:MASTER:話術技能 + アビカ話術補正値)
 ELSE
-	TCVAR:301 += 300 / (4 + ABL:MASTER:話術技能)
+	TCVAR:301 += 300 / (4 + ABL:MASTER:話術技能 + アビカ話術補正値)
 ENDIF
 
 TIME += 10

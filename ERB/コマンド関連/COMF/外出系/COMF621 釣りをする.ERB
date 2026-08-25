@@ -10,6 +10,7 @@
 #DIM 相方が釣った
 #DIM 活性
 #DIM FISHED, 2
+#DIM DYNAMIC アビカ釣り補正
 
 相方が釣った = 0
 ;参加者判定
@@ -86,8 +87,19 @@ ENDSELECT
 ;日替わりで-50～+50,アイテムやお祈り等で補正をかけることも可
 釣り運 = CFLAG:MASTER:今日の運勢 / 10 - 50
 
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_釣り補助(アビカ釣り補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_釣り補助を呼び出せました
+	SIF TALENT:MASTER:釣りLv + アビカ釣り補正 < 0
+		アビカ釣り補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_釣り補助を呼び出せませんでした
+ENDCATCH
+
 ;釣りLvで活性を察知
-IF TALENT:MASTER:釣りLv >= 3
+IF TALENT:MASTER:釣りLv + アビカ釣り補正 >= 3
 	SETCOLOR C_L_GRAY
 	SELECTCASE (活性 + 釣り運)
 		CASE IS <= 10
@@ -110,7 +122,7 @@ FOR LOCAL, 0, 5
 	TWAIT 150, 1
 NEXT
 ;釣りパワー設定
-釣りパワーM = MIN(活性 + TALENT:MASTER:釣りLv * 15 + 釣り運 + 釣れない補正, 100)
+釣りパワーM = MIN(活性 + TALENT:MASTER:釣りLv * 15 + アビカ釣り補正 * 10 + 釣り運 + 釣れない補正, 100)
 SIF CHARA
 	釣りパワーT = MIN(活性 + TALENT:CHARA:釣りLv * 15 + 釣れない補正, 100)
 

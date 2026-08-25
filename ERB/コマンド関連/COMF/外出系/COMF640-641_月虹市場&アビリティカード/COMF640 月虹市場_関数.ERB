@@ -1,0 +1,534 @@
+﻿
+;==================================================
+; @F_COMF640_PRINTS_RAINBOW("文字列",表示形式(0=改行無し,1=改行ありウェイト無し,2=改行ありウェイトあり),L_彩度 = 65,L_明度 = 100 )
+;天弓千亦口上から移、パクりました（棒読み）
+;↑パクりアザーッス！（棒読み）
+;馬鹿なこと言ってねえで、働け！
+;==================================================
+@F_COMF640_PRINTS_RAINBOW(L_PRINTS,L_表示形式,L_彩度 = 65,L_明度 = 100 )
+#DIMS DYNAMIC L_PRINTS ;表示文字列配列
+#DIM DYNAMIC L_表示形式
+#DIM DYNAMIC L_COUNT ;ループカウンタ
+#DIM DYNAMIC L_N_COLOR ;現在の色
+#DIM DYNAMIC L_色相 
+#DIM DYNAMIC L_彩度 ;デフォルト65
+#DIM DYNAMIC L_明度 ;デフォルト100
+#DIM DYNAMIC L_P_STR ;文字数
+#DIM DYNAMIC L_元の文字色 ;元の文字色
+
+L_元の文字色 = GETCOLOR()
+L_P_STR = STRLENSU(L_PRINTS)
+FOR L_COUNT, 0, L_P_STR
+	; L_色相(H)を 0〜359 の範囲で計算
+	L_色相 = L_COUNT * 360 / L_P_STR
+	
+; HSVからRGBに変換して色を設定
+; --- ビジュアル関連_Design.erb内の関数利用。---
+;-------------------------------------------------
+;HSVカラーをRGBカラーに変換する関数
+;HSV_TO_RGB(ARG:0, ARG:1, ARG:2)
+;ARG:0=L_色相(0～359)
+;ARG:1=L_彩度(0～100)
+;ARG:2=L_明度(0～100)
+;-------------------------------------------------
+	L_N_COLOR = HSV_TO_RGB(L_色相, L_彩度, L_明度)
+	SETCOLOR L_N_COLOR
+	PRINTFORM %SUBSTRINGU(L_PRINTS, L_COUNT, 1)%
+NEXT
+SETCOLOR L_元の文字色
+;0:改行なし 1:改行あり 2:改行ありウェイト
+SELECTCASE L_表示形式 ;COLORMESSAGEから丸パクリ
+	CASE 1
+		PRINTFORML 
+	CASE 2
+		PRINTFORMW 
+	CASEELSE
+		
+ENDSELECT
+
+
+;==================================================
+; @F_COMF640_PRINTS_RAINBOW("文字列",表示形式(0=改行無し,1=改行ありウェイト無し,2=改行ありウェイトあり),L_彩度 = 65,L_明度 = 100 )
+; 1文字ごとに虹色（L_色相環を一周）させて表示する
+;関数版
+;==================================================
+
+@F_COMF640_PRINTS_RAINBOW_ARRAY(L_PRINTS,L_配列長 , L_色相パターン = 0 ,L_彩度 = 65,L_明度 = 100)
+#DIMS REF L_PRINTS;表示文字列配列
+#DIM DYNAMIC L_配列長
+#DIM DYNAMIC L_表示形式
+#DIM DYNAMIC L_COUNT縦列
+#DIM DYNAMIC L_COUNT ;ループカウンタ
+#DIM DYNAMIC L_N_COLOR ;現在の色
+#DIM DYNAMIC L_色相 
+#DIM DYNAMIC L_色相パターン ;0,デフォルト 1.縦も追加 10.色相開始位置ランダム 11.開始位置ランダム＋縦も追加
+#DIM DYNAMIC L_色相開始値Rand = 0
+#DIM DYNAMIC L_彩度 ;デフォルト65
+#DIM DYNAMIC L_明度 ;デフォルト100
+#DIM DYNAMIC L_P_STR ;文字数
+#DIM DYNAMIC L_元の文字色 ;元の文字色
+SIF	L_色相パターン >= 10
+	L_色相開始値Rand = RAND(0,360)
+L_元の文字色 = GETCOLOR()
+FOR L_COUNT縦列 , 0 , L_配列長
+	L_P_STR = STRLENSU(L_PRINTS:L_COUNT縦列)
+	FOR L_COUNT, 0, L_P_STR
+		; L_色相(H)を 0〜359 の範囲で計算
+		IF L_色相パターン % 10 == 1 
+			L_色相 = (L_COUNT * 360 / L_P_STR) + (L_COUNT縦列 * 360 / L_配列長) + L_色相開始値Rand
+			; 360度を超えた場合に 0〜359 の範囲に収める処理
+			L_色相 = L_色相 % 360
+		ELSE
+			L_色相 = (L_COUNT * 360 / L_P_STR) + L_色相開始値Rand
+			L_色相 = L_色相 % 360
+		ENDIF
+		; HSVからRGBに変換して色を設定
+		; --- ビジュアル関連_Design.erb内の関数利用。---
+		;-------------------------------------------------
+		;HSVカラーをRGBカラーに変換する関数
+		;HSV_TO_RGB(ARG:0, ARG:1, ARG:2)
+		;ARG:0=L_色相(0～359)
+		;ARG:1=L_彩度(0～100)
+		;ARG:2=L_明度(0～100)
+		;-------------------------------------------------
+		L_N_COLOR = HSV_TO_RGB(L_色相, L_彩度, L_明度)
+		SETCOLOR L_N_COLOR
+		PRINTFORM %SUBSTRINGU(L_PRINTS:L_COUNT縦列, L_COUNT, 1)%
+	NEXT
+	PRINTL
+NEXT
+SETCOLOR L_元の文字色
+
+
+;---------------------------
+;リスト1行出力関数
+;@F_COM640_LIST_SINGLE_PRINT
+;引数に指定した「L_カードID」の情報のみを1行で出力する
+;-------------------------
+@F_COM640_LIST_SINGLE_PRINT(L_カードID, L_出力モード = 0,L_購入モード = 0,L_在庫数 = 0,L_決済方法 = 0)
+#DIM DYNAMIC L_カードID
+#DIM DYNAMIC L_在庫数
+#DIM DYNAMIC L_決済方法
+#DIM DYNAMIC L_出力モード ;0,月虹市場向け/装備中の色変更無し/所持上限の色変更あり 1,能力表示メニュー向け/装備中の色変更あり
+#DIM DYNAMIC L_購入モード ;0,詳細表示 1,まとめて購入(選択) 市場用出力時に使用
+#DIMS DYNAMIC L_テキスト一時格納変数
+#DIM DYNAMIC L_カラー保持
+L_テキスト一時格納変数 = 
+
+L_カラー保持 = GETCOLOR()
+
+
+
+; --- 1行出力の実行 ---
+IF L_出力モード == 0 && COM641_AC_カード所有数:L_カードID >= COM641_AC_カード所持数上限 || L_在庫数 == 0
+	SETCOLOR 0x666666 
+	IF L_在庫数 == 0
+		; --- 名前の整形 ---
+		L_テキスト一時格納変数 =  [在庫切れ] %COM641_AC_文字データ_カード名:L_カードID%
+		; 幅30を超えたら自動カット（28文字で止めて..を付与）
+		IF STRLENS(L_テキスト一時格納変数) > 30
+			L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+		ENDIF
+		PRINTFORM %L_テキスト一時格納変数, 30,LEFT%
+	ELSEIF L_購入モード == 0
+		; --- 名前の整形 ---
+		L_テキスト一時格納変数 =  [{L_カードID + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カードID%/所持上限
+		; 幅30を超えたら自動カット（28文字で止めて..を付与）
+		IF STRLENS(L_テキスト一時格納変数) > 30
+			L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+		ENDIF
+		PRINTFORM %L_テキスト一時格納変数, 30,LEFT%
+	ELSEIF L_購入モード == 1
+		; --- 名前の整形 ---
+		L_テキスト一時格納変数 =  [所持上限] %COM641_AC_文字データ_カード名:L_カードID%
+		; 幅30を超えたら自動カット（28文字で止めて..を付与）
+		IF STRLENS(L_テキスト一時格納変数) > 30
+			L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+		ENDIF
+		PRINTPLAINFORM %L_テキスト一時格納変数, 30,LEFT%
+	ENDIF
+	RESETCOLOR ; 色付けは[No]カード名のみなのでここでリセット
+	PRINTFORM |
+ELSEIF L_出力モード == 1
+	; --- 色の設定 ---
+	IF F_COM641_EQUIPED(L_カードID) && L_出力モード ==  1
+		SETCOLOR 0x00FF00 ; 装備中はグリーン
+	ELSE
+	ENDIF
+	; --- 名前の整形 ---
+	L_テキスト一時格納変数 =  [{L_カードID + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カードID%
+
+	; 幅30を超えたら自動カット（28文字で止めて..を付与）
+	IF STRLENS(L_テキスト一時格納変数) > 30
+		L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+	ENDIF
+	PRINTPLAINFORM %L_テキスト一時格納変数, 30,LEFT%
+	RESETCOLOR ; 色付けは[No]カード名のみなのでここでリセット
+	PRINTFORM |
+ELSE
+	; --- 名前の整形 ---
+	L_テキスト一時格納変数 =  [{L_カードID + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カードID%
+
+	; 幅30を超えたら自動カット（28文字で止めて..を付与）
+	IF STRLENS(L_テキスト一時格納変数) > 30
+		L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+	ENDIF
+	PRINTFORM %L_テキスト一時格納変数, 30,LEFT%
+	RESETCOLOR ; 色付けは[No]カード名のみなのでここでリセット
+	PRINTFORM |
+ENDIF
+
+; 各種ステータス補助の呼び出し
+CALL FSUB_COM641_LISTM_STATUS_PRINT(L_カードID)
+CALL FSUB_COM641_LISTM_DANMAKU_PRINT(L_カードID)
+CALL FSUB_COM641_LISTM_ABL_PRINT(L_カードID)
+CALL FSUB_COM641_LISTM_UFUFU_PRINT(L_カードID)
+CALL FSUB_COM641_LISTM_SPECIAL_PRINT(L_カードID)
+IF L_出力モード == 0
+	PRINTFORM  {L_在庫数}枚 |
+	IF L_決済方法 == 0
+		PRINTFORM ¥{COM641_AC_カード数値_価格:L_カードID:L_決済方法 ,5,LEFT} |
+	ELSEIF L_決済方法 == 1
+		PRINTFORM {COM641_AC_カード数値_価格:L_カードID:L_決済方法 ,5,LEFT}ｶﾘｽﾏ |
+	ENDIF
+ENDIF
+PRINTL
+;最後に改行して1行出力を終了
+SETCOLOR L_カラー保持 
+RETURN
+
+;---------------------------
+;リストヘッダー出力
+;@F_COM640_LIST_HEADER_PRINT
+;-------------------------
+@F_COM640_LIST_HEADER_PRINT(L_決済方法)
+#DIM DYNAMIC L_決済方法
+	PRINTFORM %"[No] カード名", COM641_AC_リスト行幅_カード名,LEFT%|
+	PRINTFORM %" ステータス補助", COM641_AC_リスト行幅_ステータス補助,LEFT%|
+	PRINTFORM %" 戦闘補助", COM641_AC_リスト行幅_戦闘補助,LEFT%|
+	PRINTFORM %" 技能補助", COM641_AC_リスト行幅_技能補助,LEFT%|
+	PRINTFORM %" うふふ補助", COM641_AC_リスト行幅_うふふ補助,LEFT%|
+	PRINTFORM %"特殊", COM641_AC_リスト行幅_特殊効果,LEFT%|
+	PRINTFORM %"在庫"% |
+	IF L_決済方法 == 0
+		PRINTFORM %"価格(¥)"%|
+	ELSEIF L_決済方法 == 1
+		PRINTFORM %"価格(ｶﾘｽﾏ)"%|
+	ENDIF
+	PRINTL
+
+;---------------------------
+;購入処理
+;市場のパッチなのにこれ作るか迷ったらしい
+;@F_COM640_LRM_BUY(カート配列No（配列）,値引き率,枚数)
+;カート配列渡して、枚数分カードを所持数に代入する
+;枚数配列は省略可能。省略した場合全部に１枚と設定、引数で枚数を渡す場合、カートの添字と対応させること
+;-------------------------
+@F_COM640_LRM_BUY(L_カート配列,L_値引き率,L_決済方法 = 0 , L_枚数)
+#DIM REF L_カート配列
+#DIM DYNAMIC L_値引き率
+;まとめて表示がカートの最大数
+#DIM DYNAMIC L_枚数 , COM641_AC_まとめてページ表示数
+#DIM DYNAMIC L_カウンタ
+#DIM DYNAMIC L_使用金額
+#DIM DYNAMIC L_決済方法
+;L_決済方法 0:円 1:カリスマ
+;引数がない時はALL1枚セット
+IF MATCH(L_枚数,0) == 30
+	VARSET L_枚数 , 1
+ENDIF
+IF L_決済方法 > 1
+	;#;PRINTFORML デバッグメッセージ:L_決済方法の数値が異常だったので、円決済に変更しました（{L_決済方法}）
+	L_決済方法 = 0
+ENDIF
+
+FOR L_カウンタ , 0 , COM641_AC_まとめてページ表示数
+	SELECTCASE L_カート配列:L_カウンタ
+		CASE -1
+			BREAK
+		CASEELSE
+			IF (L_使用金額 +COM641_AC_カード数値_価格:(L_カート配列:L_カウンタ):L_決済方法) <= MONEY && L_決済方法 == 0
+				L_使用金額 += COM641_AC_カード数値_価格:(L_カート配列:L_カウンタ):L_決済方法
+			;MONEY:2 カリスマ払い
+			ELSEIF (L_使用金額 + COM641_AC_カード数値_価格:(L_カート配列:L_カウンタ):L_決済方法) <= MONEY:2 && L_決済方法 == 1
+				L_使用金額 += COM641_AC_カード数値_価格:(L_カート配列:L_カウンタ):L_決済方法
+			ELSE
+				PRINTFORML 計算してみたが所持金が足りない…
+				RETURN -1
+			ENDIF
+	ENDSELECT
+NEXT
+IF L_決済方法 == 0
+	PRINTFORML 合計¥{L_使用金額}になるが、もう会計してしまっていいだろうか？
+	CALL ASK_YN
+	IF RESULT == 0
+		PRINTFORML 「お会計、¥{L_使用金額}になりま～す」
+		MONEY -= L_使用金額
+	ELSE
+		RETURN -1
+	ENDIF
+ELSEIF L_決済方法 == 1
+	PRINTFORML 合計{L_使用金額}カリスマになるが、もう会計してしまっていいだろうか？
+	CALL ASK_YN
+	IF RESULT == 0
+		PRINTFORML 「お会計…え～っと…ああ、{L_使用金額}カリスマ？頂きます」
+		MONEY:2 -= L_使用金額
+	ELSE
+		RETURN -1
+	ENDIF
+ENDIF
+
+FOR L_カウンタ , 0 , COM641_AC_まとめてページ表示数
+	SELECTCASE L_カート配列:L_カウンタ
+		CASE -1
+			BREAK
+		CASEELSE
+			COM641_AC_カード所有数:(L_カート配列:L_カウンタ) += L_枚数:L_カウンタ
+	ENDSELECT
+NEXT
+PRINTFORML {L_カウンタ - 1}枚購入した
+RETURN 1
+
+;---------------------------
+;カートの価格チェック
+;購入処理から抜粋
+;-------------------------
+@FSUB_COM640_カート内総額(L_カート配列,L_決済方法)
+#FUNCTION
+#DIM REF L_カート配列
+#DIM DYNAMIC L_カウンタ
+#DIM DYNAMIC L_使用金額
+#DIM DYNAMIC L_決済方法
+
+FOR L_カウンタ , 0 , COM641_AC_まとめてページ表示数
+	SELECTCASE L_カート配列:L_カウンタ
+		CASE -1
+			BREAK
+		CASEELSE
+			L_使用金額 += COM641_AC_カード数値_価格:(L_カート配列:L_カウンタ):L_決済方法
+	ENDSELECT
+NEXT
+
+RETURNF L_使用金額
+
+;---------------------------
+;月虹市場パック
+;要はガチャ
+;@F_COM640_LRM_BOOSTER_PACK(パック番号)
+;-------------------------
+@F_COM640_LRM_BUY_BOOSTER_PACK(パック番号,L_パック連続購入数 = 1)
+#DIM DYNAMIC パック番号
+#DIM DYNAMIC L_パックプール受取配列 , 200
+#DIMS DYNAMIC L_パックプール配列名受取変数
+#DIM DYNAMIC L_パック連続購入数
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_SR非当選フラグ = 0
+VARSET L_パックプール受取配列 , -1
+
+TRYCCALLFORM FSUB_COM640_LRM_BOOSTER{パック番号}_NAMEPASS(L_パックプール配列名受取変数)
+	ARRAYCOPY L_パックプール配列名受取変数 , "L_パックプール受取配列"
+CATCH
+	PRINTFORM パックプールを呼び出せませんでした、パック購入処理を終了します
+	RETURN -1
+ENDCATCH
+
+IF L_パック連続購入数 == 1
+	CALL FSUB_COM640_LRM_OPEN_PACK(L_パックプール受取配列,1)
+ELSEIF L_パック連続購入数 > 1
+	FOR L_カウント , 0 , L_パック連続購入数
+		PRINTFORM 【{L_カウント+1}パック目】：
+		IF L_SR非当選フラグ == 0 && L_カウント == 9
+			CALL FSUB_COM640_LRM_OPEN_PACK(L_パックプール受取配列,0,1)
+		ELSE
+			CALL FSUB_COM640_LRM_OPEN_PACK(L_パックプール受取配列,0)
+		ENDIF
+		SIF RESULT == -1
+			RETURN -1
+		L_SR非当選フラグ += RESULT
+		IF L_カウント+1 == L_パック連続購入数
+			;終わりなので表示しない
+		ELSE
+			PRINTW ［次のパックを開封］
+			PRINTL
+		ENDIF
+	NEXT
+ENDIF
+
+;-------------------------------------------------
+; パック開封関数（1パック3枚抽選）
+; 引数: L_パックプール受取配列（カードプールが詰まった配列）
+; 返り値: なし（関数内で結果を表示、または結果用配列に格納）
+;-------------------------------------------------
+@FSUB_COM640_LRM_OPEN_PACK(L_パックプール受取配列,ARG,L_SR確定 = 0)
+#DIM REF L_パックプール受取配列  ; 参照渡しでカードプールを受け取る
+#DIM DYNAMIC L_カードID
+#DIMS DYNAMIC L_レアリティ
+#DIM DYNAMIC L_当選カード, 3     ; 1パック3枚の結果格納用
+#DIM DYNAMIC L_ループ
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_プール総数
+#DIM DYNAMIC L_有効カード候補, 200
+#DIM DYNAMIC L_SR確定 = 0
+#DIM DYNAMIC L_SR排出 = 0
+
+; まずプール内に何枚のカードがあるかカウント
+L_プール総数 = 0
+FOR L_ループ, 0, 200
+	IF L_パックプール受取配列:L_ループ == -1
+		BREAK
+	ENDIF
+	L_プール総数++
+NEXT
+
+IF L_プール総数 == 0
+	PRINTFORMW パックプールが空っぽです…パック購入処理を終了します。
+	RETURN -1
+ENDIF
+
+; 3枚のカードを抽選
+FOR L_カウント, 0, 3
+	; --- 1. レアリティの確率判定 ---
+		IF L_SR確定 == 1 && L_カウント == 2
+			;1枚目に確定枠
+			; 乱数でレアリティを決定（SR:98%、UR:2%）
+			LOCAL = RAND:100
+			IF LOCAL < 98
+				L_レアリティ '= "SR"
+			ELSE
+				L_レアリティ '= "UR"
+			ENDIF
+		; 1〜9回目までにURが【すでに出ている】場合は通常確率
+		ELSE
+			LOCAL = RAND:100
+			IF LOCAL < 66
+				L_レアリティ '= "C"
+			ELSEIF LOCAL < 86
+				L_レアリティ '= "UC"
+			ELSEIF LOCAL < 96
+				L_レアリティ '= "R"
+			ELSEIF LOCAL < 99
+				L_レアリティ '= "SR"
+			ELSE
+				L_レアリティ '= "UR"
+			ENDIF
+		ENDIF
+	; --- 2. 指定したレアリティに合致するカードをプールから抽出 ---
+	VARSET L_有効カード候補, -1
+	LOCAL:1 = 0 ; 候補数カウンタ
+	
+	FOR L_ループ, 0, L_プール総数
+		L_カードID = L_パックプール受取配列:L_ループ
+		IF COM641_AC_文字データ_カードレアリティ:L_カードID == L_レアリティ
+			L_有効カード候補:(LOCAL:1) = L_カードID
+			LOCAL:1++
+		ENDIF
+	NEXT
+
+	; もし指定レアリティのカードがプールに1枚もなければ、プール全体からランダム
+	IF LOCAL:1 == 0
+		;#; PRINTFORML デバッグメッセージ：なんかがだめ@%L_レアリティ%
+		L_当選カード:L_カウント = L_パックプール受取配列:(RAND:L_プール総数)
+	ELSE
+		; 候補の中から均等確率で1枚決定
+		L_当選カード:L_カウント = L_有効カード候補:(RAND:(LOCAL:1))
+	ENDIF
+NEXT
+
+; --- 3. 結果の表示と付与 ---
+PRINTFORML 【パック開封結果】
+FOR L_ループ, 0, 3
+	; ここで実際にプレイヤーの所持カード配列に加算する処理を入れる
+	PRINTFORM ［{L_ループ+1}枚目］:
+	LOCALS:0 = ［%COM641_AC_文字データ_カードレアリティ:(L_当選カード:L_ループ)%］No.{L_当選カード:L_ループ} %COM641_AC_文字データ_カード名:(L_当選カード:L_ループ)%
+	CALL F_COM641_PRINT_RARITY_TXT(COM641_AC_文字データ_カードレアリティ:(L_当選カード:L_ループ),LOCALS:0,1)
+	COM641_AC_カード所有数:(L_当選カード:L_ループ) ++
+	IF COM641_AC_文字データ_カードレアリティ:(L_当選カード:L_ループ) == "SR" || COM641_AC_文字データ_カードレアリティ:(L_当選カード:L_ループ) == "UR"
+		L_SR排出 ++ 
+	ENDIF
+NEXT
+;ARG=1ならウェイト無しで出す
+SIF ARG == 1
+	PRINTW
+RETURN L_SR排出
+
+;---------------------------
+;COM641_AC_カード所持数上限
+;@F_COM640_パック開封後カード所持数チェック
+;99枚超えたら所有権無くしてストレージ送り
+;-------------------------
+@F_COM640_パック開封後カード所持数チェック
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_複数回記録
+#DIMS DYNAMIC L_カード名記録
+FOR L_カウント, 0 ,COM641_AC_カード全体枚数
+	IF COM641_AC_カード所有数:L_カウント > COM641_AC_カード所持数上限
+		SIF L_複数回記録 == 0
+			L_カード名記録 = COM641_AC_文字データ_カード名:L_カウント
+		COM641_AC_カード所有数:L_カウント = COM641_AC_カード所持数上限
+		L_複数回記録 ++
+	ENDIF
+NEXT
+IF L_複数回記録 > 1
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORML 持ちきれないカードが複数種あったので、不要ストレージBOXに入れておいた
+		CASE 1
+			PRINTFORML 持ちきれないカードが複数種あったので、カードを欲しがっていた%TEXTR("モブ妖精/モブイナバ/モブ河童/毛玉/易者")%にあげた
+		CASE 2
+			PRINTFORML 複数種の持ちきれないカードの所有権を放棄させられてしまった
+			;おのれ天弓千亦
+	ENDSELECT
+ELSEIF L_複数回記録 == 1
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORML %L_カード名記録%カードは持ちきれない…不要ストレージBOXに入れておいた
+		CASE 1
+			PRINTFORML %L_カード名記録%カードは持ちきれない…%TEXTR("モブ妖精/モブイナバ/モブ河童/毛玉/易者")%がカードを欲しがっていたのであげた
+		CASE 2
+			PRINTFORML %L_カード名記録%カードは持ちきれない…所有権を放棄させられたので返しておいた
+			;おのれ天弓千亦
+	ENDSELECT
+ENDIF
+PRINTW
+RETURN 0
+
+
+
+
+;---------------------------
+;@FSUB_COM640_GET_SELECTCARD_
+;受け取った数値からCOM641_AC_記録配列_シングルカード販売内の同一の数値が入っている添字から在庫数を返す
+;-------------------------
+@FSUB_COM640_在庫確認(L_カードID)
+#FUNCTION
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_カードID
+
+FOR L_カウント , 0 , COM641_AC_ショップ陳列数上限 
+	IF COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID == L_カードID
+		RETURNF COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫
+	ENDIF
+NEXT
+RETURNF -1
+
+;---------------------------
+;Era-のグルメ
+;@F_COM640_未実装だわよん
+;-------------------------
+@F_COM640_未実装だわよん
+
+SELECTCASE RAND:2
+	CASE 0
+		PRINTFORML 「あ…ごめんなさい　それ、来月からなんですよ」
+		PRINTFORML %TEXTR("がーんだな/まいったな")%…出鼻をくじかれた
+		PRINTFORML 「ごめんなさいね パッチ作者が遅筆でしてどうも」
+		PRINTW …
+	CASE 1
+		PRINTFORML くそ、アビリティカードパックの販売は影も形もなかった
+		PRINTFORML ただ今一生懸命パッチ作者が作成しております、もう暫くお時間を…
+		PRINTFORML 「はい、パッチを制作しましても一生懸命に…」
+		CALL HPH_PRINT,@"かぁんちがいぃするな…HPH","L"
+		PRINTW ほ、ﾎﾜｱｱｱｱｱ!!
+ENDSELECT
+
+

@@ -9,6 +9,7 @@ SIF CFLAG:MASTER:イタズラ
 RETURNF "クリ愛撫"
 
 @COM15
+#DIM DYNAMIC アビカ指技補正
 ;-------------------------------------------------
 ;COM別FLAGの設定
 ;-------------------------------------------------
@@ -16,7 +17,22 @@ RETURNF "クリ愛撫"
 TCVAR:116 = PLAYER
 ;奉仕快楽
 TCVAR:PLAYER:108 = 1
-CALL DECLARE_EJACULATION(TARGET, 0, 射精箇所_手, PLAYER, CHARA_NONE, PLAYER, CHARA_NONE, 0)
+CSTR:TARGET:10 += @"{PLAYER}/"
+
+;TCVAR:2 射精箇所フラグ（-1=コンドーム 1=膣内 2=アナル 3=手淫 4=口淫 5=パイズリ 6=素股 7=足コキ 8=体表 9=アナル奉仕 10=道具）
+TCVAR:TARGET:2 = 3
+;-------------------------------------------------
+;アビカパッチの読み込み
+;-------------------------------------------------
+TRYCCALLFORM F_COM641_AC_指技補助(アビカ指技補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_指技補助を呼び出せました
+	SIF ABL:PLAYER:指 + アビカ指技補正 < 0
+		アビカ指技補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_指技補助を呼び出せませんでした
+ENDCATCH
 ;-------------------------------------------------
 ;ソース追加処理 ほぼ315の流用
 ;-------------------------------------------------
@@ -24,10 +40,10 @@ CALL DECLARE_EJACULATION(TARGET, 0, 射精箇所_手, PLAYER, CHARA_NONE, PLAYER
 IF FLAG:70 == 1
 	BASE:MASTER:TSP -= 20
 	SOURCE:快Ｃ = 80
-	IF ABL:PLAYER:指 >= 4
-		SOURCE:快Ｃ += 50
+	IF ABL:PLAYER:指 + アビカ指技補正 >= 4
+		SOURCE:快Ｃ += 50 + アビカ指技補正 * 8
 	ELSE
-		SOURCE:快Ｃ += ABL:PLAYER:指 * 10
+		SOURCE:快Ｃ += ABL:PLAYER:指 * 10 + アビカ指技補正 * 8
 	ENDIF
 	;手を突っ込めない衣装
 	IF TEQUIP:0 & 16
@@ -62,10 +78,10 @@ ELSE
 	SOURCE:反感 = 370
 	SOURCE:快Ｃ = 80
 	SOURCE:受動 = 145 + 270 * ABL:従順
-	IF ABL:PLAYER:指 >= 4
-		SOURCE:快Ｃ += 50
+	IF ABL:PLAYER:指 + アビカ指技補正  >= 4
+		SOURCE:快Ｃ += 50 + アビカ指技補正 * 8
 	ELSE
-		SOURCE:快Ｃ += ABL:PLAYER:指 * 10
+		SOURCE:快Ｃ += ABL:PLAYER:指 * 10 + アビカ指技補正 * 8
 	ENDIF
 	;手を突っ込めない衣装
 	IF TEQUIP:0 & 16

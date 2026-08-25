@@ -9,7 +9,7 @@ SIF TEQUIP:継続キス
 RETURNF TRAINNAME:19
 
 @COM19
-
+#DIM DYNAMIC アビカ舌技補正
 IF TEQUIP:継続キス
 	PRINTFORMW 唇を離すと、唾液が二人の間に透明の橋を作った……
 	TEQUIP:継続キス = 0
@@ -32,17 +32,28 @@ TCVAR:116 = PLAYER
 ;奉仕快楽フラグ
 TCVAR:PLAYER:108 = 1
 TCVAR:108 = 1
-
+;-------------------------------------------------
+;アビカパッチの読み込み
+;-------------------------------------------------
+TRYCCALLFORM F_COM641_AC_舌技補助(アビカ舌技補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せました
+	SIF ABL:PLAYER:舌 + アビカ舌技補正 < 0
+		アビカ舌技補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せませんでした
+ENDCATCH
 ;-------------------------------------------------
 ;ソース追加処理
 ;-------------------------------------------------
 ;消費体力、気力
 IF FLAG:70 == 1
 	BASE:MASTER:TSP -= 20
-	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 10
+	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 10 + アビカ舌技補正 * 2
 ELSE
 	DOWNBASE:気力 += 30
-	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 10
+	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 10 + アビカ舌技補正 * 2
 	SOURCE:PLAYER:快Ｍ = ABL:舌 * 3 + 10
 	SOURCE:情愛 = 100 + GET_REVISION(EXP:愛情経験,200,100)
 	SOURCE:性行動 = 50 + GET_REVISION(EXP:愛情経験,50,100)
@@ -87,8 +98,17 @@ RETURN 1
 ;装着継続の処理
 ;-------------------------------------------------
 @EQUIP_COM19(ARG)
-
+#DIM DYNAMIC アビカ舌技補正
 PRINTL ＜キス中＞
+TRYCCALLFORM F_COM641_AC_舌技補助(アビカ舌技補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せました
+	SIF ABL:PLAYER:舌 + アビカ舌技補正 < 0
+		アビカ舌技補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せませんでした
+ENDCATCH
 ;-------------------------------------------------
 ;ソース追加処理
 ;-------------------------------------------------
@@ -96,12 +116,12 @@ PRINTL ＜キス中＞
 
 IF FLAG:70 == 1
 	BASE:MASTER:TSP -= 20
-	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 5
+	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 5 + アビカ舌技補正 * 2
 ELSE
 
 	DOWNBASE:気力 += 30
 	DOWNBASE:PLAYER:気力 += 30
-	SOURCE:快Ｍ = (ABL:PLAYER:舌 - TALENT:PLAYER:猫舌 + TALENT:PLAYER:舌使い + TALENT:キス魔) * 3 + 5
+	SOURCE:快Ｍ = (ABL:PLAYER:舌 - TALENT:PLAYER:猫舌 + TALENT:PLAYER:舌使い + TALENT:キス魔) * 3 + 5 + アビカ舌技補正 * 2
 	SOURCE:PLAYER:快Ｍ = (ABL:舌 * 3 - TALENT:猫舌 + TALENT:舌使い + TALENT:キス魔) * 3 + 5
 	SOURCE:情愛 = 100 - TALENT:PLAYER:猫舌 * 10 + TALENT:PLAYER:舌使い * 20 + TALENT:キス魔 * 20
 	SOURCE:性行動 = 50 - TALENT:猫舌* 10 + TALENT:舌使い * 20 + TALENT:キス魔 * 20

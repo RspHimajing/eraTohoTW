@@ -35,6 +35,7 @@ ENDSELECT
 #DIM メッセージ表示
 #DIM 時間係数
 #DIM 経過時間
+#DIM DYNAMIC アビカ音楽補正
 現在地 = CFLAG:CHARA:現在位置
 メッセージ表示 = 現在地 == CFLAG:MASTER:現在位置 ? 1 # 0
 SELECTCASE ARGS
@@ -177,6 +178,19 @@ SELECTCASE ARGS
 			ENDSELECT
 		ENDIF
 	CASE "ソース"
+
+		;(月虹市場パッチ)追加分
+		TRYCCALLFORM F_COM641_AC_音楽補助(アビカ音楽補正)
+			;パッチ存在時処理
+			;#; PRINTFORML デバッグメッセージ:F_COM641_AC_音楽補助を呼び出せました
+		CATCH
+			;パッチがない時の処理
+			;#; PRINTFORML デバッグメッセージ:F_COM641_AC_音楽補助を呼び出せませんでした
+		ENDCATCH
+		;演奏技能がマイナスになってしまう時、音楽補正を0に
+		SIF ABL:MASTER:音楽技能 + アビカ音楽補正 < 0
+			アビカ音楽補正 = 0
+
 		IF !GROUPMATCH(1, MUSIC_ABLE(30), MUSIC_ABLE(31), MUSIC_ABLE(32), MUSIC_ABLE(33), MUSIC_ABLE(34), MUSIC_ABLE(35))
 			;楽器が使えないと見てるだけ
 			TFLAG:193 = -2
@@ -189,19 +203,19 @@ SELECTCASE ARGS
 			DOWNBASE:MASTER:気力 += 40 * 時間係数
 			DOWNBASE:TARGET:体力 += 20 * 時間係数
 			DOWNBASE:TARGET:気力 += 20 * 時間係数
-			SELECTCASE RAND:(10 + ABL:MASTER:音楽技能)
+			SELECTCASE RAND:(10 + ABL:MASTER:音楽技能 + アビカ音楽補正)
 			CASE 0
 				;失敗
 				TFLAG:193 = -1
-				SOURCE:歓楽 = (100 + ((ABL:親密 + ABL:MASTER:音楽技能) * 20)) * 時間係数
+				SOURCE:歓楽 = (100 + ((ABL:親密 + ABL:MASTER:音楽技能 + アビカ音楽補正) * 20)) * 時間係数
 			CASE 1 TO 9
 				;成功
-				SOURCE:歓楽 = (150 + ((ABL:親密 + ABL:MASTER:音楽技能) * 50)) * 時間係数
+				SOURCE:歓楽 = (150 + ((ABL:親密 + ABL:MASTER:音楽技能 + アビカ音楽補正) * 50)) * 時間係数
 				TFLAG:信頼度管理 = 1
 			CASEELSE
 				;音楽技能があるとその確率で大成功
 				TFLAG:193 = 1
-				SOURCE:歓楽 = (200 + ((ABL:親密 + ABL:MASTER:音楽技能) * 80)) * 時間係数
+				SOURCE:歓楽 = (200 + ((ABL:親密 + ABL:MASTER:音楽技能 + アビカ音楽補正) * 80)) * 時間係数
 				TFLAG:信頼度管理 = 2
 			ENDSELECT
 			;その場にいる他のキャラにもソースが入る
@@ -210,7 +224,7 @@ SELECTCASE ARGS
 					CONTINUE
 				SIF !SHIRAHU(TARGET:LOCAL)
 					CONTINUE
-				SOURCE:(TARGET:LOCAL):歓楽 = ((150 + (50 * TFLAG:193)) + ((ABL:(TARGET:LOCAL):親密 + ABL:MASTER:音楽技能) * (50 + (30 * TFLAG:193)))) * 時間係数
+				SOURCE:(TARGET:LOCAL):歓楽 = ((150 + (50 * TFLAG:193)) + ((ABL:(TARGET:LOCAL):親密 + ABL:MASTER:音楽技能 + アビカ音楽補正) * (50 + (30 * TFLAG:193)))) * 時間係数
 			NEXT
 			EXP:MASTER:演奏経験 ++
 		ENDIF

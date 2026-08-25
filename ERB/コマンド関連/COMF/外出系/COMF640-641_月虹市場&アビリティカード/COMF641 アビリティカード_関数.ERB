@@ -1,0 +1,484 @@
+﻿;------------------------------------------------------------
+;使い方
+;TRYCCALL F_COM641_アビカパッチ確認
+;パッチ存在時処理
+;CATCH
+;パッチがない時の処理
+;ENDCATCH
+;------------------------------------------------------------
+@F_COM641_アビカパッチ確認
+
+RETURN 1
+
+
+;-------------------------------------------------
+;装備の空き数チェック
+;-------------------------------------------------
+@F_COM641_EQUIP_SLOTS(L_キャラ番号 = -1)
+#FUNCTION
+#DIM DYNAMIC L_キャラ番号
+#DIM DYNAMIC 装備の空き
+#DIM DYNAMIC L_カウント
+
+IF L_キャラ番号 == -1 || L_キャラ番号 == 0
+	L_キャラ番号 = MASTER
+ENDIF
+
+FOR L_カウント , 0 , COM641_AC_カード装備スロット数:L_キャラ番号
+	SIF COM641_AC_セット中:L_キャラ番号:L_カウント < 0
+		装備の空き += 1
+NEXT
+
+RETURNF 装備の空き
+
+;-------------------------------------------------
+;選択したカードが装備中かチェック
+;選択していればTrue(1)を返す
+;-------------------------------------------------
+@F_COM641_EQUIPED(対象カード番号,L_キャラ番号 = -1)
+#FUNCTION
+#DIM DYNAMIC 対象カード番号
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_キャラ番号
+
+IF L_キャラ番号 == -1 || L_キャラ番号 == 0
+	L_キャラ番号 = MASTER
+ENDIF
+
+FOR L_カウント , 0 , COM641_AC_カード装備スロット数:L_キャラ番号
+	SIF COM641_AC_セット中:L_キャラ番号:L_カウント == 対象カード番号
+		RETURNF 1
+NEXT
+
+RETURNF 0
+
+;-------------------------------------------------
+;装備カードの解除
+;-------------------------------------------------
+@F_COM641_EQUIP_REMOVE(対象カード番号,L_キャラ番号 = -1)
+#DIM DYNAMIC 対象カード番号
+#DIM DYNAMIC 対象配列番号 = -1
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_キャラ番号
+
+IF L_キャラ番号 == -1 || L_キャラ番号 == 0
+	L_キャラ番号 = MASTER
+ENDIF
+
+;対象配列番号 = FINDELEMENT(COM641_AC_セット中:L_キャラ番号,対象カード番号,0,COM641_AC_カード装備スロット数:L_キャラ番号)
+;↓2次元配列化に伴いFORループ化
+;キャラ毎のカードスロット分だけループを回す
+FOR L_カウント, 0, COM641_AC_カード装備スロット数:L_キャラ番号
+	IF COM641_AC_セット中:L_キャラ番号:L_カウント == 対象カード番号
+		対象配列番号 = L_カウント
+		BREAK
+	ENDIF
+NEXT
+
+SIF 対象配列番号 == -1
+	RETURN 0
+
+FOR L_カウント, 対象配列番号 , COM641_AC_カード装備スロット数:L_キャラ番号 - 1
+    COM641_AC_セット中:L_キャラ番号:L_カウント = COM641_AC_セット中:L_キャラ番号:(L_カウント + 1)
+NEXT
+COM641_AC_セット中:L_キャラ番号:(COM641_AC_カード装備スロット数:L_キャラ番号 - 1) = -1
+
+RETURN 1
+
+;-------------------------------------------------
+;所有カードの装備
+;-------------------------------------------------
+@F_COM641_EQUIP_NOW(対象カード番号,L_キャラ番号 = -1)
+#DIM DYNAMIC 対象カード番号
+#DIM DYNAMIC 対象配列番号
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_キャラ番号
+
+IF L_キャラ番号 == -1 || L_キャラ番号 == 0
+	L_キャラ番号 = MASTER
+ENDIF
+
+;対象配列番号 =  FINDELEMENT(COM641_AC_セット中:L_キャラ番号, 0, 0, COM641_AC_カード装備スロット数:L_キャラ番号)
+;↓2次元配列化に伴いFORループ化
+FOR L_カウント, 0, COM641_AC_カード装備スロット数:L_キャラ番号
+	IF COM641_AC_セット中:L_キャラ番号:L_カウント == -1
+		対象配列番号 = L_カウント
+		BREAK
+	ENDIF
+NEXT
+SIF 対象配列番号 == -1
+	RETURN 0
+
+COM641_AC_セット中:L_キャラ番号:対象配列番号 = 対象カード番号
+
+
+RETURN 1
+
+;-------------------------------------------------
+;選択カードの詳細表示(カード番号,表示モード = 0:通常モード/1:ショップモード)
+;-------------------------------------------------
+@F_COM641_DETAIL_DISP(対象カード番号,表示モード = 0,L_決済方法 = 0)
+#DIMS DYNAMIC 分割後メッセージ , 100 
+#DIMS DYNAMIC L_テキスト一時格納
+#DIMS DYNAMIC L_レアリティ一時格納
+#DIM DYNAMIC 分割数
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_カウント_カードタイプ
+#DIM DYNAMIC 対象カード番号
+#DIM DYNAMIC L_カードタイプ受取配列 , COM641_AC_タイプBIT数
+#DIM DYNAMIC 表示モード
+#DIM DYNAMIC L_決済方法
+#DIM CONST L_行数下限 = 7
+#DIM CONST L_行数上限 = 12
+;「/」を基準に文字列を分割 文字列はCOMF640-641ヘッダーファイルを確認
+SPLIT COM641_AC_文字データ_カード詳細:対象カード番号 , "/" , 分割後メッセージ
+
+;分割数がRESULTに出力されるので格納
+分割数 = RESULT
+FONTBOLD
+L_レアリティ一時格納 = %COM641_AC_文字データ_カードレアリティ:対象カード番号 == "" ? "C" # COM641_AC_文字データ_カードレアリティ:対象カード番号%
+L_テキスト一時格納 = ［%L_レアリティ一時格納%］【No.{対象カード番号}】%COM641_AC_文字データ_カード名:対象カード番号%
+CALL F_COM641_PRINT_RARITY_TXT(L_レアリティ一時格納,L_テキスト一時格納,0)
+PRINTFORML ：{COM641_AC_カード所有数:対象カード番号}枚所有
+FONTREGULAR
+
+CALL F_COM641_CARD_TYPE_ARRAY(対象カード番号,L_カードタイプ受取配列)
+FOR L_カウント, 0 , MAX(分割数,L_行数下限 - RESULT , 0) 
+	SIF L_カウント > L_行数上限
+		BREAK
+	PRINTFORML %分割後メッセージ:L_カウント%
+NEXT
+
+
+FOR L_カウント , 0 , COM641_AC_タイプBIT数
+	SELECTCASE L_カードタイプ受取配列:L_カウント
+		CASE COM641_AC_カードIDX_ステータス補助
+			PRINTFORM 【ステータス補助】
+			FOR L_カウント_カードタイプ , 0 , COM641_AC_IDX数_ステータス補助 
+				IF COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ != 0
+					SELECTCASE L_カウント_カードタイプ
+						CASE COM641_AC_ステータス補助IDX_体力
+							IF COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 体力:+{COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 体力:{COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+
+						CASE COM641_AC_ステータス補助IDX_気力
+							IF COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 気力:+{COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 気力:{COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+
+						CASE COM641_AC_ステータス補助IDX_TSP
+							IF COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM TSP:+{COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM TSP:{COM641_AC_カード数値_ステータス補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+					ENDSELECT
+				ENDIF
+			NEXT
+			PRINTL
+		CASE COM641_AC_カードIDX_戦闘補助 
+			PRINTFORM 【戦闘補助】
+			FOR L_カウント_カードタイプ , 0 , COM641_AC_IDX数_戦闘補助
+				IF COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ != 0
+					SELECTCASE L_カウント_カードタイプ
+						CASE COM641_AC_戦闘補助IDX_ダイス良化
+							IF COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 弾幕:+{COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 弾幕:{COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+
+						CASE COM641_AC_戦闘補助IDX_残機増加
+							IF COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 残機:{COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 残機:{COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+
+						CASE COM641_AC_戦闘補助IDX_ボム増加
+							IF COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM ボム:+{COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM ボム:{COM641_AC_カード数値_戦闘補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+					ENDSELECT
+				ENDIF
+			NEXT
+			PRINTL
+		CASE COM641_AC_カードIDX_技能補助
+			PRINTFORM 【技能補助】
+			FOR L_カウント_カードタイプ , 0 , COM641_AC_IDX数_技能補助
+				IF COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ != 0
+					SELECTCASE L_カウント_カードタイプ
+						CASE COM641_AC_技能補助IDX_清掃技能
+							IF COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 清掃:+{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 清掃:{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+						CASE COM641_AC_技能補助IDX_話術技能
+							IF COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 話術:+{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 話術:{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+						CASE COM641_AC_技能補助IDX_料理技能
+							IF COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 料理:+{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 料理:{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+						CASE COM641_AC_技能補助IDX_音楽技能
+							IF COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 音楽:+{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 音楽:{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+						CASE COM641_AC_技能補助IDX_採集技能
+							IF COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 採集:+{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 採集:{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+						CASE COM641_AC_技能補助IDX_釣り技能
+							IF COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 釣り:+{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 釣り:{COM641_AC_カード数値_技能補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+					ENDSELECT
+				ENDIF
+			NEXT
+			PRINTL
+		CASE COM641_AC_カードIDX_うふふ補助
+			PRINTFORM 【うふふ補助】
+			FOR L_カウント_カードタイプ , 0 , COM641_AC_IDX数_うふふ補助
+				IF COM641_AC_カード数値_うふふ補助:対象カード番号:L_カウント_カードタイプ != 0
+					SELECTCASE L_カウント_カードタイプ
+						CASE COM641_AC_うふふ補助IDX_指技
+							IF COM641_AC_カード数値_うふふ補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 指技:+{COM641_AC_カード数値_うふふ補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 指技:{COM641_AC_カード数値_うふふ補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+						CASE COM641_AC_うふふ補助IDX_舌技
+							IF COM641_AC_カード数値_うふふ補助:対象カード番号:L_カウント_カードタイプ > 0
+								PRINTFORM 舌技:+{COM641_AC_カード数値_うふふ補助:対象カード番号:L_カウント_カードタイプ} 
+							ELSE
+								PRINTFORM 舌技:{COM641_AC_カード数値_うふふ補助:対象カード番号:L_カウント_カードタイプ} 
+							ENDIF
+					ENDSELECT
+				ENDIF
+			NEXT
+			PRINTL
+		CASE COM641_AC_カードIDX_特殊効果
+			PRINTFORM 【特殊効果】
+			CALL FSUB_COM641_PRINT_特殊効果テキスト(COM641_AC_カード効果ID_特殊効果:対象カード番号)
+			;特殊効果内容を表示する関数
+			PRINTL
+		CASEELSE
+			BREAK
+	ENDSELECT
+NEXT
+PRINTL
+
+
+;アビカ以外で呼び出す時（月虹市場で購入する時）を増やす場合ここで分岐
+
+SELECTCASE 表示モード
+	CASE 0 
+	;通常モード
+		IF F_COM641_EQUIPED(対象カード番号)
+			PRINTFORML [10]装備解除
+		ELSEIF F_COM641_EQUIP_SLOTS() > 0
+			PRINTFORML [10]装備する
+		ELSE
+			SETCOLOR 0x666666 
+			PRINTPLAINFORM [10]装備上限です
+			RESETCOLOR
+		ENDIF
+		IF COM641_AC_カードデータ_売却ロック:対象カード番号 
+			PRINTFORML [20]ロックを解除する
+		ELSE
+			PRINTFORML [20]カードをロックする
+		ENDIF
+	CASE 1
+	;ショップモード [10]購入する/所持金不足です 
+		IF COM641_AC_カード所有数:対象カード番号 >= COM641_AC_カード所持数上限
+			;PRINTFORML [3]決済方法を変更する 現在の決済方：¥払い 
+			PRINTL
+			PRINTL
+			CALL COLORMESSAGE("[10]所持数上限です",0x666666,3)
+			PRINTL
+		ELSE
+			SELECTCASE L_決済方法
+				CASE 0
+					PRINTFORML 価格:¥{COM641_AC_カード数値_価格:対象カード番号:L_決済方法}
+					PRINTFORML [3]決済方法を変更する 現在の決済方：¥払い （現在の所持金:¥{MONEY}）
+					IF COM641_AC_カード数値_価格:対象カード番号:L_決済方法 > MONEY
+						CALL COLORMESSAGE("[10]所持金不足です",0x666666,3)
+						PRINTL
+					ELSE
+						PRINTFORML [10]¥で支払う 
+					ENDIF
+				CASE 1
+					PRINTFORML 価格:{COM641_AC_カード数値_価格:対象カード番号:L_決済方法}カリスマ
+					PRINTFORML [3]決済方法を変更する 現在の決済方：カリスマ払い（現在の所持金:{MONEY:2}カリスマ）
+					IF COM641_AC_カード数値_価格:対象カード番号:L_決済方法 > MONEY:2
+						CALL COLORMESSAGE("[10]所持カリスマ不足です",0x666666,3)
+						PRINTL
+					ELSE
+						PRINTFORML [10]カリスマで支払う
+					ENDIF
+			ENDSELECT
+		ENDIF
+	CASE 2
+	;売却モード
+		IF COM641_AC_カードデータ_売却ロック:対象カード番号 
+			SETCOLOR 0x666666 
+			PRINTPLAINFORM [10]売却ロック中です
+			RESETCOLOR
+		ELSEIF COM641_AC_文字データ_カードレアリティ:対象カード番号 == "UC" || COM641_AC_文字データ_カードレアリティ:対象カード番号 == "C"
+			IF COM641_AC_カード所有数:対象カード番号  < 10
+				CALL COLORMESSAGE(@"[10]売却可能な最低枚数を所有していません",C_GRAY,3,1)
+			ELSE
+			;UC以下は１枚1/100の価値に
+				PRINTFORML [10]1枚あたり¥{COM641_AC_カード数値_価格:対象カード番号:L_決済方法 / FSUB_COM641_売却時係数(対象カード番号)}で売却する
+			ENDIF
+			
+		ELSE
+			;ここに売却処理
+			PRINTFORML [10]1枚あたり¥{COM641_AC_カード数値_価格:対象カード番号:L_決済方法 / FSUB_COM641_売却時係数(対象カード番号)}で売却する
+		ENDIF
+		IF COM641_AC_カードデータ_売却ロック:対象カード番号 
+			PRINTFORML [20]ロックを解除する
+		ELSE
+			PRINTFORML [20]カードをロックする
+		ENDIF
+ENDSELECT
+PRINTFORML [11]キャンセル
+;
+;
+
+RETURN 1
+
+
+;----------------------------------------------------------------------
+;カードタイプを受け取った配列に返す
+;何もない数値は-1と規定する
+;左詰めで要素を返すだけなので、添字＝BIT番号ではない。
+;RESULTで要素数を返す
+;----------------------------------------------------------------------
+@F_COM641_CARD_TYPE_ARRAY(対象カード番号,L_参照受け取り配列)
+#DIM REF L_参照受け取り配列 ;
+#DIM DYNAMIC 対象カード番号
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_STORE_COUNT = 0 
+
+;内容の初期化
+VARSET L_参照受け取り配列 , -1
+
+FOR L_カウント , 0 , COM641_AC_タイプBIT数
+	IF GETBIT(COM641_AC_カードタイプ付与BIT配列:対象カード番号,L_カウント)
+		L_参照受け取り配列:L_STORE_COUNT = L_カウント 
+		L_STORE_COUNT += 1
+
+		IF L_STORE_COUNT >= COM641_AC_タイプBIT数
+			RETURN L_STORE_COUNT
+		ENDIF
+	ENDIF
+NEXT
+RETURN L_STORE_COUNT
+;----------------------------------------------------------------------
+;受け取った数値をカードBITリストに対応する文字列で返す
+;----------------------------------------------------------------------
+@F_COM641_CARD_TYPE_BIT_TO_STR(対象カードBIT)
+#FUNCTIONS
+#DIM DYNAMIC 対象カードBIT
+
+SELECTCASE 対象カードBIT
+	CASE COM641_AC_カードIDX_ステータス補助
+		RETURNF "ステータス補助"
+	CASE COM641_AC_カードIDX_戦闘補助 
+		RETURNF "戦闘補助"
+	CASE COM641_AC_カードIDX_技能補助
+		RETURNF "技能補助"
+	CASE COM641_AC_カードIDX_うふふ補助
+		RETURNF "うふふ補助"
+	CASE COM641_AC_カードIDX_特殊効果
+		RETURNF "特殊効果"
+ENDSELECT
+RETURNF "エラー"
+
+
+; =====================================================================
+; レアリティに応じた文字色を取得する関数（UR以外用）
+; 戻り値: 16進数のカラーコード
+; =====================================================================
+@FSUB_COM641_GET_RARITY_COLOR(ARGS)
+#FUNCTION
+SELECTCASE ARGS
+	CASE "C"
+		RETURNF 0xFFFFFF  ; 白色
+	CASE "UC"
+		;RETURNF 0x995849 ;銅
+		RETURNF 0xB87333 ;コンペしました
+		;RETURNF 0x9A6229
+	CASE "R"
+		RETURNF 0xa0d8ef ; 青
+	CASE "SR"
+		RETURNF 0xFFD700  ; 金色（ゴールド）
+	CASEELSE
+		RETURNF 0xFFFFFF  ; 該当なしは白色
+ENDSELECT
+
+; =====================================================================
+; レアリティ付きの文字列を適切な色で表示する関数
+; 呼び出し例: CALL PRINT_RARITY_TXT("UR", "空白のカード",0:改行なし 1.改行 2.ウェイト)
+; =====================================================================
+@F_COM641_PRINT_RARITY_TXT(RARITY_STR, TEXT_STR,ARG)
+#DIMS DYNAMIC RARITY_STR  ; C, UC, R, SR, URなどの文字列
+#DIMS DYNAMIC TEXT_STR    ; 同時に表示したいテキスト（アイテム名など）
+#DIM DYNAMIC COLOR_VAL
+
+; URの場合はすでに用意されている虹色関数を呼び出す（関数名を適宜変更してください）
+IF RARITY_STR == "UR"
+; ※「虹色で表示する関数」の仕様に合わせて引数を調整してください
+	CALL F_COMF640_PRINTS_RAINBOW(TEXT_STR,ARG)
+	RETURN
+
+ELSE
+	; UR以外は色を取得してSETCOLORで出力
+	COLOR_VAL = FSUB_COM641_GET_RARITY_COLOR(RARITY_STR)
+	SETCOLOR COLOR_VAL
+	SELECTCASE ARG
+		CASE 0
+			PRINTFORM %TEXT_STR%
+		CASE 1
+			PRINTFORML %TEXT_STR%
+		CASE 2
+			PRINTFORMW %TEXT_STR%
+	ENDSELECT
+	RESETCOLOR
+ENDIF
+
+
+; =====================================================================
+; @FSUB_COM641_PRINT_特殊効果テキスト(特殊効果Idx)
+; =====================================================================
+@FSUB_COM641_PRINT_特殊効果テキスト(ARG)
+
+SELECTCASE ARG
+	CASE COM641_AC_特殊効果IDX_空白のカード
+	PRINTFORM 所有権を放棄させる
+
+	CASE COM641_AC_特殊効果IDX_勝手に天下の回り物
+	PRINTFORM 市場での売却価格が高い
+	CASEELSE
+		;#;PRINTFORML デバッグメッセージ：存在しないBITか特殊効果がありません
+ENDSELECT

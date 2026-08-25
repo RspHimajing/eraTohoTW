@@ -1,0 +1,39 @@
+﻿@F_COM641_AC_戦闘補助(プレイヤー修正値,プレイヤー残機,残りボム回数)
+#DIM REF プレイヤー修正値
+#DIM REF プレイヤー残機
+#DIM REF 残りボム回数
+#DIM L_カウンタ
+
+FOR L_カウンタ , 0 , COM641_AC_IDX数_戦闘補助
+	SELECTCASE L_カウンタ
+		CASE COM641_AC_戦闘補助IDX_ダイス良化
+			IF COM641_AC_記録配列_戦闘補助:L_カウンタ > 0
+				PRINTFORML 装備中のアビリティカードからオプション装備が飛び出してきた！
+			ELSEIF COM641_AC_記録配列_戦闘補助:L_カウンタ < 0
+				PRINTFORML 装備しているアビリティカードに力を吸い取られる…
+			ENDIF 
+			プレイヤー修正値 += COM641_AC_記録配列_戦闘補助:L_カウンタ
+		CASE COM641_AC_戦闘補助IDX_残機増加
+			IF COM641_AC_記録配列_戦闘補助:L_カウンタ > 0
+				PRINTFORML 装備しているアビリティカードがバリアを貼って残機を増やした！
+				プレイヤー残機 += 1
+			ELSEIF COM641_AC_記録配列_戦闘補助:L_カウンタ < 0
+				PRINTFORML 装備しているアビリティカードの影響で布面積が狭い…残機が1減った
+				プレイヤー残機 -= 1
+			ENDIF
+		CASE COM641_AC_戦闘補助IDX_ボム増加
+			IF COM641_AC_記録配列_戦闘補助:L_カウンタ > 0
+				PRINTFORML 装備しているアビリティカードが追加のボムを与える！
+				残りボム回数 += 1
+			ELSEIF COM641_AC_記録配列_戦闘補助:L_カウンタ < 0
+				PRINTFORML 装備しているアビリティカードにボムを1個スられたままだ…
+				残りボム回数 -= 1
+
+			ENDIF 
+			
+		CASEELSE
+
+	ENDSELECT
+NEXT
+
+RETURN 0

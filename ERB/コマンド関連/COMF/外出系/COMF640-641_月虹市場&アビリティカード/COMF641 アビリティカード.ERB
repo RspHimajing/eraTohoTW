@@ -1,0 +1,309 @@
+﻿;-------------------------------------------------
+;アビリティカード
+;日常系コマンド、アビリティカードの装備、廃棄が出来る(予定)
+;製造は調合を編集するか、こっちのコマンドで纏めるか…
+;-------------------------------------------------
+@COM641
+#DIM DYNAMIC 選択カード番号格納用変数 ;まとめて装備モードではこっちを
+#DIM DYNAMIC 詳細確認中カード番号 = -1 ;詳細確認モードではこっちを
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_まとめて表示時開始No
+#DIM DYNAMIC 表示カウント = 0
+#DIM レイアウトモード ;0:通常表示（横3列表示） 1:リスト表示(補正ステ見れる)ページ送り機能あり
+#DIM 装備モード ;0:詳細確認後に装備（デフォルト） 1:即座に装備（まとめて装備モード）
+#DIM L_ページ先端カード番号
+#DIM L_閲覧中ページ番号
+#DIMS DYNAMIC L_テキスト一時格納変数
+#DIMS DYNAMIC L_行出力バッファ
+#DIM DYNAMIC L_BITチェックカウント
+#DIM DYNAMIC 開始時行数
+#DIM DYNAMIC L_カードタイプBIT格納配列 , 3
+#DIM DYNAMIC L_空白行減算数
+;オプション変数
+#DIM CONST 折り返し配置数 = 3
+#DIM CONST L_やめる = 100
+
+IF COM641_AC_初期化チェック == 0 || COM641_AC_セーブデータのバージョン != COM641_AC_最新バージョン
+	CALL F_COM640_641_ABILITYCARD_SETUP
+ENDIF
+
+
+IF 開始時行数 == 0
+	開始時行数 = LINECOUNT
+ENDIF
+
+L_空白行減算数 = 0
+
+REDRAW 0
+
+DRAWLINE
+PRINTL
+FONTBOLD
+PRINTFORML アビリティカードをセットせよ
+FONTREGULAR
+DRAWLINE
+FONTBOLD
+PRINTFORML 残り装備可能カード数:{F_COM641_EQUIP_SLOTS()}枚
+IF レイアウトモード == 0 && 装備モード == 0 
+	PRINTFORM 現在のモード：【通常表示/詳細確認】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]リスト表示モードにする
+	PRINTFORML [2]まとめて装備モードにする
+ELSEIF レイアウトモード == 0 && 装備モード == 1
+	PRINTFORM 現在のモード：【通常表示/まとめて装備】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]リスト表示モードにする
+	PRINTFORML [2]詳細確認モードにする
+ELSEIF レイアウトモード == 1  && 装備モード == 0
+	PRINTFORM 現在のモード：【リスト表示/詳細確認】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]通常表示モードにする
+	PRINTFORML [2]まとめて装備モードにする
+ELSEIF レイアウトモード == 1  && 装備モード == 1
+	PRINTFORM 現在のモード：【リスト表示/まとめて装備】
+	PRINTFORML %" " * 4%
+	PRINTFORML [1]通常表示モードにする
+	PRINTFORML [2]詳細確認モードにする
+ENDIF
+DRAWLINE
+FONTREGULAR
+
+
+IF レイアウトモード == 1
+	CALL F_COM641_LIST_MODE(L_ページ先端カード番号)
+	L_空白行減算数 = RESULT + 1
+	;L_閲覧中ページ番号 = RESULT 
+	CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,2)
+	DRAWLINE
+	IF RESULT > 0
+		DRAWLINE
+		PRINTFORM [30] <-前のページ
+		PRINTPLAINFORM   -{L_閲覧中ページ番号 +1}ページ目-  
+		PRINTFORM [31]次のページ-> 
+		PRINTL
+	ENDIF
+ELSE
+;レイアウトモード = 0の時
+	PRINTL
+	表示カウント = 0
+	FOR L_カウント , L_ページ先端カード番号 , COM641_AC_カード全体枚数
+		IF COM641_AC_カード所有数:L_カウント > 0
+			IF F_COM641_EQUIPED(L_カウント)
+				SETCOLOR 0x00FF00 ; 装備中はグリーン
+				PRINTFORM  [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [ 装備中 ]
+				RESETCOLOR
+			ELSE
+				IF F_COM641_EQUIP_SLOTS() > 0
+					PRINTFORM  [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [ 選  択 ]
+					
+				ELSEIF 装備モード == 0
+					PRINTFORM  [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [装備上限]
+				ELSE
+					SETCOLOR 0x666666 
+					;装備を外してないと選択できない
+					PRINTPLAINFORM  [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント , 20, LEFT% [装備上限]
+					RESETCOLOR
+				ENDIF
+			ENDIF
+			表示カウント ++
+			L_空白行減算数 ++
+			IF 表示カウント % 折り返し配置数 == 0 
+				PRINTL
+			ELSE
+				PRINTFORM %" " * 4%
+			ENDIF
+			SIF 表示カウント >= COM641_AC_まとめてページ表示数
+				BREAK
+		ENDIF
+	NEXT
+	PRINTL
+	DRAWLINE
+	CALL F_COM641_NORMALPAGES_COUNT(L_閲覧中ページ番号,2)
+	IF RESULT > 0
+		PRINTFORM [30] <-前のページ
+		PRINTPLAINFORM   -{L_閲覧中ページ番号 +1}ページ目-  
+		PRINTFORM [31]次のページ-> 
+		PRINTL
+	ELSE
+	ENDIF
+ENDIF
+
+IF 詳細確認中カード番号 > -1 && 装備モード == 0
+	CALL F_COM641_DETAIL_DISP(詳細確認中カード番号)
+	DRAWLINE
+ELSEIF 装備モード == 0
+	PRINTL
+	DRAWLINE
+	IF レイアウトモード == 1
+	;10=詳細確認中に使う最低行 この辺暫定の力技
+		FOR L_カウント , 0 , 10
+			PRINTL
+		NEXT
+	ELSE
+		FOR L_カウント , 0 , 12
+			PRINTL
+		NEXT
+	ENDIF
+ELSEIF 装備モード == 1
+	PRINTL
+	DRAWLINE
+	IF レイアウトモード == 1
+		FOR L_カウント , 0 , 10 - L_空白行減算数
+			PRINTL
+		NEXT
+	ELSE
+		FOR L_カウント , 0 ,12 - L_空白行減算数
+			PRINTL
+		NEXT
+	ENDIF
+ENDIF
+PRINTL
+;----------------------------------------------------------------------
+
+DRAWLINE
+PRINTFORML [{L_やめる}] やめる
+INPUT
+;----------------------------------------------------------------------
+
+;----------------------------------------------------------------------
+
+
+;選択カード番号格納用変数に配列で呼び出す時のカード格納値を入れておく
+
+
+IF RESULT == L_やめる
+	PRINTFORML あなたはアビリティカードの構成に満足した
+	CALL F_COM641_ABILITYCARD_SET
+	;終了処理
+	開始時行数 = 0
+	REDRAW 1
+	RETURN -1
+;ELSEIF RESULT == 998 
+;未完成なので一旦パージ
+;	PRINTFORML てすと
+ELSEIF RESULT == 1
+	IF レイアウトモード == 0
+		レイアウトモード = 1
+		PRINTFORML リスト表示モードに変更します
+	ELSE ;レイアウトモード == 1
+		レイアウトモード = 0
+		PRINTFORML 通常表示モードに変更します
+	ENDIF
+	L_閲覧中ページ番号 = 0
+	L_ページ先端カード番号 = 0
+ELSEIF RESULT == 2
+	IF 装備モード == 0
+		装備モード = 1
+		PRINTFORML まとめて装備モードに変更します
+	ELSE ;装備モード == 1
+		装備モード = 0
+		PRINTFORML 詳細確認モードに変更します
+	ENDIF
+ELSEIF RESULT == 10 && 装備モード == 0 && 詳細確認中カード番号 > -1
+	;装備モード0の時に詳細表示画面で[10]装備するをクリックした時
+	IF F_COM641_EQUIPED(詳細確認中カード番号) ;装備中の場合,[10]装備解除と表示されるのでその処理
+		CALL F_COM641_EQUIP_REMOVE(詳細確認中カード番号)
+		IF RESULT
+			PRINTFORML %COM641_AC_文字データ_カード名:詳細確認中カード番号%を外しました
+			詳細確認中カード番号 = -1
+		ELSE
+			PRINTFORML 不正な入力です
+		ENDIF
+	ELSE ;[10]装備する
+		IF F_COM641_EQUIP_SLOTS() == 0
+			PRINTFORML 装備上限です
+		;一応チェック
+		ELSE
+			CALL F_COM641_EQUIP_NOW(詳細確認中カード番号)
+			IF RESULT
+				PRINTFORML %COM641_AC_文字データ_カード名:詳細確認中カード番号%を装備しました
+			ELSE
+				PRINTFORML 不正な入力です
+			ENDIF
+			詳細確認中カード番号 = -1
+		ENDIF
+	ENDIF
+	PRINTW
+ELSEIF RESULT == 11 && 装備モード == 0 && 詳細確認中カード番号 > -1
+;装備モード0の時に詳細表示画面で[10]キャンセルをクリックした時
+	詳細確認中カード番号 = -1
+ELSEIF RESULT == 20 && 詳細確認中カード番号 > -1
+	IF COM641_AC_カードデータ_売却ロック:詳細確認中カード番号
+		COM641_AC_カードデータ_売却ロック:詳細確認中カード番号  = 0
+		PRINTFORMW カードのロックを解除しました
+	ELSE
+		COM641_AC_カードデータ_売却ロック:詳細確認中カード番号  = 1
+		PRINTFORMW カードの売却をロックしました
+	ENDIF
+;[30]前のページへ戻る
+ELSEIF RESULT == 30 && レイアウトモード == 0
+	CALL F_COM641_NORMALPAGES_COUNT(L_閲覧中ページ番号,0)
+	L_ページ先端カード番号 = RESULT
+ELSEIF RESULT == 30 && レイアウトモード == 1
+	CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,0)
+	L_ページ先端カード番号 = RESULT
+;[31]次のページへ進む
+ELSEIF RESULT == 31 && レイアウトモード == 0
+	CALL F_COM641_NORMALPAGES_COUNT(L_閲覧中ページ番号,1)
+	L_ページ先端カード番号 = RESULT
+ELSEIF RESULT == 31 && レイアウトモード == 1
+	CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,1)
+	L_ページ先端カード番号 = RESULT
+ELSE
+	選択カード番号格納用変数 = RESULT - COM641_AC_一覧表示補正数値
+	IF 選択カード番号格納用変数 < 0 || 選択カード番号格納用変数 >= COM641_AC_カード全体枚数 
+		PRINTFORML 不正な入力です
+		PRINTW
+	ELSEIF 装備モード == 0
+	;詳細確認モード
+	;詳細確認中カード番号>-1の時、詳細確認メニューが出る
+		IF 詳細確認中カード番号 == 選択カード番号格納用変数
+			;再選択でキャンセル
+			詳細確認中カード番号 = -1
+		ELSE
+			詳細確認中カード番号 = 選択カード番号格納用変数
+		ENDIF
+	ELSE
+	;まとめて装備モード
+		IF F_COM641_EQUIPED(選択カード番号格納用変数)
+			CALL F_COM641_EQUIP_REMOVE(選択カード番号格納用変数)
+			IF RESULT
+				PRINTFORML %COM641_AC_文字データ_カード名:選択カード番号格納用変数%を外しました
+				
+			ELSE
+				PRINTFORML 不正な入力です
+			ENDIF
+		ELSE
+			IF F_COM641_EQUIP_SLOTS() == 0
+				PRINTFORML 装備上限です
+				;一応チェック
+			ELSE
+				CALL F_COM641_EQUIP_NOW(選択カード番号格納用変数)
+				IF RESULT
+					PRINTFORML %COM641_AC_文字データ_カード名:選択カード番号格納用変数%を装備しました
+				ELSE
+					PRINTFORML 不正な入力です
+				ENDIF
+			ENDIF
+		ENDIF
+		PRINTW
+	ENDIF
+	
+ENDIF
+CLEARLINE LINECOUNT - 開始時行数
+REDRAW 1
+RESTART
+
+;-------------------------------------------------
+;実行可能判定
+;RETURN 0:非表示　RETURN 1:コマンド実行可能
+;-------------------------------------------------
+@COM_ABLE641
+;一括管理
+SIF GLOBAL_COMABLE(641)
+	RETURN RESULT
+;潜伏モード中は不可
+SIF GETBIT(FLAG:潜伏,0)
+	RETURN 0
+
+RETURN 1

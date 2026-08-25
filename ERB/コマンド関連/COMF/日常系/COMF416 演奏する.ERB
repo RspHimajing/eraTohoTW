@@ -12,16 +12,30 @@
 #DIM INTERRUPTED
 #DIM OMAKE, 20 = 40,120,195,212,213,214,215,216,500,510,520,521,600,601,610,611,612,636,642,706
 #DIM CHOSEN_OMAKE
+#DIM DYNAMIC アビカ音楽補正
+
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_音楽補助(アビカ音楽補正)
+	;パッチ存在時処理
+	;演奏技能がマイナスになってしまう時、音楽補正を0に
+	SIF ABL:MASTER:音楽技能 + アビカ音楽補正 < 0
+		アビカ音楽補正 = 0
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_音楽補助を呼び出せました
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_音楽補助を呼び出せませんでした
+ENDCATCH
+
 
 TFLAG:使用楽器 = 0
 IF 宴会場所在判定(MASTER)
 ;IF CFLAG:MASTER:現在位置 == TFLAG:宴会場 && MASTER != TARGET && DAY >= FLAG:開始日 && TIME >= FLAG:33 && FLAG:参加人数
-	IF ABL:MASTER:音楽技能 < 3
+	IF ABL:MASTER:音楽技能 + アビカ音楽補正 < 3
 		PRINTL 今の音楽技能では宴会に相応しい演奏をする自信がない……
 		RETURN -1
-	ELSEIF ABL:MASTER:音楽技能 <= ABL:TARGET:戦闘能力 - TALENT:TARGET:機嫌
+	ELSEIF ABL:MASTER:音楽技能 + アビカ音楽補正 <= ABL:TARGET:戦闘能力 - TALENT:TARGET:機嫌
 		PRINTFORML 上手く演奏しなければ%CALLNAME:TARGET%は石を投げてきそう\@ TALENT:TARGET:機嫌 < 0 ? な機嫌の悪さだ # だ \@
-	ELSEIF ABL:MASTER:音楽技能 < 5
+	ELSEIF ABL:MASTER:音楽技能 + アビカ音楽補正 < 5
 		PRINTL 下手な演奏をしようものなら石が飛んでくるかもしれない
 	ELSE
 		PRINTL 宴会をどの楽器で盛り上げようか
@@ -57,7 +71,7 @@ FOR LOCAL,1,CHARANUM
 		EXP:MASTER:演奏経験 ++
 		SIF ABL:LOCAL:戦闘能力 >= 4
 			EXP:MASTER:演奏経験 ++
-		IF ABL:MASTER:音楽技能 + TALENT:LOCAL:機嫌 >= ABL:LOCAL:戦闘能力
+		IF ABL:MASTER:音楽技能 + アビカ音楽補正 + TALENT:LOCAL:機嫌 >= ABL:LOCAL:戦闘能力
 			PRINTFORML %CALLNAME:LOCAL%は%TEXTR("うっとりした/目を輝かせた/あなたの演奏を褒めたたえた")%
 			OHINERI = MAX(RAND:(ABL:LOCAL:戦闘能力 + 1), 1)
 			MONEY:2 += OHINERI
@@ -94,7 +108,7 @@ SELECTCASE TFLAG:192
 		LOCAL:1 = 90 + GET_SUCCESS_RATE() / 5
 		SIF LOCAL:1 > 99
 			LOCAL:1 = 99
-		IF LOCAL <= (9 + ABL:MASTER:音楽技能)
+		IF LOCAL <= (9 + ABL:MASTER:音楽技能 + アビカ音楽補正)
 			;10％で大成功
 			EXP:MASTER:演奏経験 ++
 			EXP:MASTER:演奏経験 += 5
@@ -109,7 +123,7 @@ SELECTCASE TFLAG:192
 		ENDIF
 	;強制成功or大成功
 	CASE 1
-		IF RAND:100 <= (9 + ABL:MASTER:音楽技能)
+		IF RAND:100 <= (9 + ABL:MASTER:音楽技能 + アビカ音楽補正)
 			;10％で大成功
 			EXP:MASTER:演奏経験 ++
 			EXP:MASTER:演奏経験 += 5
@@ -192,13 +206,25 @@ RETURN 1
 
 
 @COM416_1
-
+#DIM DYNAMIC アビカ音楽補正
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_音楽補助(アビカ音楽補正)
+	;パッチ存在時処理
+	;演奏技能がマイナスになってしまう時、音楽補正を0に
+	SIF ABL:MASTER:音楽技能 + アビカ音楽補正 < 0
+		アビカ音楽補正 = 0
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_音楽補助を呼び出せました
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_音楽補助を呼び出せませんでした
+ENDCATCH
+;演奏技能がマイナスになってしまう時、音楽補正を0に
 DOWNBASE:気力 += 100
 
 ;歓楽強度
-SOURCE:歓楽 = 700 + ABL:MASTER:音楽技能 * 300 + ABL:親密 * 50
+SOURCE:歓楽 = 700 + (ABL:MASTER:音楽技能 + アビカ音楽補正) * 300 + ABL:親密 * 50
 ;征服強度
-SOURCE:征服 = 100 * (ABL:MASTER:音楽技能 + 1) + ABL:親密 * 30
+SOURCE:征服 = 100 * (ABL:MASTER:音楽技能 + アビカ音楽補正 + 1) + ABL:親密 * 30
 
 IF TFLAG:193 == -1
 	TIMES SOURCE:歓楽 , 0.10
@@ -211,13 +237,13 @@ ELSE
 	TIMES SOURCE:征服 , 2.00
 ENDIF
 ;音楽技能で歓楽がさらに増減
-IF ABL:MASTER:音楽技能 >= 5
+IF ABL:MASTER:音楽技能 + アビカ音楽補正 >= 5
 	TIMES SOURCE:歓楽 , 2.00
-ELSEIF ABL:MASTER:音楽技能 == 4
+ELSEIF ABL:MASTER:音楽技能 + アビカ音楽補正 == 4
 	TIMES SOURCE:歓楽 , 1.50
-ELSEIF ABL:MASTER:音楽技能 == 3
+ELSEIF ABL:MASTER:音楽技能 + アビカ音楽補正 == 3
 	TIMES SOURCE:歓楽 , 1.00
-ELSEIF ABL:MASTER:音楽技能 == 2
+ELSEIF ABL:MASTER:音楽技能 + アビカ音楽補正 == 2
 	TIMES SOURCE:歓楽 , 0.50
 ELSE
 	TIMES SOURCE:歓楽 , 0.10
@@ -248,7 +274,7 @@ CASE 1
 		TCVAR:演奏参加 = 1
 		EXP:演奏経験 ++
 		PRINTFORMW %CALLNAME:TARGET%は楽器を奏で始めた！
-		IF ABL:MASTER:音楽技能 >= ABL:TARGET:音楽技能
+		IF ABL:MASTER:音楽技能 + アビカ音楽補正 >= ABL:TARGET:音楽技能
 			EXP:演奏経験 ++
 			TIMES SOURCE:征服 , 1.50
 		ENDIF
@@ -264,7 +290,7 @@ CASE 2
 		TCVAR:演奏参加 = 2
 		EXP:歌唱経験 ++
 		PRINTFORMW %CALLNAME:TARGET%は%CALLNAME:MASTER%の旋律に合わせて歌い始めた！
-		IF ABL:MASTER:音楽技能 >= ABL:TARGET:音楽技能
+		IF ABL:MASTER:音楽技能 + アビカ音楽補正 >= ABL:TARGET:音楽技能
 			EXP:歌唱経験 ++
 			TIMES SOURCE:征服 , 1.50
 		ENDIF
@@ -280,13 +306,13 @@ CASE 3
 		TCVAR:演奏参加 = 3
 		EXP:舞踏経験 ++
 		PRINTFORMW %CALLNAME:TARGET%は%CALLNAME:MASTER%の旋律に合わせて踊り出した！
-		IF ABL:MASTER:音楽技能 >= ABL:TARGET:音楽技能
+		IF ABL:MASTER:音楽技能 + アビカ音楽補正 >= ABL:TARGET:音楽技能
 			EXP:舞踏経験 ++
 			TIMES SOURCE:征服 , 1.50
 		ENDIF
 	ENDIF
 CASEELSE
-	SIF ABL:MASTER:音楽技能 <= ABL:TARGET:音楽技能 || TALENT:TARGET:音楽知識
+	SIF ABL:MASTER:音楽技能 + アビカ音楽補正 <= ABL:TARGET:音楽技能 || TALENT:TARGET:音楽知識
 		EXP:MASTER:演奏経験 ++
 ENDSELECT
 RETURN 1

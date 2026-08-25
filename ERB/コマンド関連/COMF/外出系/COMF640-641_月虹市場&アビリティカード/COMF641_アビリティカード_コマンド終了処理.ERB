@@ -1,0 +1,748 @@
+﻿
+;---------------------------
+;コマンド終了時呼び出し関数
+;-------------------------
+
+;----------------------------------------------------------------------
+;アビリティカードコマンド終了時に装備カードに応じてステータスの増減、各関数が判断する変数の調整をする
+;MASTER限定
+;n枚のカードから順次、所持タイプと補正数値を取り出す処理
+;他にもカード構成が変わった時に呼び出すべし
+;----------------------------------------------------------------------
+@F_COM641_ABILITYCARD_SET
+#DIM DYNAMIC L_カウント_ループ1
+#DIM DYNAMIC L_カウント_ループ2
+#DIM DYNAMIC L_カウント_ループ3
+#DIM DYNAMIC L_カードタイプ受け取り配列 , COM641_AC_タイプBIT数
+#DIM DYNAMIC チェック中アビリティカードIDX
+#DIM DYNAMIC L_ステータス補助数値格納配列 , COM641_AC_IDX数_ステータス補助
+#DIM DYNAMIC L_戦闘補助数値格納配列 , COM641_AC_IDX数_戦闘補助
+#DIM DYNAMIC L_技能補助数値格納配列 , COM641_AC_IDX数_技能補助
+#DIM DYNAMIC L_うふふ補助数値格納配列 , COM641_AC_IDX数_うふふ補助
+;何番に入れるかではなく、何番のBITが入ってたかを単純に取り出す　これBITである必要あるぅ！？
+;はじめにそうしたんだからもう直しようがｒｙ
+;セット条件は20まで！
+#DIM DYNAMIC L_特殊効果数値格納配列 , COM641_AC_特殊効果セット上限
+#DIM DYNAMIC L_特殊効果セット回数
+
+;-1の時に処理終了する奴の先置き
+VARSET L_特殊効果数値格納配列 , -1
+
+;ループ1 装備中アビリティカードを取り出す
+FOR L_カウント_ループ1 , 0 ,COM641_AC_カード装備スロット数:MASTER
+	チェック中アビリティカードIDX = COM641_AC_セット中:MASTER:L_カウント_ループ1
+	IF チェック中アビリティカードIDX >= 0
+		CALL F_COM641_CARD_TYPE_ARRAY(チェック中アビリティカードIDX,L_カードタイプ受け取り配列)
+		;ループ2 カードタイプ受け取り配列の中身をFORループで調べ、各タイプ毎に分岐後、効果BITと付随するカード効果数値を取り出す
+		FOR L_カウント_ループ2 , 0 , COM641_AC_タイプBIT数
+			;カードタイプ毎に処理を分ける 定数は640-641ERH参照
+			SELECTCASE L_カードタイプ受け取り配列:L_カウント_ループ2
+				CASE COM641_AC_カードIDX_ステータス補助
+					;ステ補助系カードの処理
+					CALL FSUB_COM641_CARDSET_STATUS_READ(チェック中アビリティカードIDX,L_ステータス補助数値格納配列)
+				CASE COM641_AC_カードIDX_戦闘補助
+					;戦闘補助系カードの処理
+					;640-641ERH
+					CALL FSUB_COM641_CARDSET_DANMAKU_READ(チェック中アビリティカードIDX,L_戦闘補助数値格納配列 )
+				CASE COM641_AC_カードIDX_技能補助
+					;技能補助系カードの処理
+					CALL FSUB_COM641_CARDSET_ABL_READ(チェック中アビリティカードIDX,L_技能補助数値格納配列)
+				CASE COM641_AC_カードIDX_うふふ補助
+					;うふふ補助系カードの処理
+					CALL FSUB_COM641_CARDSET_UFUFU_READ(チェック中アビリティカードIDX,L_うふふ補助数値格納配列)
+				CASE COM641_AC_カードIDX_特殊効果
+					;特殊効果系カードの処理
+					IF L_特殊効果セット回数 >= COM641_AC_特殊効果セット上限
+						PRINTFORML アビリティカードの特殊能力が多すぎて効果を発揮できない…
+						CONTINUE
+					ENDIF
+					CALL FSUB_COM641_CARDSET_SPECIAL_READ(チェック中アビリティカードIDX,L_特殊効果数値格納配列,L_特殊効果セット回数)
+				CASE -1
+					;-1(カードタイプ該当無し)なら
+					CONTINUE
+			ENDSELECT
+		NEXT
+	ELSE
+		;-1ならループ終了
+		BREAK
+	ENDIF
+NEXT
+
+CALL FSUB_COM641_CARDSET_STATUS_ARRAYCOMP(L_ステータス補助数値格納配列)
+CALL FSUB_COM641_CARDSET_DANMAKU_ARRAYCOMP(L_戦闘補助数値格納配列)
+CALL FSUB_COM641_CARDSET_ABL_ARRAYCOMP(L_技能補助数値格納配列)
+CALL FSUB_COM641_CARDSET_UFUFU_ARRAYCOMP(L_うふふ補助数値格納配列)
+CALL FSUB_COM641_CARDSET_SPECIAL_ARRAYCOMP(L_特殊効果数値格納配列)
+
+;----------------------------------------------------------------------
+;ステータス補助に関する処理の分離
+;----------------------------------------------------------------------
+;=============================================================================
+;@FSUB_COM641_CARDSET_STATUS_READ(L_カードIDX,L_ステータス補助_参照受取配列)
+;参照受取をしたL_ステータス補助_参照受取配列を書き換えて返す
+;LSUB_カウントが以下の数値の時、カードIDXに紐付けられたBITが1なら、そのステータス数値を読み込む
+;0,体力
+;1,気力
+;2;SP
+;=============================================================================
+@FSUB_COM641_CARDSET_STATUS_READ(LSUB_カードIDX,LSUB_ステータス補助_参照受取配列)
+#DIM REF LSUB_ステータス補助_参照受取配列
+#DIM DYNAMIC LSUB_カードIDX
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_一時取り出し変数
+
+FOR LSUB_カウント , 0 , COM641_AC_IDX数_ステータス補助
+	IF COM641_AC_カード数値_ステータス補助:LSUB_カードIDX:LSUB_カウント != 0 
+		LSUB_一時取り出し変数 = COM641_AC_カード数値_ステータス補助:LSUB_カードIDX:LSUB_カウント
+		LSUB_ステータス補助_参照受取配列:LSUB_カウント += LSUB_一時取り出し変数
+		LSUB_一時取り出し変数 = 0
+		;なんか変なことしてる自覚はあるんだ…でも横長になるよりいいと思ってください
+	ENDIF
+NEXT
+
+;----------------------------------------------------------------------
+;戦闘補助に関する処理の分離
+;----------------------------------------------------------------------
+;=============================================================================
+;@FSUB_COM641_CARDSET_DANMAKU_READ(L_カードIDX,L_戦闘補助_参照受取配列)
+;参照受取をしたL_戦闘補助_参照受取配列を書き換えて返す
+;LSUB_カウントが以下の数値の時、カードIDXに紐付けられたBITが1なら、そのステータス数値を読み込む
+;0,ダイス良化
+;1,残機増加
+;2;ボム増加
+;=============================================================================
+@FSUB_COM641_CARDSET_DANMAKU_READ(LSUB_カードIDX,LSUB_戦闘補助_参照受取配列)
+#DIM REF LSUB_戦闘補助_参照受取配列
+#DIM DYNAMIC LSUB_カードIDX
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_一時取り出し変数
+
+FOR LSUB_カウント , 0 , COM641_AC_IDX数_戦闘補助
+	IF COM641_AC_カード数値_戦闘補助:LSUB_カードIDX:LSUB_カウント
+		LSUB_一時取り出し変数 = COM641_AC_カード数値_戦闘補助:LSUB_カードIDX:LSUB_カウント
+		LSUB_戦闘補助_参照受取配列:LSUB_カウント += LSUB_一時取り出し変数
+		LSUB_一時取り出し変数 = 0
+	ENDIF
+NEXT
+
+
+;----------------------------------------------------------------------
+;技能補助に関する処理の分離
+;----------------------------------------------------------------------
+;=============================================================================
+;@FSUB_COM641_CARDSET_ABL_READ(L_カードIDX,L_技能補助_参照受取配列)
+;参照受取をしたL_技能補助_参照受取配列を書き換えて返す
+;LSUB_カウントが以下の数値の時、カードIDXに紐付けられたBITが1なら、そのステータス数値を読み込む
+;0,清掃技能
+;1,話術技能
+;2,料理技能
+;3,音楽技能
+;4,採集技能
+;5 釣り技能
+;=============================================================================
+@FSUB_COM641_CARDSET_ABL_READ(LSUB_カードIDX,LSUB_技能補助_参照受取配列)
+#DIM REF LSUB_技能補助_参照受取配列
+#DIM DYNAMIC LSUB_カードIDX
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_一時取り出し変数
+
+FOR LSUB_カウント , 0 , COM641_AC_IDX数_技能補助
+	IF COM641_AC_カード数値_技能補助:LSUB_カードIDX:LSUB_カウント
+		LSUB_一時取り出し変数 = COM641_AC_カード数値_技能補助:LSUB_カードIDX:LSUB_カウント
+		LSUB_技能補助_参照受取配列:LSUB_カウント += LSUB_一時取り出し変数
+		LSUB_一時取り出し変数 = 0
+	ENDIF
+NEXT
+
+;----------------------------------------------------------------------
+;うふふ補助に関する処理の分離
+;----------------------------------------------------------------------
+;=============================================================================
+;@FSUB_COM641_CARDSET_UFUFU_READ(L_カードIDX,L_うふふ補助_参照受取配列)
+;参照受取をしたL_うふふ補助_参照受取配列を書き換えて返す
+;LSUB_カウントが以下の数値の時、カードIDXに紐付けられたBITが1なら、そのステータス数値を読み込む
+;0,指技
+;1,舌技
+;=============================================================================
+@FSUB_COM641_CARDSET_UFUFU_READ(LSUB_カードIDX,LSUB_うふふ補助_参照受取配列)
+#DIM REF LSUB_うふふ補助_参照受取配列
+#DIM DYNAMIC LSUB_カードIDX
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_一時取り出し変数
+
+FOR LSUB_カウント , 0 , COM641_AC_IDX数_うふふ補助
+	IF COM641_AC_カード数値_うふふ補助:LSUB_カードIDX:LSUB_カウント
+		LSUB_一時取り出し変数 = COM641_AC_カード数値_うふふ補助:LSUB_カードIDX:LSUB_カウント
+		LSUB_うふふ補助_参照受取配列:LSUB_カウント += LSUB_一時取り出し変数
+		LSUB_一時取り出し変数 = 0
+	ENDIF
+NEXT
+
+;----------------------------------------------------------------------
+;特殊効果に関する処理の分離
+;----------------------------------------------------------------------
+;=============================================================================
+;@FSUB_COM641_CARDSET_SPECIAL_READ(L_カードIDX,L_特殊効果_参照受取配列)
+;参照受取をしたL_特殊効果_参照受取配列を書き換えて返す
+;LSUB_カウントが以下の数値の時、カードIDXに紐付けられたBITが1なら、L_特殊効果_参照受取配列のBITを書き換えて返す
+;特殊効果はERH参照
+;=============================================================================
+@FSUB_COM641_CARDSET_SPECIAL_READ(LSUB_カードIDX,LSUB_特殊効果_参照受取配列,L_特殊効果セット回数)
+#DIM REF LSUB_特殊効果_参照受取配列
+#DIM REF L_特殊効果セット回数
+#DIM DYNAMIC LSUB_カードIDX
+#DIM DYNAMIC LSUB_カウント
+
+;特殊効果
+FOR LSUB_カウント , 0 , COM641_AC_IDX数_特殊効果
+	;LSUB_カウントとCOM641_AC_カード効果ID_特殊効果:LSUB_カードIDXを比較
+	IF COM641_AC_カード効果ID_特殊効果:LSUB_カードIDX == LSUB_カウント
+		MATCH LSUB_特殊効果_参照受取配列, LSUB_カウント
+		;match無し＝カブり無ければセットする
+		IF RESULT == 0 
+			LSUB_特殊効果_参照受取配列:L_特殊効果セット回数 = LSUB_カウント
+			L_特殊効果セット回数 ++ 
+		ELSE
+		;#;PRINTFORML デバッグメッセージ：特殊効果が重複してるからセットせんかったで（正常な動作）
+		ENDIF
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+
+
+
+;=============================================================================
+;@FSUB_COM641_CARDSET_STATUS_ARRAYCOMP(L_カードIDX,L_ステータス補助_参照受取配列)
+;ステ補助系カードの比較処理
+;=============================================================================
+@FSUB_COM641_CARDSET_STATUS_ARRAYCOMP(LSUB_ステータス補助_参照受取配列)
+#DIM REF LSUB_ステータス補助_参照受取配列
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_パラメータ差分
+
+FOR LSUB_カウント, 0, VARSIZE("LSUB_ステータス補助_参照受取配列")
+	; 現在の補正値と、過去に記録された補正値に「差」があるか判定
+	IF LSUB_ステータス補助_参照受取配列:LSUB_カウント != COM641_AC_記録配列_ステータス補助:LSUB_カウント
+	; 【差分の計算】 最新の補正値 - 前回の補正値
+		LSUB_パラメータ差分 = LSUB_ステータス補助_参照受取配列:LSUB_カウント - COM641_AC_記録配列_ステータス補助:LSUB_カウント
+		; 各添字（0:体力、1:気力、2:TSP）に応じて実際のステータス上限を書き換える
+		SELECTCASE LSUB_カウント
+			CASE COM641_AC_ステータス補助IDX_体力
+				IF LSUB_パラメータ差分 > 0
+					CALL COLORMESSAGE, @"最大体力が{LSUB_パラメータ差分}増えた！", C_YELLOW ,1 ,1
+				ELSE
+					CALL COLORMESSAGE, @"最大体力が{- LSUB_パラメータ差分}減った", C_YELLOW ,1 ,1
+				ENDIF
+				MAXBASE:MASTER:体力 += LSUB_パラメータ差分
+				BASE:MASTER:体力 += LSUB_パラメータ差分 
+				BASE:MASTER:体力 = MIN(BASE:MASTER:体力, MAXBASE:MASTER:体力);溢れ防止
+			CASE COM641_AC_ステータス補助IDX_気力
+				IF LSUB_パラメータ差分 > 0
+					CALL COLORMESSAGE, @"最大気力が{LSUB_パラメータ差分}増えた！", C_YELLOW ,1 ,1
+				ELSE
+					CALL COLORMESSAGE, @"最大気力が{- LSUB_パラメータ差分}減った", C_YELLOW ,1 ,1
+				ENDIF
+				MAXBASE:MASTER:気力 += LSUB_パラメータ差分 
+				BASE:MASTER:気力 += LSUB_パラメータ差分 
+				BASE:MASTER:気力 = MIN(BASE:MASTER:気力, MAXBASE:MASTER:気力);溢れ防止
+			CASE COM641_AC_ステータス補助IDX_TSP
+				IF LSUB_パラメータ差分 > 0
+					CALL COLORMESSAGE, @"最大TSPが{LSUB_パラメータ差分}増えた！", C_YELLOW ,1 ,1
+				ELSE
+					CALL COLORMESSAGE, @"最大TSPが{- LSUB_パラメータ差分}減った", C_YELLOW ,1 ,1
+				ENDIF
+				MAXBASE:MASTER:TSP += LSUB_パラメータ差分
+				BASE:MASTER:TSP += LSUB_パラメータ差分 
+				BASE:MASTER:TSP = MIN(BASE:MASTER:TSP, MAXBASE:MASTER:TSP);溢れ防止
+		ENDSELECT
+		; 比較が終わったら、記録用配列を最新の数値に更新（同期）しておく
+		COM641_AC_記録配列_ステータス補助:LSUB_カウント = LSUB_ステータス補助_参照受取配列:LSUB_カウント
+	ENDIF
+NEXT
+
+;=============================================================================
+;@FSUB_COM641_CARDSET_DANMAKU_ARRAYCOMP(L_カードIDX,L_戦闘補助_参照受取配列)
+;戦闘補助カードの比較処理
+;=============================================================================
+@FSUB_COM641_CARDSET_DANMAKU_ARRAYCOMP(LSUB_戦闘補助_参照受取配列)
+#DIM REF LSUB_戦闘補助_参照受取配列
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_パラメータ差分
+
+FOR LSUB_カウント, 0, VARSIZE("LSUB_戦闘補助_参照受取配列")
+	; 現在の補正値と、過去に記録された補正値に「差」があるか判定
+	IF LSUB_戦闘補助_参照受取配列:LSUB_カウント != COM641_AC_記録配列_戦闘補助:LSUB_カウント
+	; 【差分の計算】 最新の補正値 - 前回の補正値
+		LSUB_パラメータ差分 = LSUB_戦闘補助_参照受取配列:LSUB_カウント - COM641_AC_記録配列_戦闘補助:LSUB_カウント
+		; 各添字（;0,ダイス良化 1,残機増加 2;ボム増加）に応じて処理時の変数を書き換えておく＆メッセージを出す
+		SELECTCASE LSUB_カウント
+			CASE COM641_AC_戦闘補助IDX_ダイス良化
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML アビリティカードからオプション装備が出てきた！弾幕戦の手助けになるだろう
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML カードをストレージに戻したことで吸われた力も戻ってきた…
+					SIF LSUB_戦闘補助_参照受取配列:LSUB_カウント == 0
+						PRINTFORML %CALLNAME:MASTER%の弾幕は元に戻った。
+					SIF LSUB_戦闘補助_参照受取配列:LSUB_カウント < 0
+						PRINTFORML %CALLNAME:MASTER%の弾幕は若干力を取り戻した。
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML ストレージに戻したアビリティカードと共に、オプションも戻っていった
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML アビリティカードに力を吸い取られる・・・！？
+					PRINTFORML %CALLNAME:MASTER%の弾幕はへなちょこになった・・・
+				ENDIF
+				
+			CASE COM641_AC_戦闘補助IDX_残機増加
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML アビリティカードがバリアを出した！弾幕戦時に追加で1回被弾しても平気だろう
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML 服の生地の厚みが戻ったような気がする…
+					PRINTFORML これで多分被弾可能回数は元通りになるだろう…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML バリアのパワーが低下した…
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML 服の生地が気持ち薄くなっている気がする…
+					PRINTFORML これでは被弾可能回数がたぶん1回ぐらい減ってしまうだろう…
+				ENDIF
+
+			CASE COM641_AC_戦闘補助IDX_ボム増加
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML 力がみなぎる…溢れる！
+					PRINTFORML ボムを追加で1回撃てるようになったぞッ！
+				;能力上昇、かつ最終数値が0の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML 銀次！俺に負けた罰だ！ﾋﾞﾘﾋﾞﾘｯ
+					PRINTFORML ついでにボムを取り返して元通りになった！
+				;能力下降、かつ最終数値が0の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML 力が抜ける…
+					PRINTFORML ボムの使用回数は元通りになった
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML 力が抜ける…
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_戦闘補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML アビリティカードはスリの銀次の変装だった！
+					PRINTFORML ボムを1個ぬすまれた！
+				ENDIF
+
+		ENDSELECT
+		; 比較が終わったら、記録用配列を最新の数値に更新（同期）しておく
+		COM641_AC_記録配列_戦闘補助:LSUB_カウント = LSUB_戦闘補助_参照受取配列:LSUB_カウント
+	ENDIF
+NEXT
+
+
+;=============================================================================
+;@FSUB_COM641_CARDSET_ABL_ARRAYCOMP(L_カードIDX,L_技能補助_参照受取配列)
+;技能補助カードの比較処理
+;=============================================================================
+@FSUB_COM641_CARDSET_ABL_ARRAYCOMP(LSUB_技能補助_参照受取配列)
+#DIM REF LSUB_技能補助_参照受取配列
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_パラメータ差分
+
+FOR LSUB_カウント, 0, VARSIZE("LSUB_技能補助_参照受取配列")
+	; 現在の補正値と、過去に記録された補正値に「差」があるか判定
+	IF LSUB_技能補助_参照受取配列:LSUB_カウント != COM641_AC_記録配列_技能補助:LSUB_カウント
+	; 【差分の計算】 最新の補正値 - 前回の補正値
+		LSUB_パラメータ差分 = LSUB_技能補助_参照受取配列:LSUB_カウント - COM641_AC_記録配列_技能補助:LSUB_カウント
+		; 各添字（;0,ダイス良化 1,残機増加 2;ボム増加）に応じて処理時の変数を書き換えておく＆メッセージを出す
+		SELECTCASE LSUB_カウント
+			CASE COM641_AC_技能補助IDX_清掃技能 ; 0
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					IF ABL:MASTER:清掃技能 < 3
+						PRINTFORML %CALLNAME:MASTER%はお掃除のコツを掴めた…気がする
+						;D以下、Lv1
+
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && ABL:MASTER:清掃技能 > 5
+						;S以上、Lv3時 天!
+						PRINTFORMW 掃除の波動があなたを包み込む…！
+						FONTBOLD
+						CALL DQPRINT("一 瞬 掃 撃")
+						CALL DQPRINT("抜 汚 蓋 家")
+						CALL DQPRINT("菌 哭 啾 啾")
+						CALL DQPRINT("故 掃 鬼 成")
+						PRINTFORMW 我、お掃除を極めし者…！
+						FONTREGULAR
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%はお掃除のコツを理解った！
+						;能力上昇、かつ最終数値が0以下の場合
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 1 && ABL:MASTER:清掃技能 <= 5
+						PRINTFORML %CALLNAME:MASTER%はお掃除のコツを掴んだ！
+					ELSEIF COM641_AC_記録配列_技能補助:LSUB_カウント < 0 
+						PRINTFORML %CALLNAME:MASTER%のお掃除は多少マシにはなった…
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の掃除技術はこの組み合わせ、元の能力値ではもう上がらないようだ
+						
+					ENDIF
+				;能力下降
+				ELSEIF LSUB_パラメータ差分 < 0
+					;能力下降、かつ最終数値が0より下の場合
+					IF LSUB_技能補助_参照受取配列:LSUB_カウント < 0
+						PRINTFORML %CALLNAME:MASTER%はお掃除がだいぶ下手になってしまった…
+					;能力下降、かつ最終数値が0より上の場合
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+						PRINTFORML %CALLNAME:MASTER%はお掃除のコツを少し忘れた…かも
+					;能力下降、かつ最終数値が0ピッタリの場合
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント == 0
+						PRINTFORML １、２の … ポカン！
+						PRINTFORML %CALLNAME:MASTER%は掃除のコツをすっかり忘れた！
+					ENDIF
+				ENDIF
+			CASE COM641_AC_技能補助IDX_話術技能 ; 1
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					IF ABL:MASTER:話術技能 < 3
+						PRINTFORML %CALLNAME:MASTER%はお話のコツを掴めた…気がする
+						;A以下、LV2
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && ABL:MASTER:話術技能 > 5
+						;S以上、Lv3時
+						PRINTFORML いぬ語、ねこ語、カラス語、酔っ払い語…
+						PRINTFORMW 幻想郷のあらゆる話術を極め、%CALLNAME:MASTER%は多言語話者になった！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%は話術の真髄が理解った！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 1 && ABL:MASTER:話術技能 <= 5
+						PRINTFORML %CALLNAME:MASTER%は話術のコツを掴んだ！
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の話術はこの組み合わせ、元の能力値ではもう上がらないようだ
+					ENDIF
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML %CALLNAME:MASTER%の話術は多少マシにはなった…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML %CALLNAME:MASTER%は話術のコツを少し忘れた…かも
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML %CALLNAME:MASTER%はお話が下手になってしまった…
+				;能力下降、かつ最終数値が0ピッタリの場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML １、２の … ポカン！
+					PRINTFORML %CALLNAME:MASTER%は会話のコツをすっかり忘れた！
+				ENDIF
+			CASE COM641_AC_技能補助IDX_料理技能 ; 2
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					IF ABL:MASTER:料理技能 < 3
+						PRINTFORML %CALLNAME:MASTER%はお料理のコツを掴めた…気がする
+						;A以下、LV2
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && ABL:MASTER:料理技能 > 5
+						;S以上、Lv3時
+						PRINTFORMW 料理を極め%CALLNAME:MASTER%は三つ星シェフになった！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && ABL:MASTER:料理技能 <= 5
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%は料理の真髄を理解った！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 1 && ABL:MASTER:料理技能 <= 5
+						PRINTFORML %CALLNAME:MASTER%は料理のコツを掴んだ！
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の料理技術はこの組み合わせ、元の能力値ではもう上がらないようだ
+					ENDIF
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML %CALLNAME:MASTER%の料理は多少マシにはなった…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML %CALLNAME:MASTER%は料理のコツを少し忘れた…かも
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML スーパーダイナミーック！クッキーンターイム！
+					PRINTFORML %CALLNAME:MASTER%は料理が下手になってしまった…
+				;能力下降、かつ最終数値が0ピッタリの場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML １、２の … ポカン！
+					PRINTFORML %CALLNAME:MASTER%は料理のコツをすっかり忘れた！
+				ENDIF
+			CASE COM641_AC_技能補助IDX_音楽技能 ; 3
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					IF ABL:MASTER:音楽技能 < 3
+						PRINTFORML %CALLNAME:MASTER%は演奏のコツを掴めた…気がする
+						;A以下、LV2
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && ABL:MASTER:音楽技能 > 5
+						;S以上、Lv3時
+						PRINTFORMW 演奏を極め%CALLNAME:MASTER%は引く手数多のピアニストになった！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && ABL:MASTER:音楽技能 <= 5
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%は演奏の真髄が理解った！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 1 && ABL:MASTER:音楽技能 <= 5
+						PRINTFORML %CALLNAME:MASTER%は演奏のコツを掴んだ！
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の演奏技術はこの組み合わせ、元の能力値ではもう上がらないようだ
+					ENDIF
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML %CALLNAME:MASTER%の演奏は多少マシにはなった…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML %CALLNAME:MASTER%は演奏のコツを少し忘れた…かも
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント < 0
+					FONTBOLD
+					PRINTFORML ボエ～♪
+					FONTREGULAR
+					PRINTFORML %CALLNAME:MASTER%は演奏がジャイ◯ンリサイタルになってしまった…
+				;能力下降、かつ最終数値が0ピッタリの場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML １、２の … ポカン！
+					PRINTFORML %CALLNAME:MASTER%は演奏のコツをすっかり忘れた！
+				ENDIF
+			CASE COM641_AC_技能補助IDX_採集技能 ; 4
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					;D以下
+					IF TALENT:MASTER:採集Lv < 3
+						PRINTFORML %CALLNAME:MASTER%は採集のコツを掴めた…気がする
+						;A以下、LV2
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && TALENT:MASTER:採集Lv > 5
+						;S以上、Lv3時
+						PRINTFORMW 採集を極め%CALLNAME:MASTER%はジャングルの覇者になった！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && TALENT:MASTER:採集Lv <= 5
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%は採取の真髄が理解った！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 1 && TALENT:MASTER:採集Lv <= 5
+						PRINTFORML %CALLNAME:MASTER%は採集のコツを掴んだ！
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の採取技術はこの組み合わせ、元の能力値ではもう上がらないようだ
+					ENDIF
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML %CALLNAME:MASTER%の採集は多少マシにはなった…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML %CALLNAME:MASTER%は採集のコツを少し忘れた…かも
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML なんだか知らないけど採れるならヨシ！
+					PRINTFORML %CALLNAME:MASTER%は雑草と魔法植物の見分けがつかなくなってしまった…
+				;能力下降、かつ最終数値が0ピッタリの場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML １、２の … ポカン！
+					PRINTFORML %CALLNAME:MASTER%は採集のコツをすっかり忘れた！
+				ENDIF
+			CASE COM641_AC_技能補助IDX_釣り技能 ; 5
+				;能力上昇、かつ最終数値が0より上の場合
+				IF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					;D以下、Lv1
+					IF TALENT:MASTER:釣りLv < 3
+						PRINTFORML %CALLNAME:MASTER%は釣りのコツを掴めた…気がする
+						;A以下、LV2
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && TALENT:MASTER:釣りLv > 5
+						;S以上、Lv3時
+						PRINTFORMW 釣りを極め%CALLNAME:MASTER%は太公望になった！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 2 && TALENT:MASTER:釣りLv <= 5
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%は釣りの真髄が理解った！
+					ELSEIF LSUB_技能補助_参照受取配列:LSUB_カウント > 1 && TALENT:MASTER:釣りLv <= 5
+						PRINTFORML %CALLNAME:MASTER%は釣りのコツを掴んだ！
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の釣り技術はこの組み合わせ、元の能力値ではもう上がらないようだ
+					ENDIF
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_技能補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML %CALLNAME:MASTER%の釣りは多少マシにはなった…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML %CALLNAME:MASTER%は釣りのコツを少し忘れた…かも
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML %CALLNAME:MASTER%は魚に嫌われるボウズになってしまった…
+				;能力下降、かつ最終数値が0ピッタリの場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_技能補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML １、２の … ポカン！
+					PRINTFORML %CALLNAME:MASTER%は釣りのコツをすっかり忘れた！
+				ENDIF
+		ENDSELECT
+		; 比較が終わったら、記録用配列を最新の数値に更新（同期）しておく
+		COM641_AC_記録配列_技能補助:LSUB_カウント = LSUB_技能補助_参照受取配列:LSUB_カウント
+	ENDIF
+NEXT
+
+;=============================================================================
+;@FSUB_COM641_CARDSET_UFUFU_ARRAYCOMP(L_カードIDX,L_うふふ補助_参照受取配列)
+;うふふ補助カードの比較処理
+;=============================================================================
+@FSUB_COM641_CARDSET_UFUFU_ARRAYCOMP(LSUB_うふふ補助_参照受取配列)
+#DIM REF LSUB_うふふ補助_参照受取配列
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_パラメータ差分
+
+FOR LSUB_カウント, 0, VARSIZE("LSUB_うふふ補助_参照受取配列")
+	; 現在の補正値と、過去に記録された補正値に「差」があるか判定
+	IF LSUB_うふふ補助_参照受取配列:LSUB_カウント != COM641_AC_記録配列_うふふ補助:LSUB_カウント
+	; 【差分の計算】 最新の補正値 - 前回の補正値
+		LSUB_パラメータ差分 = LSUB_うふふ補助_参照受取配列:LSUB_カウント - COM641_AC_記録配列_うふふ補助:LSUB_カウント
+		; 各添字（;0,ダイス良化 1,残機増加 2;ボム増加）に応じて処理時の変数を書き換えておく＆メッセージを出す
+		SELECTCASE LSUB_カウント
+			CASE COM641_AC_うふふ補助IDX_指技
+
+				IF LSUB_パラメータ差分 > 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント > 0
+					IF ABL:MASTER:指 < 3
+						;D以下、Lv1
+						PRINTFORML %CALLNAME:MASTER%は指でいじるコツを掴めた…気がする
+						;A以下、LV2
+					ELSEIF LSUB_パラメータ差分 > 2 && ABL:MASTER:指 > 5
+						;S以上、Lv3時
+						PRINTFORML %CALLNAME:MASTER%指技を極めた！
+						PRINTFORML もはや目を瞑っていても性感帯を刺激できるだろう
+					ELSEIF LSUB_パラメータ差分 > 2 && ABL:MASTER:指 <= 5
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%は指技の真髄が理解った！
+					ELSEIF LSUB_パラメータ差分 > 1 && ABL:MASTER:指 <= 5
+						PRINTFORML %CALLNAME:MASTER%は指技のコツを掴んだ！
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の指技はこの組み合わせ、元の能力値ではもう上がらないようだ
+					ENDIF
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML %CALLNAME:MASTER%の指技は多少マシにはなった…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML %CALLNAME:MASTER%は指技のコツを少し忘れた…かも
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML %CALLNAME:MASTER%はぶきっちょになってしまった…
+				;能力下降、かつ最終数値が0ピッタリの場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML １、２の … ポカン！
+					PRINTFORML %CALLNAME:MASTER%は指技のコツをすっかり忘れた！
+				ENDIF
+				;能力上昇、かつ最終数値が0より上の場合
+
+				
+			CASE COM641_AC_うふふ補助IDX_舌技
+				IF LSUB_パラメータ差分 > 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント > 0
+					;D以下、Lv1
+					IF ABL:MASTER:舌 < 3
+						PRINTFORML %CALLNAME:MASTER%は舌愛撫のコツを掴めた…気がする
+						;A以下、LV2
+					ELSEIF LSUB_パラメータ差分 > 2 && ABL:MASTER:舌 > 5
+						;S以上、Lv3時
+						PRINTFORML %CALLNAME:MASTER%は舌技を極めた！
+						PRINTFORML もはや口の中でさくらんぼを結ぶことなど造作もない、その気になれば鶴を折ることすら出来るだろう
+					ELSEIF LSUB_パラメータ差分 > 2 && ABL:MASTER:舌 <= 5
+						;A以下、LV3時
+						PRINTFORML %CALLNAME:MASTER%は舌技の真髄が理解った！
+					ELSEIF LSUB_パラメータ差分 > 1 && ABL:MASTER:舌 <= 5
+						PRINTFORML %CALLNAME:MASTER%は舌技のコツを掴んだ！
+					ELSE 
+						;C以上、Lv1もしくはA以下、Lv2では有効にならない
+						PRINTFORML %CALLNAME:MASTER%の舌技はこの組み合わせ、元の能力値ではもう上がらないようだ
+					ENDIF
+				;能力上昇、かつ最終数値が0以下の場合
+				ELSEIF LSUB_パラメータ差分 > 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント <= 0
+					PRINTFORML %CALLNAME:MASTER%の舌技は多少マシにはなった…
+				;能力下降、かつ最終数値が0より上の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント > 0
+					PRINTFORML %CALLNAME:MASTER%は舌技のコツを少し忘れた…かも
+				;能力下降、かつ最終数値が0より下の場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント < 0
+					PRINTFORML %CALLNAME:MASTER%は舌技がへたっぴになってしまった…
+				;能力下降、かつ最終数値が0ピッタリの場合
+				ELSEIF LSUB_パラメータ差分 < 0 && LSUB_うふふ補助_参照受取配列:LSUB_カウント == 0
+					PRINTFORML １、２の … ポカン！
+					PRINTFORML %CALLNAME:MASTER%は舌技のコツをすっかり忘れた！
+				ENDIF
+				;能力上昇、かつ最終数値が0より上の場合
+
+		ENDSELECT
+		; 比較が終わったら、記録用配列を最新の数値に更新（同期）しておく
+		COM641_AC_記録配列_うふふ補助:LSUB_カウント = LSUB_うふふ補助_参照受取配列:LSUB_カウント
+	ENDIF
+NEXT
+
+;=============================================================================
+;@FSUB_COM641_CARDSET_SPECIAL_ARRAYCOMP(L_カードIDX,L_特殊効果_参照受取配列)
+;特殊効果カードの比較処理
+;=============================================================================
+@FSUB_COM641_CARDSET_SPECIAL_ARRAYCOMP(LSUB_特殊効果_参照受取変数)
+#DIM REF LSUB_特殊効果_参照受取変数
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC LSUB_パラメータ差分
+#DIM DYNAMIC LSUB_装備状態
+
+
+
+FOR LSUB_カウント, 0, COM641_AC_特殊効果セット上限
+	;対象の数字が-1ならループ終了
+	SIF COM641_AC_記録配列_特殊効果:LSUB_カウント == -1
+		BREAK
+	;現在セットしてる効果が更新装備セット配列中に保持されてるか
+	FINDELEMENT LSUB_特殊効果_参照受取変数 , COM641_AC_記録配列_特殊効果:LSUB_カウント
+	LSUB_装備状態 = RESULT
+	;LSUB_装備状態(RESULT)が-1（装備を外す場合）なら装備解除の処理 
+	IF LSUB_装備状態 == -1 
+		CALL FSUB_COM641_CARDSET_SPECIAL_効果オンオフ処理(COM641_AC_記録配列_特殊効果:LSUB_カウント,0)
+	ENDIF
+NEXT
+
+FOR LSUB_カウント, 0, COM641_AC_特殊効果セット上限
+	;対象の数字が-1ならループ終了
+	SIF LSUB_特殊効果_参照受取変数:LSUB_カウント == -1
+		BREAK
+	;セットする効果Idxが現在装備してる配列中に保持されてるか
+	FINDELEMENT COM641_AC_記録配列_特殊効果 , LSUB_特殊効果_参照受取変数:LSUB_カウント
+	LSUB_装備状態 = RESULT
+	;LSUB_装備状態(RESULT)が-1（既存配列に保持されていない）なら装備セットの処理 対象の数字が-1でないのもチェック
+	IF LSUB_装備状態 == -1 
+		CALL FSUB_COM641_CARDSET_SPECIAL_効果オンオフ処理(LSUB_特殊効果_参照受取変数:LSUB_カウント,1)
+	ENDIF
+NEXT
+ARRAYCOPY "LSUB_特殊効果_参照受取変数" , "COM641_AC_記録配列_特殊効果"
+
+
+
+;=============================================================================
+;@FSUB_COM641_CARDSET_SPECIAL_効果オンオフ処理(L_効果Idx,L_オンオフ引数)
+;特殊効果カードの効果オンオフ処理
+;L_オンオフ引数 0:装備解除 1:装備セット
+;=============================================================================
+@FSUB_COM641_CARDSET_SPECIAL_効果オンオフ処理(L_効果Idx,L_オンオフ引数)
+#DIM DYNAMIC L_効果Idx
+#DIM DYNAMIC L_オンオフ引数
+
+
+
+SELECTCASE L_効果Idx
+	CASE COM641_AC_特殊効果IDX_空白のカード
+		IF L_オンオフ引数 == 1
+		;新しくセットされた特殊能力
+		;FLAGを立てる場合はここでやる
+			PRINTFORML 空白のカードが妖しく光る…
+			PRINTFORML しかし　ふしぎなちからで　かきけされた！
+		ELSE
+			PRINTFORML 空白のカードの所有権をポイ捨てした
+			;セットされた能力が外れた時
+		ENDIF
+	CASE COM641_AC_特殊効果IDX_勝手に天下の回り物
+		IF L_オンオフ引数 == 1
+		;新しくセットされた特殊能力
+			PRINTFORML カードに寄せられ、かわいい小ネズミが%TEXTR("お宝/蒐集品/金目のもの/ガラクタ/ローター/野生のローター")%を持ってきてくれた
+			PRINTFORML …見せてくれるだけだ！
+		ELSE
+		;セットされた能力が外れた時
+		ENDIF
+	CASEELSE
+		;#;PRINTFORML デバッグメッセージ：存在しないBITか特殊効果がありません
+ENDSELECT

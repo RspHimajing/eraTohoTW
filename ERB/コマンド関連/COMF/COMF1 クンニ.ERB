@@ -3,6 +3,7 @@
 ;愛撫系コマンド　レベル1
 ;-------------------------------------------------
 @COM1
+#DIM DYNAMIC アビカ舌技補正
 ;-------------------------------------------------
 ;COM別FLAGの設定
 ;-------------------------------------------------
@@ -11,8 +12,23 @@ TCVAR:116 = PLAYER
 ;奉仕快楽
 TCVAR:PLAYER:108 = 1
 
-CALL DECLARE_EJACULATION(TARGET, 0, 射精箇所_口, PLAYER, CHARA_NONE, PLAYER, CHARA_NONE, 500)
-
+CSTR:TARGET:10 += @"{PLAYER}/"
+;TCVAR:2 射精箇所フラグ（-1=コンドーム 1=膣内 2=アナル 3=手淫 4=口淫 5=パイズリ 6=素股 7=足コキ 8=体表 9=アナル奉仕 10=道具 11=触手 12=Ａ責め 13=Ｖ責め）
+TCVAR:TARGET:2 = 4
+;強度
+TCVAR:TARGET:4 = 500
+;-------------------------------------------------
+;アビカパッチの読み込み
+;-------------------------------------------------
+TRYCCALLFORM F_COM641_AC_舌技補助(アビカ舌技補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せました
+	SIF ABL:PLAYER:舌 + アビカ舌技補正 < 0
+		アビカ舌技補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せませんでした
+ENDCATCH
 ;-------------------------------------------------
 ;ソース追加処理
 ;-------------------------------------------------
@@ -23,17 +39,18 @@ IF FLAG:70 == 1
 	SOURCE:PLAYER:快Ｍ += 50
 	SOURCE:液体 = 1000
 	;性技補正
-	IF ABL:PLAYER:舌 >= 4
-		SOURCE:快Ｃ += 100
-		SOURCE:液体 += 400
+	IF ABL:PLAYER:舌 + アビカ舌技補正 >= 4
+		SOURCE:快Ｃ += 100 + アビカ舌技補正 * 16
+		SOURCE:液体 += 400 + アビカ舌技補正 * 48
 	ELSE
-		SOURCE:快Ｃ += ABL:PLAYER:舌 * 20
-		SOURCE:液体 += ABL:PLAYER:舌 * 80
+		SOURCE:快Ｃ += ABL:PLAYER:舌 * 20 + アビカ舌技補正 * 16
+		SOURCE:液体 += ABL:PLAYER:舌 * 80 + アビカ舌技補正 * 48
 	ENDIF
 
 
-	SIF HETEROSEX(TARGET,PLAYER)
+	IF HETEROSEX(TARGET,PLAYER)
 		EXP:PLAYER:(50 + HETEROSEX(TARGET,PLAYER)) += 3
+	ENDIF
 
 
 	;口淫経験
@@ -57,12 +74,12 @@ ELSE
 		SOURCE:鬱屈 += 20
 
 	;性技補正
-	IF ABL:PLAYER:舌 >= 4
-		SOURCE:快Ｃ += 100
-		SOURCE:液体 += 400
+	IF ABL:PLAYER:舌 + アビカ舌技補正 >= 4
+		SOURCE:快Ｃ += 100 + アビカ舌技補正 * 16
+		SOURCE:液体 += 400 + アビカ舌技補正 * 48
 	ELSE
-		SOURCE:快Ｃ += ABL:PLAYER:舌 * 20
-		SOURCE:液体 += ABL:PLAYER:舌 * 80
+		SOURCE:快Ｃ += ABL:PLAYER:舌 * 20 + アビカ舌技補正 * 16
+		SOURCE:液体 += ABL:PLAYER:舌 * 80 + アビカ舌技補正 * 48
 	ENDIF
 
 	;-------------------------------------------------

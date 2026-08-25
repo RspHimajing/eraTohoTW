@@ -10,6 +10,8 @@ RETURNF TRAINNAME:304
 
 @COM304
 #DIM JOBTYPE
+#DIM DYNAMIC アビカ技能補正
+;（月虹市場パッチ）
 
 JOBTYPE = CFLAG:TARGET:職種
 
@@ -154,6 +156,15 @@ IF GROUPMATCH(JOBTYPE, JOB_清掃, JOB_宴会の片づけ) && AT_HOME(MASTER)
 		CASE 3
 			LOCAL:10 += 4
 	ENDSELECT
+	;(月虹市場パッチ)追加分
+	TRYCCALLFORM F_COM641_AC_掃除補助(アビカ技能補正)
+		;パッチ存在時処理
+		LOCAL:10 += アビカ技能補正
+		;#; PRINTFORML デバッグメッセージ:F_COM641_AC_掃除補助関数を呼び出せました
+	CATCH
+		;パッチがない時の処理
+		;#; PRINTFORML デバッグメッセージ:F_COM641_AC_掃除補助関数を呼び出せませんでした
+	ENDCATCH
 	
 	LOCAL:10 = LOCAL:10 * (5 - TALENT:MASTER:汚臭耐性) / 5
 	YOGORE:(CFLAG:MASTER:現在位置) /= LOCAL:10
@@ -187,6 +198,15 @@ IF GROUPMATCH(ARG, JOB_清掃, JOB_会話, JOB_戦闘, JOB_教養, JOB_料理, J
 	CASE JOB_調合
 		ABILITY = TALENT:MASTER:調合Lv
 	ENDSELECT
+	;(月虹市場パッチ)追加分
+	TRYCCALLFORM F_COM641_AC_仕事を手伝う_ステ補助(ABILITY,ARG)
+		;パッチ存在時処理
+		;#; PRINTFORML デバッグメッセージ:F_COM641_AC_掃除補助関数を呼び出せました
+	CATCH
+		;パッチがない時の処理
+		;#; PRINTFORML デバッグメッセージ:F_COM641_AC_掃除補助関数を呼び出せませんでした
+	ENDCATCH
+
 	SELECTCASE TFLAG:192
 		;通常
 		CASE 0

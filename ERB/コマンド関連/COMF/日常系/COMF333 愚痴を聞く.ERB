@@ -3,12 +3,24 @@
 ;日常系コマンド、レベル2
 ;-------------------------------------------------
 @COM333
+#DIM DYNAMIC アビカ話術補正値
 VARSET LOCAL
 
 ;固定で獲得するソース
 SOURCE:歓楽 = 400
 
-LOCAL = 50 + ABL:MASTER:話術技能 * 5 + ABL:親密 * 2
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_話術補助(アビカ話術補正値)
+	;パッチ存在時処理
+	SIF ABL:MASTER:話術技能 + アビカ話術補正値 < 0
+		アビカ話術補正値 = 0
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_話術補助関数を呼び出せました
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_話術補助関数を呼び出せませんでした
+ENDCATCH
+
+LOCAL = 50 + ABL:MASTER:話術技能 * 5 + ABL:親密 * 2 + アビカ話術補正値 * 3
 
 SIF BASE:酒気 > MAXBASE:酒気 / 2
 	LOCAL -= 15

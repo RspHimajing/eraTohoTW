@@ -3,6 +3,7 @@
 ;愛撫系コマンド、レベル1
 ;-------------------------------------------------
 @COM12
+#DIM DYNAMIC アビカ指技補正
 ;着脱の処理
 TEQUIP:胸揉み = !TEQUIP:胸揉み
 
@@ -13,6 +14,18 @@ TEQUIP:胸揉み = !TEQUIP:胸揉み
 TCVAR:116 = PLAYER
 ;奉仕快楽
 TCVAR:PLAYER:108 = 1
+;-------------------------------------------------
+;アビカパッチの読み込み
+;-------------------------------------------------
+TRYCCALLFORM F_COM641_AC_指技補助(アビカ指技補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_指技補助を呼び出せました
+	SIF ABL:PLAYER:指 + アビカ指技補正 < 0
+		アビカ指技補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_指技補助を呼び出せませんでした
+ENDCATCH
 
 ;-------------------------------------------------
 ;ソース追加処理
@@ -20,7 +33,7 @@ TCVAR:PLAYER:108 = 1
 ;消費体力、気力
 IF FLAG:70 == 1
 	BASE:MASTER:TSP -= 20
-	SOURCE:快Ｂ += ABL:PLAYER:指 * 20 + 30
+	SOURCE:快Ｂ += ABL:PLAYER:指 * 20 + 30 + アビカ指技補正 * 15
 
 ELSE
 	DOWNBASE:体力 += 10
@@ -31,7 +44,7 @@ ELSE
 	SOURCE:逸脱 = 30
 	SOURCE:反感 = 50
 
-	SOURCE:快Ｂ += ABL:PLAYER:指 * 20 + 30
+	SOURCE:快Ｂ += ABL:PLAYER:指 * 20 + 30 + アビカ指技補正 * 15
 
 	SIF ABL:親密 >= 7
 		SOURCE:情愛 += (ABL:親密 * 10)
@@ -66,7 +79,7 @@ RETURN 1
 ;装着継続の処理
 ;-------------------------------------------------
 @EQUIP_COM12(ARG)
-
+#DIM DYNAMIC アビカ指技補正
 ;これするいみないよね？
 SELECTCASE SELECTCOM
 ;	CASE 0 TO 9,11,40 TO 49,65,66,70,71,83 TO 85,91 TO 94,100 TO 105,120 TO 189,410
@@ -75,22 +88,31 @@ SELECTCASE SELECTCOM
 	CASEELSE
 		;胸揉み中
 		PRINTL ＜胸揉み中＞
+		TRYCCALLFORM F_COM641_AC_指技補助(アビカ指技補正)
+			;パッチ存在時処理
+			;#; PRINTFORML デバッグメッセージ:F_COM641_AC_指技補助を呼び出せました
+			SIF ABL:PLAYER:指 + アビカ指技補正 < 0
+				アビカ指技補正 = 0
+		CATCH
+			;パッチがない時の処理
+			;#; PRINTFORML デバッグメッセージ:F_COM641_AC_指技補助を呼び出せませんでした
+		ENDCATCH
 		;-------------------------------------------------
 		;ソース追加処理
 		;-------------------------------------------------
 		IF FLAG:70 == 1
 			BASE:MASTER:TSP -= 20
-			SOURCE:快Ｂ += (ABL:PLAYER:指 + 1) * 10
+			SOURCE:快Ｂ += (ABL:PLAYER:指 + 1) * 10 + アビカ指技補正 * 8
 		ELSE
 			DOWNBASE:ARG:体力 += 5
 			DOWNBASE:ARG:気力 += 20
 			DOWNBASE:PLAYER:体力 += 15
 			DOWNBASE:PLAYER:気力 += 20
-			SOURCE:快Ｂ += (ABL:PLAYER:指 + 1) * 10
+			SOURCE:快Ｂ += (ABL:PLAYER:指 + 1) * 10 + アビカ指技補正 * 8
 			SOURCE:露出 = 20
 			SOURCE:逸脱 = 30
 			SOURCE:反感 = 30
-			SOURCE:情愛 += ABL:PLAYER:指 * 5
+			SOURCE:情愛 += ABL:PLAYER:指 * 5 + アビカ指技補正 * 3
 
 			SIF ABL:親密 >= 5
 				SOURCE:情愛 += (ABL:親密 * 2)
@@ -103,7 +125,7 @@ RETURN 1
 @MESSAGE_EQUIP_COM12
 SIF CFLAG:PLAYER:今忙しくて手が離せない == 1
 	PRINTFORM %CALLNAME:TARGET%の
-PRINTFORM %OPPAI_DESCRIPTION(TARGET)%を揉みしだきながら
+	PRINTFORM %OPPAI_DESCRIPTION(TARGET)%を揉みしだきながら
 
 ;-------------------------------------------------
 ;実行判定

@@ -1,0 +1,497 @@
+﻿
+;---------------------------
+;リスト表示モード関数
+;-------------------------
+
+@F_COM641_LIST_MODE(L_描画開始配列位置 = 0,L_売却モード = 0)
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_描画開始配列位置 
+#DIM DYNAMIC L_描画カウント = 0
+#DIM DYNAMIC L_売却モード
+#DIMS DYNAMIC L_テキスト一時格納変数
+	DRAWLINE
+	PRINTFORM %"[No] カード名", COM641_AC_リスト行幅_カード名,LEFT%|
+	PRINTFORM %" ステータス補助", COM641_AC_リスト行幅_ステータス補助,LEFT%|
+	PRINTFORM %" 戦闘補助", COM641_AC_リスト行幅_戦闘補助,LEFT%|
+	PRINTFORM %" 技能補助", COM641_AC_リスト行幅_技能補助,LEFT%|
+	PRINTFORM %" うふふ補助", COM641_AC_リスト行幅_うふふ補助,LEFT%|
+	PRINTFORM %"特殊", COM641_AC_リスト行幅_特殊効果,LEFT%|
+	IF L_売却モード == 1
+		PRINTFORM %"在庫"% |
+		;売却は¥固定
+		PRINTFORM %"価格(¥)"%|
+	ENDIF
+	PRINTL
+
+
+	DRAWLINE
+	FOR L_カウント , L_描画開始配列位置 ,COM641_AC_カード全体枚数
+		L_テキスト一時格納変数 = 
+		IF COM641_AC_カード所有数:L_カウント > 0
+
+			IF F_COM641_EQUIPED(L_カウント) && L_売却モード == 0
+				L_テキスト一時格納変数 =  [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント%
+				; 幅9を超えたら自動カット（28文字で止めて..を付与）
+				IF STRLENS(L_テキスト一時格納変数) > 30
+					L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+				ENDIF
+				SETCOLOR 0x00FF00 ; 装備中はグリーン
+				PRINTFORM %L_テキスト一時格納変数, 30,LEFT%
+			ELSEIF F_COM641_EQUIP_SLOTS() == 0 || ( L_売却モード == 1 && FSUB_COM641_売却可否(L_カウント) == -1 )
+				;装備が埋まってるか売却モードで規定枚数以下だとグレーアウト
+				L_テキスト一時格納変数 =  [売却不可] %COM641_AC_文字データ_カード名:L_カウント%
+				; 幅9を超えたら自動カット（28文字で止めて..を付与）
+				IF STRLENS(L_テキスト一時格納変数) > 30
+					L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+				ENDIF
+				SETCOLOR 0x666666 
+				PRINTPLAINFORM %L_テキスト一時格納変数, 30,LEFT%
+			ELSE
+				L_テキスト一時格納変数 =  [{L_カウント + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_カウント%
+				; 幅9を超えたら自動カット（28文字で止めて..を付与）
+				IF STRLENS(L_テキスト一時格納変数) > 30
+					L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, 28)%..
+				ENDIF
+				PRINTFORM %L_テキスト一時格納変数, 30,LEFT%
+			ENDIF
+
+			;色付けは[No]カード名のみ
+			RESETCOLOR
+			PRINTFORM |
+			CALL FSUB_COM641_LISTM_STATUS_PRINT(L_カウント)
+			CALL FSUB_COM641_LISTM_DANMAKU_PRINT(L_カウント)
+			CALL FSUB_COM641_LISTM_ABL_PRINT(L_カウント)
+			CALL FSUB_COM641_LISTM_UFUFU_PRINT(L_カウント)
+			CALL FSUB_COM641_LISTM_SPECIAL_PRINT(L_カウント)
+			IF L_売却モード == 1
+				PRINTFORM  {COM641_AC_カード所有数:L_カウント}枚 |
+				PRINTFORM ¥{COM641_AC_カード数値_価格:L_カウント:0 / FSUB_COM641_売却時係数(L_カウント) ,5,LEFT} |
+			ENDIF
+			PRINTL
+			L_描画カウント += 1
+			SIF L_描画カウント >= COM641_AC_リスト1ページ表示数
+				RETURN L_描画カウント
+		ENDIF
+	NEXT
+RETURN L_描画カウント
+
+;=======ステータス補助========
+
+@FSUB_COM641_LISTM_STATUS_PRINT(L_カードIDX)
+#DIM DYNAMIC L_カードIDX
+#DIM DYNAMIC L_BITチェックカウント
+#DIM DYNAMIC L_行幅分割後
+#DIM DYNAMIC L_あまり ;ぶりっ子変数宣言
+#DIMS DYNAMIC L_テキスト一時格納変数
+#DIMS DYNAMIC L_行出力バッファ
+
+L_行幅分割後 = COM641_AC_リスト行幅_ステータス補助 / COM641_AC_IDX数_ステータス補助
+
+IF GETBIT(COM641_AC_カードタイプ付与BIT配列:L_カードIDX , COM641_AC_カードIDX_ステータス補助)
+
+	FOR L_BITチェックカウント, 0 , COM641_AC_IDX数_ステータス補助
+		L_テキスト一時格納変数 = 
+		;BIT判断から、実数値が0でないか(-の数値も含む) を見る形に変更。
+		IF COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント != 0 
+			SELECTCASE L_BITチェックカウント
+				CASE COM641_AC_ステータス補助IDX_体力
+					IF COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += @"体力:+" + TOSTR(COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += @"体力:" + TOSTR(COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_ステータス補助IDX_気力
+					IF COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += @"気力:+" + TOSTR(COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += @"気力:" + TOSTR(COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_ステータス補助IDX_TSP
+					IF COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += @"TSP:+" + TOSTR(COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += @"TSP:" + TOSTR(COM641_AC_カード数値_ステータス補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASEELSE
+					L_テキスト一時格納変数 += @"%"" , L_行幅分割後,LEFT%"
+			ENDSELECT
+				; 幅9を超えたら自動カット（7文字で止めて..を付与）
+				IF STRLENS(L_テキスト一時格納変数) > L_行幅分割後
+					L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, L_行幅分割後 - 2)%..
+				ENDIF
+				L_行出力バッファ += @"%L_テキスト一時格納変数, L_行幅分割後,LEFT%"
+		ELSE
+			L_行出力バッファ += @"%"", L_行幅分割後,LEFT%"
+		ENDIF
+		
+	NEXT
+	L_あまり= COM641_AC_リスト行幅_ステータス補助 % COM641_AC_IDX数_ステータス補助
+	SIF L_あまり > 0
+		L_行出力バッファ += @"%"", L_あまり ,LEFT%"
+	;ここで纏めて出力したい
+	SIF STRLENS(L_行出力バッファ) > COM641_AC_リスト行幅_ステータス補助
+		L_行出力バッファ = %SUBSTRING(L_行出力バッファ, 0, COM641_AC_リスト行幅_ステータス補助 - 2)%..
+	PRINTFORM %L_行出力バッファ%|
+ELSE
+	PRINTFORM %"", COM641_AC_リスト行幅_ステータス補助,LEFT%|
+ENDIF
+RETURN
+
+;=========弾幕補助============
+
+
+@FSUB_COM641_LISTM_DANMAKU_PRINT(L_カードIDX)
+#DIM DYNAMIC L_カードIDX
+#DIM DYNAMIC L_BITチェックカウント
+#DIM DYNAMIC L_行幅分割後
+#DIM DYNAMIC L_あまり ;ぶりっ子変数宣言
+#DIMS DYNAMIC L_テキスト一時格納変数
+#DIMS DYNAMIC L_行出力バッファ
+
+L_行幅分割後 = COM641_AC_リスト行幅_戦闘補助 / COM641_AC_IDX数_戦闘補助
+
+
+IF GETBIT(COM641_AC_カードタイプ付与BIT配列:L_カードIDX , COM641_AC_カードIDX_戦闘補助)
+
+	FOR L_BITチェックカウント, 0 , COM641_AC_IDX数_戦闘補助
+		L_テキスト一時格納変数 = 
+		; 現在のビット（L_BITチェックカウント番目）が立っているかチェック
+		IF COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント != 0
+			; ビットが立っていた場合のみ、どのステータスかをIDXで分岐
+			SELECTCASE L_BITチェックカウント
+				CASE COM641_AC_戦闘補助IDX_ダイス良化
+					IF COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += @"弾幕:+" + TOSTR(COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += @"弾幕:" + TOSTR(COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_戦闘補助IDX_残機増加
+					IF COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "残機" + ("+" * COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "残機" + ("-" * -COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_戦闘補助IDX_ボム増加
+					IF COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "ボム" + ("+" * COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "ボム" + ("-" * -COM641_AC_カード数値_戦闘補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASEELSE
+					L_テキスト一時格納変数 += @"%"" , L_行幅分割後,LEFT%"
+			ENDSELECT
+				; 幅9を超えたら自動カット（7文字で止めて..を付与）
+				IF STRLENS(L_テキスト一時格納変数) > L_行幅分割後
+					L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, L_行幅分割後 - 2)%..
+				ENDIF
+				L_行出力バッファ += @"%L_テキスト一時格納変数, L_行幅分割後,LEFT%"
+		ELSE
+			L_行出力バッファ += @"%"" , L_行幅分割後,LEFT%"
+		ENDIF
+		
+	NEXT
+	L_あまり = COM641_AC_リスト行幅_戦闘補助 % COM641_AC_IDX数_戦闘補助
+	SIF L_あまり > 0
+		L_行出力バッファ += @"%"", L_あまり ,LEFT%"
+	SIF STRLENS(L_行出力バッファ) > COM641_AC_リスト行幅_戦闘補助
+		L_行出力バッファ = %SUBSTRING(L_行出力バッファ, 0, COM641_AC_リスト行幅_戦闘補助 - 2)%..
+	;ここで纏めて出力したい
+	PRINTFORM %L_行出力バッファ%|
+
+ELSE
+	PRINTFORM %"",COM641_AC_リスト行幅_戦闘補助,LEFT%|
+ENDIF
+RETURN
+
+;=========技能補助============
+
+
+@FSUB_COM641_LISTM_ABL_PRINT(L_カードIDX)
+#DIM DYNAMIC L_カードIDX
+#DIM DYNAMIC L_BITチェックカウント
+#DIM DYNAMIC L_行幅分割後
+#DIM DYNAMIC L_あまり ;ぶりっ子変数宣言
+#DIMS DYNAMIC L_テキスト一時格納変数
+#DIMS DYNAMIC L_行出力バッファ
+
+L_行幅分割後 = COM641_AC_リスト行幅_技能補助 / COM641_AC_IDX数_技能補助
+
+IF GETBIT(COM641_AC_カードタイプ付与BIT配列:L_カードIDX , COM641_AC_カードIDX_技能補助)
+	FOR L_BITチェックカウント, 0 , COM641_AC_IDX数_技能補助
+		L_テキスト一時格納変数 = 
+		; 現在のビット（L_BITチェックカウント番目）が立っているかチェック
+		IF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント != 0
+			; ビットが立っていた場合のみ、どのステータスかをIDXで分岐
+			SELECTCASE L_BITチェックカウント
+				CASE COM641_AC_技能補助IDX_清掃技能
+					IF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "掃" + ("+" * COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "掃" + ("-" * -COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_技能補助IDX_話術技能
+					IF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "話" + ("+" * COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "話" + ("-" * -COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_技能補助IDX_料理技能
+					IF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "料" + ("+" * COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "料" + ("-" * -COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_技能補助IDX_音楽技能
+					IF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "音" + ("+" * COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "音" + ("-" * -COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_技能補助IDX_採集技能
+					IF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "採" + ("+" * COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "採" + ("-" * -COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_技能補助IDX_釣り技能
+					IF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "釣" + ("+" * COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "釣" + ("-" * -COM641_AC_カード数値_技能補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASEELSE
+					L_テキスト一時格納変数 += @"%"" , L_行幅分割後,LEFT%"
+			ENDSELECT
+				; 幅5を超えたら自動カット（3文字で止めて..を付与）
+				IF STRLENS(L_テキスト一時格納変数) > L_行幅分割後
+					L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, L_行幅分割後 -2)%..
+				ENDIF
+				L_行出力バッファ += @"%L_テキスト一時格納変数, L_行幅分割後,LEFT%"
+		ELSE
+			L_行出力バッファ += @"%"" , L_行幅分割後,LEFT%"
+		ENDIF
+		
+	NEXT
+	L_あまり = COM641_AC_リスト行幅_技能補助 % COM641_AC_IDX数_技能補助
+	SIF L_あまり > 0
+		L_行出力バッファ += @"%"", L_あまり ,LEFT%"
+	SIF STRLENS(L_行出力バッファ) > COM641_AC_リスト行幅_技能補助
+		L_行出力バッファ = %SUBSTRING(L_行出力バッファ, 0, COM641_AC_リスト行幅_技能補助 - 2)%..
+	;ここで纏めて出力したい
+	PRINTFORM %L_行出力バッファ%|
+
+ELSE
+	PRINTFORM %"",COM641_AC_リスト行幅_技能補助,LEFT%|
+
+ENDIF
+RETURN
+
+;=========うふふ補助============
+
+
+@FSUB_COM641_LISTM_UFUFU_PRINT(L_カードIDX)
+#DIM DYNAMIC L_カードIDX
+#DIM DYNAMIC L_BITチェックカウント
+#DIM DYNAMIC L_行幅分割後
+#DIM DYNAMIC L_あまり ;ぶりっ子変数宣言
+#DIMS DYNAMIC L_テキスト一時格納変数
+#DIMS DYNAMIC L_行出力バッファ
+
+L_行幅分割後 = COM641_AC_リスト行幅_うふふ補助 / COM641_AC_IDX数_うふふ補助
+
+IF GETBIT(COM641_AC_カードタイプ付与BIT配列:L_カードIDX , COM641_AC_カードIDX_うふふ補助)
+
+	FOR L_BITチェックカウント, 0 , COM641_AC_IDX数_うふふ補助
+		L_テキスト一時格納変数 = 
+		; 現在のビット（L_BITチェックカウント番目）が立っているかチェック
+		IF COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント != 0
+			; ビットが立っていた場合のみ、どのステータスかをIDXで分岐
+			SELECTCASE L_BITチェックカウント
+				CASE COM641_AC_うふふ補助IDX_指技
+					IF COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "指" + ("+" * COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "指" + ("-" * -COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASE COM641_AC_うふふ補助IDX_舌技
+					IF COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント > 0
+						L_テキスト一時格納変数 += "舌" + ("+" * COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント) + " "
+					ELSEIF COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント < 0
+						L_テキスト一時格納変数 += "舌" + ("-" * -COM641_AC_カード数値_うふふ補助:L_カードIDX:L_BITチェックカウント) + " "
+					ENDIF
+				CASEELSE
+					L_テキスト一時格納変数 += @"%"" , L_行幅分割後,LEFT%"
+			ENDSELECT
+			; 幅5を超えたら自動カット（3文字で止めて..を付与）
+			IF STRLENS(L_テキスト一時格納変数) > L_行幅分割後
+				L_テキスト一時格納変数 = %SUBSTRING(L_テキスト一時格納変数, 0, L_行幅分割後 - 2)%..
+			ENDIF
+			L_行出力バッファ += @"%L_テキスト一時格納変数, L_行幅分割後,LEFT%"
+		ELSE
+			L_行出力バッファ += @"%"" , L_行幅分割後,LEFT%"
+		ENDIF
+		
+	NEXT
+		L_あまり = COM641_AC_リスト行幅_うふふ補助 % COM641_AC_IDX数_うふふ補助
+	SIF L_あまり > 0
+		L_行出力バッファ += @"%"", L_あまり ,LEFT%"
+	SIF STRLENS(L_行出力バッファ) > COM641_AC_リスト行幅_うふふ補助
+		L_行出力バッファ = %SUBSTRING(L_行出力バッファ, 0, COM641_AC_リスト行幅_うふふ補助 - 2)%..
+	;ここで纏めて出力したい
+	PRINTFORM %L_行出力バッファ%|
+
+ELSE
+	PRINTFORM %"",COM641_AC_リスト行幅_うふふ補助,LEFT%|
+ENDIF
+RETURN 0
+
+;=========特殊効果============
+
+
+@FSUB_COM641_LISTM_SPECIAL_PRINT(L_カードIDX)
+#DIM DYNAMIC L_カードIDX
+#DIM DYNAMIC L_行幅分割後
+#DIM DYNAMIC L_左余白幅
+#DIM DYNAMIC L_右余白幅
+#DIM DYNAMIC L_BITチェックカウント
+#DIMS DYNAMIC L_行出力バッファ
+
+
+
+IF GETBIT(COM641_AC_カードタイプ付与BIT配列:L_カードIDX , COM641_AC_カードIDX_特殊効果)
+	L_行幅分割後 = COM641_AC_リスト行幅_特殊効果 / 2
+	; 全体の幅から「〇（全角幅2）」を引いた残りのスペースを、左右で等分する
+	L_左余白幅 = (COM641_AC_リスト行幅_特殊効果 - 2) / 2
+	; 行幅が奇数の場合（5など）でも合計が必ず一致するよう、右側は残りの全余白を割り当てる
+	L_右余白幅 = COM641_AC_リスト行幅_特殊効果 - 2 - L_左余白幅
+
+	FOR L_BITチェックカウント, 0 , COM641_AC_IDX数_特殊効果
+		; 現在のビット（L_BITチェックカウント番目）が立っているかチェック
+		IF COM641_AC_カード効果ID_特殊効果:L_カードIDX == L_BITチェックカウント
+			; ビットが立っていたら特殊効果は特に難しい事せず、◯を出力しておわり
+			L_行出力バッファ += (" " * L_左余白幅) + "〇" + (" " * L_右余白幅)
+
+			SIF STRLENS(L_行出力バッファ) > COM641_AC_リスト行幅_特殊効果
+				L_行出力バッファ = %SUBSTRING(L_行出力バッファ, 0, COM641_AC_リスト行幅_特殊効果)%
+			PRINTFORM %L_行出力バッファ%|
+			RETURN 0
+		ENDIF
+		
+	NEXT
+	PRINTFORM %"",COM641_AC_リスト行幅_特殊効果,LEFT%|
+ELSE
+	PRINTFORM %"",COM641_AC_リスト行幅_特殊効果,LEFT%|
+ENDIF
+;----------------------------------
+
+;----------------------------------
+;----------------------------------
+;受け取ったページ数から、第二引数で指定された前後ページの先頭カード番号を返す
+;まとめて表示用
+;----------------------------------
+@F_COM641_NORMALPAGES_COUNT(L_閲覧中ページ番号,L_ページ前後)
+#DIM REF L_閲覧中ページ番号
+#DIM DYNAMIC L_描画開始配列位置
+#DIM DYNAMIC L_ページ先端カード番号配列 , 20
+#DIM DYNAMIC L_ページIDX
+#DIM DYNAMIC L_ページ前後 ;0,前のページ ,1,次のページ , 2(追加)最大ページ数を返す 0ページ以下の処理用
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_総有効要素数 = 0
+#DIM DYNAMIC L_最大ページ数
+
+FOR L_カウント , 0 ,COM641_AC_カード全体枚数
+	IF COM641_AC_カード所有数:L_カウント > 0
+		L_総有効要素数 += 1
+		IF L_総有効要素数 % COM641_AC_まとめて1ページ表示数 == 1
+			L_ページ先端カード番号配列:L_ページIDX = L_カウント
+			L_ページIDX += 1
+		ENDIF
+	ENDIF
+NEXT
+
+; ★最大ページ数を割り出す
+L_最大ページ数 = MAX(0, L_ページIDX - 1)
+
+IF L_ページ前後 == 2
+	RETURN L_最大ページ数
+; --- 次のページ (1) ---
+ELSEIF L_ページ前後 == 1
+	; もし現在のページが最後のページなら、最初のページ(0)の先頭番号を返す
+	IF L_閲覧中ページ番号 >= L_最大ページ数
+		L_閲覧中ページ番号 = 0
+		RETURN L_ページ先端カード番号配列:0
+	ELSE
+		L_閲覧中ページ番号 += 1 
+		RETURN L_ページ先端カード番号配列:L_閲覧中ページ番号
+	ENDIF
+
+; --- 前のページ (0) ---
+ELSEIF L_ページ前後 == 0
+	; もし現在のページが最初のページ(0)なら、最後のページの先頭番号を返す
+	IF L_閲覧中ページ番号 <= 0
+		L_閲覧中ページ番号 = L_最大ページ数
+		RETURN L_ページ先端カード番号配列:L_最大ページ数
+	ELSE
+		L_閲覧中ページ番号 -= 1
+		RETURN L_ページ先端カード番号配列:L_閲覧中ページ番号
+	ENDIF
+ENDIF
+
+RETURN 0
+
+
+
+;----------------------------------
+;受け取ったページ数から、第二引数で指定された前後ページの先頭カード番号を返す
+;リスト表示用
+;----------------------------------
+@F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,L_ページ前後)
+#DIM REF L_閲覧中ページ番号
+#DIM DYNAMIC L_描画開始配列位置
+#DIM DYNAMIC L_ページ先端カード番号配列 , 20
+#DIM DYNAMIC L_ページIDX
+#DIM DYNAMIC L_ページ前後 ;0,前のページ ,1,次のページ , 2(追加)最大ページ数を返す 0ページ以下の処理用
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC L_総有効要素数 = 0
+#DIM DYNAMIC L_最大ページ数
+
+FOR L_カウント , 0 ,COM641_AC_カード全体枚数
+	IF COM641_AC_カード所有数:L_カウント > 0
+		L_総有効要素数 += 1
+		IF L_総有効要素数 % COM641_AC_リスト1ページ表示数 == 1
+			L_ページ先端カード番号配列:L_ページIDX = L_カウント
+			L_ページIDX += 1
+		ENDIF
+	ENDIF
+NEXT
+
+; ★最大ページ数を割り出す
+L_最大ページ数 = MAX(0, L_ページIDX - 1)
+
+IF L_ページ前後 == 2
+	RETURN L_最大ページ数
+; --- 次のページ (1) ---
+ELSEIF L_ページ前後 == 1
+	; もし現在のページが最後のページなら、最初のページ(0)の先頭番号を返す
+	IF L_閲覧中ページ番号 >= L_最大ページ数
+		L_閲覧中ページ番号 = 0
+		RETURN L_ページ先端カード番号配列:0
+	ELSE
+		L_閲覧中ページ番号 += 1 
+		RETURN L_ページ先端カード番号配列:L_閲覧中ページ番号
+	ENDIF
+
+; --- 前のページ (0) ---
+ELSEIF L_ページ前後 == 0
+	; もし現在のページが最初のページ(0)なら、最後のページの先頭番号を返す
+	IF L_閲覧中ページ番号 <= 0
+		L_閲覧中ページ番号 = L_最大ページ数
+		RETURN L_ページ先端カード番号配列:L_最大ページ数
+	ELSE
+		L_閲覧中ページ番号 -= 1
+		RETURN L_ページ先端カード番号配列:L_閲覧中ページ番号
+	ENDIF
+ENDIF
+
+RETURN 0
+

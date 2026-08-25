@@ -1,0 +1,938 @@
+﻿;-------------------------------------------------
+;月虹市場
+;日常系コマンド、[市場の神様]イベント活性化時にランダムで開かれる場所が指定され、その場所でのみ実行可能
+;-------------------------------------------------
+@COM640_DISPLAY
+#FUNCTIONS
+;SIF FLAG:桃色市場
+;	returnf "桃色市場"
+RETURNF "月虹市場"
+;-------------------------------------------------
+;月虹市場
+;日常系コマンド、[市場の神様]イベント活性化時にランダムで開かれる場所が指定され、その場所でのみ実行可能
+;もしくは、桃色の風が吹いた翌日[桃色市場]イベント活性化時にランダムで開かれる場所が指定され、その場所でのみ実行可能…？（未実装）
+;アビリティカードのUIからだいぶ流用、コード資産は残して嬉しいコレクションじゃあないんですってね
+;-------------------------------------------------
+@COM640
+#DIM DYNAMIC 選択カード番号格納用変数 ;まとめて購入モードではこっちを
+#DIM DYNAMIC 詳細確認中カード番号 = -1 ;詳細確認モードではこっちを
+#DIM DYNAMIC L_カウント
+#DIM DYNAMIC LSUB_カウント
+#DIM DYNAMIC 表示カウント = 0
+#DIM レイアウトモード ;0:通常表示（横3列表示） 1:リスト表示(補正ステ見れる)ページ送り機能あり
+#DIM 購入モード ;0:詳細確認後に購入（デフォルト） 1:選択時、配列に購入予定品をセットして、[10]購入でまとめ買い（まとめて購入モード）
+#DIM DYNAMIC 開始時行数
+#DIM DYNAMIC L_一時削減行数
+#DIM DYNAMIC L_商品行数 = 0
+;行数限界はここで定める↑
+#DIMS DYNAMIC L_TMP_AA , 10
+#DIM DYNAMIC L_表示中パックNo
+#DIM DYNAMIC L_販売パック種数
+#DIM DYNAMIC L_パック在庫切れ
+#DIM DYNAMIC L_シングル在庫切れ
+#DIM DYNAMIC L_S販売カードIDX一時保存
+#DIM L_シングルカード登録配列 , COM641_AC_カード全体枚数 
+#DIM L_FY乱数格納変数 , COM641_AC_カード全体枚数 
+#DIM DYNAMIC L_ふつうのカート , COM641_AC_まとめてページ表示数
+#DIM DYNAMIC L_リスト表カート , COM641_AC_リスト1ページ表示数
+#DIM DYNAMIC L_配列整理済み
+#DIM DYNAMIC L_決済方法
+#DIM DYNAMIC L_カート内金額
+#DIM DYNAMIC L_一時格納変数 = 0
+
+;オプション変数
+#DIM DYNAMIC 折り返し配置数 = 3
+#DIM CONST L_やめる = 100
+
+L_一時格納変数 = 0
+IF L_決済方法 > 1
+	;#;PRINTFORML デバッグメッセージ:L_決済方法の数値が異常だったので、円決済に変更しました（{L_決済方法}）
+	L_決済方法 = 0
+ENDIF
+
+IF COM641_AC_初期化チェック == 0 || COM641_AC_セーブデータのバージョン != COM641_AC_最新バージョン
+	CALL F_COM640_641_ABILITYCARD_SETUP
+ENDIF
+
+IF L_配列整理済み == 0
+	VARSET L_シングルカード登録配列 , -1
+	VARSET L_ふつうのカート , -1
+	VARSET L_リスト表カート , -1
+	L_配列整理済み = 1
+ENDIF
+
+IF COM640_LLM_ショップ配列初期化済み == 0
+	;テスト段階 本実装ではMAPに併せてカードプールを変化させる
+	CALLF FUNC_FISHER_YATES_SHAFFLE(L_FY乱数格納変数,VARSIZE("COM640_LRM_MAP109_カードプール"))
+	FOR L_カウント, 0 ,COM641_AC_ショップ陳列数上限
+		COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID = COM640_LRM_MAP109_カードプール:(L_FY乱数格納変数:L_カウント)
+		COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫 = RAND(1,3)
+	NEXT
+	COM640_LLM_ショップ配列初期化済み = 1
+ENDIF 
+
+IF L_シングル在庫切れ == 0
+	L_一時格納変数 = 0
+	FOR L_カウント , 0 , COM641_AC_ショップ陳列数上限
+		L_一時格納変数 += COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫
+	NEXT
+	SIF L_一時格納変数 == 0
+		L_シングル在庫切れ = 1
+	L_一時格納変数 = 0
+ENDIF
+
+IF 開始時行数 == 0
+	開始時行数 = LINECOUNT
+ENDIF
+REDRAW 0
+
+DRAWLINE
+PRINTL
+FONTBOLD
+CALL F_COMF640_PRINTS_RAINBOW("【月虹市場へようこそ】",1)
+FONTREGULAR
+
+
+IF L_パック在庫切れ == 0
+	PRINTL
+	DRAWLINE
+	FONTBOLD
+	PRINTFORML 《パック販売》
+	FONTREGULAR
+	SELECTCASE L_表示中パックNo
+		CASE COM640_LRM_パック1_パックNo
+		PRINTFORML No1:Booster1-TH18
+		ARRAYCOPY "COM640_LRM_パック1_パックAA" , "L_TMP_AA"
+		CALL F_COMF640_PRINTS_RAINBOW_ARRAY(L_TMP_AA,VARSIZE("L_TMP_AA"),11)
+	ENDSELECT
+
+	PRINTFORML   [400]購入
+	PRINTFORML   [401]複数購入
+	;PRINTFORM <-[40] -
+	;PRINTFORML  [41]-> 
+ENDIF
+
+
+IF L_シングル在庫切れ == 0 
+	DRAWLINE
+	FONTBOLD
+	PRINTFORML 《シングル販売》
+	IF レイアウトモード == 0 && 購入モード == 0 
+		PRINTFORM 現在のモード：【通常表示/詳細表示】
+		PRINTFORML %" " * 4%
+		PRINTFORML [1]リスト表示モードにする
+		PRINTFORML [2]まとめて購入モードにする
+	ELSEIF レイアウトモード == 0 && 購入モード == 1
+		PRINTFORM 現在のモード：【通常表示/まとめて購入】
+		PRINTFORML %" " * 4%
+		PRINTFORML [1]リスト表示モードにする
+		PRINTFORML [2]詳細確認モードにする
+	ELSEIF レイアウトモード == 1 && 購入モード == 0
+		PRINTFORM 現在のモード：【リスト表示/詳細表示】
+		PRINTFORML %" " * 4%
+		PRINTFORML [1]通常表示モードにする
+		PRINTFORML [2]まとめて購入モードにする
+	ELSEIF レイアウトモード == 1 && 購入モード == 1
+		PRINTFORM 現在のモード：【リスト表示/まとめて購入】
+		PRINTFORML %" " * 4%
+		PRINTFORML [1]通常表示モードにする
+		PRINTFORML [2]詳細確認モードにする
+	ENDIF
+	FONTREGULAR
+	DRAWLINE
+	IF レイアウトモード == 1
+		L_商品行数 = 0
+		CALL F_COM640_LIST_HEADER_PRINT(L_決済方法)
+		DRAWLINE
+		FOR L_カウント , 0 , COM641_AC_ショップ陳列数上限
+			L_S販売カードIDX一時保存 = COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID
+			SIF L_S販売カードIDX一時保存 == -1
+				BREAK
+			SIF COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:0 < 0 && COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:1 < 0
+				BREAK
+			IF COM641_AC_記録配列_実装状態:L_カウント == 0
+				;未実装カードには何もしない
+				;#; PRINTFORML DM:未実装カードは販売リストに表示できません
+			ELSEIF 購入モード == 1 && MATCH(L_リスト表カート,L_S販売カードIDX一時保存)
+				SETCOLOR C_L_GREEN
+				CALL F_COM640_LIST_SINGLE_PRINT(COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID,0,購入モード,COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫,L_決済方法)
+				RESETCOLOR
+				L_商品行数 ++ 
+			ELSEIF 購入モード == 1
+				CALL F_COM640_LIST_SINGLE_PRINT(COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID,0,購入モード,COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫,L_決済方法)
+				L_商品行数 ++
+			ELSEIF 購入モード == 0
+				CALL F_COM640_LIST_SINGLE_PRINT(COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID,0,購入モード,COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫,L_決済方法)
+				L_商品行数 ++
+			ENDIF
+		NEXT
+		;PRINTFORML [10]購入する
+	ELSEIF レイアウトモード == 0
+		L_商品行数 = 0
+		表示カウント = 0
+		FOR L_カウント , 0 , COM641_AC_ショップ陳列数上限
+			L_S販売カードIDX一時保存 = COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID
+			SIF COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカードID == -1
+				BREAK
+			SIF COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:0 < 0 && COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:1 < 0
+				BREAK
+			IF COM641_AC_記録配列_実装状態:L_カウント == 0
+				;未実装カードには何もしない
+				;#; PRINTFORML DM:未実装カードは販売リストに表示できません
+			ELSEIF COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫 == 0
+				SETCOLOR 0x666666 
+				PRINTPLAINFORM [{L_S販売カードIDX一時保存 + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_S販売カードIDX一時保存 , 20, LEFT% [在庫切れ]
+				RESETCOLOR
+				IF L_決済方法 == 0
+					PRINTFORM %" " * 6%
+				ELSEIF L_決済方法 == 1
+					PRINTFORM %" " * 11%
+				ENDIF
+				表示カウント += 1
+
+			ELSEIF 購入モード == 1 && MATCH(L_ふつうのカート,L_S販売カードIDX一時保存)
+				SETCOLOR C_L_GREEN
+				PRINTFORM [{L_S販売カードIDX一時保存 + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_S販売カードIDX一時保存 , 20, LEFT% [在庫{COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫}枚]
+				IF L_決済方法 == 0
+					PRINTFORM :¥{COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:L_決済方法 ,5,LEFT}
+				ELSEIF L_決済方法 == 1
+					PRINTFORM :{COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:L_決済方法,5,LEFT}カリスマ
+				ENDIF
+				RESETCOLOR
+				表示カウント += 1
+
+			ELSEIF COM641_AC_カード所有数:L_S販売カードIDX一時保存 >= COM641_AC_カード所持数上限
+				SETCOLOR 0x666666 
+				IF 購入モード == 0
+					PRINTFORM [{L_S販売カードIDX一時保存 + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_S販売カードIDX一時保存 , 20, LEFT% [所持上限]
+				ELSEIF 購入モード == 1
+					PRINTPLAINFORM [{L_S販売カードIDX一時保存 + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_S販売カードIDX一時保存 , 20, LEFT% [所持上限]
+				ENDIF
+				IF L_決済方法 == 0
+					PRINTFORM %" " * 6%
+				ELSEIF L_決済方法 == 1
+					PRINTFORM %" " * 11%
+				ENDIF
+				RESETCOLOR
+				表示カウント += 1
+			ELSE
+				PRINTFORM [{L_S販売カードIDX一時保存 + COM641_AC_一覧表示補正数値}] %COM641_AC_文字データ_カード名:L_S販売カードIDX一時保存 , 20, LEFT% [在庫{COM641_AC_記録配列_シングルカード販売:L_カウント:COM641_AC_S売りカード在庫}枚]
+				IF L_決済方法 == 0
+					PRINTFORM :¥{COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:L_決済方法 ,5,LEFT}
+				ELSEIF L_決済方法 == 1
+					PRINTFORM :{COM641_AC_カード数値_価格:L_S販売カードIDX一時保存:L_決済方法,3,LEFT}カリスマ
+				ENDIF
+				表示カウント += 1
+			ENDIF
+			
+			IF 表示カウント % 折り返し配置数 == 0 
+				PRINTL
+			ELSE
+				PRINTFORM %" " * 4%
+				L_商品行数 ++
+			ENDIF
+		NEXT
+	ENDIF
+ELSE
+	DRAWLINE
+	FONTBOLD
+	PRINTFORML 《シングル販売》...［在庫切れ］
+	FONTREGULAR
+	DRAWLINE
+ENDIF
+
+;この辺に詳細表示
+IF 詳細確認中カード番号 > -1 && 購入モード == 0
+	PRINTL
+	DRAWLINE
+	CALL F_COM641_DETAIL_DISP(詳細確認中カード番号,1,L_決済方法)
+	DRAWLINE
+ELSEIF 購入モード == 0
+	PRINTL
+	DRAWLINE
+	IF レイアウトモード == 1
+	;18=詳細確認中に使う最低行 この辺暫定の力技
+		FOR L_カウント , 0 , 14
+			PRINTL
+		NEXT
+	ELSE
+		FOR L_カウント , 0 , 14
+			PRINTL
+		NEXT
+	ENDIF
+ELSEIF 購入モード == 1
+	PRINTL
+	DRAWLINE
+	IF レイアウトモード == 1
+	;18=詳細確認中に使う最低行 この辺暫定の力技
+		FOR L_カウント , 0 , 12
+			PRINTL
+		NEXT
+	ELSE
+		FOR L_カウント , 0 , 12
+			PRINTL
+		NEXT
+	ENDIF
+ENDIF
+PRINTL
+;----------------------------------------------------------------------
+
+
+DRAWLINE
+IF L_シングル在庫切れ == 1
+	;おしまーい
+ELSEIF 購入モード == 0  && L_決済方法 == 0 && 詳細確認中カード番号 == -1 
+	PRINTFORML [3]現在の決済方：¥払い
+ELSEIF 購入モード == 0  && L_決済方法 == 1 && 詳細確認中カード番号 == -1 
+	PRINTFORML [3]現在の決済方：カリスマ払い
+ENDIF
+
+IF L_シングル在庫切れ == 1
+	;おしまーい
+ELSEIF L_決済方法 == 0 && 購入モード == 1
+	PRINTFORML [3]現在の決済方：¥払い（現在の所持金:{MONEY}）
+	IF L_カート内金額 == 0
+		CALL COLORMESSAGE ("[10]カート内に何も入っていません",C_GRAY,3,1)
+		PRINTL
+	ELSEIF L_カート内金額 >= 0
+		PRINTFORML [10]¥{L_カート内金額}で支払う
+	ENDIF
+ELSEIF L_決済方法 == 1 && 購入モード == 1
+	PRINTFORML [3]現在の決済方：カリスマ払い（現在の所持カリスマ:{MONEY:2}）
+	IF L_カート内金額 == 0
+		CALL COLORMESSAGE ("[10]カート内に何も入っていません",C_GRAY,3,1)
+		PRINTL
+	ELSEIF L_カート内金額 >= 0
+		PRINTFORML [10]{L_カート内金額}カリスマで支払う
+	ENDIF
+ENDIF
+SIF 購入モード == 1 
+	PRINTFORML [11]カート内リセット
+PRINTFORML [20]買取窓口
+PRINTFORML [{L_やめる}]市場から出る
+INPUT
+;----------------------------------------------------------------------
+
+;----------------------------------------------------------------------
+
+
+IF RESULT == L_やめる
+	SELECTCASE RAND:2
+		CASE 0
+			PRINTFORML あなたは月虹市場の喧騒から離れた
+		CASE 1
+			PRINTFORML やかましい色の看板を尻目に会場から抜け出した
+		;CASE 2
+			;購入数多いとこれにしたい
+		;	PRINTFORML 戦利品を入れた紙バッグを抱え、ホクホク顔で会場を後にした
+	ENDSELECT
+	
+	;CALL F_COM641_ABILITYCARD_SET
+	;終了処理
+	開始時行数 = 0
+	REDRAW 1
+	RETURN -1
+
+ELSEIF RESULT == 1
+	IF レイアウトモード == 0
+		IF L_ふつうのカート:COM641_AC_リスト1ページ表示数 > -1
+			PRINTFORML レイアウト変更をするとカートから商品が溢れます
+			PRINTFORML 11品目以降をカートから削除しても良いですか？
+			CALL ASK_YN()
+			IF RESULT ==  0
+				;yes
+				レイアウトモード = 1
+				PRINTFORML リスト表示モードに変更します
+				ARRAYCOPY  "L_ふつうのカート" , "L_リスト表カート"
+				VARSET L_ふつうのカート, -1
+				L_カート内金額 = FSUB_COM640_カート内総額(L_リスト表カート,L_決済方法)
+			ELSE
+				;no
+				PRINTFORM とりやめました
+			ENDIF
+		ELSE
+			レイアウトモード = 1
+			PRINTFORML リスト表示モードに変更します
+			ARRAYCOPY  "L_ふつうのカート" , "L_リスト表カート"
+			VARSET L_ふつうのカート, -1
+			L_カート内金額 = FSUB_COM640_カート内総額(L_リスト表カート,L_決済方法)
+		ENDIF
+	ELSEIF レイアウトモード == 1
+		レイアウトモード = 0
+		PRINTFORML 通常表示モードに変更します
+		ARRAYCOPY "L_リスト表カート" , "L_ふつうのカート"
+		VARSET L_リスト表カート, -1
+		L_カート内金額 = FSUB_COM640_カート内総額(L_ふつうのカート,L_決済方法)
+	ELSE
+		;例外だわよん
+		CALL F_COM640_未実装だわよん
+	ENDIF
+ELSEIF RESULT == 2
+	IF 購入モード == 0
+		購入モード = 1
+		PRINTFORML まとめて購入モードに変更します
+	ELSE ;購入モード == 1
+		購入モード = 0
+		PRINTFORML 詳細確認モードに変更します
+		VARSET L_ふつうのカート , -1
+		VARSET L_リスト表カート , -1
+	ENDIF
+ELSEIF RESULT == 3 
+	IF L_決済方法 == 0
+		IF レイアウトモード == 0
+			L_一時格納変数 = FSUB_COM640_カート内総額(L_ふつうのカート,1)
+		ELSEIF レイアウトモード == 1
+			L_一時格納変数 = FSUB_COM640_カート内総額(L_リスト表カート,1)
+		ENDIF
+		
+		IF L_一時格納変数 < MONEY:2 || L_一時格納変数 == 0
+			L_決済方法 = 1
+			L_カート内金額 = L_一時格納変数 
+			;PRINTFORML カリスマ決済に変更します
+			
+		ELSE
+			PRINTFORML 決済方法を変えるとカートの商品の総額が所持カリスマをオーバーします
+			PRINTFORML カートの商品をリセットしてカリスマ決済に変更しますか？
+			CALL ASK_YN
+			IF RESULT == 0
+				PRINTFORMW カートをリセットし、カリスマ決済に変更します
+				L_カート内金額 = 0
+				L_決済方法 = 1
+				IF レイアウトモード == 0
+					VARSET L_ふつうのカート , -1
+				ELSEIF レイアウトモード == 1
+					VARSET L_リスト表カート , -1
+				ENDIF
+			ELSEIF RESULT == 1
+				PRINTFORMW キャンセルしました
+			ENDIF
+		ENDIF 
+	ELSEIF L_決済方法 == 1
+		IF レイアウトモード == 0
+			L_一時格納変数 = FSUB_COM640_カート内総額(L_ふつうのカート,0)
+		ELSEIF レイアウトモード == 1
+			L_一時格納変数 = FSUB_COM640_カート内総額(L_リスト表カート,0)
+		ENDIF
+		IF L_一時格納変数 < MONEY || L_一時格納変数 == 0
+			L_決済方法 = 0
+			L_カート内金額 = L_一時格納変数 
+			;PRINTFORML ¥決済に変更します
+		ELSE
+			PRINTFORML 決済方法を変えるとカートの商品の総額が所持金をオーバーします
+			PRINTFORML カートの商品をリセットして¥決済に変更しますか？
+			CALL ASK_YN
+			IF RESULT == 0
+				PRINTFORMW カートをリセットし、¥決済に変更します
+				L_カート内金額 = 0
+				L_決済方法 = 0
+				IF レイアウトモード == 0
+					VARSET L_ふつうのカート , -1
+				ELSEIF レイアウトモード == 1
+					VARSET L_リスト表カート , -1
+				ENDIF
+			ELSEIF RESULT == 1
+				PRINTFORMW キャンセルしました
+			ENDIF
+		ENDIF 
+	ENDIF
+
+ELSEIF RESULT == 10 && 購入モード == 0 && 詳細確認中カード番号 > -1
+	;購入モード0の時に詳細表示画面で[10]購入するをクリックした時
+	IF (COM641_AC_カード数値_価格:詳細確認中カード番号:L_決済方法 <= MONEY && L_決済方法 == 0) || (COM641_AC_カード数値_価格:詳細確認中カード番号:L_決済方法 <= MONEY:2 && L_決済方法 == 1)
+	;0,まとめて表示 1.リスト表示
+		IF COM641_AC_カード所有数:詳細確認中カード番号 >= COM641_AC_カード所持数上限
+			PRINTFORML 所持可能枚数を超えています
+		ELSEIF FSUB_COM640_在庫確認(選択カード番号格納用変数) == 0
+			PRINTFORML 在庫切れです
+		ELSEIF FSUB_COM640_在庫確認(選択カード番号格納用変数) == -1
+			PRINTFORML 不正な入力です
+		ELSEIF レイアウトモード == 0
+			L_ふつうのカート:0 = 詳細確認中カード番号
+			CALL F_COM640_LRM_BUY(L_ふつうのカート,,L_決済方法)
+		ELSEIF レイアウトモード == 1
+			L_リスト表カート:0 = 詳細確認中カード番号
+			CALL F_COM640_LRM_BUY(L_リスト表カート,,L_決済方法)
+		ENDIF
+	ELSE
+		PRINTFORML お金が足りない…
+	ENDIF
+	IF RESULT == 1
+		L_カート内金額 = 0
+		IF レイアウトモード == 0
+			FOR L_カウント , 0 ,  COM641_AC_まとめてページ表示数
+				SELECTCASE L_ふつうのカート:L_カウント
+					CASE -1
+						BREAK
+					CASEELSE
+					L_一時格納変数 = -1
+					FOR LSUB_カウント , 0  ,COM641_AC_ショップ陳列数上限
+						IF COM641_AC_記録配列_シングルカード販売:LSUB_カウント:COM641_AC_S売りカードID == L_ふつうのカート:L_カウント
+							L_一時格納変数 = LSUB_カウント
+							BREAK
+						ENDIF
+					NEXT
+					IF L_一時格納変数 != -1
+						COM641_AC_記録配列_シングルカード販売:L_一時格納変数:COM641_AC_S売りカード在庫 --
+					ELSE
+					ENDIF
+				ENDSELECT
+			NEXT
+		ELSEIF レイアウトモード == 1
+			FOR L_カウント , 0 ,COM641_AC_リスト1ページ表示数
+				SELECTCASE L_リスト表カート:L_カウント
+					CASE -1
+						BREAK
+					CASEELSE
+					FOR LSUB_カウント , 0 ,COM641_AC_ショップ陳列数上限
+						IF COM641_AC_記録配列_シングルカード販売:LSUB_カウント:COM641_AC_S売りカードID == L_リスト表カート:L_カウント
+							L_一時格納変数 = LSUB_カウント
+							BREAK
+						ENDIF
+					NEXT
+					IF L_一時格納変数 != -1
+						COM641_AC_記録配列_シングルカード販売:L_一時格納変数:COM641_AC_S売りカード在庫 --
+					ELSE
+					ENDIF
+				ENDSELECT
+			NEXT
+		ENDIF
+		VARSET L_ふつうのカート, -1
+		VARSET L_リスト表カート, -1
+		詳細確認中カード番号 = -1
+	ELSEIF RESULT == -1
+		L_カート内金額 = 0
+		VARSET L_ふつうのカート, -1
+		VARSET L_リスト表カート, -1
+		詳細確認中カード番号 = -1
+	ENDIF
+	PRINTW
+ELSEIF RESULT == 10 && 購入モード == 1 
+	;購入モード1の時に[10]購入するをクリックした時
+	IF L_カート内金額 == 0
+		PRINTFORML カートに何も入ってない！
+	ELSEIF (L_カート内金額 <= MONEY && L_決済方法 == 0) || (L_カート内金額 <= MONEY:2 && L_決済方法 == 1)
+		IF レイアウトモード == 0
+			CALL F_COM640_LRM_BUY(L_ふつうのカート,,L_決済方法)
+		ELSEIF レイアウトモード == 1
+			CALL F_COM640_LRM_BUY(L_リスト表カート,,L_決済方法)
+		ENDIF
+	ELSE
+		PRINTFORML お金が足りない…
+	ENDIF
+	IF RESULT == 1
+		L_カート内金額 = 0
+		IF レイアウトモード == 0
+			FOR L_カウント , 0 ,  COM641_AC_まとめてページ表示数
+				SELECTCASE L_ふつうのカート:L_カウント
+					CASE -1
+						BREAK
+					CASEELSE
+					L_一時格納変数 = -1
+					FOR LSUB_カウント , 0 ,COM641_AC_ショップ陳列数上限
+						IF COM641_AC_記録配列_シングルカード販売:LSUB_カウント:COM641_AC_S売りカードID == L_ふつうのカート:L_カウント
+							L_一時格納変数 = LSUB_カウント
+							BREAK
+						ENDIF
+					NEXT
+					IF L_一時格納変数 != -1
+						COM641_AC_記録配列_シングルカード販売:L_一時格納変数:COM641_AC_S売りカード在庫 --
+					ELSE
+					ENDIF
+				ENDSELECT
+			NEXT
+		ELSEIF レイアウトモード == 1
+			FOR L_カウント , 0 ,COM641_AC_リスト1ページ表示数
+				SELECTCASE L_リスト表カート:L_カウント
+					CASE -1
+						BREAK
+					CASEELSE
+					FOR LSUB_カウント , 0 ,COM641_AC_ショップ陳列数上限
+						IF COM641_AC_記録配列_シングルカード販売:LSUB_カウント:COM641_AC_S売りカードID == L_リスト表カート:L_カウント
+							L_一時格納変数 = LSUB_カウント
+							BREAK
+						ENDIF
+					NEXT
+					IF L_一時格納変数 != -1
+						COM641_AC_記録配列_シングルカード販売:L_一時格納変数:COM641_AC_S売りカード在庫 --
+					ELSE
+					ENDIF
+				ENDSELECT
+			NEXT
+		ENDIF
+		VARSET L_ふつうのカート, -1
+		VARSET L_リスト表カート, -1
+		詳細確認中カード番号 = -1
+	ELSEIF RESULT == -1
+		L_カート内金額 = 0
+		VARSET L_ふつうのカート, -1
+		VARSET L_リスト表カート, -1
+		詳細確認中カード番号 = -1
+	ENDIF
+	PRINTW
+ELSEIF RESULT == 11 && 購入モード == 0 && 詳細確認中カード番号 > -1
+;購入モード0の時に詳細表示画面で[11]キャンセルをクリックした時
+	詳細確認中カード番号 = -1
+
+ELSEIF RESULT == 11 && 購入モード == 1 
+;購入モード1の時に詳細表示画面で[11]カード内リセットをクリックした時
+;カート全部空っぽにする？を聞かせる
+	IF L_カート内金額 > 0
+		PRINTFORML カートの商品をリセットしますか？
+		CALL ASK_YN
+		IF RESULT == 0
+			PRINTFORMW カートをリセットし、カリスマ決済に変更します
+			L_カート内金額 = 0
+			IF レイアウトモード == 0
+				VARSET L_ふつうのカート , -1
+			ELSEIF レイアウトモード == 1
+				VARSET L_リスト表カート , -1
+			ENDIF
+		ELSEIF RESULT == 1
+			PRINTFORMW キャンセルしました
+		ENDIF
+	ELSE
+		PRINTFORML …カートの中はカラッポだ！
+	ENDIF
+ELSEIF RESULT == 20
+	;ここで売却モードに移行させる
+	CALL F_COM640_LRM_売却メニュー表示
+
+;[30]前のページへ戻る
+ELSEIF RESULT == 30 && レイアウトモード == 1
+	;基本的に1市場10商品程度なので、まだ未実装
+	CALL F_COM640_未実装だわよん
+	;CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,0)
+	;L_ページ先端カード番号 = RESULT
+;[31]次のページへ進む
+ELSEIF RESULT == 31 && レイアウトモード == 1
+	CALL F_COM640_未実装だわよん
+	;CALL F_COM641_LISTPAGES_COUNT(L_閲覧中ページ番号,1)
+	;L_ページ先端カード番号 = RESULT
+
+ELSEIF RESULT == 40 
+	;パックページ送り処理の予定
+	CALL F_COM640_未実装だわよん
+ELSEIF RESULT == 41 
+	;パックページ送り処理の予定
+	CALL F_COM640_未実装だわよん
+ELSEIF RESULT == 400 
+	PRINTFORML 「1パック¥5000だよ、買ってくかい？」
+	CALL ASK_M("買う",1,"買わない",1,)
+	IF RESULT == 0
+		PRINTFORML 「ほいよ、まいどあり」
+		CALL COLORMESSAGE("¥5000支払った！",C_YELLOW,2,1)
+		MONEY -= 5000
+		CALL F_COM640_LRM_BUY_BOOSTER_PACK(COM640_LRM_パック1_パックNo)
+		PRINTFORMW 「いいの出たかい？」
+	ELSEIF RESULT == 1
+		PRINTFORMW 「そんなぁ・・・」
+	ENDIF
+
+
+
+ELSEIF RESULT == 401
+	CLEARLINE 4
+	L_一時削減行数 += 4
+	PRINTFORML 「1パック¥5000だよ、いくつ欲しい？」
+	FOR L_カウント , 1 , 10
+		IF L_カウント * 5000 < MONEY
+			PRINTFORM [{L_カウント}] 
+		ELSE 
+			CALL COLORMESSAGE(@"[{L_カウント}] ",C_GRAY,3,1)
+		ENDIF
+		SIF L_カウント % 5 == 0
+			PRINTL
+	NEXT
+	PRINTL
+	IF 10 * 5000 < MONEY
+		PRINTFORM [10] 
+		CALL COLORMESSAGE("(SR以上確定！)",0xFFD700,1,1)
+	ELSE
+		CALL COLORMESSAGE("[10] (お金が足りない…)",C_GRAY,3,1)
+		PRINTL
+	ENDIF
+	PRINTFORML [100] いらない 
+	PRINTL
+	INPUT
+	L_一時格納変数 = RESULT
+	SELECTCASE L_一時格納変数
+	CASE 1 TO 10
+		IF (5000 * L_一時格納変数) < MONEY
+			PRINTFORML 「ほいよ、まいどあり」
+			CALL COLORMESSAGE(@"¥{L_一時格納変数*5000}支払った！",C_YELLOW,1,1)
+			MONEY -= (5000 * L_一時格納変数)
+			CALL F_COM640_LRM_BUY_BOOSTER_PACK(COM640_LRM_パック1_パックNo,L_一時格納変数)
+			PRINTFORMW 「いいの出たかい？」
+			CALL F_COM640_パック開封後カード所持数チェック
+		ELSEIF (5000 * L_一時格納変数) > MONEY
+			PRINTFORMW 「うーん、ちとお金が足りないんじゃないか？」
+		ENDIF
+	CASE 100
+		PRINTFORMW 「そんなぁ・・・」
+	CASE IS < 0
+		PRINTFORMW 「マ、マイナス個買うってどういう事だい？」
+	CASE 0 
+		PRINTFORMW 「ひやかしかい？」
+	CASEELSE
+		PRINTFORMW 「ちょ、ちょっと待ちな！一度にたくさんは売ってやれないよ！」
+	ENDSELECT
+ELSE
+	選択カード番号格納用変数 = RESULT - COM641_AC_一覧表示補正数値
+	IF 選択カード番号格納用変数 < 0 || 選択カード番号格納用変数 >= COM641_AC_カード全体枚数 
+		PRINTFORML 不正な入力です
+		PRINTW
+	ELSEIF 購入モード == 0
+	;詳細確認モード
+	;詳細確認中カード番号>-1の時、詳細確認メニューが出る
+		IF 詳細確認中カード番号 == 選択カード番号格納用変数
+			;再選択でキャンセル
+			詳細確認中カード番号 = -1
+		ELSE
+			詳細確認中カード番号 = 選択カード番号格納用変数
+		ENDIF
+	ELSEIF 購入モード == 1
+	;まとめて購入モード
+		IF COM641_AC_カード所有数:選択カード番号格納用変数 >= COM641_AC_カード所持数上限
+			PRINTFORMW 所持可能枚数を超えています
+		ELSEIF FSUB_COM640_在庫確認(選択カード番号格納用変数) == 0
+			PRINTFORML 在庫切れです
+			PRINTW
+		ELSEIF FSUB_COM640_在庫確認(選択カード番号格納用変数) == -1
+			PRINTFORML 不正な入力です
+			PRINTW
+		;0:通常表示（横3列表示） 1:リスト表示(補正ステ見れる)
+		ELSEIF レイアウトモード == 0
+			;選択カードが既にカートに入っていた（場合選択から外す）
+			IF MATCH(L_ふつうのカート,選択カード番号格納用変数)
+				L_一時格納変数	= FINDELEMENT(L_ふつうのカート, 選択カード番号格納用変数)
+				ARRAYREMOVE L_ふつうのカート,L_一時格納変数,1
+				L_ふつうのカート:(COM641_AC_まとめてページ表示数 - 1) = -1
+				L_カート内金額 -= COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法
+			;ちゃんと支払える場合
+			ELSEIF (L_カート内金額 + COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法) <= MONEY && L_決済方法 == 0
+				L_カート内金額 += COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法
+				FOR L_カウント, 0, COM641_AC_リスト1ページ表示数
+				; 中の数字が -1（空き枠）のとき
+					IF L_ふつうのカート:L_カウント == -1
+					; 選択カード番号を代入
+						L_ふつうのカート:L_カウント = 選択カード番号格納用変数
+					; 1つ代入したらループを抜ける
+						BREAK
+					ENDIF
+				NEXT
+			ELSEIF (L_カート内金額 + COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法) <= MONEY:2 && L_決済方法 == 1
+				L_カート内金額 += COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法
+				FOR L_カウント, 0, COM641_AC_リスト1ページ表示数
+				; 中の数字が -1（空き枠）のとき
+					IF L_ふつうのカート:L_カウント == -1
+					; 選択カード番号を代入
+						L_ふつうのカート:L_カウント = 選択カード番号格納用変数
+					; 1つ代入したらループを抜ける
+						BREAK
+					ENDIF
+				NEXT
+			ELSE
+				PRINTFORML これ以上はお金が足りない…
+				PRINTW
+			ENDIF
+		ELSEIF レイアウトモード == 1
+			IF MATCH(L_リスト表カート,選択カード番号格納用変数)
+				L_一時格納変数	= FINDELEMENT(L_リスト表カート, 選択カード番号格納用変数)
+				ARRAYREMOVE L_リスト表カート,L_一時格納変数,1
+				L_リスト表カート:(COM641_AC_リスト1ページ表示数 - 1) = -1
+				L_カート内金額 -= COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法
+			ELSEIF (L_カート内金額 + COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法) <= MONEY && L_決済方法 == 0
+				L_カート内金額 += COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法
+				FOR L_カウント, 0, COM641_AC_リスト1ページ表示数
+				; 中の数字が -1（空き枠）のとき
+						IF L_リスト表カート:L_カウント == -1
+					; 選択カード番号を代入
+						L_リスト表カート:L_カウント = 選択カード番号格納用変数
+					; 1つ代入したらループを抜ける
+						BREAK
+					ENDIF
+				NEXT
+			ELSEIF (L_カート内金額 + COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法) <= MONEY:2 && L_決済方法 == 1
+				L_カート内金額 += COM641_AC_カード数値_価格:選択カード番号格納用変数:L_決済方法
+				FOR L_カウント, 0, COM641_AC_リスト1ページ表示数
+				; 中の数字が -1（空き枠）のとき
+						IF L_リスト表カート:L_カウント == -1
+					; 選択カード番号を代入
+						L_リスト表カート:L_カウント = 選択カード番号格納用変数
+					; 1つ代入したらループを抜ける
+						BREAK
+					ENDIF
+				NEXT
+			ELSE
+				PRINTFORML これ以上はお金が足りない…
+				PRINTW
+			ENDIF
+		ENDIF
+		
+	ELSE
+		PRINTFORML 不正な入力です
+	ENDIF
+ENDIF
+
+CLEARLINE LINECOUNT - (開始時行数 + L_一時削減行数)
+L_一時削減行数 = 0
+REDRAW 1
+RESTART
+
+
+
+
+
+;-------------------------------------------------
+;実行可能判定
+;RETURN 0:非表示　RETURN 1:コマンド実行可能
+;-------------------------------------------------
+;月虹市場
+@COM_ABLE640
+;一括管理
+SIF GLOBAL_COMABLE(640)
+	RETURN RESULT
+;時間停止中
+SIF FLAG:70
+	RETURN 0
+;潜伏モード中は不可
+SIF GETBIT(FLAG:潜伏,0)
+	RETURN 0
+
+
+IF FLAG:市場の神 > 0
+	IF CFLAG:MASTER:現在位置 == COM640_LRM_MAIN_MAP || CFLAG:MASTER:現在位置 == COM640_LRM_ODEKAKE_MAP
+		SIF GROUPMATCH(TIME:2,2,3,4,5) 
+			RETURN 1
+	ENDIF
+ENDIF
+RETURN 0
+
+
+
+
+
+
+
+
+;メモ　桃色の風後にイベントを起こして桃色市場でHなアビリティカードを売りたい
+;どうやら桃色市場は巫女にしょっぴかれたようだ
+;で閉まる
+;-------------------------------------------------
+;@F_COM640_LRM_開店告知
+;RETURN 0:非表示　RETURN 1:コマンド実行可能
+;-------------------------------------------------
+@F_COM640_LRM_開店告知
+
+COM640_LRM_MAPID = RAND:11
+
+SELECTCASE COM640_LRM_MAPID
+	CASE 0
+		PRINTFORML さらに、博麗神社で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P2境内 ;境内
+		COM640_LRM_ODEKAKE_MAP = 20 ;（おでかけMAP上の）神社境内
+	CASE 1
+		PRINTFORML さらに、命蓮寺で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P102境内 ;命蓮寺境内
+		COM640_LRM_ODEKAKE_MAP = 130 ;命蓮寺境内
+	CASE 2
+		PRINTFORML さらに、人里中央広場で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P202中央広場 ;中央広場
+		COM640_LRM_ODEKAKE_MAP = 210 ;広場
+	CASE 3
+		PRINTFORML さらに、霧の湖の湖畔で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P343湖畔 ;湖畔
+		COM640_LRM_ODEKAKE_MAP = 310 ;霧の湖
+	CASE 4
+		PRINTFORML さらに、迷いの竹林入口付近で月虹市場が開催されるようだ。
+		PRINTFORML 迷いやすい地形だが、夜雀の屋台を目印にすると良いらしい。
+		COM640_LRM_MAIN_MAP = P444夜雀の屋台 ;夜雀の屋台
+		COM640_LRM_ODEKAKE_MAP = 410 ;
+	CASE 5
+		PRINTFORML さらに、魔法の森の広場で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P508魔法の広場 ;
+		COM640_LRM_ODEKAKE_MAP = 510 ;
+	CASE 6
+		PRINTFORML さらに、中有の道で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P601中有の道 ;
+		COM640_LRM_ODEKAKE_MAP = 610 ;
+	CASE 7
+		PRINTFORML さらに、妖怪の山麓、玄武の沢で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P703玄武の沢 ;
+		COM640_LRM_ODEKAKE_MAP = 720 ;
+	CASE 8
+		PRINTFORML さらに、妖怪の山頂、索道駅で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P803索道駅 ;
+		COM640_LRM_ODEKAKE_MAP = 820 ;
+	CASE 9
+		PRINTFORML さらに、地底の大通りで月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P931大通り ;
+		COM640_LRM_ODEKAKE_MAP = 930 ;
+	CASE 10
+		PRINTFORML さらに、月の都の広場で月虹市場が開催されるようだ。
+		COM640_LRM_MAIN_MAP = P1004広場 ;
+		COM640_LRM_ODEKAKE_MAP = 1050 ;
+	CASEELSE
+		RETURN 1
+ENDSELECT
+
+PRINTFORMW アビリティカードの取引をしたい場合、訪れても良いだろう…
+
+
+;-------------------------------------------------
+;@F_COM640_LRM_閉店ガラガラ
+;RETURN 0:非表示　RETURN 1:コマンド実行可能
+;-------------------------------------------------
+@F_COM640_LRM_閉店ガラガラ
+COM640_LRM_MAPID = -1
+COM640_LRM_MAIN_MAP = 0
+COM640_LRM_ODEKAKE_MAP = 0
+RETURN 0
+
+;-------------------------------------------------
+;@F_COM640_LRM_開店場所PRINT
+;PRINTするだけ
+;-------------------------------------------------
+@F_COM640_LRM_開店場所PRINT
+
+SELECTCASE COM640_LRM_MAPID
+	CASE 0
+		IF COM640_LRM_MAIN_MAP == P2境内
+			CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+			PRINTFORML 開催場所：博麗神社/境内
+		ENDIF
+	CASE 1
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：命蓮寺/境内
+	CASE 2
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：人里中央広場
+	CASE 3
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：霧の湖/湖畔
+	CASE 4
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：迷いの竹林/夜雀の屋台 
+	CASE 5
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：魔法の森/広場
+	CASE 6
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：中有の道
+	CASE 7
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：妖怪の山麓/玄武の沢
+	CASE 8
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：妖怪の山頂/索道駅
+	CASE 9
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：地底大通り
+	CASE 10
+		CALL F_COMF640_PRINTS_RAINBOW("【月虹市場開催中】",1)
+		PRINTFORML 開催場所：月の都/広場
+	CASEELSE
+		RETURN -1
+ENDSELECT
+
+RETURN 1

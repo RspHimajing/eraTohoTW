@@ -1,0 +1,117 @@
+﻿;（月虹市場パッチ）
+;COM641_アビリティカードをCOM641_AC_に置換しました
+#DIM SAVEDATA COM640_LRM_MAPID
+#DIM SAVEDATA COM640_LRM_MAIN_MAP
+#DIM SAVEDATA COM640_LRM_ODEKAKE_MAP
+#DIM SAVEDATA COM641_AC_初期化チェック
+;キャラクタ数上限:20種上限,キャラ別にスロットの編集可能
+#DIM SAVEDATA COM641_AC_カード装備スロット数,キャラクタ数上限
+#DIM SAVEDATA COM641_AC_キャラカード登録枚数,キャラクタ数上限
+#DIM SAVEDATA COM641_AC_セット中,キャラクタ数上限,COM641_AC_カード装備スロット上限
+;内容数値で枚数を見る
+#DIM SAVEDATA COM641_AC_カード所有数,COM641_AC_カード全体枚数
+
+;カードによる各種補正の記録配列領域
+;セット後の処理後、今装備してるカード効果を保存しておく(各処理で比較する時に使う配列はこれ)
+#DIM SAVEDATA COM641_AC_記録配列_ステータス補助,COM641_AC_IDX数_ステータス補助
+#DIM SAVEDATA COM641_AC_記録配列_戦闘補助,COM641_AC_IDX数_戦闘補助
+#DIM SAVEDATA COM641_AC_記録配列_技能補助,COM641_AC_IDX数_技能補助
+#DIM SAVEDATA COM641_AC_記録配列_うふふ補助,COM641_AC_IDX数_うふふ補助
+#DIM SAVEDATA COM641_AC_記録配列_特殊効果 , COM641_AC_特殊効果セット上限
+#DIM SAVEDATA COM641_AC_記録配列_実装状態 , COM641_AC_カード全体枚数
+#DIM CONST COM641_AC_特殊効果セット上限 = 20
+
+#DIM COM641_AC_記録配列_シングルカード販売 , COM641_AC_ショップ陳列数上限 , 2
+#DIM CONST COM641_AC_ショップ陳列数上限 = 10
+#DIM CONST COM641_AC_S売りカードID = 0
+#DIM CONST COM641_AC_S売りカード在庫 = 1
+#DIM COM640_LLM_ショップ配列初期化済み
+
+
+#DIM SAVEDATA COM641_AC_セーブデータのバージョン
+#DIM CONST COM641_AC_最新バージョン = 250
+
+#DIM CONST COM641_AC_初期装備可能数 = 3
+#DIM CONST COM641_AC_まとめて1ページ表示数 = 30
+#DIM CONST COM641_AC_リスト1ページ表示数 = 10
+#DIM CONST COM641_AC_まとめてページ表示数 = 30
+#DIM CONST COM641_AC_カード装備スロット上限 = 20
+#DIM CONST COM641_AC_カード所持数上限 = 99
+;#DIM CONST COM641_AC_カード所持数上限 = 99
+
+
+#DIM CONST COM641_AC_一覧表示補正数値 = 1000
+#DIM CONST COM641_AC_リスト行幅_カード名 = 30
+#DIM CONST COM641_AC_リスト行幅_ステータス補助 = 28
+#DIM CONST COM641_AC_リスト行幅_戦闘補助 = 28
+#DIM CONST COM641_AC_リスト行幅_技能補助 = 30
+#DIM CONST COM641_AC_リスト行幅_うふふ補助 = 20
+#DIM CONST COM641_AC_リスト行幅_特殊効果 = 5
+
+;食事持って夜は越せないのでSAVEDATA宣言は不要
+#DIM COM641_AC_食事品質補正保存
+
+;=============ステータス系================
+#DIM CONST COM641_AC_ステータス補助IDX_体力 = 0
+#DIM CONST COM641_AC_ステータス補助IDX_気力 = 1
+#DIM CONST COM641_AC_ステータス補助IDX_TSP = 2
+
+;0,体力
+;1,気力
+;2;SP
+
+#DIM CONST COM641_AC_IDX数_ステータス補助 = 3
+
+
+;=============戦闘補助系================
+;
+#DIM CONST COM641_AC_戦闘補助IDX_ダイス良化 = 0
+#DIM CONST COM641_AC_戦闘補助IDX_残機増加 = 1
+#DIM CONST COM641_AC_戦闘補助IDX_ボム増加 = 2
+
+;0,ダイス良化
+;1,残機増加
+;2;ボム増加
+
+#DIM CONST COM641_AC_IDX数_戦闘補助 = 3
+
+
+
+;=============技能補助系================
+#DIM CONST COM641_AC_技能補助IDX_清掃技能 = 0
+#DIM CONST COM641_AC_技能補助IDX_話術技能 = 1
+#DIM CONST COM641_AC_技能補助IDX_料理技能 = 2
+#DIM CONST COM641_AC_技能補助IDX_音楽技能 = 3
+#DIM CONST COM641_AC_技能補助IDX_採集技能 = 4
+#DIM CONST COM641_AC_技能補助IDX_釣り技能 = 5
+
+;0,清掃技能
+;1,話術技能
+;2,料理技能
+;3,音楽技能
+;4,採集技能
+;5 釣り技能
+
+#DIM CONST COM641_AC_IDX数_技能補助 = 6
+
+;=============うふふ系================
+#DIM CONST COM641_AC_うふふ補助IDX_指技 = 0
+#DIM CONST COM641_AC_うふふ補助IDX_舌技 = 1
+;0,指技
+;1,舌技
+
+#DIM CONST COM641_AC_IDX数_うふふ補助 = 2
+
+
+
+;=============特殊効果系================
+#DIM CONST COM641_AC_特殊効果IDX_空白のカード = 0
+#DIM CONST COM641_AC_特殊効果IDX_勝手に天下の回り物 = 1
+;0,テスト0
+;1,テスト1
+
+#DIM CONST COM641_AC_IDX数_特殊効果 = 2
+
+
+;=============その他================
+#DIM CONST COM641_AC_金額初期化_分割数 = 2

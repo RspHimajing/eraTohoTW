@@ -3,6 +3,7 @@
 ;コミュニケーション系コマンド、レベル1
 ;-------------------------------------------------
 @COM20
+#DIM DYNAMIC アビカ舌技補正
 
 CALL KISS_CANCEL
 SIF RESULT == -1
@@ -16,7 +17,18 @@ TCVAR:116 = PLAYER
 ;奉仕快楽フラグ
 TCVAR:PLAYER:108 = 1
 TCVAR:108 = 1
-
+;-------------------------------------------------
+;アビカパッチの読み込み
+;-------------------------------------------------
+TRYCCALLFORM F_COM641_AC_舌技補助(アビカ舌技補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せました
+	SIF ABL:PLAYER:舌 + アビカ舌技補正 < 0
+		アビカ舌技補正 = 0
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_舌技補助を呼び出せませんでした
+ENDCATCH
 ;-------------------------------------------------
 ;ソース追加処理
 ;-------------------------------------------------
@@ -24,7 +36,7 @@ TCVAR:108 = 1
 ;消費体力、気力
 IF FLAG:70 == 1
 	BASE:MASTER:TSP -= 20
-	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 20
+	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 20 + アビカ舌技補正 * 2
 	;停止中はTARGETの技術が絡む処理はしない方がいいよね
 	;SOURCE:PLAYER:快Ｍ = ABL:舌 + 10
 ELSE
@@ -32,7 +44,7 @@ ELSE
 	DOWNBASE:体力 += 0
 	DOWNBASE:気力 += 50
 	
-	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 20
+	SOURCE:快Ｍ = ABL:PLAYER:舌 * 3 + 20 + アビカ舌技補正 * 2
 	SOURCE:PLAYER:快Ｍ = ABL:舌 * 3 + 10
 	SOURCE:情愛 = 100 + GET_REVISION(EXP:愛情経験,200,100)
 	SOURCE:性行動 = 50 + GET_REVISION(EXP:愛情経験,50,100)

@@ -99,6 +99,7 @@ RESETCOLOR
 #DIM プレイヤーダイス値
 #DIM 相手ダイス値
 #DIM プレイヤー修正値
+#DIM DYNAMIC プレイヤーアビカ修正値
 #DIM 相手修正値
 #DIM 相手強さ
 #DIM 霊力充填フラグ
@@ -144,6 +145,16 @@ SIF 持ち込みアイテム == 856
 	プレイヤー残機 ++
 SIF 持ち込みアイテム == 857
 	残りボム回数 ++
+
+;(月虹市場パッチ)
+;パッチが外れた時にエラーが起きないようTRYCCALLFORMで呼び出し
+;#; PRINTFORML デバッグ:関数実行前アビカ値{プレイヤーアビカ修正値} -> 
+TRYCCALLFORM F_COM641_AC_戦闘補助(プレイヤーアビカ修正値,プレイヤー残機,残りボム回数)
+	;#; PRINTFORML デバッグメッセージ：F_COM641_AC_戦闘補助関数を呼び出せました
+CATCH
+	;#; PRINTFORML メッセージ：F_COM641_AC_戦闘補助関数を呼び出せませんでした
+ENDCATCH
+;#; PRINTFORML デバッグ:関数実行後アビカ値{プレイヤーアビカ修正値}
 
 ;プレイヤーのダイス数は2.5n + 期待値2 + 期待値1
 ;ダイス面は(n+1)*期待値10*期待値7*n/2
@@ -246,7 +257,7 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 	PRINTFORML -----------------------------------------------------
 	PRINTL 
 	
-	CALL DICE_PRINT(プレイヤーダイス数, プレイヤーダイス面, プレイヤー修正値, 相手ダイス数, 相手ダイス面, 相手修正値, "確定前")
+	CALL DICE_PRINT(プレイヤーダイス数, プレイヤーダイス面, プレイヤー修正値, 相手ダイス数, 相手ダイス面, 相手修正値, "確定前" )
 	PRINTFORMW 運命のダイスロール！！
 	;イベント用
 	IF (HANDICAP_FIXED || HANDICAP_RAND)
@@ -260,8 +271,8 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 	;持ち込みアイテム【バレットゴーレム】の効果　基本ダイス差を0.8倍に
 	SIF LOCAL && 持ち込みアイテム == 854
 		TIMES LOCAL, 0.8
-	
-	CALL DICE_PRINT(プレイヤーダイス値, 0, 0, 相手ダイス数, 相手ダイス面, 相手修正値, "確定後")
+	;(月虹市場パッチ)追加分 "確定後"分岐にプレイヤーアビカ修正値をARG:1引数で渡すように変更
+	CALL DICE_PRINT(プレイヤーダイス値, プレイヤーアビカ修正値, 0, 相手ダイス数, 相手ダイス面, 相手修正値, "確定後" )
 	$BEFORE_BATTLE
 	PRINTL 
 	PRINTFORML 残りHP: {残りHP}   残りボム使用回数: {残りボム回数}   ボム威力: Min:{B_Min}, Max:{B_Max}   残り残機: {プレイヤー残機}
@@ -284,6 +295,16 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 		SETCOLOR 0x666666
 		PRINTFORML   （バフ効果: 加護　　…相手のダイス修正値Down）
 	ENDIF
+
+;(月虹市場パッチ)追加分
+	IF プレイヤーアビカ修正値 > 0
+		SETCOLOR 0x666666
+		PRINTFORML   （バフ効果: アビリティカード　　…ダイス値固定数Up）
+	ELSEIF プレイヤーアビカ修正値 < 0
+		SETCOLOR 0x666666
+		PRINTFORML   （デバフ効果: アビリティカード　　…ダイス値固定数Down）
+	ENDIF
+
 	IF TCVAR:OPPONENT:エンチャント
 		SETCOLOR 0xc86666
 		PRINTFORML   （相手のバフ効果: エンチャント　　…相手のダイス修正値Up）
@@ -344,6 +365,22 @@ WHILE プレイヤー残機 > 0 && 相手残機 > 0
 				Pichun = 1
 			ENDIF
 		CASE 1
+			;(月虹市場パッチ)追加分
+			IF プレイヤーアビカ修正値 > 0
+				SETCOLOR C_YELLOW
+				PRINTFORM オプション弾幕を展開した！
+				プレイヤーダイス値 += プレイヤーアビカ修正値
+				RESETCOLOR
+				PRINTFORML ダイス値が{プレイヤーダイス値}になった！
+				LOCAL = 相手ダイス値 - プレイヤーダイス値
+			ELSEIF プレイヤーアビカ修正値 < 0
+				SETCOLOR C_D_RED
+				PRINTFORM アビリティカードの影響で上手く弾幕を繰り出せない…！
+				プレイヤーダイス値 += プレイヤーアビカ修正値
+				RESETCOLOR
+				PRINTFORML ダイス値が{プレイヤーダイス値}になった！
+				LOCAL = 相手ダイス値 - プレイヤーダイス値
+			ENDIF
 			;【乾坤一擲】の効果
 			IF GETBIT(CFLAG:OPPONENT:弾幕特能, 7)
 				IF RAND:100 + 1 < 10 + 相手強さ * 2
@@ -521,8 +558,8 @@ ENDIF
 
 RETURN 相手残機
 
-
-@DICE_PRINT(ARG:0, ARG:1, ARG:2, ARG:3, ARG:4, ARG:5, ARGS)
+;(月虹市場パッチ)追加分 "確定後"分岐にプレイヤーアビカ修正値をARG:1引数で受け取るように変更
+@DICE_PRINT(ARG:0, ARG:1, ARG:2, ARG:3, ARG:4, ARG:5, ARGS )
 IF ARGS == "確定前"
 	PRINTFORM %CALLNAME:MASTER%: 
 	SETCOLOR C_GREEN
@@ -552,9 +589,17 @@ IF ARGS == "確定前"
 ELSEIF ARGS == "確定後"
 	PRINTFORM %CALLNAME:MASTER%: 
 	SETCOLOR C_GREEN
-	PRINTFORM {ARG:0}  
+	PRINTFORM {ARG:0} 
+	;(月虹市場パッチ)追加分
+	IF ARG:1 > 0
+		SETCOLOR C_RED
+		PRINTFORM +{ARG:1} 
+	ELSEIF ARG:1 < 0
+		SETCOLOR C_BLUE
+		PRINTFORML {ARG:1} 
+	ENDIF
 	RESETCOLOR
-	PRINTFORM VS  
+	PRINTFORM  VS  
 	SETCOLOR C_GREEN
 	PRINTFORM {ARG:3}d{ARG:4}
 	IF ARG:5 > 0

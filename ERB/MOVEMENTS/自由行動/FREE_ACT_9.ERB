@@ -31,6 +31,8 @@ ENDSELECT
 #DIM メッセージ表示
 #DIM 時間係数
 #DIM 経過時間
+#DIM DYNAMIC アビカ採集補正
+
 現在地 = CFLAG:CHARA:現在位置
 メッセージ表示 = 現在地 == CFLAG:MASTER:現在位置 ? 1 # 0
 SELECTCASE ARGS
@@ -60,13 +62,24 @@ SELECTCASE ARGS
 		PRINTFORML %CALLNAME:PLAYER%は%CALLNAME:TARGET%の採集を手伝った
 		PRINTFORML %TEXTR(@"%CALLNAME:TARGET%はレア物を探しているようだ…/目当ての物はなかなか見つからない…/適当に拾ったものを%CALLNAME:TARGET%に渡した… ")%
 	CASE "ソース"
+		;(月虹市場パッチ)追加分
+		TRYCCALLFORM F_COM641_AC_採集補助(アビカ採集補正)
+			;パッチ存在時処理
+			;#; PRINTFORML デバッグメッセージ:F_COM641_AC_採集補助を呼び出せました
+			SIF TALENT:MASTER:採集Lv + アビカ採集補正 < 0
+				アビカ採集補正 = 0
+		CATCH
+			;パッチがない時の処理
+			;#; PRINTFORML デバッグメッセージ:F_COM641_AC_採集補助を呼び出せませんでした
+		ENDCATCH
+
 		;付き合うコマンド選択時の入手ソース、時間係数は付き合った時間の1/10
 		DOWNBASE:MASTER:体力 += 20 * 時間係数
 		DOWNBASE:MASTER:気力 += 40 * 時間係数
 		DOWNBASE:TARGET:体力 += 10 * 時間係数
 		DOWNBASE:TARGET:気力 += 20 * 時間係数
-		SOURCE:歓楽 = (150 + ((ABL:親密 + TALENT:MASTER:採集Lv) * 50)) * 時間係数
-		SOURCE:受動 = (100 + ((ABL:従順 + TALENT:MASTER:採集Lv) * 50)) * 時間係数
+		SOURCE:歓楽 = (150 + ((ABL:親密 + TALENT:MASTER:採集Lv + アビカ採集補正) * 50)) * 時間係数
+		SOURCE:受動 = (100 + ((ABL:従順 + TALENT:MASTER:採集Lv + アビカ採集補正) * 50)) * 時間係数
 		TFLAG:信頼度管理 = 1
 		EXP:MASTER:採集経験 ++
 ENDSELECT

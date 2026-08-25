@@ -351,6 +351,8 @@ LOOP 1
 #DIM ボーナス点
 #DIM 減点
 #DIM 練習モード
+#DIM DYNAMIC アビカ料理補正
+;(月虹市場パッチ)追加分
 ;念の為最終チェック
 SIF DISH_NAME == ""
 	THROW
@@ -529,6 +531,28 @@ IF DISH_DRG_2
 		ボーナス点 += 4
 	ENDIF
 ENDIF
+;(月虹市場パッチ)追加分
+TRYCCALLFORM F_COM641_AC_料理補助(アビカ料理補正)
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_料理補助関数を呼び出せました
+	;もし、アビカが働いてるメッセージを出すならここ
+	IF アビカ料理補正 > 0
+		ボーナス点 += アビカ料理補正
+	ELSEIF アビカ料理補正 < 0
+		減点 += アビカ料理補正
+	ENDIF 
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:F_COM641_AC_料理補助関数を呼び出せませんでした
+ENDCATCH
+
+TRYCCALLFORM FSUB_COM641_AC_食事品質補正記録(アビカ料理補正,"SAVE")
+	;パッチ存在時処理
+	;#; PRINTFORML デバッグメッセージ:FSUB_COM641_AC_食事品質補正記録を呼び出せました
+CATCH
+	;パッチがない時の処理
+	;#; PRINTFORML デバッグメッセージ:FSUB_COM641_AC_食事品質補正記録を呼び出せませんでした
+ENDCATCH
 
 ;DISH_ASSIが0ならMASTERだから分岐いらないんだけども一応
 IF DISH_ASSI
