@@ -151,7 +151,7 @@ IF LOCAL
 			CASE 0
 				CALL HPH_PRINT,@"「あっ、はぅ……んっ……ふぁHPH」","L"
 				CALL HPH_PRINT,@"「もっと……もっと、触ってください……っHPH」","W"
-					IF MARK:23:不埒刻印 > 2 && RAND:2 == 0
+					IF MARK:[[妖夢]]:不埒刻印 > 2 && RAND:2 == 0
 						CALL HPH_PRINT,@"「私がどなたのモノなのか、しっかり覚えておきたいんです……HPH」","W"
 					ENDIF
 			CASE 1
@@ -1471,9 +1471,9 @@ IF LOCAL
 						CALL HPH_PRINT,@"（ああぁ……HPH %CALLNAME:MASTER%さんが私の胸をこうも懸命に……HPH）","L"
 						CALL HPH_PRINT,@"（こんな大きさでも求めていただけるなんて、すごく嬉し……っ……ぃいいHPH）","W"
 					CASE 2
-						CALL HPH_PRINT,@"「「ぁ……ふふっHPH どうぞ、お好きなだけ吸って……んぅ、んんっHPH」」","L"
+						CALL HPH_PRINT,@"「ぁ……ふふっHPH どうぞ、お好きなだけ吸って……んぅ、んんっHPH」」","L"
 						PRINTFORMW （我が事ながら、意外とこうされるのが好きなのかしら？　不思議なほど穏やかな気分になれる……けど）
-						CALL HPH_PRINT,@"（それ以上に、よくてっ……頭の中がぐちゃぐちゃにぃいHPH　あぁ、舌、すごっ……HPH）","W"
+						CALL HPH_PRINT,@"（それ以上に、よくてっ……頭の中がぐちゃぐちゃにぃいHPH あぁ、舌、すごっ……HPH）","W"
 				ENDSELECT
 		ENDSELECT
 	;それ以外
@@ -2373,4 +2373,248 @@ IF LOCAL
 		RETURN 1
 	ENDIF
 ENDIF
+RETURN 1
+;==================================================
+;24,攻守交代（映姫様口上から移植）
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K23_24
+SIF TCVAR:23:泥酔
+	RETURN 2
+RETURN 1
+
+@M_KOJO_MESSAGE_COM_K23_24
+PRINTFORML 
+IF TALENT:恋慕
+	IF BASE:体力 < 800
+		IF RAND:3 == 0
+			PRINTFORML 「はあ…はあ…交代…？」
+		ELSEIF RAND:2 == 0 
+			PRINTFORML 「求めていただけるのは嬉しいんですけど…」
+		ELSE
+			PRINTFORML 「そ、そろそろ限界なんですけど…%CALLNAME:MASTER%さんがそう言うなら」
+		ENDIF
+		PRINTFORMDW 妖夢は消耗した様子だが、それでもあなたの求めには応じてくれるようだ…
+		RETURN 1
+	ELSE
+		SELECTCASE CFLAG:溜まってる度
+			;スッキリ
+			CASE IS < 100
+				IF RAND:3 == 0
+					PRINTFORML 「私はだいぶスッキリしましたけど」
+					CALL HPH_PRINT,@"「貴方に求められるなら…喜んでHPH」","W"
+				ELSEIF RAND:2 == 0 
+					PRINTFORML 「私ですか？しょーがないですねえ…」
+					CALL HPH_PRINT,@"「では、失礼して…HPH」","W"
+				ELSE
+					PRINTFORML 「はい、私はたくさんしていただきましたから」
+					CALL HPH_PRINT,@"「次は、私がして差し上げますHPH」","W"
+				ENDIF
+				RETURN 1
+			;ムラムラ
+			CASE IS  > 800
+				IF RAND:3 == 0
+					PRINTFORML 「い…いいんですか！？」
+					PRINTFORMDW 行為を求めると、妖夢はごくりと生唾を飲み込んだ
+					CALL HPH_PRINT,@"「で、では…失礼して…HPH」","W"
+				ELSEIF RAND:2 == 0 
+					CALL HPH_PRINT,@"「ほ、本当に私がしていいんですね…HPH」","W"
+					CALL HPH_PRINT,@"「では、じっくりたっぷりして差し上げます…HPH」","W"
+				ELSE
+					CALL HPH_PRINT,@"「はーっ…HPH　はーっ…HPH」","W"
+					PRINTFORMDW 妖夢に求めると、無言で勢いよく押し倒された…！
+				ENDIF
+			;ふつう
+			CASEELSE
+				IF RAND:3 == 0
+					CALL HPH_PRINT,@"「はいHPH　では、失礼して…HPH」","W"
+				ELSEIF RAND:2 == 0 
+					CALL HPH_PRINT,@"「はい、こんどは私ですね…喜んでHPH」","W"
+				ELSE
+					CALL HPH_PRINT,@"「こんな私を求めていただけて、幸せですHPH」","W"
+				ENDIF
+		ENDSELECT
+	ENDIF
+	;接触部位リセット
+	CALL TOUCH_RESET_M(23)
+	CALL TOUCH_RESET_T(23)
+	IF RAND:3 && CFLAG:溜まってる度 > 150
+		;次回カウンター誘導
+		SELECTCASE RAND:4
+			;献身的持ちなので
+			;フェラ
+			CASE 0
+				CALL CCOM_ABLE51(23)
+				IF RESULT && ABL:精液中毒 >= 2 && CFLAG:口に精液
+					PRINTFORMW 
+					IF BASE:MASTER:勃起 < 1000
+						IF RAND:3 == 0 
+							CALL HPH_PRINT,@"「あは…HPH　縮んじゃってるじゃないですか…HPH」","W"
+						ELSEIF RAND:2 == 0 
+							CALL HPH_PRINT,@"「ちっちゃくなったコレも…ちゅHPH　可愛くて、キライじゃないですけど…」","W"
+						ELSE
+							CALL HPH_PRINT,@"「まずは…あむっHPH　おっひふ…ひれあげまふ…HPH」","W"
+						ENDIF
+					ELSE
+						IF RAND:3 == 0
+							CALL HPH_PRINT,@"「まずは、おくちで…ちゅHPH　ぺろ、あむぅHPH」","W"
+						ELSEIF RAND:2 == 0 
+							CALL HPH_PRINT,@"「はぁ…いつ見ても、素敵…HPH」","W"
+						ELSE
+							CALL HPH_PRINT,@"「えっちな形…HPH　じゃあ…まず、おくちで…HPH」","W"
+						ENDIF
+						PRINTFORMDW 妖夢は慈しむような目で怒張を見つめると、そのまま唇を寄せて奉仕を始めた…
+					ENDIF
+					TCVAR:23:次回カウンター = 51
+				ENDIF
+			
+			;騎乗位Ｖ
+			CASE 1
+				CALL CCOM_ABLE85(23)
+				IF RESULT && ABL:23:膣射中毒 > 3 && EX:23:膣内精液
+					PRINTFORMW 
+					IF RAND:3 == 0 
+						CALL HPH_PRINT,@"「ココ…%CALLNAME:MASTER%さんに注いで貰ったけど…まだ足りないんですHPH」","W"
+					ELSEIF RAND:2 == 0 
+						CALL HPH_PRINT,@"「ナカが熱くて…我慢できないんです…HPH」","W"
+					ELSE
+						CALL HPH_PRINT,@"「みてください…HPH　ほら、%CALLNAME:MASTER%さんのと私ので、ぐちゃぐちゃ…HPH」","W"
+					ENDIF
+					PRINTFORMDL 妖夢は子種が\@ 充填率(23, 1) > 10 ? 垂れ落ちる # 溢れ出る \@%SLIT(23)%をクチュクチュと弄って見せつけてきた… 
+					TCVAR:23:次回カウンター = 85
+				ENDIF
+			;妖夢はA敏感！
+			;騎乗位A
+			CASE 2
+				CALL CCOM_ABLE87(23)
+				IF RESULT && ABL:23:肛射中毒 > 3 && EX:23:アナル内精液
+					PRINTFORMW 
+					IF RAND:3 == 0 
+						CALL HPH_PRINT,@"「あの…また、コッチで…HPH」","W"
+					ELSEIF RAND:2 == 0 
+						CALL HPH_PRINT,@"「まだ…足りないんですHPH　もっと欲しい…HPH」","W"
+					ELSE
+						CALL HPH_PRINT,@"「では…コッチで搾り取ってあげますHPH」","W"
+					ENDIF
+					PRINTFORMDL 妖夢は未だ白濁\@ 充填率(23, 2) > 10 ? が垂れる # まみれの \@窄まりを、あなたのペニスに押し当ててきた…
+					TCVAR:23:次回カウンター = 87
+				ENDIF
+			;妖夢はＣ敏感！
+			;素股
+			CASE 3
+				CALL CCOM_ABLE52(23)
+				IF RESULT
+					PRINTFORMW 
+					IF RAND:3 == 0 
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%さんのアソコと、くっつけるの…んんHPH」","W"
+					ELSEIF RAND:2 == 0 
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%さんの体で…オナニーしちゃいますHPH」","W"
+					ELSE
+						CALL HPH_PRINT,@"「こ、こうすればっ…%CALLNAME:MASTER%さんも…気持ちよくなれますよね…HPH」","W"
+					ENDIF
+					PRINTFORMDW 妖夢はあなたに馬乗りになり、性器同士を擦り付け始めた…
+					TCVAR:23:次回カウンター = 52
+				ENDIF
+		ENDSELECT
+	ENDIF
+
+ELSEIF TALENT:セフレ || TALENT:愛欲
+	IF BASE:体力 < 800
+		PRINTDATAL
+			DATAFORM 「はあ…はあ…交代…？」
+			DATAFORM 「え…次は私…？」
+			DATAFORM 「そ、そろそろ限界…」
+		ENDDATA
+		RETURN 1
+	ELSE
+		SELECTCASE CFLAG:溜まってる度
+			;スッキリ
+			CASE IS < 100
+				IF RAND:3 == 0
+					PRINTFORML 「まだ満足出来ないんですか」
+					CALL HPH_PRINT,@"「仕方ないですね…私がシてあげないと…HPH」","W"
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「…散々イジってくれましたからね」
+					CALL HPH_PRINT,@"「お返ししてやりますHPH」","W"
+				ELSE
+					PRINTFORML 
+				ENDIF
+				RETURN 1
+			;ムラムラ
+			CASE IS  > 800
+				CALL HPH_PRINT,@"「えへ…HPH　私がしていいんですか…」","W"
+				CALL HPH_PRINT,@"「じゃあ、たっぷり…してあげますHPH」","W"
+			;普通
+			CASEELSE
+				PRINTFORMW 「次は私…ですか？」
+				CALL HPH_PRINT,@"「しょうがないですね…じゃあ、気持ちよくしてあげますHPH」","W"
+		ENDSELECT
+	ENDIF
+	;接触部位リセット
+	CALL TOUCH_RESET_M(23)
+	CALL TOUCH_RESET_T(23)
+
+ELSEIF TALENT:思慕
+	IF BASE:体力 < 800
+		PRINTDATAL
+			DATAFORM 「はあ…はあ…交代…？」
+			DATAFORM 「え…次は私…？」
+			DATAFORM 「そ、そろそろ限界…」
+		ENDDATA
+		RETURN 1
+	ELSE
+		SELECTCASE CFLAG:溜まってる度
+			;溜まってたら思慕でもやや積極的に
+			CASE IS  > 500
+				IF RAND:3 == 0 
+					PRINTFORMW 「…しょうがないですね」
+					PRINTFORMW 「%CALLNAME:MASTER%さんが言うから仕方なく…仕方なくです」
+				ELSEIF RAND:2 == 0 
+					PRINTFORMW 「このムズムズするの…全部%CALLNAME:MASTER%さんのせいなんですから」
+					PRINTFORMW 「責任取ってもらいます」
+				ELSE
+					PRINTFORMW 「いつもいつも好き放題イジられてるんですから」
+					PRINTFORMW 「お返しです」
+				ENDIF
+			;それ以外なら困惑気味に
+			CASEELSE
+				IF RAND:3 == 0
+					PRINTFORMW 「えぅ…私が…ですか！？」
+				ELSEIF RAND:2 == 0 
+					PRINTFORMW 「そ…そんな事言われても」
+				ELSE
+					PRINTFORMW 「こ…こうですか？」
+				ENDIF
+		ENDSELECT
+	ENDIF
+	;接触部位リセット
+	CALL TOUCH_RESET_M(23)
+	CALL TOUCH_RESET_T(23)
+
+;思慕未満
+ELSE
+	IF BASE:体力 < 800
+		PRINTDATAL
+			DATAFORM 「も…無理…」
+			DATAFORM 「もう…やめましょうよ…」
+			DATAFORM 「…」
+		ENDDATA
+		RETURN 1
+	ELSE
+		IF RAND:3 == 0
+			PRINTFORMW 「ええ…私がですか？」
+		ELSEIF RAND:2 == 0 
+			PRINTFORMW 「わからないですよ、私…」
+		ELSE
+			PRINTFORMW 「えぇ！？　わ　私が！？」
+		ENDIF
+	ENDIF
+	;接触部位リセット
+	CALL TOUCH_RESET_M(23)
+	CALL TOUCH_RESET_T(23)
+ENDIF
+WAIT
 RETURN 1

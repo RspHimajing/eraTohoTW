@@ -524,7 +524,2011 @@ ENDSELECT
 ;==================================================
 ;依頼口上・一般依頼05：特訓につきあって
 ;==================================================
-;巨大なので別ファイルに移行しました
+@M_KOJO_別人版_IRAI_5_K23(ROLE, SCENE, CLIENT_ID)
+#DIMS ROLE     ;キャラの立場、依頼者かそうでないか
+#DIMS SCENE    ;セリフの表示されるタイミング
+#DIM  CLIENT_ID;依頼者IDだけ抜き出したもの
+;--------------------------------------------------
+;RETURN 0 の部分は共通の口上が表示されます
+;依頼ごとの口上を表示する部分は RETURN 0 を RETURN 1 にしてください
+;--------------------------------------------------
+SELECTCASE SCENE
+CASE "依頼提示時"
+	PRINTFORML 「普段よりも実戦に近い鍛練がしたくなりまして」
+	PRINTFORMW 「是非とも%CALLNAME:MASTER%さんにお相手していただきたいです！」
+	RETURN 1
+CASE "依頼非受託時"
+	IF GROUPMATCH(TIME:5,5,9,13)
+		PRINTFORML 「うっ……確かにこの天気ですからね」
+		PRINTFORMW 「大人しく日を改めるとします……」
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかして既にご予定が？　でしたら別の日に出直してきます……」
+	ELSE
+		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご予定があるでしょうし……」
+	ENDIF
+	RETURN 1
+CASE "依頼受託時"
+	PRINTFORMW 「ありがとうございます！　では準備ができたら声をおかけ下さい」
+	RETURN 1
+CASE "依頼確認時"
+	
+	RETURN 0
+CASE "依頼破棄時"
+	IF TALENT:恋慕
+		PRINTFORMW 「え……も、もしかしてご都合が悪かったでしょうか？　でしたら別の機会に出直します……」
+	ELSE
+		PRINTFORMW 「え……そ、そうですよね、%CALLNAME:MASTER%さんにもご都合があるでしょうし……」
+	ENDIF
+	RETURN 1
+CASE "依頼実行直前"
+;○この依頼は依頼主がTARGETです
+;【◆口上】
+;【W ［あなた］は［彼女］と弾幕ごっこの特訓をした】
+;【▼そのまま下の口上へ】
+	;五回目以降
+	IF CFLAG:23:1509 >= 4
+	PRINTFORML 「それではよろしくお願いします！」
+	PRINTFORMDW 意気揚々と刀を構えた妖夢を前に、%CALLNAME:MASTER%は思う
+	PRINTFORML
+		IF CFLAG:23:1509 == 4
+			PRINTFORMDL “特別な”鍛練は一先ず思いつく限りの内容は試せたと言える
+			PRINTFORMDL 彼女もよくああまで付き合ってくれたと改めて感謝を抱かずにはいられない
+			PRINTFORMDW 今後同じ提案をするならば、暫くは復習を念頭に置いておくべきだろう
+			PRINTFORML
+		ELSE
+			PRINTFORMDL ここに至るまで幾度も目にしてきたある意味馴染み深い景色だ
+			PRINTFORMDW 今の彼女であればいずれの鍛練でも快諾してくれるだろう
+		ENDIF
+	PRINTFORMDW 目下のところは――
+	PRINTFORML
+		;屋外の場合、特定条件でキャンセル
+		IF OUTROOF(CFLAG:現在位置) && (GROUPMATCH(TIME:5,5,9,13) || DAY:2 == 4)
+			PRINTFORMDL ――待った
+			PRINTFORMDW そこで%CALLNAME:MASTER%は冷静さを取り戻した。少なくとも、こんな\@ DAY:2 == 4 ? 季節 # 天気 \@に試してみるべきではないと
+			PRINTFORML
+				IF GROUPMATCH(TIME:5,5,9,13)
+					PRINTFORMDL こうも気象が騒がしくてはナニかをじっくりと楽しむ余裕などあるのだろうか
+					PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+					PRINTFORML
+					PRINTFORML 「悪条件を苦にせぬ境地は悪条件の中でしか得られません！」
+					PRINTFORMW 「荒天で砥がれた太刀筋は何物にも乱されぬ筈です……！！」
+				ELSE
+					PRINTFORMDL 冬に屋外でいかがわしい提案を実行に移しても、拗らせるのは風邪だけだ
+					PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+					PRINTFORML
+					PRINTFORML 「なっ……その雪玉の山、いつの間に……ゆ、雪合戦？」
+					PRINTFORML 「ですから私がしたいのはあくまで――ひゃん！？」
+					PRINTFORMW 「や、やりましたね……そっちがその気なら私だって！」
+					ENDIF
+		ELSE
+			;選択肢
+			CALL ASK_YN("“特別な”鍛練を提案する","真面目に鍛練する")
+					SELECTCASE RESULT
+						;“特別な”鍛練を提案する
+						CASE 0
+							;フラグを1に
+							CFLAG:23:1508 = 1
+
+							PRINTFORMDL ――“特別な”鍛練をしよう
+							PRINTFORMDW 早速%CALLNAME:PLAYER%は妖夢へ一旦刀を下ろして欲しいと声をかけた
+							PRINTFORML
+							CALL HPH_PRINT,@"「あっ……承知しました……HPH」","L"
+							CALL HPH_PRINT,@"「……今日は何をなさいますか？HPH」","W"
+							PRINTFORML
+							PRINTFORMDL 刀を鞘に収めた妖夢が恍惚とした面持ちで歩み寄ってくる
+							PRINTFORMDW %CALLNAME:MASTER%の“合図”ですぐに意識を切り替えてくれたようだ
+							PRINTFORMDW 自らの一声で一人の少女を欲情させている状況自体がそそられるとはいえ、ここで満足してしまうには惜しい
+							PRINTFORML
+							PRINTFORMDW 肝心の内容は――
+							PRINTFORML
+								CALL ASK_M("忍耐力を鍛える",1,"刀の手入れを教わる",1,"尿意に抗う（要；利尿剤）",ITEM:利尿剤 > 0,"鞘について学ぶ",1,"やっぱり止める",1)
+									SELECTCASE RESULT
+										;忍耐力を鍛える(CFLAG:23:1509 == 5)
+										CASE 0
+											PRINTFORMW 「忍耐力？　……あっ、あ～……あの紙を咥える……」
+												;以前成功
+												IF CFLAG:23:1510 == 1
+													PRINTFORML 「以前はしっかり我慢できましたし、今回もそう易々とは崩れませんよ！　多分……」
+													PRINTFORMDW 手心があったとはいえあの愛撫を耐えきったのは確かに大したものだ。その後の乱れ様は反動だったのかもしれないが
+												ELSE
+													PRINTFORML 「……い、以前よりは我慢できるようになっている筈です！　多分……」
+													PRINTFORMDW 口振りからして自主練は怠っていなかったらしい、殊勝な心掛けだ。成果の程を見せてもらおう
+												ENDIF
+											PRINTFORML
+											PRINTFORMDL 何をしようか吟味しつつ歩を進める間に、%CALLNAME:MASTER%達は既に人目から離れた物陰への移動を終えていた
+											PRINTFORMDW 注意深く周囲を確認した妖夢は目配せを済ませると、僅かな逡巡も挟まずにスカートのホックに指を伸ばす――
+											PRINTFORML
+											PRINTFORMDW ……
+											PRINTFORMDL …
+											PRINTFORMW
+												SELECTCASE RAND:2
+													;成功
+													CASE 0
+														CALL HPH_PRINT,@"「っ……！HPH ぅ……あっ……ッ……んん～～！？HPH」","L"
+														PRINTFORML
+														PRINTFORMDW 撹拌される蜜壺が飛沫を散らし、晒された内腿を濡らす愛液が頻りに塗り替えられている
+														PRINTFORMDW もう間もなく目標の二分が経とうとしている頃合いだが、多少声を上げこそすれ未だ妖夢は瀬戸際で堪え続けていた
+														PRINTFORML
+														PRINTFORMDL 用いている指が一本のみとはいえ、初回と比すれば妖夢の進歩は目覚ましい
+														PRINTFORMDW 快感に抗うのではなく素直に享受し、顔の角度や微妙な身体の動きも駆使して紙片を維持しているのだ
+														PRINTFORMDW 巧い方法を編み出したものだと感心した%CALLNAME:MASTER%は、最後に強く膣内の上部を擦り上げつつ指を抜き去った
+														PRINTFORML
+														CALL HPH_PRINT,@"「～wﾍ√Vﾚー～～？！？HPH まっ、ぅ――んっ、んﾞんんんぅ～～！！HPHHPH」","W"
+														PRINTFORML
+														PRINTFORMDW ――時間だ
+														PRINTFORMDL 妖夢は一際大きく躰を震わせたものの、とうとう紙片は咥えられたままだった
+														PRINTFORMDW %CALLNAME:MASTER%が頷いたのを確認し、彼女は涎を吸って重くなった紙切れを口から離して深く息を吐き出す
+														PRINTFORML
+														PRINTFORMW 「けほっ、はあぁ……はあ、ふぅー……っ」
+														PRINTFORMW 「……こっ、今回の、鍛練は……成功、ですよね……？」
+														PRINTFORML
+														PRINTFORMDL そう評して間違いのない結果だ
+														PRINTFORMDW これなら次何処かに潜入する任が回ってきたとしても不慮の声を漏らす事はないだろう
+														PRINTFORML
+														PRINTFORMDL 首尾よく始められたので予定より時間は残っているが、片付けや身支度も考慮すれば余裕を持って然るべきだ
+														PRINTFORMDW 何より、彼女の嬌態で煽られいきり勃ってしまった怒張を静める猶予が欲しい
+														PRINTFORML
+														PRINTFORMDL 暫し間を置いて立ち上がった%CALLNAME:MASTER%は、妖夢がぼんやりとこちらを見詰めている事に気付いた
+														PRINTFORMDW 正確には、その視線は布地を押し上げ自己主張を強める股間へと注がれている
+														PRINTFORML
+														PRINTFORMW 「……%CALLNAME:MASTER%さん、僭越ながら一つお願いがありまして」
+														PRINTFORML
+														PRINTFORMDL 先程までの乱れ様が嘘の如く落ち着いた声色だ
+														PRINTFORMDW 怪訝に思う%CALLNAME:MASTER%を余所に、妖夢は下腹部に張り付いていた紙切れを摘まんで持ち上げて見せた
+														PRINTFORML
+														PRINTFORMW 「これほど過酷な鍛練をこなせたのですから……些細な、本当に些細で構いませんので」
+														PRINTFORML
+														PRINTFORMDL もう片方の五指が紙片を包み込むように握り、空いた二指が胸から躰をなぞるように緩慢に滑り落ちていく
+														PRINTFORMDW その動きが止まった後、しなやかな指先が示していたのは激しい愛撫でしとどに涎を滴らせる秘唇だった
+														PRINTFORML
+														CALL HPH_PRINT,@"「“ご褒美”を……いただけませんか？HPH」","W"
+														PRINTFORML
+														PRINTFORMDW ……
+														PRINTFORMDL …
+														PRINTFORMW
+															IF !CFLAG:アナル処女喪失記念日 && ABL:Ａ感覚 > 4 && RAND:2 == 0
+																SELECTCASE RAND:2
+																	CASE 0
+																		CALL HPH_PRINT,@"「～っ？！？HPH そ、そっちはちがっ――ぅあ、ああぁ！？HPH」","L"
+																		CALL HPH_PRINT,@"「おﾞっHPH おしりは……おぐぅ！？HPH そんなに目一杯はぁ、ひぎっ、ぃいいHPH」","W"
+																		CALL HPH_PRINT,@"「ああっ、ダメ……ばっ、バカにされちゃいますうﾞうううHPHHPH」","W"
+																	CASE 1
+																		CALL HPH_PRINT,@"「えっ！？　ぁ、%CALLNAME:MASTER%さんそこはっ――ぉおﾞお！？HPH」","L"
+																		CALL HPH_PRINT,@"「やば、ぁ……HPH そちらの際は、ぁHPH 一言いただけると、おおﾞぉ……HPH」","W"
+																		CALL HPH_PRINT,@"「か、感じすぎて変に……いいいぃHPH まって、まってぇええええHPHHPH」","W"
+																ENDSELECT
+																;妖夢側の経験はここで
+																EXP:[[妖夢]]:Ｖ経験 += 5
+																EXP:[[妖夢]]:Ａ経験 += 3
+																EXP:[[妖夢]]:Ｖ絶頂経験 += 5
+																EXP:[[妖夢]]:Ａ絶頂経験 += 9
+																EXP:[[妖夢]]:絶頂経験 += 9
+																EXP:[[妖夢]]:精液経験 += 18
+																EXP:[[妖夢]]:肛射経験 += 18
+																EXP:[[妖夢]]:Ａ性交経験 += 3
+																	IF BASE:MASTER:精力 >= 600
+																		CALL ADD_SAMEN_A([[妖夢]], 600)
+																	ELSE
+																		CALL ADD_SAMEN_A([[妖夢]], BASE:MASTER:精力)
+																	ENDIF
+															ELSE
+																CALL HPH_PRINT,@"「うあっ、ああﾞぁ！！HPH おぉ、ご、ごめんなさいいぃHPH こっちも、欲しくてっ、欲しくてえぇHPH」","L"
+																CALL HPH_PRINT,@"「んんうっ……！HPH 奥、すごっ、おﾞおHPH わ、私っ、もう――」","W"
+																CALL HPH_PRINT,@"「ぁ、ぐっ……ッ、んﾞんんんぅううHPHHPH」","W"
+																;妖夢の経験を追加
+																EXP:[[妖夢]]:Ｖ経験 += 8
+																EXP:[[妖夢]]:Ｖ絶頂経験 += 15
+																EXP:[[妖夢]]:絶頂経験 += 15
+																EXP:[[妖夢]]:精液経験 += 18
+																EXP:[[妖夢]]:膣射経験 += 18
+																EXP:[[妖夢]]:Ｖ性交経験 += 3
+																	IF BASE:MASTER:精力 >= 600
+																		CALL ADD_SAMEN_V([[妖夢]], 600)
+																	ELSE
+																		CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+																	ENDIF
+															ENDIF
+														;経験を追加
+														EXP:MASTER:清掃経験 += 3
+														EXP:MASTER:手淫経験 += 3
+														EXP:MASTER:Ｃ経験 += 3
+														EXP:MASTER:Ｃ絶頂経験 += 3
+														EXP:MASTER:絶頂経験 += 3
+														EXP:MASTER:射精経験 += 9
+														EXP:MASTER:挿入経験 += 3
+
+														CFLAG:[[妖夢]]:溜まってる度 = MAX(CFLAG:[[妖夢]]:溜まってる度 - 800, 0)
+														PALAM:[[妖夢]]:潤滑 += 10000
+
+														;成功フラグ
+														CFLAG:23:1510 = 1
+													;失敗
+													CASE 1
+														CALL HPH_PRINT,@"「ひあぁあっ、うﾞぁああああ！HPH  おﾞっ、おおおおぉHPH」","W"
+														CALL HPH_PRINT,@"「にっ、にほんはぁHPH 二本はむりっ、むりれすぅうﾞうううHPH」","L"
+														PRINTFORML
+														PRINTFORMDW 妖夢が咥えた紙を落としてしまうまでに十秒もかからなかった
+															;以前成功
+															IF CFLAG:23:1510 == 1
+																PRINTFORMDL 今回は始めから指を二本用いてみたものの、開発の進んだ膣内が齎す快感は彼女の許容をゆうに超えていたのだ
+															ELSE
+																PRINTFORMDL 手心無しでは結果は明白だったものの、彼女への期待は更なる指を秘唇へ挿し込むには十分な理由足りえたのだ
+															ENDIF
+														PRINTFORMDW その気になった%CALLNAME:MASTER%の指使いに堪えられるようになる日は未だ遠いと、改めて認めなければなるまい
+														PRINTFORML
+														CALL HPH_PRINT,@"「ぁあっ、だってぇええHPH こんなのっ、すごすぎてぇ、んんんっ！HPH ズルいぃ、ズルいですよぉおおHPH」","W"
+														PRINTFORML
+														PRINTFORMDL 一本で奥を責め、もう一本で手前を擽る
+														PRINTFORMDW 想定以上の反応を全身を使って返してくれる妖夢の従順さはなんとも愛おしい
+														PRINTFORML
+														PRINTFORMDL もう間もなく目標の二分が経とうとしている頃合いであり、幸運にも嬌声を聞きつけた人影は見当たらない
+														PRINTFORMDW 此度の挑戦を締め括るべく、%CALLNAME:MASTER%は最後に強く膣内の上部を擦り上げつつ指を抜き去った
+														PRINTFORML
+														CALL HPH_PRINT,@"「～wﾍ√V＼Λﾉﾚv～！？！？HPH しっ、ィ、ぐ――ぅあﾞああぁあああ！HPHHPH」","W"
+														PRINTFORML
+														PRINTFORMDW ――時間だ
+														PRINTFORMDL 一際激しく躰を震わせ潮を噴き出し、妖夢が大きく仰け反り頤を跳ね上げた
+														PRINTFORMDW やがて深い絶頂に伴う同等の余韻が四肢の先まで浸透し、心地好い虚脱感が時折肢体をびくりと痙攣させている
+														PRINTFORML
+														CALL HPH_PRINT,@"「……ぁ、え、へへぇ……HPH は、ひっ……もう、%TEXTR("ダメぇ/むりぃ/")%……HPH」","W"
+														PRINTFORML
+														PRINTFORMDL 言うまでもなく挑戦は失敗だ、しかし妖夢側に非があるとするのは酷だろう
+														PRINTFORMDW 興が乗りすぎてしまった点は反省しなければならない
+														PRINTFORML
+														PRINTFORMDL 首尾よく始められたので予定より時間は残っているが、片付けや身支度も考慮すれば余裕を持って然るべきだ
+														PRINTFORMDW 何より、彼女の嬌態で煽られいきり勃ってしまった怒張を静める猶予が欲しい
+														PRINTFORML
+														PRINTFORMDL 暫し間を置いて立ち上がった%CALLNAME:MASTER%は、妖夢がぼんやりとこちらを見詰めている事に気付いた
+														PRINTFORMDW 正確には、その視線は布地を押し上げ自己主張を強める股間へと注がれている
+														PRINTFORML
+														PRINTFORMW 「……%CALLNAME:MASTER%さん、僭越ながら一つお願いがありまして」
+														PRINTFORML
+														PRINTFORMDL 先程までの乱れ様が嘘の如く落ち着いた声色だ
+														PRINTFORMDW 怪訝に思う%CALLNAME:MASTER%を余所に、妖夢は下腹部に張り付いていた紙切れを摘まんで持ち上げて見せた
+														PRINTFORML
+														PRINTFORML 「今回の結果は偏に私の修行不足、不甲斐なさに恥じ入るばかりです……」
+														PRINTFORMW 「また二の轍を踏まない為にも、『失敗したらどうなるか』身体に思い知らせるべきだと……そう痛感するんです」
+														PRINTFORML
+														PRINTFORMDL もう片方の五指が紙片を包み込むように握り、空いた二指が胸から躰をなぞるように緩慢に滑り落ちていく
+														PRINTFORMDW その動きが止まった後、しなやかな指先が示していたのは激しい愛撫でしとどに涎を滴らせる秘唇だった
+														PRINTFORML
+														CALL HPH_PRINT,@"「“お仕置き”を……していただけませんか？HPH」","W"
+														PRINTFORML
+														PRINTFORMDW ……
+														PRINTFORMDL …
+														PRINTFORMW
+														CALL HPH_PRINT,@"「んぉ、おっ、あああぁ！HPH すっ、すごい、オシオキぃいいHPH」","L"
+														CALL HPH_PRINT,@"「はっ、ぁ、おﾞおぉHPH こんな使われ方、されたらっ……」","W"
+														CALL HPH_PRINT,@"「クセになっちゃいますぅううHPH ひいっ、うあﾞあああぁHPHHPH」","W"
+														;経験を追加
+														EXP:MASTER:清掃経験 += 3
+														EXP:MASTER:Ｃ経験 += 2
+														EXP:MASTER:Ｃ絶頂経験 += 2
+														EXP:MASTER:絶頂経験 += 2
+														EXP:MASTER:射精経験 += 6
+														EXP:MASTER:挿入経験 += 2
+
+														EXP:[[妖夢]]:Ｖ経験 += 2
+														EXP:[[妖夢]]:Ｖ絶頂経験 += 6
+														EXP:[[妖夢]]:絶頂経験 += 6
+														EXP:[[妖夢]]:精液経験 += 12
+														EXP:[[妖夢]]:膣射経験 += 12
+														EXP:[[妖夢]]:Ｖ性交経験 += 2
+														CFLAG:[[妖夢]]:溜まってる度 = MAX(CFLAG:[[妖夢]]:溜まってる度 - 600, 0)
+														PALAM:[[妖夢]]:潤滑 += 10000
+															IF BASE:MASTER:精力 >= 400
+																CALL ADD_SAMEN_V([[妖夢]], 400)
+															ELSE
+																CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+															ENDIF
+
+														;失敗フラグ
+														CFLAG:23:1510 = 0
+												ENDSELECT
+												;フラグを変更
+												CFLAG:23:1509 = 5
+
+										;刀の手入れを教わる(CFLAG:23:1509 == 6)
+										CASE 1
+											PRINTFORMW 「手入れ？　……あっ、あ～……%CALLNAME:MASTER%さんの……」
+											PRINTFORML 「“刀”にとって定期的な手入れは欠かせませんから、お望みであれば幾度でも手順はご説明させていただきますよ」
+											PRINTFORMDW 勿論真面目な心算もあるので、可能な限り妖夢の解説を聞き逃すつもりは無い。寧ろそこがこの鍛練の肝なのだろう
+											PRINTFORML
+											PRINTFORMDL 何をしようか吟味しつつ歩を進める間に、%CALLNAME:MASTER%達は既に人目から離れた物陰への移動を終えていた
+											PRINTFORMDW 注意深く周囲を確認した妖夢は目配せを済ませると、手頃な場所に凭れた%CALLNAME:MASTER%の前にゆっくりと跪く――
+											PRINTFORML
+											PRINTFORMDW ……
+											PRINTFORMDL …
+											PRINTFORMW
+											CALL HPH_PRINT,@"「んむ……じゅる、ぇろ……んぐ、っ、じゅるるる……っHPH」","L"
+											PRINTFORML
+											PRINTFORMDW 着衣を乱した見目麗しい少女が、%CALLNAME:MASTER%の股間に顔を埋め夢中で剛直を舐めしゃぶっていた
+											PRINTFORMDL これは決して姦淫に耽っている訳ではなく、既に一度妖夢手ずからの丹念な『手入れ』を終えた後である
+											PRINTFORMDW それでも未だ収まる気配の無い“刀”に対して自主的な『手入れ』を続けてくれているのだ
+											PRINTFORML
+											CALL HPH_PRINT,@"「っ……～～っ！HPH んっ、んん……じゅぽっ、ふぅー……れろ、ぐぷ……っHPH」","W"
+											PRINTFORML
+											PRINTFORMDL 耳に届く湿った音は奉仕から生じるものだけでなく、自らの秘裂へと伸ばした指が蜜を掻き出す淫音も混じり合う
+											PRINTFORMDW 彼女が眼前の怒張に尽くしつつも激しく己を慰める情景は酷く凄艶で、%CALLNAME:MASTER%の興奮は鎮まるどころか猛る一方だった
+											PRINTFORMDW そんな瀬戸際で熱心な愛撫に抗える筈もなく、再び鈴口から噴き出した濁流が少女の喉奥へと迸る
+											PRINTFORML
+											CALL HPH_PRINT,@"「！HPH っ……んぐ、んく……HPH ふぅー……じゅるる、ごく……っHPH」","L"
+											PRINTFORML
+											PRINTFORMDW 相当な量の精液が喉を鳴らして飲み下されていく
+											PRINTFORMDW 嚥下を終えた妖夢が惜しそうに口を離してなお、血管を浮かせた%CALLNAME:MASTER%の怒張は鎮まる兆しも見せていない
+											PRINTFORML
+											PRINTFORMDL とはいえこれはやはり鍛練、あまり欲心に傾いては本来の意図から乖離してしまう
+											PRINTFORMDW やや時間は残っているが、この辺りで切り上げておけば互いに余裕を持って身形を整えられる
+											PRINTFORML
+											PRINTFORMDL %CALLNAME:MASTER%がその旨を伝えようとすると、不意に頭を抱くように情痴に火照った両腕が首の後ろへ絡められる
+											PRINTFORMDW いつの間にか上体を起こし腿に跨っていた妖夢が、そのまま縋りつくように躰を擦り寄せてきた
+											PRINTFORML
+											PRINTFORMW 「……二回『手入れ』を施してもご満足いただけないとは、私の不手際に他なりません」
+											PRINTFORML
+											PRINTFORMDL 熱に浮かされた蒼眸が間近でこちらを見詰めている
+											PRINTFORMDW 口元を穢す子種のそれすら掻き消す甘い雌の体臭が、判断を終えた筈の理性を急速に薄めていく……
+											PRINTFORML
+											PRINTFORMW 「不問に付すなど指南役としても名折れ……汚名を雪ぐ機会をいただけませんか？」
+											PRINTFORML
+											PRINTFORMDW 互いの躰の僅かな合間を滑り落ちた指先は、最後に反り返った怒張を濡れそぼる花唇へと引き寄せるように宛がわれた
+											PRINTFORML
+											CALL HPH_PRINT,@"「……っHPH 丁度もう一つ、試していただきたい“鞘”があるんです……HPH」","W"
+											PRINTFORML
+											PRINTFORMDW ……
+											PRINTFORMDL …
+											PRINTFORMW
+											CALL HPH_PRINT,@"「ひっ、んんんぁあ！HPH あっ、ゎ、私もっ……ずっと、欲しかったんです、あっ、ああぁHPH」","L"
+											CALL HPH_PRINT,@"「は、あっ、うぅ……HPH っ……もう……HPH 今度は　ナカに――」","W"
+											CALL HPH_PRINT,@"「っ？！？HPH ふかっ、ぃ……イぃいいいHPHHPH」","W"
+											;経験を追加
+											EXP:MASTER:清掃経験 += 2
+											EXP:MASTER:Ｃ経験 += 3
+											EXP:MASTER:Ｃ絶頂経験 += 3
+											EXP:MASTER:絶頂経験 += 3
+											EXP:MASTER:射精経験 += 5
+											EXP:MASTER:挿入経験 += 1
+											BASE:MASTER:精力 = MAX(BASE:MASTER:精力 - 200, 0)
+
+											EXP:[[妖夢]]:Ｖ経験 += 1
+											EXP:[[妖夢]]:Ｍ経験 += 2
+											EXP:[[妖夢]]:手淫経験 += 4
+											EXP:[[妖夢]]:Ｖ絶頂経験 += 3
+											EXP:[[妖夢]]:絶頂経験 += 3
+											EXP:[[妖夢]]:精液経験 += 10
+											EXP:[[妖夢]]:精飲経験 += 4
+											EXP:[[妖夢]]:膣射経験 += 6
+											EXP:[[妖夢]]:口淫経験 += 2
+											EXP:[[妖夢]]:Ｖ性交経験 += 1
+											CFLAG:[[妖夢]]:溜まってる度 = MAX(CFLAG:[[妖夢]]:溜まってる度 - 500, 0)
+											PALAM:[[妖夢]]:潤滑 += 10000
+												IF BASE:MASTER:精力 >= 200
+													CALL ADD_SAMEN_V([[妖夢]], 200)
+												ELSE
+													CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+												ENDIF
+
+											;フラグを変更
+											CFLAG:23:1509 = 6
+
+										;尿意に抗う（要；利尿剤）　(CFLAG:23:1509 = 7)
+										CASE 2
+											PRINTFORMW 「えﾞっ、尿意……？　……あっ、あ～……どこまで我慢できるかの……」
+												;前回成功
+												IF CFLAG:23:1511 == 1
+													PRINTFORML 「……い、以前は勢いで、ちょっと……おかしな事をしてしまいましたが、妙な気さえ起こさなければ盤石の筈です！」
+													PRINTFORMW 「やはり失敗した時に何らかの罰があると考えた方が、心身共に引き締まると申しますか……」
+													PRINTFORML
+													PRINTFORMDW 確かに順当にいけばあれは手堅い成功だった。その意識が妙な方向に作用した結果、逆効果になってしまった訳だが
+												ELSE
+													PRINTFORML 「……し、失敗したままでは鍛練としてもどうかと思いますし……雪辱は果たしておかなければなりませんか」
+													PRINTFORMW 「もしまた仕損じてしまったら、何らかの罰があるくらいの気概で臨むべきですよね……」
+													PRINTFORML
+													PRINTFORMDW 以前得た教訓さえ忘れなければ無謀な挑戦ではない筈だ。調子に乗ってこなす内容を増やさない限りは
+												ENDIF
+											PRINTFORML
+											PRINTFORMDL 何をしようか吟味しつつ歩を進める間に、%CALLNAME:MASTER%達は既に人目から離れた物陰への移動を終えていた
+											PRINTFORMDW 注意深く周囲を確認した妖夢から目配せを受けた%CALLNAME:MASTER%は、取り出した謹製の錠剤を彼女へと差し出す――
+											CALL LOST_ITEM("利尿剤", 1, 2)
+											PRINTFORML
+											PRINTFORMDW ……
+											PRINTFORMDL …
+											PRINTFORMW
+												SELECTCASE RAND:2
+													;成功
+													CASE 0
+														PRINTFORML 「――四十！　……四十一……四十二……」
+														PRINTFORML
+														PRINTFORMDW 竹刀の切先が鋭く空を斬り、軽快に回数を重ねていく
+														PRINTFORMDL ここまで準備運動、走り込みと続けざまにこなしてきた妖夢は、順調に素振り五十回の目標に近づきつつあった
+														PRINTFORMDW あれほど強力な利尿剤を服用した上でも目立った焦燥は感じられず、傍目にはかなり余裕があるようにさえ思える
+														PRINTFORML
+														PRINTFORMW 「四十五……四十六……っ」
+														PRINTFORML
+														PRINTFORMDL 足元がやや忙しない点を除けば、彼女の様子は普通に鍛練している時と変わらないとさえ言えるだろう
+														PRINTFORMDW この調子なら最後まで気を揉まずに済みそうである
+														PRINTFORML
+														PRINTFORMW 「四十九……五十！　……ふぅ」
+														PRINTFORML
+														PRINTFORMDL 彼女が構えを解いたのを見た%CALLNAME:MASTER%はすぐに隣へと距離を詰める
+														PRINTFORMDW 労いや状態の確認などかけたい言葉は様々だが、そういった諸々は先ず花を摘んでもらってからだ
+														PRINTFORML
+														PRINTFORMW 「…………」
+														PRINTFORML
+														PRINTFORMDL %CALLNAME:MASTER%が撤収を提案するも、何故か妖夢は俯いたまま足を動かそうとしなかった
+														PRINTFORMDW どこか体調が優れないのか、もしくは実際は動くのが危険なほど催していたのかもしれない……
+														PRINTFORML
+														PRINTFORMW 「――あはっ」
+														PRINTFORML
+														PRINTFORMDW 俄かに妖夢が笑った
+														PRINTFORMDL 怪訝に思った%CALLNAME:MASTER%が面持ちを覗き込もうと視線を移す過程で、ふと違和感に気付く
+														PRINTFORMDW スカートから伸びる脚の内側を伝い、何かが相応の勢いで流れ落ちてきている
+														PRINTFORML
+														PRINTFORMDL ……既視感のある光景だ
+														PRINTFORMDW だが真っ先に想起した場面とは違い、妖夢は全く取り乱す様子が無く至って落ち着き払っている
+														PRINTFORML
+														PRINTFORMW 「だって、我慢できてしまったら……」
+														PRINTFORML
+														PRINTFORMDL 雰囲気から疑念を察したのか、ゆらりと顔を上げた妖夢が妖しく微笑む
+														PRINTFORMDW その間にも内腿を伝い落ちる流れは彼女の足元を濡らしており、最早受忍する気が無い内心を明確に示していた
+														PRINTFORML
+														PRINTFORMDW 裾を摘まんだ指先がスカートを緩やかにたくし上げ、多分に水気を滴らせるその中身を惜しみなく晒す――
+														PRINTFORML
+														CALL HPH_PRINT,@"「“お仕置き”していただけないじゃないですかHPH」","W"
+														PRINTFORML
+														PRINTFORMDW ……
+														PRINTFORMDL …
+														PRINTFORMW
+															IF !CFLAG:アナル処女喪失記念日 && ABL:Ａ感覚 > 4 && RAND:2 == 0
+																SELECTCASE RAND:2
+																	CASE 0
+																		CALL HPH_PRINT,@"「～っ？！？HPH そ、そっちはちがっ――ぅあ、ああぁ！？HPH」","L"
+																		CALL HPH_PRINT,@"「おﾞっHPH おしりは……おぐぅ！？HPH そんなに目一杯はぁ、ひぎっ、ぃいいHPH」","W"
+																		CALL HPH_PRINT,@"「ああっ、ダメ……ばっ、バカにされちゃいますうﾞうううHPHHPH」","W"
+																	CASE 1
+																		CALL HPH_PRINT,@"「えっ！？　ぁ、%CALLNAME:MASTER%さんそこはっ――ぉおﾞお！？HPH」","L"
+																		CALL HPH_PRINT,@"「やば、ぁ……HPH そちらの際は、ぁHPH 一言いただけると、おおﾞぉ……HPH」","W"
+																		CALL HPH_PRINT,@"「か、感じすぎて変に……いいいぃHPH まって、まってぇええええHPHHPH」","W"
+																ENDSELECT
+																;妖夢の経験を追加
+																EXP:[[妖夢]]:Ａ経験 += 3
+																EXP:[[妖夢]]:Ａ絶頂経験 += 9
+																EXP:[[妖夢]]:絶頂経験 += 9
+																EXP:[[妖夢]]:精液経験 += 18
+																EXP:[[妖夢]]:肛射経験 += 18
+																EXP:[[妖夢]]:Ａ性交経験 += 3
+																	IF BASE:MASTER:精力 >= 600
+																		CALL ADD_SAMEN_A([[妖夢]], 600)
+																	ELSE
+																		CALL ADD_SAMEN_A([[妖夢]], BASE:MASTER:精力)
+																	ENDIF
+															ELSE
+																CALL HPH_PRINT,@"「おぎ、ぃいいっHPH なっ、生意気言って、ごめんなさいぃい！HPH」","L"
+																CALL HPH_PRINT,@"「っ、～～！？HPH やばッ、うﾞ……こんなにナマイキっ、させられたら――」","W"
+																CALL HPH_PRINT,@"「んんんんぅHPH またおしっこでちゃううううHPHHPH」","W"
+																;妖夢の経験を追加
+																EXP:[[妖夢]]:Ｖ経験 += 3
+																EXP:[[妖夢]]:Ｖ絶頂経験 += 9
+																EXP:[[妖夢]]:絶頂経験 += 9
+																EXP:[[妖夢]]:精液経験 += 18
+																EXP:[[妖夢]]:膣射経験 += 18
+																EXP:[[妖夢]]:Ｖ性交経験 += 3
+																	IF BASE:MASTER:精力 >= 600
+																		CALL ADD_SAMEN_V([[妖夢]], 600)
+																	ELSE
+																		CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+																	ENDIF
+															ENDIF
+														;経験を追加
+														EXP:MASTER:清掃経験 += 2
+														EXP:MASTER:Ｃ経験 += 3
+														EXP:MASTER:Ｃ絶頂経験 += 3
+														EXP:MASTER:絶頂経験 += 3
+														EXP:MASTER:射精経験 += 9
+														EXP:MASTER:挿入経験 += 3
+
+														EXP:[[妖夢]]:放尿経験 += 8
+														CFLAG:[[妖夢]]:溜まってる度 = MAX(CFLAG:[[妖夢]]:溜まってる度 - 800, 0)
+														PALAM:[[妖夢]]:潤滑 += 10000
+
+														;成功フラグ
+														CFLAG:23:1511 = 1
+													;失敗
+													CASE 1
+														PRINTFORML 「――ぐ、ううぅ…………きゅうじゅう、さん……ッ！」
+														PRINTFORML
+														PRINTFORMDW 竹刀の切先が鋭く空を斬り、重々しく回数を重ねていく
+														PRINTFORMDL 準備運動、走り込みと順調にこなしてきた妖夢だったが、不穏な兆しが見えたのは素振りを始めようとした際だった
+														PRINTFORMDW その段階では余裕があった彼女は、目標を五十から倍の百回にしたいと持ちかけてきたのだ
+														PRINTFORML
+														PRINTFORMW 「きゅうじゅう、ごぉッ……きゅうじゅう、ろく……！！」
+														PRINTFORML
+														PRINTFORMDL 渋々%CALLNAME:MASTER%が了承した結果が、この一振り一振りに細心の注意を払う妖夢の姿である
+														PRINTFORMDW 薄らと予測できた事態とはいえ、彼女の意気込みを信じたい心理は確かにあったのだ
+														PRINTFORML
+														PRINTFORMW 「きゅうじゅう、はち……っ……きゅじゅうぅ、きゅう……ッ！！」
+														PRINTFORML
+														PRINTFORMDL あの表情、太刀筋、身体の震え具合。あと一回竹刀を振れば間違いなく決壊する
+														PRINTFORMDW 最早潮時と行動を開始すべく足を上げようとした直後、
+														PRINTFORML
+														PRINTFORML 「っ！　ま、待ってください！！」
+														PRINTFORML
+														PRINTFORMDW それを察した妖夢の鋭い一声が%CALLNAME:MASTER%の思考を一瞬だけ縫い留めた
+														PRINTFORML
+														PRINTFORMW 「あといっか――――」
+														PRINTFORML
+														PRINTFORMDL そしてその一瞬は互いにとってあまりにも致命的だった
+														PRINTFORMDW 極限に迫る状態で刹那であろうと意識を別に割けばどうなるか、既に実証済みではないか
+														PRINTFORML
+														PRINTFORMW 「あ、ああぁ……や、やだ……そんなぁ……」
+														PRINTFORML
+														PRINTFORMDL 先程とは別の要因でぶるりと身体を震わせ、妖夢がその場に崩れ落ちる
+														PRINTFORMDW 気を取り直した%CALLNAME:MASTER%はへたり込んでしまった彼女の傍へと駆け寄った
+														PRINTFORML
+														PRINTFORMDL 慰めや謝罪などかけたい言葉は様々だが、そういった諸々は成すべきを成した後だ
+														PRINTFORMDW 時間を止め片付けに入ろうとしたその瞬間、不意にゆらりと上げられた掌が%CALLNAME:MASTER%の足を掴む
+														PRINTFORML
+														PRINTFORMW 「……今回も、失敗してしまいました。同じ失態を、何度も」
+														PRINTFORML
+														PRINTFORMDW 俯いている妖夢の面持ちは窺えないものの、状況にそぐわぬ静かに凪いだ声色だった
+														PRINTFORMDL またもや絶妙な折の悪さである。こうも重なると勘付いているのではないか多少危惧せざるを得ない
+														PRINTFORMDW %CALLNAME:MASTER%の懸念を知ってか知らずか、次に彼女が呟いたのは能力への言及ではなかった
+														PRINTFORML
+														PRINTFORMW 「これは%CALLNAME:MASTER%さんに甘え、弛んでいる証左に違いありません……ですので」
+														PRINTFORML
+														PRINTFORMDW 欲情に染められた可憐な眉目がこちらを仰ぎ、色欲を湛える媚びた眼が理性に曇った本能を覗き込む――
+														PRINTFORML
+														CALL HPH_PRINT,@"「「粗相の癖がついて\@ TALENT:おもらし癖 ? しまった私に # しまう前に \@、どうか厳しい“お仕置き”を……HPH」」","W"
+														PRINTFORML
+														PRINTFORMDW ……
+														PRINTFORMDL …
+														PRINTFORMW
+														CALL HPH_PRINT,@"「イっ……～～ッ！！HPH な、なんてっ、ひどい……おおぉHPH オシオキぃいHPH」","L"
+														CALL HPH_PRINT,@"「あﾞっ、あぁHPH すごッ、おﾞ……さっき、あんなに出したのにっ――」","W"
+														CALL HPH_PRINT,@"「突かれるたびに、またっ……とっ、とまんないいぃHPHHPH」","W"
+														;経験を追加
+														EXP:MASTER:清掃経験 += 2
+														EXP:MASTER:Ｃ経験 += 2
+														EXP:MASTER:Ｃ絶頂経験 += 2
+														EXP:MASTER:絶頂経験 += 2
+														EXP:MASTER:射精経験 += 6
+														EXP:MASTER:挿入経験 += 2
+
+														EXP:[[妖夢]]:清掃経験 += 2
+														EXP:[[妖夢]]:放尿経験 += 6
+														EXP:[[妖夢]]:Ｖ経験 += 2
+														EXP:[[妖夢]]:Ｖ絶頂経験 += 6
+														EXP:[[妖夢]]:絶頂経験 += 6
+														EXP:[[妖夢]]:精液経験 += 12
+														EXP:[[妖夢]]:膣射経験 += 12
+														EXP:[[妖夢]]:Ｖ性交経験 += 2
+														CFLAG:[[妖夢]]:溜まってる度 = MAX(CFLAG:[[妖夢]]:溜まってる度 - 500, 0)
+														PALAM:[[妖夢]]:潤滑 += 10000
+															IF BASE:MASTER:精力 >= 400
+																CALL ADD_SAMEN_V([[妖夢]], 400)
+															ELSE
+																CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+															ENDIF
+
+														;失敗フラグ
+														CFLAG:23:1511 = 0
+												ENDSELECT
+												;フラグを変更
+												CFLAG:23:1509 = 7
+
+										;鞘について学ぶ(CFLAG:23:1509 = 8)
+										CASE 3
+											PRINTFORMW 「鞘？　……あっ、あ～……直接収めていただく……」
+											PRINTFORML 「不意の鞘走りや鞘鳴りがないか確かめておくのは大切ですから、検めていただくべきですよね……」
+											PRINTFORMDW ここまで勝手を知った彼女はもう紛れもない愛用の“鞘”なのだ。万全を保つ義務は当然である
+											PRINTFORML
+											PRINTFORMDL 何をしようか吟味しつつ歩を進める間に、%CALLNAME:MASTER%達は既に人目から離れた物陰への移動を終えていた
+											PRINTFORMDW 注意深く周囲を確認した妖夢は%CALLNAME:MASTER%へ目配せを済ませると、僅かな逡巡も挟まずにスカートの中へと指を這わせる――
+											PRINTFORML
+											PRINTFORMDW ……
+											PRINTFORMDL …
+											PRINTFORMW
+											CALL HPH_PRINT,@"「んんっ、ぁ、ああっHPH 深くまで、届いてぇ……HPH」","L"
+											PRINTFORML
+											PRINTFORMDW 血管を浮かせて反り返る怒張が既に準備を終えていたへ濡襞と沈んでいく
+											PRINTFORMDW %CALLNAME:MASTER%に何を言われるでもなく妖夢は自ら貫かれやすいよう背を向け、躊躇いなく秘唇を突き出していた
+											PRINTFORML
+											CALL HPH_PRINT,@"「イっHPH いかがでしょうかっ、私のナカは……？HPH」","L"
+											CALL HPH_PRINT,@"「%CALLNAME:MASTER%さんの“刀”に、うぁHPH 相応しい“鞘”で、いられていますか、ぁああHPH」","W"
+											PRINTFORML
+											PRINTFORMDW 締りは\@ ABL:膣 >= 5 ? 抜群に良く # 程よく \@、ぬかるんだ肉道が襞を波立たせて怒張を慰撫し続けている
+												IF ABL:膣 >= 5
+													PRINTFORMDL 完全に馴染んだ膣内が動きに合わせてカタチを変え、より快適に使われる為の献身を厭わない
+													PRINTFORMDW ……これは間違いなく%CALLNAME:MASTER%が用いるべく誂えられた“鞘”だ。肌身離さず持ち歩きたいほどに秀逸な
+												ELSE
+													PRINTFORMDL より明確にカタチを刻もうとする膣内からの奉仕は絶えず、より快適に使われる為の献身を厭わない
+													PRINTFORMDW その直向きさも含め、これは%CALLNAME:MASTER%が用いるべき“鞘”だ。常に隣においておきたいと思えるほどに
+												ENDIF
+											PRINTFORMDL
+											CALL HPH_PRINT,@"「はあぁっHPH そう仰っていただけるのが、この上なく……っHPH」","L"
+											CALL HPH_PRINT,@"「今の私は、っHPH %CALLNAME:MASTER%さんの物ですから……んんぅうHPH 存分に、使ってぇえHPH」","W"
+											PRINTFORML
+											PRINTFORMDL 随喜にわななく淫筒が強く収縮し、張り詰めた剛直を更に奥へと導こうとしている
+											PRINTFORMDW 正確な査定を行おうと神経を集中させていた事が仇となり、%CALLNAME:MASTER%の抱える射精感は既に限界間近だった
+											PRINTFORMDW %CALLNAME:MASTER%の脳細胞は最早、熱された媚肉で猛り狂う奔流を扱き出す以外の思考を放棄していた
+											PRINTFORML
+											CALL HPH_PRINT,@"「おﾞっ、ぅああHPH うれしっ、ぃいHPH そ、そのままっ、奥で……！HPH」","W"
+											PRINTFORML
+											PRINTFORMDL 四肢で躰を支えていても、妖夢は膣肉を用いてギリギリと%CALLNAME:MASTER%にしがみ付いてくる
+											PRINTFORMDW 際限を忘れたかのように激しくなる抽挿の果てに、%CALLNAME:MASTER%は最奥まで怒張を捻じ込み膨らみ切った欲念をぶち撒けた
+											PRINTFORML
+											CALL HPH_PRINT,@"「はっ、ひあぁHPH 私も、いっしょにっ、ィ――あ、ああああぁHPHHHPH」","W"
+											PRINTFORML
+											PRINTFORMDL 大きく背を跳ねさせて妖夢が%CALLNAME:MASTER%とほぼ同時に絶頂を迎えた
+											PRINTFORMDW 無防備に開け放たれた子宮口が鈴口へ吸い付き、脈打ちながら吐き出される子種が直接胎の中へずっしりと溜まっていく
+											PRINTFORML
+											CALL HPH_PRINT,@"「あ、はあぁ……っHPH この熱さが、んっ……ずっと忘れられないんです……HPH」","W"
+											PRINTFORML
+											PRINTFORMDL 己に注がれた情欲の塊から伝わる熱に少女が恍惚と声を震わせる
+											PRINTFORMDW %CALLNAME:MASTER%としても睾丸の奥底から迸るような甚く満足のいく射精だった。普段とは異なる状況が快楽を際立たせるのだろうか
+											PRINTFORML
+											PRINTFORMDW 互いの荒い呼吸で空間が充ちる中、先に動きを起こしたのは妖夢の方だった
+											PRINTFORMDL 繋がったまま肩越しに向けられた、媚びた視線が%CALLNAME:MASTER%を捉える
+											PRINTFORMDW 瞳に籠められた澄んだ色情と、未だ怒張を放すまいとする膣肉の抱擁が、早くもナニを欲しているかを訴えかけてきていた
+											PRINTFORML
+											PRINTFORMW 「……だから、少しでも長く感じていたくて」
+											CALL HPH_PRINT,@"「%CALLNAME:MASTER%さん、どうかもう一度……HPH」","W"
+											;経験を追加
+											EXP:MASTER:清掃経験 += 2
+											EXP:MASTER:Ｃ経験 += 5
+											EXP:MASTER:Ｃ絶頂経験 += 5
+											EXP:MASTER:絶頂経験 += 5
+											EXP:MASTER:射精経験 += 15
+											EXP:MASTER:挿入経験 += 5
+
+											EXP:[[妖夢]]:清掃経験 += 2
+											EXP:[[妖夢]]:Ｖ経験 += 5
+											EXP:[[妖夢]]:Ｖ絶頂経験 += 15
+											EXP:[[妖夢]]:絶頂経験 += 15
+											EXP:[[妖夢]]:精液経験 += 30
+											EXP:[[妖夢]]:膣射経験 += 30
+											EXP:[[妖夢]]:Ｖ性交経験 += 5
+											CFLAG:[[妖夢]]:溜まってる度 = 0
+											PALAM:[[妖夢]]:潤滑 += 10000
+												IF BASE:MASTER:精力 >= 1000
+													CALL ADD_SAMEN_V([[妖夢]], 1000)
+												ELSE
+													CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+												ENDIF
+
+											;フラグを変更
+											CFLAG:23:1509 = 8
+
+										;やっぱり止める(CFLAG:23:1509 = 9)
+										CASE 4
+											PRINTFORMW 「…………んん？」
+											PRINTFORML 「……えぇ！？　こ、ここまで来てやめちゃうんですか……！？」
+											PRINTFORML
+											PRINTFORMDW 何をしようか吟味しつつ移動している間に煩悩が萎んでしまった
+											PRINTFORMDL 妖夢には悪いが、やはり信用を以て依頼された内容とは真面目にこなしてこそではないだろうか
+												IF CFLAG:[[妖夢]]:溜まってる度 >= 800
+													PRINTFORMDW %CALLNAME:MASTER%が彼女と普通に模擬戦をすべく、踵を返そうとした時だった
+													PRINTFORML
+													PRINTFORMW 「――ダメですよ、%CALLNAME:MASTER%さん」
+													PRINTFORML
+													PRINTFORMDL 気付けば、%CALLNAME:MASTER%は軽く尻餅を搗く程度の力加減で押し倒されていた
+													PRINTFORMDW ゆっくりと馬乗りになってきた妖夢の煌々と灯る『紅い』瞳がこちらを覗き込んでいる……
+													PRINTFORML
+													PRINTFORMW 「私、もうその気になってしまっているんです」
+													PRINTFORML
+													PRINTFORMDL 決して強く拘束されている訳ではないというのに、
+													PRINTFORMDW %CALLNAME:MASTER%はその紅い瞳に射抜かれたかの如く起き上がる事もできずにいた
+													PRINTFORMDW 明らかに様子の異なる妖夢が、自らの首元を飾るリボンタイに指をかけ手際よく解き始める
+													PRINTFORML
+													PRINTFORML 「……ここで止めるなんてご無体、とても耐えられません」
+													PRINTFORML
+													PRINTFORMDW 服越しに陰茎へ擦り付けられている秘所は既にぐしょぐしょに湿っている
+													PRINTFORMDW 瞬く間に上着をはだけ終えた彼女は次に%CALLNAME:MASTER%の服へと手を伸ばした
+													PRINTFORML
+														;二回目以降
+														IF CFLAG:23:1512 >= 1
+															PRINTFORML 「前にもこんな事がありましたよね……私が我慢できなくなると、失念されていたんですか？」
+															PRINTFORMW 「それとも……期待されていたんですか？　こうなる事を……ふふっ」
+															PRINTFORML
+															PRINTFORMDL 彼女の微かな笑声が耳孔の中で反響する
+															PRINTFORMDW 妖夢の指摘通り、%CALLNAME:MASTER%は自身がどこかで現状を望んでいたのだろうと他人事のように内観していた
+															PRINTFORML
+															PRINTFORML 「もしそうなのでしたら、乗られて好き放題されたい気分だったと受け取らせていただきますよ」
+															PRINTFORMW 「そういった趣向をなんというんでしたっけ……被虐嗜好？　それともマゾ？」
+															PRINTFORMW 「……まあ、そんな些末はどうだっていいですよね」
+															PRINTFORML
+															PRINTFORMDL 嫋やかな指先になぞられた、口元に描く弧が更に深まる
+															PRINTFORMDW 静かに%CALLNAME:MASTER%の胸へとしな垂れかかる少女がそのまま耳朶へと唇を添えた
+															PRINTFORML
+															PRINTFORMW 「私をこんなにしてしまった%CALLNAME:MASTER%さんが、私以上のヘンタイでない筈がないんですから」
+															PRINTFORML
+															PRINTFORMDL 糖蜜のような声音と吐息が脳を巡る血流さえも下半身へと追い立てる
+															PRINTFORMDW 感じている興奮以上の硬度と化した怒張が秘裂に触れ、妖夢が小さな嬌声と共に身を震わせた
+															PRINTFORMDW 滾る情念そのものを彷彿させるほどに熱い息を吐き出し、惜しみなく時間をかけて肢体を摺り寄せつつ彼女が上体を起こす
+															PRINTFORML
+															CALL HPH_PRINT,@"「……似た者同士、余計な全てを忘れて愛し合いましょう？HPH」","W"
+															PRINTFORML
+															PRINTFORMDL ……語弊がある。これから%CALLNAME:MASTER%は愛されるのだ
+															PRINTFORMDW 己が望んだ帰趨ならば、責任を持ってこの時間を楽しまねばなるまい
+														;初回
+														ELSE
+															PRINTFORMW 「元を糺せば、私がこんなになってしまったのは%CALLNAME:MASTER%さんの所為なのですから」
+															PRINTFORMW 「責任は取っていただかないと……一緒に気持ち良くなりましょう？」
+															PRINTFORML
+															PRINTFORMDL ここまで至って%CALLNAME:MASTER%は漸く、この場において自らが被捕食者の立場に置かれている現状を悟った
+															PRINTFORMDW 露わにされた胸板へ指先を這わせる妖夢の目付きは得物を値踏みするそれであり、平時の自制心が欠片も介在しない獰猛さを宿している
+															PRINTFORML
+															PRINTFORMDL “合図”で欲求不満が限界に達した上、半ばお預けを食らいそうになった事が引金となり、一時的に枷が外れてしまったのだと推すべきだろう
+															PRINTFORMDW すぐには到底不可能だろうが、ある程度解消して冷静になった後ならば説得して切り上げさせられるかもしれない
+															PRINTFORML
+															PRINTFORMDW だが、あえてそんな選択をする必要などあるのだろうか？
+															PRINTFORML
+															PRINTFORMW 「んっ……んぷ、じゅぷ……れる、んん、じゅる……っ」
+															PRINTFORML
+															PRINTFORMDL 口内に挿し入れられた舌が絡み合い、呼吸すら忘れるほど官能的な口付けに曝される
+															PRINTFORMDW %CALLNAME:MASTER%へ跨り我欲のままに振る舞う少女は只管に妖美で、放逸に弄されようと枯れるまで彼女に魅せられたままでいられるに違いない
+															PRINTFORMDW ……いずれにせよ
+															PRINTFORML
+															CALL HPH_PRINT,@"「ぷぁ……どうか、私にお任せ下さい。きっとご満足いただける筈ですHPH」","W"
+															PRINTFORML
+															PRINTFORMDL 貪られる餌になるにしろ、鞘に喰われる刀になるしろ、
+															PRINTFORMDW 自らの選択が招いた帰趨に収集を付けなければなるまい
+														ENDIF
+													PRINTFORML
+													PRINTFORMDW ……
+													PRINTFORMDL …
+													PRINTFORMW
+													CALL HPH_PRINT,@"「ふあ、あっ……大きく……ぁ……ソトになんてっ、出させませんから……HPH」","W"
+													CALL HPH_PRINT,@"「んっ、んんぅう……！HPH あぁ……すごい勢い、それに熱い……HPH」","L"
+													CALL HPH_PRINT,@"「はあ、はあ……ふうぅ……」","W"
+													CALL HPH_PRINT,@"「……まだ、できますよね？」","W"
+													PRINTFORML
+													PRINTFORMDW ……
+													PRINTFORMDL …
+													PRINTFORMW
+														IF BASE:MASTER:精力 >= 600
+															CALL HPH_PRINT,@"「あはっHPH これで何回目でしたっけ？　お腹が少し膨らんでしまうくらい出していただけるなんて……HPH」","L" 
+															PRINTFORM 「それに
+														ELSE
+															CALL HPH_PRINT,@"「あはっHPH これで何回目でしたっけ？　こちらは少しお疲れになられてしまっているようですね……」","L"
+															PRINTFORM 「でも
+														ENDIF
+													PRINTFORMW ……ナカでまた硬くなっているのが、分かりますから」
+													PRINTFORMW 「……まだ、できますよね？」
+													PRINTFORML
+													PRINTFORMDW ……
+													PRINTFORMDL …
+													PRINTFORMW
+													CALL HPH_PRINT,@"「あ、はっ……HPH はぁー……はあぁHPH」","W"
+													CALL HPH_PRINT,@"「素敵でしたよ、%CALLNAME:MASTER%さん……HPH」","W"
+													PRINTFORML
+													PRINTFORMDW 搾り尽くされた
+													PRINTFORML
+													PRINTFORMDW 周囲に充満する凄まじい性臭は、この場で妖夢がどれほど淫靡に乱れていたかを言葉以上に如実に語っている
+													PRINTFORMDL 幾度もの射精で流石に硬度を保てなくなった男根が自ずと媚肉の拘束から抜け出し、
+													PRINTFORMD ぽっかり開いた膣口からは
+														IF BASE:MASTER:精力 >= 1200
+															PRINTFORMDW 限界以上まで注ぎ込まれた白濁が逆流しドロドロと溢れ出していた
+														ELSEIF BASE:MASTER:精力 >= 600
+															PRINTFORMDW 概ねが満たされるまで注がれた白濁がドロドロと溢れ出していた
+														ELSE
+															PRINTFORMDW 陰嚢から引き摺り出された白濁が流れ出していた
+														ENDIF
+													PRINTFORML
+													PRINTFORMDL %CALLNAME:MASTER%も陶然と躰を寄り添わせる妖夢も、互いの粘液に塗れていない部位を探す方が困難な有様だった
+													PRINTFORMDW 途中で布は邪魔と早々に全裸にされていたのは不幸中の幸いだったと言えよう
+													PRINTFORMDW 因みに妖夢は%CALLNAME:MASTER%が剥かれるより先に服を脱ぎ捨てていた
+													PRINTFORML
+													CALL HPH_PRINT,@"「私は、充分に満足させていただけました……HPH %CALLNAME:MASTER%さんは――」","L"
+													PRINTFORMW 「…………」
+													PRINTFORMW 「……ぅ、ん？　あれ、私……」
+													PRINTFORML
+													PRINTFORMDL 見れば何度か瞬きを経た妖夢の瞳は澄んだ蒼色に戻っている
+													PRINTFORMDW 内に渦巻いていた欲求不満が解消され、冷静さを取り戻してくれたようだ
+													PRINTFORMDW 顔色も段々蒼褪めてきているのは恐らく気のせいではない
+													PRINTFORML
+													PRINTFORMW 「ぁ……ああぁ！？　私、\@ CFLAG:23:1512 >= 1 ? また # なんて \@ご無礼を……！！」
+													PRINTFORMW 「ま、周りも身体も凄い事に……%CALLNAME:MASTER%さん、大丈夫ですか！？」
+													PRINTFORML
+													PRINTFORMDW 跳ね起きた妖夢が即座に仰向けの%CALLNAME:MASTER%の上から飛び退いた
+													PRINTFORMDL 半泣きの彼女に覗き込まれているこの構図は看取られているように思えなくもないものの、
+													PRINTFORMDW 疲労感としては精々模擬戦を三、四回こなした範疇である
+													PRINTFORML
+														;二回目以降
+														IF CFLAG:23:1512 >= 1
+															PRINTFORMDL 相応の消耗はあれど、愛する少女に限界まで求められるのは冥利に尽きるとも言える
+															PRINTFORMDW この胸中に行き渡った、色情のままに躍る彼女を満たし切れた充足感と達成感に偽りはないのだ
+														;初回
+														ELSE
+															PRINTFORMDL 確かに未だ驚愕こそあれど、先程までの妖夢は普段の逢瀬とはまた違った情熱的な姿を見せてくれた
+															PRINTFORMDW ああも激しく彼女から求められた経験はそうなく、良い刺激を得られた事に疑いようはない
+														ENDIF
+													PRINTFORMDW 毎回だと何処かしろが壊れそうだが、鍛練とは本来これほどに過酷であるべきなのかもしれない……
+													PRINTFORML
+													PRINTFORMDW 何度も頭を下げる妖夢を宥め、%CALLNAME:MASTER%は明瞭になりすぎた思考でこの場の後始末をどうすべきか沈潜を始めた
+													;経験を追加
+													EXP:MASTER:清掃経験 += 3
+													EXP:MASTER:Ｃ経験 += 10
+													EXP:MASTER:Ｃ絶頂経験 += 10
+													EXP:MASTER:絶頂経験 += 10
+													EXP:MASTER:射精経験 += 30
+													EXP:MASTER:挿入経験 += 10
+
+													EXP:[[妖夢]]:清掃経験 += 1
+													EXP:[[妖夢]]:Ｖ経験 += 10
+													EXP:[[妖夢]]:Ｖ絶頂経験 += 30
+													EXP:[[妖夢]]:絶頂経験 += 30
+													EXP:[[妖夢]]:精液経験 += 60
+													EXP:[[妖夢]]:膣射経験 += 60
+													EXP:[[妖夢]]:Ｖ性交経験 += 10
+													PALAM:[[妖夢]]:潤滑 += 20000
+													CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+												ELSE
+													PRINTFORMDW %CALLNAME:MASTER%は彼女と元来た道を引き返し、その後普通に模擬戦を行った
+													PRINTFORML
+													PRINTFORMW （すっかりその気になっていたから……ぅ、疼く……）
+													PALAM:[[妖夢]]:潤滑 += 5000
+												ENDIF
+												;フラグを変更
+												CFLAG:23:1509 = 9
+									ENDSELECT
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+
+						;真面目に鍛錬する
+						CASE 1
+							PRINTFORMDL ――真面目に鍛練をしよう
+							PRINTFORMDW あまり傾倒してしまうと特別が普通になってしまいかねない
+							PRINTFORML
+								SELECTCASE RAND:2 
+									CASE 0
+										PRINTFORML 「……成程、ご依頼した通り模擬戦をなさって下さるんですね。では始めましょうか！」
+										PRINTFORMW （“合図”が無かったから多分こっちで正解……正解よね？）
+									CASE 1
+										PRINTFORML 「……やる時はやる、楽しむべき時は楽しむ」
+										PRINTFORMW 「そこをしっかり分けられないようでは、半人前すら名乗れませんので。では始めましょう！」
+								ENDSELECT
+							PRINTFORML
+							PRINTFORMDL 気を引き締め直し妖夢とそのまま一心に訓練に励んだ
+							PRINTFORMDW お互いに普段より集中して取り組めていた気がする……
+							EXP:MASTER:戦闘経験 += 2
+							EXP:[[妖夢]]:戦闘経験 += 2
+					ENDSELECT
+		ENDIF
+
+	;四回目
+	ELSEIF CFLAG:23:1509 == 3 && EXP:Ｖ性交経験 >= 50 && EXP:膣射経験 >= 50
+		PRINTFORML 「それではよろしくお願いします！」
+		PRINTFORMDW 刀を構えた妖夢と訓練に入ろうとした%CALLNAME:PLAYER%の脳裏をとある考えがふと過る
+		PRINTFORML
+		PRINTFORMDW ――前回は予期せぬ事故には見舞われたものの、限界の実感と油断こそが真の敵だという教訓を学ぶ事はできた
+		PRINTFORMDL これまで提案した幾つかの内容でも得られる物は確かにあった
+		PRINTFORMDW それは偏に、お互い「鍛練に臨む」という認識を持っていたからこそではないだろうか
+		PRINTFORML
+		PRINTFORMDL 心構え次第ではどんな鍛練からでも成果を見出せるとするならば、
+		PRINTFORMDW ある意味到達点においてもそれは変わらないのか
+		PRINTFORMDW 鎌首を擡げた関心は徐々に思考に占める範囲を広げつつある
+		PRINTFORML
+		PRINTFORMDL この戦闘訓練における%CALLNAME:PLAYER%の挑戦は佳境に達しようとしている
+		PRINTFORMDW その一つの極地に興味は――
+		PRINTFORML
+			;屋外の場合、特定条件でキャンセル
+			IF OUTROOF(CFLAG:現在位置) && (GROUPMATCH(TIME:5,5,9,13) || DAY:2 == 4)
+				PRINTFORMDL ――待った
+				PRINTFORMDW そこで%CALLNAME:MASTER%は冷静さを取り戻した。少なくとも、こんな\@ DAY:2 == 4 ? 季節 # 天気 \@に試してみるべきではないと
+				PRINTFORML
+					IF GROUPMATCH(TIME:5,5,9,13)
+						PRINTFORMDL こうも気象が騒がしくてはナニかをじっくりと楽しむ余裕などあるのだろうか
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「悪条件を苦にせぬ境地は悪条件の中でしか得られません！」
+						PRINTFORMW 「荒天で砥がれた太刀筋は何物にも乱されぬ筈です……！！」
+					ELSE
+						PRINTFORMDL 冬に屋外でいかがわしい提案を実行に移しても、拗らせるのは風邪だけだ
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「なっ……その雪玉の山、いつの間に……ゆ、雪合戦？」
+						PRINTFORML 「ですから私がしたいのはあくまで――ひゃん！？」
+						PRINTFORMW 「や、やりましたね……そっちがその気なら私だって！」
+					ENDIF
+			ELSE
+				;選択肢
+				CALL ASK_YN("“特別な”鍛練を提案する","真面目に鍛練する")
+					SELECTCASE RESULT
+						;“特別な”鍛練を提案する
+						CASE 0
+							;フラグを1に
+							CFLAG:23:1508 = 1
+
+							PRINTFORMDW ――ある
+							PRINTFORML
+							PRINTFORMDW もうこれが通るなら大抵は許されるというところまで試してみたい
+							PRINTFORMDL とはいえ前回相当な羞恥を強いてしまっているので、気後れする様子があるなら此度は見送るべきだろう
+							PRINTFORMDW 確認の意味も込めて、%CALLNAME:PLAYER%は妖夢へ一旦刀を下ろして欲しいと声をかけた
+							PRINTFORML
+							PRINTFORMW 「あ……し、承知しましたっ」
+							CALL HPH_PRINT,@"「……場所を移されるんですよね……？HPH」","W"
+							PRINTFORML
+							PRINTFORMDL 妖夢は%CALLNAME:MASTER%の“合図”で刀を鞘に収め、おずおずと歩み寄ってきた
+							PRINTFORMDW 先程まで隣にいた半霊の姿は無く、既に周囲の警戒へ飛ばしてくれているらしい
+							PRINTFORMDW 向こうも意気込みは十分だったようである、彼女がこうも積極的になってくれるとは望外の僥倖だ
+							PRINTFORML
+							PRINTFORMDL だがこれから行うのはあくまで鍛練であり、それを失念しない為にもやはり理由付けは重要なのだ
+							PRINTFORMDW 人目に付かない物陰を探しつつ、%CALLNAME:PLAYER%はどうこじつけるべきか筋書きを立てる事にした
+							PRINTFORML
+							PRINTFORMW （元の場所からはもう見えない……今日は多分、激しいんだ……HPH）
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							PRINTFORMDL これまで妖夢の剣に関する様々な事柄を目にしてきた
+							PRINTFORMDW 腕と熱意に不足は無く、手入れにおいても精通しているのは二回目の鍛練で確認済みである
+							PRINTFORMDW それらを把握しているにも拘らず、%CALLNAME:MASTER%は自らの関心に未だ嵌り切らない部分を感じていた
+							PRINTFORML
+							PRINTFORMDW 果たして何が欠けているのか
+							PRINTFORMDW 記憶の中で刀を振るう彼女の姿を想起し、あえて刀以外に注意を向ける事で%CALLNAME:MASTER%は漸くその正体を悟った
+							PRINTFORML
+							PRINTFORMDW ――鞘だ
+							PRINTFORMDL 実際に振るう刀が目立つのは当然だが、鞘も疎かにすべきではない装具である
+							PRINTFORMDW 常に抜き身の刃を携えていては不要な敵意を買いかねず、単純に持ち運びにも危険が伴う
+							PRINTFORML
+							PRINTFORMDL 剣士としての有様を収め、然るべき局面まで秘する
+							PRINTFORMDW 些か穿った考察である感は否めないものの、ある程度以上を修した手利きは自ずと近い心構えを身に付けているのかもしれない
+							PRINTFORML
+							PRINTFORMDW ……では、妖夢はどうなのだろう？
+							PRINTFORMDW 剣を構える凛々しい姿、平時の愛らしい姿
+							PRINTFORMDW 彼女とて刀を収めている間は一人の少女、意識の切り替えは鞘を介していると言えなくもあるまい
+							PRINTFORML
+							PRINTFORMDL やはり心構えの面でも鞘は重要な刀の一部なのだ
+							PRINTFORMDW この機にその在り方を検め、見直し
+							PRINTFORMDW あわよくば身体で知る事を促してみるのも、鍛練としては悪くない――
+							PRINTFORML
+							PRINTFORML
+							PRINTFORMW
+							PRINTFORMW 「……あ～……あはは……」
+							PRINTFORMW 「いずれ、とは思っていましたけど……いざとなると恥ずかしいですね、これは……」
+							PRINTFORML
+							PRINTFORMDW 妖夢が頬を染めつつ苦笑したのは、指で爪先から器用に下着を抜き取った直後だった
+							PRINTFORML
+							PRINTFORMDL 鞘の何たるかを知るならば、実際に“刀”を収めてみるのが早い
+							PRINTFORMDW %CALLNAME:MASTER%の提案を聞いた妖夢は、ほぼ二つ返事で下半身の衣服をするすると脱ぎ始めた
+							PRINTFORML
+							PRINTFORMDL これまでも最終的に断られた覚えは無かったが、今回は輪をかけてすんなりとした了承である
+							PRINTFORMDW 彼女が吐露した通り、ある程度の予想がついていたからなのだろうか
+							PRINTFORML
+							PRINTFORMW 「それも勿論……実は%CALLNAME:MASTER%さんとそういったコトをするようになってから、ちょっとだけ意識はしていたんですよ」
+							PRINTFORMW 「刀と鞘の関係に通じるんじゃないか、と……お、烏滸がましかったでしょうか？」
+							PRINTFORML
+							PRINTFORMDL %CALLNAME:MASTER%は即座に妖夢の言葉を否定し、次いでその感性を称賛した
+							PRINTFORMDW 官能を扱う創作において、情交とそれら二つを絡めて比喩する表現は決して珍しいものではない
+							PRINTFORMDW 独自にそこへ至った発想に感心する一方、%CALLNAME:MASTER%は怒張へ集まった血流が沸くのを感じていた
+							PRINTFORML
+							PRINTFORMDW 未だあどけなさすら残すこの少女は、情事に浸る最中既に己が鞘である自覚を持っていたというのか
+							PRINTFORML
+							CALL HPH_PRINT,@"「そう仰っていただけると……HPH」","W"
+							PRINTFORMW 「でしたら尚の事、鍛練を度外視しても私がこちらの“刀”に相応しいかどうか……改めて調べていただくべきなのかもしれませんね」
+							PRINTFORML
+							PRINTFORMDL 静かに呟いた妖夢がしな垂れかかるように身を寄せてくる
+							PRINTFORMDW 艶めかしく細めた蒼い瞳に釘付けられた視界の外で、彼女の指先が露わになっている剛直の峰を撫ぜた
+							PRINTFORML
+							PRINTFORMW 「んっ……これほどの業物、抜き身のままにしておくには畏れ多くて」
+							PRINTFORML
+							PRINTFORMDL 触れていた躰と唇が離れ、数歩後退った妖夢が徐に%CALLNAME:MASTER%へ背を向けた
+							PRINTFORMDW 片手を突きやや前屈みになった少女のしなやかな指が、突き出されて晒された濡れそぼる秘唇を割り開く
+							PRINTFORML
+							CALL HPH_PRINT,@"「間に合わせではありますが、どうかこちらをお試し下さい……HPH」","W"
+							PRINTFORML
+							PRINTFORMDW 明らかにこちらに媚びた仕草は男を知った本能がそうさせるのか
+							PRINTFORMDW 瞬く間に建前を削ぎ落された%CALLNAME:MASTER%は形の良い尻肉を鷲掴み、はち切れんばかりの怒張を物欲しそうにしている蜜壺へ一気に捻じ込んだ
+							PRINTFORML
+							CALL HPH_PRINT,@"「おﾞぉ？！HPH かはっ……そ、そんなに力任せに挿入れてはわた――さ、鞘が壊れてしまいますからっ」","W"
+							CALL HPH_PRINT,@"「きちんと、検めていただきたいので……一旦、冷静にぃ……HPH」","L"
+							PRINTFORML
+							PRINTFORMDW 衝撃でビクビクと震える妖夢から窘められ%CALLNAME:MASTER%は我に返った
+							PRINTFORML
+							PRINTFORMDW そう、これはあくまで鍛練なのだ
+							PRINTFORMDL 我欲のままに婀娜やかな肢体を愛でるのではただの女色になってしまう
+							PRINTFORMDW 眼前の“鞘”がどれほどの出来栄えなのかを確認するならば、決して安易な性急に走ってはならない
+							PRINTFORML
+							PRINTFORMDW %CALLNAME:MASTER%はゆっくりと“刀”を根元まで収め直し、内部を丹念に味わうべく腰の速度を緩めた
+							PRINTFORMDW 弧を描くように竿全体で撹拌すると、動きで生じた僅かな隙間も惜しいとばかりに肉襞が蠢き追従してくる……
+							PRINTFORML
+								IF ABL:膣 >= 5
+									CALL HPH_PRINT,@"「んっ、うぅHPH っ、いかがでしょうか……？　私自身は%CALLNAME:MASTER%さんのカタチを随分覚えられたと感じているのですけど……」","W"
+									PRINTFORML
+									PRINTFORMDL 再び秘所へと伸ばされた彼女の指が体液に塗れた怒張を挟むように添えられる
+									PRINTFORMDW 暫しじっくりとナカの熱さを堪能する間も、ピタリと収まった心地の好さが薄らぐ事は無かった
+									PRINTFORMDW ……これは、最早%CALLNAME:MASTER%の為に誂えられた名器と評するのが相応しいだろう
+									PRINTFORML
+									CALL HPH_PRINT,@"「はあぁHPH そこまでのご高評を仰げるなんて……！」","W"
+								ELSE
+									CALL HPH_PRINT,@"「んっ、うぅHPH っ、いかがでしょうか……？　まだ%CALLNAME:MASTER%さんのカタチを覚えているとはとても豪語できませんから……」","W"
+									PRINTFORML
+									PRINTFORMDL 再び秘所へと伸ばされた彼女の指が体液に塗れた怒張を挟むように添えられる
+									PRINTFORMDW 妖夢のナカでは収めるべき形状を細かに記憶しようとしているのか、舐めるような蠕動での慰撫が続いていた
+									PRINTFORMDW この勤勉さも踏まえれば、逢瀬を重ね今以上の名器となる日はそう遠くないだろう
+									PRINTFORML
+									CALL HPH_PRINT,@"「あっ……んHPH ありがとうございます、精進しなければなりませんね……HPH」","W"
+								ENDIF
+							CALL HPH_PRINT,@"「これも、%CALLNAME:MASTER%さんのご指導の賜物ですので……これからも――おﾞおォ？！？HPHHPH」","W"
+							PRINTFORML
+							PRINTFORMDW 彼女の言葉を聞き終わる前に%CALLNAME:MASTER%は腰を突き出し膣奥を力強く穿っていた
+							PRINTFORML
+							PRINTFORMDL 焼き切れそうになる理性を繋ぎ止めるのはもう限界だったのだ
+							PRINTFORMDW 挿入しているだけでも絶えず続けられていた膣壁での奉仕で、既に子種は鎮められない所までせり上がって来ていた
+							PRINTFORML
+							CALL HPH_PRINT,@"「まっ、ひいぃ！HPH 待ってくださっ……んんぅ！HPH 急に、激しくは、っ、ああぁ！！HPH」","W"
+							PRINTFORML
+							PRINTFORMDW 括れた腰に手をかけ子宮口を貫かんばかりに突き入れる、それだけの動作を只管に繰り返す
+							PRINTFORMDL これほどの逸品を何かの間違いで手放すなどあってはならない
+							PRINTFORMDW %CALLNAME:MASTER%の思考は今この場で、目の前の肢体へ己が物たる証を刻み込む一心に支配されていた
+							PRINTFORML
+							CALL HPH_PRINT,@"「あっ、うああぁ！HPH ぉ、ぎ……こっ、こんなに、乱暴に……使っていただけるなんてぇええHPH」","W"
+							PRINTFORML
+							PRINTFORMDL 感じるままに嬌声を振り撒く妖夢の艶態が殊更獣欲を滾らせる
+							PRINTFORMDW %CALLNAME:MASTER%の“刀”を収めている間、彼女は剣士でも少女でもなく、ただ一匹の雌なのだ
+							PRINTFORMDW 粘度のある水音が耳朶を打つ度、陰嚢が収縮し急速に精液を押し出そうとする錯覚さえ抱かせる
+							PRINTFORML
+							PRINTFORMDW ギリギリと歯を食い縛り射精を堪えていた%CALLNAME:MASTER%は、遂に渾身の一突きで抑圧していた濁流を解き放った
+							PRINTFORML
+							CALL HPH_PRINT,@"「ひっ、おぐぅHPH らメっ、もう、イっ――ぐううううぅぅHPHHPHHPH」","W"
+							PRINTFORML
+							PRINTFORMDW 一瞬意識を手放しかけるほどの快感の後、妖夢の胎の最奥へ白濁が勢いよく叩き付けられる
+							PRINTFORMDW 脈打つ怒張が殺到する子種を送り込み、延々と続く射精を終えるのに数分を要したのではないかとさえ思えた
+							PRINTFORML
+							CALL HPH_PRINT,@"「ぁ、つぅ……HPH こんなに、熱いのは……初めてかもぉ……HPHHPH」","W"
+							PRINTFORML
+							PRINTFORMDW 時折余韻で躰を震わせている妖夢が陶然と呟き、未だ膣内にある剛直を媚肉越しに撫ぜる指付きが伝わる
+							PRINTFORMDL 息を整えつつ%CALLNAME:MASTER%がぼんやりと俯くと、膣口と怒張の隙間から噴き出し下腹部を汚した精液が視界に映った
+							PRINTFORMDW どれほど激しい吐精だったのか、それだけ此度の逢瀬が快悦を伴うものだったという証左であろう
+							PRINTFORML
+							PRINTFORMDL 恐らく途中から互いに鍛練の事は頭から抜け落ちていたものの、改めて妖夢との相性の良さは確認できた
+							PRINTFORMDW その成果があれば、今回も結果的には実のある鍛練だったと断言して差し支えない筈だ
+							PRINTFORML
+							PRINTFORMDL 落ち着いて考えを纏めた%CALLNAME:MASTER%が若干柔らかくなった陰茎を引き抜こうとした刹那、
+							PRINTFORMDW 肩越しに視線を流してくる妖夢と不意に目が合った
+							PRINTFORMDW それを察した彼女が蠱惑的な微笑を浮かべ、脳髄を侵すほどに甘い声音で囁く
+							PRINTFORML
+							PRINTFORMW 「これだけ出されても、やはり一回……ご期待に添えているか不安になってしまうんです……」
+							CALL HPH_PRINT,@"「……鍛練を終える時間にはまだ早いと……%CALLNAME:MASTER%さんもそう思われませんか？HPH」","W"
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							;経験を追加
+							EXP:MASTER:清掃経験 += 2
+							EXP:MASTER:Ｃ経験 += 3
+							EXP:MASTER:Ｃ絶頂経験 += 3
+							EXP:MASTER:絶頂経験 += 3
+							EXP:MASTER:射精経験 += 9
+							EXP:MASTER:挿入経験 += 3
+
+							EXP:[[妖夢]]:清掃経験 += 2
+							EXP:[[妖夢]]:Ｖ経験 += 3
+							EXP:[[妖夢]]:Ｖ絶頂経験 += 9
+							EXP:[[妖夢]]:絶頂経験 += 9
+							EXP:[[妖夢]]:精液経験 += 18
+							EXP:[[妖夢]]:膣射経験 += 18
+							EXP:[[妖夢]]:Ｖ性交経験 += 3
+							CFLAG:[[妖夢]]:溜まってる度 = MAX(CFLAG:[[妖夢]]:溜まってる度 - 800, 0)
+							PALAM:[[妖夢]]:潤滑 += 10000
+								IF BASE:MASTER:精力 >= 600
+									CALL ADD_SAMEN_V([[妖夢]], 600)
+								ELSE
+									CALL ADD_SAMEN_V([[妖夢]], BASE:MASTER:精力)
+								ENDIF
+
+							;フラグを変更
+							CFLAG:23:1509 = 4
+
+						;真面目に鍛練する
+						CASE 1
+							PRINTFORMDL ――ない
+							PRINTFORMDW 前回相当な羞恥を強いてしまっているのだ、次を急ぐ必要は無いだろう
+							PRINTFORML
+							PRINTFORML 「……あれ？　え、っと……%CALLNAME:MASTER%さん……？　今日は……ぃ、依頼通りなのは当然ですよねっ！　失礼しました……！」
+							PRINTFORMW （あ、明らかに気を使って下さっている……私があの時気を緩めなければ……！）
+							PRINTFORML
+							PRINTFORMDW 突如顔付きが険しくなった妖夢とそのまま一心に訓練に励んだ
+							PRINTFORMDW お互いに普段より集中して取り組めていた気がする……
+							EXP:MASTER:戦闘経験 += 3
+							EXP:[[妖夢]]:戦闘経験 += 3
+					ENDSELECT
+			ENDIF
+
+	;三回目
+	ELSEIF CFLAG:23:1509 == 2
+		PRINTFORML 「それではよろしくお願いします！」
+		PRINTFORMDW 刀を構えた妖夢と訓練に入ろうとした%CALLNAME:PLAYER%の脳裏をとある考えがふと過る
+		PRINTFORML
+		PRINTFORMDW ――以前持ちかけた“特別な”鍛練は、最終的に妖夢側も乗り気だったと見ていい筈だ
+		PRINTFORMDW 二回目で慣れてきた事もあるのだろうが、鍛練であるという建前が異なる状況下での抵抗感を削いでくれたのではないだろうか
+		PRINTFORML
+		PRINTFORMDL 前回までの流れを更に突き詰めていくのも魅力的である一方、偶にはより実益を重視し歩を緩めるのも悪くない
+		PRINTFORMDW ごく普通の特訓に少量の変化を加えるだけならば、妖夢も依頼から外れているとは感じづらいかもしれない
+		PRINTFORML
+		PRINTFORMDL その変化とは何かを考え、%CALLNAME:MASTER%はそれに適していそうな物がある事を思い出した
+		PRINTFORMDW 己の裁量が正しいか、試してみる価値は――
+		PRINTFORML
+			;屋外の場合、特定条件でキャンセル
+			IF OUTROOF(CFLAG:現在位置) && (GROUPMATCH(TIME:5,5,9,13) || DAY:2 == 4)
+				PRINTFORMDL ――待った
+				PRINTFORMDW そこで%CALLNAME:MASTER%は冷静さを取り戻した。少なくとも、こんな\@ DAY:2 == 4 ? 季節 # 天気 \@に試してみるべきではないと
+				PRINTFORML
+					IF GROUPMATCH(TIME:5,5,9,13)
+						PRINTFORMDL こうも気象が騒がしくてはナニかをじっくりと楽しむ余裕などあるのだろうか
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「悪条件を苦にせぬ境地は悪条件の中でしか得られません！」
+						PRINTFORMW 「荒天で砥がれた太刀筋は何物にも乱されぬ筈です……！！」
+					ELSE
+						PRINTFORMDL 冬に屋外でいかがわしい提案を実行に移しても、拗らせるのは風邪だけだ
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「なっ……その雪玉の山、いつの間に……ゆ、雪合戦？」
+						PRINTFORML 「ですから私がしたいのはあくまで――ひゃん！？」
+						PRINTFORMW 「や、やりましたね……そっちがその気なら私だって！」
+					ENDIF
+			ELSE
+				;選択肢
+				CALL ASK_M("\”特別な”鍛練を提案する（要:利尿剤）",ITEM:利尿剤 > 0,"真面目に鍛錬する",1)
+					SELECTCASE RESULT
+						;“特別な”鍛練を提案する
+						CASE 0
+							;フラグを1に
+							CFLAG:23:1508 = 1
+
+							PRINTFORMDW ――ある
+							PRINTFORML
+							PRINTFORMDL そも真っ当の範疇ならばこの過程自体が無駄だった
+							PRINTFORMDW 躊躇を捨てた%CALLNAME:PLAYER%は妖夢へ一旦刀を下ろして欲しいと声をかけた
+							PRINTFORML
+							PRINTFORMW 「っ！　これは、つまりっ……」
+							PRINTFORMW 「……と、“特別な”鍛練……ですよね……？」
+							PRINTFORML
+							PRINTFORMDL 流石に三度目ともなれば彼女も合図を覚えてくれたようだ
+							PRINTFORMDW 赤面しつつもじもじしている姿は実にいじらしいものの、今回は一見して目を剥かれるような内容にするつもりはない
+							PRINTFORML
+							PRINTFORMDL とはいえ万が一はどんな場合にも潜み得る
+							PRINTFORMDW %CALLNAME:MASTER%は一先ず妖夢を連れてやや人目から離れた位置に移動する事にした
+							PRINTFORML
+							PRINTFORMW （物陰……の方じゃない？　……わ、私も大分染まってるなぁ……）
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							PRINTFORMDL 以前妖夢の忍耐力を鍛えようとした際は、絵面こそやましかったがそれに劣らぬ真摯さもあったと信仰する神に誓える
+							PRINTFORMDW ただ些か過程を省き過ぎたきらいはあり、趣向としては楽しめた一方特訓としての成果には疑問が残った
+							PRINTFORMDW 結果から自省した%CALLNAME:MASTER%は、次は無理のない段階から始めるべきと認識を改めていた
+							PRINTFORML
+							PRINTFORML 「私も一応指導する立場ですので、%CALLNAME:MASTER%さんの思し召しはよく理解できるんですけど……」
+							PRINTFORMW 「それとこの錠剤に一体何の関係が……？」
+							PRINTFORML
+							PRINTFORMDL 目の前で首を傾げる妖夢が%CALLNAME:MASTER%の掌に鎮座した白い錠剤を怪訝そうに観察している
+							PRINTFORMDW これは怪しい薬だとか強烈な媚薬だという事は一切なく、細心の注意を払って調合した利尿剤である
+							PRINTFORML
+							PRINTFORMW 「えﾞっ、利尿剤？　つまりこれを飲んだ上で、という事でしょうか……？」
+							PRINTFORML
+							PRINTFORMDW 妖夢の顔が露骨に後ろへ引いた、本人から目を剥かれるのは想定していなかった
+							PRINTFORMDL 確かにこれを前提に考えている部分はあるが、気乗りしなければ服用しなくても問題は無い
+							PRINTFORMDW %CALLNAME:MASTER%は胡乱げな視線を保ったままの妖夢に対し、今回の内容と発案するに至った経緯を説明する事にした……
+							PRINTFORML
+							PRINTFORML
+							PRINTFORMW
+								IF TALENT:おもらし癖
+									;おもらし癖付けたのはあなただろうに、それをネタに特訓とかマッチポンプもいいとこだな
+									;ちなみにこのイベントが起こってもおもらし癖は消えません（重要）（無慈悲）。当然だよなあ？
+									;
+									PRINTFORMW 「――えっと…つまり、私の、アレ…を克服…というわけですか…」
+									PRINTFORML
+									PRINTFORMDW 妖夢には、自分と妖夢だけが知っている秘密…というか悩みがある
+									PRINTFORMDW 何かに驚かされてしまったときや、その…気を遣ってしまった時などに、粗相をしてしまう癖が付いてしまったのだ
+									PRINTFORMDL 後者はともかく、前者は生真面目な妖夢には耐えがたい恥辱であろう
+									PRINTFORMDW 何とか対策を取らないと、場合によっては半分幽霊の彼女が全部幽霊になってしまう羽目になりかねなかった
+								ELSE
+									PRINTFORMDL 前々回の特訓の後、%CALLNAME:MASTER%は潜入、或いは隠密に際して最も妨げになる要素とは何かを真面目に考察し、
+									PRINTFORMDW それは自己から生じる欲求なのではないかと仮説を立てた
+									PRINTFORMDW 顕著なのは三大欲求であり、それぞれに応じた対処法は必要になってくるだろう
+									PRINTFORML
+									PRINTFORMDL 食欲は携帯食を持ち込んでおけば対策可能。睡眠欲には抗い難いものの、強力な眠気覚ましに心当たりがない訳ではない
+									PRINTFORMDW 性欲に関しては妖夢の自制心は信用に値するので、前者に比すれば致命的な問題にはならないだろう
+									PRINTFORMDW どうしてもという場合は、任に赴く前に彼女がすっきりするまで抱いてあげれば解決できる
+									PRINTFORML
+									PRINTFORMW 「へっ！？　あ、それは、ぇと……も、もしもの時は、私も……」
+									PRINTFORML
+									PRINTFORMDL 幾度躰を重ねても初々しい反応が返ってくるのは掛け値なしの彼女の美徳だ
+									PRINTFORMDW 惜しくはあるが話を戻すと、真に対策すべき欲求は次点にあると%CALLNAME:MASTER%は睨んでいた
+									PRINTFORML
+									PRINTFORMW 「気にすべきは十分網羅していると思えるのですが……それに私、欲が足りないと言われた事もありますよ？」
+									PRINTFORML
+									PRINTFORMDL 否、寧ろこれは当たり前すぎて万人が意識しづらい現象だ。誇張無しで三大欲求に匹敵しうるというのに
+									PRINTFORMDW ここで妖夢に渡そうとした錠剤が何だったかをいま一度思い出してみて欲しい
+									PRINTFORML
+									PRINTFORMW 「あの薬を？　ふむ……」
+									PRINTFORMW 「…………あ……あぁ！？　ぁ、あれは、そういう……！」
+									PRINTFORML
+									PRINTFORMDW 口に出すまでもなく察してくれたらしい。彼女とて幽霊なのは半分なのだ
+									PRINTFORMDL 下世話な話になってしまうとはいえ、これは決して看過できない障碍である
+									PRINTFORMDW その道のプロならば最悪覚悟もあるだろうが、本業が庭師の妖夢にその覚悟を求めるのは非情極まりない
+									PRINTFORML
+									PRINTFORMW 「ええぇ……つまり、“最悪”に陥らない為の特訓をなさろうとしていたんですか？」
+									PRINTFORML
+									PRINTFORMDL いきなり飛躍した段階に挑んでは二の轍を踏むばかりである
+									PRINTFORMDW 今日は検証から始めようというのが%CALLNAME:MASTER%の腹積もりだった
+								ENDIF
+							PRINTFORML
+							PRINTFORML 「克服しようとするなら鍛えるべきは内臓？　になる訳ですから」
+							PRINTFORMW 「一筋縄ではいきませんよ……詳細を伺っても？」
+							PRINTFORML
+							PRINTFORMDW 妖夢の面持ちに説明を始めた際の不信感は残っておらず、誠意は通じてくれたらしい
+							PRINTFORML
+							PRINTFORMDW 予定していた内容はまず利尿剤を飲んでもらい、軽い鍛練をこなすというものだ
+							PRINTFORMDL これは催した状態でどれだけ動け、耐えられるのかを測る実験であり、危険を感じれば即座に切り上げて全く問題は無い
+							PRINTFORMDW 服用に気後れするのであれば、多少水分補給を多くしてくれるだけでも状況を近付けられるだろう
+							PRINTFORML
+							PRINTFORMW 「むむむ、思いの外緩い条件ですね……\@ TALENT:おもらし癖 ? この…癖が少しでも収まるのなら # そういう事でしたら、一度別の方向から己を知っておくのも \@悪くないのかも……」
+							PRINTFORMW 「……鍛練の中身についてはお決まりでしょうか？」
+							PRINTFORML
+							PRINTFORMDL 依頼通りの模擬戦は論外として、走り込みと素振り辺りを通せれば十分ではないだろうか
+							PRINTFORMDW 走り込みなら無難に運動量を確保でき、素振りは中断時点での回数が目安になってくれる
+							PRINTFORML
+							PRINTFORMW 「ではそこに準備運動を加えて一通りにしましょう……先程の薬をいただけますか？」
+							PRINTFORML
+							PRINTFORMDW 神妙に頷いた妖夢はあっさり承諾の意を示した
+							PRINTFORMDL これまでほどではないにしろ相当な羞恥は強いる
+							PRINTFORMDW もう幾つか案を聞いてからでも遅くはないと思うが……
+							PRINTFORML
+							PRINTFORMW 「白状するとそういうプレ――っ、こほん……意図を測りかねていただけなので、しっかりした理由があるなら断るつもりはありませんよ」
+							PRINTFORML 「……ま、まぁ、恥ずかしくないかと問われれば全くそんな事はないんですけど」
+							PRINTFORMW 「また潜入の任が回ってこないとも言い切れないのがウチの怖いところなんです……とても幽霊には任せられません」
+							PRINTFORML
+							PRINTFORMDW 白玉楼の主が誰で、彼女が誰と友人なのかを考慮するなら杞憂という概念は消失するのかもしれない
+							PRINTFORMDL ただ勧めておいて今更だが、この利尿剤はかなりの即効性がある
+							PRINTFORMDW 試しに効力を体感してからでも遅くはないと思うが……
+							PRINTFORML
+							PRINTFORML 「いやいや、どうせやるなら過酷な状況を想定しておくべきでしょう」
+							PRINTFORMW 「限界を見定めるのであれば、より限界に近いところに行かなくては……」
+							PRINTFORML
+							PRINTFORMDL 言うや否や、妖夢は%CALLNAME:MASTER%が再び取り出した錠剤をひょいと摘まむとそのまま口に運んでしまった
+							;ここで利尿剤をマイナスしよう
+							CALL LOST_ITEM("利尿剤", 1, 2)
+							PRINTFORML
+							PRINTFORMW 「んく……これで準備はできましたよね？」
+							PRINTFORMW 「幾ら速いと言えど、準備運動くらい終えなければ――」
+							PRINTFORML
+							PRINTFORMDL 妖夢がピタリと動きを止めた
+							PRINTFORMDW %CALLNAME:MASTER%が無意識に時間を止めてしまったのかと困惑を覚えるほど見事に
+							PRINTFORML
+							PRINTFORMW （ぇ……えっ！？　即効がここまで即効な事ってあるの……！？　こんな薬まで作ってしまうなんて流石……）
+							PRINTFORMW （じゃなくて、じゃなくてっ……これは、かなり、マズいかもぉ……ッ！？）
+							PRINTFORML
+							PRINTFORMDL 小刻みに震え始めている妖夢はどう見ても大丈夫な顔色ではない
+							PRINTFORMDW \@ TALENT:おもらし癖 ? ただでさえ漏らし癖が付いている彼女 # 検証に用いる \@には強力すぎる代物だった、今すぐ厠までの全力疾走に移行しても上等な経験値になる筈だ
+							PRINTFORML
+							PRINTFORML 「ぃ、ぃえ……まだ我慢の余地は、ありますので……可能な限り決めた通りにやりましょう」
+							PRINTFORMW 「この生理現象は、窮地で待ったをかけられる相手ではないと、%CALLNAME:MASTER%さんもご存じでしょう……ッ！」
+							PRINTFORML
+							PRINTFORMDW あんな形相ができるのは短刀を腹に突き立てる直前の武士だけだ
+							PRINTFORMDL 明らかに意地になっている、予行で尊厳を天秤にかけるべきではない
+							PRINTFORMDW そう宥めようとした%CALLNAME:MASTER%の焦燥へ突如天啓が釘を刺す
+							PRINTFORML
+							PRINTFORMDW 決壊が押し迫り、その対処に不足するのが“時間”ならば――自分はそれを引き延ばす手段を持っているではないか
+							PRINTFORML
+							PRINTFORMDL そう、%CALLNAME:MASTER%の能力があればこの無謀な綱渡りを安全に着地させる事ができる
+							PRINTFORMDW 続行は不可能と判断した場合、即座に時間を止め妖夢を担いでそのまま厠に駆け込んでしまえば良いのだ
+							;ていうか、時止めて放尿させて後始末すれば解決しそう
+							PRINTFORMDW その後の弁解には苦労するだろうが、相手が妖夢なら誤魔化し通す自信はある
+							PRINTFORML
+							PRINTFORMDL 再考した%CALLNAME:MASTER%は開きかけた口を噤み、危急をいち早く察知すべく彼女の隣に並んだ
+							PRINTFORMDW 深く長い呼吸を終えた妖夢が、ぎこちなく身体を動かし始めようとしている……
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							PRINTFORML 「指南役として、ここを……疎かにしては……ぅ……」
+							PRINTFORMW （自らの提案で後悔する事になるなんて……！　でも、これくらいなら、素振りまでは……ッ）
+							PRINTFORML
+							PRINTFORMDW 内股気味に慌ただしく準備運動を終え、
+							PRINTFORML
+							PRINTFORML 「――ッ？！　す、すみませんっ、五秒……いえ三秒だけ休憩を……っ」
+							PRINTFORMW （な、波がっ……間隔が狭くなってきてる……ッ！？　す、すぐ動かないと……！）
+							PRINTFORML
+							PRINTFORMDW ペースの安定しない走り込みを経て――
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							PRINTFORMW 「っ……三十九…………よん、じゅう……！」
+							PRINTFORML
+							PRINTFORMDW 普段の軽快さを嘘のように欠いた素振りへと至る
+							PRINTFORML
+							PRINTFORMDL 竹刀を鋭く振り下ろし、ゆっくりと息を吐き出し、それと同等以上の時間を以て構え直す
+							PRINTFORMDW 言葉にすると残心まで含めた落ち着いた所作だが、絶えず滲んでいる脂汗と忙しない足運びが事態の逼迫を物語っている
+							PRINTFORML
+							PRINTFORMDL %CALLNAME:MASTER%は当初百回素振りをするつもりでいた妖夢を説得し、どうにか目標を半分まで削ぎ落とさせていた
+							PRINTFORMDW ただ残り十回というこの局面、とても彼女にそれを達成するだけの余裕があるようには見えない
+							PRINTFORML
+							PRINTFORMW 「よんじゅう、いちっ……あと、たった九回なんです……うﾞ……」
+							PRINTFORMW 「ま、まだ……っ……いけます……！！」
+							PRINTFORML
+							PRINTFORMDW 『まだいける』は往々にして『もうヤバい』
+							PRINTFORMDW 彼女はよく堪えたがもう潮時だ。引き際を見誤る前に挑戦を切り上げさせねばならない
+							PRINTFORML
+							PRINTFORMW 「ぅ、う…………よんじゅう、さん……！　……ふー……っ」
+							PRINTFORML
+							PRINTFORMDL しかし、%CALLNAME:MASTER%は使命感に駆られながらも強硬手段に踏み切れないままでいた
+							PRINTFORMDW 顔色は目まぐるしく変わり息も絶え絶えだというのに、妖夢の眼に宿る闘志は微塵も揺らいでいないのだ
+							PRINTFORML
+							PRINTFORMW 「ぐっ、おぉ…………よんじゅう、ごぉ……ッ！」
+							PRINTFORML
+							PRINTFORMDW ――彼女なら成し遂げるかもしれない
+							PRINTFORMDL 握った拳は力を強め、呑んだ固唾が喉を鳴らす
+							PRINTFORMDW %CALLNAME:MASTER%の中で徐々に膨らむ期待が状況の注視を選択させ続けていた
+							PRINTFORML
+							PRINTFORMW 「ッ…………！　……っ……ッ」]
+							PRINTFORML
+							PRINTFORMDL 聞こえる音は竹刀が風を切る音と絞り出される呻き声だけになった
+							PRINTFORMDW もう回数を声に出す余力も残されていないのならば、迂闊な贅言は引き金になりかねない
+							PRINTFORML
+							PRINTFORMDL 何か妖夢を鼓舞する術はないのか
+							PRINTFORMDW 歯噛みする%CALLNAME:MASTER%の耳に次の風切り音が届いた直後、自ずと口は四十七と呟いていた
+							PRINTFORML
+							PRINTFORMW 「！　ぁ……っ……よんじゅう、はちッ！」
+							PRINTFORML
+							PRINTFORMDL 見開かれた目がこちらを捉え、程なく再び前を向く
+							PRINTFORMDW その数瞬で声が力を取り戻し太刀筋はより鋭さを増していた
+							PRINTFORMDW 伝わってくれたのだ、これは決して孤独な戦いではないと
+							PRINTFORML
+							PRINTFORMW 「ふぅー…………よんじゅう、きゅうッ……！」
+							PRINTFORML
+							PRINTFORMDL 四十九
+							PRINTFORMDW あと一回、上段に構え直されようとしている切っ先が振り下ろされれば此度の挑戦は成功する
+							PRINTFORML
+							PRINTFORMW 「……っ……はぁー…………ッ」
+							PRINTFORML 「――五十！！」
+							PRINTFORMDW 　――五十
+							PRINTFORML
+							PRINTFORMDW 声が重なった瞬間、%CALLNAME:MASTER%は己が抱ける以上の高揚に身が震えるのを感じていた
+							PRINTFORMDW 遂に、彼女は成し遂げたのだ
+							PRINTFORML
+							PRINTFORMW 「や、やりました……！　%CALLNAME:MASTER%さん、私――――ぁ」
+							PRINTFORML
+							PRINTFORMDL ――相手が勝ち誇ったとき、そいつはすでに敗北している
+							PRINTFORMDW こんな格言を何処で知ったのだったろう
+							PRINTFORML
+							PRINTFORMDW 互いに最後の最後で油断してしまったのだ
+							PRINTFORMDL 恐らく妖夢は難行を乗り越えた達成感で気が緩み、
+							PRINTFORMDW %CALLNAME:MASTER%はこちらに向けられた飛び切りの笑顔に安堵し機を逸した
+							PRINTFORML
+							PRINTFORMDW 妖夢がピタリと動きを止めた刹那、%CALLNAME:MASTER%は彼女の身に何が起きたのか「心」で理解できてしまった
+							PRINTFORML
+							PRINTFORMW 「ぁ……え……？　あ、ぁ…………う、そ……」
+							PRINTFORML
+							PRINTFORMDW その表情が忽ち蒼褪め、されど重責から解放されたかのような清々しさの色もある
+							PRINTFORMDL 徐に下がる視線を止められなかった
+							PRINTFORMDW スカートから伸びる脚の内側を伝い、何かが相応の勢いで流れ落ちてきている
+							PRINTFORML
+							PRINTFORMW 「とま……あっ、んんぅ……！」
+							PRINTFORMW 「……わ、わたし、%CALLNAME:MASTER%さんの前で……そ、そうを……？」
+							PRINTFORML
+							PRINTFORMDL 一度決壊してしまえば抵抗など膨大な排泄欲に押し流されてしまうだろう、ましてやそれが極限まで我慢を重ねた末であれば
+							PRINTFORMDW 下着が水量に耐えられなくなったのか、両脚の間から雨漏りのように水滴が絶え間なく滴り落ちている
+							PRINTFORMDW %CALLNAME:MASTER%はその光景を茫然と眺める事しかできなかった
+							PRINTFORML
+							PRINTFORMW 「ああぁ……やだ、やだぁ……！　み、みないでぇぇ……」
+							PRINTFORML
+							PRINTFORMDW 現状をより明確に把握してしまったからか、果たして妖夢は力なくその場に頽れてしまった
+							PRINTFORMDW 顔を覆った掌すらも真っ赤になってしまった少女の前で、自責故に思う
+							PRINTFORML
+							PRINTFORMDW 慰めでも謝罪でも、言葉をかけるのは今成すべきを成した後だ
+							PRINTFORMDL %CALLNAME:MASTER%はせめて、この場で起こった事故に繋がるあらゆる物的証拠を抹消すべく、
+							PRINTFORMDW 強靭なる決意を以て時間を止めた――
+							PRINTFORML
+							PRINTFORMDW 洗濯の為にやむを得ず下着を脱がした際も、劣情は一切湧いてこなかった
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							;経験を追加
+							EXP:MASTER:清掃経験 += 4
+							
+							EXP:[[妖夢]]:放尿経験 += 4
+
+							;フラグを変更
+							CFLAG:23:1509 = 3
+
+						;真面目に鍛練する
+						CASE 1
+							PRINTFORMDL ――ない
+								IF ITEM:利尿剤 == 0
+									PRINTFORMDW 適していそうな物に心当たりがあろうと、%CALLNAME:MASTER%は今それを持ち合わせていないのだ
+								ELSE
+									PRINTFORMDW 為になる鍛練をしたいのならば、普通に鍛練をすればいいだけなのだ
+								ENDIF
+							PRINTFORML
+							PRINTFORML 「……ん？　あれ……ぁ、い、いえ！　ぼんやりしてしまいまして、私からお願いしたのに気を散らすなど……」
+							PRINTFORMW （今日はあっちだとばかり……っ！　わ、私、期待してた……？）
+							PRINTFORML
+							PRINTFORMDW 頭を振って鋭い目付きとなった妖夢とそのまま一心に訓練に励んだ
+							PRINTFORMDW お互いに普段より集中して取り組めていた気がする……
+							EXP:MASTER:戦闘経験 += 2
+							EXP:[[妖夢]]:戦闘経験 += 2
+					ENDSELECT
+			ENDIF
+
+	;二回目
+	ELSEIF CFLAG:23:1509 == 1 && EXP:手淫経験 > 10 && EXP:口淫経験 > 10 && EXP:精飲経験 > 10
+		PRINTFORML 「それではよろしくお願いします！」
+		PRINTFORMDW 刀を構えた妖夢と訓練に入ろうとした%CALLNAME:PLAYER%の脳裏をとある考えがふと過る
+		PRINTFORML
+		PRINTFORMDW ――以前持ちかけた“特別な”鍛練は、顛末は兎も角最後まで完遂できたと評していいだろう
+		PRINTFORMDL その最たる要因は間違いなく妖夢との仲だろうが、曲がりなりにも修行としての側面を示せた点も大きいのではないだろうか
+		PRINTFORMDW であるなら真っ当な理由付け、もといこじつけさえできれば別の内容も試せるかもしれない
+		PRINTFORML
+		PRINTFORMDW 果たしてどこまで許容されるのか、限界に興味は――
+		PRINTFORML
+			;屋外の場合、特定条件でキャンセル
+			IF OUTROOF(CFLAG:現在位置) && (GROUPMATCH(TIME:5,5,9,13) || DAY:2 == 4)
+				PRINTFORMDL ――待った
+				PRINTFORMDW そこで%CALLNAME:MASTER%は冷静さを取り戻した。少なくとも、こんな\@ DAY:2 == 4 ? 季節 # 天気 \@に試してみるべきではないと
+				PRINTFORML
+					IF GROUPMATCH(TIME:5,5,9,13)
+						PRINTFORMDL こうも気象が騒がしくてはナニかをじっくりと楽しむ余裕などあるのだろうか
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「悪条件を苦にせぬ境地は悪条件の中でしか得られません！」
+						PRINTFORMW 「荒天で砥がれた太刀筋は何物にも乱されぬ筈です……！！」
+					ELSE
+						PRINTFORMDL 冬に屋外でいかがわしい提案を実行に移しても、拗らせるのは風邪だけだ
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「なっ……その雪玉の山、いつの間に……ゆ、雪合戦？」
+						PRINTFORML 「ですから私がしたいのはあくまで――ひゃん！？」
+						PRINTFORMW 「や、やりましたね……そっちがその気なら私だって！」
+					ENDIF
+			ELSE
+				;選択肢
+				CALL ASK_YN("“特別な”鍛練を提案する","真面目に鍛練する")
+					SELECTCASE RESULT
+						;“特別な”鍛練を提案する
+						CASE 0
+							;フラグを1に
+							CFLAG:23:1508 = 1
+							
+							PRINTFORMDW ――ある
+							PRINTFORML
+							PRINTFORMDL 一度成功しているのだから、より進んだ選択をしたくなるのは至極当然の好奇心だ。人は常に好奇心で前へと踏み出してきたのだ
+							PRINTFORMDW 決意した%CALLNAME:PLAYER%は妖夢へ一旦刀を下ろして欲しいと声をかけた
+							PRINTFORML
+							PRINTFORMW 「え？　何か準備が…………あっ」
+							PRINTFORMW 「……もしかして、そのぉ……“特別な”鍛練を……？」
+							PRINTFORML
+							PRINTFORMDL 同じ流れを経験していたからか妖夢も察してくれたようだ。相当恥ずかしそうにしながらも提案を受けてくれそうな雰囲気である
+							PRINTFORMDW だがここで提案まで同じにしては本末転倒だ、アレはアレで楽しめたので惜しさはあるが
+							PRINTFORMDW 人目に付かない物陰を探しつつ、%CALLNAME:PLAYER%はこの後何に挑戦してみようか考える事にした
+							PRINTFORML
+							PRINTFORMW 「そ、そちらに行くんですね……周りは半霊で見ておきますので……」
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							PRINTFORMDL 剣士とは剣を執る者の総称であり、%CALLNAME:PLAYER%と睦まじいこの少女は無論その括りに入る
+							PRINTFORMDW 彼女のまっすぐな太刀筋は傍目に見ても清々しく、積極的に研鑽に打ち込む熱意にも疑いようはない
+							PRINTFORMDW そこまで至り、ふと気付く
+							PRINTFORML
+							PRINTFORMDW ――妖夢が刀を手入れする様は見た事が無い
+							PRINTFORML
+							PRINTFORMDL 彼女が目釘を飛ばしたり意図せず鞘走らせたりした場面も見た事は無い
+							PRINTFORMDL 恐らく常日頃から欠かさず手入れをしている故に不備が出ないのだろう、楼観剣と白楼剣が特別頑丈に作られているだけかもしれないが
+							PRINTFORMDW 依頼の趣旨からは外れてしまうものの、手慣れているであろう妖夢から一度方法を教わってくのも後学の為になりそうだ
+							PRINTFORML
+							PRINTFORMDL 手順を一通り確認し、あわよくば細かな力加減も分析できれば
+							PRINTFORMDW 奇しくも、%CALLNAME:PLAYER%はその両方の欲求が叶う解法に心当たりがあった――
+							PRINTFORML
+							PRINTFORMW 「……その答えがこれですか」
+							PRINTFORML
+							PRINTFORMDL 手頃な物陰で凭れて座った%CALLNAME:PLAYER%へ、向かい合った妖夢が呆れを隠さない視線を寄越してくる
+							PRINTFORMDW 彼女の眼下では%CALLNAME:PLAYER%が肌身離さず持ち歩いている“刀”――雄々しくいきり立つ男根が堂々と屹立していた
+							PRINTFORMDW この自慢の得物を彼女に手入れしてもらえば、その技術を体感できるという合理的な算段である
+							PRINTFORML
+							PRINTFORML 「てっきりこの前の雪辱を果たせるのかと……いやっ、その、あれから自主練とかは特にしていませんけどっ？」
+							PRINTFORMW 「……まあ、私もここまでついて来たからにはある程度は承知の上ですので。杜撰に済ませるつもりは毛頭ありませんよ」
+								IF EXP:手淫経験 > 30
+									CALL HPH_PRINT,@"「それに愛着ある“刀”を大切に手入れしたいと考えるのは、剣士としては当然でしょう……？HPH」","W"
+									PRINTFORML
+									PRINTFORMDW 陶然と目を細めた妖夢の指先が絡め取るように怒張を這う
+								ELSE
+									PRINTFORMW 「ですが、あ～……この“刀”に関しては扱いを十全に心得ていると言い難いので、結局私の鍛練にお付き合いいただく事になりますか」
+									PRINTFORML
+									PRINTFORMDW より握られやすいよう硬度を増している肉棒へぎこちなく指が絡められる
+								ENDIF
+							PRINTFORML
+							PRINTFORML 「では始めましょうか。実戦用でも鑑賞用でも基本は同じ、錆を防ぐという意識が肝要です」
+							PRINTFORMW 「まず柄や鈨を外していくんですけど……もう色々外れているのでここは省略しても良さそうですね」
+							PRINTFORML
+							PRINTFORMDL 一応手入れを覚えたいという向学心自体は本物なのだが……とはいえ全てが同じという訳にもいかないだろう
+							PRINTFORMDW 妖夢も実際の過程は意識してくれているようなので素直に傾聴すべきである
+							PRINTFORML
+							PRINTFORML 「刀身だけにできたら次は汚れや油を取っていきますよ」
+							CALL HPH_PRINT,@"「専用の拭紙を用いるのが一般的ですが……こちらの“刀”は手で直接、の方が適していますよね……？HPH」","W"
+							PRINTFORML
+							PRINTFORMDL 絡んだ指がゆっくりと表面を拭うように上下する
+							PRINTFORMDW 熱を帯びた剛直にひやりとした指先が心地よく、絶え間なく滲む先走りが満遍なく押し広げられている……
+							PRINTFORML
+							PRINTFORML 「んっ……そうしたら、次は打粉を打っていきます」
+							PRINTFORMW 「%CALLNAME:PLAYER%さんは先端に綿の塊のような物が付いた道具で、刀身をポンポンと叩いている様子をご覧になった覚えはありませんか？」
+							PRINTFORML
+							PRINTFORMDL 刀剣の愛好家がよく使っている印象があるあれか
+							PRINTFORMDW あれで汚れを取っていると推測していたものの、この段階で言及があるという事は実際のところは違うのだろうか
+							PRINTFORML
+							PRINTFORML 「半分は当たり……と言えるでしょうか？　あれの中には砥石の粉末が入っていまして、叩いて塗す事で軽く研磨しているんですよ」
+							PRINTFORMW 「古い油を落とすための作業で、やりすぎると却って傷を付けてしまったり刀身を痩せさせてしまったりもします」
+							PRINTFORMW 「質の良い拭紙を使えば省く事もできますので、自信が無い場合は用意しておきたいですね……っ」
+							PRINTFORML
+							PRINTFORMDW 真剣に解説しつつも怒張へ奉仕するしなやかな指は動きを止めていない
+							PRINTFORML
+							PRINTFORMDW ――正直、%CALLNAME:PLAYER%はすぐにでも残った理性を手放してしまいたかった
+							PRINTFORMDL ここが褥であれば仄かに火照った顔に迷わず口付け、美しい銀糸に手櫛を入れていただろう
+							PRINTFORMDW その後心地よさそうに目を細める愛らしい仕草までもが容易く目に浮かぶ
+							PRINTFORML
+							PRINTFORMDL だがあくまで鍛練という体を取っている手前、自分から情事に移行させてしまっては定めた建前に敗北するのと同義である
+							PRINTFORMDW 刀の手入れを体感する講習は、既に本能を抑える紛れもない修練と化していた
+							PRINTFORML
+							CALL HPH_PRINT,@"「ぅ……こちらの“刀”に関しては打粉など以ての外ですので、私の手で続けさせていただきます……ぁHPH」","W"
+							PRINTFORML
+							PRINTFORMDL 妖夢の吐息は明らかに色情を孕んでおり、時折もどかしそうに内腿を擦り合わせている
+							PRINTFORMDW 見たところ彼女も呑まれぬよう必死らしい。もしかすると考えている事まで同じかもしれない
+							PRINTFORML
+							PRINTFORMW 「刀身が綺麗になったのを……うぅ……確認したら、新しく油を……油を……」
+							CALL HPH_PRINT,@"「ああ……HPH 今は丁子油の実物は持っていませんから、何かで代用しないといけませんよね……んぇ……HPH」","W"
+							PRINTFORML
+							PRINTFORMDL 桜唇の隙間から徐に除いた舌先に涎の雫が溜まっていき、やがて自重に耐え切れず尾を引きながら流れていく
+							PRINTFORMDW 雫の珠は下で待ち構えていた剥き出しの亀頭を這い落ち、怒張と白磁の指の間へと緩慢に滑り込んだ
+							PRINTFORML
+							PRINTFORML 「ぅ、ん……錆止めの油を塗る際は、これも専用の油塗紙で行います」
+							CALL HPH_PRINT,@"「今お見せしているのは悪い実例ですね……こんなご奉仕、%CALLNAME:PLAYER%さん以外には間違ってもしないんですから……HPH」","W"
+							PRINTFORML
+							PRINTFORMDL 水気を増してより滑らかになった愛撫がぐちゅぐちゅと激しく音を立てている
+							PRINTFORMDW 空いていた方の手はいつの間にか陰嚢に指をかけており、指先が輪郭に逆らわず擽るように全体を撫でてくる
+							PRINTFORML
+							PRINTFORMDL これは長くは持たない
+							PRINTFORMDW %CALLNAME:PLAYER%がそう直感するのと、精管を通って急速に引き摺り出されつつある滾りを自覚したのはほぼ同時だった
+							PRINTFORML
+							PRINTFORMW 「適度に仕上げたら後は外した部品を元に戻して、最後に鞘に収めれば――ぁむ」
+							PRINTFORML
+							PRINTFORMDL 脈打つ剛直に触れようかという間合いまで近付けられていた唇が、不意に亀頭を一息に呑み込む
+							PRINTFORMDW 鈴口を丹念になぞる舌に思わず腰を浮かせてしまった%CALLNAME:PLAYER%には、駆け上がる射精感を堪える事などとても不可能だった
+							PRINTFORML
+							CALL HPH_PRINT,@"「んぽ、じゅぷ……っ……れる、んっ――っ！HPH」","W"
+							PRINTFORML
+							PRINTFORMDW 断る間もなく噴き出した精液が妖夢の喉奥へと迸る
+							PRINTFORMDW 妖夢はより深くまで怒張を咥え込んで吐精を受け止め、微かに喉を鳴らしつつ放たれた子種を嚥下している……
+							PRINTFORML
+							PRINTFORMW 「んっ、んく……んぷ、じゅる……っ……お疲れ様でした、これで一通りになります……はぁ、はぁ……」
+							CALL HPH_PRINT,@"「……ご満足いただけましたか？HPH」","W"
+							PRINTFORML
+							PRINTFORMDW 達した事で明瞭になった意識の中で、少女がこちらに向けてくる微笑が殊更妖艶に見える
+							PRINTFORMDL 結局最後までシてもらってしまったものの、それとは別の達成感も%CALLNAME:PLAYER%の中には生まれていた
+							PRINTFORMDW %CALLNAME:MASTER%は自分から妖夢に触れる事無く、此度の講習を完遂できた。つまり鍛練は最後まで鍛練だったのだ
+							PRINTFORML
+							PRINTFORMDL だが実のところ、後半の内容は殆ど頭に入っていなかった。これに関しては情熱的な教導で没頭してしまったと反省せねばなるまい
+							PRINTFORMDW 不明な点は放置すべきではない。またいずれ妖夢に訊ねなければならないだろう
+							PRINTFORMDW 勿論、同じ方法で
+							PRINTFORML
+							PRINTFORMDW 程なく冷静になった妖夢と共に乱れた着衣を整え、軽く掃除をした上で%CALLNAME:MASTER%達はその場を早足で後にした
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							;経験を追加
+							EXP:MASTER:清掃経験 += 1
+							EXP:MASTER:Ｃ経験 += 1
+							EXP:MASTER:絶頂経験 += 1
+							EXP:MASTER:Ｃ絶頂経験 += 1
+							EXP:MASTER:射精経験 += 2
+							BASE:MASTER:精力 = MAX(BASE:MASTER:精力 - 100, 0)
+
+							EXP:[[妖夢]]:清掃経験 += 1
+							EXP:[[妖夢]]:Ｍ経験 += 2
+							EXP:[[妖夢]]:精液経験 += 4
+							EXP:[[妖夢]]:精飲経験 += 2
+							EXP:[[妖夢]]:手淫経験 += 4
+							EXP:[[妖夢]]:口淫経験 += 2
+							PALAM:[[妖夢]]:潤滑 += 1500
+
+							;フラグを変更
+							CFLAG:23:1509 = 2
+
+						;真面目に鍛練する
+						CASE 1
+							PRINTFORMDL ――ない
+							PRINTFORMDW 少なくとも、今は真面目に妖夢と鍛練に打ち込みたい気分だ
+							PRINTFORML
+							PRINTFORMW 「……おお。%CALLNAME:PLAYER%さん、なんだかやる気ですね。私も今日は普通の鍛練を――」
+							PRINTFORMW 「っ！　や……っ……た、鍛練に普通以外のナニがあるんでしょうね……？　ぁははは……」
+							PRINTFORML
+							PRINTFORMDW 頬を染めつつ構え直した妖夢とそのまま一心に訓練に励んだ
+							PRINTFORMDW お互いに普段より集中して取り組めていた気がする……
+							EXP:MASTER:戦闘経験 += 2
+							EXP:[[妖夢]]:戦闘経験 += 2
+					ENDSELECT
+			ENDIF
+
+	;初回
+	ELSEIF TALENT:恋慕 && CFLAG:1 > 0 && !TALENT:処女 && EXP:Ｖ経験 >= 30 && CFLAG:23:1509 == 0
+		PRINTFORML 「それではよろしくお願いします！」
+		PRINTFORMDW 刀を構えた妖夢と訓練に入ろうとした%CALLNAME:PLAYER%の脳裏をとある考えがふと過る
+		PRINTFORML
+		PRINTFORMDW ――自惚れでなければ、妖夢とは相当に近しい関係になれている
+		PRINTFORMDL 精神的にも
+		PRINTFORMDW そして、肉体的にも
+		PRINTFORML
+		PRINTFORMDL 妖夢の言動の節々からは%CALLNAME:PLAYER%への信頼が垣間見え、今もこちらに向けられている視線は凛々しくも穏やかだ
+		PRINTFORMDW 加えて逢瀬を重ね経験を積んだからか、彼女にとって%CALLNAME:PLAYER%との睦事は当初に比べれば随分と馴染み深いものになっている
+		PRINTFORML
+		PRINTFORMDL この二点を加味すると多少尤もらしい理由を示せれば、ここでいかがわしい提案をしても同意の上で付き合ってもらえるのではないだろうか？
+		PRINTFORMDW それを試してみる価値は――
+		PRINTFORML
+			;屋外の場合、特定条件でキャンセル
+			IF OUTROOF(CFLAG:現在位置) && (GROUPMATCH(TIME:5,5,9,13) || DAY:2 == 4)
+				PRINTFORMDL ――待った
+				PRINTFORMDW そこで%CALLNAME:MASTER%は冷静さを取り戻した。少なくとも、こんな\@ DAY:2 == 4 ? 季節 # 天気 \@に試してみるべきではないと
+				PRINTFORML
+					IF GROUPMATCH(TIME:5,5,9,13)
+						PRINTFORMDL こうも気象が騒がしくてはナニかをじっくりと楽しむ余裕などあるのだろうか
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「悪条件を苦にせぬ境地は悪条件の中でしか得られません！」
+						PRINTFORMW 「荒天で砥がれた太刀筋は何物にも乱されぬ筈です……！！」
+					ELSE
+						PRINTFORMDL 冬に屋外でいかがわしい提案を実行に移しても、拗らせるのは風邪だけだ
+						PRINTFORMDW %CALLNAME:MASTER%は依頼通り、真面目に妖夢との訓練に勤しむ事にした
+						PRINTFORML
+						PRINTFORML 「なっ……その雪玉の山、いつの間に……ゆ、雪合戦？」
+						PRINTFORML 「ですから私がしたいのはあくまで――ひゃん！？」
+						PRINTFORMW 「や、やりましたね……そっちがその気なら私だって！」
+					ENDIF
+			ELSE
+				;選択肢
+				CALL ASK_YN("“特別な”鍛練を提案する","邪念を振り払う")
+					SELECTCASE RESULT
+						;“特別な”鍛練を提案する
+						CASE 0
+							;フラグを1に
+							CFLAG:23:1508 = 1
+							
+							PRINTFORMDW ――ある
+							PRINTFORMDL 寧ろどれほどの信頼を得られているか、現状の限界を把握する好機であるとさえ言えるかもしれない
+							PRINTFORMDW 好奇心にも背を押された%CALLNAME:PLAYER%は妖夢へ一旦刀を下ろして欲しいと声をかけた
+							PRINTFORML
+							PRINTFORML 「へ？　はあ、承知しました……もしやどこかお加減が――」
+							PRINTFORMW 「えっ、別の訓練を閃いた？　それを試してみたい、と……成程、でしたら喜んでお付き合いしますよ」
+							PRINTFORMW 「仮に手応えがなかったとしても普段とは違う刺激にはなりますからね。是非実践してみましょう！」
+							PRINTFORML
+							PRINTFORMDL 内容は明かしていないので快諾してくれるまでは予想の範疇である
+							PRINTFORMDW 肝要なのはここからどう理由付けして彼女をその気にさせられるかだ
+							PRINTFORMDW 人目に付かない物陰を探しつつ、%CALLNAME:PLAYER%はこの後の段取りを大まかに組み立てる事にした
+							PRINTFORML
+							PRINTFORMW 「？　半霊で周囲を？　かしこまりました、辺りを警戒しておきます」
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							PRINTFORMW 「…………そのぅ」
+							PRINTFORMW 「ほ、本当にこんな格好をしなければ……？」
+							PRINTFORML
+							PRINTFORMDL 屈んだ%CALLNAME:PLAYER%の目の前には、膝を抱えた妖夢が可能な限り脚を開かないよう苦心しつつ座り込んでいる
+							PRINTFORMDW %CALLNAME:PLAYER%の弁舌と口車に乗せられ、今や彼女の下半身を覆う布地は履いた靴下しか残されていなかった
+							PRINTFORML
+							PRINTFORML 「やはりせめて……せめて、何かもう一枚……っ」
+							PRINTFORMDL 頬を赤らめ潤んだ瞳で哀願する妖夢の姿は酷く艶めかしく、晒された美しい脚線はすぐにでも指を伸ばしたいほどに扇情的だ
+							PRINTFORMDW しかし一応、真面目な鍛練の意図も皆無という訳ではない
+							PRINTFORML
+							PRINTFORMW 「た、確かに……どのような状態でも平常心を保つ……というのは、大切だと心得てはいますけどぉ……」
+							PRINTFORML
+							PRINTFORMDL 時折異変解決に赴いている妖夢は、聞けば過去に潜入の任を帯びて動いていた時期もあるという
+							PRINTFORMDL その件は特殊な事例だったそうだが、今後またそういった隠密を必要とする命を受ける機会があるかもしれない
+							PRINTFORMDW 次に備えて鍛えるならば忍耐力――とりわけいかなる状況においても声を漏らさぬ我慢強さは、身に付ければ必ず役立ってくれる筈だ
+							PRINTFORML
+							PRINTFORML 「それ自体には、ええと、異論はないのですが……こ、ここまでする必要は……」
+							PRINTFORMDL 逆に考えるとこれほどの状況で平静を保てるならば、最早並大抵の異常では心を乱す事も無くなるだろう
+							PRINTFORMDW %CALLNAME:PLAYER%は事前に説明しておいた通り、この後に用いる物を妖夢へと差し出す
+							PRINTFORML
+							PRINTFORMW 「！　む、ぅ…………この紙を最後まで咥えていられればいいんですよね……？」
+							PRINTFORML
+							PRINTFORMDL 戦闘や弾幕ごっこに慣れている妖夢にとって、苦痛からの呻き声を我慢する事など造作もないと考えていい
+							PRINTFORMDW では……それが快楽からの喘ぎ声となればどうだろう？
+							PRINTFORML
+							PRINTFORMDL %CALLNAME:PLAYER%はその切り口から、『紙片を咥えたまま二分間秘所への愛撫に耐えきる』鍛練を実行直前まで漕ぎつける事に成功していた
+							PRINTFORMDW 下半身の布面積を極力少なくしたのも皴にならないようにとの配慮であり、決して下心一辺倒という訳ではない
+							PRINTFORML
+							PRINTFORML 「……正直、この手のコトは床で……とは思いますけど」
+							PRINTFORMW 「絶対に声を出してはいけない状況には違いありませんので、忍耐の修行にはうってつけと言えなくもありませんか……」
+							PRINTFORMW 「……分かりました。窮地において意思とはどれほど堅くなるか、御覧に入れましょう……！」
+							PRINTFORML
+							PRINTFORMDL 紙片を受け取った妖夢はそれを即座に咥えると、羞恥に俯きながらも閉じた脚を徐に開き%CALLNAME:PLAYER%へと秘所を晒す
+							PRINTFORMDW 可憐と淫靡が同居するこの光景で十分満足しそうになるが、あくまで本題は別にある
+							PRINTFORML
+							PRINTFORMDL 果たして妖夢は耐えきれるのか
+							PRINTFORMDW 実力の程を知るべく、%CALLNAME:PLAYER%は仄かに濡れた秘裂へとゆっくり指を沈めた……
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMDW
+							CALL HPH_PRINT,@"「うああっ、あﾞあああぁHPH ひっ、んんんんぅ！HPH」","W"
+							CALL HPH_PRINT,@"「こんなの無理っ、むりれすぅうﾞうううHPH あっ、ああ、あああああぁ！HPH」","W"
+							PRINTFORML
+							PRINTFORMDL 妖夢が咥えた紙を落としてしまうまでに二十秒もかからなかった
+							PRINTFORMDW 彼女が快悦に従順である事を踏まえてもこれは予想を下回る結果と断じざるを得ない
+							PRINTFORML
+							CALL HPH_PRINT,@"「だって、だってぇえHPH おっ、ぁ、こんなに激しくされたらっ、ああぁ！HPH ズルい、ズルいですよぉおHPH」","L"
+							PRINTFORMDL すっかりこなれた蜜壺を%CALLNAME:PLAYER%の指が掻き回す度、溢れる愛液が粘度のある水音を立てる
+							PRINTFORMDW 始めはまず十分に濡らさねばと寧ろ緩慢ともいえる愛撫だったものの、それでも妖夢が音を上げるのは早かった
+							PRINTFORML
+							CALL HPH_PRINT,@"「んんっ！HPH ぐぅ、あああHPH イっ……また、イっちゃうぅHPH そ、そろそろっ、ゆるしてえええぇHPH」","W"
+							PRINTFORML
+							PRINTFORMDL 幾度目にもなる絶頂を迎えようとしている妖夢は、%CALLNAME:PLAYER%が背中に腕を回していなければすぐにでも崩れ落ちてしまうだろう
+							PRINTFORMDW 間もなく二分経つ頃合いであり、これほどの嬌声を上げながら未だ誰にも発見されていないのは奇跡に等しい。恐らく半霊も見張りどころの騒ぎではない
+							PRINTFORMDW %CALLNAME:PLAYER%は此度の挑戦に終止符を打つべく、だらだらと涎を垂らす秘唇へもう一本指を差し込んだ
+							PRINTFORML
+							CALL HPH_PRINT,@"「～～っ？！？HPH に、二本はっ、しんじゃいます、しんじゃいますからああぁHPH おごっ、おおﾞおおぁHPH」","L"
+							PRINTFORMDL 涎だけでなく涙にも塗れた妖夢の面持ちは悦楽を貪る雌そのものであり、これが鍛練である事など欠片も覚えているようには見えない
+							PRINTFORMDW 痴態と咽返るような女の匂いでいきり勃った怒張の鬱積も晴らすべく、%CALLNAME:PLAYER%は最後に強く膣内の上部を擦り上げた
+							PRINTFORML
+							CALL HPH_PRINT,@"「～wﾍ√V＼Λﾉﾚv～！？！？HPHHPH すごいのっ、キちゃうううぅHPH あﾞっ、か、っ――」","W"
+							CALL HPH_PRINT,@"「んﾞんんんっ、あああぁあﾞああぁあああ！！！HPHHPHHPH」","W"
+							PRINTFORML
+							PRINTFORMDL 一際大きく躰を震わせ潮を噴き出し、腕の中で少女が達する
+							PRINTFORMDW 暴力的な性感を叩き付けられた肢体が背を反らしてビクビクと痙攣し、やがて余韻が抜け切ると糸が切れたように弛緩した
+							PRINTFORML
+							PRINTFORMDW しかし収縮した膣肉が未だ指を離そうとせず、%CALLNAME:PLAYER%は少々の苦労に加え卑猥な音と共に指を引き抜く
+							PRINTFORML
+							CALL HPH_PRINT,@"「おﾞっ！？HPH ぉ、おおぉ……HPH」","L"
+							CALL HPH_PRINT,@"「……え、えへへぇ……HPH か、ひっ……もう、ダメぇ……HPH」","W"
+							PRINTFORML
+							PRINTFORMDL 膣壁が擦れた事でまたも軽くイってしまったらしく、だらしなく蕩けきった表情を引き締め直す体力は残っていないようだ
+							PRINTFORMDW 掻き出されて飛び散った愛液が\@ OUTROOF(CFLAG:現在位置) ? 地面 # 床 \@を派手に濡らしており、匂いも相まって放置すればここでナニがあったのか察する者が出るかもしれない
+							PRINTFORML
+							PRINTFORMDL ……些か興が乗りすぎてしまった。次回があれば適度な手心を意識しなければならないか
+							PRINTFORMDW 完全に腰砕けになってしまった妖夢が回復するまでの間、特訓の痕跡を隠蔽すべく%CALLNAME:PLAYER%は掃除に努める事にした……
+							PRINTFORML
+							PRINTFORMDW ……
+							PRINTFORMDL …
+							PRINTFORMW
+							;経験を追加
+							EXP:MASTER:清掃経験 += 3
+							EXP:MASTER:手淫経験 += 3
+							
+							EXP:[[妖夢]]:Ｖ経験 += 5
+							EXP:[[妖夢]]:Ｖ絶頂経験 += 5
+							EXP:[[妖夢]]:絶頂経験 += 5
+							CFLAG:[[妖夢]]:溜まってる度 = MAX(CFLAG:[[妖夢]]:溜まってる度 - 500, 0)
+							PALAM:[[妖夢]]:潤滑 += 3000
+							
+							;フラグを変更
+							CFLAG:23:1509 = 1
+
+						;邪念を振り払う
+						CASE 1
+							PRINTFORMDL ――ない
+							PRINTFORMDW 妖夢から依頼されたのは戦闘の訓練であり、一時の浅慮で積み上げてきた信頼を崩してしまうなど馬鹿げている
+							PRINTFORML
+							PRINTFORML 「わっ！？　い、一体何を――ぁ、ああ、気合を入れ直されたんですか。でしたら私も倣わねばなりませんね……！」
+							PRINTFORMDW 一度強く自らの頬を張り邪念を払った%CALLNAME:PLAYER%は、真面目に妖夢との訓練に励んだ
+							PRINTFORMDW お互いに普段より集中して取り組めていた気がする……
+							EXP:MASTER:戦闘経験 += 2
+							EXP:[[妖夢]]:戦闘経験 += 2
+					ENDSELECT
+			ENDIF
+
+	ELSEIF OUTROOF(CFLAG:現在位置) && GROUPMATCH(TIME:5,5,9,13)
+		PRINTFORML 「悪条件を苦にせぬ境地は悪条件の中でしか得られません！」
+		PRINTFORMW 「荒天で砥がれた太刀筋は何物にも乱されぬ筈です……！！」
+	ELSEIF OUTROOF(CFLAG:現在位置) && DAY:2 == 4
+		PRINTFORML 「なんですかその雪玉の山……ゆ、雪合戦？」
+		PRINTFORML 「ですから私がしたいのはあくまで――ひゃん！？」
+		PRINTFORMW 「や、やりましたね……そっちがその気なら私だって！」
+	ELSE
+		PRINTFORMW 「いきますよ%CALLNAME:MASTER%さん、手加減無用です！」
+	ENDIF
+	RETURN 1
+
+CASE "依頼実行直後"
+;○この依頼は必ず実行後達成します
+;【▲上の口上から続き】
+;【◆口上】
+;【▼そのまま下の口上へ】
+	PRINTFORML
+	IF CFLAG:23:1508 == 1
+		;やっぱり止める
+		IF CFLAG:23:1509 == 9
+			IF CFLAG:[[妖夢]]:溜まってる度 >= 800
+				PRINTFORMW 「本当に申し訳ありませんでしたっ！！　自分でも自分を抑えきれなくて……どうかしていました」
+				PRINTFORML 「掃除も殆ど%CALLNAME:MASTER%さん任せになってしまいましたし、どうお詫びすべきか……」
+				PRINTFORMW （しかも、相当気持ち良かった事だけははっきり思い出せるなんて……！　暫くは忘れられなさそう……）
+			ELSE
+				PRINTFORMW 「…………？」
+				PRINTFORML 「……あっ！　お、終わりでしたか。すみません、少し考え事をしてしまって……」
+				PRINTFORMW （結局集中しきれなかった……武人にあるまじき失態ね……）
+			ENDIF
+		;五　鞘について学ぶ
+		ELSEIF CFLAG:23:1509 == 8
+			CALL HPH_PRINT,@"「はっ、ぅ……っ……HPH」","L"
+			PRINTFORMW 「も、申し訳ありません。まだ足に力が……」
+			CALL HPH_PRINT,@"「――いえ……ああも入念に検めていただけるなんて、“鞘”としても本望ですからHPH」","W"
+		;五　尿意に抗う
+		ELSEIF CFLAG:23:1509 == 7
+			;成功
+			IF CFLAG:23:1511 == 1
+				PRINTFORMW 「…………す、すみませんでした」
+				PRINTFORML 「ええと、あれは、その……自分でも何故あんな奇行に走ったのか……」
+				PRINTFORMW 「……つ、次はっ！　次は大丈夫な筈です！　必ずご期待に応えて見せます！」
+			ELSE
+				CALL HPH_PRINT,@"「はぁ、はぁー…………っHPH」","L"
+				PRINTFORMW 「ああも厳しく躾けていただけたのですから、次こそは……」
+				CALL HPH_PRINT,@"「――ええ。あんなヒドイ“お仕置き”、そう簡単には忘れませんよ……HPH」","W"
+			ENDIF
+		;五　刀の手入れを教わる
+		ELSEIF CFLAG:23:1509 == 6
+			CALL HPH_PRINT,@"「ふうぅ……んっ……HPH」","W"
+			PRINTFORML 「……一先ずはご満足いただけたようで、安心いたしました」
+			PRINTFORMW 「また復習が必要と感じた際は、遠慮なくお申し付け下さい……HPH」
+		;五　忍耐力を鍛える
+		ELSEIF CFLAG:23:1509 == 5
+			PRINTFORMW 「はぁー、はぁー…………あはっ」
+				;成功
+				IF CFLAG:23:1510 == 1
+					CALL HPH_PRINT,@"「こんなに“ご褒美”をいただけるなんてHPH」","L"
+					CALL HPH_PRINT,@"「「現金な話ではありますけど、アメがあるとないとでは意気込みは違いますからね……HPH」」","W"
+				;失敗
+				ELSE
+					CALL HPH_PRINT,@"「なんてヒドイ“お仕置き”……HPH 次は失敗しないよう肝に銘じなければなりませんね」","L"
+					CALL HPH_PRINT,@"「……ダメだったら、その時はまたよろしくお願いします……HPH」","W"
+				ENDIF
+		;四回目
+		ELSEIF CFLAG:23:1509 == 4
+			CALL HPH_PRINT,@"「はあ、はぁ……はぁー……HPH」","L"
+			PRINTFORMW 「三回でご満足いただけていれば良いのですが……」
+			CALL HPH_PRINT,@"「っ……HPH すみません、少し……お腹が重たくて……HPH」","W"
+			PRINTFORML
+			PRINTFORMDW “特別な”鍛練を始めた当初に比べ、妖夢は確実に【濡れやすく】なっている
+			PRINTFORMDW 新たな技術を習得できたのならばこの試みは成功だったのだと、%CALLNAME:MASTER%は感慨深く頷いた
+			;素質を追加
+			TALENT:[[妖夢]]:濡れやすさ = 1
+		;三回目
+		ELSEIF CFLAG:23:1509 == 3
+			PRINTFORML 「ぐすん……どうか謝らないで下さい、%CALLNAME:MASTER%さん……」
+			PRINTFORMW 「あれは己の過信が招いた結果……寧ろ謝るべきは私の方ですよ……」
+			PRINTFORML 「それにどのような手品を使われたのかは検討も付きませんが、本当に何事もなかったかのように片付けて下さったんです」
+			PRINTFORMW 「この件は綺麗に水に流しましょう、きっとそれが最善なんです……ぐすん」
+		;二回目
+		ELSEIF CFLAG:23:1509 == 2
+			PRINTFORML 「え～と……途中から大分おざなりになっていましたよね？」
+			PRINTFORMW 「…………」
+			CALL HPH_PRINT,@"「もしまた機会をいただけるなら、最後までご説明できるよう努めますので……HPH」","W"
+		;初回
+		ELSEIF CFLAG:23:1509 == 1
+			PRINTFORML 「……はぁ、はぁ……ふうぅ……」
+			PRINTFORMW 「…………っ」
+			PRINTFORMW 「万が一次があるなら、善戦できるよう反省しておきます……」
+		ENDIF
+	ELSEIF OUTROOF(CFLAG:現在位置) && GROUPMATCH(TIME:5,5,9,13)
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「ぐっ……か、過酷ではありましたが」
+				PRINTFORMW 「掴めたものは確かにありました……お付き合いいただきありがとうございました」
+			CASE 1
+				PRINTFORML 「うぅ……こんな筈では……」
+				PRINTFORMW 「ま、まず座学を苦にせぬ程度には集中力を鍛えるべきでした……」
+		ENDSELECT
+	ELSEIF OUTROOF(CFLAG:現在位置) && DAY:2 == 4
+		PRINTFORML 「はあ、はあ……思いがけず、没頭してしまった……」
+		PRINTFORMW 「……まあ、確かに弾幕ごっこに通じるものもあった気がしますけど」
+	ELSE
+		PRINTFORML 「うぅ、流石にお強いですね……」
+		PRINTFORMW 「ですがその分得る物の多い鍛練でした、ありがとうございます」
+	ENDIF
+	RETURN 1
+
+CASE "成功報告時"
+;報酬：\500
+;【▲上の口上から続き】
+;【◆口上】
+;【報酬獲得】
+	PRINTFORML
+	IF CFLAG:23:1508 == 1
+		;五　やっぱり止める
+		IF CFLAG:23:1509 == 9
+			IF CFLAG:[[妖夢]]:溜まってる度 >= 800
+				PRINTFORMW 「今回ばかりは少なくとも倍は払わせていただきます！　%TEXTR("とんでもない言を口走っていた気もしますし/そうでなくては気が済みません/")%……！」
+				PRINTFORML 「――は？　また……？」
+				PRINTFORMW 「え……ですが、私自身どうすればああなってしまうのかさっぱり……」
+				PRINTFORMW 「……き、機会があれば、お願いします……」
+					;無知有で追加
+					IF TALENT:無知
+						PRINTFORML
+							;既に襲われている
+							IF CFLAG:23:1512 >= 1
+								PRINTFORMDW “特別な”鍛練において妖夢に襲われるのはこれで二度目になる
+								PRINTFORMDW 内で燃える情念に躊躇いなく躰を委ね乱れる艶態は、疑う余地もなく色欲に溺れる雌そのものだった
+								PRINTFORMDW 自ら%CALLNAME:MASTER%を貪る事を覚えてしまった彼女は、最早性に関して【無知】とは呼べないだろう……
+								;無知を消去
+								TALENT:無知 = 0
+							ELSE
+								PRINTFORMDW 自制心を上回る欲求不満を強いてしまったのが原因とはいえ、まさか性知識に疎い妖夢に襲われようとは
+								PRINTFORMDW 今回は衝動故なのだろうが、もしもまた同じ事態が起こればそれは既に確信からの行動だ
+								PRINTFORMDW そうなれば彼女はもう性に関して【無知】とは呼べなくなるだろう……
+							ENDIF
+					ENDIF
+				CFLAG:[[妖夢]]:溜まってる度 = 0
+				;フラグを変更
+				SIF CFLAG:23:1512 == 0
+					CFLAG:23:1512 = 1
+			ELSE
+				IF CFLAG:[[妖夢]]:溜まってる度 >= 300
+					PRINTFORMW 「ぁ……ありがとうございました、またよろしくお願いします」
+					PRINTFORML （……どうにか、落ち着いてきた）
+						;既に襲われている
+						IF CFLAG:23:1512 >= 1
+							PRINTFORMW （また%CALLNAME:MASTER%さんを押し倒してしまうような、はしたない姿を見せる訳には……い、今更かしら？）
+						ELSE
+							PRINTFORMW （でももっと溜まってしまっていたら、果たして我慢しきれるのか……）
+						ENDIF
+				ELSE
+					PRINTFORMW 「ありがとうございました、またよろしくお願いしますね」
+					PRINTFORML （……漸く落ち着いてきた）
+					PRINTFORMW （たとえコトの最中に襲われても、即座に刀を執れる剣士でいなければ……）
+				ENDIF
+				CFLAG:[[妖夢]]:溜まってる度 += 200
+				;フラグを変更
+				TCVAR:23:360 = 2
+			ENDIF
+		;五回目以降
+		ELSEIF CFLAG:23:1509 >= 5
+			PRINTFORML 「軽い訓練込みでも、やはりこの値段は安すぎる気が……」
+			PRINTFORMW 「――えっ。あ～……そこは考慮していただかなくても……」
+			CALL HPH_PRINT,@"「それに私も……楽しませていただいていますから……HPH」","W"
+		;四回目
+		ELSEIF CFLAG:23:1509 == 4
+			PRINTFORML 「ええ？　寧ろお金を払いたいだなんて……」
+			PRINTFORMW 「これは私がご依頼した事ですから、代金を受け取るのは%CALLNAME:MASTER%さんでなくては」
+			CALL HPH_PRINT,@"「……それに、その……私も気持ち良くしていただけたので……HPH」","W"
+		;三回目
+		ELSEIF CFLAG:23:1509 == 3
+			PRINTFORML 「えっ、お代は受け取れないと……？　ですがそれでは……」
+			PRINTFORMW 「……で、でしたら」
+			PRINTFORMW 「洗濯代、という事で……」
+		ELSE
+			PRINTFORML 「あっ！　お礼を失念するところでした……！」
+			PRINTFORMW 「……え、得難い経験をできたのは事実ですので」
+		ENDIF
+
+		;フラグを0に
+		CFLAG:23:1508 = 0
+		;フラグを変更、押し倒す等で使う
+		SIF !(TCVAR:23:360 == 2) && CFLAG:23:1509 >= 4
+			TCVAR:23:360 = 1
+
+	ELSEIF OUTROOF(CFLAG:現在位置) && GROUPMATCH(TIME:5,5,9,13)
+		PRINTFORML 「無茶なお願いをしてしまった筈なんですけど……ほ、本当に代金はこれだけで？」
+		PRINTFORMW 「勿論ありがたいのですが、今は申し訳なさが勝りますね……」
+	ELSEIF OUTROOF(CFLAG:現在位置) && DAY:2 == 4
+		PRINTFORML 「意図した内容とは大分違いましたが、こちらがお礼です」
+		PRINTFORMW 「……いい鍛練になったのは事実ですので」
+	ELSE
+		PRINTFORML 「ではお礼を……」
+		PRINTFORMW 「えっ、これだけでいいんですか？　な、なんだか恐縮です……」
+	ENDIF
+	RETURN 1
+CASE "失敗報告時"
+	
+	RETURN 0
+;CASE "依頼報告不要"
+;＜この依頼にはありません＞
+;	RETURN 0
+ENDSELECT
+
 ;==================================================
 ;依頼口上・一般依頼06：誰か教えて！
 ;==================================================
@@ -1554,7 +3558,7 @@ CASE "依頼破棄時"
 	RETURN 1
 CASE "依頼実行直前"
 	;カウントが4溜まっている
-	IF CFLAG:23:2002 >= 4
+	IF CFLAG:23:1502 >= 4
 		PRINTFORML 「では代金はこちらに……%CALLNAME:MASTER%さん？」
 		PRINTFORMDW 妖夢にカリスマを渡す直前、とある不安が脳裏を過り思わず%CALLNAME:MASTER%は手を止める
 		PRINTFORMDL 今はしっかり取引をしているが繰り返す内に味を占め、
@@ -1567,7 +3571,7 @@ CASE "依頼実行直前"
 				;少し灸を据える
 				CASE 0
 					;2回目以降
-					IF CFLAG:23:2005 == 1
+					IF CFLAG:23:1505 == 1
 						PRINTFORMDL 『喉元過ぎれば熱さを忘れる』という諺もある、彼女とて例外ではないかもしれない
 						PRINTFORMDL ならばそろそろ一度あの羞恥を思い出しておくべき頃合いだろう
 						PRINTFORMDW %CALLNAME:MASTER%は手を引っ込めて紙を取り出し、さっと筆を走らせて代わりに妖夢へそれを手渡した
@@ -1598,7 +3602,7 @@ CASE "依頼実行直前"
 					
 					PRINTFORMDW %CALLNAME:MASTER%は折角なのでその気になった妖夢に幾つか演技指導をしてみる事にした……
 					PRINTFORMW
-						SELECTCASE RAND:(CFLAG:23:2005 == 1 ? 6 # 4)
+						SELECTCASE RAND:(CFLAG:23:1505 == 1 ? 6 # 4)
 							CASE 0
 								PRINTFORMW 「あまりにも棒過ぎる？　こんな台詞に感情移入するなんて無理ですよぉ……」
 							CASE 1
@@ -1621,7 +3625,7 @@ CASE "依頼実行直前"
 					PRINTFORMDW この数分間の成果はどれほどなのだろうか、%CALLNAME:MASTER%は息を呑んで妖夢の次の一声を待った
 					PRINTFORML
 					PRINTFORMW 「…………」
-						SELECTCASE RAND:(CFLAG:23:2005 == 1 ? 7 # 1)
+						SELECTCASE RAND:(CFLAG:23:1505 == 1 ? 7 # 1)
 							CASE 0
 								PRINTFORMW 「――よ」
 								PRINTFORML
@@ -1658,17 +3662,17 @@ CASE "依頼実行直前"
 					PRINTFORMDL 暫し間を置いて、%CALLNAME:MASTER%は無言で深く頷き今度こそ妖夢へカリスマを手渡した
 					PRINTFORMDW これ以上ないほど顔を真っ赤にした涙目の妖夢は、黙ってそれを受け取り小刻みに震えつつ代金を差し出した
 					PRINTFORMDW 半霊は死んだように横たわったまま動かなかった
-					CFLAG:23:2005 = 1
+					CFLAG:23:1505 = 1
 				;杞憂だろう
 				CASE 1
-					IF CFLAG:23:2005 == 1
+					IF CFLAG:23:1505 == 1
 						PRINTFORMDL 以前の様子を思い出すに相当堪えていたようなので、暫くはその心配も無い筈だ
 					ELSE
 						PRINTFORMDL 考え過ぎだろう、到底彼女に腹芸が出来るとは思えない
 					ENDIF
 					PRINTFORMDW %CALLNAME:MASTER%は気を取り直してカリスマを渡し、妖夢から代金を受け取った
 					;カウントを-1に
-					CFLAG:23:2002 = -1
+					CFLAG:23:1502 = -1
 			ENDSELECT
 	ELSE
 		IF TALENT:恋慕
@@ -1683,25 +3687,25 @@ CASE "依頼実行直後"
 	RETURN 0
 CASE "成功報告時"
 ;報酬：
-	IF CFLAG:23:2002 < 0
+	IF CFLAG:23:1502 < 0
 		PRINTFORML 「ありがとうございます%CALLNAME:MASTER%さん！　自分ではあまりカリスマが集まらなくて、本当に助かりますよ」
 		PRINTFORMW （一瞬不穏な気配がした気もするけど、多分気のせいよね……？）
 		;カウントを変更
-		CFLAG:23:2002 = 0
-		CFLAG:23:2006 += 1
+		CFLAG:23:1502 = 0
+		CFLAG:23:1506 += 1
 		
-	ELSEIF CFLAG:23:2002 >= 4
+	ELSEIF CFLAG:23:1502 >= 4
 		PRINTFORMW 「…………その」
 		PRINTFORML 「こちらもお渡ししますので、%TEXTR("今の出来事は綺麗に忘れて/ここ数分の記憶を全て失くして/")%いただけると……」
 		PRINTFORMDW 更に懐から20000円を取り出した妖夢は、有無を言わさずそれを%CALLNAME:MASTER%へ手渡した
 		MONEY += 20000
 		;カウントを変更
-		CFLAG:23:2002 = 0
-		CFLAG:23:2006 += 1
+		CFLAG:23:1502 = 0
+		CFLAG:23:1506 += 1
 		
 	ELSE
 		IF TALENT:恋慕
-			IF CFLAG:23:2002 > 0 && RAND:2 == 0
+			IF CFLAG:23:1502 > 0 && RAND:2 == 0
 				PRINTFORM 「いつもすみません、
 			ELSE
 				PRINTFORM 「ありがとうございました！　
@@ -1709,7 +3713,7 @@ CASE "成功報告時"
 			PRINTFORMW あまり褒められた事でないと自覚してはいるのですが……」
 			
 			;カウント3未満、且つ100カリスマ以上所持
-			IF CFLAG:23:2002 < 3 && MONEY:2 >= 100
+			IF CFLAG:23:1502 < 3 && MONEY:2 >= 100
 				PRINTFORML
 				CALL ASK_YN("追加で100カリスマ渡す","渡さない")
 					SELECTCASE RESULT
@@ -1719,11 +3723,11 @@ CASE "成功報告時"
 							MONEY:2 -= 100
 							MONEY += 20000
 							;カウントを追加
-							CFLAG:23:2002 += 1
-							CFLAG:23:2006 += 1
+							CFLAG:23:1502 += 1
+							CFLAG:23:1506 += 1
 							
 							;2段階目
-							IF CFLAG:23:2002 < 3 && MONEY:2 >= 100
+							IF CFLAG:23:1502 < 3 && MONEY:2 >= 100
 								PRINTFORML
 								CALL ASK_YN("もう100カリスマ渡す","渡さない")
 									SELECTCASE RESULT
@@ -1733,11 +3737,11 @@ CASE "成功報告時"
 											MONEY:2 -= 100
 											MONEY += 20000
 											;カウントを追加
-											CFLAG:23:2002 += 1
-											CFLAG:23:2006 += 1
+											CFLAG:23:1502 += 1
+											CFLAG:23:1506 += 1
 											
 											;3段階目
-											IF CFLAG:23:2002 < 3 && MONEY:2 >= 100
+											IF CFLAG:23:1502 < 3 && MONEY:2 >= 100
 												PRINTFORML
 												CALL ASK_YN("更に100カリスマ渡す","渡さない")
 													SELECTCASE RESULT
@@ -1749,8 +3753,8 @@ CASE "成功報告時"
 															MONEY:2 -= 100
 															MONEY += 20000
 															;カウントを追加
-															CFLAG:23:2002 += 1
-															CFLAG:23:2006 += 1
+															CFLAG:23:1502 += 1
+															CFLAG:23:1506 += 1
 															
 														CASE 1
 															PRINTFORMW （合計300カリスマ、これだけあれば暫くは大丈夫な筈……多分、恐らく、きっと……）
@@ -1771,16 +3775,16 @@ CASE "成功報告時"
 				PRINTFORMW 「……えﾞ。使い道は……た、大切には使いますので！　そこは%TEXTR("間違いありません/肝に銘じています/")%ので！」
 			ENDIF
 			;カウントを追加
-			CFLAG:23:2002 += 1
-			CFLAG:23:2006 += 1
+			CFLAG:23:1502 += 1
+			CFLAG:23:1506 += 1
 			
 			IF MARK:[[妖夢]]:反発刻印 == 0
-				IF CFLAG:23:2006 > 9 && CFLAG:23:2007 > 2
+				IF CFLAG:23:1506 > 9 && CFLAG:23:1507 > 2
 					PRINTFORMW
 					PRINTFORML 「%CALLNAME:PLAYER%さん、少々お時間をいただけますか？」
 					PRINTFORMDW カリスマの受け渡しを終えた%CALLNAME:PLAYER%へ妖夢が声をかけてきた
 					PRINTFORML
-						IF CFLAG:23:2007 > 3
+						IF CFLAG:23:1507 > 3
 							PRINTFORML 「いつも交換に応じていただきありがとうございます。心地好い善意には報いたくなるのが道理というもの……」
 							PRINTFORMDW いつの間にか妖夢の隣には巨大な風呂敷包みを載せた半霊が待機している
 							PRINTFORMDW どうやら彼女はまた“お裾分け”を持ってきてくれたらしい
@@ -1814,7 +3818,7 @@ CASE "成功報告時"
 							PRINTFORMDL 白玉楼の主を考えると果たして余剰分があるのかは疑問だが、そういう事情であればこちらも然程気負わずにいられる
 							PRINTFORMDW そう思い直した%CALLNAME:PLAYER%は妖夢の広げた巨大な風呂敷包みの中身を検めてみる事にした
 							;カウントを追加
-							CFLAG:23:2007 += 1
+							CFLAG:23:1507 += 1
 						
 						ENDIF
 					PRINTFORML
@@ -1824,22 +3828,22 @@ CASE "成功報告時"
 							PRINTFORML 「こちらの食材をご所望ですね。可能な限り質の良い物を選び出したつもりですよ」
 							PRINTFORMW 「しかし“高級”と銘打てる物はやはりそこまで余っていなくて……若干少なくはありますが、それでも宜しければ」
 							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、選んだ食材を受け取った
-							CALL GET_ITEM("高級食材", 5, 1)
+							CALL GET_ITEM("高級食材", 5, 2)
 						CASE 1
 							PRINTFORML 「そちらの食材をご所望ですね。なるべく質の良い物を選び出したつもりですよ」
 							PRINTFORMW 「量と質の兼ね合いは厨を預かる者の永遠の課題……材料を問わず絶品に仕上げられる腕を目指したいですね」
 							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、選んだ食材を受け取った
-							CALL GET_ITEM("上質食材", 10, 1)
+							CALL GET_ITEM("上質食材", 10, 2)
 						CASE 2
 							PRINTFORML 「甘味の材料をご所望ですね。こちらにもある程度纏めた物をご用意していますよ」
 							PRINTFORMW 「和に洋にとかなり節操の無い内容なので、用途に合わせた材料を選んでお使い下さい」
 							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、選んだ食材を受け取った
-							CALL GET_ITEM("甘味材", 10, 1)
+							CALL GET_ITEM("甘味材", 10, 2)
 						CASE 3
 							PRINTFORML 「おや、チョコをご所望ですか。屋敷だと幽々子様以外はあまり口にしないお菓子なんですよ」
 							PRINTFORMW 「珍しい物には違いないんですけど持て余している事が多くて……引き取って活用して下さるならチョコ側も本望でしょう」
 							PRINTFORMDW %CALLNAME:PLAYER%は妖夢に感謝を述べつつ、チョコの束を受領した
-							CALL GET_ITEM("チョコレート", 10, 1)
+							CALL GET_ITEM("チョコレート", 10, 2)
 					ENDSELECT
 					WAIT
 					PRINTFORML
@@ -1853,9 +3857,9 @@ CASE "成功報告時"
 					ENDSELECT
 					PRINTFORML
 					;カウントをリセット
-					CFLAG:23:2006 = 0
+					CFLAG:23:1506 = 0
 					
-				ELSEIF CFLAG:23:2006 > 59 && CFLAG:23:2007 > 1
+				ELSEIF CFLAG:23:1506 > 59 && CFLAG:23:1507 > 1
 					PRINTFORMW
 					PRINTFORML 「%CALLNAME:PLAYER%さん、宜しければこちらを」
 					PRINTFORMDW 受け取ったカリスマを丁寧に懐にしまった妖夢が、次に%CALLNAME:PLAYER%へ幅のある包みを差し出してきた
@@ -1895,10 +3899,10 @@ CASE "成功報告時"
 					PRINTFORMW 「親しき仲だからこそお互いに礼を疎かにせず、より睦まじい関係を続けていきたいですね」
 					PRINTFORML
 					;カウントを変更
-					CFLAG:23:2006 = 0
-					CFLAG:23:2007 += 1
+					CFLAG:23:1506 = 0
+					CFLAG:23:1507 += 1
 					
-				ELSEIF CFLAG:23:2006 > 39 && CFLAG:23:2007 > 0
+				ELSEIF CFLAG:23:1506 > 39 && CFLAG:23:1507 > 0
 					PRINTFORMW
 					PRINTFORML 「%CALLNAME:PLAYER%さん、少々お時間をいただけますか？」
 					PRINTFORMDW カリスマの受け渡しを終えた%CALLNAME:PLAYER%へ妖夢が声をかけてくる
@@ -1940,14 +3944,14 @@ CASE "成功報告時"
 					PRINTFORMW 「次の機会があればもう一つお贈りできると――で、ですから今回はあくまでお裾分けなので、屋敷の分はお渡しできないんですよ！」
 					PRINTFORML
 					;カウントを追加
-					CFLAG:23:2007 += 1
+					CFLAG:23:1507 += 1
 					
-				ELSEIF CFLAG:23:2006 > 19
+				ELSEIF CFLAG:23:1506 > 19
 					PRINTFORMW
 					PRINTFORML 「……あっ！　大切な事を忘れるところでした……！」
 					PRINTFORMDW 受け取ったカリスマを丁寧に懐にしまった直後、はっと顔を上げた妖夢が半霊にぶら下がっていた風呂敷包みを解き始めた
 					PRINTFORML
-					PRINTFORML 「以前からこうして\@ CFLAG:23:2005 == 1 ? ……こ、快く # 快く \@カリスマの交換に応じて下さる%CALLNAME:PLAYER%さんへ、返礼をお渡しできればと準備してきたんですよ」
+					PRINTFORML 「以前からこうして\@ CFLAG:23:1505 == 1 ? ……こ、快く # 快く \@カリスマの交換に応じて下さる%CALLNAME:PLAYER%さんへ、返礼をお渡しできればと準備してきたんですよ」
 					PRINTFORMDL 確かに%CALLNAME:PLAYER%は妖夢にカリスマを渡しているが、その代金をしっかりと彼女から受け取ってもいる
 					PRINTFORMDW 筋が通った取引をしているにも拘らず、追加の謝礼など貰ってしまって良いのだろうか
 					PRINTFORML
@@ -1997,7 +4001,7 @@ CASE "成功報告時"
 					PRINTFORMDW その後まな板の手入れについて妖夢から幾つか教習を受けた……ありがたく使わせてもらおう
 					PRINTFORML
 					;カウントを追加
-					CFLAG:23:2007 += 1
+					CFLAG:23:1507 += 1
 					
 				ENDIF
 			ENDIF
@@ -2063,11 +4067,3 @@ CASE "失敗報告時"
 ;	RETURN 0
 ENDSELECT
 [SKIPEND]
-
-@IRAI_K23_BADWEATHER()
-#FUNCTION
-SIF !OUTROOF(CFLAG:現在位置)
-	RETURNF 0
-SIF GROUPMATCH(TIME:5,5,9,13)
-	RETURNF 1
-RETURNF 0

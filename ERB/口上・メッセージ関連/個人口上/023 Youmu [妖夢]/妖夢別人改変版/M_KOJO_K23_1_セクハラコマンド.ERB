@@ -129,7 +129,7 @@ IF LOCAL
 	ELSEIF CFLAG:318 == 1
 		PRINTFORML 「…………ッ」
 		PRINTFORMDW 青筋を浮かべた妖夢が二刀を抜こうとするのを見た%CALLNAME:MASTER%は咄嗟に手を引っ込めた……
-	ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+	ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 		PRINTFORML 「！？　やめて下さい！」
 		PRINTFORMDW 妖夢は%CALLNAME:MASTER%の手を強く払い除けた……
 	ELSE
@@ -360,12 +360,160 @@ RETURN RESULT
 @M_KOJO_別人版_MESSAGE_COM_K23_312_1
 ;-------------------------------------------------
 ;記入チェック（=0, 非表示、1, 表示）
-LOCAL = 0
+LOCAL = 1
 ;-------------------------------------------------
 IF LOCAL
 	IF FLAG:70
+	
+	;睡眠中
 	ELSEIF CFLAG:睡眠
+		IF TALENT:恋慕
+			PRINTFORML 「……んっ……えへへぇ……」
+			PRINTFORMW %CALLNAME:MASTER%の軽い口付けに寝息を立てる妖夢が面持ちを和らげる
+			PRINTDATADW
+				DATAFORM もしも夢境に微睡んでいるならば、少しでも良い眠りになってくれただろうか
+				DATAFORM 次いで隣で休んでいた半霊がこそばゆそうに身悶える。彼女達は同じ夢を見ているのだろうか
+			ENDDATA
+		ELSEIF TALENT:思慕
+			PRINTFORML 「……ん……ぅ？」
+			PRINTFORMDW 寝苦しさは感じているようだが、それほど強い抵抗は感じない……
+		ELSE
+			PRINTFORML 「……っ……？　ん、むう……っ」
+			PRINTFORMDW 本能的に息苦しさを取り除こうとしているのか、じたばたする半霊が%CALLNAME:MASTER%を押し退けようとしてくる……
+		ENDIF
+	;添い寝中 恋慕前提のようだ
+	ELSEIF CFLAG:TARGET:添い寝中
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML （既に自分が眠っていて、これは夢だと言われても信じられるくらいには都合の良すぎる状況……！）
+				PRINTFORMW （し、幸せすぎて、口元が……っ）
+				PRINTFORMDW 触れ合っている妖夢の唇が微かに震えているような気がする……
+			CASE 1
+				PRINTFORMW 「ん……っ……？」
+				PRINTFORML 「あ！　こ、こらっ、ご迷惑に……ぁ、す、すみません……」
+				PRINTFORMDW 妖夢との間にぐいぐいと入ってきた半霊にも軽く口付けてあげた
+		ENDSELECT
+	;拒絶
+	ELSEIF TFLAG:193 == 99
+		IF TALENT:無知
+			PRINTFORMW 「？　……っ！？」
+			PRINTFORML 「な、何をしようと……ッ」
+			PRINTFORMDW 幾ら無知な相手とはいえ、警戒心を緩められるほどの好意は得られていないようだ
+		ELSE
+			PRINTFORML 「？　……まさか」
+			PRINTFORMW 「……無理矢理というのであれば、相応の報いは受けていただきますよ」
+			PRINTFORMDW 警戒する妖夢が一歩後退りつつ刀の柄に手をかけた。今これ以上踏み込むべきではない……
+		ENDIF
+	;押し倒され時 保留
+	ELSEIF CFLAG:うふふ == 2
+
+	;前回膝枕
+	ELSEIF PREVCOM == 305
+		;ファーストキス
+		IF FIRSTTIME("キス")
+			IF TALENT:恋慕
+				PRINTFORMW 「――――」
+				PRINTFORMW 「……もう」
+				PRINTFORMW 「今のはこちらからの方が、自然な流れではありませんでしたか？」
+				PRINTFORMW 「――ふふっ、怒っている訳ではありませんよ。私もそういう雰囲気なのかな、とちょっと感じていましたから」
+				PRINTFORML
+				PRINTFORML 「えっ、落ち着いているように見えます？　そ、そうでしょうか……内心全くそんな事はないんですけど」
+				PRINTFORMW 「多分ある程度の心構えができていたからだとは……あっ、そうだ」
+				PRINTFORML 「こうすれば私が今どれほど舞い上がっているか、分かっていただけますよね。……んっ♪」
+				PRINTFORMDW いたずらっぽく笑った妖夢は改めて顔を寄せると、今度は自ら%CALLNAME:MASTER%へと唇を預けた
+			ELSEIF TALENT:思慕
+				PRINTFORMW 「――――っ！」
+				PRINTFORMW 「な、なっ……起き上がったと思ったらいきなり何を……！」
+				PRINTFORMW 「――はああぁ！？　“つい”で済ませていい事ではないでしょう！　は、初めてだったのに……」
+				PRINTFORML
+				PRINTFORMW 「第一、懇意でもない男女がっ……男女が……」
+				PRINTFORML （虚を突かれたのは事実だけど……躱せない訳ではなかった）
+				PRINTFORMW （……迷ってしまったの？　私は……）
+				PRINTFORMDW 徐々に怒気を萎ませた妖夢は煮え切らない様子でこちらを窺っている
+			ELSE
+				PRINTFORMW 「――――ッ」
+				PRINTFORMW 「……は？　今、何を……」
+				PRINTFORML
+				PRINTFORMW 「――成程。何故か膝枕をさせられた挙句、ついでで私の初めては露と消えた訳ですか」
+				PRINTFORMW 「…………」
+				PRINTFORMW 「魂を斬られる感覚をご存じですか？」
+				PRINTFORMDW 渾身の土下座が間に合い、その場はなんとか刀を収めてもらえた……
+			ENDIF
+		ELSE
+			IF TALENT:恋慕
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「……ふふっ」
+						PRINTFORMW 心地好い微睡の中、こちらを見詰める穏やかな面持ちへ思わず指を伸ばす
+						PRINTFORMW 僅かに瞠目した妖夢は静かに微笑むと、そっと%CALLNAME:MASTER%へと顔を寄せた
+					CASE 1
+						PRINTFORMW 「あっ……」
+						PRINTFORML 「むぅ、不意をつかれたままというのはちょっと悔しいですね……ですので今度は私から」
+						PRINTFORMW 一度離れた唇が再び触れ合い、穏やかな息遣いが静かに交わる
+				ENDSELECT
+			ELSEIF TALENT:思慕
+				PRINTFORMW 「…………っ」
+				PRINTFORML 「せめて、一言断って下さい。それが最低限の礼儀でしょう……」
+				PRINTFORMW 反感自体はあるようだが、少なくともこの一回に関しては拒まれる事はなかった
+			ELSE
+				PRINTFORMW 「……ッ！？」
+				PRINTFORML 「どうしてこうも気安く、何度も……！」
+				PRINTFORMW すぐに%CALLNAME:MASTER%を跳ね除けた妖夢からは少なくない反意を感じる……
+			ENDIF
+		ENDIF
+	;通常
 	ELSE
+		;ファーストキス
+		IF FIRSTTIME("キス")
+			IF TALENT:恋慕
+				PRINTFORMW 「――――」
+				PRINTFORMW 「……ぇ……い、今のは、その……」
+				PRINTFORMW 「――えぇ？　“つい”ですか……ふふっ、なんですかそれ」
+				PRINTFORML
+				PRINTFORMW 「私、今のが初めてだったんですよ？　……いえ、決して怒っている訳ではないんです。少し意地悪でしたね」
+				PRINTFORML 「実はどんな状況が初めてになるのか、なんて期待もない事はなかったんですけど……」
+				PRINTFORMW 「無用の装飾でこの実感を薄めてしまうべきではないと、しっかり思い知らされましたよ。……んっ♪」
+				PRINTFORMDW 柔らかくはにかんだ妖夢は改めて顔を寄せると、今度は自ら%CALLNAME:MASTER%へと唇を預けた
+			ELSEIF TALENT:思慕
+				PRINTFORMW 「――――っ！」
+				PRINTFORMW 「な、なっ……いきなり何をするんですか……！」
+				PRINTFORMW 「――はああぁ！？　“つい”で済ませていい事ではないでしょう！　は、初めてだったのに……」
+				PRINTFORML
+				PRINTFORMW 「第一、懇意でもない男女がっ……男女が……」
+				PRINTFORML （懇意でも、ない……？　%CALLNAME:MASTER%さんの事は、友人としては間違いなく……）
+				PRINTFORMW （それに、%CALLNAME:MASTER%さんも憎からず思ってもいない相手にこんな事はしないのでは……）
+				PRINTFORMDW 徐々に怒気を萎ませた妖夢は煮え切らない様子でこちらを窺っている
+			ELSE
+				PRINTFORMW 「――――ッ」
+				PRINTFORMW 「……は？　今、何を……」
+				PRINTFORML
+				PRINTFORMW 「――成程、その“つい”で私の初めては露と消えた訳ですか」
+				PRINTFORMW 「…………」
+				PRINTFORMW 「首を差し出す覚悟はあっての事ですよね？」
+				PRINTFORMDW どうにか謝罪が間に合い、その場はなんとか刀を収めてもらえた……
+			ENDIF 
+		ELSE
+			IF TALENT:恋慕
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORMW 「あ……わ、ゎ」
+						PRINTFORML 「い、いきなりだったので、あまり、実感が……ですので宜しければ、えぇと……」
+						PRINTFORMW 頬を染めてこちらを窺う微笑ましい様子に、思わず%CALLNAME:MASTER%はその可憐な唇へ再び軽く口付けた
+					CASE 1
+						PRINTFORML 「…………んっ」
+						PRINTFORMW 「落ち着くのに緊張する、不思議な感覚です……なんだかこそばゆいですね」
+						PRINTFORMW 「のめり込み過ぎてはならないと分かっていても、次を求めてしまうのはそれ故でしょうか……ふふっ」
+				ENDSELECT
+			ELSEIF TALENT:思慕
+				PRINTFORMW 「…………っ」
+				PRINTFORML 「せめて、一言断って下さい。尚更困るんですよ……」
+				PRINTFORMW 反感自体はあるようだが、少なくともこの一回に関しては拒まれる事はなかった
+			ELSE
+				PRINTFORMW 「……ッ！？」
+				PRINTFORML 「どうしてこうも無遠慮に……！」
+				PRINTFORMW すぐに%CALLNAME:MASTER%を跳ね除けた妖夢からは少なくない反意を感じる……
+			ENDIF
+		ENDIF
 	ENDIF
 
 ENDIF

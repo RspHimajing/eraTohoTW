@@ -13,6 +13,31 @@
 
 ;**** FlagManagement **********************************************************
 ;本口上にて使用しているCFLAG・TCVAR等
+;CFLAG:23:1501 振られている状態か否か
+;CFLAG:23:1502 固有依頼でカリスマを渡した回数(1)
+;CFLAG:23:1503 食事を取る、食事をふるまうの判別に使用
+;CFLAG:23:1504 ローターを知っているか否か
+;CFLAG:23:1505 固有依頼のイベントが発生しているか否か
+;CFLAG:23:1506 固有依頼でカリスマを渡した回数(2)
+;CFLAG:23:1507 固有依頼で返礼が発生した回数
+;CFLAG:23:1508 一般依頼05での分岐に使用
+;CFLAG:23:1509 一般依頼05でイベント進行段階の管理に使用
+;CFLAG:23:1510 一般依頼05で五回目以降の分岐での成否を判定（1）
+;CFLAG:23:1511 一般依頼05で五回目以降の分岐での成否を判定（2）
+;CFLAG:23:1512 一般依頼05で五回目以降の分岐で襲われた回数を判定
+;
+;CFLAG:23:1350 1:うふふ経験済み（妖夢の主観なので時姦や睡眠姦はカウントしない） 2:うふふ経験済みの状態でセフレ契約
+;CFLAG:23:1351 セフレ契約でセフレになった　TW4.980でCFLAG:契約セフレ　が実装される予定なので、それまでコレで仮置き
+;CFLAG:23:1352 思慕より先にセフレになった　愛人（取得条件：思慕時にセフレ条件達成またはセフレ時に思慕条件達成）取得時にセフレが先だったのか、思慕が先だったのかを判別させる
+;
+;CFLAG:23:1603～1620 一緒に特定の虫を捕った事があるか
+;
+;CFLAG:23:1730、1776 一緒に特定の料理を作った事があるか
+;
+;TCVAR:23:360 特別な鍛練をしたかどうか（= 1 で完走した、= 2 で焦らされている）
+
+
+;legacy
 ;CFLAG:23:2001 振られている状態か否か
 ;CFLAG:23:2002 固有依頼でカリスマを渡した回数(1)
 ;CFLAG:23:2003 食事を取る、食事をふるまうの判別に使用
@@ -20,6 +45,8 @@
 ;CFLAG:23:2005 固有依頼のイベントが発生しているか否か
 ;CFLAG:23:2006 固有依頼でカリスマを渡した回数(2)
 ;CFLAG:23:2007 固有依頼で返礼が発生した回数
+;CFLAG:23:2008 一般依頼05での分岐に使用
+;CFLAG:23:2009 一般依頼05でイベント進行段階の管理に使用
 ;
 ;CFLAG:23:3303～3320 一緒に特定の虫を捕った事があるか
 ;
@@ -69,10 +96,10 @@ RETURN 1
 ;ENDIF
 
 ;恋慕以上且つ発情時以外は押し倒してこないように
-IF TALENT:23:恋慕 && TCVAR:23:発情
-	CFLAG:23:押し倒し禁止 = 0
+IF TALENT:[[妖夢]]:恋慕 && TCVAR:[[妖夢]]:発情
+	CFLAG:[[妖夢]]:押し倒し禁止 = 0
 ELSE
-	CFLAG:23:押し倒し禁止 = 1
+	CFLAG:[[妖夢]]:押し倒し禁止 = 1
 ENDIF
 
 ;来訪不能に1を入れると、来訪してこなくなります
@@ -97,6 +124,52 @@ SETCOLOR 0x44C084
 ;口上独自のUPDATE用
 ;ENCOUNTER専用に独自分岐フラグを仕込んだ場合等にどうぞ
 ;UPDATE判定でCFLAG等のキャラ変数を使う場合、キャラ番号の指定が必要になります
+#DIM IDX
+#DIM MIGRATION_REQUIRED
+
+FOR IDX, 2001, 2010
+	IF CFLAG:[[妖夢]]:IDX
+		MIGRATION_REQUIRED = 1
+		BREAK
+	ENDIF
+NEXT
+
+IF !MIGRATION_REQUIRED
+	FOR IDX, 3303, 3321
+		IF CFLAG:[[妖夢]]:IDX
+			MIGRATION_REQUIRED = 1
+			BREAK
+		ENDIF
+	NEXT
+ENDIF
+
+SIF CFLAG:[[妖夢]]:4030 || CFLAG:[[妖夢]]:4076
+	MIGRATION_REQUIRED = 1
+
+SIF !MIGRATION_REQUIRED
+	RETURN
+
+
+PRINTL 不正な変数が検出されました. 変数の移行処理を行います
+
+;CFLAG:23:2001～2009 → CFLAG:23:1501～1509
+FOR IDX, 1, 10
+	CFLAG:[[妖夢]]:(1500 + IDX) = CFLAG:[[妖夢]]:(2000 + IDX)
+	CFLAG:[[妖夢]]:(2000 + IDX) = 0
+NEXT
+
+;CFLAG:23:3303～3320 → CFLAG:23:1603～1620
+FOR IDX, 3, 21
+	CFLAG:[[妖夢]]:(1600 + IDX) = CFLAG:[[妖夢]]:(3300 + IDX)
+	CFLAG:[[妖夢]]:(3300 + IDX) = 0
+NEXT
+
+CFLAG:[[妖夢]]:1730 = CFLAG:[[妖夢]]:4030
+CFLAG:[[妖夢]]:4030 = 0
+
+CFLAG:[[妖夢]]:1776 = CFLAG:[[妖夢]]:4076
+CFLAG:[[妖夢]]:4076 = 0
+
 RETURN 1
 
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
@@ -286,7 +359,7 @@ IF LOCAL
 			ELSE
 				PRINTFORMW 「……本当は怖かったんです」
 				PRINTFORMW 「まだ遊びに誘っていただける関係さえ壊してしまうんじゃないかって……」
-				CFLAG:23:2001 = 2
+				CFLAG:23:1501 = 2
 			ENDIF
 		PRINTFORMW 「けれど貴方は、そんな不安もこうして優しく抱き留めて下さるんですね……」
 		PRINTFORML
@@ -313,7 +386,7 @@ IF LOCAL
 			PRINTFORML
 			PRINTFORMDW 気丈にも笑顔を浮かべながら、妖夢は%CALLNAME:MASTER%に感謝を告げた
 			PRINTFORMDW %CALLNAME:MASTER%はその眦に浮かんだ涙を、直視する事ができなかった
-			CFLAG:23:2001 = 1
+			CFLAG:23:1501 = 1
 		;二回目以降
 		ELSE
 			PRINTFORMW 「…………当然ですよね」
@@ -361,7 +434,7 @@ IF LOCAL
 		ELSEIF CFLAG:318 == 1
 			PRINTFORML 「…………」
 			PRINTFORMDW 妖夢は何も告げず足早に%CALLNAME:MASTER%から離れて行った……
-		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORML 「……それでは」
 			PRINTFORMDW 妖夢はそれだけ告げると静かに%CALLNAME:MASTER%から離れて行った……
 		ELSEIF TALENT:恋慕
@@ -369,21 +442,21 @@ IF LOCAL
 				CASE 0
 					PRINTFORML 「%CALLNAME:MASTER%さん、今日はありがとうございました」
 						;振られている状態
-						IF CFLAG:23:2001 == 1
+						IF CFLAG:23:1501 == 1
 							PRINTFORMW 「……また、私は誘っていただけますか？」
 						ELSE
 							PRINTFORMW 「ふふっ……次の機会が待ち遠しくなってしまいますね」
 						ENDIF
 				CASE 1
-					IF CFLAG:23:2001 == 1
+					IF CFLAG:23:1501 == 1
 						PRINTFORML 「……%CALLNAME:MASTER%さん、ありがとうございました。貴重なお時間をいただけただけで、私は嬉しいです」
 					ELSE
 						PRINTFORML 「楽しい時間はあっという間です……名残惜しいですが……」
 					ENDIF
-						PRINTFORMDW 妖夢は%CALLNAME:MASTER%の掌に控えめに添えていた\@ CFLAG:23:2001 == 1 ? 指 # 手 \@をゆっくりと離した
+						PRINTFORMDW 妖夢は%CALLNAME:MASTER%の掌に控えめに添えていた\@ CFLAG:23:1501 == 1 ? 指 # 手 \@をゆっくりと離した
 				CASE 2
 					PRINTFORML 「%CALLNAME:MASTER%さんは今日のデートはいかがでしたか？」
-						IF CFLAG:23:2001 == 1
+						IF CFLAG:23:1501 == 1
 							PRINTFORML 「……私は、ずっと幸せでしたよ。この時間が終わってしまう事が、怖いくらいに」
 							PRINTFORMDW 儚げに微笑した妖夢は%CALLNAME:MASTER%から一歩下がると、静かに頭を下げた
 						ELSE
@@ -468,7 +541,7 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 1
 		$YOMU_ENCOUNTER
 		;既に会っている場合は非表示
-		IF !TCVAR:23:今日会ったか
+		IF !TCVAR:[[妖夢]]:今日会ったか
 			IF TCVAR:泥酔 == 1
 				PRINTFORML
 			;ブチギレ
@@ -478,7 +551,7 @@ IF LOCAL
 				PRINTFORMDW %CALLNAME:MASTER%を視界に認めた妖夢は無言で鯉口を切った……
 			
 			;反発刻印有　1で2分の1、2以上で確定
-			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 				PRINTFORML
 				PRINTFORML 「…………」
 				PRINTFORMDW 妖夢は%CALLNAME:MASTER%に向けて黙って会釈した
@@ -587,7 +660,7 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
 		;既に会っている場合は非表示
-		IF !TCVAR:23:今日会ったか
+		IF !TCVAR:[[妖夢]]:今日会ったか
 			IF TCVAR:泥酔 == 1
 				PRINTFORML
 			;ブチギレ
@@ -597,7 +670,7 @@ IF LOCAL
 				PRINTFORMDW 視界内の%CALLNAME:MASTER%に気付いた妖夢は無言で鯉口を切った……
 			
 			;反発刻印有
-			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 				PRINTFORML
 				PRINTFORML 「…………」
 				PRINTFORMDW %CALLNAME:MASTER%に気付いた妖夢は黙って会釈した
@@ -713,7 +786,7 @@ IF LOCAL
 		ELSEIF CFLAG:318 == 1
 			PRINTFORML 「――っ」
 			PRINTFORMDW 妖夢は一瞬瞠目したが、%CALLNAME:MASTER%を無視して身体を洗う準備を始めた
-		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORML 「っ！　……」
 			PRINTFORMDW 妖夢は数瞬たじろいでいたが、%CALLNAME:MASTER%から離れて身体を洗う準備を始めた
 		ELSEIF TALENT:恋慕
@@ -739,7 +812,7 @@ IF LOCAL
 		ELSEIF CFLAG:318 == 1
 			PRINTFORML 「――っ」
 			PRINTFORMDW 妖夢は一瞬瞠目すると足早にその場を去った
-		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORML 「っ！　……失礼しました」
 			PRINTFORMDW 妖夢は数瞬たじろいでいたが、気を取り直すとすぐにその場を去った
 		ELSE
@@ -775,14 +848,14 @@ IF LOCAL
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 7
 		;既に会っている場合は非表示
-		IF !TCVAR:23:今日会ったか
+		IF !TCVAR:[[妖夢]]:今日会ったか
 			IF TCVAR:泥酔 == 1
 				PRINTFORML
 			;ブチギレ
 			ELSEIF CFLAG:318 == 1
 				PRINTFORML 「…………」
 				PRINTFORMDW %CALLNAME:MASTER%を一瞥し、妖夢はこれ見よがしに大きな溜息を吐いた
-			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 				PRINTFORML 「……？」
 				PRINTFORMDW %CALLNAME:MASTER%達を胡乱げに一瞥した妖夢は、すぐに関心を失ったのか視線を切った
 			;デート相手がゆゆ様
@@ -932,10 +1005,10 @@ RETURN 1
 							PRINTFORML 「ご自身で召し上がるか、悪戯の回避に使うかの判断はお任せしますね」
 							PRINTFORMDW 妖夢は懐から取り出した包装を得意気に%CALLNAME:MASTER%へと差し出した
 							CALL GET_ITEM("チョコレート", 1, 1)
-							CALL GET_ITEM("飴", 1, 1)
+							CALL GET_ITEM("飴", 1, 2)
 								SELECTCASE RAND:5
 									CASE 0
-										CALL GET_ITEM("かしわもち", 1, 1)
+										CALL GET_ITEM("かしわもち", 1, 2)
 										PRINTFORML
 										PRINTFORML 「……柏餅！？　お、おかしいな、入れた覚えが……」
 										PRINTFORMW 「ま、まあ……悪くなっているようには見えませんし、よろしければそちらもどうぞ」
@@ -969,16 +1042,16 @@ RETURN 1
 								PRINTFORML 「%CALLNAME:MASTER%さん、ありがとうございます。これは自分の間食にさせていただきますよ」
 								PRINTFORMDW 妖夢は%CALLNAME:MASTER%から受け取ったブラックサンダーに目を輝かせている……
 								CALL LOST_ITEM("ブラックサンダー", 1, 1)
-								CALL CHANGE_CFLAG(2, 23, 10)
-								CALL CHANGE_CFLAG(4, 23, 5)
+								CALL CHANGE_CFLAG(2, [[妖夢]], 10)
+								CALL CHANGE_CFLAG(4, [[妖夢]], 5)
 								TALENT:機嫌 = 1
 							ELSEIF ITEM:飴
 								PRINTFORMW 「おぉ、本当にいただけるとは……慣習にも則ってみるものですね」
 								PRINTFORML 「%CALLNAME:MASTER%さん、ありがとうございます。ちょっとした物でもやはり嬉しいですよ」
 								PRINTFORMDW 妖夢は%CALLNAME:MASTER%から受け取った飴玉を嬉しそうに懐へ仕舞った
 								CALL LOST_ITEM("飴", 1, 1)
-								CALL CHANGE_CFLAG(2, 23, 5)
-								CALL CHANGE_CFLAG(4, 23, 5)
+								CALL CHANGE_CFLAG(2, [[妖夢]], 5)
+								CALL CHANGE_CFLAG(4, [[妖夢]], 5)
 								TALENT:機嫌 = 1
 							ELSE
 								PRINTFORMDW ハロウィンに渡せそうなお菓子を持っていなかった……
@@ -996,11 +1069,11 @@ RETURN 1
 									CASE 0
 										PRINTFORML 「ではこちらのチョコなどいかがでしょう？　手軽に食べられて美味しいですよ」
 										PRINTFORMDW 妖夢は慣れた手付きでポケットを探り、取り出したブラックサンダーを%CALLNAME:MASTER%へと差し出した
-										CALL GET_ITEM("ブラックサンダー", 1, 1)
+										CALL GET_ITEM("ブラックサンダー", 1, 2)
 									CASE 1
 										PRINTFORML 「ではこちらの飴などいかがでしょう？　口寂しい時には役立ってくれる筈です」
 										PRINTFORMDW 妖夢は慣れた手つきでポケットを探り、取り出した飴を%CALLNAME:MASTER%へと差し出した
-										CALL GET_ITEM("飴", 1, 1)
+										CALL GET_ITEM("飴", 1, 2)
 								ENDSELECT
 							TALENT:機嫌 = 0
 					ENDSELECT
@@ -1345,7 +1418,7 @@ IF LOCAL
 		ELSEIF CFLAG:318 == 1
 			PRINTFORMDW %CALLNAME:MASTER%が立ち止まると妖夢は徐に刀へ手を伸ばした……
 		;反発刻印有
-		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORMDW その場に立ち止まった%CALLNAME:MASTER%は、細く刺さるような鋭い敵意を感じた
 		;不機嫌
 		ELSEIF TALENT:機嫌 == -1
@@ -1377,7 +1450,7 @@ IF LOCAL
 			PRINTFORML
 		ELSEIF CFLAG:318 == 1
 			PRINTFORMDW 妖夢は%CALLNAME:MASTER%を一瞥するとすぐに視線を切った
-		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORMDW 不審そうに%CALLNAME:MASTER%を一瞥した妖夢は小さく頭を下げた
 		ELSEIF TALENT:機嫌 == -1
 			PRINTFORMDW 険しい表情ながらも妖夢は会釈を返してきた
@@ -1402,7 +1475,7 @@ IF LOCAL
 			PRINTFORML
 		ELSEIF CFLAG:318 == 1
 			PRINTFORMDW 剣呑な雰囲気を帯びた妖夢は擦れ違った%CALLNAME:MASTER%に気付いていない
-		ELSEIF TALENT:機嫌 == -1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		ELSEIF TALENT:機嫌 == -1 || (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 		
 		ELSEIF TALENT:恋慕
 			PRINTFORML 「えと……お忙しいですよね……」
@@ -1840,13 +1913,13 @@ IF LOCAL
 			PRINTFORMDW 妖夢は何も言わず足早に商家町へと向かって行った……
 		
 		;反発刻印有
-		ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORML 「……私はこれで」
 			PRINTFORMDW 妖夢はそれだけ告げると、大八車を押しながら商家町へと向かった
 		
 		;荒天時に分岐できるだろうか
 		ELSEIF GROUPMATCH(TIME:5,5,9,13)
-			PRINTFORML 「うっ、この天気……道中も鍛錬と思えば……！」
+			PRINTFORML 「うっ、この天気……道中も鍛練と思えば……！」
 			PRINTFORMDW ぴしゃりと頬を叩いて気合を入れ、妖夢は荒天の中商家町へと向かった
 		ELSEIF TALENT:恋慕
 			PRINTFORML 「あっ、こんな時間……すみません、買い出しがあるので……」
@@ -1894,13 +1967,13 @@ IF LOCAL
 			DATAFORM 「支払いはこれで……大丈夫」
 		ENDDATA
 		;手伝った
-		IF TCVAR:23:手伝った量
+		IF TCVAR:[[妖夢]]:手伝った量
 			;ブチギレ
 			IF CFLAG:318 == 1
 				PRINTFORML 「…………」
 			
 			;反発刻印有
-			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 				PRINTFORML 「……ありがとうございました」
 			
 			;早く終わった
@@ -1958,7 +2031,7 @@ IF LOCAL
 			ELSEIF CFLAG:318 == 1
 				PRINTFORML 「…………」
 				PRINTFORMDW 妖夢は%CALLNAME:MASTER%と料理を一瞥すると、興味なさげに去って行った
-			ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+			ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 				PRINTFORML 「…………？」
 				PRINTFORMDW 妖夢は%CALLNAME:MASTER%の持っている料理に興味を示したが、すぐに目を逸らして立ち去った
 			ELSE
@@ -2014,13 +2087,24 @@ IF LOCAL
 						PRINTFORML 「配慮に欠けていました、申し訳ありません……私でしたら時間の限りお供しますので、少し休まれて下さい」
 				ENDSELECT
 				PRINTFORMDW 妖夢が心配そうに%CALLNAME:MASTER%の顔を覗き込んでいる……
-			ELSEIF CFLAG:23:溜まってる度 > 750
+			ELSEIF CFLAG:[[妖夢]]:溜まってる度 > 750
 				PRINTDATAL
 					DATAFORM 「……って、あれ！？　お、終わり……？　ぃ、いえ、特に不満は……」
 					DATAFORM （……ま、まだ身体が、疼く……でもはしたない女と思われたくは……）
 					DATAFORM 「え～っと……もしかしてこの後急ぎのご用事が……？」
 				ENDDATA
 				PRINTFORMDW 妖夢は顔を赤らめて自らの肩を抱いている……
+			;特別な鍛練後
+			ELSEIF TCVAR:23:360 > 0
+				CALL HPH_PRINT,@"「鍛練の成果はありましたでしょうか……？HPH」","L"
+					SELECTCASE RAND:2
+						CASE 0
+							CALL HPH_PRINT,@"「――んっ……ありがとうございます。そのお言葉に自惚れず、より励みますので……HPH」","W"
+						CASE 1
+							CALL HPH_PRINT,@"「もしも至らぬところがあれば、是非またご指導をいただければと……HPH」","W"
+					ENDSELECT
+				;フラグを0に
+				TCVAR:23:360 = 0
 			ELSE
 				SELECTCASE RAND:3
 					CASE 0
@@ -2032,6 +2116,37 @@ IF LOCAL
 				ENDSELECT
 				PRINTFORMDW 照れくさそうに%CALLNAME:MASTER%へと向けられた微笑が、事後の倦怠感をより心地よい物へと変えてくれた
 			ENDIF
+		ELSEIF TALENT:セフレ >= 1 || TALENT:愛欲
+			IF CFLAG:23:溜まってる度 > 750
+				PRINTDATAL
+					DATAFORM 「……あ、おわり…ですか…？　…あの、まだ私っ…いえ、何でも…」
+					DATAFORM （……まだ身体が、熱くて…いや、そんなこと言えない……）
+					DATAFORM 「…へ？　もう……？　うう…%CALLNAME:MASTER%さんのばか…」
+				ENDDATA
+				PRINTFORMDW 妖夢は夢から覚めたような表情でノロノロと乱れた服を直した……
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「あ、あのっ…！　%CALLNAME:MASTER%さん、このあとご予定は…」
+						PRINTFORMW 「…いえ、あの、『こういうこと』以外でもご一緒できれば…なんて…」
+					CASE 1
+						PRINTFORML （あ…おしまい…　　…うう…こんな関係、このままでいいはずないのに…）
+						PRINTFORMDW 妖夢は複雑な表情でこちらを見つめている…
+					CASE 2
+						PRINTFORML 「…また、シたくなったら言ってください。私たち、『そういう』関係ですから…」
+						PRINTFORMW （…%CALLNAME:MASTER%さんは、私のこと、どう思ってるんだろ…）
+				ENDSELECT
+			ENDIF
+		ELSEIF TALENT:思慕
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「…わ、私は、%CALLNAME:MASTER%さんがどうしてもって言うから…」
+				CASE 1
+					PRINTFORML （あ…おしまい…　　…うう…こんなこと、やめなくちゃいけないのに…！）
+				CASE 2
+					PRINTFORML （…ああ、また流されてやっちゃった…つ、次こそは断るようにしないと…！）
+			ENDSELECT
+			PRINTFORMDW 上気したままこちらを見ることも出来ない妖夢は、気まずそうに%CALLNAME:MASTER%を待っている…
 		ELSE
 			PRINTDATAW
 				DATAFORM 「……どうしてこの場で貴方を叩き斬る事ができないんでしょうね？」
@@ -2377,7 +2492,7 @@ IF LOCAL
 		PRINTFORML 「…………」
 		PRINTFORMDW 妖夢は何も告げず足早に去って行った……
 		RETURN 1
-	ELSEIF (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+	ELSEIF (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 		PRINTFORML 「……それでは」
 		PRINTFORMDW 妖夢は淡々と頭を下げると足早に立ち去った
 		RETURN 1
@@ -2625,7 +2740,7 @@ IF LOCAL
 		PRINTFORMW 「――好き、です」
 		PRINTFORML
 		PRINTFORMDL 音にしてみればたったの二文字。しかも酷くありふれた単語だ
-		PRINTFORMDW 鍛錬が好き、甘い物が好き、幽々子様が好き
+		PRINTFORMDW 鍛練が好き、甘い物が好き、幽々子様が好き
 		PRINTFORMDL ただ今しがた口にしたそれは、自分の知るいずれとも決定的に違う響きがあった
 		PRINTFORMDW ……ああ、そうか
 		PRINTFORML
@@ -2685,19 +2800,43 @@ IF LOCAL
 	;-------------------------------------------------
 	;愛人取得
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 4
 		PRINTFORML
+		;セフレが愛人に変化した
+		IF CFLAG:1352 == 1
+		;思慕を持っている状態でセフレ条件を満たして愛人になった
+		ELSE
+		ENDIF
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
 	;セフレ取得
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 5
-		PRINTFORML
+		;セフレ契約ではなくセフレ取得条件を満たしてセフレになった
+		;セフレ取得条件は、意識のある状態で絶頂100回、欲望が親密より高いかつ5以上　思慕は持っていないことが条件
+		PRINTFORMW 「ううー…」
+		PRINTFORMDW 今日も、何回も気を遣ってしまった。
+		PRINTFORMDW もちろん、%CALLNAME:MASTER%さんのことだ。
+		PRINTFORMDW デリケートなところを弄られて、女性としてあるまじき痴態を何度も引き出されて。
+		PRINTFORMDW 恥ずかしい。本当に恥ずかしい。
+		PRINTFORMW 「嫌だって言ってるのに…」
+		PRINTFORMDW 意志とは裏腹に、私の身体はどんどん敏感に、貪欲になってしまっている。
+		PRINTFORMW 「…嫌なはずなのに…」
+		PRINTFORMDW 本気で嫌なら、いつでも拒めたはずだ。なのに毎回、あの快楽が忘れられず、流されている。
+		PRINTFORMDW 私の心が、弱いのだ。どうして。いつから。
+		PRINTFORMW 「…また…」
+		PRINTFORMDW %CALLNAME:MASTER%さんはまたやってきて、私の身体を包み込んで、悦楽で私を弄ぶのだろう。
+		PRINTFORMW 「…次は」
+		PRINTFORMDW 次はどうやってこの欲望を満たして、煽って、育ててくれるのだろう。
+		PRINTFORMW 「%CALLNAME:MASTER%さん…」
+		PRINTFORMDW そんな事ばかり考えながら、眠りに就いた…
+		;思慕より先にセフレになったフラグを立てる
+		CFLAG:1352 = 1
 		RETURN 1
 	ENDIF
 	;-------------------------------------------------
@@ -2730,10 +2869,36 @@ IF LOCAL
 	;-------------------------------------------------
 	;おもらし癖取得
 	;記入チェック（=0, 非表示、1, 表示）
-	LOCAL:1 = 0
+	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 9
 		PRINTFORML
+		;	IF FLAG:おもらし有効 > 0 && EXP:LOCAL:放尿経験 > 1000 * (10 - 2 * TALENT:LOCAL:中毒しやすい) / 10 && !TALENT:LOCAL:おもらし癖
+		;		PRINTFORML 絶頂時に放尿し続けてきた%CALLNAME:LOCAL%の身体は、今や放尿するのが癖になってしまう程に緩くなってしまった…
+		PRINTFORMW 最近、密かな、しかし乙女として深刻な悩みがある。
+		PRINTFORMW その…これを認めるのも大変恥ずかしいのだが…小水の我慢が堪えられないのだ。
+		PRINTFORMW 以前の私なら、何を馬鹿な子供じゃあるまいし…で一笑に付していただろうが、
+		PRINTFORMW まさか自分がそんな境遇に陥ってしまうとは…
+		;絶頂するとおもらしすることに言及。おもらし癖取ってから絶頂したことあるのかとかは気にしない。ていうか利尿剤盛ってるはずなので絶対絶頂ぷしゃあしてるはず
+		IF EXP:絶頂経験 >= 20
+			;まあ常識的に考えて、イくときにおしっこは死ぬほど恥ずかしいよね…
+			PRINTFORMW しかも…最近は…うう…っ
+			PRINTFORMW %MASTERNAME:39%さんに、い、弄られ…っ
+			PRINTFORMW 「あああーっ…！！！」
+			PRINTFORMW だ、ダメだ…！　考えただけで顔から火が出る！
+		ENDIF
+		IF TALENT:恋慕
+			;料理で盛ってるなら妖夢には気づかれてない？
+			PRINTFORMW あまつさえ、%MASTERNAME:39%さんとの秘め事の際にまで粗相をしてしまい、%MASTERNAME:39%さんのお体を汚してしまう始末…
+			PRINTFORMW ああもう申し訳ないやら情けないやら…%MASTERNAME:39%さんは笑って許してくれたけど、絶対軽蔑されている…
+		;流石に放尿プレイは思慕だろうとセフレだろうと擁護できない
+		ELSE
+			PRINTFORMW そうだ、そもそも%MASTERNAME:39%さんが弄り始めてからこんな変なクセが出始めているんだ。
+			PRINTFORMW %MASTERNAME:39%さんが原因に決まっている。
+			PRINTFORMW こころなしか、私が…してしまったときもなんだか嬉しそうだし…！
+		ENDIF
+		PRINTFORMW …かといって、自分の体がそうなってしまったことじゃ事実が変わるはずもなく…
+		
 		RETURN 1
 	ENDIF
 ENDIF
@@ -2892,7 +3057,7 @@ IF LOCAL
 				CALL HPH_PRINT,@"「はっ、ひっ……はあぁ……HPH …………？　……なぁっ！？」","L"
 				PRINTFORMW （汗やら何やらで布団がすごい事に……道理で喉が渇く訳ね……）
 			ELSE
-				PRINTFORML （……劣情を抱えたままでは仕事にも鍛錬にも支障が出る。だから、これは仕方のない事……）
+				PRINTFORML （……劣情を抱えたままでは仕事にも鍛練にも支障が出る。だから、これは仕方のない事……）
 				PRINTFORML 「くうぅ……！　こんなに深くまで、指が……ぅ……っ！」
 				PRINTFORML
 				PRINTFORML 「はぁ、ふぅ……あっ。あ～……」
@@ -3070,7 +3235,7 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 1
-		IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		IF CFLAG:318 == 1 || (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORML 「は？」
 			PRINTFORMDW 妖夢が刀を抜こうとするのを見た%CALLNAME:MASTER%は即座に提案を撤回した……
 		ELSEIF TALENT:恋慕
@@ -3088,7 +3253,7 @@ IF LOCAL
 	LOCAL:1 = 1
 	;-------------------------------------------------
 	IF LOCAL:1 && ARG == 2
-		IF CFLAG:318 == 1 || (MARK:23:反発刻印 == 1 && RAND:2 == 0) || MARK:23:反発刻印 > 1
+		IF CFLAG:318 == 1 || (MARK:[[妖夢]]:反発刻印 == 1 && RAND:2 == 0) || MARK:[[妖夢]]:反発刻印 > 1
 			PRINTFORML 「……丁度身体を洗おうとは思っていたので」
 			PRINTFORMDW 他意は無いとばかりにするすると衣服を脱いだ妖夢は、%CALLNAME:MASTER%には目もくれず浴場に入って行った……
 		ELSEIF TALENT:恋慕
@@ -3334,7 +3499,7 @@ IF LOCAL
 			IF TALENT:恋慕
 				PRINTFORML 「%CALLNAME:MASTER%さん、この後ご予定はありますでしょうか？」
 					;振られている状態
-					IF CFLAG:23:2001 == 1
+					IF CFLAG:23:1501 == 1
 						PRINTFORMW 「差し障りなければ、私にお時間をいただければと……」
 					ELSE
 						PRINTFORMW 「ええと、よろしければ一緒にお出掛けしたいなぁ……なんて……」
@@ -3352,7 +3517,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			IF TALENT:恋慕
-				IF CFLAG:23:2001 == 1
+				IF CFLAG:23:1501 == 1
 					PRINTFORML 「お付き合いいただけますか？　……お優しいのですね、ありがとうございます」
 					PRINTFORMW （……それが憐れみだとしても……構わない）
 				ELSE
@@ -3373,7 +3538,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			IF TALENT:恋慕
-				IF CFLAG:23:2001 == 1
+				IF CFLAG:23:1501 == 1
 					PRINTFORML 「……そう、ですよね。図々しいお願いでした、申し訳ありません」
 					PRINTFORMDW 妖夢は目を伏せると一歩%CALLNAME:MASTER%から距離を置いた……
 				ELSE
@@ -3395,7 +3560,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			IF TALENT:恋慕
-				IF CFLAG:23:2001 == 1
+				IF CFLAG:23:1501 == 1
 					PRINTFORML 「%CALLNAME:MASTER%さん、私の部屋にお越しになりませんか？」
 					PRINTFORMW 「侘しい部屋ではありますが、お好きなように使っていただいて構いませんので……」
 				ELSE
@@ -3413,7 +3578,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			IF TALENT:恋慕
-				IF CFLAG:23:2001 == 1
+				IF CFLAG:23:1501 == 1
 					PRINTFORML 「ご足労いただけるなんて光栄です」
 					PRINTFORMW 「……ええ。お好きなように、使って下さい」
 				ELSE
@@ -3431,7 +3596,7 @@ IF LOCAL
 		;-------------------------------------------------
 		IF LOCAL:1
 			IF TALENT:恋慕
-				IF CFLAG:23:2001 == 1
+				IF CFLAG:23:1501 == 1
 					PRINTFORML 「……そう、ですか」
 					PRINTFORMW 「慎みを欠いた提案でした、お許し下さい」
 				ELSE
@@ -3485,6 +3650,25 @@ IF LOCAL
 							PRINTFORMDL %CALLNAME:MASTER%の意に沿い妖夢が身に付けた布地を手際よく脱いでいく
 							PRINTFORMDW 目の前に晒された白磁の肌へ思わず伸ばした指が触れると、小さく声を上げた妖夢が恥ずかしそうに身を捩った
 					ENDSELECT
+				ENDIF
+			ELSEIF TALENT:セフレ
+				IF RAND:2 == 0
+					PRINTFORMW 「…うう」
+					PRINTFORMW 「ううーっ…」
+					PRINTFORMW 「…やっぱり…脱がないと…だめ…ですよね…」
+				ELSE
+					PRINTFORMW （恥ずかしい。ああ恥ずかしい。なんでこんなことに…）
+					PRINTFORMW 「わかってますよ。『せふれ』…なんでしょう？　剣士たるもの、自分で言ったことは…責任を…」
+					PRINTFORMW 「…あの…せめて、極力こちらを見ないでいただけると…駄目ですか…？」
+				ENDIF
+			ELSEIF TALENT:思慕
+				IF RAND:2 == 0
+					PRINTFORMW 「…うう」
+					PRINTFORMW 「ううーっ…」
+					PRINTFORMW 「…やっぱり…脱がないと…だめ…ですか…」
+				ELSE
+					PRINTFORMW （恥ずかしい。ああ恥ずかしい。なんでこんなことに…）
+					PRINTFORMW 「…あの…せめて、極力こちらを見ないでいただけると…駄目ですか…？」
 				ENDIF
 			ELSE
 				PRINTFORML 「…………脱ぎますから、その視線をどうにかしてくれませんか」
@@ -3790,7 +3974,7 @@ IF LOCAL
 							PRINTFORML 「よしっ、明日は何としても時間を作ってみせる……！」
 							PRINTFORMDW 妖夢は布団の上で半霊と顔を見合わせ意気込んでいる……
 						ENDIF
-						CFLAG:23:翌日来訪 = 1
+						CFLAG:[[妖夢]]:翌日来訪 = 1
 				;一週間
 				ELSEIF ARG == 7
 					CALL EVENTEND_TSUBUYAKI
@@ -3808,7 +3992,7 @@ IF LOCAL
 							PRINTFORML 「明日……時間、作れるかな……」
 						ENDIF
 					PRINTFORMDW 布団の中で妖夢が零した小さな呟きが、夜の帳へ溶けていく……
-					CFLAG:23:翌日来訪 = 1
+					CFLAG:[[妖夢]]:翌日来訪 = 1
 				ENDIF
 			ELSEIF TALENT:思慕
 				IF ARG == 7
@@ -3830,7 +4014,7 @@ IF LOCAL
 							SELECTCASE RAND:2
 								CASE 0
 									PRINTFORMW （確かお住いは……あ、丁度近くに用事があった筈……）
-									CFLAG:23:翌日来訪 = 1
+									CFLAG:[[妖夢]]:翌日来訪 = 1
 								CASE 1
 									PRINTFORMW （……まあ、だからと言って用事も無いのに会いに行くなんて、きっと変よね……）
 							ENDSELECT
@@ -3857,6 +4041,100 @@ IF LOCAL
 	IF LOCAL:1 && ARG == 0
 		CALL EVENTEND_TSUBUYAKI
 		RETURN 1
+	ENDIF
+	;-------------------------------------------------
+	;セフレ契約でセフレになった（条件達成で取れるセフレ取得口上は、別途[セフレ取得]にて描写）
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 1
+	;-------------------------------------------------
+	;セフレ契約でセフレになった　eratwさんが契約セフレ専用CFLAG:を作ってくれるらしいので仮番号
+	IF LOCAL:1 && CFLAG:1351 == 1
+		PRINTFORMDW 妖夢はあなたから与えられる快楽に溺れつつある…
+		PRINTFORML
+		;セフレにはなったがうふふ未経験
+		IF CFLAG:1350 == 0
+			;うふふ未経験なのにセフレ化成功しているということは、理性ゼロ時つまりかなりイチャついていたはず
+			PRINTFORMW ――今日も%CALLNAME:MASTER%さんとたくさんお話した。
+			PRINTFORMW あの人と一緒にいると、なんだか一日が充実するような、何とも言えない満足が得られる。
+			IF MARK:時姦刻印 >= 1 || MARK:不埒刻印 >= 1
+				PRINTFORM …もっと正確に言うと、あの人と話しているだけで、お腹の底が
+				IF MARK:時姦刻印 == 3 || MARK:不埒刻印 == 3
+					PRINTFORM どうしようもなく
+				ELSE
+					PRINTFORM じんわりと
+				ENDIF
+				PRINTFORML 熱くなって、
+				PRINTFORMW 名状しがたい欲求に駆られるのだ。
+				PRINTFORMW （駄目だ駄目だ、こんな欲も打ち払えないような未熟者では、一人前なんて…）
+			ENDIF
+			PRINTFORMW 寝返りを打って、瞼を開ける。
+			PRINTFORMW ――それにしても。
+			PRINTFORMW %CALLNAME:MASTER%さんの言っていた、「せふれ」とは何だろう。
+			IF TALENT:思慕
+				PRINTFORMW よく知りもしないのに安請け合いしてしまったことは、少し反省すべきかも知れないが…
+				PRINTFORMW （ま、%CALLNAME:MASTER%さんの言うことなら、そんなに悪いようにはならないでしょうね）
+				PRINTFORMW （…そう…%CALLNAME:MASTER%さんともっと親しくなれるなら…悪くない…）
+			ELSE
+				PRINTFORMW よく知りもしないのに安請け合いしてしまったのは、少し反省すべきかも知れない。
+				PRINTFORMW （…ま、そんな大したことではないでしょう…）
+			ENDIF
+			PRINTFORMW …
+		
+		;セフレになったその日のうちにうふふ初体験
+		ELSEIF CFLAG:1350 == 1
+			PRINTFORMW 「うう…『せふれ』がまさかあんな、あんな意味だったなんて…」
+			PRINTFORMW 床に入っても、今日のことを思い返すだけで顔から火が出そう。
+			PRINTFORMW 確かに、安請け合いしてしまった私の落ち度もある。
+			IF TALENT:思慕
+				PRINTFORMW でも、でも、あんな騙し討ちみたいな提案は、あんまりではないか。信じてたのに。
+				PRINTFORMW %CALLNAME:MASTER%さんのこと、ちょっといいなと思ってたのに、あんな…
+				PRINTFORMW 
+				PRINTFORMW （…だけど）
+				PRINTFORMW 行為自体は…正直、悪くはなかった。
+				PRINTFORMW 最低限気を使ってくれていたのはわかったし、それに…あの目だ。
+				PRINTFORMW %CALLNAME:MASTER%さんの、私しか見ていない、私に夢中になっている、あの目が、忘れられない。
+				PRINTFORMW 
+				PRINTFORMW （…こんな未熟者なのに、%CALLNAME:MASTER%さんは、欲しがってくれる）
+				PRINTFORMW おもむろに、自分の肢体を撫でさする。
+				PRINTFORMW %CALLNAME:MASTER%さんが、こんな棒っきれみたいな体を愛してくれたなんて、今でも信じられない。
+				PRINTFORMW それこそ幽々子様のような、女性的な魅力に富んだ方は他にたくさんいるのに。
+				PRINTFORMW 
+				PRINTFORMW （…）
+				PRINTFORML （また…会えたら）
+				PRINTFORMW （%CALLNAME:MASTER%さんに次、会ったら、私は…）
+				PRINTFORMW 
+				PRINTFORMW 次はどうやってこの欲望を満たして、煽って、育ててくれるのだろう。
+				PRINTFORMW 眠りに落ちながら、そんなことばかり考えてしまう…
+			ELSE
+				PRINTFORMW でも、あんな騙し討ちみたいな提案は、あんまりではないか。
+				PRINTFORMW ちょっとでも%CALLNAME:MASTER%さんを信用していた私が馬鹿だったのだ。
+				PRINTFORMW それに、なんだかんだで流されてしまった私は…
+				PRINTFORMW （あーもう、駄目だ駄目だ。変なことばかり考えてしまう）
+				PRINTFORMW （すべて忘れて、寝てしまおう…）
+			ENDIF
+		;うふふ経験済みでセフレ化
+		ELSEIF CFLAG:1350 == 2
+			PRINTFORMW 「ーッッ　わ、わたしは、私はなんてことを…！」
+			PRINTFORMW いくら場の雰囲気に中てられたとは言え。
+			PRINTFORMW セ、セ、セフレなどという、色欲に溺れきった関係を了承するなんて…！
+			PRINTFORMW 冷静になって考えてみると、あの時の私は、どうかしていたとしか言いようがない。
+			PRINTFORMW しかしこうして布団の中でのたうち回っても、今更取り消せるはずもなく。
+			PRINTFORMW それに…と、静かに目を瞑る。
+			PRINTFORMW 
+			PRINTFORMW それに、セフレを持ちかけられたときの、あの昏い高揚感…
+			PRINTFORMW %CALLNAME:MASTER%さんが、私と同じ欲望を私に向けてくれているのだという、あの爛れた愉悦。
+			PRINTFORMW それは焼印のように、私の心に刻みつけられてしまった。
+			PRINTFORMW 
+			PRINTFORMW （…）
+			PRINTFORML （また…会えたら）
+			PRINTFORMW （%CALLNAME:MASTER%さんに次、会ったら、私は…）
+			PRINTFORMW 
+			PRINTFORMW 次はどうやってこの欲望を満たして、煽って、育ててくれるのだろう。
+			PRINTFORMW 眠りに落ちながら、そんなことばかり考えてしまう…
+		ENDIF
+	;表示が終わったら次回から表示されないようにCFLAG:契約セフレに2を入れとく
+	CFLAG:1351 = 2
+	RETURN 1
 	ENDIF
 ENDIF
 RETURN 1
@@ -4950,17 +5228,79 @@ ENDIF
 ;	RETURN 1
 
 ;セフレ契約用
+;haru氏ではない別人によるものです。haru氏の妖夢像と違ったらゴメンナサイ・・・
 ;"補正"でRETURNした数値が理性判定に加算されるので、
 ;簡単にセフレにしたいならマイナス、難易度を上げたかったり実質不可能にしたいならプラスすべし
-@KOJO_別人版_SF_CONTRACT_K23(ARGS)
+@KOJO_別人版_SF_CONTRACT_EVENT_K23(ARGS)
 SELECTCASE ARGS
 	CASE "導入"
-		;PRINTFORML 「セフレって、ええー」
+		PRINTFORMW 「…せふれ？　せふれとは何ですか？」
+		PRINTFORMDW 全く聞き覚えのない単語に、妖夢は小首を傾げる。
+		PRINTFORMDW %CALLNAME:MASTER%はセフレとは何かを端的に説明した…
 	CASE "補正"
 		;PRINTFORML （サクッとヤりたいなあ）
 		;RETURN -1000
 	CASE "成功"
-		;PRINTFORML 「いいよー」
+		;妖夢がうふふ未経験　無知なので「せふれ」が何なのか知らない
+		IF CFLAG:1350 == 0
+			;セフレ契約でセフレになったフラグ
+			;CFLAG:番号は暫定、v4.980になるとCFLAG:契約セフレ　が実装されるのでそれ待ち
+			CFLAG:1351 = 1
+			IF TALENT:思慕
+				PRINTFORMW 「…お互いを？　触れ合って…気持ちよくなる間柄？　良くわかりませんが…」
+				PRINTFORML 
+				PRINTFORML 「それって、%CALLNAME:MASTER%さんが普段私にやっていることではないですか」
+				PRINTFORMW 「もうちょっと深い仲？　ふーん…」
+				PRINTFORMW （親しい友人といった意味合いなのかな？　でも、%CALLNAME:MASTER%さんがなりたいと言っているなら無下には出来ませんね）
+				CALL HPH_PRINT,@"（それに、%CALLNAME:MASTER%さんが触ってくれる時、なんか結構気持ちいいときがあるし…HPH）","W" 
+				PRINTFORMW 
+				PRINTFORMW 「…わかりました。いいですよ、なりましょう、せふれ！」
+				PRINTFORML 
+				PRINTFORMDW 言葉の意味も良く知らず、明るく言い放つ妖夢
+			;思慕無しで成功することがあるのかは知らない
+			ELSE
+				PRINTFORMW 「…お互いを？　触れ合って…気持ちよくなる間柄？　良くわかりませんが…」
+				PRINTFORML 
+				PRINTFORMW （親しい友人といった意味合いなのかな？）
+				PRINTFORMW 
+				PRINTFORMW 「…わかりました。まあいいですよ、せふれ？になりましょう」
+				PRINTFORML 
+				PRINTFORMDW 言葉の意味も良く知らず、明るく言い放つ妖夢
+				;よくわからないのになるのはやめよう！
+			ENDIF
+		;妖夢がうふふ経験済み　経験済みなのでセフレがどういう関係なのか察してくれるよ
+		ELSEIF CFLAG:1350 == 1
+			;セフレ契約でセフレになったフラグ
+			;CFLAG:番号は暫定、v4.980になるとCFLAG:契約セフレ　が実装されるのでそれ待ち
+			CFLAG:1351 = 1
+			IF TALENT:思慕
+				PRINTFORMW 「…つまり、あ、アレ…を行う間柄ってことですか…」
+				PRINTFORMDW 少し頬を染めながら、伏し目がちになる妖夢
+				PRINTFORMW 「とっ…特別な、相手…って、ことですよね…？　わ、私は…嫌ではないです、けど…」
+				PRINTFORML 
+				PRINTFORMW 「あの、ゆ、幽々子様には、くれぐれもその、内密に…」
+			ELSE
+				;思慕無しで成功することがあるのかは知らない
+				PRINTFORMW 「…つまり、アレ…を行う間柄ということですか…」
+				PRINTFORMW 「いくら…アレをシたことあるからって、そんな関係を迫るなんて…」
+				PRINTFORMDW 呆れた様子でこちらを見やる妖夢
+				PRINTFORMW 「…まあ、いいですよ、乱暴じゃなければ…」
+			ENDIF
+			;うふふ経験済み状態でセフレになったフラグを立てる
+			CFLAG:1350 = 2
+		ENDIF
+		;このあとの地の文
+		;妖夢は%CALLNAME:MASTER%のセフレになってしまった……
+		;この出来事を日記に残しますか？
+		;[は  い]
+		;[いいえ]
+
 	CASE "失敗"
-		;PRINTFORML 「おことわりだー」
+		;妖夢がうふふ未経験
+		IF CFLAG:1350 == 0
+			PRINTFORMW 「…何か嫌な予感がするのでやめておきます。その笑顔も気味が悪いです…」
+		ELSE
+			PRINTFORMW 「…つまり、アレ…を行う間柄ということですか…」
+			PRINTFORMW 「当然ながらお断りです。理由？自分の胸に手を当てて聞いてみてください」
+		ENDIF
 ENDSELECT
