@@ -1,0 +1,477 @@
+; =============================================================================
+; MOB_CREATE.ERB - 種族組合生成系統
+; 輸入種族名，輸出對應的立繪組合字串
+; =============================================================================
+
+; -----------------------------------------------------------------------------
+; 主函數：根據種族名稱生成組合字串
+; 輸入：RACE_NAME（種族名稱）
+; 輸出：FORMAT_STR（格式為「分類_項目#顏色碼,...」）
+; -----------------------------------------------------------------------------
+@MOB_STRING_CREATE(RACE_NAME, iID = -1)
+    #DIMS RACE_NAME
+    #DIM  iID
+    #DIMS RESULT_STR
+    #DIM PALETTE, 128
+    ; 顏色數據陣列
+    ; 0:KAMI (髪), 1:HITOMI (瞳), 2:HADA (肌 - 雖由BODY決定，但保留位置), 3:ACC (飾), 4:THEME (主題)
+    #DIM DYNAMIC COL_DATA, 10
+    ; 挑色系統用的回傳陣列
+    #DIM COLOR_PICKED, 3
+    #DIMS DYNAMIC CLOTH_LIST, 20
+    #DIM CLOTH_CNT
+    #DIMS BODY_SIZE
+    #DIMS CAT_LIST, 50
+    #DIM CAT_COUNT
+    #DIM CAT_IDX
+    #DIMS CAT_NAME
+    #DIMS ITEM_STR
+    #DIMS COLOR_HEX
+    #DIMS TEMP_SPLIT, 2
+    #DIMS TEMP_ITEM
+    #DIMS TEMP_COLOR
+
+    ; ---- 初始化 ----
+    RESULT_STR = 
+    VARSET COL_DATA
+
+    ; 初始化顏色 (Call existing helper from MOB_ELEMENTS)
+    CALL MOB_COLOR_INIT(PALETTE)
+    
+    ; 初始化MAP
+    CALL MOB_MAP_INIT()
+
+    ; 預設顏色
+    ; COL_DATA: 0:KAMI (髪), 1:HITOMI (瞳), 2:HADA (肌 - 雖由BODY決定，但保留位置), 3:ACC (飾), 4:THEME (主題)
+    COL_DATA:0 = TOINT(MOB_GET_RANDOM_COLOR("髮1~16"))
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風瞳"))
+    ; 飾品色從全色中選
+    COL_DATA:3 = TOINT(MOB_GET_RANDOM_COLOR("濃1~8"))
+    ; 主題色從全色中選
+    COL_DATA:4 = TOINT(MOB_GET_RANDOM_COLOR("濃1~8"))
+    ; ---- 設定組合 ----
+    CALL SET_MOB_COMBINATION(COL_DATA, PALETTE, RACE_NAME, iID)
+    
+    ; ---- 構建結果字串 ----
+
+    ; 優先取得 BODY_SIZE
+    LOCALS:13 = %MAP_GET("MOB_MAP", "体")%
+    IF STRCOUNT(LOCALS:13, "爆") > 0
+        BODY_SIZE = 爆
+        ELSEIF STRCOUNT(LOCALS:13, "巨") > 0
+        BODY_SIZE = 巨
+        ELSEIF STRCOUNT(LOCALS:13, "並") > 0
+        BODY_SIZE = 並
+        ELSEIF STRCOUNT(LOCALS:13, "貧") > 0
+        BODY_SIZE = 貧
+        ELSEIF STRCOUNT(LOCALS:13, "平") > 0
+        BODY_SIZE = 平
+    ELSE
+        BODY_SIZE = 並
+    ENDIF
+    
+    ; 如果 iID 有效，則強制根據素質覆蓋 BODY_SIZE
+    IF iID == RANDOM_CHARANUM
+        SELECTCASE TALENT:iID:バストサイズ
+            CASE -2
+                BODY_SIZE = 平
+            CASE -1
+                BODY_SIZE = 貧
+            CASE  0
+                BODY_SIZE = 並
+            CASE  1
+                BODY_SIZE = 巨
+            CASE  2
+                BODY_SIZE = 爆
+        ENDSELECT
+    ENDIF
+    
+
+    ;取得CAT_LIST
+    SPLIT MOB_GET_CATEGORY_LIST(), ",", CAT_LIST
+    CAT_COUNT = RESULT
+
+
+    ; 在LOG中確認組合結果
+    DEBUGPRINTFORML --- 確認結果 ---
+    FOR CAT_IDX, 0, CAT_COUNT
+        CAT_NAME = %CAT_LIST:CAT_IDX%
+        ITEM_STR = %MAP_GET("MOB_MAP", CAT_NAME)%
+        DEBUGPRINTFORML %CAT_NAME% : %ITEM_STR%
+    NEXT
+    DEBUGPRINTFORML --- 確認結果 END ---
+
+
+    FOR CAT_IDX, 0, CAT_COUNT
+        CAT_NAME = %CAT_LIST:CAT_IDX%
+        ITEM_STR = %MAP_GET("MOB_MAP", CAT_NAME)%
+        
+        IF ITEM_STR == ""
+            CONTINUE
+        ENDIF
+
+        SPLIT ITEM_STR, "/", CLOTH_LIST
+        CLOTH_CNT = RESULT
+
+        ; 先掃過一輪，如果包含なし就跳過
+        FOR LOCAL, 0, CLOTH_CNT
+            IF CLOTH_LIST:LOCAL == "なし"
+                CONTINUE
+            ENDIF
+        NEXT
+
+        FOR LOCAL, 0, CLOTH_CNT
+            DEBUGPRINTFORML 解包 %CLOTH_LIST:LOCAL%
+            IF STRCOUNT(CLOTH_LIST:LOCAL, "組_袴") > 0
+                ; 袴1 / 袴2(可)
+                ; 留袖 : 主題色
+                RESULT_STR += "服_袴_留袖(可)#THEME,"
+                ; 帯：留袖對比色8
+                CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "對比色")
+                RESULT_STR += "服_袴_帯(可)#"+ TOSTR(PALETTE:(COLOR_PICKED:1),"X6") + ","
+
+                ; 袴：留袖的近似色或三角選色2～8
+                IF RAND:2 == 0
+                    CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "近似色","順序")
+                ELSE
+                    CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "三角選色","順序")
+                ENDIF
+                ; 取得第二字元決定種類 (原本索引是1，因為標籤是 "袴1")
+                ; 現在標籤是 "組_袴1"，索引改為 4
+                IF SUBSTRING(CLOTH_LIST:LOCAL, 4, 1) == "2"
+                    RESULT_STR += "服_袴_袴2(可)#"+ TOSTR(PALETTE:(COLOR_PICKED:2),"X6") + ","
+                ELSE
+                    RESULT_STR += "服_袴_袴1(可)#"+ TOSTR(PALETTE:(COLOR_PICKED:2),"X6") + ","
+                ENDIF
+
+                RESULT_STR += "服_袴_体型(可)#THEME,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_町娘"
+                ; 原服、下地：使用體型佔位符
+                RESULT_STR += "服_町娘服_体型(可)#THEME,"
+                RESULT_STR += "服_町娘服_下地(可)#THEME,"
+                ; 帯：下地近似色6或7
+                CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "近似色","順序")
+                RESULT_STR += "服_町娘服_帯(可)#" + TOSTR(PALETTE:(COLOR_PICKED:2), "X6") + ","
+                ; 帯締め：下地對比色6或7
+                CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "對比色")
+                RESULT_STR += "服_町娘服_帯締め(可)#" + TOSTR(PALETTE:(COLOR_PICKED:1), "X6") + ","
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_村人"
+                ; 村人服
+                RESULT_STR += "服_村人服_体型(可)#THEME,"
+                ; 帯：村人服近似色6或7
+                CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "同色系B","順序")
+                RESULT_STR += "服_村人服_帯(可)#" + TOSTR(PALETTE:(COLOR_PICKED:2), "X6") + ","
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_河童服"
+                ; 河童必定有鑰匙
+                RESULT_STR += "服_河童服_体型(可)#THEME,"
+                RESULT_STR += "服_河童服_カギ_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_白狼天狗"
+                RESULT_STR += "服_白狼天狗_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_招き猫（三毛）"
+                RESULT_STR += "服_招き猫_ペチパンツスカート三毛#FFFFFF,"
+                RESULT_STR += "服_招き猫_三毛Tシャツ_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_招き猫（白）"
+                DEBUGPRINTFORML 跑進 招き猫（白） 了!!
+                RESULT_STR += "服_招き猫_ペチパンツスカート白#FFFFFF,"
+                RESULT_STR += "服_招き猫_白Tシャツ_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_鬼の浴衣"
+                RESULT_STR += "服_鬼の浴衣_胸纏_体型#FFFFFF,"
+                RESULT_STR += "服_鬼の浴衣_体型(可)#" + TOSTR(PALETTE:(COL_DATA:4), "X6") + ","
+                RESULT_STR += "服_鬼の浴衣_袖(可)#" + TOSTR(PALETTE:(COL_DATA:4), "X6") + ","
+                RESULT_STR += "服_鬼の浴衣_下裾(可)#" + TOSTR(PALETTE:(COL_DATA:4), "X6") + ","
+                CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "同色系A", "順序")
+                RESULT_STR += "服_鬼の浴衣_帯(可)#" + TOSTR(PALETTE:(COLOR_PICKED:2) , "X6") + ","
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_肌濡絆"
+                RESULT_STR += "服_肌濡絆_肌濡絆_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_肌濡絆透明75％"
+                ; 這裡是立繪透明度，暫時使用相同物件
+                RESULT_STR += "服_肌濡絆_肌濡絆_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_赤巫女"
+                RESULT_STR += "服_巫女服_赤巫女_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_青巫女"
+                RESULT_STR += "服_巫女服_青巫女_体型(可)#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_羽織"
+                ; 服：下地近似色6或7
+                IF RAND:2 == 0
+                    ; 羽織(若有)：下地的近似色或三角選色4～8
+                    IF RAND:2 == 0
+                        CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "近似色")
+                    ELSE
+                        CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "三角選色")
+                    ENDIF
+                    RESULT_STR += "服_羽織_羽織_体型(可)#" + TOSTR(PALETTE:(COLOR_PICKED:1), "X6") + ","
+                ENDIF
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_紋付羽織"
+                ; 服：下地近似色6或7
+                IF RAND:2 == 0
+                    ; 羽織(若有)：下地的近似色或三角選色4～8
+                    IF RAND:2 == 0
+                        CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "近似色")
+                    ELSE
+                        CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "三角選色")
+                    ENDIF
+                    RESULT_STR += "服_羽織_紋付羽織_体型(可)#" + TOSTR(PALETTE:(COLOR_PICKED:1), "X6") + ","
+                ENDIF
+                CONTINUE
+            ENDIF
+    
+            IF CLOTH_LIST:LOCAL == "組_ワイシャツ＆スカート"
+                RESULT_STR += "服_スーツ＆シャツ_シャツ_ワイシャツ_体型#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スカート(可)#THEME,"
+                RESULT_STR += "服_スーツ＆シャツ_半袖#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_玉兎スーツ＆スカート1"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ_スーツ玉兎1_体型(可)#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ玉兎袖(可)#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スカート(可)#THEME,"
+                RESULT_STR += "服_スーツ＆シャツ_シャツ_ワイシャツ_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_玉兎スーツ＆スカート2"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ_スーツ玉兎2_体型#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ玉兎袖(可)#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スカート(可)#THEME,"
+                RESULT_STR += "服_スーツ＆シャツ_シャツ_ワイシャツ_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_因幡服"
+                RESULT_STR += "服_因幡服_因幡服_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_因幡服（人参あり）"
+                RESULT_STR += "服_因幡服_因幡服_体型#FFFFFF,"
+                RESULT_STR += "服_因幡服_人参#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_スク水"
+                RESULT_STR += "服_スク水_スク水_体型(可)#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_記者スーツ＆ショートパンツ1"
+                RESULT_STR += "服_スーツ＆シャツ_シャツ_ワイシャツ_体型#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ_スーツ記者1_体型#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ記者袖#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_ショートパンツ#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_記者スーツ＆ショートパンツ2"
+                RESULT_STR += "服_スーツ＆シャツ_シャツ_ワイシャツ_体型#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ_スーツ記者2_体型#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スーツ記者袖#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_ショートパンツ#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_鬼のシャツ+スカート"
+                RESULT_STR += "服_スーツ＆シャツ_シャツ_鬼のシャツ_体型#FFFFFF,"
+                RESULT_STR += "服_スーツ＆シャツ_スカート(可)#THEME,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_山姥服"
+                ; 使用主題色 與其對比色
+                CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "對比色")
+                RESULT_STR += "服_山姥服_体型(可)#" + TOSTR(PALETTE:(COLOR_PICKED:0), "X6") + ","
+                RESULT_STR += "服_山姥服_スカート(可)#" + TOSTR(PALETTE:(COLOR_PICKED:1), "X6") + ","
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_山姥服（腹巻あり）"
+                ; 使用主題色 與其三相色
+                CALL MOB_SYSTEM_CHOOSE_COLOR((COL_DATA:4), COLOR_PICKED, "三相色")
+                RESULT_STR += "服_山姥服_体型(可)#" + TOSTR(PALETTE:(COLOR_PICKED:0), "X6") + ","
+                RESULT_STR += "服_山姥服_スカート(可)#" + TOSTR(PALETTE:(COLOR_PICKED:1), "X6") + ","
+                RESULT_STR += "服_山姥服_腹巻(可)#" + TOSTR(PALETTE:(COLOR_PICKED:2), "X6") + ","
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_バスタオル"
+                RESULT_STR += "服_バスタオル_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_下着"
+                RESULT_STR += "服_下着_体型#FFFFFF,"
+                CONTINUE
+            ENDIF
+            IF CLOTH_LIST:LOCAL == "組_ビキニ"
+                RESULT_STR += "服_ビキニ_体型(可)#THEME,"
+                CONTINUE
+            ENDIF
+            ; 配件部分
+            IF CLOTH_LIST:LOCAL == "組_ネクタイ"
+                RESULT_STR += "服_スーツ＆シャツ_首飾り_ネクタイ_体型(可)#ACC,"
+                CONTINUE
+            ENDIF
+            IF STRCOUNT(CLOTH_LIST:LOCAL, "手錠") > 0
+                RESULT_STR += "服_" + CLOTH_LIST:LOCAL + "#FFFFFF,"
+                CONTINUE
+            ENDIF
+
+            ; 帽子組合
+            IF STRCOUNT(CLOTH_LIST:LOCAL, "組_ZUN帽") > 0
+                RESULT_STR += "帽子_前_ZUN帽_前#THEME,"
+                RESULT_STR += "帽子後ろ_ZUN帽_後,"
+                CONTINUE
+            ENDIF
+            IF STRCOUNT(CLOTH_LIST:LOCAL, "組_ハット") > 0
+                RESULT_STR += "帽子_前_ハット_前(可)#THEME,"
+                RESULT_STR += "帽子後ろ_ハット_後,"
+                CONTINUE
+            ENDIF
+            IF STRCOUNT(CLOTH_LIST:LOCAL, "組_笠") > 0
+                RESULT_STR += "帽子_前_笠_前,"
+                RESULT_STR += "帽子後ろ_笠_後,"
+                CONTINUE
+            ENDIF
+            IF STRCOUNT(CLOTH_LIST:LOCAL, "組_素朴な魔女帽") > 0
+                RESULT_STR += "帽子_前_素朴な魔女帽_前(可)#THEME,"
+                RESULT_STR += "帽子後ろ_素朴な魔女帽_後,"
+                CONTINUE
+            ENDIF
+            IF STRCOUNT(CLOTH_LIST:LOCAL, "組_フリル付き魔女帽") > 0
+                RESULT_STR += "帽子_前_フリル付き魔女帽_前(可)#THEME,"
+                RESULT_STR += "帽子後ろ_フリル付き魔女帽_後,"
+                CONTINUE
+            ENDIF
+
+            IF CLOTH_LIST:LOCAL == "妖怪耳"
+                ; 從 体 確認後贅詞是 肌色, 褐色, 色薄い
+                IF STRCOUNT(LOCALS:13, "肌色") > 0
+                    RESULT_STR += "妖怪耳_肌色,"
+                ELSEIF STRCOUNT(LOCALS:13, "褐色") > 0
+                    RESULT_STR += "妖怪耳_褐色,"
+                ELSEIF STRCOUNT(LOCALS:13, "色薄い") > 0
+                    RESULT_STR += "妖怪耳_色薄い,"
+                ENDIF
+                CONTINUE
+            ENDIF
+
+            ; 如果都批配不上，可能是零散的配件指定
+            IF STRLENS(CLOTH_LIST:LOCAL) > 0 && CAT_NAME == "服"
+                RESULT_STR += CAT_NAME + "_" + CLOTH_LIST:LOCAL + ","
+                CONTINUE
+            ENDIF
+        NEXT
+
+        ; 服理論上處理過了先退出，但這寫得很爛一定要改掉邏輯
+        IF CAT_NAME == "服"
+            CONTINUE
+        ENDIF
+        
+        ; Determine Color
+        VARSET TEMP_SPLIT
+        SPLIT ITEM_STR, "#", TEMP_SPLIT
+        TEMP_ITEM = %TEMP_SPLIT:0%
+        TEMP_COLOR = %TEMP_SPLIT:1%
+
+        ; 三種輸入狀況: #FFFFFF(色碼), #n(色板編號), #ACC(替換用文字)
+        COLOR_HEX = FFFFFF
+        IF TEMP_COLOR != ""
+            ; 1) 是數字
+            IF ISNUMERIC(TEMP_COLOR)
+                IF STRLENS(TEMP_COLOR) == 6
+                    ;6位色碼：#FFFFFF 或 FFFFFF
+                    ;這裡用「長度=6」當作最基本判斷（若你環境有更嚴格的HEX檢查可再加）
+                    COLOR_HEX = %TEMP_COLOR%
+                ELSE
+                ; 是色板編號
+                    COLOR_HEX = %TOSTR(PALETTE:(  TOINT(TEMP_COLOR) ), "X6")%
+                ENDIF
+            ELSE
+                ; 3) 替換用文字：#ACC -> "ACC"（原樣保留，交給後續替換流程）
+                COLOR_HEX = %TEMP_COLOR%
+            ENDIF
+
+        ELSE
+            ; 項目名中包含(可)則執行常見變色
+            IF STRCOUNT(TEMP_ITEM, "(可)")
+                SELECTCASE CAT_NAME
+                    CASE "目隠れ前髪", "眉", "前髪", "ケモミミ", "横髪", "両側ツインテ", "後ろ毛", "結び", "しっぽ"
+                        COLOR_HEX = KAMI
+                    CASE "目"
+                        COLOR_HEX = HITOMI
+                    CASE "帽子", "帽子後ろ", "靴"
+                        COLOR_HEX = THEME
+                    CASE "前飾り","両側飾り", "横飾り", "両側ツインテ"
+                        COLOR_HEX = ACC
+                    CASEELSE
+                        COLOR_HEX = FFFFFF
+                ENDSELECT
+            ELSE
+                COLOR_HEX = FFFFFF
+            ENDIF
+        ENDIF
+
+        RESULT_STR += CAT_NAME + "_" + TEMP_ITEM + "#" + COLOR_HEX + ","
+    NEXT
+
+    ; ---- 替換顏色代碼 ----
+    RESULT_STR = %REPLACE(RESULT_STR, "KAMI", TOSTR(PALETTE:(COL_DATA:0), "X6"))%
+    RESULT_STR = %REPLACE(RESULT_STR, "HITOMI", TOSTR(PALETTE:(COL_DATA:1), "X6"))%
+    RESULT_STR = %REPLACE(RESULT_STR, "HADA", TOSTR(PALETTE:(COL_DATA:2), "X6"))%
+    RESULT_STR = %REPLACE(RESULT_STR, "ACC", TOSTR(PALETTE:(COL_DATA:3), "X6"))%
+    RESULT_STR = %REPLACE(RESULT_STR, "THEME", TOSTR(PALETTE:(COL_DATA:4), "X6"))%
+
+    ; ---- 替換指定文字 ----
+    RESULT_STR = %REPLACE(RESULT_STR, "体型", BODY_SIZE)%
+
+
+
+    RESULTS = %MOB_SORT_LOAD_STRING(RESULT_STR)%
+
+    RETURN
+
+
+; -----------------------------------------------------------------------------
+    ; 輔助函數：從列表中隨機選擇一項
+; 輸入：LIST_STR（以 DELIMITER 分隔的字串）
+; 輸出：隨機選擇的一項
+; -----------------------------------------------------------------------------
+@MOB_RANDOM_PICK(LIST_STR, DELIMITER)
+    #FUNCTIONS
+    #DIMS LIST_STR
+    #DIMS DELIMITER
+    #DIMS ARR, 100
+    #DIM CNT
+    #DIM PICK
+
+    SPLIT LIST_STR, DELIMITER, ARR
+    CNT = RESULT
+
+    IF CNT <= 0
+        RETURNF ""
+    ENDIF
+
+    PICK = RAND:CNT
+    RETURNF ARR:PICK
+
+
+; -----------------------------------------------------------------------------
+; 取得可用的種族列表
+; -----------------------------------------------------------------------------
+@MOB_GET_RACE_LIST()
+    #FUNCTIONS
+    RETURNF "和風/洋風/化け狸/化け狐/化け猫/招き猫/山犬/狼女/玉兎/イナバ/河童/山童/白狼天狗/鴉天狗/鬼/幽霊/怨霊/山姥/妖精/春告精/メイド妖精/ゾンビフェアリー/魔法使い/バイト巫女/人妻/町娘/泡姫"

@@ -57,7 +57,29 @@ ENDIF
 
 @肉体情報_B(選択中キャラID)
 #DIM 選択中キャラID
+#DIM 自覚あるＢ経験
 PRINTL 【胸】
+PRINTFORM 触られ履歴：
+
+自覚あるＢ経験=EXP:選択中キャラID:Ｂ経験-EXP:選択中キャラID:無自覚Ｂ経験
+
+IF 自覚あるＢ経験==0
+		CALL COLORMESSAGE(@"まだ誰にも触ったことがない",C_YELLOW,1)
+	IF	EXP:選択中キャラID:無自覚Ｂ経験
+		PRINTFORM と思っているが、実は知らないうちに
+		PRINTFORML {EXP:選択中キャラID:無自覚Ｂ経験}回触られた
+	ENDIF
+ELSE
+	PRINTFORML 今まで{自覚あるＢ経験}回触られた
+	IF	EXP:選択中キャラID:無自覚Ｂ経験
+		PRINTFORM と思っているが、実は知らないうちに
+		PRINTFORML {EXP:選択中キャラID:無自覚Ｂ経験}回触られた
+	ENDIF
+ENDIF
+
+SIF EXP:選択中キャラID:パイズリ経験
+		PRINTFORML 今まで{EXP:選択中キャラID:パイズリ経験}回パイズリした
+
 SELECTCASE ABL:選択中キャラID:Ｂ感覚
 	CASE IS >= 10
 		PRINTL 感度抜群　
@@ -289,15 +311,46 @@ IF TALENT:選択中キャラID:2 & 1
 		PRINTFORML %CALLNAME:MASTER%に酔いつぶれているところを犯されたことがあるが気づいていない
 	ENDIF
 	
-	IF 充填率(選択中キャラID,1) >= 100
-		PRINTFORML 膣内は%CALLNAME:MASTER%の精液で完全に満たされている
-	ELSEIF 充填率(選択中キャラID,1) >= 50
-		PRINTFORML 膣内で夥しい数の精子が蠢いている
-	ELSEIF 充填率(選択中キャラID,1) >= 20
-		PRINTFORML 膣内で精子が元気に泳ぎ回っている
-	ELSEIF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
-		PRINTFORML 危険日の子宮は瑞々しい卵子を用意して受精を待っている
-	ENDIF
+IF 充填率(選択中キャラID,1) >= 100
+        PRINTFORM 膣内は溢れるほどに注ぎ込まれた%CALLNAME:MASTER%の精液で完全に満たされて
+        IF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
+             PRINTFORML おり、夥しい数の精子が卵子に殺到している
+        ELSE
+            PRINTFORML いる
+        ENDIF
+    ELSEIF 充填率(選択中キャラID,1) >= 75
+        PRINTFORM %CALLNAME:MASTER%の精液が膣内を満たし
+        IF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
+             PRINTFORML 、無数の精子が卵子を取り囲んでいる
+        ELSE
+            PRINTFORML ている
+        ENDIF
+    ELSEIF 充填率(選択中キャラID,1) >= 50
+        IF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
+             PRINTFORML 大量の精液を注ぎこまれた膣内では、卵子を求めて精子が蠢いている
+        ELSE
+            PRINTFORML 大量の精液を注ぎこまれている
+        ENDIF
+    ELSEIF 充填率(選択中キャラID,1) >= 25
+        IF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
+             PRINTFORML 危険日の膣内で多数の精子が泳いでいる
+        ELSE
+            PRINTFORML 膣内で精子が泳いでいる
+        ENDIF
+    ELSEIF 充填率(選択中キャラID,1) >= 1
+        IF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
+             PRINTFORML 危険日の膣内で精子が泳いでいる
+        ELSE
+            PRINTFORML 膣内で精子が泳いでいる
+        ENDIF
+    ELSEIF CFLAG:選択中キャラID:9174 > 0
+        PRINTFORML 前日注ぎ込まれた精液が未だに残っている
+        SIF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
+            PRINTFORML 危険日の子宮は瑞々しい卵子を用意して受精を待っている
+    ELSE
+        SIF CFLAG:選択中キャラID:生理周期 == 7 && FLAG:生理周期可視化 && 妊娠可否(選択中キャラID)
+            PRINTFORML 危険日の子宮は瑞々しい卵子を用意して受精を待っている
+    ENDIF
 	IF 選択中キャラID == MASTER && EX:選択中キャラID:子宮内精液
 		PRINTFORML %CALLNAME:MASTER%の子宮内精液内訳
 		FOR LOCAL,1,CHARANUM

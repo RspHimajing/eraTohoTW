@@ -15,6 +15,7 @@
 #DIM DYNAMIC 縦位置 = 0
 #DIMS DYNAMIC IMAGE_TITLE
 #DIMS L_EFFECTNAME ;画像特殊効果パッチ：画像にかける処理を記録
+#DIMS HTMLTextXray
 
 SIF !ターゲット
 	RETURN RESULT
@@ -72,9 +73,15 @@ NEXT
 ;画像サイズ比セット
 キャラ画像表示サイズ比 = 100 + isModifier
 ;画像表示数に合わせてサイズ比を調整
-SIF MIN(FLAG:画像表示,ターゲット人数) * (デフォルトキャラ画像横幅 * キャラ画像表示サイズ比/100) > GETCONFIG("ウィンドウ幅")
-	;切捨て保護のため先に掛け算
-	キャラ画像表示サイズ比 =  100 * GETCONFIG("ウィンドウ幅") / MIN(FLAG:画像表示,ターゲット人数) / デフォルトキャラ画像横幅
+IF (FLAG:XRay_show & 0b11) == 0b01
+	SIF MIN(FLAG:画像表示,ターゲット人数) * (デフォルトキャラ画像横幅 * キャラ画像表示サイズ比/100) * 134/100 > GETCONFIG("ウィンドウ幅")
+		;切捨て保護のため先に掛け算
+		キャラ画像表示サイズ比 = 100 * GETCONFIG("ウィンドウ幅") / MIN(FLAG:画像表示,ターゲット人数) / (デフォルトキャラ画像横幅 * 134/100)
+ELSE
+	SIF MIN(FLAG:画像表示,ターゲット人数) * (デフォルトキャラ画像横幅 * キャラ画像表示サイズ比/100) > GETCONFIG("ウィンドウ幅")
+		;切捨て保護のため先に掛け算
+		キャラ画像表示サイズ比 =  100 * GETCONFIG("ウィンドウ幅") / MIN(FLAG:画像表示,ターゲット人数) / デフォルトキャラ画像横幅
+ENDIF
 
 ;縦位置計測の処理
 TEMP_HTML_MAX_HEIGHT = デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 / 100
@@ -103,6 +110,8 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 	ELSEIF CFLAG:(ターゲット:LOCAL):同行
 		sPrint_Text += @"<font color='#0xffC864'>"
 	ENDIF
+	SIF (FLAG:XRay_show & 0b11) == 0b01
+		iSpaceSize += デフォルトキャラ画像横幅 * 33/100 * キャラ画像表示サイズ比/100
 
 	CHARA = ターゲット:LOCAL
 	sPrint_Text += @"<button value='{1000+ターゲット:LOCAL}' title='ターゲット{LOCAL}'>[%CALLNAME:(ターゲット:LOCAL)%]</button>"
@@ -154,6 +163,8 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 
 	;0番レイヤーに基本画像をセット
 	CALL 画像セット(RESULTS:0, 縦位置, 0, キャラ画像表示サイズ比, 0, 1, @"{1000+CHARA}", IMAGE_TITLE, RESULTS:1)
+	SIF (FLAG:XRay_show & 0b11) == 0b01
+		CALL 画像セット("XRAY_BLANK_RED", 縦位置, 0, キャラ画像表示サイズ比/3, 0)
 
 	;エフェクト画像　表示形式_エフェクト_キャラ番号_差分 (RESULTS配列に格納、RESULTにエフェクト数格納)
 	CALL GET_EFFECT_RESOURCE(CHARA,,,,, SPRITE_CHARA)
@@ -167,7 +178,12 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 				デフォルトキャラ画像横幅 = 各キャラ画像サイズ:(ターゲット:(LOCAL:2)):0
 				縦位置 = TEMP_HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 / 100
 			ENDIF
-			CALL ダミーセット(縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1)
+			IF (FLAG:XRay_show & 0b11) == 0b01
+				CALL 画像セット("XRAY_BLANK", 縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1)
+				CALL 画像セット("XRAY_BLANK_BLUE", 縦位置, 0, キャラ画像表示サイズ比/3, LOCAL:1 + 1)
+			ELSE
+				CALL ダミーセット(縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1)
+			ENDIF
 		NEXT
 		最大レイヤー数 += 1
 	NEXT
@@ -180,12 +196,19 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 	;最大レイヤー数までエフェクトをセット、エフェクトがなければダミーをセット
 	FOR LOCAL:1, 0, 最大レイヤー数 - (FLAG:画像枠表示+FLAG:時間停止)
 		IF RESULTS:(LOCAL:1) == ""
-			CALL ダミーセット(縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1)
+			IF (FLAG:XRay_show & 0b11) == 0b01
+				CALL 画像セット("XRAY_BLANK", 縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1)
+				CALL 画像セット("XRAY_BLANK_GREEN", 縦位置, 0, キャラ画像表示サイズ比/3, LOCAL:1 + 1)
+			ELSE
+				CALL ダミーセット(縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1)
+			ENDIF
 		;EagloV's alt images
 		ELSEIF RESULTS:((LOCAL:1) + LOCAL:3) != ""
 			CALL 画像セット(RESULTS:(LOCAL:1), 縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1, 1, @"{1000+CHARA}", CALLNAME:CHARA, RESULTS:((LOCAL:1) + LOCAL:3))
 		ELSE
 			CALL 画像セット(RESULTS:(LOCAL:1), 縦位置, 0, キャラ画像表示サイズ比, LOCAL:1 + 1)
+			SIF (FLAG:XRay_show & 0b11) == 0b01
+				CALL 画像セット("XRAY_BLANK_CYAN", 縦位置, 0, キャラ画像表示サイズ比/3, LOCAL:1 + 1)
 		ENDIF
 	NEXT
 
@@ -198,14 +221,59 @@ FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
 		ELSE
 			CALL 画像セット(@"フレーム\@ターゲット:LOCAL==ターゲット?_ターゲット#\@_通常", 縦位置, 0, キャラ画像表示サイズ比, 最大レイヤー数 - FLAG:時間停止)
 		ENDIF
+		SIF (FLAG:XRay_show & 0b11) == 0b01
+			CALL 画像セット("XRAY_BLANK_YELLOW", 縦位置, 0, キャラ画像表示サイズ比/3, 最大レイヤー数 - FLAG:時間停止)
 	ENDIF
 	;時間停止時の処理　上から背景色と同じ色を透過度入れて重ねる
-	SIF FLAG:時間停止
+	IF FLAG:時間停止
 		CALL 画像セット("時間停止", 縦位置, 0, キャラ画像表示サイズ比, 最大レイヤー数)
+		SIF (FLAG:XRay_show & 0b11) == 0b01
+			CALL 画像セット("XRAY_BLANK_MAGENTA", 縦位置, 0, キャラ画像表示サイズ比/3, 最大レイヤー数)
+	ENDIF
 NEXT
+
+;断面図（縦配置）
+IF (FLAG:XRay_show & 0b11) == 0b01
+	最大レイヤー数 += 1
+	FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
+		CHARA = ターゲット:LOCAL
+		SIF !CHARA
+			BREAK
+		RESULT = 0
+		VARSET RESULTS
+		IF FLAG:マルチサイズ
+			デフォルトキャラ画像横幅 = 各キャラ画像サイズ:CHARA:0
+			縦位置 = TEMP_HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 / 100
+		ENDIF
+		CALL XRAY_VERTICAL(CHARA, TEMP_HTML_MAX_HEIGHT, 縦位置, 最大レイヤー数)
+	NEXT
+ENDIF
 
 ;画像表示
 CALL 画像一斉表示(@"\@FLAG:画像表示位置?左#中央\@", 0, 1, -1)
+
+;断面図（横配置）
+IF (FLAG:XRay_show & 0b11) == 0b11
+	VARSET HTMLTextXray
+	FOR LOCAL, iPrintStart, FLAG:画像表示 + iPrintStart
+		CHARA = ターゲット:LOCAL
+		SIF !CHARA
+			BREAK
+		SIF NO:(ターゲット:LOCAL) == MASTER
+			CONTINUE
+		RESULT = 0
+		VARSET RESULTS
+		SIF FLAG:マルチサイズ
+			デフォルトキャラ画像横幅 = 各キャラ画像サイズ:CHARA:0
+		縦位置 = デフォルトキャラ画像横幅 - ((デフォルトキャラ画像横幅-1) / GETCONFIG("一行の高さ") + 1) * GETCONFIG("一行の高さ")
+		CALL XRAY_HORIZONTAL(CHARA, 縦位置, 0)
+		HTMLTextXray += @"%RESULTS%"
+	NEXT
+	HTML_PRINT @"<p align='\@FLAG:画像表示位置?left#center\@'>" + HTMLTextXray
+	FOR LOCAL, 0, (デフォルトキャラ画像横幅 * 50/180 + 1) / GETCONFIG("一行の高さ")
+		PRINTL
+	NEXT
+ENDIF
 
 IF FLAG:画像表示設定
 	;-----------------
@@ -230,6 +298,8 @@ IF FLAG:画像表示設定
 		sPrint_Text += @"　<button value='3110' title='現在：\@CFLAG:SPRITE_CHARA:差し替え適用?ON#OFF\@'>"
 		sPrint_Text += @"差分[\@CFLAG:SPRITE_CHARA:差し替え適用?ON({CFLAG:SPRITE_CHARA:差し替え適用})#OFF\@]　</button>"
 	ENDIF
+	sPrint_Text += @"　<button value='3999' title='現在：\@FLAG:XRay_show?ON#OFF\@'>"
+	sPrint_Text += @"断面図 [\@FLAG:XRay_show?ON#OFF\@]</button>"
 	sPrint_Text += "<br>"
 
 	;-----------------
@@ -474,6 +544,15 @@ RESULT = 0
 SIF SPRITE_CHARA == -1
 	SPRITE_CHARA = CHARA
 
+; BBAS_MOB 劫持點
+IF STRFIND(CSTR:CHARA:30, "BBAS_MOB:") == 0
+	CALL BBAS_MOB_GET_BASE_RESOURCE(CHARA, 表示形式, 服装, 表情)
+    IF RESULT
+        ; RESULTS:0 已被設置為 Sprite 名稱
+        RETURN 1
+    ENDIF
+ENDIF
+
 ;EagloV's alt images
 VARSET RESULTS
 TRYCCALLFORM SPECIAL_BASE_IMAGE_{SPRITE_CHARA}
@@ -496,6 +575,10 @@ IF 差分 == ""
 	IF RESULT:1
         差分 = %RESULTS%
 	ENDIF
+ENDIF
+CALL HIGHRES_GET_BASE_RESOURCE(SPRITE_CHARA, 表示形式, 服装, 表情, 表情_マウスオーバー, 差分)
+IF RESULT
+	RETURN 1
 ENDIF
 
 ;服装
@@ -905,6 +988,10 @@ RETURNF 0
 #DIM DYNAMIC エフェクト数 = 0
 #DIMS DYNAMIC リソース, 100
 #DIMS DYNAMIC エフェクト名
+#DIMS BASE_RESOURCE
+#DIMS HIGHRES_EFFECT_RESOURCE
+#DIMS DYNAMIC HIGHRES_SPECIAL_EFFECT, 100
+#DIM SPECIAL_EFFECT_COUNT
 
 ;PRINTFORML エフェクトが走ってるよ
 
@@ -913,6 +1000,7 @@ SIF SPRITE_CHARA == -1
 
 SIF !FLAG:追加エフェクト
 	RETURN 0
+BASE_RESOURCE = %RESULTS:0%
 VARSET RESULTS
 
 ;EagloV's alt images
@@ -938,28 +1026,64 @@ ENDIF
 
 ;照れ
 IF STRFIND(エフェクト, "照れ") != -1 || (エフェクト == "" && CHECK_BLUSH(CHARA, 表示形式, 差分, SPRITE_CHARA))
-	CALL TRY_RESOLVE_EFFECT(CHARA, "照れ", "特殊照れ", 表示形式, 差分, 服装, SPRITE_CHARA)
-	IF RESULT
-		リソース:(エフェクト数) = %RESULTS:0%
+	HIGHRES_EFFECT_RESOURCE '= ""
+	SIF STRFIND(BASE_RESOURCE, "highres_") == 0
+		HIGHRES_EFFECT_RESOURCE = %HIGHRES_GET_EFFECT_RESOURCE(SPRITE_CHARA, "照れ", 差分, 服装, 表示形式)%
+		IF HIGHRES_EFFECT_RESOURCE != ""
+			CALL HIGHRES_CREATE_EFFECT_CANVAS(SPRITE_CHARA, HIGHRES_EFFECT_RESOURCE, 表示形式)
+			HIGHRES_EFFECT_RESOURCE = %RESULTS%
+		ENDIF
+	IF HIGHRES_EFFECT_RESOURCE != ""
+		リソース:(エフェクト数) = %HIGHRES_EFFECT_RESOURCE%
 		エフェクト数 += 1
+	ELSE
+		CALL TRY_RESOLVE_EFFECT(CHARA, "照れ", "特殊照れ", 表示形式, 差分, 服装, SPRITE_CHARA)
+		IF RESULT
+			リソース:(エフェクト数) = %RESULTS:0%
+			エフェクト数 += 1
+		ENDIF
 	ENDIF
 ENDIF
 
 ;吐息
 IF STRFIND(エフェクト, "吐息") != -1 || (エフェクト == "" && CHECK_EXHALATION(CHARA))
-	CALL TRY_RESOLVE_EFFECT(CHARA, "吐息", "特殊吐息", 表示形式, 差分, 服装, SPRITE_CHARA)
-	IF RESULT
-		リソース:(エフェクト数) = %RESULTS:0%
+	HIGHRES_EFFECT_RESOURCE '= ""
+	SIF STRFIND(BASE_RESOURCE, "highres_") == 0
+		HIGHRES_EFFECT_RESOURCE = %HIGHRES_GET_EFFECT_RESOURCE(SPRITE_CHARA, "吐息", 差分, 服装, 表示形式)%
+		IF HIGHRES_EFFECT_RESOURCE != ""
+			CALL HIGHRES_CREATE_EFFECT_CANVAS(SPRITE_CHARA, HIGHRES_EFFECT_RESOURCE, 表示形式)
+			HIGHRES_EFFECT_RESOURCE = %RESULTS%
+		ENDIF
+	IF HIGHRES_EFFECT_RESOURCE != ""
+		リソース:(エフェクト数) = %HIGHRES_EFFECT_RESOURCE%
 		エフェクト数 += 1
+	ELSE
+		CALL TRY_RESOLVE_EFFECT(CHARA, "吐息", "特殊吐息", 表示形式, 差分, 服装, SPRITE_CHARA)
+		IF RESULT
+			リソース:(エフェクト数) = %RESULTS:0%
+			エフェクト数 += 1
+		ENDIF
 	ENDIF
 ENDIF
 
 ;汗
 IF STRFIND(エフェクト, "汗") != -1 || (エフェクト == "" && CHECK_SWEAT(CHARA))
-	CALL TRY_RESOLVE_EFFECT(CHARA, "汗", "特殊汗", 表示形式, 差分, 服装, SPRITE_CHARA)
-	IF RESULT
-		リソース:(エフェクト数) = %RESULTS:0%
+	HIGHRES_EFFECT_RESOURCE '= ""
+	SIF STRFIND(BASE_RESOURCE, "highres_") == 0
+		HIGHRES_EFFECT_RESOURCE = %HIGHRES_GET_EFFECT_RESOURCE(SPRITE_CHARA, "汗", 差分, 服装, 表示形式)%
+		IF HIGHRES_EFFECT_RESOURCE != ""
+			CALL HIGHRES_CREATE_EFFECT_CANVAS(SPRITE_CHARA, HIGHRES_EFFECT_RESOURCE, 表示形式)
+			HIGHRES_EFFECT_RESOURCE = %RESULTS%
+		ENDIF
+	IF HIGHRES_EFFECT_RESOURCE != ""
+		リソース:(エフェクト数) = %HIGHRES_EFFECT_RESOURCE%
 		エフェクト数 += 1
+	ELSE
+		CALL TRY_RESOLVE_EFFECT(CHARA, "汗", "特殊汗", 表示形式, 差分, 服装, SPRITE_CHARA)
+		IF RESULT
+			リソース:(エフェクト数) = %RESULTS:0%
+			エフェクト数 += 1
+		ENDIF
 	ENDIF
 ENDIF
 
@@ -968,9 +1092,24 @@ RESULT = 0
 CALL IMAGE_CHARA_OVERRIDE("特殊エフェクトチェック", SPRITE_CHARA,,エフェクト, CHARA)
 IF RESULT || エフェクト == ""
 	CALL IMAGE_CHARA_OVERRIDE("特殊エフェクト", SPRITE_CHARA,,,CHARA)
-	FOR LOCAL, 0, RESULT
-		IF SPRITECREATED(@"%表示形式%_%RESULTS:LOCAL%_{SPRITE_CHARA}%差分%")
-			リソース:(エフェクト数) = %表示形式%_%RESULTS:LOCAL%_{SPRITE_CHARA}%差分%
+	SPECIAL_EFFECT_COUNT = RESULT
+	VARSET HIGHRES_SPECIAL_EFFECT
+	FOR LOCAL, 0, SPECIAL_EFFECT_COUNT
+		HIGHRES_SPECIAL_EFFECT:LOCAL = %RESULTS:LOCAL%
+	NEXT
+	FOR LOCAL, 0, SPECIAL_EFFECT_COUNT
+		HIGHRES_EFFECT_RESOURCE '= ""
+		SIF STRFIND(BASE_RESOURCE, "highres_") == 0
+			HIGHRES_EFFECT_RESOURCE = %HIGHRES_GET_EFFECT_RESOURCE(SPRITE_CHARA, HIGHRES_SPECIAL_EFFECT:LOCAL, 差分, 服装, 表示形式)%
+			IF HIGHRES_EFFECT_RESOURCE != ""
+				CALL HIGHRES_CREATE_EFFECT_CANVAS(SPRITE_CHARA, HIGHRES_EFFECT_RESOURCE, 表示形式)
+				HIGHRES_EFFECT_RESOURCE = %RESULTS%
+			ENDIF
+		IF HIGHRES_EFFECT_RESOURCE != ""
+			リソース:(エフェクト数) = %HIGHRES_EFFECT_RESOURCE%
+			エフェクト数 += 1
+		ELSEIF SPRITECREATED(@"%表示形式%_%HIGHRES_SPECIAL_EFFECT:LOCAL%_{SPRITE_CHARA}%差分%")
+			リソース:(エフェクト数) = %表示形式%_%HIGHRES_SPECIAL_EFFECT:LOCAL%_{SPRITE_CHARA}%差分%
 			エフェクト数 += 1
 		ENDIF
 	NEXT

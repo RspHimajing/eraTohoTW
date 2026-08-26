@@ -1,0 +1,169 @@
+@MOB_GET_ITEM_首飾り(ALLOW_LIST)
+    #fUNCTIONS
+    #DIMS DYNAMIC TEMP_STR
+    #DIMS ALLOW_LIST
+
+    IF STRCOUNT(ALLOW_LIST, "ジャボ") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_ジャボ_体型"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "スカーフ") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_スカーフ_体型(可)#ACC"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "ネクタイ") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_ネクタイ_体型(可)#ACC"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "リボン") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_リボン(可)#ACC"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "蝶ネクタイ") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_蝶ネクタイ_体型(可)#ACC"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "宝石") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_宝石(可)#ACC"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "チョッカ") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_チョッカ"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "首輪_茶色") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_首輪_茶色"
+    ENDIF
+    IF STRCOUNT(ALLOW_LIST, "首輪_赤") > 0
+        TEMP_STR += "/服_スーツ＆シャツ_首飾り_首輪_赤"
+    ENDIF
+
+    RETURNF MOB_RANDOM_PICK( SUBSTRING(TEMP_STR,1), "/")
+
+
+@MOB_GET_RANDOM_COLOR(ALLOW_LIST)
+    #FUNCTIONS
+    #DIMS DYNAMIC ALLOW_LIST
+    #DIMS DYNAMIC RESULT_STR
+    #DIMS PARTS, 50
+    #DIM PART_CNT
+    #DIM IDX
+    #DIMS PART_STR
+    #DIMS COLOR_NAME
+    #DIMS RANGE_STR
+    #DIMS RANGE_PARTS, 2
+    #DIM START_IDX
+    #DIM END_IDX
+    #DIM BASE_IDX
+    #DIM LOOP_IDX
+    #DIM REAL_IDX
+    #DIM ROW_IDX
+
+    SPLIT ALLOW_LIST, ",", PARTS
+    PART_CNT = RESULT
+    RESULT_STR = 
+
+    FOR IDX, 0, PART_CNT
+        PART_STR = %PARTS:IDX%
+        IF PART_STR == ""
+            CONTINUE
+        ENDIF
+        
+        IF PART_STR == "和風"
+            ; 髪色汎用12 ～16、モノクロ12 ～16
+            RESULT_STR += ",127,126,125,124,123,11,12,13,14,15"
+            CONTINUE
+        ENDIF
+
+        IF PART_STR == "和風瞳"
+            ; 髪色汎用12 ～16、モノクロ12 ～16
+            RESULT_STR += ",127,126,125,124,123,11,12,13,14,15"
+            CONTINUE
+        ENDIF
+
+        IF PART_STR == "洋風"
+            ; 髪色汎用1～7
+            RESULT_STR += ",112,113,114,115,116,117,118"
+            CONTINUE
+        ENDIF
+
+        IF PART_STR == "洋風瞳"
+            ; 綠、湖、水、茶
+            RESULT_STR += ",53,54,55,61,62,63,69,70,71,37,38,39"
+            CONTINUE
+        ENDIF
+
+        IF PART_STR == "白"
+            RESULT_STR += ",1"
+            CONTINUE
+        ENDIF
+
+        IF PART_STR == "黑"
+            RESULT_STR += ",15"
+            CONTINUE
+        ENDIF
+
+        COLOR_NAME = %SUBSTRING(PART_STR, 0, 1)%
+        RANGE_STR = %SUBSTRING(PART_STR, 1)%
+
+        IF COLOR_NAME == "濃"
+            IF STRCOUNT(RANGE_STR, "~") > 0
+                SPLIT RANGE_STR, "~", RANGE_PARTS
+                START_IDX = TOINT(RANGE_PARTS:0)
+                END_IDX = TOINT(RANGE_PARTS:1)
+            ELSE
+                START_IDX = TOINT(RANGE_STR)
+                END_IDX = START_IDX
+            ENDIF
+            
+            FOR ROW_IDX, 0, 11
+                BASE_IDX = 16 + (ROW_IDX * 8)
+                FOR LOOP_IDX, START_IDX, END_IDX + 1
+                    REAL_IDX = BASE_IDX + LOOP_IDX - 1
+                    RESULT_STR += "," + TOSTR(REAL_IDX)
+                NEXT
+            NEXT
+            CONTINUE
+        ENDIF
+        
+        SELECTCASE COLOR_NAME
+            CASE "灰"
+                BASE_IDX = 0
+            CASE "赤"
+                BASE_IDX = 16
+            CASE "橙"
+                BASE_IDX = 24
+            CASE "黃"
+                BASE_IDX = 32
+            CASE "草"
+                BASE_IDX = 40
+            CASE "綠"
+                BASE_IDX = 48
+            CASE "湖"
+                BASE_IDX = 56
+            CASE "水"
+                BASE_IDX = 64
+            CASE "青"
+                BASE_IDX = 72
+            CASE "堇"
+                BASE_IDX = 80
+            CASE "紫"
+                BASE_IDX = 88
+            CASE "茄"
+                BASE_IDX = 96
+            CASE "肌"
+                BASE_IDX = 104
+            CASE "髮"
+                BASE_IDX = 112
+            CASEELSE
+                CONTINUE
+        ENDSELECT
+
+        IF STRCOUNT(RANGE_STR, "~") > 0
+            SPLIT RANGE_STR, "~", RANGE_PARTS
+            START_IDX = TOINT(RANGE_PARTS:0)
+            END_IDX = TOINT(RANGE_PARTS:1)
+        ELSE
+            START_IDX = TOINT(RANGE_STR)
+            END_IDX = START_IDX
+        ENDIF
+
+        FOR LOOP_IDX, START_IDX, END_IDX + 1
+            REAL_IDX = BASE_IDX + LOOP_IDX - 1
+            RESULT_STR += "," + TOSTR(REAL_IDX)
+        NEXT
+    NEXT
+    RETURNF MOB_RANDOM_PICK( SUBSTRING(RESULT_STR,1), ",")

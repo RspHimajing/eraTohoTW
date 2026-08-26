@@ -1,0 +1,539 @@
+@AAZ_TEST
+
+PRINTL [0] XRAY SQUARE
+PRINTL [1] STATUS CIRCLE
+INPUT
+
+IF RESULT == 0
+	CALL AAZ_TEST_XRAY
+ELSEIF RESULT == 1
+	CALL AAZ_TEST_STATUS
+ELSE
+	RETURN 1
+ENDIF
+
+@AAZ_TEST_XRAY
+#DIM chara
+#DIM menuLine
+#DIM fillRate
+#DIM pregnancyDay
+#DIM ovulationMode
+#DIM oldBodyType
+#DIM oldSemen
+#DIM oldPregnancyType
+#DIM oldPregnancyDay
+#DIM oldPeriod
+#DIM oldForcedOvulation
+#DIM oldPeriodVisible
+#DIM layerCount
+#DIMS xrayLayer, 10
+#DIMS strXRAY_W
+
+chara = RANDOM_CHARANUM
+
+; テストは角色數值を直接変更するため、使用する値を全て保存する
+oldBodyType = TALENT:chara:体型
+oldSemen = EX:chara:精液残量
+oldPregnancyType = TALENT:chara:PREGNANCY_TYPE
+oldPregnancyDay = CFLAG:chara:妊娠経過日数
+oldPeriod = CFLAG:chara:生理周期
+oldForcedOvulation = TCVAR:chara:強制排卵
+oldPeriodVisible = FLAG:生理周期可視化
+
+; 初期値：通常妊娠、妊娠0日、精液なし、排卵表示なし
+fillRate = 0
+pregnancyDay = 0
+ovulationMode = 0
+TALENT:chara:PREGNANCY_TYPE = PREGNANCY_NORMAL
+CFLAG:chara:妊娠経過日数 = 0
+CFLAG:chara:生理周期 = 0
+TCVAR:chara:強制排卵 = 0
+FLAG:生理周期可視化 = 0
+
+menuLine = LINECOUNT
+DO
+	CLEARLINE LINECOUNT - menuLine
+
+	; 充填率が指定値になるよう、現在の体型容量から精液量を逆算する
+	SELECTCASE TALENT:chara:体型
+		CASE -5
+			EX:chara:精液残量 = 300 * fillRate / 100
+		CASE -4 TO -2
+			EX:chara:精液残量 = 600 * fillRate / 100
+		CASE -1
+			EX:chara:精液残量 = 1000 * fillRate / 100
+		CASE 0
+			EX:chara:精液残量 = 1200 * fillRate / 100
+		CASE IS > 0
+			EX:chara:精液残量 = 1500 * fillRate / 100
+	ENDSELECT
+
+	PRINTFORML === XRAY_VERTICAL 子宮測試（角色 No.{chara}） ===
+	PRINTL
+
+	PRINT 妊娠型：
+	PRINTBUTTON "[通常]", 1000
+	PRINTBUTTON "[多胎]", 1001
+	PRINTBUTTON "[単卵生]", 1002
+	PRINTBUTTON "[多卵生]", 1003
+	PRINTL
+
+	PRINT 妊娠日数：
+	PRINTBUTTON "[0]", 1100
+	PRINTBUTTON "[1]", 1101
+	PRINTBUTTON "[2]", 1102
+	PRINTBUTTON "[3]", 1103
+	PRINTBUTTON "[6]", 1106
+	PRINTBUTTON "[7]", 1107
+	PRINTBUTTON "[9]", 1109
+	PRINTBUTTON "[10]", 1110
+	PRINTBUTTON "[29]", 1129
+	PRINTBUTTON "[30]", 1130
+	PRINTBUTTON "[59]", 1159
+	PRINTBUTTON "[60]", 1160
+	PRINTBUTTON "[79]", 1179
+	PRINTBUTTON "[80]", 1180
+	PRINTL
+
+	PRINT 充填率：
+	PRINTBUTTON "[0%]", 2000
+	PRINTBUTTON "[1%]", 2001
+	PRINTBUTTON "[24%]", 2024
+	PRINTBUTTON "[25%]", 2025
+	PRINTBUTTON "[49%]", 2049
+	PRINTBUTTON "[50%]", 2050
+	PRINTBUTTON "[74%]", 2074
+	PRINTBUTTON "[75%]", 2075
+	PRINTBUTTON "[99%]", 2099
+	PRINTBUTTON "[100%]", 2100
+	PRINTBUTTON "[199%]", 2199
+	PRINTBUTTON "[200%]", 2200
+	PRINTL
+
+	PRINT 排卵表示：
+	PRINTBUTTON "[OFF]", 3000
+	PRINTBUTTON "[生理周期]", 3001
+	PRINTBUTTON "[強制排卵]", 3002
+	PRINTL
+	PRINT 卵状態：
+	PRINTBUTTON "[無]", 3100
+	PRINTBUTTON "[未受精卵]", 3101
+	PRINTBUTTON "[受精卵]", 3102
+	PRINTL
+
+	PRINTFORML 現在値：妊娠型={TALENT:chara:PREGNANCY_TYPE} 日数={pregnancyDay} 充填率={充填率(chara,1)}％ 排卵方式={ovulationMode}
+	CALL AAZ_TEST_GET_XRAY_W_STRING(chara)
+	strXRAY_W '= RESULTS
+	PRINTL ---------- 實際疊圖圖層 ----------
+	VARSET xrayLayer
+	SPLIT strXRAY_W, "/", xrayLayer
+	layerCount = RESULT
+	FOR LOCAL, 0, layerCount
+		SIF xrayLayer:LOCAL == ""
+			CONTINUE
+		PRINTFORML [{LOCAL}] %xrayLayer:LOCAL%
+	NEXT
+	CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_W)
+	IF SPRITECREATED(strXRAY_W)
+		HTML_PRINT @"<p align='center'><img src='%strXRAY_W%' height='120px' width='120px'></p>"
+		REPEAT 10
+			PRINTL
+		REND
+	ELSE
+		PRINTFORML 合成 sprite：[FAILED]
+	ENDIF
+	PRINTBUTTON "[0] 結束測試並恢復原值", 0
+	PRINTL
+	INPUT
+
+	SELECTCASE RESULT
+		CASE 0
+			BREAK
+		CASE 1000
+			TALENT:chara:PREGNANCY_TYPE = PREGNANCY_NORMAL
+		CASE 1001
+			TALENT:chara:PREGNANCY_TYPE = PREGNANCY_LITTERS
+		CASE 1002
+			TALENT:chara:PREGNANCY_TYPE = PREGNANCY_EGGS
+		CASE 1003
+			TALENT:chara:PREGNANCY_TYPE = PREGNANCY_CLUTCH
+		CASE 1100 TO 1180
+			pregnancyDay = RESULT - 1100
+			CFLAG:chara:妊娠経過日数 = pregnancyDay
+		CASE 2000 TO 2200
+			fillRate = RESULT - 2000
+		CASE 3000 TO 3002
+			ovulationMode = RESULT - 3000
+			FLAG:生理周期可視化 = ovulationMode > 0
+			CFLAG:chara:生理周期 = (ovulationMode == 1) * 7
+			TCVAR:chara:強制排卵 = ovulationMode == 2
+		CASE 3100
+			; 卵なし：妊娠0日、排卵表示なし
+			pregnancyDay = 0
+			ovulationMode = 0
+			CFLAG:chara:妊娠経過日数 = 0
+			CFLAG:chara:生理周期 = 0
+			TCVAR:chara:強制排卵 = 0
+			FLAG:生理周期可視化 = 0
+		CASE 3101
+			; 未受精卵：妊娠0日、排卵中
+			pregnancyDay = 0
+			ovulationMode = 1
+			CFLAG:chara:妊娠経過日数 = 0
+			CFLAG:chara:生理周期 = 7
+			TCVAR:chara:強制排卵 = 0
+			FLAG:生理周期可視化 = 1
+		CASE 3102
+			; 受精卵：妊娠開始後（1日目）
+			pregnancyDay = 1
+			ovulationMode = 0
+			CFLAG:chara:妊娠経過日数 = 1
+			CFLAG:chara:生理周期 = 0
+			TCVAR:chara:強制排卵 = 0
+			FLAG:生理周期可視化 = 0
+	ENDSELECT
+LOOP 1
+
+; テスト前の角色資料與全域設定を戻す
+TALENT:chara:体型 = oldBodyType
+EX:chara:精液残量 = oldSemen
+TALENT:chara:PREGNANCY_TYPE = oldPregnancyType
+CFLAG:chara:妊娠経過日数 = oldPregnancyDay
+CFLAG:chara:生理周期 = oldPeriod
+TCVAR:chara:強制排卵 = oldForcedOvulation
+FLAG:生理周期可視化 = oldPeriodVisible
+CLEARLINE LINECOUNT - menuLine
+
+@AAZ_TEST_GET_XRAY_W_STRING(chara)
+#DIM chara
+#DIMS DYNAMIC strXRAY_W
+#DIMS DYNAMIC strXRAY_W_BASE
+#DIMS DYNAMIC strXRAY_W_VOLUME
+#DIMS DYNAMIC strXRAY_W_CONTENT
+#DIMS DYNAMIC strXRAY_W_CONTENT_SEMEN
+
+SELECTCASE 充填率(chara,1)
+	CASE IS >= 200
+		strXRAY_W_VOLUME '= "_子宮200"
+	CASE IS >= 100
+		strXRAY_W_VOLUME '= "_子宮100"
+	CASE IS >= 75
+		strXRAY_W_VOLUME '= "_子宮75"
+	CASE IS >= 50
+		strXRAY_W_VOLUME '= "_子宮50"
+	CASE IS >= 25
+		strXRAY_W_VOLUME '= "_子宮25"
+	CASE IS >= 1
+		strXRAY_W_VOLUME '= "_子宮1"
+	CASEELSE
+		IF CFLAG:LOCAL:9174 
+			strXRAY_W_VOLUME '= "_子宮_前日精液"
+		ELSE
+			strXRAY_W_VOLUME '= "_子宮0"
+		ENDIF
+ENDSELECT
+
+; 正式 XRAY_VERTICAL_W と同じ選圖函式・合成順序を使用する
+strXRAY_W_BASE '= GET_XRAY_VERTICAL_UTERUS_BASE(chara)
+strXRAY_W_CONTENT '= GET_XRAY_VERTICAL_UTERUS_CONTENT(chara)
+strXRAY_W_CONTENT_SEMEN '= GET_XRAY_VERTICAL_UTERUS_SEMEN_SPRITE(strXRAY_W_CONTENT, 充填率(chara,1))
+IF strXRAY_W_CONTENT != "" && strXRAY_W_CONTENT_SEMEN != strXRAY_W_CONTENT
+	strXRAY_W_CONTENT '= strXRAY_W_CONTENT_SEMEN
+	strXRAY_W '= @"%strXRAY_W_BASE%_子宮0/"
+ELSE
+	strXRAY_W '= @"%strXRAY_W_BASE%%strXRAY_W_VOLUME%/"
+ENDIF
+SIF strXRAY_W_CONTENT != ""
+	strXRAY_W += @"%strXRAY_W_CONTENT%/"
+RESULTS = %strXRAY_W%
+RETURN 1
+
+
+@AAZ_TEST_STATUS
+#DIM chara
+#DIM menuLine
+#DIM bodyMode
+#DIM vaginaMode
+#DIM fillRate
+#DIM pregnancyDay
+#DIM oldSex
+#DIM oldBodyType
+#DIM oldVirgin
+#DIM oldPenisType
+#DIM oldRoot
+#DIM oldVaginaLevel
+#DIM oldSemen
+#DIM oldLubrication
+#DIM oldStain
+#DIM oldPregnancyType
+#DIM oldPregnancyDay
+#DIM oldPeriod
+#DIM oldForcedOvulation
+#DIM oldPeriodVisible
+#DIM oldBodyRecord
+#DIM oldYearning
+#DIM oldConsent
+
+chara = RANDOM_CHARANUM
+
+; 測試會直接改角色資料，先保存所有會碰到的值
+oldSex = TALENT:chara:性別
+oldBodyType = TALENT:chara:体型
+oldVirgin = TALENT:chara:処女
+oldPenisType = TALENT:chara:形状
+oldRoot = TALENT:chara:不思議な根
+oldVaginaLevel = ABL:chara:膣
+oldSemen = EX:chara:精液残量
+oldLubrication = PALAM:chara:潤滑
+oldStain = STAIN:chara:Ｖ
+oldPregnancyType = TALENT:chara:PREGNANCY_TYPE
+oldPregnancyDay = CFLAG:chara:妊娠経過日数
+oldPeriod = CFLAG:chara:生理周期
+oldForcedOvulation = TCVAR:chara:強制排卵
+oldPeriodVisible = FLAG:生理周期可視化
+oldYearning = TALENT:chara:思慕
+oldConsent = CFLAG:chara:既成事実
+CALL CHECK_BODYGRAPH_RECORD("get", 4)
+oldBodyRecord = RESULT
+
+; 初始候補
+bodyMode = 0
+vaginaMode = 1
+fillRate = 0
+pregnancyDay = 0
+TALENT:chara:性別 = 1
+TALENT:chara:体型 = 0
+TALENT:chara:処女 = 0
+TALENT:chara:形状 = 0
+TALENT:chara:不思議な根 = 0
+ABL:chara:膣 = 0
+PALAM:chara:潤滑 = 0
+STAIN:chara:Ｖ = 0
+TALENT:chara:PREGNANCY_TYPE = PREGNANCY_NORMAL
+CFLAG:chara:妊娠経過日数 = 0
+CFLAG:chara:生理周期 = 0
+TCVAR:chara:強制排卵 = 0
+FLAG:生理周期可視化 = 0
+; 正式描画の未知判定とHover制限を一時的に解除する
+TALENT:chara:思慕 = 1
+CFLAG:chara:既成事実 |= 合意_うふふ
+CALL CHECK_BODYGRAPH_RECORD("set", 4, 0)
+
+menuLine = LINECOUNT
+DO
+	CLEARLINE LINECOUNT - menuLine
+
+	; 充填率が指定値になるよう、現在の体型容量から精液量を逆算する
+	SELECTCASE TALENT:chara:体型
+		CASE IS <= -2
+			EX:chara:精液残量 = 600 * fillRate / 100
+		CASE -1
+			EX:chara:精液残量 = 1000 * fillRate / 100
+		CASE 0
+			EX:chara:精液残量 = 1200 * fillRate / 100
+		CASE IS > 0
+			EX:chara:精液残量 = 1500 * fillRate / 100
+	ENDSELECT
+
+	PRINTFORML === SET_BODYGRAPH_SETS_V 選單測試（角色 No.{chara}） ===
+	PRINTFORML 點選候補後，會直接改寫角色數值並重畫最下方圖片
+
+	PRINT 顯示：
+	PRINTBUTTON "[外觀／Hover]", 100
+	PRINTBUTTON "[陰道]", 101
+	PRINTBUTTON "[子宮]", 102
+	PRINTL
+
+	PRINT 性別：
+	PRINTBUTTON "[女]", 200
+	PRINTBUTTON "[男]", 201
+	PRINTL
+
+	PRINT 体型：
+	PRINTBUTTON "[幼 -2]", 300
+	PRINTBUTTON "[小 -1]", 301
+	PRINTBUTTON "[並 0]", 302
+	PRINTBUTTON "[大 1]", 303
+	PRINTL
+
+	PRINT 膣状態：
+	PRINTBUTTON "[処女]", 400
+	PRINTBUTTON "[膣0]", 410
+	PRINTBUTTON "[膣1]", 411
+	PRINTBUTTON "[膣2]", 412
+	PRINTBUTTON "[膣3]", 413
+	PRINTBUTTON "[膣5]", 415
+	PRINTL
+
+	PRINT 充填率：
+	PRINTBUTTON "[0%]", 500
+	PRINTBUTTON "[1%]", 501
+	PRINTBUTTON "[20%]", 520
+	PRINTBUTTON "[25%]", 525
+	PRINTBUTTON "[40%]", 540
+	PRINTBUTTON "[50%]", 550
+	PRINTBUTTON "[60%]", 560
+	PRINTBUTTON "[80%]", 580
+	PRINTBUTTON "[100%]", 600
+	PRINTBUTTON "[200%]", 700
+	PRINTL
+
+	PRINT 潤滑：
+	PRINTBUTTON "[乾燥]", 800
+	PRINTBUTTON "[愛液]", 801
+	PRINT 不思議な根：
+	PRINTBUTTON "[無]", 810
+	PRINTBUTTON "[有]", 811
+	PRINT 外部精液：
+	PRINTBUTTON "[無]", 820
+	PRINTBUTTON "[有]", 821
+	PRINTL
+
+	PRINT 陰莖形状：
+	PRINTBUTTON "[無]", 900
+	PRINTBUTTON "[未熟1]", 901
+	PRINTBUTTON "[粗末2]", 902
+	PRINTBUTTON "[通常3]", 903
+	PRINTBUTTON "[未熟4]", 904
+	PRINTBUTTON "[イボ5]", 905
+	PRINTBUTTON "[大6]", 906
+	PRINTBUTTON "[馬10]", 910
+	PRINTL
+
+	PRINT 妊娠型：
+	PRINTBUTTON "[通常]", 1000
+	PRINTBUTTON "[多胎]", 1001
+	PRINTBUTTON "[単卵]", 1002
+	PRINTBUTTON "[多卵]", 1003
+	PRINTL
+
+	PRINT 妊娠日数：
+	PRINTBUTTON "[0]", 1100
+	PRINTBUTTON "[1]", 1101
+	PRINTBUTTON "[3]", 1103
+	PRINTBUTTON "[7]", 1107
+	PRINTBUTTON "[10]", 1110
+	PRINTBUTTON "[30]", 1130
+	PRINTBUTTON "[60]", 1160
+	PRINTBUTTON "[80]", 1180
+	PRINT 排卵：
+	PRINTBUTTON "[OFF]", 1200
+	PRINTBUTTON "[ON]", 1201
+	PRINTL
+
+	PRINTFORML 現在値：表示={bodyMode} 性別={TALENT:chara:性別} 体型={TALENT:chara:体型} 膣候補={vaginaMode} 充填率={fillRate} 潤滑={PALAM:chara:潤滑} 根={TALENT:chara:不思議な根} 外精液={GETBIT(STAIN:chara:Ｖ, 1)} 形状={TALENT:chara:形状} 妊娠型={TALENT:chara:PREGNANCY_TYPE} 日数={pregnancyDay} 排卵={FLAG:生理周期可視化}
+	PRINTL ---------- 現在の角色數值による正式輸出 ----------
+	CALL GET_HTML_BODYGRAPH_IMAGE(chara, "V")
+	LOCALS '= RESULTS
+	HTML_PRINT LOCALS
+	REPEAT 15
+		PRINTL
+	REND
+	CALL AAZ_TEST_GET_V_LAYER_NAMES(chara, bodyMode)
+	PRINTBUTTON "[0] 結束測試並恢復原值", 0
+	PRINTL
+	INPUT
+
+	SELECTCASE RESULT
+		CASE 0
+			BREAK
+		CASE 100 TO 102
+			bodyMode = RESULT - 100
+			CALL CHECK_BODYGRAPH_RECORD("set", 4, bodyMode)
+		CASE 200 TO 201
+			TALENT:chara:性別 = RESULT - 199
+		CASE 300 TO 303
+			TALENT:chara:体型 = RESULT - 302
+		CASE 400
+			vaginaMode = 0
+			TALENT:chara:処女 = 1
+		CASE 410 TO 415
+			vaginaMode = RESULT - 409
+			TALENT:chara:処女 = 0
+			ABL:chara:膣 = RESULT - 410
+		CASE 500 TO 700
+			fillRate = RESULT - 500
+		CASE 800 TO 801
+			PALAM:chara:潤滑 = (RESULT - 800) * 501
+		CASE 810 TO 811
+			TALENT:chara:不思議な根 = RESULT - 810
+		CASE 820 TO 821
+			STAIN:chara:Ｖ = (RESULT - 820) * 2
+		CASE 900 TO 906
+			TALENT:chara:形状 = RESULT - 900
+		CASE 910
+			TALENT:chara:形状 = 10
+		CASE 1000 TO 1003
+			TALENT:chara:PREGNANCY_TYPE = RESULT - 1000
+		CASE 1100 TO 1180
+			pregnancyDay = RESULT - 1100
+			CFLAG:chara:妊娠経過日数 = pregnancyDay
+		CASE 1200 TO 1201
+			FLAG:生理周期可視化 = RESULT - 1200
+			CFLAG:chara:生理周期 = (RESULT - 1200) * 7
+	ENDSELECT
+LOOP 1
+
+; テスト前の角色資料與全域設定を戻す
+TALENT:chara:性別 = oldSex
+TALENT:chara:体型 = oldBodyType
+TALENT:chara:処女 = oldVirgin
+TALENT:chara:形状 = oldPenisType
+TALENT:chara:不思議な根 = oldRoot
+ABL:chara:膣 = oldVaginaLevel
+EX:chara:精液残量 = oldSemen
+PALAM:chara:潤滑 = oldLubrication
+STAIN:chara:Ｖ = oldStain
+TALENT:chara:PREGNANCY_TYPE = oldPregnancyType
+CFLAG:chara:妊娠経過日数 = oldPregnancyDay
+CFLAG:chara:生理周期 = oldPeriod
+TCVAR:chara:強制排卵 = oldForcedOvulation
+FLAG:生理周期可視化 = oldPeriodVisible
+TALENT:chara:思慕 = oldYearning
+CFLAG:chara:既成事実 = oldConsent
+CALL CHECK_BODYGRAPH_RECORD("set", 4, oldBodyRecord)
+CLEARLINE LINECOUNT - menuLine
+
+@AAZ_TEST_GET_V_LAYER_NAMES(chara, bodyMode)
+#DIM chara
+#DIM bodyMode
+#DIM lineRecord, 2
+#DIMS HOGES, 20
+#DIMS strImgSet1
+#DIMS strImgSet2
+#DIMS strImgSet3
+#DIMS strImgSet4
+
+; 正式函式と同じ角色數值から、各表示状態が選んだ圖層名を取得する
+VARSET strImgSet1
+VARSET strImgSet2
+VARSET strImgSet3
+VARSET strImgSet4
+CALL SET_BODYGRAPH_SETS_V(chara, strImgSet1, strImgSet2, strImgSet3, strImgSet4)
+
+VARSET HOGES
+lineRecord:0 = LINECOUNT
+SELECTCASE bodyMode
+	CASE 0
+		PRINTFORML 通常：%strImgSet1%
+		PRINTFORML Hover：%strImgSet2%
+	CASE 1
+		PRINTFORML 陰道：%strImgSet3%
+	CASE 2
+		PRINTFORML 子宮：%strImgSet4%
+ENDSELECT
+lineRecord:1 = LINECOUNT
+
+; GET_STRING_STATE_GENERALと同じ方法で、一度出力した文字を回収して消す
+FOR LOCAL, 0, lineRecord:1 - lineRecord:0
+	HOGES:(lineRecord:1 - lineRecord:0 - LOCAL) = %HTML_GETPRINTEDSTR(LOCAL)%
+NEXT
+CLEARLINE LINECOUNT - lineRecord:0
+
+FOR LOCAL, 0, lineRecord:1 - lineRecord:0 + 1
+	HOGES:LOCAL '= TRIM_STRING(HOGES:LOCAL)
+	HOGES:LOCAL '= BAN_TAG_STRING(HOGES:LOCAL)
+	SIF STRLENS(HOGES:LOCAL) < 1
+		CONTINUE
+	PRINTFORML %HOGES:LOCAL%
+NEXT

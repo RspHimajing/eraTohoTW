@@ -1,0 +1,658 @@
+
+; -----------------------------------------------------------------------------
+; Helper: Strip (可) suffix from item name for sprite path
+; -----------------------------------------------------------------------------
+@MOB_STRIP_KA_SUFFIX(ITEM_NAME)
+#FUNCTIONS
+#DIMS ITEM_NAME
+#DIMS SUFFIX
+#DIM LEN_ITEM
+#DIM LEN_SUFFIX
+
+SUFFIX = (可)
+LEN_ITEM = STRLENS(ITEM_NAME)
+LEN_SUFFIX = STRLENS(SUFFIX)
+
+IF LEN_ITEM > LEN_SUFFIX
+    IF SUBSTRING(ITEM_NAME, LEN_ITEM - LEN_SUFFIX) == SUFFIX
+        RETURNF SUBSTRING(ITEM_NAME, 0, LEN_ITEM - LEN_SUFFIX)
+    ENDIF
+ENDIF
+
+RETURNF ITEM_NAME
+
+; -----------------------------------------------------------------------------
+; Helper: Parse Body Type from Item String
+; -----------------------------------------------------------------------------
+@MOB_PARSE_ITEM_INFO(ITEM_NAME, REF_BASE, REF_TYPE)
+#DIMS ITEM_NAME
+#DIMS REF REF_BASE
+#DIMS REF REF_TYPE
+#DIMS TYPES, 5
+#DIM T_IDX
+#DIM LEN_ITEM
+#DIM LEN_TYPE
+#DIM POS
+
+; Ordered list of types to check
+TYPES:0 = 爆
+TYPES:1 = 巨
+TYPES:2 = 並
+TYPES:3 = 貧
+TYPES:4 = 平
+
+REF_BASE = %ITEM_NAME%
+REF_TYPE = 
+
+FOR T_IDX, 0, 5
+    ; Check if type exists in string
+    IF STRCOUNT(REF_BASE, TYPES:T_IDX) > 0
+        REF_TYPE = %TYPES:T_IDX%
+        
+        ; Remove Type and surrounding underscores
+        ; Order matters: _TYPE_ -> _ (Keep one separator)
+        IF STRCOUNT(REF_BASE, "_" + TYPES:T_IDX + "_")
+             REF_BASE = %REPLACE(REF_BASE, "_" + TYPES:T_IDX + "_", "_")%
+        ELSEIF STRCOUNT(REF_BASE, "_" + TYPES:T_IDX)
+             REF_BASE = %REPLACE(REF_BASE, "_" + TYPES:T_IDX, "")%
+        ELSEIF STRCOUNT(REF_BASE, TYPES:T_IDX + "_")
+             REF_BASE = %REPLACE(REF_BASE, TYPES:T_IDX + "_", "")%
+        ELSE
+             REF_BASE = %REPLACE(REF_BASE, TYPES:T_IDX, "")%
+        ENDIF
+        
+        RETURN
+    ENDIF
+NEXT
+
+RETURN
+
+; -----------------------------------------------------------------------------
+; Helper: Get Body Type from Character Body Setting
+; -----------------------------------------------------------------------------
+@MOB_GET_BODY_TYPE_FROM_CAT(BODY_ITEM_NAME)
+#FUNCTIONS
+#DIMS BODY_ITEM_NAME
+#DIMS TYPES, 5
+#DIM T_IDX
+
+TYPES:0 = 爆
+TYPES:1 = 巨
+TYPES:2 = 並
+TYPES:3 = 貧
+TYPES:4 = 平
+
+FOR T_IDX, 0, 5
+    IF STRCOUNT(BODY_ITEM_NAME, TYPES:T_IDX) > 0
+        RETURNF TYPES:T_IDX
+    ENDIF
+NEXT
+
+RETURNF ""
+
+; -----------------------------------------------------------------------------
+; Helper: Find Best Match Item in List
+; -----------------------------------------------------------------------------
+@MOB_GET_BEST_MATCH(TARGET_BASE, TARGET_BODY, LIST_RAW, LIST_COUNT)
+#DIMS TARGET_BASE
+#DIMS TARGET_BODY
+; Array of all items
+#DIMS REF LIST_RAW
+#DIM LIST_COUNT
+#DIM IDX
+#DIMS ITEM_BASE
+#DIMS ITEM_TYPE
+#DIMS BEST_MATCH
+#DIMS FALLBACK_MATCH
+#DIMS ANY_MATCH
+
+BEST_MATCH = 
+FALLBACK_MATCH = 
+ANY_MATCH = 
+
+FOR IDX, 0, LIST_COUNT
+    CALL MOB_PARSE_ITEM_INFO(LIST_RAW:IDX, ITEM_BASE, ITEM_TYPE)
+    
+    IF ITEM_BASE == TARGET_BASE
+        IF ANY_MATCH == ""
+            ANY_MATCH = %LIST_RAW:IDX%
+        ENDIF
+        
+        IF ITEM_TYPE == TARGET_BODY
+            BEST_MATCH = %LIST_RAW:IDX%
+            ; Found exact match
+            BREAK
+        ENDIF
+        
+        ; Fallback Rules
+        ; If Target is 平, and Item is 貧, store as Fallback
+        IF TARGET_BODY == "平" && ITEM_TYPE == "貧"
+            FALLBACK_MATCH = %LIST_RAW:IDX%
+        ENDIF
+        
+        ; Optional: If Target is 爆/巨 and we find 並?
+        ; For now, just stick to exact matching or specific fallbacks.
+    ENDIF
+NEXT
+
+IF BEST_MATCH != ""
+    RESULTS = %BEST_MATCH%
+ELSEIF FALLBACK_MATCH != ""
+    RESULTS = %FALLBACK_MATCH%
+ELSE
+    RESULTS = %ANY_MATCH%
+ENDIF
+RETURN
+
+; -----------------------------------------------------------------------------
+; Helper: Draw Mob from Colored String
+; Args:
+;   GID: Graphics ID to draw on
+;   DRAW_STR: String formatted as "SpriteName#ColorHex,SpriteName2#ColorHex,..."
+; -----------------------------------------------------------------------------
+@DRAW_MOB(GID, DRAW_STR)
+#DIM GID
+#DIMS DRAW_STR
+#DIMS ITEM_ARR, 100
+#DIM ITEM_CNT
+#DIM IDX
+#DIMS ITEM_ENTRY
+#DIMS SPRITE_NAME
+#DIM SPRITE_COLOR
+#DIM POS_HASH
+
+DEBUGPRINTFORML 開始合成 %DRAW_STR%
+
+SPLIT DRAW_STR, ",", ITEM_ARR
+ITEM_CNT = RESULT
+
+FOR IDX, 0, ITEM_CNT
+    ITEM_ENTRY = %ITEM_ARR:IDX%
+    SIF ITEM_ENTRY == ""
+        CONTINUE
+
+    POS_HASH = STRFIND(ITEM_ENTRY, "#")
+    IF POS_HASH > -1
+        SPRITE_NAME = %SUBSTRING(ITEM_ENTRY, 0, POS_HASH)%
+        SPRITE_COLOR = TOINT("0x" + SUBSTRING(ITEM_ENTRY, POS_HASH + 1, -1))
+    ELSE
+        SPRITE_NAME = %ITEM_ENTRY%
+        SPRITE_COLOR = 0xFFFFFF
+    ENDIF
+
+    IF SPRITECREATED(SPRITE_NAME)
+        IF SPRITE_COLOR == 0xFFFFFF
+            CALL 画像合成(GID, SPRITE_NAME, 0, 0, 0, 0)
+        ELSE
+            CALL 画像合成_COLORMATRIX(GID, SPRITE_NAME, 0, 0, 0, 0, SPRITE_COLOR)
+        ENDIF
+        DEBUGPRINTFORML 合成 %SPRITE_NAME%
+    ENDIF
+NEXT
+RETURN
+
+; -----------------------------------------------------------------------------
+; Helper: 讀入組合字串並設定狀態
+; 輸入：
+;   LOAD_STR - 格式為「分類_項目#顏色碼,...」的字串
+;   CAT_LIST - 分類列表陣列（REF）
+;   CAT_COUNT - 分類數量
+;   SELECTED_ITEMS - 選擇項目陣列（REF）
+;   SELECTED_COLORS_STR - 顏色字串（REF）
+;   LAST_SELECTED_ITEM - 最後選擇項目（REF）
+;   CURRENT_BODY_ITEM - 當前體型項目（REF）
+;   CURRENT_BODY_TYPE - 當前體型類型（REF）
+;   BODY_CAT_IDX - 體型分類索引
+;   PREV_LAYER_STR - 前一圖層字串（REF）
+; -----------------------------------------------------------------------------
+@MOB_LOAD_STRING(LOAD_STR, CAT_LIST, CAT_COUNT, SELECTED_ITEMS, SELECTED_COLORS_STR, LAST_SELECTED_ITEM, CURRENT_BODY_ITEM, CURRENT_BODY_TYPE, BODY_CAT_IDX, PREV_LAYER_STR)
+#DIMS LOAD_STR
+#DIMS REF CAT_LIST
+#DIM CAT_COUNT
+#DIMS REF SELECTED_ITEMS
+#DIMS REF SELECTED_COLORS_STR
+#DIMS REF LAST_SELECTED_ITEM
+#DIMS REF CURRENT_BODY_ITEM
+#DIMS REF CURRENT_BODY_TYPE
+#DIM BODY_CAT_IDX
+#DIMS REF PREV_LAYER_STR
+
+#DIMS TEMP_ARR, 500
+#DIM TEMP_CNT
+#DIM TEMP_IDX
+#DIM CAT_IDX
+#DIMS ENTRY_STR
+#DIMS ITEM_FULL
+#DIMS COLOR_STR
+#DIM COLOR_VAL
+#DIMS CAT_NAME
+#DIMS ITEM_NAME
+#DIM POS_HASH
+#DIM POS_UNDER
+
+; Reset
+VARSET SELECTED_ITEMS
+SELECTED_COLORS_STR = 
+LAST_SELECTED_ITEM = 
+
+SPLIT LOAD_STR, ",", TEMP_ARR
+TEMP_CNT = RESULT
+
+FOR TEMP_IDX, 0, TEMP_CNT
+    ENTRY_STR = %TEMP_ARR:TEMP_IDX%
+    SIF ENTRY_STR == ""
+        CONTINUE
+    
+    ; Parse Name#Color
+    POS_HASH = STRFIND(ENTRY_STR, "#")
+    IF POS_HASH > 0
+        ITEM_FULL = %SUBSTRING(ENTRY_STR, 0, POS_HASH)%
+        COLOR_STR = %SUBSTRING(ENTRY_STR, POS_HASH + 1)%
+        IF ISNUMERIC("0x" + COLOR_STR)
+            COLOR_VAL = TOINT("0x" + COLOR_STR)
+        ELSE
+            COLOR_VAL = 0xFFFFFF
+        ENDIF
+    ELSE
+        ITEM_FULL = %ENTRY_STR%
+        COLOR_VAL = 0xFFFFFF
+    ENDIF
+    
+    ; Parse Category_ItemName
+    POS_UNDER = STRFIND(ITEM_FULL, "_")
+    IF POS_UNDER > 0
+        CAT_NAME = %SUBSTRING(ITEM_FULL, 0, POS_UNDER)%
+        ITEM_NAME = %SUBSTRING(ITEM_FULL, POS_UNDER + 1)%
+        
+        ; Find Category Index
+        FOR CAT_IDX, 0, CAT_COUNT
+            IF CAT_LIST:CAT_IDX == CAT_NAME
+                ; Found Category
+                
+                ; Add to SELECTED_ITEMS
+                SIF SELECTED_ITEMS:CAT_IDX != ""
+                    SELECTED_ITEMS:CAT_IDX += "/"
+                SELECTED_ITEMS:CAT_IDX += ITEM_NAME
+                
+                ; Set Color
+                SELECTED_COLORS_STR = %MOB_COLOR_SET(SELECTED_COLORS_STR, ITEM_NAME, COLOR_VAL)%
+                
+                ; Update Last Selected
+                LAST_SELECTED_ITEM = %ITEM_NAME%
+                
+                ; Body Type Sync
+                IF CAT_LIST:CAT_IDX == "体"
+                    CURRENT_BODY_ITEM = %ITEM_NAME%
+                    CURRENT_BODY_TYPE = %MOB_GET_BODY_TYPE_FROM_CAT(CURRENT_BODY_ITEM)%
+                ENDIF
+                BREAK
+            ENDIF
+        NEXT
+    ENDIF
+NEXT
+
+; Force Refresh of Body Type if not set explicitly (fallback)
+IF CURRENT_BODY_TYPE == "" && BODY_CAT_IDX != -1 && SELECTED_ITEMS:BODY_CAT_IDX != ""
+    SPLIT SELECTED_ITEMS:BODY_CAT_IDX, "/", TEMP_ARR
+    CURRENT_BODY_ITEM = %TEMP_ARR:0%
+    CURRENT_BODY_TYPE = %MOB_GET_BODY_TYPE_FROM_CAT(CURRENT_BODY_ITEM)%
+ENDIF
+
+; Force Redraw
+PREV_LAYER_STR = ""
+
+RETURN
+
+; -----------------------------------------------------------------------------
+; Helper: Sort Selected Items by Master List Order
+; -----------------------------------------------------------------------------
+@MOB_SORT_SELECTED_ITEMS(SELECTED_STR, CAT_NAME)
+#FUNCTIONS
+#DIMS SELECTED_STR
+#DIMS CAT_NAME
+#DIMS MASTER_LIST_STR
+#DIMS MASTER_ARR, 500
+#DIM MASTER_CNT
+#DIMS REF_ARR, 500
+#DIM REF_CNT
+#DIMS SORTED_STR
+#DIM IDX
+#DIM REF_IDX
+#DIM SUB_IDX
+#DIMS TARGET_M_ITEM
+#DIMS TARGET_FLAT_ITEM
+#DIM USER_HAS_FLAT
+#DIM FLAT_EXISTS_IN_MASTER
+#DIM MATCH_FOUND
+
+; Get Master List
+MASTER_LIST_STR = %MOB_GET_ITEM_LIST(CAT_NAME)%
+SPLIT MASTER_LIST_STR, "/", MASTER_ARR
+MASTER_CNT = RESULT
+
+IF MASTER_CNT == 0
+    RETURNF SELECTED_STR
+ENDIF
+
+; Split Selected String
+SPLIT SELECTED_STR, "/", REF_ARR
+REF_CNT = RESULT
+
+SORTED_STR = 
+
+; Iterate Master List (Order Provider)
+FOR IDX, 0, MASTER_CNT
+    TARGET_M_ITEM = %MASTER_ARR:IDX%
+    MATCH_FOUND = 0
+
+    ; 1. Check Exact Match
+    FOR REF_IDX, 0, REF_CNT
+        IF REF_ARR:REF_IDX == TARGET_M_ITEM
+            MATCH_FOUND = 1
+            BREAK
+        ENDIF
+    NEXT
+    
+    IF MATCH_FOUND
+        IF SORTED_STR != ""
+            SORTED_STR += "/"
+        ENDIF
+        SORTED_STR += TARGET_M_ITEM
+        CONTINUE
+    ENDIF
+
+    ; 2. Fallback Check: If Master Item is "Poor" (貧), check if user wanted "Flat" (平)
+    ; And "Flat" version DOES NOT exist in Master List
+    IF STRCOUNT(TARGET_M_ITEM, "貧") > 0
+        TARGET_FLAT_ITEM = %REPLACE(TARGET_M_ITEM, "貧", "平")%
+        
+        ; Check if User has Flat Item
+        USER_HAS_FLAT = 0
+        FOR REF_IDX, 0, REF_CNT
+            IF REF_ARR:REF_IDX == TARGET_FLAT_ITEM
+                USER_HAS_FLAT = 1
+                BREAK
+            ENDIF
+        NEXT
+        
+        IF USER_HAS_FLAT
+            ; Check if Flat Item exists in Master List
+            FLAT_EXISTS_IN_MASTER = 0
+            FOR SUB_IDX, 0, MASTER_CNT
+                IF MASTER_ARR:SUB_IDX == TARGET_FLAT_ITEM
+                    FLAT_EXISTS_IN_MASTER = 1
+                    BREAK
+                ENDIF
+            NEXT
+            
+            IF FLAT_EXISTS_IN_MASTER == 0
+                ; Valid Fallback - Use the Poor version for the Flat request
+                IF SORTED_STR != ""
+                    SORTED_STR += "/"
+                ENDIF
+                SORTED_STR += TARGET_M_ITEM
+            ENDIF
+        ENDIF
+    ENDIF
+NEXT
+
+RETURNF SORTED_STR
+
+; -----------------------------------------------------------------------------
+; Helper: Sort Full Load String
+; 格式: Category_Item#Color,Category_Item#Color,...
+; -----------------------------------------------------------------------------
+@MOB_SORT_LOAD_STRING(LOAD_STR)
+#FUNCTIONS
+#DIMS LOAD_STR
+#DIMS TEMP_ARR, 500
+#DIM TEMP_CNT
+#DIM TEMP_IDX
+#DIMS ITEM_FULL
+#DIMS CAT_NAME
+#DIMS ITEM_NAME
+#DIMS COLOR_PART
+#DIM POS_UNDER
+#DIM POS_HASH
+
+; 暫存各分類的選取字串 (只存 ItemName)
+#DIMS DYNAMIC CAT_ITEMS, 50
+; 暫存各分類的顏色字串 (ItemName#Hex)
+#DIMS DYNAMIC CAT_COLORS, 50
+; 分類名稱列表 (用於最後組裝)
+#DIMS CAT_LIST, 50
+#DIM CAT_COUNT
+#DIM CAT_IDX
+#DIM FOUND_CAT
+
+#DIMS SORTED_RESULT
+#DIMS SORTED_ITEMS
+#DIMS ITEM_ARR, 100
+#DIM ITEM_CNT
+#DIM ITEM_IDX
+#DIMS TARGET_ITEM
+#DIMS FINAL_COLOR_STR
+#DIM COLOR_VAL
+
+DEBUGPRINTFORML 收到字串 %LOAD_STR%
+
+; 1. 取得分類列表
+SPLIT MOB_GET_CATEGORY_LIST(), ",", CAT_LIST
+CAT_COUNT = RESULT
+
+; 2. 解析輸入字串並歸類
+SPLIT LOAD_STR, ",", TEMP_ARR
+TEMP_CNT = RESULT
+
+FOR TEMP_IDX, 0, TEMP_CNT
+    ITEM_FULL = %TEMP_ARR:TEMP_IDX%
+    SIF ITEM_FULL == ""
+        CONTINUE
+
+    ; Parse Category_Item#Color
+    ; Find Color
+    POS_HASH = STRFIND(ITEM_FULL, "#")
+    IF POS_HASH > 0
+        COLOR_PART = %SUBSTRING(ITEM_FULL, POS_HASH + 1)%
+        ; Now Category_Item
+        ITEM_FULL = %SUBSTRING(ITEM_FULL, 0, POS_HASH)% 
+    ELSE
+        COLOR_PART = FFFFFF
+    ENDIF
+
+    ; DEBUG 正在繪製的項目與合法性
+    IF !SPRITECREATED("汎用モブ子_"+ITEM_FULL)
+        DEBUGPRINTFORML Processing: %ITEM_FULL% # %COLOR_PART%
+        DEBUGPRINTFORML     不存在
+    ENDIF
+    
+    ; Find Category
+    POS_UNDER = STRFIND(ITEM_FULL, "_")
+    IF POS_UNDER > 0
+        CAT_NAME = %SUBSTRING(ITEM_FULL, 0, POS_UNDER)%
+        ITEM_NAME = %SUBSTRING(ITEM_FULL, POS_UNDER + 1, -1)%
+        
+        ; Find Cat Index
+        FOUND_CAT = -1
+        FOR CAT_IDX, 0, CAT_COUNT
+            IF CAT_LIST:CAT_IDX == CAT_NAME
+                FOUND_CAT = CAT_IDX
+                BREAK
+            ENDIF
+        NEXT
+        
+        IF FOUND_CAT != -1
+            ; Add to CAT_ITEMS (slash separated)
+            SIF CAT_ITEMS:FOUND_CAT != ""
+                CAT_ITEMS:FOUND_CAT += "/"
+            CAT_ITEMS:FOUND_CAT += ITEM_NAME
+            
+            ; Add to CAT_COLORS (comma separated for existing helper)
+            ; MOB_COLOR_SET works on "Name#Hex,Name#Hex"
+            IF ISNUMERIC("0x" + COLOR_PART)
+                COLOR_VAL = TOINT("0x" + COLOR_PART)
+            ELSE
+                COLOR_VAL = 0xFFFFFF
+            ENDIF
+            CAT_COLORS:FOUND_CAT = %MOB_COLOR_SET(CAT_COLORS:FOUND_CAT, ITEM_NAME, COLOR_VAL)%
+        ENDIF
+        
+    ENDIF
+NEXT
+
+; 3. 對每個分類進行排序並重組
+SORTED_RESULT = 
+
+; 修改：改為從後往前循環 (背景優先)，確保背景在字串最前端 (最先繪製)
+FOR CAT_IDX, CAT_COUNT - 1, -1, -1
+    IF CAT_ITEMS:CAT_IDX != ""
+        ; Sort using existing helper
+        SORTED_ITEMS = %MOB_SORT_SELECTED_ITEMS(CAT_ITEMS:CAT_IDX, CAT_LIST:CAT_IDX)%
+        
+        ; Reconstruct
+        SPLIT SORTED_ITEMS, "/", ITEM_ARR
+        ITEM_CNT = RESULT
+        
+        FOR ITEM_IDX, 0, ITEM_CNT
+            TARGET_ITEM = %ITEM_ARR:ITEM_IDX%
+            
+            ; Get Color
+            COLOR_VAL = MOB_COLOR_GET(CAT_COLORS:CAT_IDX, TARGET_ITEM)
+            
+            SORTED_RESULT += CAT_LIST:CAT_IDX + "_" + TARGET_ITEM + "#" + TOSTR(COLOR_VAL, "X6") + ","
+        NEXT
+    ENDIF
+NEXT
+
+RETURNF SORTED_RESULT
+
+; -----------------------------------------------------------------------------
+; Helper: 從目前的選擇狀態構建原始數據字串 (不含前綴, 已排序)
+; -----------------------------------------------------------------------------
+@MOB_BUILD_RAW_STRING(CAT_LIST, CAT_COUNT, SELECTED_ITEMS, SELECTED_COLORS_STR)
+    #FUNCTIONS
+    #DIMS REF CAT_LIST
+    #DIM CAT_COUNT
+    #DIMS REF SELECTED_ITEMS
+    #DIMS SELECTED_COLORS_STR
+    #DIMS RAW_STR
+    #DIM CAT_IDX
+    #DIMS CAT_NAME
+    #DIMS ITEM_GROUP_STR
+    #DIMS ITEM_ARR, 50
+    #DIM ITEM_CNT
+    #DIM ITEM_IDX
+    #DIMS ITEM_NAME
+    #DIM ITEM_COLOR
+
+    RAW_STR = 
+    FOR CAT_IDX, 0, CAT_COUNT
+        CAT_NAME = %CAT_LIST:CAT_IDX%
+        ITEM_GROUP_STR = %SELECTED_ITEMS:CAT_IDX%
+        
+        IF ITEM_GROUP_STR != ""
+            SPLIT ITEM_GROUP_STR, "/", ITEM_ARR
+            ITEM_CNT = RESULT
+            FOR ITEM_IDX, 0, ITEM_CNT
+                ITEM_NAME = %ITEM_ARR:ITEM_IDX%
+                ITEM_COLOR = MOB_COLOR_GET(SELECTED_COLORS_STR, ITEM_NAME)
+                RAW_STR += CAT_NAME + "_" + ITEM_NAME + "#" + TOSTR(ITEM_COLOR, "X6") + ","
+            NEXT
+        ENDIF
+    NEXT
+
+    RETURNF MOB_SORT_LOAD_STRING(RAW_STR)
+
+; -----------------------------------------------------------------------------
+; Helper: 統一為字串添加資源前綴
+; -----------------------------------------------------------------------------
+@MOB_PREPEND_PREFIX(RAW_STR, PREFIX)
+    #FUNCTIONS
+    #DIMS RAW_STR
+    #DIMS PREFIX
+    ; 正則說明：匹配逗號分隔的每個部件名稱，並在其前方加上 PREFIX
+    RETURNF REPLACE(RAW_STR, "([^,]+)", PREFIX + "$1")
+
+
+
+@MOB_LIST_BANLIST(LOAD_STR, BAN_LIST_STR)
+#FUNCTIONS
+#DIMS LOAD_STR
+#DIMS BAN_LIST_STR
+#DIMS BAN_ARR, 100
+#DIM BAN_CNT
+#DIMS LOAD_ARR, 100
+#DIM LOAD_CNT
+#DIM IDX
+#DIM BAN_IDX
+#DIMS TEMP_STR
+#DIM IS_BANNED
+
+SIF LOAD_STR == ""
+    RETURNF ""
+SIF BAN_LIST_STR == ""
+    RETURNF LOAD_STR
+
+SPLIT BAN_LIST_STR, "/", BAN_ARR
+BAN_CNT = RESULT
+SPLIT LOAD_STR, "/", LOAD_ARR
+LOAD_CNT = RESULT
+
+TEMP_STR = 
+FOR IDX, 0, LOAD_CNT
+    IS_BANNED = 0
+    FOR BAN_IDX, 0, BAN_CNT
+        IF LOAD_ARR:IDX == BAN_ARR:BAN_IDX
+            IS_BANNED = 1
+            BREAK
+        ENDIF
+    NEXT
+    IF !IS_BANNED
+        SIF TEMP_STR != ""
+            TEMP_STR += "/"
+        TEMP_STR += LOAD_ARR:IDX
+    ENDIF
+NEXT
+
+RETURNF TEMP_STR
+
+@MOB_LIST_ALLOWLIST(LOAD_STR, ALLOW_LIST_STR)
+#FUNCTIONS
+#DIMS LOAD_STR
+#DIMS ALLOW_LIST_STR
+#DIMS ALLOW_ARR, 100
+#DIM ALLOW_CNT
+#DIMS LOAD_ARR, 100
+#DIM LOAD_CNT
+#DIM IDX
+#DIM ALLOW_IDX
+#DIMS TEMP_STR
+#DIM IS_ALLOWED
+
+SIF LOAD_STR == ""
+    RETURNF ""
+SIF ALLOW_LIST_STR == ""
+    RETURNF ""
+
+SPLIT ALLOW_LIST_STR, "/", ALLOW_ARR
+ALLOW_CNT = RESULT
+SPLIT LOAD_STR, "/", LOAD_ARR
+LOAD_CNT = RESULT
+
+TEMP_STR = 
+FOR IDX, 0, LOAD_CNT
+    IS_ALLOWED = 0
+    FOR ALLOW_IDX, 0, ALLOW_CNT
+        IF LOAD_ARR:IDX == ALLOW_ARR:ALLOW_IDX
+            IS_ALLOWED = 1
+            BREAK
+        ENDIF
+    NEXT
+    IF IS_ALLOWED
+        SIF TEMP_STR != ""
+            TEMP_STR += "/"
+        TEMP_STR += LOAD_ARR:IDX
+    ENDIF
+NEXT
+
+RETURNF TEMP_STR

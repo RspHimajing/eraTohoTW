@@ -1,0 +1,67 @@
+@AAZ_TEST_CHARAIMAGE()
+#DIMS FACE_LIST = "通常", "笑い", "怒り", "睡眠", "発情"
+#DIMS NUDE_FACE_LIST = "通常", "笑い", "怒り", "発情", "オナニー", "性交", "愛撫"
+#DIMS EFFECT_LIST = "喘息", "汗", "赤面"
+#DIMS BASE_RESOURCE
+#DIMS EFFECT_RESOURCE
+#DIM FACE_COUNT
+#DIM EFFECT_COUNT
+
+PRINTFORML === HIGHRES CHAR IMAGE TEST: {TARGET} %CALLNAME:TARGET% ===
+
+; 通常服：通常、笑い、怒り、睡眠、発情
+PRINTFORML [通常服：通常 / 笑い / 怒り / 睡眠 / 発情]
+FOR FACE_COUNT, 0, 5
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", FACE_LIST:FACE_COUNT, FACE_LIST:FACE_COUNT, "")
+	IF RESULT
+		BASE_RESOURCE = %RESULTS:0%
+		CALL 画像セット(BASE_RESOURCE, 0, 10, 100, 0)
+	ELSE
+		PRINTFORML [NG] 通常服 / %FACE_LIST:FACE_COUNT% のhighres立ち絵を生成できません
+	ENDIF
+	SIF FACE_COUNT % 4 == 3
+		CALL 画像一斉表示("左", 0, 1, -1)
+NEXT
+CALL 画像一斉表示("左", 0, 1, -1)
+
+; 裸：通常、笑い、怒り、発情
+PRINTFORML [裸：通常 / 笑い / 怒り / 発情 / オナニー / 性交 / 愛撫]
+FOR FACE_COUNT, 0, 7
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "裸", NUDE_FACE_LIST:FACE_COUNT, NUDE_FACE_LIST:FACE_COUNT, "")
+	IF RESULT
+		BASE_RESOURCE = %RESULTS:0%
+		CALL 画像セット(BASE_RESOURCE, 0, 10, 100, 0)
+	ELSE
+		PRINTFORML [NG] 裸 / %NUDE_FACE_LIST:FACE_COUNT% のhighres立ち絵を生成できません
+	ENDIF
+	SIF FACE_COUNT % 4 == 3
+		CALL 画像一斉表示("左", 0, 1, -1)
+NEXT
+CALL 画像一斉表示("左", 0, 1, -1)
+
+; 通常服・通常表情に喘息、汗、赤面を一つずつ重ねる
+PRINTFORML [通常服 / 通常 + 喘息 / 汗 / 赤面]
+FOR EFFECT_COUNT, 0, 3
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", "通常", "通常", "")
+	IF !RESULT
+		PRINTFORML [NG] 効果テスト用のhighres立ち絵を生成できません
+		CONTINUE
+	ENDIF
+	BASE_RESOURCE = %RESULTS:0%
+	EFFECT_RESOURCE = %HIGHRES_GET_EFFECT_RESOURCE(TARGET, EFFECT_LIST:EFFECT_COUNT, "", "通常", "立ち絵")%
+	IF EFFECT_RESOURCE == ""
+		PRINTFORML [NG] highres効果「%EFFECT_LIST:EFFECT_COUNT%」が見つかりません
+		CONTINUE
+	ENDIF
+	CALL HIGHRES_CREATE_EFFECT_CANVAS(TARGET, EFFECT_RESOURCE, "立ち絵")
+	IF !RESULT
+		PRINTFORML [NG] highres効果「%EFFECT_LIST:EFFECT_COUNT%」の画布を生成できません
+		CONTINUE
+	ENDIF
+	EFFECT_RESOURCE = %RESULTS%
+	CALL 画像セット(BASE_RESOURCE, 0, 10, 100, 0)
+	CALL 画像セット(EFFECT_RESOURCE, 0, 10, 100, 1)
+NEXT
+CALL 画像一斉表示("左", 0, 1, -1)
+
+RETURN 0

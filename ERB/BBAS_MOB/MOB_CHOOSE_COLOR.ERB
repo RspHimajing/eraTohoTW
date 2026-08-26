@@ -1,0 +1,113 @@
+@MOB_SYSTEM_CHOOSE_COLOR(mainColor, colorPick, type="同色系A", order="隨機")
+#DIM mainColor
+; 輸入現在使用傳址陣列了
+#DIM REF colorPick
+#DIMS type
+#DIM GROUP_ID
+#DIM POS_ID
+#DIM RING_START
+#DIM RING_END
+#DIM RING_GROUPS
+#DIM RING_GROUP_ID
+#DIM RING_POS_ID
+#DIM TEMP_IDX
+#DIMS order
+
+; Initialize RESULTs with mainColor
+colorPick:0 = mainColor
+colorPick:1 = mainColor
+colorPick:2 = mainColor
+
+; Check range 0-127
+IF mainColor < 0 || mainColor > 127
+    PRINTFORML Error: mainColor {mainColor} is out of range 0-127
+    RETURN 0
+ENDIF
+
+GROUP_ID = mainColor / 8
+POS_ID = mainColor % 8
+
+SELECTCASE type
+    CASE "同色系A"
+        IF POS_ID == 0
+            colorPick:1 = GROUP_ID * 8 + 1
+            colorPick:2 = GROUP_ID * 8 + 2
+        ELSEIF POS_ID == 7
+            colorPick:1 = GROUP_ID * 8 + 5
+            colorPick:2 = GROUP_ID * 8 + 6
+        ELSE
+            colorPick:1 = GROUP_ID * 8 + (POS_ID - 1)
+            colorPick:2 = GROUP_ID * 8 + (POS_ID + 1)
+        ENDIF
+
+    CASE "同色系B"
+        IF POS_ID <= 1
+            colorPick:1 = GROUP_ID * 8 + 2
+            colorPick:2 = GROUP_ID * 8 + 4
+        ELSEIF POS_ID >= 6
+            colorPick:1 = GROUP_ID * 8 + 3
+            colorPick:2 = GROUP_ID * 8 + 5
+        ELSE
+            colorPick:1 = GROUP_ID * 8 + (POS_ID - 2)
+            colorPick:2 = GROUP_ID * 8 + (POS_ID + 2)
+        ENDIF
+
+    CASE "近似色", "三相色", "對比色"
+        RING_START = 16
+        RING_END = 103
+        RING_GROUPS = 11
+
+        IF mainColor < RING_START || mainColor > RING_END
+            PRINTFORML Error: %type% requires mainColor in range {RING_START}..{RING_END}
+            RETURN 0
+        ENDIF
+
+        RING_GROUP_ID = (mainColor - RING_START) / 8
+        RING_POS_ID = (mainColor - RING_START) % 8
+
+        ; Helper function logic inlined
+        ; idx(g) -> RING_START + ((g % RING_GROUPS + RING_GROUPS) % RING_GROUPS) * 8 + RING_POS_ID
+
+        IF type == "近似色"
+            TEMP_IDX = RING_GROUP_ID + 1
+            colorPick:1 = RING_START + ((TEMP_IDX % RING_GROUPS + RING_GROUPS) % RING_GROUPS) * 8 + RING_POS_ID
+            
+            TEMP_IDX = RING_GROUP_ID - 1
+            colorPick:2 = RING_START + ((TEMP_IDX % RING_GROUPS + RING_GROUPS) % RING_GROUPS) * 8 + RING_POS_ID
+
+        ELSEIF type == "三相色"
+            TEMP_IDX = RING_GROUP_ID + 3
+            colorPick:1 = RING_START + ((TEMP_IDX % RING_GROUPS + RING_GROUPS) % RING_GROUPS) * 8 + RING_POS_ID
+            
+            TEMP_IDX = RING_GROUP_ID - 3
+            colorPick:2 = RING_START + ((TEMP_IDX % RING_GROUPS + RING_GROUPS) % RING_GROUPS) * 8 + RING_POS_ID
+
+        ELSEIF type == "對比色"
+            TEMP_IDX = RING_GROUP_ID + 5
+            colorPick:1 = RING_START + ((TEMP_IDX % RING_GROUPS + RING_GROUPS) % RING_GROUPS) * 8 + RING_POS_ID
+            colorPick:2 = colorPick:1
+        ENDIF
+
+    CASEELSE
+        PRINTFORML Error: Unknown style %type%
+        RETURN 0
+ENDSELECT
+
+; 回傳順序 (隨機/順序)
+IF order == "隨機"
+    ; 隨機交換 1 與 2
+    IF RAND:2
+        LOCAL = colorPick:1
+        colorPick:1 = colorPick:2
+        colorPick:2 = LOCAL
+    ENDIF
+ELSE
+    ; 2要大於1
+    IF colorPick:2 < colorPick:1
+        LOCAL = colorPick:1
+        colorPick:1 = colorPick:2
+        colorPick:2 = LOCAL
+    ENDIF
+ENDIF
+
+RETURN 1

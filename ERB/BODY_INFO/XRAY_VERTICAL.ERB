@@ -1,0 +1,443 @@
+﻿@XRAY_VERTICAL(CHARA,HTML_MAX_HEIGHT,縦位置,最大レイヤー数)
+    #DIM CHARA
+    #DIM HTML_MAX_HEIGHT
+    #DIM 最大レイヤー数
+    #DIM XRAY_VERTICAL
+    #DIM XRAY_LAYER
+    #DIM 縦位置
+
+    XRAY_LAYER = 最大レイヤー数
+
+    ;小人オナホ
+    IF TEQUIP:CHARA:体位 == 6 && TEQUIP:CHARA:Ｖセックス != -1
+        CALL XRAY_VERTICAL_V_EX(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER)
+        CALL XRAY_VERTICAL_W_EX(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER+1)
+    ELSE
+        CALL XRAY_VERTICAL_V(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER)
+        CALL XRAY_VERTICAL_W(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER+1)
+    ENDIF
+
+    IF !GETBIT(FLAG:XRay_show,2)
+        CALL XRAY_VERTICAL_A(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER+2)
+    ENDIF
+
+
+@XRAY_VERTICAL_V(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER)
+    #DIM CHARA
+    #DIM HTML_MAX_HEIGHT
+    #DIM XRAY_VERTICAL
+    #DIM XRAY_LAYER
+    #DIM 縦位置
+
+    #DIMS DYNAMIC strXRAY_V = ""
+    #DIMS DYNAMIC strXRAY_V_OPEN = ""
+    #DIMS DYNAMIC strXRAY_V_WET = ""
+    #DIMS DYNAMIC strXRAY_V_SEMEN = ""
+    #DIMS DYNAMIC XRAY_V_PENIS = ""
+
+    ;V (+0)
+    IF TEQUIP:CHARA:Ｖセックス != -1
+        SELECTCASE TALENT:MASTER:形状
+        CASE 1
+            ;未成熟
+            strXRAY_V_OPEN = _2
+            XRAY_V_PENIS = _D_Child
+        CASE 2
+            ;粗チン
+            strXRAY_V_OPEN = _2
+            XRAY_V_PENIS = _D_Poor
+        CASE 3
+            ;普通
+            strXRAY_V_OPEN = _3
+            XRAY_V_PENIS = _D_Normal
+        CASE 4
+            ;発光する
+            strXRAY_V_OPEN = _3
+            XRAY_V_PENIS = _D_Light
+        CASE 5
+            ;イボ付き
+            strXRAY_V_OPEN = _3
+            XRAY_V_PENIS = _D_Bumpy
+        CASE 6,10
+            ;ごんぶと
+            strXRAY_V_OPEN = _4
+            XRAY_V_PENIS = _D_Large
+        CASEELSE
+            strXRAY_V_OPEN = _3
+            XRAY_V_PENIS = _D_Normal
+        ENDSELECT
+        ;コンドーム
+        IF TEQUIP:MASTER:コンドーム
+            XRAY_V_PENIS += "_C"
+        ENDIF
+    ELSEIF TEQUIP:CHARA:バイブ
+            strXRAY_V_OPEN = _3
+            XRAY_V_PENIS = _D_Dildo
+    ELSEIF IS_SELECTCOM("指挿れ") && TFLAG:前ターンのTARGET交代 == CHARA
+        strXRAY_V_OPEN = _2
+        XRAY_V_PENIS = _D_Finger
+    ELSEIF IS_SELECTCOM("指挿入") && TFLAG:前ターンのTARGET交代 == CHARA
+        strXRAY_V_OPEN = _2
+        XRAY_V_PENIS = _D_Finger
+    ELSE
+        strXRAY_V_OPEN = _1
+    ENDIF
+
+    IF 充填率(CHARA,1) >= 50
+        strXRAY_V_SEMEN = _S1
+    ELSE
+        strXRAY_V_SEMEN = _S0
+    ENDIF
+
+    DEBUGPRINTFORML IS_SELECTCOM("指挿れ") {IS_SELECTCOM("指挿れ")}
+
+    ;底層是S0或S1
+    strXRAY_V '= @"XRAY_VERTICAL_V%strXRAY_V_SEMEN%" + "/"
+    ;有雞雞放雞雞
+    strXRAY_V += @"XRAY_VERTICAL_V%XRAY_V_PENIS%" + "/"
+    ;有濕潤放黏液
+    SIF PALAM:CHARA:潤滑 >= 1
+        strXRAY_V += "XRAY_VERTICAL_V_Wet/"
+    ;有精液放精液
+    SIF 充填率(CHARA,1) >= 1
+        strXRAY_V += "XRAY_VERTICAL_V_D_SEMEN/"
+
+    IF TALENT:CHARA:処女 > 0
+        IF IS_SELECTCOM("指挿れ") && TFLAG:前ターンのTARGET交代 == CHARA
+            strXRAY_V += "XRAY_VERTICAL_V_Virgin_Finger/"
+        ELSE
+            strXRAY_V += "XRAY_VERTICAL_V_Virgin/"
+        ENDIF
+    ENDIF
+    IF CFLAG:CHARA:処女喪失記念日 == DAY
+        strXRAY_V += "XRAY_VERTICAL_V_Blood/"
+    ENDIF
+
+    ;最後放時停遮罩
+    IF FLAG:時間停止
+        strXRAY_V += "時間停止/"
+    ENDIF
+
+    CALL 画像セット("XRAY_BLANK", 縦位置, 0, キャラ画像表示サイズ比, XRAY_LAYER)
+    CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_V)
+    XRAY_VERTICAL = HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比  *68 /10000
+    CALL 画像セット(strXRAY_V, XRAY_VERTICAL, 0 , キャラ画像表示サイズ比/3 , XRAY_LAYER)
+    DEBUGPRINTFORML V開 %callname:CHARA% %strXRAY_V%  at {XRAY_VERTICAL}
+
+@XRAY_VERTICAL_V_EX(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER)
+    #DIM CHARA
+    #DIM HTML_MAX_HEIGHT
+    #DIM XRAY_VERTICAL
+    #DIM XRAY_LAYER
+    #DIM 縦位置
+
+    #DIMS DYNAMIC strXRAY_V = ""
+    #DIMS DYNAMIC strXRAY_V_SEMEN = ""
+
+    IF 充填率(CHARA,1) >= 50
+        strXRAY_V_SEMEN = _S1
+    ELSE
+        strXRAY_V_SEMEN = _S0
+    ENDIF
+
+    ;底層是 XRAY_VERTICAL_V_EX
+    strXRAY_V '= "XRAY_VERTICAL_V_EX" + "/"
+    ;有濕潤放黏液
+    SIF PALAM:CHARA:潤滑 >= 1
+        strXRAY_V += "XRAY_VERTICAL_V_EX_Wet/"
+    ;有精液放精液
+    SIF 充填率(CHARA,1) >= 1
+        strXRAY_V += "XRAY_VERTICAL_V_EX_S1/"
+    ;有血放血
+    IF CFLAG:CHARA:処女喪失記念日 == DAY
+        strXRAY_V += "XRAY_VERTICAL_V_Blood/"
+    ENDIF
+    ;最後放時停遮罩
+    IF FLAG:時間停止
+        strXRAY_V += "時間停止/"
+    ENDIF
+
+    CALL 画像セット("XRAY_BLANK", 縦位置, 0, キャラ画像表示サイズ比, XRAY_LAYER)
+    CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_V)
+    XRAY_VERTICAL = HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 *68/10000
+    CALL 画像セット(strXRAY_V, XRAY_VERTICAL, 0 , キャラ画像表示サイズ比/3 , XRAY_LAYER)
+    DEBUGPRINTFORML V開 %callname:CHARA% %strXRAY_V%  at {XRAY_VERTICAL}
+
+@XRAY_VERTICAL_W(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER)
+    #DIM CHARA
+    #DIM HTML_MAX_HEIGHT
+    #DIM XRAY_VERTICAL
+    #DIM XRAY_LAYER
+    #DIM 縦位置
+
+    #DIMS DYNAMIC strXRAY_W = ""
+    #DIMS DYNAMIC strXRAY_W_BASE = ""
+    #DIMS DYNAMIC strXRAY_W_VOLUME = ""
+    #DIMS DYNAMIC strXRAY_W_CONTENT = ""
+    #DIMS DYNAMIC strXRAY_W_CONTENT_SEMEN = ""
+
+    ;W (+1)
+    SELECTCASE 充填率(CHARA,1)
+        CASE IS >= 200
+            strXRAY_W_VOLUME = _子宮200
+        CASE IS >= 100
+            strXRAY_W_VOLUME = _子宮100
+        CASE IS >= 75
+            strXRAY_W_VOLUME = _子宮75
+        CASE IS >= 50
+            strXRAY_W_VOLUME = _子宮50
+        CASE IS >= 25
+            strXRAY_W_VOLUME = _子宮25
+        CASE IS >= 1
+            strXRAY_W_VOLUME = _子宮1
+        CASEELSE
+            IF CFLAG:CHARA:9174 > 0
+                strXRAY_W_VOLUME = _子宮_前日精液
+            ELSE
+                strXRAY_W_VOLUME = _子宮0
+            ENDIF
+    ENDSELECT
+
+    ;子宮は底圖一枚＋胎兒／卵子一枚で構成する
+    strXRAY_W_BASE '= GET_XRAY_VERTICAL_UTERUS_BASE(CHARA)
+    strXRAY_W_CONTENT '= GET_XRAY_VERTICAL_UTERUS_CONTENT(CHARA)
+
+    ;多卵生は内容専用の精液差分を優先する
+    strXRAY_W_CONTENT_SEMEN '= GET_XRAY_VERTICAL_UTERUS_SEMEN_SPRITE(strXRAY_W_CONTENT, 充填率(CHARA,1))
+    IF strXRAY_W_CONTENT != "" && strXRAY_W_CONTENT_SEMEN != strXRAY_W_CONTENT
+        strXRAY_W_CONTENT '= strXRAY_W_CONTENT_SEMEN
+        strXRAY_W '= @"%strXRAY_W_BASE%_子宮0/"
+    ELSE
+        strXRAY_W '= @"%strXRAY_W_BASE%%strXRAY_W_VOLUME%/"
+    ENDIF
+    SIF strXRAY_W_CONTENT != ""
+        strXRAY_W += @"%strXRAY_W_CONTENT%/"
+    ;最後放時停遮罩
+    IF FLAG:時間停止
+        strXRAY_W += "時間停止/"
+    ENDIF
+
+    CALL 画像セット("XRAY_BLANK", 縦位置, 0, キャラ画像表示サイズ比, XRAY_LAYER)
+    XRAY_VERTICAL = HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 / 100
+    CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_W)
+    CALL 画像セット(strXRAY_W, XRAY_VERTICAL, 0 , キャラ画像表示サイズ比/3 , XRAY_LAYER)
+    DEBUGPRINTFORML W宮 %callname:CHARA% %strXRAY_W%  at {XRAY_VERTICAL}
+
+@GET_XRAY_VERTICAL_UTERUS_BASE(CHARA)
+#FUNCTIONS
+#DIM CHARA
+#DIMS DYNAMIC sprite
+#DIM pregnancyDays
+
+sprite '= "XRAY_VERTICAL_W_0"
+pregnancyDays = CFLAG:CHARA:妊娠経過日数
+SELECTCASE TALENT:CHARA:PREGNANCY_TYPE
+    CASE PREGNANCY_NORMAL, PREGNANCY_LITTERS
+        SELECTCASE pregnancyDays
+            CASE IS >= 80
+                sprite '= "XRAY_VERTICAL_W_80"
+            CASE IS >= 60
+                sprite '= "XRAY_VERTICAL_W_60"
+            CASE IS >= 30
+                sprite '= "XRAY_VERTICAL_W_30"
+        ENDSELECT
+    CASE PREGNANCY_EGGS
+        IF pregnancyDays >= 7
+            sprite '= "XRAY_VERTICAL_W_60"
+        ELSEIF pregnancyDays >= 3
+            sprite '= "XRAY_VERTICAL_W_30"
+        ENDIF
+    CASE PREGNANCY_CLUTCH
+        SIF pregnancyDays >= 10
+            sprite '= "XRAY_VERTICAL_W_30"
+ENDSELECT
+RETURNF sprite
+
+@GET_XRAY_VERTICAL_UTERUS_CONTENT(CHARA)
+#FUNCTIONS
+#DIM CHARA
+#DIM pregnancyDays
+
+pregnancyDays = CFLAG:CHARA:妊娠経過日数
+SELECTCASE TALENT:CHARA:PREGNANCY_TYPE
+    CASE PREGNANCY_NORMAL
+        RETURNF GET_XRAY_VERTICAL_PREGNANCY_CONTENT(CHARA, 0)
+    CASE PREGNANCY_LITTERS
+        RETURNF GET_XRAY_VERTICAL_PREGNANCY_CONTENT(CHARA, 1)
+    CASE PREGNANCY_EGGS
+        IF pregnancyDays >= 7
+            RETURNF "XRAY_VERTICAL_W_60_卵生"
+        ELSEIF pregnancyDays >= 3
+            RETURNF "XRAY_VERTICAL_W_30_卵生"
+        ELSE
+            RETURNF GET_XRAY_VERTICAL_PREGNANCY_CONTENT(CHARA, 0)
+        ENDIF
+    CASE PREGNANCY_CLUTCH
+        IF pregnancyDays >= 10
+            RETURNF "XRAY_VERTICAL_W_30_多卵生"
+        ELSE
+            RETURNF GET_XRAY_VERTICAL_PREGNANCY_CONTENT(CHARA, 1)
+        ENDIF
+ENDSELECT
+RETURNF ""
+
+@GET_XRAY_VERTICAL_PREGNANCY_CONTENT(CHARA, IS_MULTIPLE)
+#FUNCTIONS
+#DIM CHARA
+#DIM IS_MULTIPLE
+#DIM pregnancyDays
+#DIMS DYNAMIC suffix
+
+pregnancyDays = CFLAG:CHARA:妊娠経過日数
+SIF IS_MULTIPLE
+    suffix '= "_多胎児"
+
+IF pregnancyDays == 0
+    IF (CFLAG:CHARA:生理周期 == 7 || TCVAR:CHARA:強制排卵) && FLAG:生理周期可視化
+        RETURNF @"XRAY_VERTICAL_W_0_卵%suffix%"
+    ENDIF
+    RETURNF ""
+ELSEIF pregnancyDays < 10
+    RETURNF @"XRAY_VERTICAL_W_0_受精卵%suffix%"
+ELSEIF pregnancyDays >= 80
+    RETURNF @"XRAY_VERTICAL_W_80_妊娠%suffix%"
+ELSEIF pregnancyDays >= 60
+    RETURNF @"XRAY_VERTICAL_W_60_妊娠%suffix%"
+ELSEIF pregnancyDays >= 30
+    RETURNF @"XRAY_VERTICAL_W_30_妊娠%suffix%"
+ELSE
+    RETURNF @"XRAY_VERTICAL_W_0_妊娠%suffix%"
+ENDIF
+
+@GET_XRAY_VERTICAL_UTERUS_SEMEN_SPRITE(SPRITE_NAME, FILLED_RATE)
+#FUNCTIONS
+#DIMS SPRITE_NAME
+#DIM FILLED_RATE
+
+SIF SPRITE_NAME == ""
+    RETURNF ""
+SIF FILLED_RATE >= 50 && SPRITECREATED(@"%SPRITE_NAME%_精液50")
+    RETURNF @"%SPRITE_NAME%_精液50"
+SIF FILLED_RATE >= 1 && SPRITECREATED(@"%SPRITE_NAME%_精液1")
+    RETURNF @"%SPRITE_NAME%_精液1"
+RETURNF SPRITE_NAME
+
+@XRAY_VERTICAL_W_EX(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER)
+    #DIM CHARA
+    #DIM HTML_MAX_HEIGHT
+    #DIM XRAY_VERTICAL
+    #DIM XRAY_LAYER
+    #DIM 縦位置
+
+    #DIMS DYNAMIC strXRAY_W = ""
+
+    ;底層是 XRAY_VERTICAL_W_EX
+    strXRAY_W '= "XRAY_VERTICAL_W_EX" + "/"
+    ;有100精液放100精液
+    SIF 充填率(CHARA,1) >= 100
+        strXRAY_W += "XRAY_VERTICAL_W_EX_S2/"
+    ;有濕潤放黏液
+    SIF PALAM:CHARA:潤滑 >= 1
+        strXRAY_W += "XRAY_VERTICAL_W_EX_Wet/"
+    ;有精液放精液
+    SIF 充填率(CHARA,1) >= 1
+        strXRAY_W += "XRAY_VERTICAL_W_EX_S1/"
+    ;最後放時停遮罩
+    SIF FLAG:時間停止
+        strXRAY_W += "時間停止/"
+
+    CALL 画像セット("XRAY_BLANK", 縦位置, 0, キャラ画像表示サイズ比, XRAY_LAYER)
+    XRAY_VERTICAL = HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 / 100
+    CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_W)
+    CALL 画像セット(strXRAY_W, XRAY_VERTICAL, 0 , キャラ画像表示サイズ比/3 , XRAY_LAYER)
+    DEBUGPRINTFORML W宮 %callname:CHARA% %strXRAY_W%  at {XRAY_VERTICAL}
+
+@XRAY_VERTICAL_A(CHARA,HTML_MAX_HEIGHT,縦位置,XRAY_LAYER)
+    #DIM CHARA
+    #DIM HTML_MAX_HEIGHT
+    #DIM XRAY_VERTICAL
+    #DIM XRAY_LAYER
+    #DIM 縦位置
+
+    #DIMS DYNAMIC strXRAY_A = ""
+    #DIMS DYNAMIC strXRAY_A_OPEN = ""
+    #DIMS DYNAMIC strXRAY_A_WET = ""
+    #DIMS DYNAMIC XRAY_A_PENIS = ""
+    #DIMS DYNAMIC strXRAY_A_SEMEN = ""
+
+    ;アナル (+2)
+    IF TEQUIP:CHARA:Ａセックス != -1
+        SELECTCASE TALENT:MASTER:形状
+        CASE 1
+            ;未成熟
+            strXRAY_A_OPEN = _2
+            XRAY_A_PENIS = _D_Child
+        CASE 2
+            ;粗チン
+            strXRAY_A_OPEN = _2
+            XRAY_A_PENIS = _D_Poor
+        CASE 3
+            ;普通
+            strXRAY_A_OPEN = _3
+            XRAY_A_PENIS = _D_Normal
+        CASE 4
+            ;発光する
+            strXRAY_A_OPEN = _3
+            XRAY_A_PENIS = _D_Light
+        CASE 5
+            ;イボ付き
+            strXRAY_A_OPEN = _3
+            XRAY_A_PENIS = _D_Bumpy
+        CASE 6,10
+            ;ごんぶと
+            strXRAY_A_OPEN = _4
+            XRAY_A_PENIS = _D_Large
+        CASEELSE
+            strXRAY_A_OPEN = _3
+            XRAY_A_PENIS = _D_Normal
+        ENDSELECT
+        ;コンドーム
+        IF TEQUIP:MASTER:コンドーム
+            XRAY_A_PENIS += "_C"
+        ENDIF
+    ELSEIF TEQUIP:CHARA:アナルバイブ
+            strXRAY_A_OPEN = _3
+            XRAY_A_PENIS = _D_Dildo
+    ELSEIF TEQUIP:CHARA:アナルビーズ
+            strXRAY_A_OPEN = _3
+            XRAY_A_PENIS = _D_Beads
+    ELSEIF IS_SELECTCOM("アナル愛撫") && TFLAG:前ターンのTARGET交代 == CHARA
+        strXRAY_A_OPEN = _2
+        XRAY_A_PENIS = _D_Finger
+    ELSE
+        strXRAY_A_OPEN = _1
+    ENDIF
+
+    IF 充填率(CHARA,2) >= 100
+        strXRAY_A_SEMEN = _S3
+    ELSEIF 充填率(CHARA,2) > 0
+        strXRAY_A_SEMEN = _S2
+    ELSEIF 充填率(CHARA,2) > 0
+        strXRAY_A_SEMEN = _S1
+    ELSE
+        strXRAY_A_SEMEN = 
+    ENDIF
+
+    ;底層是A_x
+    strXRAY_A '= @"XRAY_VERTICAL_A%strXRAY_A_OPEN%" + "/"
+    ;有精液放精液
+    SIF strXRAY_A_SEMEN != ""
+        strXRAY_A += @"XRAY_VERTICAL_A%strXRAY_A_SEMEN%/"
+    ;有雞雞放雞雞
+    SIF XRAY_A_PENIS != ""
+        strXRAY_A += @"XRAY_VERTICAL_A%XRAY_A_PENIS%/"
+    ;最後放時停遮罩
+    IF FLAG:時間停止
+        strXRAY_A += "時間停止/"
+    ENDIF
+
+    CALL 画像セット("XRAY_BLANK", 縦位置, 0, キャラ画像表示サイズ比, XRAY_LAYER)
+    XRAY_VERTICAL = HTML_MAX_HEIGHT - デフォルトキャラ画像横幅 * キャラ画像表示サイズ比  *34/10000
+    CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_A)
+    CALL 画像セット(strXRAY_A, XRAY_VERTICAL, 0 , キャラ画像表示サイズ比/3 , XRAY_LAYER)
+    DEBUGPRINTFORML A開 %callname:CHARA% %strXRAY_A% at {XRAY_VERTICAL}

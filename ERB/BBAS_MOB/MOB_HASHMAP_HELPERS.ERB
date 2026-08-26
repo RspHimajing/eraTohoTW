@@ -1,0 +1,147 @@
+@MOB_CREATE_MAP()
+    #DIMS CAT_LIST, 50
+    #DIM CAT_COUNT
+    #DIM CAT_IDX
+    #DIMS KEYS, 30
+
+    ; 已經存在就返回
+    IF MAP_EXIST("MOB_MAP")
+        RETURN
+    ENDIF
+
+    CALL MOB_MAP_INIT()
+
+    RETURN
+
+@MOB_MAP_INIT()
+    #DIMS CAT_LIST, 50
+    #DIM CAT_COUNT
+    #DIM CAT_IDX
+    #DIMS KEYS, 30
+
+    ; 0. 無論存在與否先釋放掉
+    MAP_RELEASE "MOB_MAP"
+
+    ; 1. 取得分類列表
+    SPLIT MOB_GET_CATEGORY_LIST(), ",", CAT_LIST
+    CAT_COUNT = RESULT
+
+    ;2. 宣告全域MOB_MAP
+    MAP_CREATE "MOB_MAP"
+
+    ;3. 將項目名填入MAP，預設為空字串
+    FOR CAT_IDX, 0, CAT_COUNT
+        MAP_SET "MOB_MAP", CAT_LIST:CAT_IDX, ""
+    NEXT
+
+    ; MAP_GETKEYS "MOB_MAP", KEYS, 1
+    ; FOR i, 0, RESULT
+    ;     PRINTFORML RESULTS:[%RESULTS:i%] key:[%KEYS:i%]
+    ; NEXT
+    ; PRINTW 創建 MOB_MAP 成功！
+
+
+; -----------------------------------------------------------------------------
+; 輔助函數：設定 MAP 項目
+; 輸入：STR_PAIRS (Category_Item/Category_Item...), STR_TYPE (BEST_EFFORT/ALL_OR_NOTHING/FORCE_REPLACE/OVERWRITE)
+; -----------------------------------------------------------------------------
+@MOB_SET_MAP_DATA(STR_PAIRS, STR_TYPE="BEST_EFFORT")
+#DIMS STR_PAIRS
+#DIMS STR_TYPE
+#DIMS PAIR_LIST, 20
+#DIM PAIR_CNT
+#DIM IDX
+#DIMS CAT_NAME
+#DIMS ITEM_NAME
+#DIM POS
+#DIM CHECK_FAIL
+#DIM HEAD_FREE
+#DIM HEAD_GROUP_CLEARED
+
+SPLIT STR_PAIRS, "/", PAIR_LIST
+PAIR_CNT = RESULT
+
+; 帽子、前飾り、横飾り、後ろ飾り 選一，如果已經存在就不要加了
+HEAD_FREE = 0
+IF MAP_GET("MOB_MAP", "帽子") == "" && MAP_GET("MOB_MAP", "前飾り") == "" && MAP_GET("MOB_MAP", "横飾り") == "" && MAP_GET("MOB_MAP", "後ろ飾り") == ""
+    HEAD_FREE = 1
+ENDIF
+HEAD_GROUP_CLEARED = 0
+
+IF STR_TYPE == "ALL_OR_NOTHING"
+    CHECK_FAIL = 0
+    FOR IDX, 0, PAIR_CNT
+        POS = STRFIND(PAIR_LIST:IDX, "_")
+        IF POS > 0
+            CAT_NAME = %SUBSTRING(PAIR_LIST:IDX, 0, POS)%
+            IF CAT_NAME != "服"
+                IF MAP_GET("MOB_MAP", CAT_NAME) != ""
+                    CHECK_FAIL = 1
+                    DEBUGPRINTFORML %CAT_NAME% Ｘ AON，已有成員被占用 %STR_PAIRS%
+                    RETURN
+                ENDIF
+                IF (CAT_NAME == "帽子" || CAT_NAME == "前飾り" || CAT_NAME == "横飾り" || CAT_NAME == "後ろ飾り") && HEAD_FREE == 0
+                    CHECK_FAIL = 1
+                    DEBUGPRINTFORML %CAT_NAME% Ｘ AON，頭上已被佔有 %STR_PAIRS%
+                    RETURN
+                ENDIF
+            ENDIF
+        ENDIF
+    NEXT
+ENDIF
+
+FOR IDX, 0, PAIR_CNT
+    POS = STRFIND(PAIR_LIST:IDX, "_")
+    IF POS > 0
+        CAT_NAME = %SUBSTRING(PAIR_LIST:IDX, 0, POS)%
+        ITEM_NAME = %SUBSTRING(PAIR_LIST:IDX, POS + 1)%
+        
+        ; 帽子、前飾り、横飾り、後ろ飾り 選一
+        IF CAT_NAME == "帽子" || CAT_NAME == "前飾り" || CAT_NAME == "横飾り" || CAT_NAME == "後ろ飾り"
+            IF STR_TYPE == "FORCE_REPLACE"
+                IF HEAD_GROUP_CLEARED == 0
+                    MAP_SET "MOB_MAP", "帽子", ""
+                    MAP_SET "MOB_MAP", "前飾り", ""
+                    MAP_SET "MOB_MAP", "横飾り", ""
+                    MAP_SET "MOB_MAP", "後ろ飾り", ""
+                    MAP_SET "MOB_MAP", "結び", ""
+                    HEAD_GROUP_CLEARED = 1
+                ENDIF
+            ELSEIF STR_TYPE == "OVERWRITE"
+                ; 無視限制，直接通過
+            ELSEIF HEAD_FREE == 0
+                IF MAP_GET("MOB_MAP", CAT_NAME) == ""
+                    DEBUGPRINTFORML %CAT_NAME% Ｘ 頭部飾品互斥，已有其他飾品，跳過 %ITEM_NAME%
+                    CONTINUE
+                ENDIF
+            ENDIF
+        ENDIF
+
+        ; 第三種：FORCE_REPLACE（強制取代）
+        ; - 非「服」：直接覆寫
+        ; - 「服」：照舊往後疊加（不清空）
+        ;
+        ; BEST_EFFORT：非「服」且已存在就跳過
+        IF STR_TYPE == "BEST_EFFORT" && CAT_NAME != "服"
+            IF MAP_GET("MOB_MAP", CAT_NAME) != ""
+                DEBUGPRINTFORML %CAT_NAME% Ｘ 已有 %MAP_GET("MOB_MAP", CAT_NAME)%，跳過 %ITEM_NAME%
+                CONTINUE
+            ENDIF
+        ENDIF
+        
+        IF CAT_NAME == "服"
+            IF STR_TYPE == "OVERWRITE"
+                MAP_SET "MOB_MAP", CAT_NAME, ITEM_NAME
+            ELSEIF MAP_GET("MOB_MAP", CAT_NAME) != ""
+                MAP_SET "MOB_MAP", CAT_NAME, MAP_GET("MOB_MAP", CAT_NAME) + "/" + ITEM_NAME
+            ELSE
+                MAP_SET "MOB_MAP", CAT_NAME, ITEM_NAME
+            ENDIF
+        ELSE
+            ; FORCE_REPLACE / ALL_OR_NOTHING / BEST_EFFORT(未跳過) 都走覆寫
+            MAP_SET "MOB_MAP", CAT_NAME, ITEM_NAME
+        ENDIF
+        DEBUGPRINTFORML %CAT_NAME% = %MAP_GET("MOB_MAP", CAT_NAME)%
+    ENDIF
+NEXT
+RETURN

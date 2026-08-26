@@ -1,0 +1,1420 @@
+; -----------------------------------------------------------------------------
+; 設定組合函數
+; 輸入：COL_DATA (Ref), PALETTE (Ref), ARGS (組合/種族名)
+; -----------------------------------------------------------------------------
+@SET_MOB_COMBINATION(COL_DATA, PALETTE, COMBINATION, iID = -1)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS COMBINATION
+    #DIM iID
+    DEBUGPRINTFORML 呼叫組合 %COMBINATION%
+    TRYCALLFORM SET_MOB_COMBINATION_%COMBINATION%(COL_DATA, PALETTE, iID)
+    RETURN
+
+@SET_MOB_COMBINATION_和風(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_体_和風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_服飾_和風(COL_DATA, PALETTE)
+    RETURN
+
+@SET_MOB_COMBINATION_体_和風(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_髮色_和風(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_基礎_瞳色_和風(COL_DATA, PALETTE)
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    #DIMS BUST_STR
+    CALL SET_MOB_COMBINATION_基礎_五官隨機(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_髮型(COL_DATA, PALETTE)
+
+    ; 根據 iID 同步胸部大小
+    IF iID == RANDOM_CHARANUM
+        SELECTCASE TALENT:iID:バストサイズ
+            CASE -2
+                BUST_STR = 平
+            CASE -1
+                BUST_STR = 貧
+            CASE  0
+                BUST_STR = 並
+            CASE  1
+                BUST_STR = 巨
+            CASE  2
+                BUST_STR = 爆
+        ENDSELECT
+    ELSE
+        BUST_STR = %MOB_RANDOM_PICK("平/貧/並/巨/爆", "/")%
+    ENDIF
+
+    ; 肌色：肌色、日焼け（夏限定）
+    IF DAY:2 == 1 && RAND:100 < 30
+        CALL MOB_SET_MAP_DATA("体_日焼け_" + BUST_STR, "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA("体_肌色_" + BUST_STR, "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_髮色_和風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    COL_DATA:0 = TOINT(  MOB_GET_RANDOM_COLOR("和風")  )
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_瞳色_和風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    COL_DATA:1 = TOINT(  MOB_GET_RANDOM_COLOR("和風")  )
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_服飾_和風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_基礎_頭飾_和風(COL_DATA, PALETTE)
+    ; 衣服：袴、村人、町娘
+    IF RAND:2
+        ; 機率性穿羽織
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("服_組_羽織/服_組_紋付羽織", "/"), "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("服_組_袴1/服_組_袴2/服_組_村人/服_組_町娘", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("靴下_足袋", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_頭飾_和風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    ; 帽子、前飾り、横飾り、後ろ飾り 選一，如果已經存在就不要加了
+    IF MAP_GET("MOB_MAP", "帽子") != "" || MAP_GET("MOB_MAP", "前飾り") != "" || MAP_GET("MOB_MAP", "横飾り") != "" || MAP_GET("MOB_MAP", "後ろ飾り") != ""
+        RETURN
+    ENDIF
+    TEMP_STR '= "前飾り_なし/前飾り_ヘアピン1(可)/前飾り_ヘアピン2(可)/前飾り_ヘアピン3(可)/前飾り_花(可)/前飾り_花二枚(可)"
+    TEMP_STR += "/横飾り_椿/横飾り_カチューシャ(可)/横飾り_大リボン(可)"
+    TEMP_STR += "/帽子_組_笠"
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_洋風(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_体_洋風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_服飾_洋風(COL_DATA, PALETTE)
+    RETURN
+
+@SET_MOB_COMBINATION_体_洋風(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_基礎_瞳色_洋風(COL_DATA, PALETTE)
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    #DIMS BUST_STR
+    CALL SET_MOB_COMBINATION_基礎_五官隨機(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_髮型(COL_DATA, PALETTE)
+
+    ; 根據 iID 同步胸部大小
+    IF iID == RANDOM_CHARANUM
+        SELECTCASE TALENT:iID:バストサイズ
+            CASE -2
+                BUST_STR = 平
+            CASE -1
+                BUST_STR = 貧
+            CASE  0
+                BUST_STR = 並
+            CASE  1
+                BUST_STR = 巨
+            CASE  2
+                BUST_STR = 爆
+        ENDSELECT
+    ELSE
+        BUST_STR = %MOB_RANDOM_PICK("平/貧/並/巨/爆", "/")%
+    ENDIF
+
+    ; 肌色：色薄い、肌色（夏限定）
+    IF DAY:2 == 1 && RAND:100 < 30
+        CALL MOB_SET_MAP_DATA("体_肌色_" + BUST_STR, "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA("体_色薄い_" + BUST_STR, "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    ; 髪色：髪色汎用1～7
+    COL_DATA:0 = TOINT(  MOB_GET_RANDOM_COLOR("髮1~7")  )
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_瞳色_洋風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    ; 瞳色：緑、湖、水、茶
+    COL_DATA:1 = TOINT(  MOB_GET_RANDOM_COLOR("綠6~8,湖6~8,水6~8,黃6~8")  )
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_服飾_洋風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+
+    CALL SET_MOB_COMBINATION_基礎_頭飾_洋風(COL_DATA, PALETTE)
+    ; 衣服：洋服、ワイシャツ＆スカート、ネクタイ
+    SELECTCASE RAND:2
+        CASE 0
+            CALL SET_MOB_COMBINATION_服_洋服(COL_DATA, PALETTE)
+        CASE 1
+            CALL MOB_SET_MAP_DATA("服_組_ワイシャツ＆スカート", "BEST_EFFORT")
+    ENDSELECT
+    CALL MOB_SET_MAP_DATA( @"%MOB_GET_ITEM_首飾り("ジャボ/スカーフ/リボン/蝶ネクタイ/宝石/チョッカ")%", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒/靴_ブーツ_茶", "/"), "BEST_EFFORT")
+    ; 靴下：足袋とゴッシク風リボン以外
+    TEMP_STR = タイツ_白/タイツ_黒/ニーソ_白/ニーソ_黒/靴下_白/靴下_黒/靴下短い_白/靴下短い_黒/靴下折り返し_黒/靴下折り返し_白
+    TEMP_STR = 靴下_%REPLACE(TEMP_STR, "/", "/靴下_")%
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_頭飾_洋風(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    ; 帽子、前飾り、横飾り、後ろ飾り 三選一，如果已經存在就不要加了
+    IF MAP_GET("MOB_MAP", "帽子") != "" || MAP_GET("MOB_MAP", "前飾り") != "" || MAP_GET("MOB_MAP", "横飾り") != "" || MAP_GET("MOB_MAP", "後ろ飾り") != ""
+        RETURN
+    ENDIF
+    TEMP_STR '= "前飾り_なし/前飾り_ヘアピン1(可)/前飾り_ヘアピン2(可)/前飾り_ヘアピン3(可)/前飾り_花(可)/前飾り_花二枚(可)"
+    TEMP_STR += "/横飾り_ロリッタ(可)/横飾り_カチューシャ(可)/横飾り_大リボン(可)"
+    TEMP_STR += "/帽子_組_ハット/帽子_組_ZUN帽"
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+
+
+@SET_MOB_COMBINATION_目_ハイライトなし(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    ; 目 標示1號
+    TEMP_STR = タレ目1(可)/ツリ目1(可)/どんぐり目1(可)/三白眼1(可)/ジト目1(可)
+    TEMP_STR = 目_%REPLACE(TEMP_STR, "/", "/目_")%
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_基礎_五官隨機(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    ; 眉
+    TEMP_STR = 太い眉1/太い眉2/太い眉3/普通眉1/普通眉2/普通眉3/短い眉1/短い眉2/短い眉3/麻呂眉1(可)/麻呂眉2(可)/麻呂眉3(可)
+    TEMP_STR = 眉_%REPLACE(TEMP_STR, "/", "/眉_")%
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    ; 口
+    TEMP_STR = にひひ/へ/口閉じ/口閉じ笑い1/口閉じ笑い2/小口笑い/小口開け/栗/猫閉じ笑い/猫小口笑い
+    TEMP_STR = 口_%REPLACE(TEMP_STR, "/", "/口_")%
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    ; 目
+    TEMP_STR = タレ目0(可)/ツリ目0(可)/どんぐり目0(可)/三白眼0(可)/ジト目0(可)
+    TEMP_STR = 目_%REPLACE(TEMP_STR, "/", "/目_")%
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_髮型(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    #DIMS HAIR_BEHIND
+    #DIMS HAIR_TIE
+    #DIMS TIE_TYPE
+    #DIMS HAIR_ACC
+
+    IF RAND:100 < 5
+        ; 目隠れ前髪
+        TEMP_STR = ぱっつん(可)/ぱっつん片目(可)/ぼわぼわ(可)/ぼわぼわ片目(可)/真ん中長め(可)
+        TEMP_STR = 目隠れ前髪_%REPLACE(TEMP_STR, "/", "/目隠れ前髪_")%
+        CALL MOB_SET_MAP_DATA( @"%MOB_RANDOM_PICK(TEMP_STR, "/")%/前髪_なし" , "ALL_OR_NOTHING")
+    ELSE
+        ; 前髮
+        TEMP_STR = ぱっつん(可)/真ん中分け(可)/真ん中分け2(可)/真ん中寄せ(可)/斜め(可)/粗め(可)/短い(可)
+        TEMP_STR = 前髪_%REPLACE(TEMP_STR, "/", "/前髪_")%
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    ENDIF
+
+    ; 橫髮
+    TEMP_STR = ウェーブ(可)/ドリル(可)/ぱっつん(可)/ボッブ(可)/中(可)/長い(可)/長姫かっと(可)/姫かっと(可)/短い(可)
+    TEMP_STR = 横髪_%REPLACE(TEMP_STR, "/", "/横髪_")%
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    
+    ; 後ろ毛 (關係到綁頭髮)    
+    TEMP_STR = ウェーブ(可)/ぱっつん(可)/毛先結び(可)/ボッブ(可)/ぼわぼわ(可)/長い(可)/姫かっと(可)/短い(可)/結ぶ(可)
+    HAIR_BEHIND = %MOB_RANDOM_PICK(TEMP_STR, "/")%
+    CALL MOB_SET_MAP_DATA( @"後ろ毛_%HAIR_BEHIND%" , "BEST_EFFORT")
+
+    ; 隨機選擇要不要綁頭髮, 50%
+    IF RAND:2
+        RETURN
+    ENDIF
+
+    ; ウェーブ(可)/ぱっつん(可)/毛先結び(可)/ボッブ(可)/ぼわぼわ(可)/長い(可)/姫かっと(可)/短い(可)/結ぶ(可)
+    SELECTCASE HAIR_BEHIND
+        CASE "短い(可)","結ぶ(可)"
+            TEMP_STR '= "一つ結び_一つ結び(可)/一つ結び_三つ編み1(可)/おさげ_おさげ(可)/おさげ_ドリルツインテ(可)/おさげ_三つ編み2(可)/ポニテ_団子1(可)/ポニテ_ポニテ(可)/ツインテ_団子2(可)/ツインテ_ツインテ(可)/ツインテ_ツインテ2(可)/ツインテ_短ツインテ(可)"
+        CASE "ボッブ(可)","ぼわぼわ(可)","ぱっつん(可)"
+            TEMP_STR '= "ポニテ_団子1(可)/ポニテ_ポニテ(可)/ツインテ_団子2(可)/ツインテ_ツインテ(可)/ツインテ_ツインテ2(可)/ツインテ_短ツインテ(可)"
+        CASE "長い(可)","姫かっと(可)","ウェーブ(可)"
+            TEMP_STR '= "ポニテ_団子1(可)/ポニテ_ポニテ(可)/ツインテ_団子2(可)/ツインテ_ツインテ(可)/ツインテ_ツインテ2(可)/ツインテ_短ツインテ(可)"
+        CASEELSE
+            TEMP_STR '= ""
+    ENDSELECT
+    HAIR_TIE = %MOB_RANDOM_PICK(TEMP_STR, "/")%
+    IF HAIR_TIE == ""
+        RETURN
+    ENDIF
+
+    ; 從後髮分類(以_分離後的前墜詞)決定 後ろ飾り
+    SPLIT HAIR_TIE,"_", LOCALS
+    TIE_TYPE '= LOCALS:0
+    SELECTCASE TIE_TYPE
+        CASE "一つ結び"
+            TEMP_STR '= "輪ゴム(可)/鈴(可)/細リボン(可)/リボン(可)/さくらんぼ(可)/うさ耳リボン(可)"
+        CASE "おさげ"
+            TEMP_STR '= "輪ゴム(可)/鈴(可)/細リボン(可)/リボン(可)/さくらんぼ(可)/うさ耳リボン(可)"
+        CASE "ポニテ"
+            TEMP_STR '= "輪ゴム(可)/鈴(可)/細リボン(可)/フリル付き大リボン(可)/大リボン(可)/さくらんぼ(可)/うさ耳リボン(可)"
+        CASE "ツインテ"
+            TEMP_STR '= "輪ゴム(可)/鈴(可)/細リボン(可)/小リボン(可)/さくらんぼ(可)/うさ耳リボン(可)"
+    ENDSELECT
+    HAIR_ACC = %MOB_RANDOM_PICK(TEMP_STR, "/")%
+    CALL MOB_SET_MAP_DATA( @"結び_%HAIR_TIE%/後ろ飾り_%TIE_TYPE%_%HAIR_ACC%#ACC" , "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_化け狸(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_体_化け狸(COL_DATA, PALETTE, iID)
+
+    CALL SET_MOB_COMBINATION_基礎_服飾_和風(COL_DATA, PALETTE)
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    
+    IF RAND:100 < 30
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_体_化け狸(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ; 髪色：髪色汎用7～16
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("髮7~16") )
+    ; 瞳色：和風+黄色5～8
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("和風,黃5~8") )
+
+    IF DAY:2 == 2
+        COL_DATA:3 = TOINT( MOB_GET_RANDOM_COLOR("赤5~8") )
+        CALL MOB_SET_MAP_DATA("前飾り_楓", "OVERWRITE")
+    ELSE
+        COL_DATA:3 = TOINT( MOB_GET_RANDOM_COLOR("綠5~8") )
+        CALL MOB_SET_MAP_DATA("前飾り_はっぱ(可)#ACC", "OVERWRITE")
+    ENDIF
+    
+    CALL MOB_SET_MAP_DATA("ケモミミ_狸(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_狸(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_化け狐(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_体_化け狐(COL_DATA, PALETTE, iID)
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    CALL SET_MOB_COMBINATION_基礎_服飾_和風(COL_DATA, PALETTE)
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_化け狐(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+
+    ;髮色 洋風、黑、白
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("洋風,灰2,灰16") )
+	; 瞳色：和風
+    CALL SET_MOB_COMBINATION_基礎_瞳色_和風(COL_DATA, PALETTE)
+    
+    CALL MOB_SET_MAP_DATA("ケモミミ_狐1(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_狐(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_化け猫(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    IF RAND:2 == 0
+        CALL SET_MOB_COMBINATION_体_和風化け猫(COL_DATA, PALETTE, iID)
+        CALL SET_MOB_COMBINATION_基礎_服飾_和風(COL_DATA, PALETTE)
+
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    ELSE
+        CALL SET_MOB_COMBINATION_体_洋風化け猫(COL_DATA, PALETTE, iID)
+        CALL SET_MOB_COMBINATION_基礎_服飾_洋風(COL_DATA, PALETTE)
+        IF RAND:3 == 0
+            CALL MOB_SET_MAP_DATA("靴_なし", "BEST_EFFORT")
+            CALL MOB_SET_MAP_DATA("靴下_なし", "BEST_EFFORT")
+        ENDIF
+    ENDIF
+
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_体_和風化け猫(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    ;髪色：モノクロ、髪色汎用
+    COL_DATA:0 = TOINT(MOB_GET_RANDOM_COLOR("灰2~16,髮1~16"))
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ;瞳色：和風+黄色5～8
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("和風,黃5~8") )
+    
+    IF RAND:100 < 33
+        CALL MOB_SET_MAP_DATA("妖怪耳_妖怪耳", "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA("ケモミミ_猫1(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_猫1(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_洋風化け猫(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    ;髪色：モノクロ、髪色汎用
+    COL_DATA:0 = TOINT(MOB_GET_RANDOM_COLOR("灰2~16,髮1~16"))
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    ;瞳色：和風+黄色5～8
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("洋風瞳,黃5~8") )
+    
+    IF RAND:100 < 33
+        CALL MOB_SET_MAP_DATA("妖怪耳_妖怪耳", "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA("ケモミミ_猫1(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_猫1(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_招き猫(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_招き猫(COL_DATA, PALETTE, iID)
+    
+    ; 前飾り：なし、ヘアピン、花
+    ; 横飾り：和風
+    TEMP_STR '= "前飾り_なし/前飾り_ヘアピン1(可)/前飾り_ヘアピン2(可)/前飾り_ヘアピン3(可)/前飾り_花(可)/前飾り_花二枚(可)"
+    TEMP_STR += "/横飾り_椿/横飾り_カチューシャ(可)/横飾り_大リボン(可)"
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA( "服_招き猫_小判", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("服_組_招き猫（三毛）/服_組_招き猫（白）", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA( @"%MOB_GET_ITEM_首飾り("首輪_赤")%", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("服_手錠_鈴_赤（半袖）", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_招き猫(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ; 髮色 : 白
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("白") )
+	; 瞳色：和風+黄色5～8
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("和風,黃5~8") )
+    
+    CALL MOB_SET_MAP_DATA("ケモミミ_招き猫", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_猫2(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_山犬(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    IF RAND:2 == 0
+        CALL SET_MOB_COMBINATION_体_和風山犬(COL_DATA, PALETTE, iID)
+        CALL SET_MOB_COMBINATION_基礎_服飾_和風(COL_DATA, PALETTE)
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    ELSE
+        CALL SET_MOB_COMBINATION_体_洋風山犬(COL_DATA, PALETTE, iID)
+        CALL SET_MOB_COMBINATION_基礎_服飾_洋風(COL_DATA, PALETTE)
+        IF RAND:3 == 0
+            CALL MOB_SET_MAP_DATA("靴_なし", "BEST_EFFORT")
+            CALL MOB_SET_MAP_DATA("靴下_なし", "BEST_EFFORT")
+        ENDIF
+    ENDIF
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_体_和風山犬(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("灰2~16,髮1~16") )
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("和風瞳,黃5~8") )
+    CALL MOB_SET_MAP_DATA("ケモミミ_犬と狼(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_犬(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_洋風山犬(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("灰2~16,髮1~16") )
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("洋風瞳,黃5~8") )
+    CALL MOB_SET_MAP_DATA("ケモミミ_犬と狼(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_犬(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_狼女(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_山犬(COL_DATA, PALETTE, iID)
+    CALL MOB_SET_MAP_DATA("しっぽ_狼(可)", "FORCE_REPLACE")
+    RETURN
+
+@SET_MOB_COMBINATION_玉兎(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIM TEMP_RAND
+    #DIMS TEMP_STR
+    IF RAND:2 == 0
+        CALL SET_MOB_COMBINATION_体_和風玉兎(COL_DATA, PALETTE, iID)
+        CALL MOB_SET_MAP_DATA( "帽子_組_笠", "FORCE_REPLACE")
+        CALL MOB_SET_MAP_DATA("横飾り_なし", "BEST_EFFORT")
+        CALL SET_MOB_COMBINATION_基礎_服飾_和風(COL_DATA, PALETTE)
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴下_足袋", "BEST_EFFORT")
+    ELSE
+        CALL SET_MOB_COMBINATION_体_洋風玉兎(COL_DATA, PALETTE, iID)
+        TEMP_STR = 丸眼鏡_丸眼鏡/前飾り_ヘアピン1(可)/前飾り_ヘアピン2(可)/前飾り_ヘアピン3(可)/前飾り_花(可)/前飾り_花二枚(可)
+        TEMP_STR += "/横飾り_大リボン(可)"
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+        COL_DATA:4 = TOINT( MOB_GET_RANDOM_COLOR("濃1~3") )
+        IF RAND:2 == 0
+            CALL MOB_SET_MAP_DATA("服_組_玉兎スーツ＆スカート1", "BEST_EFFORT")
+        ELSE
+            CALL MOB_SET_MAP_DATA("服_組_玉兎スーツ＆スカート2", "BEST_EFFORT")
+        ENDIF
+        COL_DATA:3 = TOINT( MOB_GET_RANDOM_COLOR("赤7") )
+        CALL MOB_SET_MAP_DATA( @"%MOB_GET_ITEM_首飾り("組_ネクタイ")%", "BEST_EFFORT")
+        
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒", "/"), "BEST_EFFORT")
+        TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    ENDIF
+    
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_体_和風玉兎(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    COL_DATA:0 = TOINT(MOB_GET_RANDOM_COLOR("濃1~3"))
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風,洋風瞳,赤5~8"))
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    CALL MOB_SET_MAP_DATA("しっぽ_兎", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("ケモミミ_玉兎2", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_洋風玉兎(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    COL_DATA:0 = TOINT(MOB_GET_RANDOM_COLOR("濃1~3"))
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風,洋風瞳,赤5~8"))
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    CALL MOB_SET_MAP_DATA("しっぽ_兎", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("ケモミミ_玉兎1", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_イナバ(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIM TEMP_RAND
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_イナバ(COL_DATA, PALETTE, iID)
+
+    CALL SET_MOB_COMBINATION_基礎_頭飾_和風(COL_DATA, PALETTE)
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    
+    IF RAND:2 == 0
+        CALL MOB_SET_MAP_DATA("服_組_因幡服", "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA("服_組_因幡服（人参あり）", "BEST_EFFORT")
+    ENDIF
+    
+    TEMP_RAND = RAND:3
+    IF TEMP_RAND == 0
+        CALL MOB_SET_MAP_DATA("靴_なし", "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴下_なし", "BEST_EFFORT")
+    ELSEIF TEMP_RAND == 1
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴下_足袋", "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒/靴_ブーツ_茶", "/"), "BEST_EFFORT")
+        TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_体_イナバ(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_髮色_和風(COL_DATA, PALETTE)
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風,赤5~8"))
+    CALL MOB_SET_MAP_DATA("ケモミミ_因幡", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("しっぽ_兎", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_河童(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIM TEMP_RAND
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_河童(COL_DATA, PALETTE, iID)
+
+    COL_DATA:4 = TOINT( MOB_GET_RANDOM_COLOR("水1~8,青1~8,湖1~8") )
+    COL_DATA:3 = COL_DATA:4
+
+    IF RAND:100 < 30
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA("帽子_組_かっぱ帽", "OVERWRITE")
+
+    IF RAND:2 == 0
+        CALL MOB_SET_MAP_DATA("服_組_河童服", "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴_レインブーツ(可)", "BEST_EFFORT")
+        TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA("服_組_スク水", "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴_なし", "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴下_なし", "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_体_河童(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("水1~8,青1~8") )
+    COL_DATA:1 = COL_DATA:0
+    RETURN
+
+@SET_MOB_COMBINATION_山童(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIM TEMP_RAND
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_山童(COL_DATA, PALETTE, iID)
+    COL_DATA:4 = TOINT( MOB_GET_RANDOM_COLOR("綠1~8,草1~8,湖1~8") )
+    COL_DATA:3 = COL_DATA:4
+
+    CALL MOB_SET_MAP_DATA("帽子_組_かっぱ帽", "OVERWRITE")
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+
+    CALL MOB_SET_MAP_DATA("服_組_河童服", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("靴_レインブーツ(可)", "BEST_EFFORT")
+    TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_山童(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("綠1~8,草1~8") )
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("綠1~8,草1~8") )
+    RETURN
+
+@SET_MOB_COMBINATION_白狼天狗(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_体_白狼天狗(COL_DATA, PALETTE, iID)
+    
+    COL_DATA:3 = TOINT( MOB_GET_RANDOM_COLOR("赤7,水7,茄6,灰12") )
+    CALL MOB_SET_MAP_DATA("帽子_頭襟(可)#ACC/横飾り_結袈裟(可)#ACC", "OVERWRITE")
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    
+    CALL MOB_SET_MAP_DATA("服_組_白狼天狗", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("靴_一本下駄_赤", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("靴下_足袋", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_白狼天狗(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ; 髮色:白
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("白") )
+    ; 瞳色: 和風,和風+赤5～8
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風,赤5~8"))
+    CALL MOB_SET_MAP_DATA("しっぽ_狼(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("ケモミミ_犬と狼(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_鴉天狗(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    ; 飾品色（赤7、水7、茄6、黒）
+    COL_DATA:3 = TOINT( MOB_GET_RANDOM_COLOR("赤7,水7,茄6,灰12") )
+    IF RAND:2 == 0
+        ; 天狗服
+        CALL SET_MOB_COMBINATION_体_和風鴉天狗(COL_DATA, PALETTE, iID)
+        ; 主色:不那麼黑的黑色
+        COL_DATA:4 = TOINT( MOB_GET_RANDOM_COLOR("灰13") )
+        CALL MOB_SET_MAP_DATA("帽子_頭襟(可)#ACC/横飾り_結袈裟(可)#ACC", "OVERWRITE")
+        IF RAND:100 < 5
+            CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+        ENDIF
+        CALL MOB_SET_MAP_DATA("服_組_ワイシャツ＆スカート", "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴_一本下駄_赤", "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA("靴下_足袋", "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA( @"%MOB_GET_ITEM_首飾り("蝶ネクタイ/ネクタイ/宝石/チョッカ/スカーフ/リボン")%", "BEST_EFFORT")
+
+    ELSE
+        ; 記者服
+        CALL SET_MOB_COMBINATION_体_洋風鴉天狗(COL_DATA, PALETTE, iID)
+        ; 主色:不那麼黑的黑色
+        COL_DATA:4 = TOINT( MOB_GET_RANDOM_COLOR("灰13") )
+        CALL MOB_SET_MAP_DATA("前飾り_キャスケット", "BEST_EFFORT")
+        IF RAND:100 < 30
+            CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+        ENDIF
+        IF RAND:2 == 0
+            CALL MOB_SET_MAP_DATA("服_組_記者スーツ＆ショートパンツ1", "BEST_EFFORT")
+        ELSE
+            CALL MOB_SET_MAP_DATA("服_組_記者スーツ＆ショートパンツ2", "BEST_EFFORT")
+        ENDIF
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒", "/"), "BEST_EFFORT")
+        TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+        CALL MOB_SET_MAP_DATA( @"%MOB_GET_ITEM_首飾り("組_ネクタイ")%", "BEST_EFFORT")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_体_和風鴉天狗(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ; 髮色:黑
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("黑") )
+    ; 瞳色: 和風,和風+赤5～8
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風,赤5~8"))
+    CALL MOB_SET_MAP_DATA("妖怪耳_妖怪耳", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("翼_鴉", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_洋風鴉天狗(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ; 髮色:黑
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("黑") )
+    ; 瞳色: 和風,和風+赤5～8
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風,赤5~8"))
+    CALL MOB_SET_MAP_DATA("妖怪耳_妖怪耳", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("翼_なし", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_鬼(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIM TEMP_RAND
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_鬼(COL_DATA, PALETTE, iID)
+    ; 鬼的手錠
+    CALL MOB_SET_MAP_DATA("服_手錠_手錠", "BEST_EFFORT")
+
+    TEMP_STR = 横飾り_なし/横飾り_椿/横飾り_カチューシャ(可)/横飾り_大リボン(可)
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("丸眼鏡_なし", "BEST_EFFORT")
+
+    TEMP_RAND = RAND:3
+    IF TEMP_RAND == 0
+        CALL MOB_SET_MAP_DATA("服_組_鬼の浴衣", "BEST_EFFORT")
+    ELSEIF TEMP_RAND == 1
+        CALL MOB_SET_MAP_DATA("服_組_鬼のシャツ+スカート", "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("服_組_袴1/服_組_袴2", "/"), "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_鬼(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    #DIMS BUST_STR
+    CALL SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    
+    ; 決定胸部大小字串
+    IF iID == RANDOM_CHARANUM
+        SELECTCASE TALENT:iID:バストサイズ
+            CASE -2
+                BUST_STR = 平
+            CASE -1
+                BUST_STR = 貧
+            CASE  0
+                BUST_STR = 並
+            CASE  1
+                BUST_STR = 巨
+            CASE  2
+                BUST_STR = 爆
+        ENDSELECT
+    ELSE
+        BUST_STR = %MOB_RANDOM_PICK("平/貧/並/巨/爆", "/")%
+    ENDIF
+
+    ; 肌色機率是褐色
+    IF RAND:2 == 0
+        CALL MOB_SET_MAP_DATA("体_褐色_" + BUST_STR, "BEST_EFFORT")
+    ENDIF
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ; 瞳色 : 和風+赤5～8+黄色5～8
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("和風,赤5~8,黃5~8") )
+    
+    IF RAND:2 == 0
+        ; 獨角鬼
+        ; 鎖定顏色 髪汎用＋赤5～8+水5～8
+        LOCALS = %MOB_GET_RANDOM_COLOR("髮1~16,赤5~8,水5~8")%
+        CALL MOB_SET_MAP_DATA("前飾り_鬼一本角(可)#" + LOCALS, "OVERWRITE")
+        TEMP_STR = 真ん中分け(可)/真ん中分け2(可)/粗め(可)/短い(可)
+        TEMP_STR = 前髪_%REPLACE(TEMP_STR, "/", "/前髪_")%
+        CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "FORCE_REPLACE")
+        ; TODO: 有指定只能用橫飾，我想想
+    ELSE
+        ; 兩角鬼
+        LOCALS = %MOB_GET_RANDOM_COLOR("髮1~16,赤5~8,水5~8")%
+        IF RAND:2 == 0
+            CALL MOB_SET_MAP_DATA("ケモミミ_鬼二本角A(可)#" + LOCALS, "OVERWRITE")
+        ELSE
+            CALL MOB_SET_MAP_DATA("ケモミミ_鬼二本角B(可)#" + LOCALS, "OVERWRITE")
+        ENDIF
+        CALL SET_MOB_COMBINATION_基礎_頭飾_和風(COL_DATA, PALETTE)
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_幽霊(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_体_幽霊(COL_DATA, PALETTE, iID)
+
+    CALL MOB_SET_MAP_DATA("帽子_天冠", "FORCE_REPLACE")
+    
+    CALL MOB_SET_MAP_DATA("服_組_肌濡絆", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_幽霊(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    #DIMS BUST_STR
+    ; 髪色：白、黑
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("黑,白") )
+	; 瞳色：和風+赤5～8
+    COL_DATA:1 = TOINT(MOB_GET_RANDOM_COLOR("和風,赤5~8"))
+    
+    CALL SET_MOB_COMBINATION_基礎_五官隨機(COL_DATA, PALETTE)
+    
+    ; 決定胸部大小字串
+    IF iID == RANDOM_CHARANUM
+        SELECTCASE TALENT:iID:バストサイズ
+            CASE -2
+                BUST_STR = 平
+            CASE -1
+                BUST_STR = 貧
+            CASE  0
+                BUST_STR = 並
+            CASE  1
+                BUST_STR = 巨
+            CASE  2
+                BUST_STR = 爆
+        ENDSELECT
+    ELSE
+        BUST_STR = %MOB_RANDOM_PICK("平/貧/並/巨/爆", "/")%
+    ENDIF
+    CALL MOB_SET_MAP_DATA("体_色薄い_" + BUST_STR, "BEST_EFFORT")
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+
+    IF RAND:100 < 60
+        TEMP_STR = ぱっつん(可)/ぱっつん片目(可)/ぼわぼわ(可)/ぼわぼわ片目(可)/真ん中長め(可)
+        TEMP_STR = 目隠れ前髪_%REPLACE(TEMP_STR, "/", "/目隠れ前髪_")%
+        CALL MOB_SET_MAP_DATA( @"%MOB_RANDOM_PICK(TEMP_STR, "/")%/前髪_なし" , "FORCE_REPLACE")
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_怨霊(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_怨霊(COL_DATA, PALETTE, iID)
+    CALL MOB_SET_MAP_DATA("帽子_天冠", "FORCE_REPLACE")
+    
+    CALL MOB_SET_MAP_DATA("服_組_肌濡絆透明75％", "BEST_EFFORT")
+
+    ; 怨靈的手錠
+    CALL MOB_SET_MAP_DATA("服_手錠_手錠", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("服_手錠_前_手錠_着物用_前", "BEST_EFFORT")
+    
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_怨霊(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    #DIMS BUST_STR
+    ; 髪色：白、黒
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("黑,白") )
+	; 瞳色：赤5～8
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("赤5~8") )
+
+    CALL SET_MOB_COMBINATION_目_ハイライトなし(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_基礎_五官隨機(COL_DATA, PALETTE)
+    
+    ; 決定胸部大小字串
+    IF iID == RANDOM_CHARANUM
+        SELECTCASE TALENT:iID:バストサイズ
+            CASE -2
+                BUST_STR = 平
+            CASE -1
+                BUST_STR = 貧
+            CASE  0
+                BUST_STR = 並
+            CASE  1
+                BUST_STR = 巨
+            CASE  2
+                BUST_STR = 爆
+        ENDSELECT
+    ELSE
+        BUST_STR = %MOB_RANDOM_PICK("平/貧/並/巨/爆", "/")%
+    ENDIF
+    CALL MOB_SET_MAP_DATA("体_色薄い_" + BUST_STR, "BEST_EFFORT")
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+
+    IF RAND:100 < 60
+        TEMP_STR = ぱっつん(可)/ぱっつん片目(可)/ぼわぼわ(可)/ぼわぼわ片目(可)/真ん中長め(可)
+        TEMP_STR = 目隠れ前髪_%REPLACE(TEMP_STR, "/", "/目隠れ前髪_")%
+        CALL MOB_SET_MAP_DATA( @"%MOB_RANDOM_PICK(TEMP_STR, "/")%/前髪_なし" , "FORCE_REPLACE")
+    ENDIF
+    ;禁止結び、後ろ飾り
+    CALL MOB_SET_MAP_DATA("結び_なし", "FORCE_REPLACE")
+    CALL MOB_SET_MAP_DATA("後ろ飾り_なし", "FORCE_REPLACE")
+
+    IF RAND:100 < 33
+        CALL MOB_SET_MAP_DATA("妖怪耳_妖怪耳", "BEST_EFFORT")
+    ENDIF
+
+    CALL MOB_SET_MAP_DATA("目_三白眼1(可)", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("顔色_青ざめ(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_山姥(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_山姥(COL_DATA, PALETTE, iID)
+
+    TEMP_STR = 前飾り_ヘアピン1(可)/前飾り_ヘアピン2(可)/前飾り_ヘアピン3(可)/前飾り_花(可)/前飾り_花二枚(可)
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("横飾り_なし", "BEST_EFFORT")
+
+    IF RAND:2 == 0
+        CALL MOB_SET_MAP_DATA("服_組_山姥服", "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA("服_組_山姥服（腹巻あり）", "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_なし/靴_下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴下_なし/靴下_足袋", "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_山姥(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    ; 髮色: モノクロ
+    COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("灰2~16") )
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_瞳色_和風(COL_DATA, PALETTE)
+    RETURN
+
+@SET_MOB_COMBINATION_妖精(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_妖精(COL_DATA, PALETTE, iID)
+
+    TEMP_STR = 帽子_なし/帽子_組_ハット/帽子_組_ZUN帽/前飾り_ヘアピン1(可)/前飾り_ヘアピン2(可)/前飾り_ヘアピン3(可)/前飾り_花(可)/前飾り_花二枚(可)
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    TEMP_STR = 横飾り_なし/横飾り_ロリッタ(可)/横飾り_カチューシャ(可)/横飾り_大リボン(可)/横飾り_椿
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    
+    CALL SET_MOB_COMBINATION_服_洋服(COL_DATA, PALETTE)
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒/靴_ブーツ_茶", "/"), "BEST_EFFORT")
+    TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_妖精(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIM TEMP_RAND
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    TEMP_RAND = RAND:3
+    IF TEMP_RAND == 0
+        COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("濃1~8") )
+    ELSEIF TEMP_RAND == 1
+        CALL SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    ELSE
+        CALL SET_MOB_COMBINATION_基礎_髮色_和風(COL_DATA, PALETTE)
+    ENDIF
+    
+    IF RAND:2 == 0
+        CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    ELSE
+        CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ENDIF
+    
+    IF RAND:2 == 0
+        COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("濃1~8") )
+    ELSE
+        CALL SET_MOB_COMBINATION_基礎_瞳色_洋風(COL_DATA, PALETTE)
+    ENDIF
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("翼_月/翼_蝶/翼_虫", "/"), "BEST_EFFORT")
+    
+    RETURN
+
+@SET_MOB_COMBINATION_春告精(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_春告精(COL_DATA, PALETTE, iID)
+    
+    IF RAND:2 == 0
+        CALL SET_MOB_COMBINATION_服_春告精(COL_DATA, PALETTE)
+    ELSE
+        CALL SET_MOB_COMBINATION_服_黒春告精(COL_DATA, PALETTE)
+    ENDIF
+    CALL MOB_SET_MAP_DATA("横飾り_なし", "BEST_EFFORT")
+    
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒/靴_ブーツ_茶", "/"), "BEST_EFFORT")
+    TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("翼_月/翼_蝶/翼_虫", "/"), "BEST_EFFORT")
+    
+    RETURN
+
+@SET_MOB_COMBINATION_体_春告精(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    IF RAND:2 == 0
+        COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("濃1~8") )
+    ELSE
+        CALL SET_MOB_COMBINATION_基礎_瞳色_洋風(COL_DATA, PALETTE)
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_メイド妖精(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_メイド妖精(COL_DATA, PALETTE, iID)
+    
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("帽子_ZUN帽/横飾り_メイド", "/"), "OVERWRITE")
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA( "服_メイド服_体型", "BEST_EFFORT")
+    ; 特殊規則: 強制綁頭髮的髮帶不顯示
+    CALL MOB_SET_MAP_DATA( "後ろ飾り_なし", "OVERWRITE")
+
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒/靴_ブーツ_茶", "/"), "BEST_EFFORT")
+    TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("翼_月/翼_蝶/翼_虫", "/"), "BEST_EFFORT")
+    
+    RETURN
+
+@SET_MOB_COMBINATION_体_メイド妖精(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("濃1~8, 洋風") )
+    RETURN
+
+@SET_MOB_COMBINATION_ゾンビフェアリー(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_ゾンビフェアリー(COL_DATA, PALETTE, iID)
+    
+    IF RAND:100 < 60
+        TEMP_STR = ぱっつん(可)/ぱっつん片目(可)/ぼわぼわ(可)/ぼわぼわ片目(可)/真ん中長め(可)
+        TEMP_STR = 目隠れ前髪_%REPLACE(TEMP_STR, "/", "/目隠れ前髪_")%
+        CALL MOB_SET_MAP_DATA( @"%MOB_RANDOM_PICK(TEMP_STR, "/")%/前髪_なし" , "ALL_OR_NOTHING")
+    ENDIF
+    
+    TEMP_STR '= "帽子_なし/帽子_ハット(可)/帽子_ZUN帽/前飾り_ヘアピン1(可)/前飾り_ヘアピン2(可)/前飾り_ヘアピン3(可)/前飾り_花(可)/前飾り_花二枚(可)"
+    TEMP_STR += "/横飾り_なし/横飾り_ロリッタ(可)/横飾り_カチューシャ(可)/横飾り_大リボン(可)"
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+    
+    ; 衣服：洋服（上半身2）（色相環7、8）
+    COL_DATA:4 = TOINT( MOB_GET_RANDOM_COLOR("濃7~8") )
+    CALL SET_MOB_COMBINATION_服_洋服(COL_DATA, PALETTE)
+    CALL MOB_SET_MAP_DATA( @"%MOB_GET_ITEM_首飾り("チョッカ")%", "BEST_EFFORT")
+    
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒", "/"), "BEST_EFFORT")
+    TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白/靴下_ゴッシク風リボン
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("翼_月/翼_蝶/翼_虫", "/"), "BEST_EFFORT")
+    
+    RETURN
+
+@SET_MOB_COMBINATION_体_ゾンビフェアリー(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    #DIMS BUST_STR
+
+    ; 決定胸部大小字串
+    IF iID == RANDOM_CHARANUM
+        SELECTCASE TALENT:iID:バストサイズ
+            CASE -2
+                BUST_STR = 平
+            CASE -1
+                BUST_STR = 貧
+            CASE  0
+                BUST_STR = 並
+            CASE  1
+                BUST_STR = 巨
+            CASE  2
+                BUST_STR = 爆
+        ENDSELECT
+    ELSE
+        BUST_STR = %MOB_RANDOM_PICK("平/貧/並/巨/爆", "/")%
+    ENDIF
+
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    IF RAND:2 == 0
+        COL_DATA:0 = TOINT( MOB_GET_RANDOM_COLOR("濃1~8") )
+    ELSE
+        CALL SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    ENDIF
+    
+    CALL SET_MOB_COMBINATION_目_ハイライトなし(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_基礎_五官隨機(COL_DATA, PALETTE)
+    COL_DATA:1 = TOINT( MOB_GET_RANDOM_COLOR("濃1~8,洋風") )
+
+    TEMP_STR = 色薄い_平/色薄い_貧/色薄い_並/色薄い_巨/色薄い_爆
+    TEMP_STR = 体_%REPLACE(TEMP_STR, "/", "/体_")%
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("顔色_青ざめ(可)", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_魔法使い(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_魔法使い(COL_DATA, PALETTE, iID)
+
+    IF RAND:100 < 60
+        TEMP_STR = ぱっつん(可)/ぱっつん片目(可)/ぼわぼわ(可)/ぼわぼわ片目(可)/真ん中長め(可)
+        TEMP_STR = 目隠れ前髪_%REPLACE(TEMP_STR, "/", "/目隠れ前髪_")%
+        CALL MOB_SET_MAP_DATA( @"%MOB_RANDOM_PICK(TEMP_STR, "/")%/前髪_なし" , "ALL_OR_NOTHING")
+    ENDIF
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("帽子_組_素朴な魔女帽/帽子_組_フリル付き魔女帽", "/"), "BEST_EFFORT")
+
+    IF RAND:100 < 30
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+
+    CALL SET_MOB_COMBINATION_服_洋服(COL_DATA, PALETTE)
+    CALL MOB_SET_MAP_DATA( @"%MOB_GET_ITEM_首飾り("ジャボ/スカーフ/リボン/蝶ネクタイ/宝石/チョッカ")%", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_ローファー_茶/靴_フォーマル_黒/靴_ブーツ_茶", "/"), "BEST_EFFORT")
+    TEMP_STR = 靴下_タイツ_白/靴下_ニーソ_白/靴下_靴下_白
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK(TEMP_STR, "/"), "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_魔法使い(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_髮色_洋風(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_基礎_瞳色_洋風(COL_DATA, PALETTE)
+    RETURN
+
+@SET_MOB_COMBINATION_バイト巫女(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_バイト巫女(COL_DATA, PALETTE, iID)
+
+    CALL SET_MOB_COMBINATION_基礎_頭飾_和風(COL_DATA, PALETTE)
+    IF RAND:100 < 5
+        CALL MOB_SET_MAP_DATA("丸眼鏡_丸眼鏡", "BEST_EFFORT")
+    ENDIF
+
+    IF RAND:2 == 0
+        CALL MOB_SET_MAP_DATA("服_組_赤巫女", "BEST_EFFORT")
+    ELSE
+        CALL MOB_SET_MAP_DATA("服_組_青巫女", "BEST_EFFORT")
+    ENDIF
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("靴_下駄_赤/靴_二枚下駄_赤/靴_草履", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("靴下_足袋", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_バイト巫女(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_髮色_和風(COL_DATA, PALETTE)
+    CALL SET_MOB_COMBINATION_基礎_瞳色_和風(COL_DATA, PALETTE)
+    RETURN
+
+@SET_MOB_COMBINATION_人妻(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    IF RAND:2 == 0
+        CALL SET_MOB_COMBINATION_和風(COL_DATA, PALETTE, iID)
+    ELSE
+        CALL SET_MOB_COMBINATION_洋風(COL_DATA, PALETTE, iID)
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_町娘(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    CALL SET_MOB_COMBINATION_人妻(COL_DATA, PALETTE, iID)
+    RETURN
+
+@SET_MOB_COMBINATION_泡姫(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    #DIM TEMP_RAND
+    #DIMS TEMP_STR
+    CALL SET_MOB_COMBINATION_体_泡姫(COL_DATA, PALETTE, iID)
+    CALL SET_MOB_COMBINATION_基礎_頭飾_和風(COL_DATA, PALETTE)
+    
+    CALL MOB_SET_MAP_DATA(MOB_RANDOM_PICK("服_組_バスタオル/服_組_下着/服_組_ビキニ", "/"), "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("靴_なし", "BEST_EFFORT")
+    CALL MOB_SET_MAP_DATA("靴下_なし", "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_体_泡姫(COL_DATA, PALETTE, iID)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIM iID
+    IF RAND:2 == 0
+        CALL SET_MOB_COMBINATION_基礎_体_和風(COL_DATA, PALETTE, iID)
+    ELSE
+        CALL SET_MOB_COMBINATION_基礎_体_洋風(COL_DATA, PALETTE, iID)
+    ENDIF
+    RETURN
+
+@SET_MOB_COMBINATION_服_洋服(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    ; 有個明顯的問題是 沒定義 顏色，先強行 #THEME
+
+    ; 洋服_右袖_右長袖黒フリル_平(可), 洋服_右袖_右長袖白フリル_平(可), 洋服_右袖_右長袖シンプル_平(可)
+    ; 洋服_右袖_右半袖1_平(可), 2, 
+    ; 洋服_右袖_右半袖1白_平,
+    ; 洋服_スカート_スカート白フリル_スカート1(可), 2, 3,
+    ; 洋服_スカート_スカート黒フリル_スカート1(可), 2, 3,
+    ; 洋服_スカート_スカート4(可), 洋服_スカート_スカート5(可),
+    ; 服_洋服_上半身_上半身1_巨(可), 2,3,4
+    ; 洋服_左袖_左長袖黒フリル(可), 洋服_左袖_左長袖白フリル(可), 
+    ; 洋服_左袖_左半袖1(可), 2, 洋服_左袖_左半袖1白, 洋服_左袖_左長袖シンプル(可), 
+
+    ; 處理其他分件
+    SELECTCASE RAND:6
+        CASE 0, 1
+            ; 白フリル, 白半袖
+            IF RAND:2 == 0
+            CALL MOB_SET_MAP_DATA("服_洋服_右袖_右長袖白フリル_体型(可)#THEME", "BEST_EFFORT")
+            CALL MOB_SET_MAP_DATA("服_洋服_左袖_左長袖白フリル(可)#THEME", "BEST_EFFORT")
+            ELSE
+            CALL MOB_SET_MAP_DATA("服_洋服_右袖_右半袖1白_体型", "BEST_EFFORT")
+            CALL MOB_SET_MAP_DATA("服_洋服_左袖_左半袖1白", "BEST_EFFORT")
+            ENDIF
+            TEMP_STR '= @"服_洋服_スカート_スカート白フリル_スカート%TOSTR( (RAND:3) +1 )%(可)#THEME"
+            CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+        CASE 2
+            ; 黒フリル
+            CALL MOB_SET_MAP_DATA("服_洋服_右袖_右長袖黒フリル_体型(可)#THEME", "BEST_EFFORT")
+            CALL MOB_SET_MAP_DATA("服_洋服_左袖_左長袖黒フリル(可)#THEME", "BEST_EFFORT")
+            TEMP_STR '= @"服_洋服_スカート_スカート黒フリル_スカート%TOSTR( (RAND:3) +1 )%(可)#THEME"
+            CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+        CASEELSE
+            ; シンプル
+            IF RAND:3 == 0
+                CALL MOB_SET_MAP_DATA("服_洋服_右袖_右長袖シンプル_体型(可)#THEME", "BEST_EFFORT")
+                CALL MOB_SET_MAP_DATA("服_洋服_左袖_左長袖シンプル(可)#THEME", "BEST_EFFORT")
+            ELSEIF RAND:2 == 0
+                CALL MOB_SET_MAP_DATA("服_洋服_右袖_右半袖1_体型(可)#THEME", "BEST_EFFORT")
+                CALL MOB_SET_MAP_DATA("服_洋服_左袖_左半袖1(可)#THEME", "BEST_EFFORT")
+            ELSE
+                CALL MOB_SET_MAP_DATA("服_洋服_右袖_右半袖2_体型(可)#THEME", "BEST_EFFORT")
+                CALL MOB_SET_MAP_DATA("服_洋服_左袖_左半袖2(可)#THEME", "BEST_EFFORT")
+            ENDIF
+            TEMP_STR '= @"服_洋服_スカート_スカート%TOSTR( (RAND:2) + 4)%(可)#THEME"
+            CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+    ENDSELECT
+    ; 處理上半身
+    TEMP_STR '= @"服_洋服_上半身_上半身%TOSTR( (RAND:4) +1 )%_体型(可)#THEME"
+    CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+
+
+@SET_MOB_COMBINATION_服_春告精(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+; 春告精_右袖_右長袖フリル
+; 春告精_右袖_右長袖
+; 春告精_右袖_右半袖
+; 春告精_スカート_スカート1, 1~5
+; 春告精_上半身_上半身1_体型, 1~3
+; 春告精_左袖_左長袖フリル
+; 春告精_左袖_左半袖
+; 春告精_左袖_左長袖
+    SELECTCASE RAND:3
+        CASE 0
+            ; 長袖フリル
+            CALL MOB_SET_MAP_DATA("服_春告精_右袖_右長袖フリル/服_春告精_左袖_左長袖フリル", "BEST_EFFORT")
+        CASE 1
+            ; 長袖
+            CALL MOB_SET_MAP_DATA("服_春告精_右袖_右長袖/服_春告精_左袖_左長袖", "BEST_EFFORT")
+        CASEELSE
+            ; 半袖
+            CALL MOB_SET_MAP_DATA("服_春告精_右袖_右半袖/服_春告精_左袖_左長袖", "BEST_EFFORT")
+    ENDSELECT
+    CALL MOB_SET_MAP_DATA("帽子_春告精の帽子", "OVERWRITE")
+    ; スカート
+    TEMP_STR '= @"服_春告精_スカート_スカート%TOSTR( (RAND:5) + 1)%"
+    CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+    ; 處理上半身
+    TEMP_STR '= @"服_春告精_上半身_上半身%TOSTR( (RAND:3) +1 )%_体型"
+    CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+    RETURN
+
+@SET_MOB_COMBINATION_服_黒春告精(COL_DATA, PALETTE)
+    #DIM REF COL_DATA
+    #DIM REF PALETTE
+    #DIMS TEMP_STR
+    SELECTCASE RAND:3
+        CASE 0
+            ; 長袖フリル
+            CALL MOB_SET_MAP_DATA("服_黒春告精_右袖_右長袖フリル/服_黒春告精_左袖_左長袖フリル", "BEST_EFFORT")
+        CASE 1
+            ; 長袖
+            CALL MOB_SET_MAP_DATA("服_黒春告精_右袖_右長袖/服_黒春告精_左袖_左長袖", "BEST_EFFORT")
+        CASEELSE
+            ; 半袖
+            CALL MOB_SET_MAP_DATA("服_黒春告精_右袖_右半袖/服_黒春告精_左袖_左長袖", "BEST_EFFORT")
+    ENDSELECT
+    CALL MOB_SET_MAP_DATA("帽子_黒い春告精の帽子", "OVERWRITE")
+    ; スカート
+    TEMP_STR '= @"服_黒春告精_スカート_スカート%TOSTR( (RAND:5) + 1)%"
+    CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+    ; 處理上半身
+    TEMP_STR '= @"服_黒春告精_上半身_上半身%TOSTR( (RAND:3) +1 )%_体型"
+    CALL MOB_SET_MAP_DATA( TEMP_STR , "BEST_EFFORT")
+    RETURN

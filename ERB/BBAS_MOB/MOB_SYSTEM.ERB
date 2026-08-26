@@ -1,0 +1,669 @@
+@MOB_SYSTEM
+    #DIM L_FEED
+    #DIMS SELECTED_CAT
+    ; Max 50 categories
+    #DIMS SELECTED_ITEMS, 50
+    #DIMS CAT_LIST, 50
+    #DIM CAT_COUNT
+    #DIMS ITEM_LIST, 500
+    #DIM ITEM_COUNT
+    #DIMS PREV_LAYER_STR
+    #DIM COLORED_SPRITE_GID
+    #DIM FIRST_DRAW
+    #DIM CURRENT_TAB
+    #DIM IDX
+    #DIM CAT_IDX
+    #DIM ITEM_IDX
+    #DIM TEMP_IDX
+    #DIMS TEMP_ARR, 500
+    #DIM TEMP_CNT
+    #DIMS TEMP_STR
+
+    #DIMS SELECTED_COLORS_STR
+    #DIMS LAST_SELECTED_ITEM
+    ; Palette Logic
+    #DIM COLOR_PALETTE, 128
+
+    ; New Variables for Filtering
+    #DIMS FULL_ITEM_LIST, 500
+    #DIM FULL_ITEM_COUNT
+    #DIMS CURRENT_BODY_TYPE
+    #DIMS CURRENT_BODY_ITEM
+    #DIM BODY_CAT_IDX
+    #DIMS REF_BASE
+    #DIMS REF_TYPE
+    #DIMS TARGET_ITEM
+    #DIMS TARGET_BASE
+    #DIMS NEW_SELECTED_STR
+    #DIMS TEMP_ITEM
+
+    #DIM FACE_RECT,4
+    #DIM STAND_RECT,4
+
+    ; 種族按鈕列表
+    #DIMS RACE_LIST_ARR, 50
+    #DIM RACE_COUNT
+    #DIM RACE_IDX
+
+    ; Initialization
+    IF !FIRST_DRAW
+        ; Retrieve Category List
+        SPLIT MOB_GET_CATEGORY_LIST(), ",", CAT_LIST
+        CAT_COUNT = RESULT
+        
+        ; Variable Initialization
+        VARSET SELECTED_ITEMS
+        CURRENT_TAB = 0
+        SELECTED_COLORS_STR = 
+        LAST_SELECTED_ITEM = 
+        BODY_CAT_IDX = -1
+
+        ; create map
+        CALL MOB_CREATE_MAP()
+        
+        ; Initialize Palette
+        CALL MOB_COLOR_INIT(COLOR_PALETTE)
+        
+        ; Set Default Selections (First item of each) AND Find "体" tab
+        FOR CAT_IDX, 0, CAT_COUNT
+            ; Default Tab "体"
+            IF CAT_LIST:CAT_IDX == "体"
+                CURRENT_TAB = CAT_IDX
+                BODY_CAT_IDX = CAT_IDX
+            ENDIF
+            
+            ; Default Item Selection
+            SPLIT MOB_GET_ITEM_LIST(CAT_LIST:CAT_IDX), "/", ITEM_LIST
+            IF RESULT > 0
+                SELECTED_ITEMS:CAT_IDX = %ITEM_LIST:0%
+            ENDIF
+        NEXT
+        
+        ; Initial Body Type
+        IF BODY_CAT_IDX != -1
+            CURRENT_BODY_ITEM = %SELECTED_ITEMS:BODY_CAT_IDX%
+            CURRENT_BODY_TYPE = %MOB_GET_BODY_TYPE_FROM_CAT(CURRENT_BODY_ITEM)%
+        ENDIF
+
+        COLORED_SPRITE_GID = 1
+
+        ; 汎用モブ子_顏繪區域
+        FACE_RECT:0 = SPRITEPOSX(@"汎用モブ子_顏繪區域_顏繪區域")
+        FACE_RECT:1 = SPRITEPOSY(@"汎用モブ子_顏繪區域_顏繪區域")
+        FACE_RECT:2 = SPRITEWIDTH(@"汎用モブ子_顏繪區域_顏繪區域")
+        FACE_RECT:3 = SPRITEHEIGHT(@"汎用モブ子_顏繪區域_顏繪區域")
+
+        ; 汎用モブ子_立繪區域
+        STAND_RECT:0 = SPRITEPOSX(@"汎用モブ子_立繪區域_立繪區域")
+        STAND_RECT:1 = SPRITEPOSY(@"汎用モブ子_立繪區域_立繪區域")
+        STAND_RECT:2 = SPRITEWIDTH(@"汎用モブ子_立繪區域_立繪區域")
+        STAND_RECT:3 = SPRITEHEIGHT(@"汎用モブ子_立繪區域_立繪區域")
+
+        FIRST_DRAW = 1
+    ENDIF
+
+    $MAIN_LOOP
+    ; Redraw
+    CLEARLINE LINECOUNT
+
+    ; -----------------------------------------------------------------------------
+    ; Logic: Refresh Body Type & Auto-Switch Clothes
+    ; -----------------------------------------------------------------------------
+    ; Logic: Refresh Body Type & Auto-Switch Clothes
+    ; (Removed legacy body type sync, now driven by CURRENT_BODY_TYPE)
+
+
+    FOR CAT_IDX, 0, CAT_COUNT
+        ; --- 修正：如果該分類目前沒有選中任何東西，或是選中了「無」，則不執行自動體型匹配 ---
+        ; 這樣可以避免隨機生成時已經清空的項目被系統 Fallback 邏輯自動補回。
+        IF SELECTED_ITEMS:CAT_IDX == "" || SELECTED_ITEMS:CAT_IDX == "なし"
+            CONTINUE
+        ENDIF
+
+        ; Check if selected items match current body type
+        ; Generalize for ALL categories
+        SPLIT SELECTED_ITEMS:CAT_IDX, "/", TEMP_ARR
+        TEMP_CNT = RESULT
+        NEW_SELECTED_STR = 
+        
+        IF TEMP_CNT > 0
+            ; We need the full list to find best matches
+            SPLIT MOB_GET_ITEM_LIST(CAT_LIST:CAT_IDX), "/", FULL_ITEM_LIST
+            FULL_ITEM_COUNT = RESULT
+            
+            FOR TEMP_IDX, 0, TEMP_CNT
+                TEMP_ITEM = %TEMP_ARR:TEMP_IDX%
+                
+                ; Parse current item
+                CALL MOB_PARSE_ITEM_INFO(TEMP_ITEM, REF_BASE, REF_TYPE)
+                
+                ; Find Best Match for NEW Body Type
+                CALL MOB_GET_BEST_MATCH(REF_BASE, CURRENT_BODY_TYPE, FULL_ITEM_LIST, FULL_ITEM_COUNT)
+                TARGET_ITEM = %RESULTS%
+                
+                ; Append to new string
+                IF NEW_SELECTED_STR != ""
+                    NEW_SELECTED_STR += "/"
+                ENDIF
+                NEW_SELECTED_STR += TARGET_ITEM
+                
+                ; If we changed item, update color mapping if needed? 
+                ; (Assuming color is mapped by item name)
+                IF TARGET_ITEM != TEMP_ITEM
+                    ; Transfer color logic
+                    LOCAL:99 = MOB_COLOR_GET(SELECTED_COLORS_STR, TEMP_ITEM)
+                    IF LOCAL:99 != 0xFFFFFF
+                        SELECTED_COLORS_STR = %MOB_COLOR_SET(SELECTED_COLORS_STR, TARGET_ITEM, LOCAL:99)%
+                    ENDIF
+                    ; Update Last Selected if it was this one
+                    IF LAST_SELECTED_ITEM == TEMP_ITEM
+                        LAST_SELECTED_ITEM = %TARGET_ITEM%
+                    ENDIF
+                ENDIF
+            NEXT
+            SELECTED_ITEMS:CAT_IDX = %NEW_SELECTED_STR%
+        ENDIF
+    NEXT
+
+    DRAWLINE
+    PRINTL 【汎用モブ子作成システム】
+    DRAWLINE
+
+    ; -----------------------------------------------------------------------------
+    ; Tab Display (First Line)
+    ; -----------------------------------------------------------------------------
+    FOR CAT_IDX, 0, CAT_COUNT
+        IF CAT_IDX == CURRENT_TAB
+            SETCOLOR 0x00FF00
+        ENDIF
+        PRINTBUTTON @"[%CAT_LIST:CAT_IDX%]", 70000 + CAT_IDX
+        RESETCOLOR
+        PRINT  
+    NEXT
+    PRINTL 
+
+    ; -----------------------------------------------------------------------------
+    ; Item Display (Second Line onwards) - Display items for CURRENT_TAB
+    ; -----------------------------------------------------------------------------
+    PRINTBUTTON "[選択解除]", 60000 + CURRENT_TAB
+    PRINTL 
+
+    ; -----------------------------------------------------------------------------
+    ; Body Size Display
+    ; -----------------------------------------------------------------------------
+    PRINTFORM 體型選擇: 
+    FOR LOCAL, 0, 5
+        IF LOCAL == 0
+            LOCALS = 爆
+        ELSEIF LOCAL == 1
+            LOCALS = 巨
+        ELSEIF LOCAL == 2
+            LOCALS = 並
+        ELSEIF LOCAL == 3
+            LOCALS = 貧
+        ELSEIF LOCAL == 4
+            LOCALS = 平
+        ENDIF
+        
+        IF CURRENT_BODY_TYPE == LOCALS
+            SETCOLOR 0x00FF00
+        ELSE
+            RESETCOLOR
+        ENDIF
+        
+        PRINTBUTTON @"[%LOCALS%]", 90000 + LOCAL
+        PRINT  
+        RESETCOLOR
+    NEXT
+    PRINTL 
+
+    ; Get Raw List
+    SPLIT MOB_GET_ITEM_LIST(CAT_LIST:CURRENT_TAB), "/", FULL_ITEM_LIST
+    FULL_ITEM_COUNT = RESULT
+
+    ; Build Display List
+    VARSET ITEM_LIST
+    ITEM_COUNT = 0
+
+    IF 1
+        ; Filter Logic (Generalized)
+        FOR ITEM_IDX, 0, FULL_ITEM_COUNT
+            CALL MOB_PARSE_ITEM_INFO(FULL_ITEM_LIST:ITEM_IDX, REF_BASE, REF_TYPE)
+            ; Add unique BaseName
+            IF FINDELEMENT(ITEM_LIST, REF_BASE, 0, ITEM_COUNT, 1) == -1
+                ITEM_LIST:ITEM_COUNT = %REF_BASE%
+                ITEM_COUNT ++
+            ENDIF
+        NEXT
+    ENDIF
+
+    FOR ITEM_IDX, 0, ITEM_COUNT
+    ; This is BaseName for "服", FullName otherwise
+        LOCALS:10 = %ITEM_LIST:ITEM_IDX% 
+        
+        ; Check selection status
+        LOCAL:99 = 0
+        LOCAL:10 = 0x606060
+        
+        IF 1
+            ; Check if any selected item matches this BaseName (Generalized)
+            SPLIT SELECTED_ITEMS:CURRENT_TAB, "/", TEMP_ARR
+            TEMP_CNT = RESULT
+            FOR TEMP_IDX, 0, TEMP_CNT
+                CALL MOB_PARSE_ITEM_INFO(TEMP_ARR:TEMP_IDX, REF_BASE, REF_TYPE)
+                IF REF_BASE == LOCALS:10
+                    LOCAL:99 = 1
+                    ; Get color of the ACTUAL selected item
+                    LOCAL:10 = MOB_COLOR_GET(SELECTED_COLORS_STR, TEMP_ARR:TEMP_IDX)
+                    BREAK
+                ENDIF
+            NEXT
+        ENDIF
+        
+        IF LOCAL:99
+            SETCOLOR LOCAL:10
+        ELSE
+            ; Dark Gray for unselected
+            SETCOLOR 0x606060
+        ENDIF
+        
+        ; Button ID: 10000 + (Category * 1000) + Item (Display Index)
+        PRINTBUTTON @"[%LOCALS:10%]", 10000 + (CURRENT_TAB * 1000) + ITEM_IDX
+        
+        RESETCOLOR
+        PRINT  
+    NEXT
+    PRINTL 
+    PRINTL 
+
+    DRAWLINE
+    ; -----------------------------------------------------------------------------
+    ; Color Palette Display (16x7)
+    ; -----------------------------------------------------------------------------
+    PRINTL 【顏色選擇】(點擊項目後，在此選擇顏色)
+    FOR LOCAL:0, 0, 8
+        FOR LOCAL:1, 0, 16
+            LOCAL:2 = LOCAL:0 * 16 + LOCAL:1
+            LOCAL:3 = COLOR_PALETTE:(LOCAL:2)
+            
+            SETCOLOR LOCAL:3
+            PRINTBUTTON "■", 80000 + LOCAL:2
+            RESETCOLOR
+        NEXT
+        PRINTL 
+    NEXT
+    PRINTL 
+    IF LAST_SELECTED_ITEM != ""
+        LOCAL:10 = MOB_COLOR_GET(SELECTED_COLORS_STR, LAST_SELECTED_ITEM)
+        PRINTFORM 目前選擇項目: %LAST_SELECTED_ITEM%  
+        PRINT 顏色: 
+        SETCOLOR LOCAL:10
+        PRINTFORML ■ #%TOSTR(LOCAL:10, "X6")%
+        RESETCOLOR
+    ELSE
+        PRINTL 目前選擇項目: 無
+    ENDIF
+
+    DRAWLINE
+    ; -----------------------------------------------------------------------------
+    ; Preview Image Logic
+    ; -----------------------------------------------------------------------------
+    CALL MOB_SYSTEM_DRAW_PREVIEW(CAT_LIST, CAT_COUNT, SELECTED_ITEMS, SELECTED_COLORS_STR, PREV_LAYER_STR, COLORED_SPRITE_GID, FACE_RECT, STAND_RECT)
+
+    REPEAT 20
+        PRINTL 
+    REND
+
+    DRAWLINE
+
+    PRINTL 種族隨機生成
+
+    SPLIT MOB_GET_RACE_LIST(), "/", RACE_LIST_ARR
+    RACE_COUNT = RESULT
+
+    FOR RACE_IDX, 0, RACE_COUNT
+        PRINTBUTTON @"[%RACE_LIST_ARR:RACE_IDX%]", 50000 + RACE_IDX
+        PRINT  
+    NEXT
+    PRINTL
+    PRINTL
+
+    ;讀取/輸出按鈕
+    PRINTBUTTON "[讀入字串]", 9997
+    PRINTBUTTON "[輸出字串]", 9998
+    PRINTL
+
+    PRINTBUTTON "[終了]", 9999
+
+
+    INPUT
+    IF RESULT == 9999
+        RETURN
+    ELSEIF RESULT == 9997
+        ; Load
+        PRINTL [讀入字串]
+        INPUTS
+        LOCALS:0 = %RESULTS%
+        IF LOCALS:0 != ""
+            CALL MOB_LOAD_STRING(LOCALS:0, CAT_LIST, CAT_COUNT, SELECTED_ITEMS, SELECTED_COLORS_STR, LAST_SELECTED_ITEM, CURRENT_BODY_ITEM, CURRENT_BODY_TYPE, BODY_CAT_IDX, PREV_LAYER_STR)
+        ELSE
+            PRINTW 未輸入字串
+        ENDIF
+        
+    ELSEIF RESULT == 9998
+        ; Save
+        LOCALS:20 = 
+        FOR CAT_IDX, 0, CAT_COUNT
+            LOCALS:21 = %SELECTED_ITEMS:CAT_IDX%
+            IF LOCALS:21 != ""
+                SPLIT LOCALS:21, "/", TEMP_ARR
+                TEMP_CNT = RESULT
+                FOR TEMP_IDX, 0, TEMP_CNT
+                    LOCALS:22 = %TEMP_ARR:TEMP_IDX%
+                    LOCAL:20 = MOB_COLOR_GET(SELECTED_COLORS_STR, LOCALS:22)
+                    LOCALS:20 += CAT_LIST:CAT_IDX + "_" + LOCALS:22 + "#" + TOSTR(LOCAL:20, "X6") + ","
+                NEXT
+            ENDIF
+        NEXT
+        PRINTFORML %LOCALS:20%
+        WAIT 
+    ELSEIF RESULT >= 50000 && RESULT < 60000
+        ; Race Button Click - Generate and Load Race String
+        LOCAL = RESULT - 50000
+        
+        ; 取得種族列表
+        SPLIT MOB_GET_RACE_LIST(), "/", RACE_LIST_ARR
+        RACE_COUNT = RESULT
+        
+        IF LOCAL < RACE_COUNT
+            ; 生成種族字串
+            CALL MOB_STRING_CREATE(RACE_LIST_ARR:LOCAL)
+            LOCALS:0 = %RESULTS%
+            
+            IF LOCALS:0 != ""
+                CALL MOB_LOAD_STRING(LOCALS:0, CAT_LIST, CAT_COUNT, SELECTED_ITEMS, SELECTED_COLORS_STR, LAST_SELECTED_ITEM, CURRENT_BODY_ITEM, CURRENT_BODY_TYPE, BODY_CAT_IDX, PREV_LAYER_STR)
+            ENDIF
+        ENDIF
+        
+    ELSEIF RESULT >= 90000
+        ; Body Size Selection
+        LOCAL = RESULT - 90000
+        IF LOCAL >= 0 && LOCAL <= 4
+            IF LOCAL == 0
+                CURRENT_BODY_TYPE = 爆
+            ELSEIF LOCAL == 1
+                CURRENT_BODY_TYPE = 巨
+            ELSEIF LOCAL == 2
+                CURRENT_BODY_TYPE = 並
+            ELSEIF LOCAL == 3
+                CURRENT_BODY_TYPE = 貧
+            ELSEIF LOCAL == 4
+                CURRENT_BODY_TYPE = 平
+            ENDIF
+        ENDIF
+
+    ELSEIF RESULT >= 80000
+        ; Color Selection
+        LOCAL = RESULT - 80000
+        IF LOCAL < 128 && LAST_SELECTED_ITEM != ""
+            SELECTED_COLORS_STR = %MOB_COLOR_SET(SELECTED_COLORS_STR, LAST_SELECTED_ITEM, COLOR_PALETTE:LOCAL)%
+        ENDIF
+    ELSEIF RESULT >= 70000
+        ; Change Tab
+        LOCAL = RESULT - 70000
+        IF LOCAL < CAT_COUNT
+            CURRENT_TAB = LOCAL
+        ENDIF
+    ELSEIF RESULT >= 60000
+        ; Clear Category Selection
+        LOCAL = RESULT - 60000
+        IF LOCAL < CAT_COUNT
+            SELECTED_ITEMS:LOCAL = 
+        ENDIF
+    ELSEIF RESULT >= 10000
+        ; Toggle Item
+        LOCAL = RESULT - 10000
+        ; Category Index
+        LOCAL:1 = LOCAL / 1000 
+        ; Item Index in ITEM_LIST (Display List)
+        LOCAL:2 = LOCAL % 1000 
+        
+        IF LOCAL:1 == CURRENT_TAB
+            ; Need to check if LOCAL:2 is valid
+            ; Re-construct Display List to be sure? 
+            ; We can just trust ITEM_LIST if we are in loop, but INPUT is outside loop context logic.
+            ; However, ITEM_LIST is global to function and we just finished loop.
+            ; IT Should be valid for CURRENT_TAB.
+            
+            IF LOCAL:2 < ITEM_COUNT
+                TARGET_BASE = %ITEM_LIST:(LOCAL:2)%
+                
+                IF 1
+                    ; Resolve to Best Match (Generalized)
+                    SPLIT MOB_GET_ITEM_LIST(CAT_LIST:(LOCAL:1)), "/", FULL_ITEM_LIST
+                    FULL_ITEM_COUNT = RESULT
+                    CALL MOB_GET_BEST_MATCH(TARGET_BASE, CURRENT_BODY_TYPE, FULL_ITEM_LIST, FULL_ITEM_COUNT)
+                    TARGET_ITEM = %RESULTS%
+                ENDIF
+                
+                LOCALS:11 = %TARGET_ITEM%
+                
+                ; Update Last Selected Item
+                LAST_SELECTED_ITEM = %LOCALS:11%
+                
+                ; Toggle Logic with Sorting using Helper
+                ; 1. Check if Target Item is already Selected (Toggle OFF if yes, ON if no)
+                LOCAL:98 = 0
+                SPLIT SELECTED_ITEMS:(LOCAL:1), "/", TEMP_ARR
+                TEMP_CNT = RESULT
+                FOR TEMP_IDX, 0, TEMP_CNT
+                    IF TEMP_ARR:TEMP_IDX == TARGET_ITEM
+                        LOCAL:98 = 1
+                        BREAK
+                    ENDIF
+                NEXT
+
+                ; 2. Update Selection
+                LOCALS:12 = 
+                
+                IF LOCAL:98
+                    ; Currently Selected -> Turn OFF (Remove)
+                    SPLIT SELECTED_ITEMS:(LOCAL:1), "/", TEMP_ARR
+                    TEMP_CNT = RESULT
+                    FOR TEMP_IDX, 0, TEMP_CNT
+                        TEMP_ITEM = %TEMP_ARR:TEMP_IDX%
+                        IF TEMP_ITEM != TARGET_ITEM
+                            IF LOCALS:12 != ""
+                                LOCALS:12 += "/"
+                            ENDIF
+                            LOCALS:12 += TEMP_ITEM
+                        ENDIF
+                    NEXT
+                ELSE
+                    ; Not Selected -> Turn ON (Add & Enforce Exclusivity)
+                    
+                    ; First, Add existing items EXCEPT those with same Base (Exclusivity)
+                    SPLIT SELECTED_ITEMS:(LOCAL:1), "/", TEMP_ARR
+                    TEMP_CNT = RESULT
+                    FOR TEMP_IDX, 0, TEMP_CNT
+                        TEMP_ITEM = %TEMP_ARR:TEMP_IDX%
+                        
+                        ; Check Base Exclusivity
+                        CALL MOB_PARSE_ITEM_INFO(TEMP_ITEM, REF_BASE, REF_TYPE)
+                        
+                        ; Only keep if Base matches Target Base? NO.
+                        ; Only keep if Base DOES NOT match Target Base.
+                        ; "One body, one shirt type?"
+                        ; If I have "Shirt" and add "Pants" (diff base) -> Keep.
+                        ; If I have "Red Shirt" and add "Blue Shirt" (same base) -> Drop Red Shirt.
+                        
+                        IF REF_BASE != TARGET_BASE
+                            IF LOCALS:12 != ""
+                                LOCALS:12 += "/"
+                            ENDIF
+                            LOCALS:12 += TEMP_ITEM
+                        ENDIF
+                    NEXT
+                    
+                    ; Then Add Target Item
+                    IF LOCALS:12 != ""
+                        LOCALS:12 += "/"
+                    ENDIF
+                    LOCALS:12 += TARGET_ITEM
+                    
+                    ; Reset Color
+                    SELECTED_COLORS_STR = %MOB_COLOR_SET(SELECTED_COLORS_STR, TARGET_ITEM, 0xFFFFFF)%
+                ENDIF
+
+                ; 3. Sort using Helper
+                SELECTED_ITEMS:(LOCAL:1) = %MOB_SORT_SELECTED_ITEMS(LOCALS:12, CAT_LIST:(LOCAL:1))%
+            ENDIF
+        ENDIF
+    ENDIF
+
+    GOTO MAIN_LOOP
+
+@MOB_SYSTEM_DRAW_PREVIEW(CAT_LIST, CAT_COUNT, SELECTED_ITEMS, SELECTED_COLORS_STR, PREV_LAYER_STR, COLORED_SPRITE_GID, FACE_RECT, STAND_RECT)
+    #DIMS REF CAT_LIST
+    #DIM CAT_COUNT
+    #DIMS REF SELECTED_ITEMS
+    #DIMS SELECTED_COLORS_STR
+    #DIMS REF PREV_LAYER_STR
+    #DIM COLORED_SPRITE_GID
+    #DIM REF FACE_RECT
+    #DIM REF STAND_RECT
+    #DIMS DRAW_STRING
+
+    ; Construct Full Draw String (SpriteName#ColorHex,...)
+    ; 使用統一工具函數獲取排序好的原始數據字串 (底層 -> 頂層)
+    DRAW_STRING = %MOB_BUILD_RAW_STRING(CAT_LIST, CAT_COUNT, SELECTED_ITEMS, SELECTED_COLORS_STR)%
+    
+    ; 統一加上前綴，轉換為實際資源名稱
+    DRAW_STRING = %MOB_PREPEND_PREFIX(DRAW_STRING, "汎用モブ子_")%
+
+    IF DRAW_STRING != PREV_LAYER_STR
+        PREV_LAYER_STR = %DRAW_STRING%
+        
+        SPRITEDISPOSE "汎用モブ子dairi版"
+        SPRITEDISPOSE "汎用モブ子dairi版全圖"
+        GDISPOSE 1
+        GCREATE 1, 850, 1280
+        CALL DRAW_MOB(1, PREV_LAYER_STR)
+        
+        ;建立原圖 Sprite (完整畫布)
+        SPRITECREATE "汎用モブ子dairi版全圖", 1
+        
+        ;從畫布中裁剪出立繪區域
+        SPRITECREATE "汎用モブ子dairi版", 1, STAND_RECT:0, STAND_RECT:1, STAND_RECT:2, STAND_RECT:3
+    ENDIF
+
+    ;從立繪裁切出顏繪
+    SPRITEDISPOSE "汎用モブ子dairi版顏繪"
+    SPRITECREATE "汎用モブ子dairi版顏繪", 1, FACE_RECT:0, FACE_RECT:1, FACE_RECT:2, FACE_RECT:3
+
+    ; Display Sprite
+    IF SPRITECREATED("汎用モブ子dairi版全圖")
+        ; 展示原圖、立繪、顏繪三張
+        HTML_PRINT @"<img src='汎用モブ子dairi版全圖' height='300px'><img src='汎用モブ子dairi版' height='300px'><img src='汎用モブ子dairi版顏繪' height='300px'>"
+    ELSE
+        PRINTL [プレビュー生成失敗]
+    ENDIF
+    RETURN
+
+@MOB_COLOR_GET(COLOR_STR, ITEM_NAME)
+    #FUNCTION
+    #DIMS COLOR_STR
+    #DIMS ITEM_NAME
+    #DIMS ITEM_ARR, 1000
+    #DIM ITEM_CNT
+    #DIM IDX
+    #DIMS TEMP_STR
+    #DIMS SEARCH_PREFIX
+    #DIM POS
+    #DIM COLOR_VAL
+
+    ; Search for ItemName + "#" in comma-separated list
+    ; Format: Name#Hex,Name2#Hex2,...
+    SEARCH_PREFIX = %ITEM_NAME%#
+
+    SPLIT COLOR_STR, ",", ITEM_ARR
+    ITEM_CNT = RESULT
+
+    FOR IDX, 0, ITEM_CNT
+        TEMP_STR = %ITEM_ARR:IDX%
+        IF TEMP_STR == ""
+            CONTINUE
+        ENDIF
+        
+        ; Check if this entry starts with ITEM_NAME#
+        IF STRLENS(TEMP_STR) >= STRLENS(SEARCH_PREFIX)
+            IF SUBSTRING(TEMP_STR, 0, STRLENS(SEARCH_PREFIX)) == SEARCH_PREFIX
+                ; Extract hex value after #
+                LOCALS = %SUBSTRING(TEMP_STR, STRLENS(ITEM_NAME) + 1, 6)%
+                IF ISNUMERIC("0x" + LOCALS)
+                    RETURNF TOINT("0x" + LOCALS)
+                ENDIF
+            ENDIF
+        ENDIF
+    NEXT
+
+    RETURNF 0xFFFFFF
+
+@MOB_COLOR_SET(COLOR_STR, ITEM_NAME, COLOR_VAL)
+    #FUNCTIONS
+    #DIMS COLOR_STR
+    #DIMS ITEM_NAME
+    #DIM COLOR_VAL
+    #DIMS TEMP_STR
+    #DIMS NEW_STR
+    #DIMS ITEM_ARR, 1000
+    #DIM ITEM_CNT
+    #DIM IDX
+    #DIM ENTRY_LEN
+    #DIM NAME_LEN
+
+    NEW_STR = 
+    NAME_LEN = STRLENS(ITEM_NAME)
+
+    SPLIT COLOR_STR, ",", ITEM_ARR
+    ITEM_CNT = RESULT
+
+    FOR IDX, 0, ITEM_CNT
+        TEMP_STR = %ITEM_ARR:IDX%
+        IF TEMP_STR == ""
+            CONTINUE
+        ENDIF
+        
+        ENTRY_LEN = STRLENS(TEMP_STR)
+        
+        ; Check if this entry belongs to ITEM_NAME
+        ; Entry format: "Name" or "Name#Hex"
+        ; Match if: entry == ITEM_NAME or entry starts with ITEM_NAME#
+        IF ENTRY_LEN == NAME_LEN
+            ; Exact match (Name without color)
+            IF TEMP_STR == ITEM_NAME
+                ; Skip, we will add new entry
+                CONTINUE 
+            ENDIF
+        ELSEIF ENTRY_LEN > NAME_LEN
+            ; Check if starts with ITEM_NAME#
+            IF SUBSTRING(TEMP_STR, 0, NAME_LEN) == ITEM_NAME
+                IF SUBSTRING(TEMP_STR, NAME_LEN, 1) == "#"
+                ; Skip, we will add new entry
+                    CONTINUE 
+                ENDIF
+            ENDIF
+        ENDIF
+        
+        NEW_STR += TEMP_STR + ","
+    NEXT
+
+    ; Add New Entry
+    IF COLOR_VAL == 0xFFFFFF
+        ; Only Item Name (no hex needed for white)
+        NEW_STR += ITEM_NAME + ","
+    ELSE
+        NEW_STR += ITEM_NAME + "#" + TOSTR(COLOR_VAL, "X6") + ","
+    ENDIF
+
+    RETURNF NEW_STR

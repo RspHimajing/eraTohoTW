@@ -304,14 +304,19 @@ ENDIF
 #DIMS REF strImgSet3
 #DIMS REF strImgSet4
 #DIMS strPrefix
+#DIMS strUterusBase
+#DIMS strUterusContent
+#DIMS strUterusContentSemen
 #DIMS strPubicHair
 #DIMS DYNAMIC penisType
 #DIM cumFilledRate
-#DIM cumThreshold = 1,25,50,100,200
 #DIM spriteID
 
 spriteID = BODYGRAPH_SPRITE_ID(選択中キャラID)
 strPrefix '= "bodyGraph_V"
+VARSET strUterusBase
+VARSET strUterusContent
+VARSET strUterusContentSemen
 ; 未知時提前退出
 IF !IS_DEBUG() && 選択中キャラID != MASTER && !IS_FALLEN(選択中キャラID)
 	IF spriteID == 93
@@ -351,22 +356,61 @@ SELECTCASE 充填率(選択中キャラID,1)
 		strImgSet2 += @"%strPrefix%_精液1,"
 ENDSELECT
 
-;陰毛(暫時無用)
-; SELECTCASE CFLAG:選択中キャラID:陰毛
-; 	CASE 1
-; 		strImgSet1 += @"%strPrefix%_薄い,"
-; 		strImgSet2 += @"%strPrefix%_薄い,"
-; 	CASE IS > 1
-; 		; 上色陰毛
-; 		strPubicHair '= "bodyGraph_V_濃い"
-; 		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
-; 		strPubicHair '= RESULTS
-; 		strImgSet1 += @"%strPubicHair%,"
-; 		strImgSet2 += @"%strPubicHair%,"
-; ENDSELECT
+;陰毛
+ SELECTCASE TALENT:選択中キャラID:陰毛
+ 	CASE 1
+ 		; 上色陰毛
+ 		strPubicHair '= "bodyGraph_V_毛生え始め"
+ 		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
+ 		strPubicHair '= RESULTS
+ 		strImgSet1 += @"%strPubicHair%,"
+ 		strImgSet2 += @"%strPubicHair%,"
+ 	CASE 2
+ 		; 上色陰毛
+ 		strPubicHair '= "bodyGraph_V_小さい薄毛"
+ 		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
+ 		strPubicHair '= RESULTS
+ 		strImgSet1 += @"%strPubicHair%,"
+ 		strImgSet2 += @"%strPubicHair%,"
+ 	CASE 3
+ 		; 上色陰毛
+ 		strPubicHair '= "bodyGraph_V_小さい濃毛"
+ 		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
+ 		strPubicHair '= RESULTS
+ 		strImgSet1 += @"%strPubicHair%,"
+ 		strImgSet2 += @"%strPubicHair%,"
+ 	CASE 4
+ 		; 上色陰毛
+		strPubicHair '= "bodyGraph_V_狭い薄毛"
+		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
+ 		strPubicHair '= RESULTS
+		strImgSet1 += @"%strPubicHair%,"
+ 		strImgSet2 += @"%strPubicHair%,"
+	CASE 5
+		; 上色陰毛
+		strPubicHair '= "bodyGraph_V_狭い濃毛"
+		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
+		strPubicHair '= RESULTS
+		strImgSet1 += @"%strPubicHair%,"
+ 		strImgSet2 += @"%strPubicHair%,"
+ 	CASE 6
+ 		; 上色陰毛
+ 		strPubicHair '= "bodyGraph_V_広い薄毛"
+ 		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
+ 		strPubicHair '= RESULTS
+ 		strImgSet1 += @"%strPubicHair%,"
+ 		strImgSet2 += @"%strPubicHair%,"
+ 	CASE 7
+ 		; 上色陰毛
+ 		strPubicHair '= "bodyGraph_V_広い濃毛"
+ 		CALL CREATE_SPRITE_COLORHEX(strPubicHair, DT_CELL_GET("bbas_dataset", 選択中キャラID, "髮色", 1))
+ 		strPubicHair '= RESULTS
+		strImgSet1 += @"%strPubicHair%,"
+ 		strImgSet2 += @"%strPubicHair%,"
+ ENDSELECT
 
 ; 外部精液
-IF GETBIT(STAIN:選択中キャラID:Ｖ, 1)
+IF 充填率(選択中キャラID,1)>50
 	strImgSet1 += @"%strPrefix%_精液外,"
 	strImgSet2 += @"%strPrefix%_精液外,"
 ENDIF
@@ -473,53 +517,148 @@ ELSE
 ENDIF
 
 
-; 子宮
-strPrefix '= "bodyGraph_V_子宮"
-; 判斷妊娠天數
-SELECTCASE CFLAG:選択中キャラID:妊娠経過日数
-	CASE IS >= 80
-		strPrefix += "_80日"
-	CASE IS >= 60
-		strPrefix += "_60日"
-	CASE IS >= 30
-		strPrefix += "_30日"
-	CASE IS >= 10
-		strPrefix += "_10日"
-ENDSELECT
-;輸出子宮底圖
-strImgSet4 '= @"%strPrefix%,"
+; 子宮は底圖一枚＋胎兒／卵子一枚で構成する
+strUterusBase '= GET_BODYGRAPH_UTERUS_BASE(選択中キャラID)
+strUterusContent '= GET_BODYGRAPH_UTERUS_CONTENT(選択中キャラID)
 
-
-; 判斷精液量
-cumFilledRate = 充填率(選択中キャラID,1)
-; cumThreshold = [1,25,50,100,200]
-VARSET LOCALS
-FOR LOCAL, 0, 5
-	IF cumFilledRate >= cumThreshold:LOCAL
-		; 確認指定精液量的圖片是否存在
-		SIF !SPRITECREATED( @"%strPrefix%_精液{cumThreshold:LOCAL}" )
-			BREAK
-		LOCALS '= @"%strPrefix%_精液{cumThreshold:LOCAL}"
-	ELSE
-		BREAK
-	ENDIF
-NEXT
-IF STRLENS(LOCALS) > 0
-	strImgSet4 += @"%LOCALS%,"
+IF 充填率(選択中キャラID,1) > 0
+	cumFilledRate = 充填率(選択中キャラID,1)
+ELSEIF CFLAG:選択中キャラID:9174 > 0
+	cumFilledRate = -1
+ELSE
+	cumFilledRate = 充填率(選択中キャラID,1)
 ENDIF
 
-; 輸出寶寶
-IF CFLAG:選択中キャラID:妊娠経過日数
-	strImgSet4 += @"%strPrefix%_妊娠,"
-ELSEIF (CFLAG:選択中キャラID:生理周期 == 7 || TCVAR:選択中キャラID:強制排卵) && FLAG:生理周期可視化
-	strImgSet4 += @"%strPrefix%_卵子,"
+; 内容専用の精液差分を優先し、存在しない場合だけ底圖の差分を選ぶ
+strUterusContentSemen '= GET_BODYGRAPH_UTERUS_SEMEN_SPRITE(strUterusContent, cumFilledRate)
+IF strUterusContent != "" && strUterusContentSemen != strUterusContent
+	strUterusContent '= strUterusContentSemen
+ELSE
+	strUterusBase '= GET_BODYGRAPH_UTERUS_SEMEN_SPRITE(strUterusBase, cumFilledRate)
 ENDIF
+
+strImgSet4 '= @"%strUterusBase%,"
+SIF STRLENS(strUterusContent) > 0
+	strImgSet4 += @"%strUterusContent%,"
 
 ; 性交合意後才會放開，否則取消HOVER效果及顯示
 IF !IS_DEBUG() && 選択中キャラID != MASTER && !(CFLAG:選択中キャラID:既成事実 & 合意_うふふ)
 	strImgSet2 = %strImgSet1%
 ENDIF
 RETURN 1
+
+
+@GET_BODYGRAPH_UTERUS_BASE(CHARA_ID)
+#FUNCTIONS
+#DIM CHARA_ID
+#DIMS DYNAMIC sprite
+#DIM pregnancyDays
+
+sprite '= "bodyGraph_V_子宮"
+pregnancyDays = CFLAG:CHARA_ID:妊娠経過日数
+SELECTCASE TALENT:CHARA_ID:PREGNANCY_TYPE
+	CASE PREGNANCY_NORMAL, PREGNANCY_LITTERS
+		SELECTCASE pregnancyDays
+			CASE IS >= 80
+				sprite += "_80日"
+			CASE IS >= 60
+				sprite += "_60日"
+			CASE IS >= 30
+				sprite += "_30日"
+			CASE IS >= 10
+				sprite += "_10日"
+		ENDSELECT
+	CASE PREGNANCY_EGGS
+		IF pregnancyDays >= 7
+			sprite += "_60日"
+		ELSEIF pregnancyDays >= 3
+			sprite += "_30日"
+		ENDIF
+	CASE PREGNANCY_CLUTCH
+		IF pregnancyDays >= 10
+			sprite += "_30日"
+		ENDIF
+ENDSELECT
+RETURNF sprite
+
+@GET_BODYGRAPH_UTERUS_CONTENT(CHARA_ID)
+#FUNCTIONS
+#DIM CHARA_ID
+#DIM pregnancyDays
+
+pregnancyDays = CFLAG:CHARA_ID:妊娠経過日数
+SELECTCASE TALENT:CHARA_ID:PREGNANCY_TYPE
+	CASE PREGNANCY_NORMAL
+		RETURNF GET_BODYGRAPH_UTERUS_PREGNANCY_CONTENT(CHARA_ID, 0)
+	CASE PREGNANCY_LITTERS
+		RETURNF GET_BODYGRAPH_UTERUS_PREGNANCY_CONTENT(CHARA_ID, 1)
+	CASE PREGNANCY_EGGS
+		IF pregnancyDays >= 7
+			RETURNF "bodyGraph_V_子宮_単卵生_7日"
+		ELSEIF pregnancyDays >= 3
+			RETURNF "bodyGraph_V_子宮_単卵生_3日"
+		ELSE
+			RETURNF GET_BODYGRAPH_UTERUS_PREGNANCY_CONTENT(CHARA_ID, 0)
+		ENDIF
+	CASE PREGNANCY_CLUTCH
+		IF pregnancyDays >= 10
+			RETURNF "bodyGraph_V_子宮_多卵生"
+		ELSE
+			RETURNF GET_BODYGRAPH_UTERUS_PREGNANCY_CONTENT(CHARA_ID, 1)
+		ENDIF
+ENDSELECT
+RETURNF ""
+
+@GET_BODYGRAPH_UTERUS_PREGNANCY_CONTENT(CHARA_ID, IS_MULTIPLE)
+#FUNCTIONS
+#DIM CHARA_ID
+#DIM IS_MULTIPLE
+#DIM pregnancyDays
+#DIMS DYNAMIC suffix
+
+pregnancyDays = CFLAG:CHARA_ID:妊娠経過日数
+SIF IS_MULTIPLE
+	suffix '= "_多胎児"
+
+IF pregnancyDays == 0
+	IF (CFLAG:CHARA_ID:生理周期 == 7 || TCVAR:CHARA_ID:強制排卵) && FLAG:生理周期可視化
+		RETURNF @"bodyGraph_V_子宮_卵子%suffix%"
+	ENDIF
+	RETURNF ""
+ELSEIF pregnancyDays < 10
+	RETURNF @"bodyGraph_V_子宮_受精%suffix%"
+ELSEIF pregnancyDays >= 80
+	RETURNF @"bodyGraph_V_子宮_妊娠_80日%suffix%"
+ELSEIF pregnancyDays >= 60
+	RETURNF @"bodyGraph_V_子宮_妊娠_60日%suffix%"
+ELSEIF pregnancyDays >= 30
+	RETURNF @"bodyGraph_V_子宮_妊娠_30日%suffix%"
+ELSE
+	RETURNF @"bodyGraph_V_子宮_妊娠_10日%suffix%"
+ENDIF
+
+@GET_BODYGRAPH_UTERUS_SEMEN_SPRITE(SPRITE_NAME, FILLED_RATE)
+#FUNCTIONS
+#DIMS SPRITE_NAME
+#DIM FILLED_RATE
+
+SIF SPRITE_NAME == ""
+	RETURNF ""
+SIF FILLED_RATE >= 200 && SPRITECREATED(@"%SPRITE_NAME%_精液200")
+	RETURNF @"%SPRITE_NAME%_精液200"
+SIF FILLED_RATE >= 100 && SPRITECREATED(@"%SPRITE_NAME%_精液100")
+	RETURNF @"%SPRITE_NAME%_精液100"
+SIF FILLED_RATE >= 75 && SPRITECREATED(@"%SPRITE_NAME%_精液75")
+	RETURNF @"%SPRITE_NAME%_精液75"
+SIF FILLED_RATE >= 50 && SPRITECREATED(@"%SPRITE_NAME%_精液50")
+	RETURNF @"%SPRITE_NAME%_精液50"
+SIF FILLED_RATE >= 25 && SPRITECREATED(@"%SPRITE_NAME%_精液25")
+	RETURNF @"%SPRITE_NAME%_精液25"
+SIF FILLED_RATE >= 1 && SPRITECREATED(@"%SPRITE_NAME%_精液1")
+	RETURNF @"%SPRITE_NAME%_精液1"
+SIF FILLED_RATE == -1 && SPRITECREATED(@"%SPRITE_NAME%_前日精液")
+	RETURNF @"%SPRITE_NAME%_前日精液"
+RETURNF SPRITE_NAME
 
 
 @SET_BODYGRAPH_SETS_B(選択中キャラID, strImgSet1, strImgSet2)
