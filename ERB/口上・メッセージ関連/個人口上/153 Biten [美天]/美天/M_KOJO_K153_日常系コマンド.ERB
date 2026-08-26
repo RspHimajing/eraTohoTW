@@ -1,0 +1,2979 @@
+﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;日常系コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;300,会話
+;TFLAG:193(1=大成功 0=成功 -1=失敗 -2=大失敗（TARGETがMASTERより教養が4以上高い)
+;TCVAR:302(0=会話可能 1>=非恋慕時会話不能)
+;MARK:反発刻印(3以上=会話不能)(4以上はバグ
+;TCVAR:泥酔(1=通常成功or大失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_300
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_300
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_300
+;コマンド共通メッセージ(TRAIN_MESSAGE) 
+;削除すると「～話をした。」とかが消えます。また、削除した場合は自動で口上色が付きません。
+;口上メイン呼出
+CALL M_KOJO_MESSAGE_COM_K153_300_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_300_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+;怒り
+	IF CFLAG:318 == 1 && TALENT:153:恋慕
+			PRINTFORML 「今は話しかけないで……酷い事言っちゃいそうだから……」
+			PRINTFORML 美天は怒っているようだ……
+			PRINTW
+	ELSEIF CFLAG:318 == 1
+			PRINTFORML 「話しかけないで……」
+			PRINTFORML 美天は怒っているようだ……
+			PRINTW
+
+;会話不能
+	ELSEIF TCVAR:302
+		IF RAND:5 == 0
+			PRINTFORML 「…………」
+			PRINTFORML 無視された……
+			PRINTW
+		ELSEIF RAND:4 == 0
+			PRINTFORML 「もう話す事無いんじゃないの？」
+			PRINTW
+		ELSEIF RAND:3 == 0
+			PRINTFORML 「まだ話すことあるの？」
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「何？そんなに私と話がしたいの？」
+			PRINTW
+		ELSE
+			PRINTFORML 「何？そんなに私と話がしたいの？」
+			PRINTFORML 「私の事好きになっちゃった？」
+			PRINTW
+			;冗談です
+	ENDIF
+
+;ぐでぐで
+	;ELSEIF TALENT:恋慕 && BASE:酒気 > (MAXBASE:酒気 / 10) * 8
+		;IF RAND:5 == 0
+			;PRINTFORML
+		;ELSEIF RAND:4 == 0
+			;PRINTFORML
+		;ELSEIF RAND:3 == 0
+			;PRINTFORML
+		;ELSEIF RAND:2 == 0
+			;PRINTFORML
+		;ELSE
+			;PRINTFORML
+		;ENDIF
+	;酔いどれ
+	;ELSEIF TALENT:恋慕 && BASE:酒気 > (MAXBASE:酒気 / 10) * 5
+		;IF RAND:5 == 0
+			;PRINTFORML
+		;ELSEIF RAND:4 == 0
+			;PRINTFORML
+		;ELSEIF RAND:3 == 0
+			;PRINTFORML
+		;ELSEIF RAND:2 == 0
+			;PRINTFORML
+		;ELSE
+			;PRINTFORML
+		;ENDIF
+	;ほろ酔い
+	;ELSEIF TALENT:恋慕 && BASE:酒気 >= 1
+		;IF RAND:5 == 0
+			;PRINTFORML
+		;ELSEIF RAND:4 == 0
+			;PRINTFORML
+		;ELSEIF RAND:3 == 0
+			;PRINTFORML
+		;ELSEIF RAND:2 == 0
+			;PRINTFORML
+		;ELSE
+			;PRINTFORML
+		;ENDIF
+	;ぐでぐで
+	;ELSEIF BASE:酒気 > (MAXBASE:酒気 / 10) * 8
+		;IF RAND:5 == 0
+			;PRINTFORML
+		;ELSEIF RAND:4 == 0
+			;PRINTFORML
+		;ELSEIF RAND:3 == 0
+			;PRINTFORML
+		;ELSEIF RAND:2 == 0
+			;PRINTFORML
+		;ELSE
+			;PRINTFORML
+		;ENDIF
+	;酔いどれ
+	;ELSEIF BASE:酒気 > (MAXBASE:酒気 / 10) * 5
+		;IF RAND:5 == 0
+			;PRINTFORML
+		;ELSEIF RAND:4 == 0
+			;PRINTFORML
+		;ELSEIF RAND:3 == 0
+			;PRINTFORML
+		;ELSEIF RAND:2 == 0
+			;PRINTFORML
+		;ELSE
+			;PRINTFORML
+		;ENDIF
+	;ほろ酔い
+	;ELSEIF BASE:酒気 >= 1
+		;IF RAND:5 == 0
+			;PRINTFORML
+		;ELSEIF RAND:4 == 0
+			;PRINTFORML
+		;ELSEIF RAND:3 == 0
+			;PRINTFORML
+		;ELSEIF RAND:2 == 0
+			;PRINTFORML
+		;ELSE
+			;PRINTFORML
+		;ENDIF
+
+;お風呂
+	ELSEIF BATHCHECK(CFLAG:MASTER:現在位置) && IN_HOME(CFLAG:MASTER:現在位置)
+		IF RAND:3 == 0
+			PRINTFORML 「うーん、良いお湯だねー」
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「猿だから風呂が好きなのかって？ちょっとそれは酷くない？」
+			PRINTW
+		ELSE
+			PRINTFORML 「うーん、%CALLNAME:MASTER%と入ってると何時もより気持ちいいねー」
+			PRINTW
+	ENDIF
+
+	ELSE
+		SELECTCASE RAND:3
+		CASE 0
+			IF DAY:2 == 1
+				IF RAND:4 == 0
+					PRINTFORML 「はー…やっぱり春は過ごしやすいねぇ…」
+					PRINTW
+				ELSEIF RAND:3 == 0
+					PRINTFORML 「ポカポカして眠くなっちゃうね…ふわぁ……」
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「春はムラムラするかって？なんで？」
+					PRINTW
+				ELSE
+					PRINTFORML 「春は人も植物も妖精も活発になる季節よね！」
+					PRINTFORML 「浮かれたバカ……じゃ無かった、元気な地上の人を勧誘しなきゃ！」
+					PRINTFORML 勝手な事をすると怒られるんじゃ無いかと思ったが、春の陽気で浮かれている美天をそっとしておくことにした。
+					PRINTW
+				ENDIF
+			ELSEIF DAY:2 == 2
+				IF RAND:4 == 0
+					PRINTFORML 「あぁ～…暑いぃ～～……%CALLNAME:MASTER%～なんか涼しくなる物持ってないぃ～～……」
+					PRINTFORML 無茶ぶりされた……
+					PRINTW
+				ELSEIF RAND:3 == 0
+					PRINTFORML 「暑いねー…こんな暑い日は水浴びでもしたいなぁ」
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「そう言えば里で氷精が氷菓を売ってるとか、ねぇ%CALLNAME:MASTER%買ってきてよ」
+					PRINTFORML 買ってくるのは良いのだが、料金は払ってくれるのだろうか……
+					PRINTW
+				ELSE
+					PRINTFORML 「暑ければ服を脱げば良いだろって？」
+					PRINTFORML 「%CALLNAME:MASTER%じゃあるまいし、人前で服を脱ぐわけないでしょ」
+					PRINTFORML 自分も人前で脱いだことは無いんだが……
+					PRINTW
+					;脱いでよ美天ちゃん
+				ENDIF
+			ELSEIF DAY:2 == 3
+				IF RAND:5 == 0
+					PRINTFORML 「秋は良いよねぇ、過ごしやすいし、ご飯は美味しいし」
+					PRINTFORML 「サツマイモに栗にキノコに……じゅる」
+					PRINTFORML 美天は秋の味覚に涎を垂らしそうになっている。
+						IF ABL:MASTER:料理技能 >= 6
+							PRINTFORML 「幻想郷一の料理人と名高い%CALLNAME:MASTER%の秋の幸フルコース食べたいな……」
+						ELSEIF ABL:MASTER:料理技能 >= 4
+							PRINTFORML 「そう言えば%CALLNAME:MASTER%は料理上手なんだよね？ご馳走してくれる？」
+						ENDIF
+					PRINTW
+					PRINTFORML そんなに食べてばかりいると太るぞ、と美天に伝える。
+					PRINTFORML 「あはは、ちゃんと運動してるんだから太る訳無いでしょ……太ってないよね？」
+					PRINTW
+				ELSEIF RAND:4 == 0
+					PRINTFORML 「秋と言えば読書の秋よね」
+					PRINTFORML 「読むなら西遊記がおススメよ、なんて言ったって私の前世だからね！」
+					PRINTFORML ドヤッと言う声が聞こえてきそうなほどに胸を反らす。
+					PRINTW
+					PRINTFORML 「読めるなら原典が良いと思うけど……」
+						IF ABL:MASTER:教養 >= 4
+							PRINTFORML 「まぁ、%CALLNAME:MASTER%なら問題無く読めるわね」
+						ENDIF
+					PRINTFORML 「まぁ、気が向いたら読んでみてよ」
+					PRINTW
+				ELSEIF RAND:3 == 0
+					PRINTFORML 「んー…秋はやっぱり月が綺麗ねぇ……」
+					PRINTFORML 中秋の名月を思い浮かべているのか、美天がうっとりとした声でそう言う。
+					PRINTFORML 「%CALLNAME:MASTER%とお月見するのも良いかも知れないわね」
+					PRINTW
+					PRINTFORML 「え？私と月見してると大猿に変身しそうで怖いって？」
+					PRINTFORML 「する訳無いでしょ…何処の話なのよそれ……」
+					PRINTFORML 美天に呆れられてしまった……
+					PRINTW
+					;DBは幻想入りしてないからね、しょうがないね
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「そう言えば妖怪の山に秋を司る神が二柱居るのよね」
+					PRINTFORML 「全然威厳無いんだけど、片方は里の収穫祭に呼ばれたりするらしいのよね」
+					PRINTFORML 「でも人と豊穣の約束してる所なんて見たことないし……本当に神なのかしら？」
+					PRINTFORML 妖怪の山に住んでいる美天に判らなければ自分に判る訳が無い……
+					PRINTW
+				ELSE
+					PRINTFORML 「秋になると発情期で大変じゃないかですって？」
+					PRINTFORML 呆れた表情の美天に対して頷く。
+					PRINTW
+					PRINTFORML 「あのねぇ……ニホンザルじゃあるまいし、妖怪の私に発情期がある訳無いでしょ？」
+					PRINTFORML 「私は斉天大聖孫悟空の生まれ変わり！獣みたいな性欲からは解放された存在なんだから！」
+					PRINTW
+					PRINTFORML そう言って胸を張る美天。
+					PRINTFORML そんな厭らしい身体をしてそんな事を言われても全く説得力が無いのだが……
+					PRINTW
+					;いやらしい身体と性欲は関係ないのでは？ボブは訝しんだ
+				ENDIF
+			ELSEIF DAY:2 == 4
+				IF RAND:4 == 0
+					PRINTFORML 美天は腕を摩りながら震えている。
+					PRINTFORML 「はー寒いわねぇ……早く暖かくならないかしら」
+					PRINTFORML そんな恰好してるから寒いのでは？%CALLNAME:MASTER%は訝しんだ。
+					PRINTW
+				ELSEIF RAND:3 == 0
+					PRINTFORML 「寒いのは嫌だけど、空気が澄んでるのは嫌いじゃないのよね」
+					PRINTFORML 「前世の私が居た外の世界の天界って所もこんな感じの澄んだ空気だったのかしら？」
+					PRINTFORML 「幻想郷の天界は全然そんなこと無さそうなんだけどね」
+					PRINTW
+					PRINTFORML そもそも孫悟空の生まれ変わりだと言うのが眉唾物だとは言わぬが花だろうか。
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「こんなに寒いと何か暖かい物でも食べたくなるわねぇ……」
+					PRINTFORML 「冬と言ったらやっぱり鍋物かしら？」
+					PRINTFORML 確かにこの頃寒さも厳しいので鍋物は丁度良いかも知れない。
+					PRINTW
+						IF ABL:MASTER:料理技能 >= 4
+							PRINTFORML 「どうせなら美味しい物食べたいし、%CALLNAME:MASTER%が作った物が食べたいな？」
+							PRINTW
+						ENDIF
+				ELSE
+					PRINTFORML 「はー、こんなに寒いと温泉にでも浸かりたくなるわねぇ」
+					PRINTFORML 「え？やっぱり猿だから冬は温泉に入りたくなるのかですって？」
+					PRINTFORML 単純な疑問だったのだが、美天の顔を見るとどうやら怒っているようだ。
+					PRINTW
+					PRINTFORML 「あのねぇ、何回も言ってるけど、私は猿じゃなくて斉天大聖の生まれ変わりなの！」
+					PRINTFORML 「あんな獣と一緒にされると流石の私でも怒るんだからね？」
+						IF ABL:MASTER:教養 >= 6
+							PRINTFORML そもそも孫悟空は美猴王と言う名の猿族の王だったと思うが…
+						ELSE
+							PRINTFORML そもそも孫悟空は猿だったと思うが…
+						ENDIF
+					PRINTFORML 余り怒らせるのもあれなので謝ることにした。
+					PRINTW
+				ENDIF
+			ENDIF
+		CASEELSE
+			IF TALENT:愛欲
+				IF RAND:3 == 0
+					PRINTFORML 「ねぇ、話よりもしたい事があるんじゃないの？」
+						IF BASE:MASTER:勃起 >=1000
+							PRINTFORML 「此処はもう我慢の限界って感じだけど？」
+						ENDIF
+					PRINTFORML 美天は妖艶な笑みを浮かべている…
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「なぁに？話して私の気持ちを盛り上げようって腹？」
+					PRINTFORML 「……そんなことしなくても良いのに」
+					PRINTFORML 美天はクスりと笑った。
+					;でもムードが無いと駄目なくせに
+				ELSE
+					PRINTFORML 「別にいきなり押し倒したって文句言わないのに……」
+					PRINTFORML そう言って潤んだ瞳を向けてきた……
+					;でもムードry
+				ENDIF
+			ELSEIF TALENT:セフレ
+				IF RAND:3 == 0
+					PRINTFORML 「はー、私と一線を越えた仲なのに普通の恋人同士みたいに会話を楽しもうだなんてねぇ……」
+						IF EXP:口淫経験 >= 1
+							PRINTFORML 「私の口で会話もちんぽも楽しんでやるぜ！ってこと？贅沢者だねぇ」
+						ENDIF
+					PRINTFORML 何故か呆れたような目で見られてしまった……
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「そうそう、ちゃーんと一線を越えた仲でもムードを高める努力しようとしなきゃね♪」
+					PRINTFORML 「甘ーい言葉でも囁いたら濡れ濡れになっちゃうかもよ？」
+					PRINTFORML 揶揄うように%CALLNAME:MASTER%を見て笑っている。
+					PRINTW
+				ELSE
+					PRINTFORML 「お前は俺のカキタレになるのだー！とか言いながら襲ってくるかと思ったけどそんな事無いんだね？」
+					PRINTFORML 「思ったより紳士なんだ」
+					PRINTFORML 美天の中では自分はどんな人物なのだろうか……
+					PRINTW
+					;アカレンジャイ！(以下略)
+				ENDIF
+			ELSEIF TALENT:恋人
+				IF RAND:3 == 0
+					PRINTFORML 「えへへ……こうやって話をしてるだけでも心がポカポカしてくる……」
+					PRINTFORML 「%CALLNAME:MASTER%と恋人になって良かった、%CALLNAME:MASTER%を好きになって良かった」
+					PRINTFORML 美天は恥ずかしそうにしながら笑い、%CALLNAME:MASTER%を見つめる。
+					PRINTFORML 自分も同じ気持ちだ、と笑い返す。
+					PRINTW
+					PRINTFORML 「そっか、おんなじ気持ちなんだ」
+					PRINTFORML 「嬉しいな……」
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「えへへ、%CALLNAME:MASTER%♪」
+					PRINTFORML 何か用かと聞き返すと満面の笑みを向けてくる。
+					PRINTW
+					PRINTFORML 「んーん、なんでも無いよ」
+					PRINTFORML 「ただ%CALLNAME:MASTER%の名前を読んでみたかっただけ♪」
+					PRINTFORML 美天の言葉に思わず照れて俯いてしまった……
+					PRINTW
+				ELSE
+					PRINTFORML 「恋人同士になっても何も変わらないと思ってたけどさ……」
+					PRINTFORML 「全然そんな事無かった」
+					PRINTFORML 「1日毎、1時間毎、1分毎、1秒毎……どんどん%CALLNAME:MASTER%を好きになっていくの」
+					PRINTFORML 「こんな気持ちになれるなんて、知らなかった」
+					PRINTFORML そこまで言うと、自分の言葉に恥ずかしくなったのか俯いてしまった。
+					PRINTW
+					PRINTFORML 俯いている美天の肩に手を乗せ、自分も同じ気持ちだと伝える。
+					PRINTFORML 美天は少し顔を上げ、上目遣いで%CALLNAME:MASTER%の目を見る。
+					PRINTW
+					PRINTFORML 「%CALLNAME:MASTER%もそうなんだ……すごく嬉しいな」
+					PRINTFORML 「だって、私ももっともっと%CALLNAME:MASTER%を好きになっていいって事だもんね？」
+					PRINTFORML そう言い、美天ははにかんだ……
+					PRINTW
+				ENDIF
+			ELSEIF TALENT:恋慕
+				IF RAND:3 == 0
+					PRINTFORML 「ねぇ、%CALLNAME:MASTER%…」
+					PRINTFORML %CALLNAME:MASTER%の名を呼ぶ美天に、何か用かと聞き返す。
+					PRINTW
+					PRINTFORML 「うぅん、何でもない。ちょっと呼んでみたかっただけ」
+					PRINTFORML そう言って美天は微笑みを返す。
+					PRINTFORML 一体何なのだろうか……訳が分からず%CALLNAME:MASTER%は首を捻った。
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「はぁー……」
+					PRINTFORML 美天がこれ見よがしにため息を吐く。
+					PRINTFORML ……無視をすると後が面倒そうだ、何かあったのかと尋ねる。
+					PRINTW
+					PRINTFORML 「別にぃー、何でも無いよー」
+					PRINTFORML 何でも無いと言うがどう見ても何でも無いような態度ではない。
+					PRINTFORML ……何か美天を怒らせるような事でもしただろうか？
+					PRINTW
+					PRINTFORML 「全く……ちょっとくらい気が付いてくれても良いのに……」
+					PRINTFORML 何か言っただろうか、よく聞き取れなかった……
+					;こいつ難聴系かよう！
+				ELSE
+					PRINTFORML 「%CALLNAME:MASTER%、好きだよ」
+					PRINTFORML 唐突にそんな事を言われ、驚いて美天の方を見る。
+					PRINTW
+					PRINTFORML 「あはは、そんなに驚いちゃって、本気にしちゃった？」
+					PRINTFORML 「そんな訳無いじゃない、急に告白するなんて、さ」
+					PRINTFORML 確かにそれもそうだ。
+					PRINTW
+					PRINTFORML 「冗談じゃ、無いんだけどね」
+						;やっちぇさんが恋人の時
+						IF TALENT:[[八千慧]]:恋人
+							PRINTFORML 「八千慧様には悪いけど、さ」
+						ENDIF
+					PRINTFORML 美天が何か呟いていたような気がするが……
+					PRINTW
+					;こいつ難聴系以下略
+				ENDIF
+			ELSEIF TALENT:思慕
+				IF RAND:3 == 0
+					PRINTFORML 「気が付いたら%CALLNAME:MASTER%と随分仲良くなってたねぇ」
+					PRINTFORML 確かにそうだ、%CALLNAME:MASTER%は頷いた。
+					PRINTW
+						;やっちぇさんが愛欲の時
+						IF TALENT:[[八千慧]]:愛欲
+							PRINTFORML 「あの八千慧様を堕としきった%CALLNAME:MASTER%と深く付き合うと思ってなかったよ」
+						;やっちぇさんがセフレor愛人の時
+						ELSEIF TALENT:[[八千慧]]:セフレ
+							PRINTFORML 「あの八千慧様をメスにした%CALLNAME:MASTER%と深く付き合うと思ってなかったよ」
+						;やっちぇさんが恋人の時
+						ELSEIF TALENT:[[八千慧]]:恋人
+							PRINTFORML 「八千慧様の恋人だから仲良くはするつもりだったけど……」
+							PRINTFORML 「八千慧様、嫉妬したりしてない？」
+						ENDIF
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「なーんか、気が付いたら%CALLNAME:MASTER%が隣にいる気がするんだよねぇ」
+					PRINTFORML 「あ、別に嫌って訳じゃないよ？%CALLNAME:MASTER%と一緒にいるのが普通になったなぁって思ってね」
+					PRINTW
+					PRINTFORML 「まさか普通の人間と普通に話して仲良くなるとは思わなかったなぁ……」
+					PRINTFORML そう言って美天は腕を組んでしみじみと頷く。
+					PRINTW
+					PRINTFORML 「ま、これからも仲良くしてくれると嬉しいかな」
+					PRINTW
+				ELSE
+					PRINTFORML %CALLNAME:MASTER%を顔を見るなり、美天はうんうんと唸っている。
+					PRINTFORML どうしたのかと美天に聞くと、口を開いた。
+					PRINTW
+					PRINTFORML 「いやー、一般人と仲良くするのはならず者としてはどうなのかなーって思ってね」
+					PRINTFORML 美天はならず者と言う感じはしないと伝える、可愛いし。
+					PRINTW
+					PRINTFORML 「まー、あんまり幻想郷で悪さしてると霊夢さんに退治されちゃいそうだし、今くらいの緩さでいいのかもねぇ」
+					PRINTFORML そうそう、何事も平和が一番だ。
+					PRINTW
+				ENDIF
+			ELSEIF CFLAG:2 >= 500
+				IF RAND:3 == 0
+					PRINTFORML 「いやー、今日も暇そうだねぇ、%CALLNAME:MASTER%」
+					PRINTFORML 「どう？%CALLNAME:MASTER%も鬼傑組に入って、一緒に地上制覇を目指してみない？」
+					PRINTFORML 確か地上制覇は諦めたのでは無かっただろうか……
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「やー……平和だねぇ……」
+					PRINTFORML 「ならず者が平和を謳歌するのもどうかと思うんだけどねぇ、やっぱり平和が一番だよねぇ」
+					PRINTFORML 確かにそうだと思い、%CALLNAME:MASTER%も頷いた。
+				ELSE
+					PRINTFORML 「たまには戦いの練習もしないと、身体が鈍っちゃいそうだなぁ」
+						IF ABL:MASTER:戦闘能力 >= 6
+							PRINTFORML 「いや、%CALLNAME:MASTER%くらい強ければ練習なんていらないかも知れないけど」
+						ELSEIF ABL:MASTER:戦闘能力 >= 4
+							PRINTFORML 「あんまり練習してなさそうなのに%CALLNAME:MASTER%は私より強そうなんだよねぇ…」
+						ELSE
+							PRINTFORML 「私とそんなに変わらないし、%CALLNAME:MASTER%も練習した方が良いんじゃない？」
+						ENDIF
+					PRINTFORML 「一緒に練習する？」
+					PRINTW
+					PRINTFORML 間に合ってます、とその場から逃げようとしたが美天に腕を掴まれた。
+					PRINTFORML どうやら付き合わないと駄目なようだ……
+					PRINTW
+				ENDIF
+			ELSE
+				IF RAND:5 == 0
+					PRINTFORML 「あれ？珍しい所で会うね」
+					PRINTFORML 「もしかして暇なの？」
+					PRINTFORML この後滅茶苦茶鬼傑組に勧誘された。
+					PRINTW
+					;この後滅茶苦茶セックｒｙ
+				ELSEIF RAND:4 == 0
+					PRINTFORML 「暇だなぁ、何か楽しい話してよ」
+					PRINTFORML 無茶ぶりされた……
+					PRINTW
+				ELSEIF RAND:3 == 0
+					PRINTFORML 「何回でも言うけど、私は猿じゃないからね？」
+					PRINTFORML 「私は斉天大聖の生まれ変わりなんだから！」
+					PRINTFORML 斉天大聖の何が凄いのか熱弁された……
+					PRINTW
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「ねぇ、%CALLNAME:MASTER%は外の世界の人なんだよね？」
+					;幻想郷生まれ等は考慮しないものとする(
+					PRINTFORML 「外の世界では斉天大聖はどんな風に伝わってるの？」
+					PRINTFORML 「私の前世だけど、全然記憶に残ってないんだよねぇ」
+						IF ABL:MASTER:教養 >= 6
+							PRINTFORML %CALLNAME:MASTER%が覚えている限りの西遊記の話を美天に教えてあげた。
+						ELSEIF ABL:MASTER:教養 >= 4
+							PRINTFORML うろ覚えだが、と前置きをして%CALLNAME:MASTER%が覚えている限りの西遊記の話を美天に教えてあげた。
+						ELSEIF ABL:MASTER:教養 >= 2
+							PRINTFORML うろ覚えの話を美天にしたが、少し世界的に有名な同名のキャラクターが出てくる漫画の話が混ざってしまった気がする。
+						ELSE
+							PRINTFORML 全く知らない事を美天に悟られてしまった……
+						ENDIF
+					PRINTW
+				ELSE
+					PRINTFORML 「どう？美猴王の名の通り、髪も尻尾も綺麗でしょ？」
+					PRINTFORML 「勿論、綺麗にするためにお手入れは欠かせないんだけどね」
+					PRINTFORML 意外と女の子らしい所があるんだなと言うと、叩かれた。
+					PRINTW
+				ENDIF
+			ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;301,お茶を淹れる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_301
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_301
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_301
+CALL M_KOJO_MESSAGE_COM_K153_301_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_301_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;怒り＋恋慕
+	IF CFLAG:318 == 1 && TALENT:[[美天]]:恋慕
+		PRINTFORML 「ふん！こんなのじゃ絆されないんだからね！」
+		PRINTFORML 美天は湯呑を引っ手繰ると一気に呷った。
+		PRINTW
+		PRINTFORML ……
+		PRINTFORML ………
+		PRINTFORML 熱かったのだろう、涙目で咽ている。
+		PRINTW
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 美天は%CALLNAME:MASTER%から湯呑を引っ手繰った。
+		PRINTW
+	;失敗
+	ELSEIF TFLAG:193 == -1
+		IF RAND:5 == 0
+			PRINTFORML 「ごほっごほっ、なにこれまずっ！」
+			PRINTFORML 美天の口には合わなかったようだ……
+			PRINTW
+		ELSEIF RAND:4 == 0
+			PRINTFORML 「ずずー……うん、普通にまずいね」
+			PRINTFORML 美天の口には合わなかったようだ……
+			PRINTW
+		ELSEIF RAND:3 == 0
+			PRINTFORML 「お茶を淹れてくれるのは嬉しいんだけど、もうちょっと美味しくならない？」
+			PRINTFORML 美天の口には合わなかったようだ……
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「うーん、温い……」
+			PRINTFORML 言うほど温かっただろうか……
+			PRINTW
+		ELSE
+			PRINTFORML 「出涸らしでも使ってるの？全然味がしないんだけど？」
+			PRINTFORML 確か新品のはずだが……
+			PRINTW
+		ENDIF
+	;大成功
+	ELSEIF TFLAG:193 == 1
+		IF RAND:5 == 0
+			PRINTFORML 「へぇ……淹れ方一つでこんなに美味しくなるんだねぇ……」
+			PRINTFORML 美天に喜んでもらえたようだ。
+			PRINTW
+		ELSEIF RAND:4 == 0
+			PRINTFORML 「こんなに美味しいお茶初めて飲んだよ」
+			PRINTFORML 美天は美味しそうに%CALLNAME:MASTER%の淹れたお茶を飲んでいる。
+			PRINTW
+		ELSEIF RAND:3 == 0
+			PRINTFORML 「こんなにお茶が美味しいとお菓子も欲しくなるなぁ」
+			PRINTFORML 美天は期待するように手を出してきた、急に言われても持ち合わせがある訳が無い……
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「人に淹れてもらうお茶は特別美味しいねぇ♪」
+			PRINTFORML %CALLNAME:MASTER%の淹れたお茶に喜んでいるのか、誰でも良いのか微妙な所だ。
+			PRINTW
+		ELSE
+			PRINTFORML 「お茶も良いけどお酒も飲みたいなぁ」
+			PRINTFORML 「%CALLNAME:MASTER%持ってない？」
+			PRINTFORML 手を出してきたので、ぺしっと叩いた。
+			PRINTW
+		ENDIF
+	;成功
+	ELSE
+		IF RAND:5 == 0
+			PRINTFORML 「うん、普通に美味しいね」
+			PRINTFORML どうやら美天の口に合ったようだ。
+			PRINTW
+		ELSEIF RAND:4 == 0
+			PRINTFORML 「ずずー……はぁ、落ち着く味だねぇ……」
+			PRINTFORML お茶を啜った美天は気の抜けた表情になっている。
+			PRINTW
+		ELSEIF RAND:3 == 0
+			PRINTFORML 「良いお茶っぱ使ってるのかな？」
+			PRINTFORML 「ま、私は全然判んないけどね♪」
+			PRINTFORML 美天はそう言ってケラケラ笑っている。
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「ところでそのお茶って何処から出してるの？」
+			PRINTFORML 美天よ、知らない方が良いこともあるのだ……
+			PRINTW
+		ELSE
+			PRINTFORML 「丁度喉が渇いてたんだよね、ありがと♪」
+			PRINTFORML 美天に喜んでもらえたようだ。
+			PRINTW
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;302,スキンシップ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_302
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_302
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_302
+CALL M_KOJO_MESSAGE_COM_K153_302_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_302_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;怒り＋恋慕
+	IF CFLAG:318 == 1 && TALENT:[[美天]]:恋慕
+		IF RAND:3 == 0
+			PRINTFORML 「あのさぁ……空気とか読めないわけ？」
+			PRINTFORML 美天に触ろうとしたら叩かれた……
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「はぁー……」
+			PRINTFORML 大きなため息を吐かれた……
+			PRINTW
+		ELSE
+			PRINTFORML 触ろうとしたら美天に睨まれた。
+			PRINTFORML どうやら触られるのも嫌なほど怒っているようだ……
+			PRINTW
+		ENDIF
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		IF RAND:3 == 0
+			PRINTFORML 「触んないでよ……」
+			PRINTFORML 美天は露骨に嫌そうな顔で睨んできた。
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML スキンシップを取ろうと美天に近づいたら露骨に避けられた。
+		ELSE
+			PRINTFORML 「あのねぇ……私の顔見てよく触ろうと思ったね……」
+			PRINTFORML どうやら美天は怒っているようだ……
+		ENDIF
+
+	;風呂場
+	ELSEIF BATHCHECK(CFLAG:MASTER:現在位置) && IN_HOME(CFLAG:MASTER:現在位置)
+		IF RAND:3 == 0
+			PRINTFORML 「ふーん、結構いい身体してるんだねー」
+			PRINTFORML そう言うと%CALLNAME:MASTER%の身体をペタペタと触りだした。
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「へぇ…結構筋肉付いてるんだねぇ……」
+				IF ABL:MASTER:戦闘能力 >= 6
+					PRINTFORML 「うわっ！腹筋バッキバッキじゃん！」
+				ENDIF
+			PRINTFORML 美天は%CALLNAME:MASTER%の筋肉を見てうんうんと頷いている。
+			PRINTW
+		ELSE
+			PRINTFORML 「もー、お風呂くらいゆっくり入りなよー」
+				IF TALENT:愛欲
+					PRINTFORML 「そんなに我慢出来ないなら此処でしちゃう？」
+					PRINTFORML 美天は妖艶に笑っている……
+				ELSEIF TALENT:セフレ
+					PRINTFORML 「もー、何処でも盛ってちゃ動物と一緒だよ？」
+					PRINTFORML 美天は揶揄うようにくすくす笑っている……
+				ENDIF
+			PRINTFORML 「触りたいならまた後でね？」
+			PRINTFORML 触ろうとした%CALLNAME:MASTER%の手をぺしっと払った。
+			PRINTW
+		ENDIF
+
+	ELSEIF TALENT:愛欲
+		IF RAND:3 == 0
+			PRINTFORML 「ふふ、もっと触りたいところがあるんじゃないの？」
+			PRINTFORML 美天は揶揄うように妖艶な笑みを浮かべた……
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「そこを触るだけで満足出来るの？」
+			PRINTFORML 「ふぅん……そうなんだ……」
+			PRINTFORML 美天は揶揄うように妖艶な笑みを浮かべた……
+			PRINTW
+		ELSE
+			PRINTFORML 「ん？もっと触りたくないの？」
+			PRINTFORML 「そっか、じゃあこれくらいで我慢してあげようかな」
+			PRINTFORML 何が言いたいのだろうか、期待しているのだろうか？
+			PRINTW
+		ENDIF
+
+	ELSEIF TALENT:セフレ
+		IF RAND:3 == 0
+			PRINTFORML 「なぁに？誘ってるの？」
+			PRINTFORML 「うーん、別に乗ってあげても良いんだけど？もうちょっと気持ちを盛り上げてくれる？」
+			PRINTFORML 美天は揶揄うように笑っている。
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「触るのは良いんだけどさ、%CALLNAME:MASTER%の触り方がさ」
+			PRINTFORML 「えっち過ぎてムラムラしてくるんだけど？」
+			PRINTFORML そんな事を言われても普通に触っているだけなのだが……
+			PRINTW
+		ELSE
+			PRINTFORML 美天は触ろうとした%CALLNAME:MASTER%の手を取ると下腹部を触らせようとする。
+			PRINTFORML 「あれ？此処を触りたかったんじゃないの？」
+			PRINTFORML 「流石に此処じゃ拙いって？それもそっか」
+			PRINTFORML 本気なのか悪戯なのか判らないのが一番質が悪い……
+			PRINTW
+		ENDIF
+
+	ELSEIF TALENT:恋人
+		IF RAND:3 == 0
+			PRINTFORML 「えへへ…こうやって触れ合ってるだけで心がぽかぽかしてくるね」
+			PRINTFORML 「好きな人が出来るってこんなに良い物なんだねぇ……」
+			PRINTFORML 美天は恥ずかしそうにはにかんだ。
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 美天に触ろうと近づいたら急に抱きしめられた。
+			PRINTFORML 「えへへ、捕まえた」
+			PRINTFORML 「ん－、%CALLNAME:MASTER%とくっついてるだけで満足出来ちゃうなぁ……」
+			PRINTFORML 美天が恥ずかしい事を真剣に言うので恥ずかしくなってきた……
+			PRINTW
+		ELSE
+			PRINTFORML 美天を触っていると真っ赤な顔で俯いた。
+			PRINTFORML 「うー……触られるの嬉しいけど、恥ずかしいな……」
+			PRINTFORML 真っ赤な顔でぶつぶつと呟いている。
+		ENDIF
+
+	ELSEIF TALENT:恋慕
+		IF RAND:3 == 0
+			PRINTFORML 「ん－、髪が何だか纏まらないなぁ…」
+			PRINTFORML 「ねぇ、ちょっと髪を整えてくれる？」
+			PRINTFORML 美天にそう言われ、手櫛で髪を整える。
+			PRINTFORML 「ん－…%CALLNAME:MASTER%に触られると落ち着くなぁ……」
+			PRINTFORML やはり猿だからグルーミングすると落ち着くのだろうか…などと考えていたら美天に頭を叩かれた。
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「んー…%CALLNAME:MASTER%に触られてると落ち着くなぁ……」
+			PRINTFORML そう言えばグルーミングは親愛の情を示す以外にもフケやシラミを取って清潔にする為でもあるんだなと言うと頭を叩かれた。
+			PRINTFORML 「あのねぇ、猿じゃ無いんだからそんな事の為に触らせてる訳無いでしょ」
+			PRINTFORML 「美猴王と呼ばれる私はいつだって綺麗にしてるんだから」
+			PRINTFORML そう言うと美天は胸を張った。
+			PRINTW
+			;誰も美猴王なんて呼んでませんが？
+		ELSE
+			PRINTFORML 「一応言っておくけど、誰にでも気安く触らせてる訳じゃないからね？」
+			PRINTFORML 「それだけ%CALLNAME:MASTER%の事を信頼してるって事だから……もう！言わせないでよ恥ずかしい！」
+			PRINTFORML 自分で言って自爆しただけなのだが、恥ずかし気に顔を赤らめた美天は胸をポカポカと叩いてきた。
+			PRINTW
+		ENDIF
+
+	ELSEIF TALENT:思慕
+		IF RAND:3 == 0
+			PRINTFORML 「まさかこんな風に気安く触らせる人が出来るなんて思ってもみなかったなぁ」
+			PRINTFORML 「精々私に気安く触れる幸運を噛みしめて触ってよね」
+			PRINTFORML 何故か偉そうだ……
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「もー、くすぐったいってばー」
+			PRINTFORML 「触るのは良いけど、もっと優しく触ってよね」
+			PRINTFORML 別に雑に触ってるつもりは無いのだが……
+			PRINTW
+		ELSE
+			PRINTFORML 「%CALLNAME:MASTER%って遠慮なくベタベタ触るよね？」
+			PRINTFORML 無遠慮に触っていたのが気に障ったのだろうか？
+			PRINTFORML 謝ろうとすると美天に押しとどめられた。
+			PRINTFORML 「いや、触られたくないって訳じゃ無くてね？誰彼構わず私みたいに触ってるんじゃ無いかなって思っただけ」
+			PRINTFORML 流石にそこまで非常識では無いつもりだが……
+			PRINTW
+		ENDIF
+
+	ELSEIF CFLAG:2 >= 500
+		IF RAND:3 == 0
+			PRINTFORML 「%CALLNAME:MASTER%って気安く触ってくるよね……」
+			PRINTFORML 「私だって女の子なんだから、気安く触るのはどうかと思うよ？」
+			PRINTFORML そうは言うが、それほど嫌がっているようには見えない……
+			PRINTW
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「私がグルーミングするのかですって？猿じゃ無いんだからする訳無いでしょ」
+			PRINTFORML 猿神は妖怪だから猿とは違う、と言いたいのだろうか。
+			PRINTFORML 「心許してる人だったら撫でられたりするのは嫌な気持ちにはならないとは思うけどね？」
+			PRINTW
+		ELSE
+			PRINTFORML 「あのさぁ、こういう事するのはもっと仲良くなってからとか思わないの？」
+			PRINTFORML 「私だから良いけど、他の子にはあんまりしない方が良いと思うよ？」
+			PRINTFORML 美天と随分と仲良くなったと思っていたがまだ早かったようだ……
+			PRINTW
+		ENDIF
+
+	ELSE
+		IF RAND:3 == 0
+			PRINTFORML 「ちょっと、気安く触らないでよ」
+			PRINTFORML 美天に触れようとしたら手を叩かれた……
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「ひゃっ！」
+			PRINTFORML 手が触れると美天は驚いて叫び声をあげた。
+			PRINTFORML 「急に触らないでよ、ビックリするじゃない」
+			PRINTFORML 美天に手の甲を抓られた……
+			PRINTW
+		ELSE
+			PRINTFORML 美天に触れようとしたらサッと避けられた。
+			PRINTFORML 「ふふん、そう簡単に私に触れるとでも思った？」
+			PRINTFORML ドヤッと言わんばかりに美天は胸を張った。
+			PRINTW
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;303,謝る
+;TFLAG:193(2=菓子折成功 1=大成功 0=成功 -1=失敗 -2=菓子折失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_303
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_303
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_303
+CALL M_KOJO_MESSAGE_COM_K153_303_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_303_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;304,仕事を手伝う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:350(仕事内容(JOB_仕事内容.ERB参照のこと
+;TCVAR:手伝えない(=2 手伝っても早くは終わらない、時間停止中不可 永琳の診察等)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_304
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_304
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_304
+CALL M_KOJO_MESSAGE_COM_K153_304_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_304_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	;通常
+	ELSE
+	ENDIF
+
+ENDIF
+RETURN 1
+;==================================================
+;305,膝枕してもらう
+;TFLAG:193(-5=MASTERがTARGETよりも巨体の場合(TALENT:MASTER:体型 > TALENT:体型 + 2) 1=大成功 0=成功 -1=失敗)(-5以外は地の文分岐無し)
+;ABL:親密(6以上=顔をのぞき込みながら頭を撫でてくれる 3以上=ただ頭を撫でてくれる 2以下=縮こまっている)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_305
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_305
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_305
+CALL M_KOJO_MESSAGE_COM_K153_305_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_305_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+ENDIF
+RETURN 1
+;==================================================
+;306,お腹を撫でる
+;TFLAG:193(1=ABL:親密6以上かつ妊娠時 0=成功 -1=ABL:親密5以下)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_306
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_306
+CALL M_KOJO_MESSAGE_COM_K153_306_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_306_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	;通常
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;307,頬をつまむ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+	;以下は先に書いた条件が優先される
+	;TALENT:恋慕(受け入れつつ笑顔でやり返す
+	;ABL:親密(6以上=おずおずとやり返す
+	;ABL:従順(5以上=されるがまま
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_307
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_307
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_307
+CALL M_KOJO_MESSAGE_COM_K153_307_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_307_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	;睡眠中
+	ELSEIF CFLAG:睡眠
+	;通常
+	ELSE
+	ENDIF
+
+ENDIF
+RETURN 1
+;==================================================
+;308,頬をつつく
+;添い寝中or睡眠中限定
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_308
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_308
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_308
+CALL M_KOJO_MESSAGE_COM_K153_308_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_308_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;睡眠中
+	IF CFLAG:睡眠
+	;通常
+	ELSE
+	ENDIF
+
+ENDIF
+RETURN 1
+;==================================================
+;309,頭を撫でる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:親密(6以上=通常成功時分岐
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_309
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_309
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_309
+CALL M_KOJO_MESSAGE_COM_K153_309_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_309_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	;睡眠中
+	ELSEIF CFLAG:睡眠
+	;通常
+	ELSE
+	ENDIF
+
+ENDIF
+RETURN 1
+;==================================================
+;331,お茶を淹れる（薬入り）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_331
+;成否判定
+;TFLAG:192(-2=強制失敗(注、非コマンド終了）、-1＝強制失敗、0=COM依存、1=強制成功or大成功(注、睡眠薬アイスティーは眠気を感じていると飲まない)
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_331
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_331
+CALL M_KOJO_MESSAGE_COM_K153_331_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_331_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;332,お酒をふるまう
+;TFLAG:193(0=下戸飲み成功 -1=下戸飲み失敗 -2=下戸飲み大失敗 -5=下戸飲みあきらめ)
+;COM_STR(酒の名称)
+;ALCOHOL_TASTE(TFLAG:194)(15以上=気に入る 9以下=口に合わない)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_332
+;成否判定
+;TFLAG:192(-1＝強制失敗、0=COM依存
+;TFLAG:口上特殊補正 (ここに数値を入れるとALCOHOL_TASTEを増減させられる)
+TFLAG:192 =0
+TFLAG:口上特殊補正 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_332
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_332
+CALL M_KOJO_MESSAGE_COM_K153_332_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_332_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;333,愚痴を聞く
+;TFLAG:193(6=大成功(酔い) 5=成功(酔い) 4=失敗(酔い) 3=大成功 2=成功 1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_333
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_333
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_333
+CALL M_KOJO_MESSAGE_COM_K153_333_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_333_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 6
+		;大成功（酔い）
+		CASE 5
+		;成功（酔い）
+		CASE 4
+		;失敗（酔い）
+		CASE 3
+		;大成功
+		CASE 2
+		;成功
+		CASE 1
+		;失敗
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;334,杯を交わす
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:妊娠自覚状態(1=食事)
+;TALENT:酒耐性(-2=食事)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_334
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_334
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_334
+CALL M_KOJO_MESSAGE_COM_K153_334_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_334_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 1
+		;大成功
+		CASE 0
+		;成功
+		CASE -1
+		;失敗
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;335,介抱する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_335
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_335
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_335
+CALL M_KOJO_MESSAGE_COM_K153_335_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_335_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 1
+		;大成功
+		CASE 0
+		;成功
+		CASE -1
+		;失敗
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;336,膝枕する
+;ABL:親密(4以下=居心地悪げ 9以下=恥ずかしげ それ以上=幸せそう
+;TIME_PROGRESS(TFLAG:膝枕した)(44以下=失敗
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_336
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_336
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_336
+CALL M_KOJO_MESSAGE_COM_K153_336_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_336_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:193 > 0
+	;寝ちゃった
+	ELSE
+	;それ以外
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;350,押し倒す（時姦時イタズラする
+;TFLAG:194 (0=成功 1=人目がある　2=野外は嫌でござりまする　3=多人数プレイは勘弁　4=合意があってもムードが足りぬ　100=合意はあるが口上内特殊判定によって失敗）
+;TCVAR:抱き寄せ初回　1=普通に合意ゲット　2=先にキスぐらいしろよ　3=媚薬or発情には勝てなかったよお…　4=悔しい…刻印さえなければﾋﾞｸﾋﾞｸﾝ
+;5=強引に迫られると断れぬ(素質臆病持ち専用) 6=まんざらでもない　7=駄目　8=論外 98=口上内特殊判定による失敗 99=口上内特殊判定による成功
+;口上内特殊判定は該当するCFLAGが0だと無効
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_350
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_350
+CALL M_KOJO_MESSAGE_COM_K153_350_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_350_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;351,連れ出す
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_351
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_351
+;連れ出しにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K153_351_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_351_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;TARGET連れ出し
+	IF CFLAG:同行 == 60
+	;TARGET以外連れ出し(TARGET同行中のみ
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;352,告白する
+;FLAG:甲斐性無(1=失敗)
+;TFLAG:193 (1=成功 0=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_352
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_352
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_352
+CALL M_KOJO_MESSAGE_COM_K153_352_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_352_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;353,イタズラする
+;FLAG:甲斐性無(1=失敗)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_353
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_353
+CALL M_KOJO_MESSAGE_COM_K153_353_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_353_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;354,添い寝する（相手は起きて布団に招く感じ）
+;CFLAG:衰弱(1以上=起きない
+;CFLAG:お招き(0以外=起きない
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_354
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_354
+CALL M_KOJO_MESSAGE_COM_K153_354_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_354_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;355,時止め（地の文の改変程度に留めるべき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_355
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_355
+CALL M_KOJO_MESSAGE_COM_K153_355_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_355_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;356,物陰に誘う
+;ABL:露出癖 + TALENT:羞恥心で判定
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_356
+;成否判定
+;TFLAG:192(-1＝強制失敗、0=COM依存、1=強制成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_356
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_356
+CALL M_KOJO_MESSAGE_COM_K153_356_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_356_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;360,身を任せる
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_360
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_360
+CALL M_KOJO_MESSAGE_COM_K153_360_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_360_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;361,抵抗する
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_361
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_361
+CALL M_KOJO_MESSAGE_COM_K153_361_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_361_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;363,読み聞かせ（[幼稚]持ち専用）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;CFLAG:添い寝中(1=布団orベッドの中で本を読む
+;MASTERがTARGETより大柄の場合、膝の上にTARGETを乗せる
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_363
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_363
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_363
+CALL M_KOJO_MESSAGE_COM_K153_363_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_363_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;364,豆まき(萃香、勇儀、スカーレット姉妹用
+;TFLAG:193(豆まきに参加してる人数
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_364
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_364
+CALL M_KOJO_MESSAGE_COM_K153_364_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_364_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;365,守矢神社へ移動(早苗、神奈子、諏訪子用
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_365
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_365
+CALL M_KOJO_MESSAGE_COM_K153_365_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_365_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;368,自由行動に付き合う 
+;技能系の行動は技能レベルが1以上なら発生
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_368
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_368
+CALL M_KOJO_MESSAGE_COM_K153_368_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_368_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE Activity_Type:TARGET
+		CASE 0
+			;▼考え事［なに考えてるの］
+			;TFLAG:193,-1=はぐらかされる
+			;PRINTFORML 
+		CASE 1
+			;▼遊ぶ［一緒に遊ぶ］
+			;※[幼稚]持ちのみ
+			;TFLAG:193,1=大いに盛り上がる,-1=あまり盛り上がらない
+			;PRINTFORML 
+		CASE 2
+			;▼食事［一緒に食事する］
+			;TFLAG:193,-1=MASTERはお腹が空いてなかった
+			;PRINTFORML 
+		CASE 3
+			;▼つまみ食い［一緒につまみ食い］
+			;※[妖精]持ちとルーミア、こいし、幽々子、紫苑のみ
+			;TFLAG:193,-1=MASTERはお腹が空いてなかった
+			;PRINTFORML 
+		CASE 4
+			;▼掃除［掃除を手伝う］
+			;※[掃除係]持ちまたは汚臭耐性-1以下のみ
+			;PRINTFORML 
+		CASE 5
+			;▼運動［一緒に運動する］
+			;※[音楽知識]持ちは除く（演奏になる）
+			;PRINTFORML 
+		CASE 6
+			;▼読書［本の感想を聞く］
+			;TFLAG:193,-1=集中していて返事してくれない
+			;PRINTFORML 
+		CASE 7
+			;▼料理［料理を手伝う］→［料理を分けてもらう］
+			;TFLAG:193,2=料理を手伝う,0=作った料理を食べる,-1==MASTERはお腹が空いてなかった（食べる時）
+			;PRINTFORML 
+		CASE 8
+			;▼演奏［セッションする］or［伴奏する］
+			;※[音楽知識]持ちのみ（TALENT:音楽知識で変化）
+			;TALENT:音楽知識,1=演奏してる,2=歌ってる,3=踊ってる
+			;TFLAG:193,1=ノリノリ,0=成功,-1=失敗,-2=楽器がなくて見てるだけ
+			;PRINTFORML 
+		CASE 9
+			;▼採集［採集を手伝う］
+			;PRINTFORML 
+		CASE 10
+			;▼釣り［一緒に釣りをする］
+			;TFLAG:193,-1=釣り竿がなくて見てるだけ
+			;PRINTFORML 
+		CASE 11
+			;▼実験［実験を手伝う］
+			;PRINTFORML 
+		CASE 12
+			;▼のんびり［一緒にのんびりする］
+			;PRINTFORML 
+		CASE 13
+			;▼晩酌［晩酌に付き合う］
+			;※酒耐性0以上のみ
+			;PRINTFORML 
+		CASE 14
+			;▼買い物［買い物を手伝う］
+			;PRINTFORML 
+		CASE 15
+			;▼説教［様子をうかがう］
+			;※神霊・蓬莱人は除く
+			;TFLAG:193,-1
+			;PRINTFORML 
+		CASE 16
+			;▼落とし穴［いたずらに付き合う］or［様子をうかがう］
+			;※三月精・チルノ・クラウンピースのみ
+			;それ以外は落ちる側
+			;PRINTFORML 
+		CASE 17
+			;▼雪だるま作り［一緒に雪作り］
+			;※冬の月のみ
+			;PRINTFORML 
+		CASE 18
+			;▼炬燵でのんびり［炬燵でくつろぐ］
+			;※冬の月のみ
+			;PRINTFORML 
+	ENDSELECT
+ENDIF
+RETURN 1
+
+;自由行動判定用関数
+;上記テンプレに対応するCASEでRETURN -1するとその自由行動をしなくなります
+@M_KOJO_自由行動判定_K153(ARG)
+SELECTCASE ARG
+	;CASE 1, 2, 5
+	;	RETURN -1
+	CASEELSE
+		RETURN 0
+ENDSELECT
+
+;==================================================
+;402,就寝
+;TFLAG:193(0=通常 1=子供と一緒に川の字で寝る)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_402
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_402
+;就寝にTRAIN_MESSAGEは無い
+CALL M_KOJO_MESSAGE_COM_K153_402_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_402_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;403,休憩
+;CFLAG:TARGET:睡眠(1=TARGETが寝てる隣で休憩
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_403
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_403
+CALL M_KOJO_MESSAGE_COM_K153_403_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_403_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;405,出掛ける(同行時デート
+;条件が厄介なので、COMF405 出掛ける.ERBを参照のこと
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_405
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_405
+;出掛けるにTRAIN_MESSAGEは無い
+CALL M_KOJO_MESSAGE_COM_K153_405_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_405_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;TARGETとデート
+	IF CFLAG:同行
+	;TARGET以外とデート
+	ELSEIF CFLAG:MASTER:同行
+	;お出かけお見送り
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;410,掃除
+;FLAG:70(1=時間停止中
+;TFLAG:193(0=見てるだけ 1=一緒に掃除)
+;TFLAG:194(3=汚れ高 2=汚れ中 1=汚れ低 0=汚れ最小
+;OUTROOF(CFLAG:現在位置)(野外掃除（冬は雪かき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_410
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_410
+CALL M_KOJO_MESSAGE_COM_K153_410_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_410_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:70
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;411,戦闘訓練
+;TFLAG:194(3=夏の昼間 2=ヤバい天気 1=悪天候 0=屋内or通常天気
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_411
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_411
+CALL M_KOJO_MESSAGE_COM_K153_411_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_411_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;412,勉強
+;ABL:教養(ABL:MASTER:教養より大=MASTERが教えてもらう ABL:MASTER:教養より小=TARGETが教えてもらう
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_412
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_412
+CALL M_KOJO_MESSAGE_COM_K153_412_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_412_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;413,料理
+;TFLAG:194(100以上=禁断のメニュー 3=デザート 2=主食 1=軽食
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_413
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_413
+;TFLAG:194が100以上の場合のみ
+CALL M_KOJO_MESSAGE_COM_K153_413_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_413_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+ENDIF
+RETURN 1
+;==================================================
+;414,食事を取る
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:194(1=ノーパンしゃぶしゃぶ 2=禁断のメニュー 31=ドーピングコンソメスープ 30=モッツァレラチーズとトマトのサラダ 34=ギンギー料理
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_414
+;成否判定
+;TFLAG:192(-2=コマンド終了(非TARGET時強制失敗)、-1＝強制失敗、0=COM依存(非TARGET時強制成功)、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_414
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_414
+CALL M_KOJO_MESSAGE_COM_K153_414_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_414_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;415,食事をふるまう
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_415
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_415
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_415
+CALL M_KOJO_MESSAGE_COM_K153_415_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_415_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;416,演奏する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:使用楽器(1=キーボード 2=ピアノ 3=ギター 4=トランペット 5=ヴァイオリン)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_416
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_416
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_416
+CALL M_KOJO_MESSAGE_COM_K153_416_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_416_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;417,昼寝をする
+;TFLAG:193(0=MASTERを抱き枕にして寝ている 1=MASTERの膝を枕にして寝ている 2=寝顔にキスされた 3=寝顔をのぞき込まれた 4=MASTERが膝枕されてる 5=秘処orペニス揉み
+;CFLAG:添い寝中(1=一緒に寝ている
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_417
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_417
+CALL M_KOJO_MESSAGE_COM_K153_417_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_417_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;421,願掛けする
+;条件が複雑なので、COMF421 願掛け.ERBおよび、EVENT_MESSAGE_COM400.ERBの願掛けするの項を参照のこと
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_421
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_421
+CALL M_KOJO_MESSAGE_COM_K153_421_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_421_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;422～430は、特殊コマンドなのでテンプレでは対応しません
+;==================================================
+
+;==================================================
+;431,お風呂でくつろぐ
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;TFLAG:194(1=連続入浴不可(表示しない可能性あり？
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_431
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_431
+CALL M_KOJO_MESSAGE_COM_K153_431_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_431_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;432,お風呂でくつろぐ
+;表示タイミングは入浴後なので、お風呂上がりでの
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_432
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_432
+CALL M_KOJO_MESSAGE_COM_K153_432_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_432_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;436,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_436
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_436
+CALL M_KOJO_MESSAGE_COM_K153_436_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_436_1
+;==================================================
+;440,待つ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_440
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_440
+CALL M_KOJO_MESSAGE_COM_K153_440_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_440_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;441,授業を受ける(慧音専用
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_441
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_441
+CALL M_KOJO_MESSAGE_COM_K153_441_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_441_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;442,伐採する（未実装
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_442
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_442
+CALL M_KOJO_MESSAGE_COM_K153_442_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_442_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;445,採集する
+;TFLAG:193(採集物のID, 0=『何も見つからなかった…』
+;TFLAG:194(今回採集した個数
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_445
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_445
+CALL M_KOJO_MESSAGE_COM_K153_445_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_445_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;448,罠を仕掛ける／虫トラップ
+;TFLAG:193,
+;   -1=罠が壊れた
+;    0=罠を仕掛けた
+;    1=獲物が得られた
+;   10=虫トラップを仕掛けた
+;   11=虫トラップを破棄した
+;   12=ムシを捕まえた
+;FLAG:194,獲物の番号
+;ムシの名前は MUSHI_NAME で表示したり判別したりできます
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_448
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_448
+CALL M_KOJO_MESSAGE_COM_K153_448_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_448_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;449,虫捕り
+;TFLAG:193,
+;   -2=殺してでもうばいとる（取っ組み合いの末逃がす）
+;   -1=ゆずってくれ！→拒否
+;    0=捕獲失敗
+;    1=MASTERが捕まえた
+;    2=キャラが捕まえたのをMASTERが褒めた
+;    3=ゆずってくれ！→渋々オッケー
+;    4=ゆずってくれ！→オールオッケー
+;TRAINMESSAGEを省略する場合は虫カゴに入れる処理を忘れないように
+;ムシの名前は MUSHI_NAME で表示したり判別したりできます
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_449
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_449
+CALL M_KOJO_MESSAGE_COM_K153_449_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_449_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;483,ムシバトル
+;TFLAG:193,
+;    1=１対１の対戦
+;    2=３～４人戦
+;    3=２対２のチーム戦
+;TFLAG:194にMASTERの順位が入っています（MASTERが1ならキャラ負け）
+;バトル中の口上はイベント口上ファイルに入っています
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_483
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_483
+CALL M_KOJO_MESSAGE_COM_K153_483_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_483_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;484,スイカ割り
+;TFLAG:193,
+;   -1=失敗
+;    0=成功
+;    1=大成功
+;    2=木刀で大成功（ボーナス点）
+;TFLAG:194
+;    0=正直者
+;    1=ウソつき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_484
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_484
+CALL M_KOJO_MESSAGE_COM_K153_484_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_484_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;490,アイテム
+;TFLAG:193(使用アイテムのID
+;TFLAG:194(対象 0=MASTER,1=TARGET
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_490
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_490
+;アイテムにTRAIN_MESSAGEはない
+CALL M_KOJO_MESSAGE_COM_K153_490_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_490_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;デート系コマンド
+;デート系口上は文字通り外出先で発生
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+[SKIPSTART]
+;現状未実装
+;==================================================
+;600,デート会話
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_600
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_600
+CALL M_KOJO_MESSAGE_COM_K153_600_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_600_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;601,デートスキンシップ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_601
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_601
+CALL M_KOJO_MESSAGE_COM_K153_601_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_601_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;602,デートキス
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_602
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_602
+CALL M_KOJO_MESSAGE_COM_K153_602_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_602_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+[SKIPEND]
+;==================================================
+;603,手を繋ぐ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗でもふりほどかれたりはしません
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_603
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_603
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_603
+CALL M_KOJO_MESSAGE_COM_K153_603_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_603_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;604,散策する
+;デート中の場合、CFLAG:現在位置に移動先の場所が既に入ってる
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_604
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_604
+;散策するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K153_604_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_604_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;605,寄り道する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文無し
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_605
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_605
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_605
+;寄り道するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K153_605_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_605_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;610,食事に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_610
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_610
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_610
+CALL M_KOJO_MESSAGE_COM_K153_610_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_610_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;613,お金稼ぎする（オミットされました
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_613
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_613
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_613
+CALL M_KOJO_MESSAGE_COM_K153_613_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_613_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;614,食材の買い出し
+;TFLAG:193(1=購入＆デート経験アップ 0=購入 -1=非購入)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_614
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_614
+CALL M_KOJO_MESSAGE_COM_K153_614_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_614_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;615,お弁当を食べる
+;実行可能場所　お地蔵通り,枝垂れ柳の下,霧の湖,玄武の沢,大蝦蟇の池,絶景の丘,山の湖,天界
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:料理技能(2未満=微妙な出来 4未満=そこそこ美味しい 4以上=絶品)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_615
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_615
+CALL M_KOJO_MESSAGE_COM_K153_615_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_615_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;617,甘味処に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐は大成功のみ追加
+;==================================================
+@M_KOJO_SUCCESS_COM_K153_617
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_617
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_617
+CALL M_KOJO_MESSAGE_COM_K153_617_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_617_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;618,花屋（口上は表示されない模様？
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_618
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_618
+CALL M_KOJO_MESSAGE_COM_K153_618_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_618_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;620,鈴奈庵
+;TFLAG:193(1=貸し出しOK 0=貸し出し不可
+;ITEM:10X (X=1戦術指南書 X=2調理指南書 X=3字引 X=4御伽草子
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_620
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_620
+CALL M_KOJO_MESSAGE_COM_K153_620_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_620_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;621,釣りをする
+;COM_STR（釣れたもの　"釣れない","ローター","木片","紙切れ", またはアイテム名、魚の種類）
+;TFLAG:194(1000以上ならTARGETが釣った)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_621
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_621
+CALL M_KOJO_MESSAGE_COM_K153_621_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_621_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;626,土産屋
+;TFLAG:194(行動結果(-2=ひやかし -1=ウィンドウショッピング 1=400点未満（BAD） 2=～699点（NOMAL） 3=700点以上（GOOD）
+;CFLAG:性格傾向による地の文分岐あり
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_626
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_626
+CALL M_KOJO_MESSAGE_COM_K153_626_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_626_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:194
+		;ひやかし
+		CASE -2
+		
+		;やっぱりやめる（見送り）
+		CASE -1
+		
+		;400点未満（BAD）
+		CASE 1
+		
+		;400点～699点（NOMAL）
+		CASE 2
+		
+		;700点以上（GOOD）
+		CASE 3
+		
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;660,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_660
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_660
+CALL M_KOJO_MESSAGE_COM_K153_660_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_660_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;698,部屋に入る
+;TARGETの部屋に入る場合のみ表示
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_698
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_698
+CALL M_KOJO_MESSAGE_COM_K153_698_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_698_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;699,外に出る
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K153_699
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K153_699
+CALL M_KOJO_MESSAGE_COM_K153_699_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K153_699_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;派生コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;60,耳かき
+;前ターン膝枕後スキンシップコマンド
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗するのはTARGET
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K153_60
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K153_60
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K153_60
+CALL M_KOJO_MESSAGE_SCOM_K153_60_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K153_60_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;61,抱きまくら
+;(TARGET睡眠時間or衰弱)添い寝中、前ターン抱きつく後就寝コマンド
+;分岐無し
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K153_61
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K153_61
+CALL M_KOJO_MESSAGE_SCOM_K153_61_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K153_61_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;62,デコちゅー
+;前ターン頭撫で後キスする
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;ABL:欲望(5以上=物足りない
+;ABL:親密(5以上=照れる
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K153_62
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K153_62
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K153_62
+CALL M_KOJO_MESSAGE_SCOM_K153_62_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K153_62_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;63,もっとキスする
+;前ターンキスする後キスする
+;分岐条件はEVENT_MESSAGE_COM500.ERB参照
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K153_63
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K153_63
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K153_63
+CALL M_KOJO_MESSAGE_SCOM_K153_63_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K153_63_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:70
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;80,手を引く
+;デート出発後目的地に着くまでの間
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K153_80
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K153_80
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K153_80
+CALL M_KOJO_MESSAGE_SCOM_K153_80_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K153_80_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1

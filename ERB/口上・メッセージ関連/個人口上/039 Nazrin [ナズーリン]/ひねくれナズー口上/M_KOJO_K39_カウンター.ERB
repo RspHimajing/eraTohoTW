@@ -2,18 +2,117 @@
 ;"COUNTER"系口上
 ;※常に出るよりはある程度条件があった方が興奮する…のか？
 ;※※※※※※※※※※※※※※※※※※※※※※※※※※
-;-------------------------------------------------
-;ソフト
-;-------------------------------------------------
+;------------------------------------------
+;コミュニケーション
+;------------------------------------------
 ;==================================================
 ;距離が近い
+
+;近い行動（上位互換？）に「近寄ってくる」「身を擦り寄せる」「肩にあご乗せ」などがある
+;恋慕や恋人であればこれらとほぼ同等の描写としても良いかも
 ;==================================================
 @M_KOJO_MESSAGE_COUNTER_K39_1
 CALL M_KOJO_MESSAGE_COUNTER_K39_1_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_1_1
+;地の文：PRINTFORML なんだか%CALLNAME:TARGET%の距離が近い…
+IF TCVAR:発情
+	;恋人またはセフレ以上または愛欲
+	IF TALENT:恋人 || TALENT:セフレ >= 1 || TALENT:愛欲
+		IF RAND:3 == 0
+			CALL HPH_PRINT,@"「…HPH」","W"
+		ELSEIF RAND:2 == 0 
+			PRINTFORMDW %TEXTR("淫靡な表情を浮かべて/うっとりとした表情で/上気した顔で")%こちらを\@ TALENT:MASTER:体型 == -1 ? 見つめて # 見上げて \@きた…
+		ELSE
+			CALL HPH_PRINT,@"「もっと近くに来てよ…HPH」","W"
+		ENDIF
+	;思慕または恋慕
+	;体のコントロールが出来ない感じで
+	ELSEIF TALENT:思慕 || TALENT:恋慕
+		IF RAND:3 == 0 
+			PRINTFORMW 「%TEXTR("こっちに来るなって言っただろ/なんで近づいてくるんだよ/こ、こっちに来ないでくれよ")%…」
+			PRINTFORMW 「私が？ば、バカ言うな…そんなわけないだろ…」
+		ELSEIF RAND:2 == 0 
+			CALL HPH_PRINT,@"（う…%MASTERNAME:39%の匂いが…）","L"
+			CALL HPH_PRINT,@"（も、もうちょっと…HPH）","W"
+		ELSE
+			PRINTFORMDW %TEXTR("うっとりとした表情で/上気した顔で")%こちらを\@ TALENT:MASTER:体型 == -1 ? 見つめて # 見上げて \@きた…
+		ENDIF
+	;思慕未満
+	ELSE
+		IF RAND:3 == 0 
+			PRINTFORMW （う…無意識のうちに身体が…）
+		ELSEIF RAND:2 == 0 
+			PRINTFORMW （うう…引き寄せられる…）
+		ELSE
+			CALL HPH_PRINT,@"（オスの匂い、いつもよりビンカンに感じる…HPH）","W"
+		ENDIF
+	ENDIF
+ELSEIF TALENT:恋人
+	IF RAND:3 == 0 
+		;もうここまで来たらデレる。煽り気味で。
+		PRINTFORMW 「…は？距離が近い？」
+		PRINTFORMW 「%TEXTR("当たり前じゃん。なんか文句あるの/今更照れてんの？/『そういう関係』なんだし当然でしょ？")%」
+	ELSEIF RAND:2 == 0
+		CALL HPH_PRINT,@"「…HPH」","W"
+		PRINTFORMDW ナズーリンは素知らぬ顔で、こちらとの距離を詰めてきた
+	ELSE
+		PRINTFORMDW ご満悦のナズーリンが体をこちらに寄せてきた…
+	ENDIF
+ELSEIF TALENT:恋慕
+	IF RAND:3 == 0 
+		;素直じゃないので恋慕状態でも憎まれ口も叩く
+		PRINTFORMW 「…は？距離が近い？」
+		PRINTFORMW 「そうかい？%TEXTR("君の自意識過剰なんじゃないか/気のせいじゃないか")%？」
+		PRINTFORMW （…気のせいなわけないだろ、ばーか）
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「…」
+		PRINTFORMDW ナズーリンは素知らぬ顔で、こちらとの距離を詰めてきた
+	ELSE
+		PRINTFORMDW 少しずつ距離を詰められている気がする…
+		PRINTFORMW 「…なに。なんか言いたいことでもあるの」
+	ENDIF
+ELSEIF ( TALENT:セフレ >= 1 || TALENT:愛欲 ) && K39_FIND_LOVER() == 1
+	;ナズ以外に恋人がいるがこの場にいない
+	IF RAND:3 == 0 
+		;素直じゃないので憎まれ口も叩く
+		PRINTFORMW 「…は？距離が近い？」
+		PRINTFORMW 「ああ、こういう関係だってあまり大っぴらにしたくなってことか？」
+		PRINTFORMDW ナズーリンは%TEXTR("ニヤニヤ/少し寂しそうに")%笑っている…
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「…」
+		PRINTFORMDW ナズーリンは淫靡な微笑を浮かべて、こちらとの距離を詰めてきた
+	ELSE
+		PRINTFORMDW 少しずつ距離を詰められている気がする…
+		PRINTFORMW 「…なに。なんか言いたいことでもあるの」
+	ENDIF
+;打ち解けた状態だが意識しているわけではない
+ELSEIF TALENT:思慕
+	IF RAND:3 == 0 
+		;素直じゃないので憎まれ口も叩く
+		PRINTFORMW 「…は？距離が近い？」
+		PRINTFORMW 「そうかい？%TEXTR("君の自意識過剰なんじゃないか/気のせいじゃないか")%？」
+		PRINTFORMDW ナズーリンはちょっと楽しそうだ…
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「なあ、これ見てくれよ…」
+		PRINTFORMDW ナズーリンは特に意識していない様子で、こちらとの距離を詰めてきた
+	ELSE
+		PRINTFORMDW 少しずつ距離を詰められている気がする…
+		PRINTFORMW 「…バレた？いや別に、何かしようとしたわけではないよ？」
+	ENDIF
+;思慕以下で出ることあるのかなあ
+ELSE
+	IF RAND:3 == 0 
+		;素直じゃないので憎まれ口も叩く
+		PRINTFORMW 「…は？距離が近い？」
+		PRINTFORMW 「そうかい？%TEXTR("君の自意識過剰なんじゃないか/気のせいじゃないか")%？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMDW ナズーリンは特に意識していない様子で、こちらとの距離を詰めてきた
+	ELSE
+		PRINTFORMDW 少しずつ距離を詰められている気がする…
+	ENDIF
+ENDIF
 RETURN 1
-
 ;==================================================
 ;チラ見
 ;==================================================
@@ -21,15 +120,815 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_2_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_2_1
+;地の文
+;	PRINTFORML %CALLNAME:TARGET%の方から視線を感じる…
+;	SIF !RAND:4
+;		PRINTFORML %CALLNAME:PLAYER%と目が合うと、%CALLNAME:TARGET%は\@ TALENT:TARGET:恋慕 ? 少しはにかんで笑った # 慌てて視線を逸らした\@
+IF TCVAR:発情
+	;恋人またはセフレ以上または愛欲
+	;エロい目で見てるのを隠そうとしない
+	IF TALENT:恋人 || TALENT:セフレ >= 1 || TALENT:愛欲
+		IF RAND:3 == 0 
+			CALL HPH_PRINT,@"「…HPHHPH」","W"
+		ELSEIF RAND:2 == 0
+			PRINTFORMW 「べっつにー？　私の%MASTERNAME:39%は今日%TEXTR("は襲ってくれないのかーってだけ/も美味しそうだなーってだけ")%」
+		ELSE
+			;/こういうことを不意打ちでやるナズーリンはエロいと思わないか
+			PRINTFORMDW 目が合ったナズーリンは淫靡に微笑んで、こちらにだけ見えるように自らのスカートを捲り上げた…
+		ENDIF
+	;恋慕
+	ELSEIF TALENT:恋慕
+		IF RAND:3 == 0 
+			PRINTFORMDW ナズーリンは蕩けた表情でこちらを見つめている…
+		ELSEIF RAND:2 == 0 
+			CALL HPH_PRINT,@"「…HPHHPH」","W"
+		ELSE
+			PRINTFORMW 「な、なに…みてるだけじゃん…」
+		ENDIF
+	;思慕以下
+	;下心丸出しであなたを見てるけど慌てて隠す　キモオタムーブ
+	ELSE
+		IF RAND:3 == 0 
+			PRINTFORMDW 目線をそらされたが、ナズーリンはあからさまにある一点を見ていた…
+		ELSEIF RAND:2 == 0 
+			PRINTFORMW 「な、なんでもない…」
+		ELSE
+			PRINTFORMW （うう、コレの日はオスの匂いに敏感になるんだよなあ…）
+		ENDIF
+	ENDIF
+;恋人　恋慕想定
+;向こう（あなた）も自分を好きだとわかっているので余裕かます
+ELSEIF TALENT:恋人
+	IF RAND:3 == 0 
+		PRINTFORMW 「なに？見てるだけだけど？」
+		PRINTFORMDW こちらが視線を外すまで、ずっと見つめられた…
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「べっつにー？　私の%MASTERNAME:39%は今日も可愛いなーってだけ」
+	ELSE
+		;/こういうことを不意打ちでやるナズーリンは可愛いと思わないか
+		PRINTFORMDW 小首を傾げたナズーリンは、こちらに向かって小さく手を振った
+	ENDIF
+;恋慕
+;好きな人見てるだけ
+ELSEIF TALENT:恋慕
+	IF RAND:3 == 0 
+		PRINTFORMW 「な、なに？単にそっちの方見てただけだけど？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「べっつにー？何でもないよ？」
+		PRINTFORMW （はぁー。こいつ、私のものってことにならないかなぁー…）
+	ELSE
+		PRINTFORMW （見てたのバレた…）
+	ENDIF
+;やや意識してる感じで
+ELSEIF TALENT:セフレ >= 1 || TALENT:愛欲
+	IF RAND:3 == 0 
+		PRINTFORMW 「なに？見てただけだけど？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「べっつにー？何でもないよ？」
+		PRINTFORMW （…はぁ。こいつ、私のことどう思ってるんかな…）
+	ELSE
+		PRINTFORMW （あ、こっち見た…）
+	ENDIF
+;思慕
+;意識しているわけではない
+ELSEIF TALENT:思慕
+	IF RAND:3 == 0 
+		PRINTFORMW 「なに？見てただけだけど？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「別に、何でもないよ？」
+	ELSE
+		PRINTFORMW （…なんで見てたんだろう、私は…）
+	ENDIF
+ELSE
+	IF RAND:3 == 0 
+		PRINTFORMW 「なに？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「…」
+	ELSE
+		PRINTFORMW （…と、何やってんだ、私は…）
+	ENDIF
+ENDIF
 RETURN 1
 
 ;==================================================
 ;おはなし
+;
+;会話口上から流用するが、会話口上とは違い、
+;・ナズから話しかけてきている
+;・プレイヤーが会話を選択しているわけではないので、長文だとウザイ
+;・ナズがメイン相手じゃなくても発生する
+;このあたりを注意して調整
 ;==================================================
 @M_KOJO_MESSAGE_COUNTER_K39_3
 CALL M_KOJO_MESSAGE_COUNTER_K39_3_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_3_1
+;地の文：PRINTFORML %CALLNAME:TARGET%は%CALLNAME:PLAYER%に話しかけてきた…
+
+;デート中
+;会話口上を流用
+IF CHK_DATENOW(CFLAG:TARGET:デート中)
+	;発情
+	IF TCVAR:発情
+		;危険日　動物耳持ちは危険日に欲情レベル5以上（PALAM:TARGET:欲情 >= PALAMLV:5）になると発情する
+		;桃色の風による発情と区別させるため
+		IF CFLAG:39:生理周期 == 7
+			;恋人またはセフレ以上または愛欲
+			IF TALENT:恋人 || TALENT:セフレ >= 1 || TALENT:愛欲
+				IF RAND:3 == 0
+					PRINTFORML 「ところで、%MASTERNAME:39%…」
+					CALL HPH_PRINT,@"「あ、アレ…キちゃったんだけど…HPH」","W"
+				ELSEIF RAND:2 == 0
+					CALL HPH_PRINT,@"「あ、ああ…　そうだな…っHPH」","W"
+					PRINTFORMDW ナズーリンは辛うじて返事をしているが、その頬は上気し、目の焦点が合っていない…
+				ELSE
+					CALL HPH_PRINT,@"「ね、ねえっ、%MASTERNAME:39%…そ、そろそろ帰って、休まないか…HPH」","W"
+				ENDIF
+			;恋慕または思慕
+			ELSEIF TALENT:恋慕 || TALENT:思慕
+				IF RAND:3 == 0
+					CALL HPH_PRINT,@"「はーっ、はーっ、な、何でもない、何でもないったらっ…HPH」","W"
+				ELSEIF RAND:2 == 0
+					CALL HPH_PRINT,@"「あ、ああ…　そうだな…っHPH」","W"
+					PRINTFORMDW ナズーリンは辛うじて返事をしているが、その頬は上気し、目の焦点が合っていない…
+				ELSE
+					CALL HPH_PRINT,@"「ね、ねえっ、%MASTERNAME:39%…そ、そろそろ帰らないか…HPH」","W"
+				ENDIF
+			;思慕未満
+			ELSE
+				IF RAND:3 == 0
+					PRINTFORMW 「はーっ、はーっ、な、何でもない、何でもないったらっ…」
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「あ、ああ…　そうだな…っ」
+					PRINTFORMDW ナズーリンは辛うじて返事をしているが、その頬は上気し、目の焦点が合っていない…
+				ELSE
+					PRINTFORMW 「ね、ねえっ、%MASTERNAME:39%…そ、そろそろ帰らないか…」
+				ENDIF
+			ENDIF
+		;周期外の発情≒桃色の風
+		ELSE
+			IF TALENT:恋人 || TALENT:セフレ >= 1 || TALENT:愛欲
+				IF RAND:3 == 0
+					PRINTFORML 「ところで、%MASTERNAME:39%…」
+					CALL HPH_PRINT,@"「なんでか、わかんないけど…あ、アレ…キちゃって…HPH」","W"
+				ELSEIF RAND:2 == 0
+					CALL HPH_PRINT,@"「%MASTERNAME:39%、いつもよりイイ臭いがする…HPH　もっと、こっちに来てよHPH」","W"
+				ELSE
+					CALL HPH_PRINT,@"「察して、くれよっHPH　いつもと違う日なのに、あ、アレがキてるんだって…HPH」","W"
+				ENDIF
+			ELSEIF TALENT:恋慕 || TALENT:思慕
+				IF RAND:3 == 0
+					CALL HPH_PRINT,@"「はーっ、はーっ、な、何でもない、何でもないったらっ…HPH」","W"
+				ELSEIF RAND:2 == 0
+					CALL HPH_PRINT,@"「あ、ああ…　そうだな…っHPH」","W"
+					PRINTFORMDW ナズーリンは辛うじて返事をしているが、その頬は上気し、目の焦点が合っていない…
+				ELSE
+					CALL HPH_PRINT,@"「ね、ねえっ、%MASTERNAME:39%…そ、そろそろ帰らないか…HPH」","W"
+				ENDIF
+			ELSE
+				IF RAND:3 == 0
+					PRINTFORMW 「はーっ、はーっ、な、何でもない、何でもないったらっ…」
+				ELSEIF RAND:2 == 0
+					PRINTFORML 「あ、ああ…　そうだな…っ」
+					PRINTFORMDW ナズーリンは辛うじて返事をしているが、その頬は上気し、目の焦点が合っていない…
+				ELSE
+					PRINTFORMW 「ね、ねえっ、%MASTERNAME:39%…そ、そろそろ帰らないか…」
+				ENDIF
+			ENDIF
+		ENDIF
+	;◆デート会話　恋慕かつ恋人
+	;ターゲットではない、その場に居合わせただけでも発生するが、かなりのレアケースのはずなので考慮しない
+	ELSEIF TALENT:恋慕 && TALENT:恋人
+		A = RAND:7
+		IF A == 0
+			PRINTFORMW 「……恥ずかしながら、少しはしゃいでしまっている」
+			PRINTFORMW 「寺の中じゃなかなか２人きり、というのは難しいからね」
+			PRINTFORMW 「ま、暇な連中がたまたま来てるかもしれないけど…別にいいよね？」
+		ELSEIF A == 1
+			PRINTFORMW 「……少しくだらないことを考えてた。…大したことじゃないよ」
+			PRINTFORMW 「周りから見て私たちはどういう関係に見えるのかなーとか、そんなこと」
+			PRINTFORMW 「まあ、どう思われていようが私たちには関係ないよね？」
+		ELSEIF A == 2
+			PRINTFORMW 「寺でも普段から話をしているのにね」
+			PRINTFORMW 「いつもより…楽しいんだよ」
+			PRINTFORMW 「やはり、ちょっと浮かれてるのかな…？ふふっ」
+		ELSEIF A == 3
+			PRINTFORMW 「何か話のタネはあったかな……」
+			PRINTFORMW 「…まぁ、無理に話を続けなくてもいいか」
+			CALL HPH_PRINT,@"「せっかくの逢引だ。楽しまないとねー…HPH」","W"
+		;/時々平気でクサいセリフを吐くナズーリンとか素敵だと思わないか。
+		ELSEIF A == 4
+			PRINTFORMW 「……どうかした？」
+			PRINTFORMW 「なんでそっち見ているのかって……別に、特に意識して何かを見ていたわけじゃないよ」
+			PRINTFORMW 「だって、私の目には君しか映らないんだ」
+		ELSEIF A == 5
+			PRINTFORMW 「ふふっ……ん？何がおかしいのかって？」
+			PRINTFORMW 「別に何もおかしくはないよ。なにもね」
+			PRINTFORMW 「ただ、君とこうして……いや、なんでもない」
+		ELSE
+			PRINTFORMW 「……見知った景色も君がいれば変わって見える」
+			PRINTFORMW 「んん、ただのネズミだった頃の名残かな。妖怪になってもこんな気分を味わえるとはね」
+			PRINTFORMW 「……ふふ、愉しいねえ…」
+		ENDIF
+	;◆
+	;デート会話　恋慕　こう見えてテンパってる
+	ELSEIF TALENT:恋慕
+		A = RAND:7
+		IF A == 0
+			PRINTFORMW 「……情報はこうして自分で歩いて集めるのも大切さ」
+			PRINTFORMW （…まあ。こいつのせいで、全然集中できないんだけどね…）
+		ELSEIF A == 1
+			PRINTFORMW 「さて、何か変わったものはあるかな？」
+			PRINTFORMDW 妙にテンションの高いナズーリンは早歩きで、表情を伺うことは出来ない…
+		ELSEIF A == 2
+			PRINTFORMW 「帰ったらウチのネズミたちに何か土産を用意しなきゃね。一緒に連れてきてないんだ」
+			PRINTFORMW 「は？　…な、何を言ってるんだ君は…まったく…」
+		ELSEIF A == 3
+			PRINTFORMW 「…こういうときぐらいは、寺のことは忘れてもいいかも」
+			PRINTFORMDW ナズーリンはチラチラこちらを盗み見している…
+		ELSEIF A == 4
+			PRINTFORMDW 話していると、突然ナズーリンがそっぽを向いた
+			PRINTFORMW 「い…いや…べつに、なんでも、ない…」
+			PRINTFORMW （周りからそういうふうに見えてるのかも…なんて言えるわけない…）
+		ELSEIF A == 5
+			PRINTFORMW 「おや、ペンデュラムに反応が……ほう、意外にもこの近くだ」
+			PRINTFORMDW しかし、あなたに反応しているのに気づいたナズーリンは、気まずそうにペンデュラムを仕舞った…
+		ELSE
+			PRINTFORMW 「寺でも君と話しているのに、寺にいる時とはやはり何かが違う」
+			PRINTFORMW 「解放感、とでもいうのかな？ああ、寺が狭苦しいという意味じゃないよ」
+		ENDIF
+	;デート会話　恋慕なしの恋人
+	;ナズは女性としての自分は自己評価低め
+	ELSEIF TALENT:恋人
+		A = RAND:7
+		IF A == 0
+			PRINTFORMW 「長い事一人で行動してたから、変な感じだよ」
+			PRINTFORMW 「しかも人間と、なんてねぇ…」
+		ELSEIF A == 1
+			PRINTFORMW 「……少しくだらないことを考えていた。なに、大したことじゃない」
+			PRINTFORMW （こう見えて恋人なんだよね…外から見たらとてもそうは思えないだろうな）
+		ELSEIF A == 2
+			PRINTFORMW 「もっと喋っててくれよ、間が保たない」
+			PRINTFORMW 「しょうがないだろ、こんなの慣れてないんだ」
+		ELSEIF A == 3
+			PRINTFORMW 「…こんなつまらない奴といて、君は本当に楽しいのか」
+			PRINTFORMW 「私？私は…どうなんだろうな、よくわからない…」
+		;/時々平気でクサいセリフを吐くナズーリンとか素敵だと思わないか。
+		ELSEIF A == 4
+			PRINTFORMW 「……どうかしたか？」
+			PRINTFORMW 「なんでこっちを見ているのかって？……別に、特に意識して何かを見ていたわけじゃないさ」
+			PRINTFORMW 「蓼食う虫がこんなトコにいたんだな、ってだけ」
+		ELSEIF A == 5
+			PRINTFORMW 「ふふっ……ん？何がおかしいのかって？」
+			PRINTFORMW 「別に何もおかしくはないさ。なにもね」
+			PRINTFORMW 「ただ、君とこうして……いや、なんでもない」
+		ELSE
+			PRINTFORMW 「…一応、君とはそういう間柄にはなったけどさ、私はまだよくわかってない」
+			PRINTFORMW 「だから、あまり期待してくれるなよ」
+		ENDIF
+	;◆デート会話　思慕　普通の友人として
+	ELSEIF TALENT:思慕
+		A = RAND:8
+		IF A == 0
+			PRINTFORMW 「子ネズミたちは置いてきたよ。万が一があった時に困るから」
+		ELSEIF A == 1
+			PRINTFORMW 「さて、何か面白いものはあるかな？」
+		ELSEIF A == 2
+			PRINTFORMW 「たまには外の空気を吸いたくなるからね。君がいるのも…まあ別に、悪いことじゃない」
+		ELSEIF A == 3
+			PRINTFORMW 「ペンデュラムに反応は特になし、か。まぁ、宝探しに来たわけじゃないからね」
+		ELSEIF A == 4
+			PRINTFORMW 「ついでに日用品でも買おうかな……」
+		ELSEIF A == 5
+			PRINTFORMW 「どんな探し物も最終的にはこうやって足で探すものさ」
+		ELSEIF A == 6
+			PRINTFORMW 「は？デート？逢引のことか？　…な、何馬鹿なこと言ってるんだ君は…」
+		ELSE
+			PRINTFORMW 「なんだろうね？普段から君と話をしているのに、何かがいつもと違う気がする」
+		ENDIF
+	;デート会話　顔見知り　なんで私が付いてかなきゃならないんだ…の状態
+	ELSEIF ( CFLAG:好感度 >= 1000 && CFLAG:信頼度 >= 100 ) || TALENT:2 != 2
+		A = RAND:8
+		IF A == 0
+			PRINTFORMW 「子ネズミたち？置いてきたよ…万が一があった時に困る」
+		ELSEIF A == 1
+			PRINTFORMW 「さて、私はせいぜい何か面白いものを探させてもらうかね」
+		ELSEIF A == 2
+			PRINTFORMW 「…ま、たまには寺の外の空気を吸うのも悪くなかろう」
+		ELSEIF A == 3
+			PRINTFORMW 「ペンデュラムに反応は特になし、か。まぁ、宝探しに来たわけじゃないからね」
+		ELSEIF A == 4
+			PRINTFORMW 「ついでに日用品でも買おうかな……」
+		ELSEIF A == 5
+			PRINTFORMW 「どんな探し物も最終的にはこうやって足で探すものさ」
+		ELSEIF A == 6
+			PRINTFORMW 「は？デート？逢引のことか？無理やり連れ出しといて何言ってるんだ君は…」
+		ELSE
+			PRINTFORMW 「来ちゃったもんはしょうがない。さっさと用事を終わらせておくれ」
+		ENDIF
+	;好感度1000以下または信頼度100以下、かつ男
+	;この状態でデートってできるの？
+	ELSE
+		A = RAND:7
+		IF A == 0
+			PRINTFORMW 「子ネズミたち？置いてきたよ…万が一があった時に困る」
+		ELSEIF A == 1
+			PRINTFORMW 「さて、私はせいぜい何か面白いものを探させてもらうかね」
+		ELSEIF A == 2
+			PRINTFORMW 「…ま、たまには寺の外の空気を吸うのも悪くなかろう」
+		ELSEIF A == 3
+			PRINTFORMW 「ペンデュラムに反応は特になし、か。まぁ、宝探しに来たわけじゃないからね」
+		ELSEIF A == 4
+			PRINTFORMW 「ついでに日用品でも買おうかな……」
+		ELSEIF A == 5
+			PRINTFORMW 「どんな探し物も最終的にはこうやって足で探すものさ」
+		ELSE
+			PRINTFORMW 「来ちゃったもんはしょうがない。さっさと用事を終わらせておくれ」
+		ENDIF
+	ENDIF
+;デート中ではない
+ELSE
+	;浴場にいる
+	IF CFLAG:現在位置 == 112
+		;お風呂でくつろぐの後
+		IF PREVCOM == 403
+			IF RAND:3 == 0 && (!TALENT:恋慕 || (TALENT:恋慕 && TALENT:恋人))
+			;恋慕状態(not恋人)の時はこんな余裕かませない
+			;季節の話
+				;夏
+				IF DAY:2 == 2
+					PRINTFORML 「あー…暑い時の風呂は効くねぇ…」
+				;冬
+				ELSEIF DAY:2 == 4
+					PRINTFORMW 「冬の風呂はまた格別だね」
+				ELSE
+					PRINTFORML 「私らって冬に弱いんだよね」
+					PRINTFORMW 「ヒトガタになって、風呂に初めて入った時の感動は忘れられない」
+				ENDIF
+			ELSEIF RAND:2 == 0
+				PRINTFORML 「ふう…」
+				PRINTFORMW 「…あんまりこっちは見ないでくれよ」
+			ELSE
+				PRINTFORML 「あ、ああ…そうだな…」
+				PRINTFORMDW ナズーリンの受け答えは、少しぎこちない…
+			ENDIF
+		ELSE
+			;朝
+			IF TIME:2 == 1 || TIME:2 == 2
+				IF TALENT:恋人
+					PRINTFORML 「やあ、朝風呂とは贅沢だねぇ」
+					PRINTFORMW 「…ねぇ、このあと、どう？」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「…なんで君がいるのさ」
+					PRINTFORMDW 何故かものすごく距離を取られた…
+				ELSE
+					PRINTFORMW 「朝風呂とは贅沢だねぇ…」
+				ENDIF
+			ELSE
+				IF TALENT:恋人
+					IF RAND:3 == 0 
+						PRINTFORMW 「縮んだところはあんまり見ないから新鮮だな…」
+					ELSEIF RAND:2 == 0 
+						PRINTFORMW 「なんだい？お誘いかい？」
+					ELSE
+						PRINTFORMW 「…触りたかったら、触ってもいいよ？」
+					ENDIF
+				ELSEIF TALENT:恋慕
+					IF RAND:3 == 0 
+						PRINTFORMW 「…」
+						PRINTFORMW 「なんだよ…」
+					ELSEIF RAND:2 == 0 
+						PRINTFORMDL 話しかけても、まともな返事が返ってこない…
+						PRINTFORMW （ったく、察してくれたっていいじゃないか）
+					ELSE
+						PRINTFORML 「…どうしてこっちに来るのさ」
+						PRINTFORMW 「あんまり見られたく、ないんだよ…」
+					ENDIF
+				ELSE
+					IF RAND:3 == 0 
+						PRINTFORMW 「そんなにジロジロ見ないでくれるかな」
+					ELSEIF RAND:2 == 0 
+						PRINTFORMW 「私はもうすぐ上がるから、お構いなく」
+					ELSE
+						PRINTFORML 「ありゃ、被っちゃったか」
+					ENDIF
+				ENDIF
+			ENDIF
+		ENDIF
+	;現在地が浴場ではない普通の会話
+	;会話口上から流用するが、会話口上とは違い、
+	;・ナズから話しかけてきている
+	;・プレイヤーが会話を選択しているわけではないので、長文だとウザイ　2行以下厳守
+	;・ナズがメイン相手じゃなくても発生する
+	;このあたりを注意して調整
+	ELSE
+		;「顔見知り」未満だと警戒されてろくに話してくれない+小馬鹿がデフォ、世間話もしてくれない
+		;このカウンター行動は向こうから話しかけてきてる前提なので、かなり不自由になってしまう
+		IF ( CFLAG:好感度 <= 1000 && CFLAG:信頼度 <= 100 ) && TALENT:2 == 2
+			IF RAND:12 == 0
+				PRINTFORMW 「…何見てんの」
+			ELSEIF RAND:11 == 0
+				PRINTFORMW 「…何？」
+			ELSEIF RAND:10 == 0
+				PRINTFORMW 「あんまりサボってると聖に言うからね」
+			ELSEIF RAND:9 == 0
+				PRINTFORMW 「…あっちが汚れてたぞ」
+			ELSEIF RAND:8 == 0
+				PRINTFORMW 「さっきぬえが暇そうにしてたぞ。そっちに行ってやったら？」
+			ELSEIF RAND:7 == 0
+				PRINTFORMW 「…」
+			ELSEIF RAND:6 == 0
+				PRINTFORMW 「あー…いや何でもない」
+			ELSEIF RAND:5 == 0
+				PRINTFORMW 「聖が見てたら何て言うかな…」
+			ELSEIF RAND:4 == 0
+				PRINTFORMW 「…いい加減、仕事したら？」
+			ELSEIF RAND:3 == 0
+				PRINTFORMW 「…ふん」
+			ELSEIF RAND:2 == 0
+				PRINTFORMW 「オスがあまりウロウロするなよ」
+			ELSE
+				PRINTFORMDW よくわからないが小馬鹿にされた気がする…
+			ENDIF
+		;「顔見知り」状態以上
+		;
+		ELSE
+			;発情している
+			IF TCVAR:発情
+				;危険日　動物耳持ちは危険日に欲情レベル5以上（PALAM:TARGET:欲情 >= PALAMLV:5）になると発情する
+				;桃色の風による発情と区別させるため分ける　←なんか書いてみたらあんまり差別化できなかったので区別しない
+					IF TALENT:恋人 || TALENT:セフレ >= 1 || TALENT:愛欲
+						IF RAND:3 == 0
+							CALL HPH_PRINT,@"「ね、ねえ…%TEXTR("もういいからっ/そろそろ…っ/")%HPH　%TEXTR("おふとん/部屋/")%行こ？ねっHPH　ねっHPH」","W"
+						ELSEIF RAND:2 == 0
+							PRINTFORMW 「ねえ…もうちょっとそっちいって、イイ？」
+						ELSE
+							CALL HPH_PRINT,@"「だ、だからぁ…HPH　アレが、キてるんだってHPH　は、はやくっ…」","W"
+						ENDIF
+					;建前上えっちなことは大っぴらに要求できない立場だが限界
+					ELSEIF TALENT:恋慕 || TALENT:思慕
+						IF RAND:3 == 0
+							PRINTFORMW 「ね、ねえ…そろそろ…っ　お暇してもいいかな…っ」
+						ELSEIF RAND:2 == 0
+							CALL HPH_PRINT,@"「ごめ…っ　は、はなし、全然聞けてなくてHPH　何の話だっけ…」","W"
+						ELSE
+							CALL HPH_PRINT,@"「%MASTERNAME:39%、いいニオイがするぅ…HPH」","W"
+						ENDIF 
+					;思慕未満　態度に出ないようめちゃめちゃ我慢してる
+					ELSE
+						IF RAND:3 == 0
+							PRINTFORMW 「あー…すまん。私ちょっと、急用ができて…」
+						ELSEIF RAND:2 == 0
+							PRINTFORMW 「あの…ちょっと事情があって…こっちに近づかないでくれるかな」
+						ELSE
+							PRINTFORMW 「あ、あー…そうだな…うん…」
+						ENDIF 
+					ENDIF
+			ELSEIF RAND:7 == 0
+			;季節の話
+				SELECTCASE DAY:2
+				;春
+				CASE 1
+					IF RAND:4 == 0
+						PRINTFORML 「春だねぇ…」
+						PRINTFORMW 「うちの子たちにも、やっとまともなものを食べさせられるよ」 
+					ELSEIF RAND:3 == 0 
+						PRINTFORMW 「この時期になると、聖が復活したときのことを思い出すねぇ」
+					ELSEIF RAND:2 == 0
+						PRINTFORMW 「そろそろ花見の季節だな…博麗神社に行けば、なにかおこぼれに与れるかも」
+					ELSE
+						PRINTFORMW 「春告精が来るから春になるのか、春が来たから春告精が来るのか、どっちなんだろうね」
+					ENDIF
+				;夏
+				CASE 2
+					IF RAND:3 == 0 
+						PRINTFORML 「こう暑いとやってられんね」
+						PRINTFORMW 「本堂の床は気持ちよさそうだ」
+					ELSEIF RAND:2 == 0
+						PRINTFORML 「人魂を飼うと涼しくなるらしい」
+						PRINTFORMW 「墓場にでも行ってみる？」
+					ELSE
+						PRINTFORML 「昔、吸血鬼が霧を出して日を遮ったらしいけど」
+						PRINTFORMW 「こう暑いと、たまにやる分には歓迎されると思うね」
+					ENDIF
+				;秋
+				CASE 3
+					IF RAND:4 == 0 
+						PRINTFORML 「収穫の秋、食欲の秋」
+						PRINTFORMW 「ネズミの本領発揮だな」
+					ELSEIF RAND:3 == 0 
+						PRINTFORML 「山の上の方、色づいてきたね」
+						PRINTFORMW 「あれ、山の神様が手塗りしてるらしいよ。なんかの本で読んだ」
+					ELSEIF RAND:2 == 0
+						PRINTFORML 「紅葉狩りにでも行きたいところだが」
+						PRINTFORMW 「あそこに近づくと天狗がうるさいんだよね…」
+					ELSE
+						PRINTFORML 「秋に採れる物はいろいろあるけど」
+						PRINTFORMW 「私は芋が一番好きだな…」
+					ENDIF
+				;冬
+				CASE 4
+					IF RAND:4 == 0 
+						PRINTFORML 「ネズミというか、小動物全般は寒さに弱いんだよ…」
+						PRINTFORMW 「ヒトガタになってだいぶマシになったが、毛皮がなくなったのは痛いね」
+					ELSEIF RAND:3 == 0
+						PRINTFORML 「耳がね。特に冷たくなるんだ」
+						PRINTFORMW 「この季節は大きな耳が恨めしいよ」 
+					ELSEIF RAND:2 == 0
+						PRINTFORML 「この間から特に寒いね…」
+						PRINTFORMW 「炬燵が欲しくなるな…」
+					ELSE
+						PRINTFORML 「うー…寒…」
+						PRINTFORMW 「ネズミにゃ厳しい季節だよ…」
+					ENDIF
+				ENDSELECT
+			;天気の話
+			;/死にやすいが仕方ない
+			ELSEIF RAND:6 == 0
+				SELECTCASE TIME:5
+				;晴れ、晴天
+				CASE 0,1
+					;夜
+					IF TIME:2 >= 5 && TIME:2 <= 7
+						PRINTFORMW 「今日の夜空は澄んでるね」
+					;春、秋
+					ELSEIF GROUPMATCH(DAY:2, 1, 3)
+						PRINTFORMW 「一年がずっとこんな気候だといいんだが」
+					;夏
+					ELSEIF DAY:2 == 2
+						PRINTFORMW 「こうカンカン照りだと干乾びてしまいそうだよ」
+					;冬
+					ELSE
+						PRINTFORMW 「日差しがあるだけまだマシだな」
+					ENDIF
+				;薄曇
+				CASE 2
+					;夜
+					IF TIME:2 >= 5 && TIME:2 <= 7
+						PRINTFORML 「薄雲がかかってるけど…こういう月も風情があるね」
+					;夏
+					ELSEIF DAY:2 == 2
+						PRINTFORML 「日差しがない分楽だが、こう蒸し暑いとね…」
+					ELSE
+						PRINTFORML 「今日はちょっと曇ってるね…」
+					ENDIF
+				;曇
+				CASE 3
+					;夜
+					IF TIME:2 >= 5 && TIME:2 <= 7
+						PRINTFORMW 「これだけ雲が厚いと何も見えないな。真っ暗だ」
+					ELSE
+						PRINTFORMW 「こんな時間なのにかなり暗いな。そろそろ降るのかね…」
+					ENDIF
+				;雨、大雨、霧雨
+				CASE 4,5,6
+					;屋外
+					IF OUTROOF(CFLAG:MASTER:現在位置)
+						;傘を持っている
+						IF ITEM:561 > 0
+							PRINTFORML 「身体が小さいと、こういう時は便利だな」
+							PRINTFORMDW 傘を持ったナズーリンが自嘲気味に笑った…
+						ELSE
+							PRINTFORML 「文字通り濡れ鼠ってか」
+							PRINTFORMW 「馬鹿なこと言ってないでさっさと中に入ろうか。風邪を引きそうだ」
+						ENDIF
+					ELSE
+						PRINTFORMW 「降るねー…」
+					ENDIF
+				;霧
+				CASE 7
+					;屋外
+					IF OUTROOF(CFLAG:MASTER:現在位置)
+						PRINTFORML 「今日は霧が深いねー…」
+						PRINTFORMW 「地味に濡れるから気をつけろよ。足元も注意だ」
+					ELSE
+						PRINTFORMW 「それにしても霧とは…道理で冷えるわけだ」
+					ENDIF
+				;雪、細雪、霧雪
+				CASE 8,10,11
+					;屋外
+					IF OUTROOF(CFLAG:MASTER:現在位置)
+						PRINTFORML 「うわ、冷たっ」
+						PRINTFORMDW ナズーリンは耳に雪が付着するたびに小さな悲鳴を上げた
+					ELSE
+						PRINTFORML 「窓の外をご覧。今日は真っ白だ」
+						PRINTFORMDW 目をやると、雪でいつもの風景がすっかり変わっていた…
+					ENDIF
+				;吹雪
+				CASE 9
+				;※この天候で外でのんびり話すのもおかしいので外で話すのは上に移動
+					PRINTFORML 「うわあ…ひどい天気だな」
+					PRINTFORMW 「うちの子達、ちゃんと中に入ってるかなぁ…」
+				;みぞれ
+				CASE 12
+					;屋外
+					IF OUTROOF(CFLAG:MASTER:現在位置)
+						PRINTFORML 「みぞれ…　実質ただの冷たい雨だな」
+						PRINTFORMW 「そろそろ中に入ろうよ」
+					ELSE
+						PRINTFORML 「溶けた雪ってとこだね。冷たそうだ」
+						PRINTFORMW 「夜には雪かね」
+					ENDIF
+				;あられ
+				CASE 13
+				;※吹雪に同じ
+					PRINTFORMDL あられが屋根を叩いている
+					PRINTFORMW 「すごい音だね…当たったら痛そうだ」
+				ENDSELECT
+			;◆前コマンドがお茶淹れ＆1/2
+			ELSEIF PREVCOM == 301 && RAND:2 == 0 
+					PRINTFORML 「どちらかというと私はコーヒー派なんだが、幻想郷ではあまり手に入らなくてね。
+					PRINTFORMW 　まあ和茶も悪くは無いが…『イメージに合わない』とはよく言われるよ」
+			;縁側かナズ部屋なら＆好感度1000以上＆1/4
+			ELSEIF (CFLAG:現在位置 == 110 || CFLAG:現在位置 == 113) && RAND:4 == 0 
+				;◆
+				IF CFLAG:2 >= 1000
+					PRINTFORML 「鼠を触りたい？ペットじゃないんだぞ、全く…」
+					PRINTFORMW 「…一応君を齧らないようには言ってあるが、余り撫でくり回さないでくれよ。保証しかねる」
+				ELSE
+					PRINTFORML 「鼠を触りたい？ご自由にどうぞ」
+					PRINTFORMW 「うちの子たちも、随分豪勢な食事だと喜ぶだろうよ…」
+				ENDIF
+			;ここから汎用の普通会話
+			;◆
+			ELSEIF RAND:17 == 0 && CFLAG:2 >= 1000
+				IF TALENT:恋慕
+					PRINTFORMW 「何か話のタネはあったかな……」
+					PRINTFORMW 「まぁ、無理に話題を探さなくてもいいか」
+				ELSE
+					PRINTFORMW 「……実は私はまだ君のことをあまり知らない」
+					PRINTFORMW 「今回は君の話をしてくれないか？」
+				ENDIF
+			;◆
+			ELSEIF RAND:16 == 0 && CFLAG:2 >= 1000
+				PRINTFORML 「私はどこの妖怪なのかって？　…秘密だ。レディの過去は詮索するものじゃないよ」
+				PRINTFORMW 「でもまあ確かに、一人だけ名前が横文字というのは目立つだろうね。　当て字して改名でもしようか」
+			;◆
+			ELSEIF RAND:15 == 0 && CFLAG:2 >= 1000
+				PRINTFORML 「しかし…なんというか、地味な服だね。　私が言えた義理じゃないかも知れないが、もう少し気を使ったらどうだい？」
+				PRINTFORMW 「…しまむら？誰だいそれは」
+			;◆
+			ELSEIF RAND:14 == 0 && CFLAG:2 >= 1000
+				PRINTFORMDW ナズーリンの視線の先では、棒切れに群がってがりがりと歯を立てる無数の鼠がいた。
+				PRINTFORMW 「ん、ああ…　定期的に堅いものを与えて前歯を削らせてやらないといけないんだ」
+			;◆
+			ELSEIF RAND:13 == 0 && CFLAG:2 <= 1000
+				PRINTFORML 「呼び方？
+				PRINTFORMW 　…ああ、確かに、私はあまり…他の皆のことを下の名前では呼ばないな」
+			;◆
+			ELSEIF RAND:12 == 0 && CFLAG:2 >= 1000
+				PRINTFORMW 「欲しいもの？特には無いよ」
+			;◆
+			ELSEIF RAND:11 == 0 && CFLAG:2 >= 1000
+				PRINTFORMW 「あの御方の失せ物癖にも困ったものだ。
+				PRINTFORMW 　下着を無くしたと言われてもねえ…」
+			;◆
+			ELSEIF RAND:10 == 0 
+				PRINTFORMW 「おや、暇なのかい？」
+			ELSEIF RAND:9 == 0
+				IF TALENT:恋人
+					PRINTFORML 「あー、なんか失せ物があれば探してきてあげるよ」
+					PRINTFORMW 「それぐらいならお安いご用さ」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「なんか失せ物があれば探してあげるよ」
+					PRINTFORMW 「…身内のよしみでね」
+				ELSEIF CFLAG:2 >= 1000
+					PRINTFORML 「なんか失せ物があれば探してあげるよ」
+					PRINTFORMW 「もっとも、食べ物以外に限るが」 
+				ELSE
+					PRINTFORML 「箒がない？それぐらい自分で探しなよ」
+					PRINTFORMW 「君、私を便利屋か何かだと思ってないか？」
+				ENDIF
+			ELSEIF RAND:8 == 0
+				IF TALENT:恋人
+					PRINTFORML 「ご主人は優秀な方だよ。たまに抜けてるけど」
+					PRINTFORMW 「今の私達を知ったら、なんて言うやら…」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「ご主人は優秀な方だよ。それに良い人だ」
+					PRINTFORMW 「…私と違ってね」
+				ELSEIF CFLAG:2 >= 1000
+					PRINTFORML 「ご主人は優秀な方だよ。たまに抜けてるけど」
+					PRINTFORMW 「そこが可愛くもあるんだけどね…」
+				ELSE
+					PRINTFORML 「ご主人は優秀な方だよ。それに対外的にはこの寺のトップだ」
+					PRINTFORMW 「ちゃんと従った方がいい」
+				ENDIF
+			ELSEIF RAND:7 == 0 
+				IF TALENT:恋人
+					PRINTFORML 「私の髪、なんかハネてない？」
+					PRINTFORMW 「やっぱり…ちょちょっと直しておくれよ」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「…やっぱりハネてる？」
+					PRINTFORMW 「さっきぬえが私の髪に何かしたんだよ…くそっ」
+				ELSEIF CFLAG:2 >= 1000
+					PRINTFORML 「ここ、ちょっと見てくれ。なんかハネてないか？」
+					PRINTFORMW 「あーやっぱり。さっきぬえが私の髪に何かしたんだよ…」
+				ELSE
+					PRINTFORMDL 髪のハネを教えてあげた
+					PRINTFORMW 「あー…後で直しておこう」
+				ENDIF
+			ELSEIF RAND:6 == 0 
+				IF TALENT:恋人
+					PRINTFORML 「聖は優しい方だけど、締めるところはしっかり締めてるよ」
+					PRINTFORMW 「普段は割とお茶目さんだけどね」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「聖は優しい方だけど、締めるところはしっかり締めてるよ」
+					PRINTFORMW 「信頼するに値するお方だね」
+				ELSEIF CFLAG:2 >= 1000
+					PRINTFORML 「聖は優しい方だけど、締めるところはしっかり締めてるよ」
+					PRINTFORMW 「信頼するに値するお方だね」
+				ELSE
+					PRINTFORMW 「聖は優しい方だけど、締めるところはしっかり締めてるよ」
+				ENDIF
+			ELSEIF RAND:5 == 0
+				IF CFLAG:2 >= 1000 && RAND:2 == 0 
+					PRINTFORM 「ご主人に小言？ああ、
+					IF RAND:3 == 0 
+						PRINTFORMDL ご主人が土間で転んだ時のことかな」
+					ELSEIF RAND:2 == 0 
+						PRINTFORMDL ご主人の後ろ髪が派手にハネたままだったことかな」
+					ELSE
+						PRINTFORMDL ご主人がピーマンをまた残したことかな」
+					ENDIF
+					PRINTFORM 「それとも
+					IF RAND:3 == 0 
+						PRINTFORMDW ズボンが前後逆だったことかも」
+					ELSEIF RAND:2 == 0 
+						PRINTFORMW 寝ぼけて聖の部屋に潜り込んだことかも」
+					ELSE
+						PRINTFORMDW スカートがズボンに入ったままだったことかも」
+					ENDIF
+					;/ママナズ。
+				ELSEIF TALENT:恋人
+					PRINTFORML 「ご主人に小言？ああ…まあ色々言ったけどね、大したことじゃないよ」
+					PRINTFORMW 「私の方が、よっぽど不埒な事をしてるしね…ふふっ」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「ご主人に小言？ああ…まあ色々言ったけどね、大したことじゃないよ」
+					PRINTFORMW 「彼女は私の何倍も仕事をしてるし、優秀さ…」
+				ELSEIF TALENT:思慕
+					PRINTFORML 「ご主人に小言？ああ…まあ色々言ったけどね、大したことじゃないよ」
+					PRINTFORMW 「え？ああ、そうなんだよ。優秀だけどちょっと抜けてるところがあってね。まあ、愛嬌のうちさ」
+				ELSE
+					PRINTFORMW 「ご主人に小言？それが君に何か関係が？」
+				ENDIF
+			ELSEIF RAND:4 == 0
+				IF CFLAG:2 >= 1000
+					PRINTFORML 「弾幕ごっこにゃ負けてしまったが、信仰はウチが一番集めてるね」
+					PRINTFORMW 「博麗のは論外だとしても、守矢のは警戒すべきだな」 
+				ELSE
+					PRINTFORMW 「弾幕ごっこにゃ負けてしまったが、信仰はウチが一番集めてるね」
+				ENDIF
+			ELSEIF RAND:3 == 0
+				IF TALENT:恋人
+					PRINTFORML 「料理？ああ、私はできないよ」
+					PRINTFORMW 「期待してたのかい？残念だったね」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「ああ…君、料理も作るんだったな」
+					PRINTFORMW 「良ければ今度、食べさせておくれよ」
+				ELSEIF CFLAG:2 >= 1000
+					PRINTFORML 「君の手料理、そこそこ評判だそうじゃないか」
+					PRINTFORMW 「今度はうちの子たちを連れて行っていいかい？」
+				ELSE
+					PRINTFORML 「へえ、君、料理もできるのかい？」
+					PRINTFORMW 「響子やぬえあたりに食べさせてあげなよ。私は結構だが」
+				ENDIF
+			ELSEIF RAND:2 == 0
+				IF TALENT:恋人 && RAND:2 == 0
+					PRINTFORMW 「好物？　…そうだな、いろいろあるが」
+					PRINTFORM 「…君はなかなか、
+					;うふふ経験あり
+					IF CFLAG:1200 == 1 || CFLAG:1200 == 2
+						PRINTFORMW 美味だったよ」
+					ELSE
+						PRINTFORMW 美味そうだね…いろんな意味で」
+					ENDIF
+				ELSEIF TALENT:恋慕
+					PRINTFORMW 「好物？　…そうだな、いろいろあるが」
+					PRINTFORMW 「…君の淹れる茶も、そのひとつかな」
+				ELSEIF CFLAG:2 >= 1000
+					PRINTFORMW 「好物？　…そうだな、肉かな」
+					PRINTFORMW 「ときに、君の脹ら脛はなかなか瑞々しいね」
+				ELSE
+					PRINTFORMW 「好物？　…そうだな、肉かな」
+					PRINTFORMW 「人肉はなかなか結構な風味なんだが、久しく食べてないねぇ…」
+				ENDIF
+			ELSE
+				IF TALENT:恋人
+					PRINTFORML 「ああ、あそこの玉露は逸品だよ」
+					PRINTFORMW 「ま、お茶の有難味は淹れる人で決まるところも大きいがね」
+				ELSEIF TALENT:恋慕
+					PRINTFORML 「ああ、あそこの玉露は逸品だよ」
+					PRINTFORMW 「…何だったら、買いに行くのに付き合ってもいいぞ」
+				ELSEIF CFLAG:2 >= 1000
+					PRINTFORML 「ああ、あそこの玉露は逸品だよ。君も勉強するといい」
+					PRINTFORMW 「ウチで飲めるようになれば大変結構だ」
+				ELSE
+					PRINTFORML 「ああ、あそこの玉露は逸品だよ。君のとは段違いだね」
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
 RETURN 1
 
 ;==================================================
@@ -39,9 +938,24 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_4_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_4_1
+;地の文：PRINTFORML %CALLNAME:TARGET%からふわりといい匂いがした…
+IF TALENT:恋人
+
+ELSEIF TALENT:恋慕
+
+ELSEIF TALENT:セフレ >= 1 || TALENT:愛欲
+
+;意識しているわけではない
+ELSEIF TALENT:思慕
+
+ELSE
+
+ENDIF
 RETURN 1
 
-
+;------------------------------------------
+;ベリーソフト
+;------------------------------------------
 ;==================================================
 ;近寄ってくる
 ;==================================================
@@ -49,6 +963,101 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_11_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_11_1
+[SKIPSTART]
+地の文
+PRINTFORM %CALLNAME:TARGET%は
+;その他
+ELSEIF CFLAG:TARGET:性格傾向 == 5
+	PRINTFORM しれっと
+ENDIF
+PRINTFORML %CALLNAME:PLAYER%の側に近寄ってきた…
+[SKIPEND]
+;「距離が近い」を流用
+IF TCVAR:発情
+	;恋人またはセフレ以上または愛欲
+	IF TALENT:恋人 || TALENT:セフレ >= 1 || TALENT:愛欲
+		IF RAND:3 == 0
+			CALL HPH_PRINT,@"「…HPH」","W"
+		ELSEIF RAND:2 == 0 
+			PRINTFORMDW %TEXTR("淫靡な表情を浮かべて/うっとりとした表情で/上気した顔で")%こちらを\@ TALENT:MASTER:体型 == -1 ? 見つめて # 見上げて \@きた…
+		ELSE
+			CALL HPH_PRINT,@"「もっとそっち行っていいかな…HPH」","W"
+		ENDIF
+	;思慕または恋慕
+	;体のコントロールが出来ない感じで
+	ELSEIF TALENT:思慕 || TALENT:恋慕
+		IF RAND:3 == 0 
+			PRINTFORMW 「%TEXTR("こっちに来るなって言っただろ/なんで近づいてくるんだよ/こ、こっちに来ないでくれよ")%…」
+			PRINTFORMW 「私が？ば、バカ言うな…そんなわけないだろ…」
+		ELSEIF RAND:2 == 0 
+			CALL HPH_PRINT,@"（う…%MASTERNAME:39%の匂いが…）","L"
+			CALL HPH_PRINT,@"（も、もうちょっと…HPH）","W"
+		ELSE
+			PRINTFORMDW %TEXTR("うっとりとした表情で/上気した顔で")%こちらを\@ TALENT:MASTER:体型 == -1 ? 見つめて # 見上げて \@きた…
+		ENDIF
+	;思慕未満
+	ELSE
+		IF RAND:3 == 0 
+			PRINTFORMW （う…無意識のうちに身体が…）
+		ELSEIF RAND:2 == 0 
+			PRINTFORMW （うう…引き寄せられる…）
+		ELSE
+			CALL HPH_PRINT,@"（オスの匂い、いつもよりビンカンに感じる…HPH）","W"
+		ENDIF
+	ENDIF
+ELSEIF TALENT:恋人
+	IF RAND:3 == 0 
+		;もうここまで来たらデレる。煽り気味で。
+		PRINTFORMW 「…は？距離が近い？」
+		PRINTFORMW 「%TEXTR("当たり前じゃん。なんか文句あるの/今更照れてんの？/『そういう関係』なんだし当然でしょ？")%」
+	ELSEIF RAND:2 == 0
+		CALL HPH_PRINT,@"「…HPH」","W"
+		PRINTFORMDW ナズーリンは素知らぬ顔で、こちらとの距離を詰めてきた
+	ELSE
+		PRINTFORMDW ご満悦のナズーリンが体をこちらに寄せてきた…
+	ENDIF
+ELSEIF TALENT:恋慕
+	IF RAND:3 == 0 
+		PRINTFORML 「これ見てくれ、ウチの子たちが拾ってきたんだがね―」
+		PRINTFORMW （さりげなく、さりげなく…）
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「…」
+	ELSE
+		PRINTFORMDL 少しずつ距離を詰められている気がする…
+		PRINTFORMW 「…なに。なんか言いたいことでもあるの」
+	ENDIF
+ELSEIF TALENT:セフレ >= 1 || TALENT:愛欲
+	;ナズ以外に恋人がいるがこの場にいない
+	;K39_FIND_LOVER() 1:他に恋人がいるがこの場にはいない　2:他に恋人がいてこの場にいる　0：恋人なし　-1:本人が恋人
+	IF RAND:3 == 0 
+		;素直じゃないので憎まれ口も叩く
+		PRINTFORMW 「いいじゃん。そういう関係なんだからさー」
+	ELSEIF RAND:2 == 0
+		PRINTFORMDW ナズーリンは淫靡な微笑を浮かべている…
+	ELSE
+		PRINTFORMW 「ん？毛くずが付いて…これ私のじゃん」
+	ENDIF
+;打ち解けた状態だが意識しているわけではない
+ELSEIF TALENT:思慕
+	IF RAND:3 == 0 
+		PRINTFORMDW ナズーリンはちょっと楽しそうだ…
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「なあ、これ見てくれよ…」
+	ELSE
+		PRINTFORMW 「ん？毛くずが付いてるぞ」
+	ENDIF
+;思慕以下で出ることあるのかなあ
+ELSE
+	IF RAND:3 == 0 
+		;素直じゃないので憎まれ口も叩く
+		PRINTFORMW 「…は？距離が近い？」
+		PRINTFORMW 「そうかい？%TEXTR("君の自意識過剰なんじゃないか/気のせいじゃないか")%？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMDW ナズーリンは特に意識していない様子で、こちらとの距離を詰めてきた
+	ELSE
+		PRINTFORMDW 少しずつ距離を詰められている気がする…
+	ENDIF
+ENDIF
 RETURN 1
 
 ;==================================================
@@ -58,6 +1067,94 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_12_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_12_1
+;地の文
+;PRINTFORM %CALLNAME:TARGET%は%CALLNAME:PLAYER%に
+;PRINTFORML 向け、淡い笑みを浮かべている…
+;チラ見を流用
+IF TCVAR:発情
+	;恋人またはセフレ以上または愛欲
+	;そういう関係相手なのでエロい目で見てるのを隠そうとしない
+	IF TALENT:恋人 || TALENT:セフレ >= 1 || TALENT:愛欲
+		IF RAND:3 == 0 
+			CALL HPH_PRINT,@"「…HPHHPH」","W"
+		ELSEIF RAND:2 == 0
+			PRINTFORMW 「べっつにー？　私の%MASTERNAME:39%は今日%TEXTR("は襲ってくれないのかーってだけ/も美味しそうだなーってだけ")%」
+		ELSE
+			CALL HPH_PRINT,@"「んー？何かなーHPH」","W"
+		ENDIF
+	;恋慕
+	ELSEIF TALENT:恋慕
+		IF RAND:3 == 0 
+			PRINTFORMDW ナズーリンは蕩けた表情でこちらを見つめている…
+		ELSEIF RAND:2 == 0 
+			CALL HPH_PRINT,@"「…HPHHPH」","W"
+		ELSE
+			CALL HPH_PRINT,@"（…美味しそHPH）","W"
+		ENDIF
+	;思慕以下
+	;下心丸出しであなたを見てるけど慌てて隠す　キモオタムーブ
+	ELSE
+		IF RAND:3 == 0 
+			PRINTFORMDW 目線をそらされたが、ナズーリンはあからさまにある一点を見ていた…
+		ELSEIF RAND:2 == 0 
+			PRINTFORMW 「な、なんでもない…」
+		ELSE
+			PRINTFORMW （うう、コレの日はオスの匂いに敏感になるんだよなあ…）
+		ENDIF
+	ENDIF
+
+;ここから発情なし
+;恋人　恋慕想定
+;向こう（あなた）も自分を好きだとわかっているので余裕かます
+ELSEIF TALENT:恋人
+	IF RAND:3 == 0 
+		CALL HPH_PRINT,@"「あ、照れてる。カワイーHPH」","W"
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「べっつにー？　君が横にいて幸せだなーってだけ」
+	ELSE
+		;/こういうことを不意打ちでやるナズーリンは可愛いと思わないか
+		PRINTFORMDW 小首を傾げたナズーリンは、こちらに向かって小さく舌を出した
+	ENDIF
+;恋慕
+;ふと素が出ちゃった感じで
+ELSEIF TALENT:恋慕
+	IF RAND:3 == 0 
+		PRINTFORMW 「…♪」
+	ELSEIF RAND:2 == 0
+		PRINTFORML 「べっつにー？何でもないよ？」
+		PRINTFORMW 「ちょっといいことがあったなーってだけ」
+	ELSE
+		PRINTFORMW （ガラにもないことやっちゃったな…変だって思われたかも）
+	ENDIF
+;やや意識してる感じで
+ELSEIF TALENT:セフレ >= 1 || TALENT:愛欲
+	IF RAND:3 == 0 
+		PRINTFORMW 「なに？見てただけだけど？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「べっつにー？何でもないよ？」
+	ELSE
+		PRINTFORMW 「？　いや？特に何かあったわけではないけど」
+	ENDIF
+;思慕
+;意識しているわけではない
+ELSEIF TALENT:思慕
+	IF RAND:3 == 0 
+		PRINTFORMW 「なに？見てただけだけど？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「別に、何でもないよ？」
+	ELSE
+		PRINTFORMW （…何やってんだ、私は…）
+	ENDIF
+ELSE
+	IF RAND:3 == 0 
+		PRINTFORMW 「なに？」
+	ELSEIF RAND:2 == 0
+		PRINTFORMW 「…」
+	ELSE
+		PRINTFORMW （…と、何やってんだ、私は…）
+	ENDIF
+ENDIF
+
 RETURN 1
 
 ;==================================================
@@ -67,6 +1164,26 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_13_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_13_1
+[SKIPSTART]
+地の文
+PRINTFORM %CALLNAME:TARGET%は%CALLNAME:PLAYER%の
+;気弱系
+IF CFLAG:TARGET:性格傾向 == 1
+	PRINTFORML 服の袖を、こっそり引っぱっている…
+;強気系
+ELSEIF CFLAG:TARGET:性格傾向 == 2
+	PRINTFORML 脇腹を、つんつんと指でつついてくる…
+;素直系
+ELSEIF CFLAG:TARGET:性格傾向 == 3
+	PRINTFORML 腕を取って、自身のそれを絡めてくる…
+;真面目系
+ELSEIF CFLAG:TARGET:性格傾向 == 4
+	PRINTFORML 腕に、自身の腕を擦り合せている…
+;その他
+ELSEIF CFLAG:TARGET:性格傾向 == 5
+	PRINTFORML 肩に手を伸ばしては、すぐに引っ込める…
+ENDIF
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -76,6 +1193,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_14_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_14_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -85,15 +1206,24 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_15_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_15_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
 ;肩にあご乗せ
+;思慕未満でもムードによっては発生
 ;==================================================
 @M_KOJO_MESSAGE_COUNTER_K39_16
 CALL M_KOJO_MESSAGE_COUNTER_K39_16_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_16_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -103,6 +1233,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_20_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_20_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -111,11 +1245,15 @@ RETURN 1
 @M_KOJO_MESSAGE_COUNTER_K39_21
 CALL M_KOJO_MESSAGE_COUNTER_K39_21_1
 RETURN RESULT
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 @M_KOJO_MESSAGE_COUNTER_K39_21_1
 		;浴場にいる
 		IF BATHROOM()
 			IF PALAM:欲情 >= PALAMLV:4
-				PRINTFORMW …下半身をチラチラと見られている気がする…
+				PRINTFORMDW …下半身をチラチラと見られている気がする…
 			ELSE
 			ENDIF
 		ELSE
@@ -132,11 +1270,15 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_22_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_22_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 		;浴場にいる
 		IF BATHROOM()
 			;スキンシップの直後
 			IF SELECTCOM == 302
-					PRINTFORMW 「…フフ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「…フフ…HPH」","W"
 			;休憩の直後
 			ELSEIF SELECTCOM == 403
 				IF RAND:2 == 0
@@ -148,7 +1290,7 @@ RETURN RESULT
 		ELSE
 			;キスするの直後で恋慕
 			IF SELECTCOM == 312 && TALENT:恋慕
-				PRINTFORMW 「…ね、もう一回してもいいかな…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「…ね、もう一回してもいいかな…HPH」","W"
 			ELSE
 			ENDIF
 		ENDIF
@@ -161,6 +1303,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_23_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_23_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -170,6 +1316,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_24_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_24_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -179,6 +1329,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_25_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_25_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -188,6 +1342,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_26_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_26_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -197,6 +1355,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_27_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_27_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;-------------------------------------------------
@@ -204,22 +1366,43 @@ RETURN 1
 ;-------------------------------------------------
 ;==================================================
 ;キス
+;セクハラキスなのでナズ上位で
 ;==================================================
 @M_KOJO_MESSAGE_COUNTER_K39_30
 CALL M_KOJO_MESSAGE_COUNTER_K39_30_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_30_1
 ;「%CALLNAME:TARGET%は%CALLNAME:PLAYER%の顔に近づき、不意に唇を奪った…」
-		IF RAND:4 == 0
-			PRINTFORMW 「はぁ、む……んむ……」
-		ELSEIF RAND:3 == 0
-			PRINTFORMW 「ちゅ……ぷ…」
-		ELSEIF RAND:2 == 0
-			PRINTFORMW 「ん…………%UNICODE(0x2665)%」
-		ELSE
-			PRINTFORML 「はぁ、はぁ、んっ…%UNICODE(0x2665)%」
-			PRINTFORMW 荒い息継ぎのあと、ナズーリンは更に激しく口付けしてきた…
-		ENDIF
+IF TCVAR:発情
+	IF RAND:5 == 0
+		CALL HPH_PRINT,@"「はぁむっ…HPH　んふーっ…ちゅ…HPH」","W"
+		CALL HPH_PRINT,@"（ダメだっ…HPH　や、やめられないHPH　もっとほしいHPH）","W"
+	ELSEIF RAND:4 == 0
+		CALL HPH_PRINT,@"「んちゅう…HPH　ちゅHPHちゅっHPH　…ふはHPH　ね、わたしの唾、飲んで…HPH」","W"
+		PRINTFORMDW 発情したナズーリンは、唾液を直接流し込んできた…！
+	ELSEIF RAND:3 == 0
+		CALL HPH_PRINT,@"「じゅぞぞっHPH　じゅるっHPH　ん～　コクンHPH」","W"
+		CALL HPH_PRINT,@"「ふはっHPH　%MASTERNAME:39%のツバ、もっとちょうだいHPH」","W"
+	ELSEIF RAND:2 == 0
+		CALL HPH_PRINT,@"「む…ふぅっHPH　はーっ、はーっ…HPH　ね　もっと…HPH」","W"
+		PRINTFORMDL 唇が離れても顔は近いまま、ナズーリンの荒い息が顔にかかる
+		PRINTFORMDW そのまま顔が近づき、再び唇が重ねられる…
+	ELSE
+		CALL HPH_PRINT,@"「んむ…ちゅうHPH　ふはっ、あむ、んふぅ～～っHPH」","W"
+		CALL HPH_PRINT,@"（まずいっHPH　発情してて、カラダ、とめられないHPH　もっと欲しくなるHPH）","W"
+	ENDIF
+ELSE
+	IF RAND:4 == 0
+		PRINTFORMW 「はぁ、む……んむ……」
+	ELSEIF RAND:3 == 0
+		PRINTFORMW 「ちゅ……ぷ…」
+	ELSEIF RAND:2 == 0
+		CALL HPH_PRINT,@"「ん…………HPH」","W"
+	ELSE
+		CALL HPH_PRINT,@"「はぁ、はぁ、んっ…HPH」","L"
+		PRINTFORMDW 荒い息継ぎのあと、ナズーリンは更に激しく口付けしてきた…
+	ENDIF
+ENDIF
 RETURN 1
 
 ;==================================================
@@ -229,6 +1412,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_31_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_31_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 
 RETURN 1
 
@@ -241,15 +1428,15 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_32_1
 ;「%CALLNAME:TARGET%は%CALLNAME:PLAYER%を抱きしめ　息を荒らげながら体を摺り寄せてきた…」
 	IF RAND:2 == 0
-		PRINTFORMW 「はぁ、ん……はぁ……あ、はっ%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「はぁ、ん……はぁ……あ、はっHPH」","W"
 		;上半身裸
 		SIF TEQUIP:1 == 0
-		PRINTFORMW 剥き出しの小さな体躯があなたの身体をなぞっている…
+		PRINTFORMDW 剥き出しの小さな体躯があなたの身体をなぞっている…
 	ELSE
 		IF TALENT:恋慕
 			PRINTFORMW 「…君も、抱いてよ…」
 		ELSE
-			PRINTFORMW 「…気が利かないなあ。こういう時は君も抱きしめるもんだよ…%UNICODE(0x2665)%」
+			CALL HPH_PRINT,@"「…気が利かないなあ。こういう時は君も抱きしめるもんだよ…HPH」","W"
 		ENDIF
 	ENDIF
 RETURN 1
@@ -266,15 +1453,15 @@ RETURN RESULT
 		IF TALENT:恋慕
 			IF RAND:3 == 0
 				PRINTFORML 「こっちも…触ってよ…」
-				PRINTFORMW ナズーリンは切なそうな表情であなたを見上げた…
+				PRINTFORMDW ナズーリンは切なそうな表情であなたを見上げた…
 			ELSEIF RAND:2 == 0
 				PRINTFORML 「あんまり無いけど、ここ、触られると気持ちいいんだ…」
-				PRINTFORMW 「可愛がって…おくれよ…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「可愛がって…おくれよ…HPH」","W"
 			ELSE
-				PRINTFORML 「ああ…っ%UNICODE(0x2665)%　%MASTERNAME:39%が、触ってぇ…っ%UNICODE(0x2665)%
-				PRINTFORMW 押し当てられた薄い乳肉が、しっとりとあなたの手のひらに吸い付く…
+				CALL HPH_PRINT,@"「ああ…っHPH　%MASTERNAME:39%が、触ってぇ…っHPH」","L"
+				PRINTFORMDW 押し当てられた薄い乳肉が、しっとりとあなたの手のひらに吸い付く…
 				SIF PALAM:欲情 >= PALAMLV:5
-					PRINTFORMW しかしその中心は固く尖り、ナズーリンの興奮を伝えてきた…
+					PRINTFORMDW しかしその中心は固く尖り、ナズーリンの興奮を伝えてきた…
 			ENDIF
 		ELSE
 			IF RAND:3 == 0
@@ -282,9 +1469,9 @@ RETURN RESULT
 			ELSEIF RAND:2 == 0
 				PRINTFORMW 「こっちも可愛がっておくれよ…」
 			ELSE
-				PRINTFORMW 押し当てられた薄い乳肉が、しっとりとあなたの手のひらに吸い付く…
+				PRINTFORMDW 押し当てられた薄い乳肉が、しっとりとあなたの手のひらに吸い付く…
 				SIF PALAM:欲情 >= PALAMLV:5
-					PRINTFORMW しかしその中心は固く尖り、ナズーリンの興奮を伝えてきた…
+					PRINTFORMDW しかしその中心は固く尖り、ナズーリンの興奮を伝えてきた…
 			ENDIF
 		ENDIF
 RETURN 1
@@ -292,7 +1479,7 @@ RETURN 1
 ;==================================================
 ;股間をまさぐる
 ;地の文
-;PRINTFORML %CALLNAME:TARGET%は%CALLNAME:PLAYER%の\@ TALENT:PLAYER:2 & 2 ? 股間に # 秘所に \@手を伸ばしまさぐり始めた…
+;PRINTFORMDL %CALLNAME:TARGET%は%CALLNAME:PLAYER%の\@ TALENT:PLAYER:2 & 2 ? 股間に # 秘所に \@手を伸ばしまさぐり始めた…
 ;==================================================
 @M_KOJO_MESSAGE_COUNTER_K39_34
 CALL M_KOJO_MESSAGE_COUNTER_K39_34_1
@@ -300,16 +1487,16 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_34_1
 	;欲情Lv.4以上かつ上下の服が一枚以上残ってる　でランダム分岐1つ追加
 	IF RAND:3 == 0 && PALAM:欲情 >= PALAMLV:4 && (TEQUIP:0 >= 1 || TEQUIP:1 >= 1)
-		PRINTFORMW 「ね…脱がせて…%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「ね…脱がせて…HPH」","W"
 	ELSEIF RAND:2 == 0
 		PRINTFORMW 「ね…しよ…？」
 	ELSE
 		;MASTERが女性
 		IF TALENT:PLAYER:2 == 1
-			PRINTFORMW 幼い少女の指が、しかし淫靡にあなたの陰唇をなぞり上げる…
+			PRINTFORMDW 幼い少女の指が、しかし淫靡にあなたの陰唇をなぞり上げる…
 		;MASTERについてる
 		ELSE
-			PRINTFORMW 幼い少女の指が、しかし淫靡にあなたの陰茎を撫で上げる…
+			PRINTFORMDW 幼い少女の指が、しかし淫靡にあなたの陰茎を撫で上げる…
 		ENDIF
 	ENDIF
 RETURN 1
@@ -321,6 +1508,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_35_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_35_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -330,6 +1521,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_36_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_36_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 
@@ -343,6 +1538,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_50_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_50_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 	;MASTERについている
 	IF TALENT:PLAYER:2 & 2
 		;勃ち上がれ！僕の分身！
@@ -373,35 +1572,40 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_51_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_51_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 	;MASTERについている
 	IF TALENT:PLAYER:2 & 2
+		;恋慕
 		IF TALENT:恋慕
 			;これでMASTERが射精する
 			IF NOWEX:MASTER:11
 				;精液中毒5以上かつ技巧3以上
 				IF ABL:精液中毒 >= 5 && ABL:技巧 >= 3
 					IF RAND:5 == 0
-						PRINTFORMW 「じゅちゅううっ、！むぐっ%UNICODE(0x2665)%　は、むう%UNICODE(0x2665)%　んくっ、んん～～じゅるるるるるっ！」
+						CALL HPH_PRINT,@"「じゅちゅううっ、！むぐっHPH　は、むうHPH　んくっ、んん～～じゅるるるるるっ！」","W"
 					ELSEIF RAND:4 == 0
-						PRINTFORMW 「だひてっ…%UNICODE(0x2665)%　%MASTERNAME:39%の子種、ナカにいっぱい…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「だひてっ…HPH　%MASTERNAME:39%の子種、ナカにいっぱい…HPH」","W"
 					ELSEIF RAND:3 == 0
-						PRINTFORMW 「んふっ…%UNICODE(0x2665)%　いーよ、好きなだけ、おもいっきり出して…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「んふっ…HPH　いーよ、好きなだけ、おもいっきり出して…HPH」","W"
 					ELSEIF RAND:2 == 0
 						PRINTFORMW 「んくっ、ちゅるちゅるっ、ぷちゅっ、ちゅううううっ、ちゅぴ、ちゅぷ、ちゅうううう～～っ！」
 					ELSE
-						PRINTFORML 「ずちゅぅ、れりゅ、じゅるじゅる、ちゅぽっぢゅぽっぢゅずずっ、ずずーっ…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「ずちゅぅ、れりゅ、じゅるじゅる、ちゅぽっぢゅぽっぢゅずずっ、ずずーっ…HPH」","L"
 					ENDIF
 				;精液中毒3以上
 				ELSEIF ABL:精液中毒 >= 3
 					IF RAND:3 == 0 
-						PRINTFORMW 「ん…出したいのかい？いいよ…%UNICODE(0x2665)%　ちゅっ、んむ、ちゅぷっちゅぷっちゅうううっ%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「ん…出したいのかい？いいよ…HPH　ちゅっ、んむ、ちゅぷっちゅぷっちゅうううっHPH」","W"
 					ELSEIF RAND:2 == 0
-						PRINTFORMW 射精の気配を察してもナズーリンはフェラチオを止めず、むしろ舌の動きを速めていく…
+						PRINTFORMDW 射精の気配を察してもナズーリンはフェラチオを止めず、むしろ舌の動きを速めていく…
 					ELSE
 						PRINTFORMW 「じゅぷ、じゅぷぅ、ぢゅぅぅぅ、んく、ちゅぷ、ちゅぷ、じゅぷ、ん～～ちゅぅぅぅ！」
 					ENDIF
-				;精飲経験19以下
-				ELSEIF TCVAR:精飲経験 <= 19
+				;精飲経験19以上
+				ELSEIF TCVAR:精飲経験 >= 19
 					IF RAND:3 == 0 
 						PRINTFORMW 「いいよ…ぴちゃ、はぷ、このまま出してっ…！」
 					ELSEIF RAND:2 == 0 
@@ -411,11 +1615,11 @@ RETURN RESULT
 					ENDIF
 				ELSE
 					IF RAND:3 == 0 
-						PRINTFORML 「んちゅう、はむ、ちろちろ、ちゅうううっ%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「んちゅう、はむ、ちろちろ、ちゅうううっHPH」","L"
 					ELSEIF RAND:2 == 0
 						PRINTFORMW 「んちゅ…ん、んん、…んんんんんんっ」
 					ELSE
-						PRINTFORMW 「ちゅぷ、ちゅぴ、ずぢゅううっ…いいよ…君の精、全部受けとめてあげる…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「ちゅぷ、ちゅぴ、ずぢゅううっ…いいよ…君の精、全部受けとめてあげる…HPH」","W"
 					ENDIF
 				ENDIF
 			;MASTER射精せず
@@ -423,12 +1627,12 @@ RETURN RESULT
 				;勃起しきっていない
 				IF BASE:MASTER:勃起 < 1000
 					IF RAND:3 == 0
-						PRINTFORMW 「なんだ…まだふにゃふにゃじゃないか。しょうがないなあ…%UNICODE(0x2665)%」
-						PRINTFORMW ナズーリンは少し嬉しそうに自らペニスに吸い付いた…
+						CALL HPH_PRINT,@"「なんだ…まだふにゃふにゃじゃないか。しょうがないなあ…HPH」","W"
+						PRINTFORMDW ナズーリンは少し嬉しそうに自らペニスに吸い付いた…
 					ELSEIF RAND:2 == 0
-						PRINTFORMW ナズーリンの小さな口で弄ばれ、急速にペニスに血液が集まってくるのを感じる…
+						PRINTFORMDW ナズーリンの小さな口で弄ばれ、急速にペニスに血液が集まってくるのを感じる…
 					ELSE
-						PRINTFORML 「…ふふ、ちゅぴ、レロ…ちゅ、ちゅ、ちゅぷ、んん…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「…ふふ、ちゅぴ、レロ…ちゅ、ちゅ、ちゅぷ、んん…HPH」","L"
 					ENDIF
 				;普通に勃起
 				ELSE
@@ -436,37 +1640,37 @@ RETURN RESULT
 					IF ABL:舌 >= 2 || ABL:技巧 >= 4
 						;精液中毒Lv.3以上でランダム分岐3つ追加、Lv.5以上でさらに5つ追加
 						IF RAND:12 == 0 && ABL:精液中毒 >= 5 
-							PRINTFORMW 「ちゅっ%UNICODE(0x2665)%　まだ出しちゃ駄目だぞ%UNICODE(0x2665)%　ちゅぷ、にゅぷにゅぷ、ん～～♪」
+							CALL HPH_PRINT,@"「ちゅっHPH　まだ出しちゃ駄目だぞHPH　ちゅぷ、にゅぷにゅぷ、ん～～♪」","W"
 						ELSEIF RAND:11 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW 「はぁ、ぐうっ%UNICODE(0x2665)%　ん、んっく、じゅるるるぅ…っぷあっ%UNICODE(0x2665)%　あ、おい、ひぃ…♪」
+							CALL HPH_PRINT,@"「はぁ、ぐうっHPH　ん、んっく、じゅるるるぅ…っぷあっHPH　あ、おい、ひぃ…♪」","W"
 						ELSEIF RAND:10 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW 「せーえきも、このまま、くひのなはにれんふ、らひて…%UNICODE(0x2665)%　きみのこだね、のまへて%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「せーえきも、このまま、くひのなはにれんふ、らひて…HPH　きみのこだね、のまへてHPH」","W"
 						ELSEIF RAND:9 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW 「ちゅぷ…んん…にゅぷぅ、いーよ？しゃせーするとき、ちゅうってしてあげる%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「ちゅぷ…んん…にゅぷぅ、いーよ？しゃせーするとき、ちゅうってしてあげるHPH」","W"
 						ELSEIF RAND:8 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW 「ね…口の中に、出して？君の精液、すごく興奮するんだ…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「ね…口の中に、出して？君の精液、すごく興奮するんだ…HPH」","W"
 						ELSEIF RAND:7 == 0 && ABL:精液中毒 >= 3
-							PRINTFORMW 「じゅぷ、んちゅ、んむんむぅ、あぁ%UNICODE(0x2665)%　%MASTERNAME:39%の子種、たっぷり出しておくれ…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「じゅぷ、んちゅ、んむんむぅ、あぁHPH　%MASTERNAME:39%の子種、たっぷり出しておくれ…HPH」","W"
 						ELSEIF RAND:6 == 0 && ABL:精液中毒 >= 3
-							PRINTFORMW 「ふふ…ちゅ、すごい臭い…♪たまらないよ…%UNICODE(0x2665)%　ちゅ、ん、ちゅううううっ」
+							CALL HPH_PRINT,@"「ふふ…ちゅ、すごい臭い…♪たまらないよ…HPH　ちゅ、ん、ちゅううううっ」","W"
 						ELSEIF RAND:5 == 0 && ABL:精液中毒 >= 3
-							PRINTFORMW 「されてる君がたまらなく可愛いから、舐めるのは結構好きさ…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「されてる君がたまらなく可愛いから、舐めるのは結構好きさ…HPH」","W"
 						ELSEIF RAND:4 == 0 
-							PRINTFORMW 「ちゅ、ちゅぷ、んふ…%UNICODE(0x2665)%　君の味、すごく濃いよ…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「ちゅ、ちゅぷ、んふ…HPH　君の味、すごく濃いよ…HPH」","W"
 						ELSEIF RAND:3 == 0 
-							PRINTFORML 「ちゅぷ、にゅぷにゅぷ…んふ%UNICODE(0x2665)%　ちゅっぷ、ちゅっぷ、んん～…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「ちゅぷ、にゅぷにゅぷ…んふHPH　ちゅっぷ、ちゅっぷ、んん～…HPH」","L"
 						ELSEIF RAND:2 == 0
-							PRINTFORML 「んちゅうう、じゅる、んく、ん～～、じゅぷ、じゅぷじゅぷ、こく…ん…んふう…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「んちゅうう、じゅる、んく、ん～～、じゅぷ、じゅぷじゅぷ、こく…ん…んふう…HPH」","L"
 						ELSE
-							PRINTFORMW 「ん…♪くちのなひゃ、きみのにおいで、いっひゃい…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「ん…♪くちのなひゃ、きみのにおいで、いっひゃい…HPH」","W"
 						ENDIF
 					ELSE
 						IF RAND:3 == 0
 							PRINTFORMW 「んふ、んん、…ちゅ、ぷあ、はあっ、あ、むぅ…」
 						ELSEIF RAND:2 == 0
-							PRINTFORMW ナズーリンはあなたを見上げながら、懸命に舌でペニスに刺激を与えている…
+							PRINTFORMDW ナズーリンはあなたを見上げながら、懸命に舌でペニスに刺激を与えている…
 						ELSE
-							PRINTFORMW 拙いながらもあなたを悦ばせようという意志が篭った動きに、あなたのペニスは昂ぶってゆく…
+							PRINTFORMDW 拙いながらもあなたを悦ばせようという意志が篭った動きに、あなたのペニスは昂ぶってゆく…
 						ENDIF
 					ENDIF
 				ENDIF
@@ -478,22 +1682,22 @@ RETURN RESULT
 				;精液中毒5以上かつ技巧3以上
 				IF ABL:精液中毒 >= 5 && ABL:技巧 >= 3
 					IF RAND:5 == 0
-						PRINTFORML 「じゅちゅううっ、！むぐっ%UNICODE(0x2665)%　は、むう%UNICODE(0x2665)%　んくっ、んん～～じゅるるるるるっ」
+						CALL HPH_PRINT,@"「じゅちゅううっ、！むぐっHPH　は、むうHPH　んくっ、んん～～じゅるるるるるっ」","L"
 					ELSEIF RAND:4 == 0
-						PRINTFORML 「だひてっ…%UNICODE(0x2665)%　君の子種、ナカにいっぱい…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「だひてっ…HPH　君の子種、ナカにいっぱい…HPH」","L"
 					ELSEIF RAND:3 == 0
-						PRINTFORMW 「んふっ…%UNICODE(0x2665)%　いーよ、好きなだけ、おもいっきり出して…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「んふっ…HPH　いーよ、好きなだけ、おもいっきり出して…HPH」","W"
 					ELSEIF RAND:2 == 0
 						PRINTFORMW 「んくっ、ちゅるちゅるっ、ぷちゅっ、ちゅううううっ、ちゅぴ、ちゅぷ、ちゅうううう～～っ！」
 					ELSE
-						PRINTFORML 「ずちゅぅ、れりゅ、じゅるじゅる、ちゅぽっぢゅぽっぢゅずずっ、ずずーっ…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「ずちゅぅ、れりゅ、じゅるじゅる、ちゅぽっぢゅぽっぢゅずずっ、ずずーっ…HPH」","L"
 					ENDIF
 				;精液中毒3以上
 				ELSEIF ABL:精液中毒 >= 3
 					IF RAND:3 == 0 
-						PRINTFORMW 「ん…出したいのかい？いいよ…%UNICODE(0x2665)%　ちゅっ、んむ、ちゅぷっちゅぷっちゅうううっ%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「ん…出したいのかい？いいよ…HPH　ちゅっ、んむ、ちゅぷっちゅぷっちゅうううっHPH」","W"
 					ELSEIF RAND:2 == 0
-						PRINTFORML （ああ…オスのペニスが、中でビクビクしてる…口に、射精されちゃう…%UNICODE(0x2665)%）
+						CALL HPH_PRINT,@"（ああ…オスのペニスが、中でビクビクしてる…口に、射精されちゃう…HPH）","L"
 					ELSE
 						PRINTFORMW 「じゅぷ、じゅぷぅ、ぢゅぅぅぅ、んく、ちゅぷ、ちゅぷ、じゅぷ、ん～～ちゅぅぅぅ！」
 					ENDIF
@@ -520,44 +1724,44 @@ RETURN RESULT
 			;MASTER射精せず
 			ELSE
 				DRAWLINE
-				PRINTFORML ナズーリンは口を使っ\@ PREVCOM == SELECTCOM ? た奉仕を続けている # てあなたに奉仕を始めた \@…
+				PRINTFORMDL ナズーリンは口を使っ\@ PREVCOM == SELECTCOM ? た奉仕を続けている # てあなたに奉仕を始めた \@…
 				PRINTFORML 　
 				;勃起しきっていない
 				IF BASE:MASTER:勃起 < 1000
 					IF RAND:3 == 0
-						PRINTFORMW 「なんだ…まだふにゃふにゃじゃないか。しょうがないなあ…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「なんだ…まだふにゃふにゃじゃないか。しょうがないなあ…HPH」","W"
 					ELSEIF RAND:2 == 0
-						PRINTFORML 「ふふ…まだ小さい…%UNICODE(0x2665)%　あむ…」
+						CALL HPH_PRINT,@"「ふふ…まだ小さい…HPH　あむ…」","L"
 					ELSE
-						PRINTFORML 「…ふふ、ちゅぴ、レロ…ちゅ、ちゅ、ちゅぷ、んん…%UNICODE(0x2665)%」
+						CALL HPH_PRINT,@"「…ふふ、ちゅぴ、レロ…ちゅ、ちゅ、ちゅぷ、んん…HPH」","L"
 					ENDIF
 				;普通に勃起
 				ELSE
 					;舌のLv2以上か技巧4以上
-					IF ABL:舌 >= 2 || ABL:技巧 >= 4
-						;精液中毒Lv.3以上でランダム分岐3つ追加、Lv.5以上でさらに5つ追加
-						IF RAND:11 == 0 && ABL:精液中毒 >= 5
-							PRINTFORML 「ちゅっ%UNICODE(0x2665)%　ちゅぷ、にゅぷにゅぷ、ん～～♪」
-						ELSEIF RAND:10 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW 「はぁ、ぐうっ%UNICODE(0x2665)%　ん、んっく、じゅるるるぅ…っぷあっ%UNICODE(0x2665)%　あ、おい、ひぃ…♪」
-						ELSEIF RAND:9 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW 「せーえきも、このまま、くひのなはにれんふ、らひて…%UNICODE(0x2665)%　きみのこだね、のまへて%UNICODE(0x2665)%」
-						ELSEIF RAND:8 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW 「ちゅぷ…んん…にゅぷぅ、いーよ？しゃせーするとき、ちゅうってしてあげる%UNICODE(0x2665)%」
-						ELSEIF RAND:7 == 0 && ABL:精液中毒 >= 5
-							PRINTFORMW ナズーリンの薄い唇が、小さな口腔が、牡の子種を求めてあなたのペニスを飲み込んでゆく…
-						ELSEIF RAND:6 == 0 && ABL:精液中毒 >= 3
-							PRINTFORMW 「は、む…んっ%UNICODE(0x2665)%　ちゅ、ちゅっぷ、じゅっぷ、んふぅ、はぁ…っ%UNICODE(0x2665)%　おいひ…」
-						ELSEIF RAND:5 == 0 && ABL:精液中毒 >= 3
-							PRINTFORMW 「ふふ…ちゅ、すごい臭い…♪たまらないよ…%UNICODE(0x2665)%　ちゅ、ん、ちゅううううっ」
-						ELSEIF RAND:4 == 0 && ABL:精液中毒 >= 3
-							PRINTFORMW 「んん、んふ、んん～…ちゅ、ふふ、君のココ、私の口の中ですごく固くなってる%UNICODE(0x2665)%｣
+					IF ABL:舌 >= 2 || ABL:技巧 >= 4 || TCVAR:発情
+						;精液中毒Lv.3以上でランダム分岐3つ追加、Lv.5以上でさらに5つ追加　発情してたら全部候補に入れる
+						IF RAND:11 == 0 && ( ABL:精液中毒 >= 5 || TCVAR:発情 )
+							CALL HPH_PRINT,@"「ちゅっHPH　ちゅぷ、にゅぷにゅぷ、ん～～♪」","L"
+						ELSEIF RAND:10 == 0 && ( ABL:精液中毒 >= 5 || TCVAR:発情 )
+							CALL HPH_PRINT,@"「はぁ、ぐうっHPH　ん、んっく、じゅるるるぅ…っぷあっHPH　あ、おい、ひぃ…♪」","W"
+						ELSEIF RAND:9 == 0 && ( ABL:精液中毒 >= 5 || TCVAR:発情 )
+							CALL HPH_PRINT,@"「せーえきも、このまま、くひのなはにれんふ、らひて…HPH　きみのこだね、のまへてHPH」","W"
+						ELSEIF RAND:8 == 0 && ( ABL:精液中毒 >= 5 || TCVAR:発情 )
+							CALL HPH_PRINT,@"「ちゅぷ…んん…にゅぷぅ、いーよ？しゃせーするとき、ちゅうってしてあげるHPH」","W"
+						ELSEIF RAND:7 == 0 && ( ABL:精液中毒 >= 5 || TCVAR:発情 )
+							PRINTFORMDW ナズーリンの薄い唇が、小さな口腔が、牡の子種を求めてあなたのペニスを飲み込んでゆく…
+						ELSEIF RAND:6 == 0 && ( ABL:精液中毒 >= 3 || TCVAR:発情 )
+							CALL HPH_PRINT,@"「は、む…んっHPH　ちゅ、ちゅっぷ、じゅっぷ、んふぅ、はぁ…っHPH　おいひ…」","W"
+						ELSEIF RAND:5 == 0 && ( ABL:精液中毒 >= 3 || TCVAR:発情 )
+							CALL HPH_PRINT,@"「ふふ…ちゅ、すごい臭い…♪たまらないよ…HPH　ちゅ、ん、ちゅううううっ」","W"
+						ELSEIF RAND:4 == 0 && ( ABL:精液中毒 >= 3 || TCVAR:発情 )
+							CALL HPH_PRINT,@"「んん、んふ、んん～…ちゅ、ふふ、君のココ、私の口の中ですごく固くなってるHPH｣","W"
 						ELSEIF RAND:3 == 0 
-							PRINTFORMW 「ふふ、分かった…%UNICODE(0x2665)%　じゃあ、今回はすこし時間をかけてしてあげよう…♪」
+							CALL HPH_PRINT,@"「ふふ、分かった…HPH　じゃあ、今回はすこし時間をかけてしてあげよう…♪」","W"
 						ELSEIF RAND:2 == 0 
 							PRINTFORMW 「ん、ん、はぷ、ちゅううっ、……ぷぁ、はぁ…どう？気持ちいいかい？」
 						ELSE
-							PRINTFORMW 「ん…♪おふひのなひゃ、オスのにおいで、いっひゃい…%UNICODE(0x2665)%」
+							CALL HPH_PRINT,@"「ん…♪おふひのなひゃ、オスのにおいで、いっひゃい…HPH」","W"
 						ENDIF
 					ELSE
 						IF RAND:3 == 0
@@ -584,21 +1788,25 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_52_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_52_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 	IF TALENT:恋慕
 		IF RAND:4 == 0
-			PRINTFORMW 「ふは…あっ…%UNICODE(0x2665)%　君のが、硬くて、熱くてぇっ…%UNICODE(0x2665)%」
+			CALL HPH_PRINT,@"「ふは…あっ…HPH　君のが、硬くて、熱くてぇっ…HPH」","W"
 		ELSEIF RAND:3 == 0
-			PRINTFORMW 「はあっ、はあっ、き、君も、きもちよく、あんっ%UNICODE(0x2665)%　してあげ、はううっ%UNICODE(0x2665)%」
+			CALL HPH_PRINT,@"「はあっ、はあっ、き、君も、きもちよく、あんっHPH　してあげ、はううっHPH」","W"
 		ELSEIF RAND:2 == 0
-			PRINTFORMW 「ふっ、ぁ…%UNICODE(0x2665)%　きみの、おっ、すごい、いいっ…%UNICODE(0x2665)%」
+			CALL HPH_PRINT,@"「ふっ、ぁ…HPH　きみの、おっ、すごい、いいっ…HPH」","W"
 		ELSE
-			PRINTFORMW 「ひぃ、んっ%UNICODE(0x2665)%　き、きみのが、きもちイイとこと、こすれ、あうっ%UNICODE(0x2665)%」
+			CALL HPH_PRINT,@"「ひぃ、んっHPH　き、きみのが、きもちイイとこと、こすれ、あうっHPH」","W"
 		ENDIF
 	ELSE
 		IF RAND:2 == 0
-			PRINTFORMW 「ふは…あっ…君のが、硬くて、熱くてぇっ…%UNICODE(0x2665)%」
+			CALL HPH_PRINT,@"「ふは…あっ…君のが、硬くて、熱くてぇっ…HPH」","W"
 		ELSE
-			PRINTFORMW 「ひぃ、んっ%UNICODE(0x2665)%　き、きみのが、きもちイイとこと、こすれ、あうっ%UNICODE(0x2665)%」
+			CALL HPH_PRINT,@"「ひぃ、んっHPH　き、きみのが、きもちイイとこと、こすれ、あうっHPH」","W"
 		ENDIF
 	ENDIF
 RETURN 1
@@ -611,6 +1819,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_53_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_53_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 	;恋慕
 	IF TALENT:恋慕
 	;「うっとりとした表情をしながら」
@@ -618,34 +1830,34 @@ RETURN RESULT
 		IF NOWEX:MASTER:11
 			;精液中毒3以上でランダム分岐3つ追加
 			IF RAND:6 == 0 && ABL:精液中毒 >= 3
-				PRINTFORML 「はぁ、はぁ、イイ…よっ…%UNICODE(0x2665)%　私、の、胸に、いっぱい…！」
+				CALL HPH_PRINT,@"「はぁ、はぁ、イイ…よっ…HPH　私、の、胸に、いっぱい…！」","L"
 			ELSEIF RAND:5 == 0 && ABL:精液中毒 >= 3
 				PRINTFORMW 「で…出そうなんだねっ…そのまま…先っぽに乳首当てて出してよおっ…！」
 			ELSEIF RAND:4 == 0 && ABL:精液中毒 >= 3
-				PRINTFORMW 「い…いいよぉ…%UNICODE(0x2665)%　そのまま、私に、いっぱいかけて…ぇっ%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「い…いいよぉ…HPH　そのまま、私に、いっぱいかけて…ぇっHPH」","W"
 			ELSEIF RAND:3 == 0 
-				PRINTFORMW 「いいよ…っ%UNICODE(0x2665)%　私を君ので染めるつもりで…出しちゃいな…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「いいよ…っHPH　私を君ので染めるつもりで…出しちゃいな…HPH」","W"
 			ELSEIF RAND:2 == 0
-				PRINTFORMW 「クスッ…いいよ%UNICODE(0x2665)%　君の大切な精、私にかけて…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「クスッ…いいよHPH　君の大切な精、私にかけて…HPH」","W"
 			ELSE
-				PRINTFORMW 「いいよ…っ　そのまま、私の胸に…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「いいよ…っ　そのまま、私の胸に…HPH」","W"
 			ENDIF
 		;射精しない
 		ELSE
 			IF ABL:Ｂ感覚 >= 3
 				;精液中毒Lv.3以上でランダム分岐4つ追加
 				IF RAND:8 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「はぁ…%UNICODE(0x2665)%　君のムレムレで、凄く臭うよ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「はぁ…HPH　君のムレムレで、凄く臭うよ…HPH」","W"
 				ELSEIF RAND:7 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「ふふ♪また私の胸に出したいんだね…%UNICODE(0x2665)%　いいよ…君の臭い、付けてほしいな…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふふ♪また私の胸に出したいんだね…HPH　いいよ…君の臭い、付けてほしいな…HPH」","W"
 				ELSEIF RAND:6 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「ふふ…このまま焦らしてあげるから、君の精をたっぷり出しておくれ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふふ…このまま焦らしてあげるから、君の精をたっぷり出しておくれ…HPH」","W"
 				ELSEIF RAND:5 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「君、が、悦んで、んっ、くれると、はあっ%UNICODE(0x2665)%　わ、私も、うれし、あはあっ%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「君、が、悦んで、んっ、くれると、はあっHPH　わ、私も、うれし、あはあっHPH」","W"
 				ELSEIF RAND:4 == 0 
-					PRINTFORMW 「ふうっ、あう%UNICODE(0x2665)%　こ、れぇ、乳首も潰れて、ふあうっ%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふうっ、あうHPH　こ、れぇ、乳首も潰れて、ふあうっHPH」","W"
 				ELSEIF RAND:3 == 0 
-					PRINTFORMW 「ふぅ…んっ、はっ、ちゅぴ、はぅ、コレのことしか、考えられな…あっ、あ、ああっ%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふぅ…んっ、はっ、ちゅぴ、はぅ、コレのことしか、考えられな…あっ、あ、ああっHPH」","W"
 				ELSEIF RAND:2 == 0 
 					PRINTFORM 乳首を
 					IF TALENT:恋人
@@ -653,19 +1865,19 @@ RETURN RESULT
 					ELSE
 						PRINTFORM 想い人の
 					ENDIF
-					PRINTFORMW 男性器でこねている事実にナズーリンは一層興奮し、びくびくと体を震わせた…
+					PRINTFORMDW 男性器でこねている事実にナズーリンは一層興奮し、びくびくと体を震わせた…
 				ELSE
-					PRINTFORMW ナズーリンはうっとりとした表情でペニスを薄い乳肉に擦りつけ、あなたを悦ばせようとしている…
+					PRINTFORMDW ナズーリンはうっとりとした表情でペニスを薄い乳肉に擦りつけ、あなたを悦ばせようとしている…
 				ENDIF
 			ELSE
 				IF RAND:4 == 0 
 					PRINTFORMW 「ふうっ、んん、こ、こんな感じ、だろうか…」
 				ELSEIF RAND:3 == 0 
-					PRINTFORMW 「は、はぁっ、君、のっ、熱くってぇ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「は、はぁっ、君、のっ、熱くってぇ…HPH」","W"
 				ELSEIF RAND:2 == 0 
-					PRINTFORMW 乳首がペニスに触れると、ナズーリンは敏感に反応した…
+					PRINTFORMDW 乳首がペニスに触れると、ナズーリンは敏感に反応した…
 				ELSE
-					PRINTFORMW ナズーリンはうっとりとした表情でペニスを薄い乳肉に擦りつけ、あなたを悦ばせようとしている…
+					PRINTFORMDW ナズーリンはうっとりとした表情でペニスを薄い乳肉に擦りつけ、あなたを悦ばせようとしている…
 				ENDIF
 			ENDIF
 		ENDIF
@@ -676,46 +1888,46 @@ RETURN RESULT
 		IF NOWEX:MASTER:11
 			;精液中毒3以上でランダム分岐3つ追加
 			IF RAND:6 == 0 && ABL:精液中毒 >= 3
-				PRINTFORMW 「はぁ、はぁ、イイ…よっ…%UNICODE(0x2665)%　私、の、胸にかけて…っ！」
+				CALL HPH_PRINT,@"「はぁ、はぁ、イイ…よっ…HPH　私、の、胸にかけて…っ！」","W"
 			ELSEIF RAND:5 == 0 && ABL:精液中毒 >= 3
 				PRINTFORMW 「で…出そうなんだねッ…そのまま…先っぽに乳首当てて出してよおっ…！」
 			ELSEIF RAND:4 == 0 && ABL:精液中毒 >= 3
-				PRINTFORMW 「い…いいよぉ…%UNICODE(0x2665)%　そのまま、私に、いっぱいかけて…ぇっ%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「い…いいよぉ…HPH　そのまま、私に、いっぱいかけて…ぇっHPH」","W"
 			ELSEIF RAND:3 == 0 
-				PRINTFORMW 「いいよ…っ%UNICODE(0x2665)%　出しちゃいな…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「いいよ…っHPH　出しちゃいな…HPH」","W"
 			ELSEIF RAND:2 == 0
-				PRINTFORMW 「クスッ…いいよ%UNICODE(0x2665)%　私にかけて…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「クスッ…いいよHPH　私にかけて…HPH」","W"
 			ELSE
-				PRINTFORMW 「いいよ…っ　そのまま、私の胸に…%UNICODE(0x2665)%」
+				CALL HPH_PRINT,@"「いいよ…っ　そのまま、私の胸に…HPH」","W"
 			ENDIF
 		;射精しない
 		ELSE
 			IF ABL:Ｂ感覚 >= 3
 				;精液中毒Lv.3以上でランダム分岐4つ追加
 				IF RAND:8 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「はぁ…%UNICODE(0x2665)%　君のムレムレで、凄く臭うよ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「はぁ…HPH　君のムレムレで、凄く臭うよ…HPH」","W"
 				ELSEIF RAND:7 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「ふふ♪また私の胸に出したいんだね…%UNICODE(0x2665)%　いいよ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふふ♪また私の胸に出したいんだね…HPH　いいよ…HPH」","W"
 				ELSEIF RAND:6 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「ふふ…このまま焦らしてあげるから、精をたっぷり出しておくれ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふふ…このまま焦らしてあげるから、精をたっぷり出しておくれ…HPH」","W"
 				ELSEIF RAND:5 == 0 && ABL:精液中毒 >= 3
-					PRINTFORMW 「う、ううんっ%UNICODE(0x2665)%　ちゅぷ、い、いっひゃい、ぺちゃ、らひてぇ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「う、ううんっHPH　ちゅぷ、い、いっひゃい、ぺちゃ、らひてぇ…HPH」","W"
 				ELSEIF RAND:4 == 0 
-					PRINTFORMW 「ふうっ、あう%UNICODE(0x2665)%　こ、れぇ、乳首も潰れて、ふあうっ%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふうっ、あうHPH　こ、れぇ、乳首も潰れて、ふあうっHPH」","W"
 				ELSEIF RAND:3 == 0 
-					PRINTFORMW 「ふぅ…んっ、はっ、ちゅぴ、はぅ、コレのことしか、考えられな…あっ、あ、ああっ%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「ふぅ…んっ、はっ、ちゅぴ、はぅ、コレのことしか、考えられな…あっ、あ、ああっHPH」","W"
 				ELSEIF RAND:2 == 0 
-					PRINTFORMW 乳首を男性器でこねている事実にナズーリンは一層興奮し、びくびくと体を震わせた…
+					PRINTFORMDW 乳首を男性器でこねている事実にナズーリンは一層興奮し、びくびくと体を震わせた…
 				ELSE
-					PRINTFORMW 「君の、熱くて、固くて…%UNICODE(0x2665)%　あ、あんっ、び、びりびりってくるぅっ…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「君の、熱くて、固くて…HPH　あ、あんっ、び、びりびりってくるぅっ…HPH」","W"
 				ENDIF
 			ELSE
 				IF RAND:4 == 0 
 					PRINTFORMW 「ふうっ、んん、こんなもんかね…」
 				ELSEIF RAND:3 == 0 
-					PRINTFORMW 「はぁ、君の、熱い…%UNICODE(0x2665)%」
+					CALL HPH_PRINT,@"「はぁ、君の、熱い…HPH」","W"
 				ELSEIF RAND:2 == 0 
-					PRINTFORMW 乳首をペニスでこねると、ナズーリンは敏感に反応した…
+					PRINTFORMDW 乳首をペニスでこねると、ナズーリンは敏感に反応した…
 				ELSE
 					PRINTFORMW 「は、はぁ、んっ　ふう、ふう、ん、んっ…」
 				ENDIF
@@ -732,6 +1944,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_54_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_54_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -741,6 +1957,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_55_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_55_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -750,6 +1970,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_56_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_56_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -759,6 +1983,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_57_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_57_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -768,6 +1996,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_58_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_58_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -777,6 +2009,10 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_59_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_59_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 RETURN 1
 
 ;==================================================
@@ -786,10 +2022,14 @@ RETURN 1
 CALL M_KOJO_MESSAGE_COUNTER_K39_60_1
 RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_60_1
+[SKIPSTART]
+地の文
+
+[SKIPEND]
 	IF RAND:4 == 0
-		PRINTFORMW ナズーリンは大量の唾液を流しこんできた…
+		PRINTFORMDW ナズーリンは大量の唾液を流しこんできた…
 	ELSEIF RAND:3 == 0
-		PRINTFORMW 「ちゅるっ、ん……む…　ふふっ%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「ちゅるっ、ん……む…　ふふっHPH」","W"
 	ELSEIF RAND:2 == 0
 		PRINTFORMW 「んんむっ……ちゅ、れろ…」
 	ELSE
@@ -809,15 +2049,15 @@ RETURN RESULT
 @M_KOJO_MESSAGE_COUNTER_K39_70_1
 ;「 %CALLNAME:TARGET%は%CALLNAME:PLAYER%の顔にゆっくりとまたがり口元に秘所を押し付けた…」
 	IF RAND:5 == 0
-		PRINTFORMW 「は、はぁっ…%UNICODE(0x2665)%　そう、もっと吸って、舌動かして…%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「は、はぁっ…HPH　そう、もっと吸って、舌動かして…HPH」","W"
 	ELSEIF RAND:4 == 0
-		PRINTFORMW 幼い性器に口を塞がれたあなたは、目の前の縦スジに懸命に舌を這わせた…
+		PRINTFORMDW ナズーリンは幼い性器であなたの顔面に押し付け、舌奉仕を要求してきた…
 	ELSEIF RAND:3 == 0
-		PRINTFORMW 「ね…シて…%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「ね…シて…HPH」","W"
 	ELSEIF RAND:2 == 0
-		PRINTFORMW 「私の、舐めておくれよ…%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「私の、舐めておくれよ…HPH」","W"
 	ELSE
-		PRINTFORMW 「…%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「…HPH」","W"
 	ENDIF
 RETURN 1
 
@@ -878,27 +2118,60 @@ IF TCVAR:100 == PLAYER && TARGET == TFLAG:103
 	IF RAND:5 == 0
 		PRINTFORMW 「はぁっ、はぁっ、ああっ、あ、はあああんっ」
 	ELSEIF RAND:4 == 0
-		PRINTFORMW 「いい、よおっ%UNICODE(0x2665)%　これ、いい…っ」
+		CALL HPH_PRINT,@"「いい、よおっHPH　これ、いい…っ」","W"
 	ELSEIF RAND:3 == 0
-		PRINTFORMW 「うああ、っ、ナカ、ごりごり、って、あ、ああっ%UNICODE(0x2665)%」
+		CALL HPH_PRINT,@"「うああ、っ、ナカ、ごりごり、って、あ、ああっHPH」","W"
 	ELSEIF RAND:2 == 0
-		PRINTFORMW ペニスを包む肉襞が不規則に締まり、鋭い快楽を与えてくる…
+		PRINTFORMDW ペニスを包む肉襞が不規則に締まり、鋭い快楽を与えてくる…
 	ELSE
 		PRINTFORMW 「はっ、はっ、ときどき、ナカをぎゅっと締めてるんだけど、どう、かな…？」
 	ENDIF
 ;挿入時
+;「%CALLNAME:TARGET%は%CALLNAME:PLAYER%の上にまたがって、（下着をずらし）ゆっくりと腰を下ろしていった…」
 ELSE
-	;「%CALLNAME:TARGET%は%CALLNAME:PLAYER%の上にまたがって、（下着をずらし）ゆっくりと腰を下ろしていった…」
-	IF RAND:5 == 0
-		PRINTFORMW 「も…っ、我慢、できない…」
-	ELSEIF RAND:4 == 0
-		PRINTFORMW 「もう、入れていいよね…？　っは、んんんっ…%UNICODE(0x2665)%」
-	ELSEIF RAND:3 == 0
-		PRINTFORMW 「ふ、ふっ…入っ、んはぁっ…%UNICODE(0x2665)%」
-	ELSEIF RAND:2 == 0
-		PRINTFORMW 「んふ…♪入れちゃうよ…？」
+	IF TCVAR:発情
+		IF RAND:7 == 0
+			CALL HPH_PRINT,@"「あHPH　あHPH　ちんちん、きもちい…あはHPH　みつけたHPH　コレ、は、入っちゃう…HPH」","L"
+		ELSEIF RAND:6 == 0
+			CALL HPH_PRINT,@"「あはHPH　みつけた…HPH　入れちゃうよ？入れちゃうよ？　…あHPH　ああっHPHHPH」","L"
+		ELSEIF RAND:5 == 0
+			CALL HPH_PRINT,@"「も…っHPH　我慢、できない…HPH」","L"
+		ELSEIF RAND:4 == 0
+			CALL HPH_PRINT,@"「もう、入れていいよね…？　っは、んんんっ…HPH」","L"
+		ELSEIF RAND:3 == 0
+			CALL HPH_PRINT,@"「ふ、ふっ…入っ、んはぁっ…HPH」","L"
+		ELSEIF RAND:2 == 0
+			CALL HPH_PRINT,@"「はあっHPH　はあっHPH　んふ…♪入れちゃうよ…？」","L"
+		ELSE
+			CALL HPH_PRINT,@"「あはHPH　は、はいっちゃ…は、はぁっ、んっく…くうううんっHPH」","L"
+		ENDIF
 	ELSE
-		PRINTFORMW 「は、はぁっ、んっく…くうううんっ！」
+		IF RAND:5 == 0
+			PRINTFORML 「も…っ、我慢、できない…」
+		ELSEIF RAND:4 == 0
+			CALL HPH_PRINT,@"「もう、入れていいよね…？　っは、んんんっ…HPH」","L"
+		ELSEIF RAND:3 == 0
+			CALL HPH_PRINT,@"「ふ、ふっ…入っ、んはぁっ…HPH」","L"
+		ELSEIF RAND:2 == 0
+			PRINTFORML 「んふ…♪入れちゃうよ…？」
+		ELSE
+			PRINTFORML 「は、はぁっ、んっく…くうううんっ！」
+		ENDIF
+	ENDIF
+	IF RAND:5 == 0
+		PRINTFORMDW ペニスを\@ TCVAR:発情 ? 淫らに #  \@舐め回していた幼い陰唇が雄の先端を探し当て、その小さい膣口で咥えこんだ…
+	ELSEIF RAND:4 == 0
+		PRINTFORMDW 腰をヘコヘコと動かし性器を擦り付けていた少女が、獲物を発見してそのままヌプリと飲み込んでいく…
+	ELSEIF RAND:3 == 0
+		PRINTFORMDW ナズーリンの小さな膣口があなたの亀頭にはまり込む…
+	ELSEIF RAND:2 == 0
+		PRINTFORMDW \@ TCVAR:発情 ? 飢えた #  \@小さな膣口が雄を求めてあなたの亀頭を頬張った…
+	ELSE
+		IF TCVAR:発情
+			PRINTFORMDW 涎を垂らす少女の雌穴が雄の先端を味見するように舐め回し、嬉々として咥え込んだ…
+		ELSE
+			PRINTFORMDW 少女の未熟な入口が雄の先端を何度かキスし、嬉々として咥え込んだ…
+		ENDIF
 	ENDIF
 ENDIF
 RETURN 1

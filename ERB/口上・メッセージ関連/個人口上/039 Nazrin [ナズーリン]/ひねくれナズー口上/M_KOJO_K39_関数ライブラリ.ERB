@@ -1,0 +1,749 @@
+﻿
+;### 関数 ###################################
+;映姫様口上から丸パクリし、ナズーリンナイズしたファイルです
+;必要な部分・今後使うかも知れない部分（と思われるもの）だけを切り出したもの
+;ナズ口上作者は挙動をちゃんと理解していません（それでいいのか）
+;あと、色んなところから拾ってきた関数もまとめてここに入れています
+;==================================================
+;人目があるか判定関数＠スカートめくり判定のをまとめただけ
+;人目がある =1 無い =0
+;-------------------------------------------------
+@K39_BE_SEEN()
+#FUNCTION
+SIF GET_TARGETNUM() > 1 || DATE_HITOGOMI(CFLAG:PLAYER:現在位置) || WITH_MOB()
+	RETURNF 1
+RETURNF 0 
+;==================================================
+;挨拶を返す式中関数
+;4時～10時前・10時～18時前・それ以外
+;-------------------------------------------------
+@K39_GREETING_NAZRIN()
+#FUNCTIONS
+SELECTCASE TIME
+	CASE 240 TO 599
+		SIF TALENT:恋人
+			RETURNF "おはよ"
+		RETURNF "おはようさん"
+	CASE 600 TO 1079
+		RETURNF "ああ"
+	CASEELSE
+		RETURNF "やあ"
+ENDSELECT
+;==================================================
+;MASTERの恋人がその場に居るかどうか返す式中関数
+;=-1 ナズが恋人 =0 元から恋人なし =1 その場に居ない =2 恋人と同席
+;恋慕だけど恋人じゃないナズはいろいろ不安定
+;-------------------------------------------------
+@K39_FIND_LOVER()
+#FUNCTION
+SIF TALENT:MASTER:恋人 == 0
+	RETURNF 0
+SIF TALENT:39:恋人
+	RETURNF -1
+SIF GET_TARGETNUM() < 2
+	RETURNF 1
+FOR LOCAL, 1, GET_TARGETNUM() + 1
+	SIF TALENT:(TARGET:LOCAL):恋人 && CFLAG:MASTER:現在位置 == CFLAG:(TARGET:LOCAL):現在位置
+		RETURNF 2
+NEXT
+RETURNF 1
+
+;==================================================
+;酔っぱらい度を数字で返す式中関数
+;=0 素面 =1 ほろ酔い =2 酔いどれ 3=ぐでぐで
+;-------------------------------------------------
+@K39_DRUNK()
+#FUNCTION
+SIF BASE:39:酒気 <= 2
+	RETURNF 0
+SELECTCASE BASE:39:酒気
+	;ぐでぐで
+	CASE IS > (MAXBASE:39:酒気 / 10) * 8
+		RETURNF 3
+	;酔いどれ
+	CASE IS > (MAXBASE:39:酒気 / 10) * 5
+		RETURNF 2
+	;ほろ酔い
+	CASE IS <= (MAXBASE:39:酒気 / 10) * 5
+		RETURNF 1
+ENDSELECT
+;==================================================
+;キスその他を視線加味して通すか判断する式中関数 
+;フレーバーのだから辛めでもいいや
+;=0 失敗 =1 成功
+;-------------------------------------------------
+@K39_TRY_HARASS
+#FUNCTION
+;状態異常・うふふ時・お招き時は通す。
+SIF SHIRAHU(39) != 1 || CFLAG:39:うふふ || CFLAG:39:お招き
+	RETURNF 1
+;キス魔がついたらキスは全通し
+SIF TALENT:キス魔 && SELECTCOM == 312
+	RETURNF 1
+LOCAL = RAND:110
+LOCAL:1 = 25 + GET_SUCCESS_RATE() / 8
+SIF LOCAL:1 > 109
+	LOCAL:1 = 109
+;キャップをかけた後に視線が通ってたら-33%、違ったら+20%
+IF K39_BE_SEEN() == 0
+	LOCAL:1 += 20
+ELSE
+	LOCAL:1 -= 33
+ENDIF
+;反発刻印1につき-20%
+LOCAL:1 -= MARK:39:反発刻印 * 20
+SIF LOCAL >= LOCAL:1
+	RETURNF 0
+RETURNF 1
+;==================================================
+;同部屋のキャラを拾う式中関数
+;アリス口上の関数お借りして平文化しました。ERHだと動作が速かったり安定するのかな
+;丸コピはあれなので知り合い以外はランダムで選んでIDを返すように。誰もいなければ0を返す
+;引数が真-TARGET内ランダム、偽-優先順序付き（[恋人]持ち→デート相手→知り合い→TARGET内ランダム）
+;ナズの知り合いは8人,星>白蓮>一輪>水蜜>響子>マミゾウ>ぬえ>小傘　の順に(勝手に)設定
+;-------------------------------------------------
+@K39_FIND_AROUND(ARG = 0)
+#FUNCTION
+#DIM 知り合い = 87, 55, 85, 86, 88, 69, 41, 40
+#DIM 総人数
+#DIM 抽選
+VARSET LOCAL
+抽選 = 0
+総人数 = GET_TARGETNUM() 
+;部屋にナズ一人なら当然0
+SIF 総人数 == 1
+	RETURNF 0
+IF !ARG
+	;[恋人]がいたら優先してIDを返す＠ポリアモリー対応
+	IF K39_FIND_LOVER() == 2
+		FOR COUNT,1, 総人数 + 1
+			SIF (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:MASTER:現在位置) || (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:39:現在位置)
+				CONTINUE
+			SIF !TALENT:(TARGET:COUNT):恋人 || TARGET:COUNT == 39
+				CONTINUE
+			LOCAL:抽選 = TARGET:COUNT
+			抽選 ++
+		NEXT
+		SIF 抽選
+			RETURNF LOCAL:(RAND(抽選))
+	ENDIF
+	;FromENから持ってきた
+	SIF FLAG:デート相手 && FLAG:デート相手 != 39
+		RETURNF FLAG:デート相手
+	;知り合い優先度順に現在位置を調べMASTERと同じならIDを返す
+	FOR COUNT, 0, VARSIZE("知り合い")
+		SIF CFLAG:(知り合い:COUNT):現在位置 == CFLAG:MASTER:現在位置
+			RETURNF 知り合い:COUNT
+	NEXT
+ENDIF
+;知り合いがいなければ同室のTARGET_ID全部を拾う
+FOR COUNT,1, 総人数 + 1
+	;地獄の断頭台withジェロニモ状態を防ぐため口上主はスキップ
+	SIF TARGET:COUNT == TARGET:0
+		CONTINUE
+	;MASTERとナズの現在位置にいなければスキップ
+	SIF (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:MASTER:現在位置) || (CFLAG:(TARGET:COUNT):現在位置 != CFLAG:39:現在位置)
+		CONTINUE
+	;配列のカウントは別で取りながら代入
+	LOCAL:抽選 = TARGET:COUNT
+	抽選 ++
+NEXT
+;GET_TARGETNUM()>1なのに抽選==0の場合あり、原因不明
+SIF 抽選 < 1
+	RETURNF 0
+;抽選してIDを決定
+RETURNF LOCAL:(RAND(抽選))
+
+;==================================================
+;中出しOKか判別する式中関数
+;性交関連口上の準備（書けるかは不明）
+;--------------------------------------------------
+;=0 中出しOK =1 妊婦さんだからダメ =2 育児中だからダメ =3 合意が無い
+;--------------------------------------------------
+@K39_CREAMPIE()
+#FUNCTION
+;ピルさえ飲めば出すのは安心
+SIF TCVAR:39:ピル
+	GOTO PREG
+;合意状況を見る
+SIF (CFLAG:39:生解禁 == 0 && ESTRUS_CYCLE(39) != 15) || (CFLAG:39:生解禁 == 1 && ESTRUS_CYCLE(39) == 150)
+	RETURNF 3
+;育児状況を見る
+SIF TALENT:39:育児中 && CFLAG:39:出産経過日 < CHILD_就学
+	RETURNF 2
+$PREG
+;母胎の成育を見る
+SIF TALENT:39:妊娠 && !INRANGE(CFLAG:妊娠経過日数, 31, 70)
+	RETURNF 1
+;ここまで抜けたらOK
+RETURNF 0
+;==================================================
+;キスハメ実行可能か見る式中関数
+;性交関連口上をシチュ固定して埋めやすくする
+;--------------------------------------------------
+;=0 OK =-1 猫舌だからダメ =-2 ばっちいからダメ
+;--------------------------------------------------
+@K39_KISS_CANCEL()
+#FUNCTION
+SIF TALENT:PLAYER:猫舌 && ABL:PLAYER:舌 < 2
+	RETURNF -1
+SIF TALENT:猫舌 && ABL:舌 < 2
+	RETURNF -1
+SIF TALENT:PLAYER:汚臭耐性 > 1
+	RETURNF 0
+SIF STAIN:0 & 汚れ_精液 && ABL:PLAYER:精液中毒 < 3
+	RETURNF -2
+SIF STAIN:0 & 汚れ_アナル
+	RETURNF -2
+SIF STAIN:0 & 汚れ_ペニス && TALENT:PLAYER:汚臭耐性 < 0
+	RETURNF -2
+SIF TALENT:PLAYER:汚臭耐性 == -2 && (STAIN:0 & 汚れ_破瓜血 || STAIN:0 & 汚れ_愛液)
+	RETURNF -2
+RETURNF 0
+;==================================================
+;REDRAW制御とCLEARLINEで直前の文章を消す関数
+;擬似的にイベントをスキップする目的で使用
+;--------------------------------------------------
+@K39_CLEAR_TEXTLINE(ARG = 1)
+LOCAL = CURRENTREDRAW()
+REDRAW 0
+CLEARLINE ARG
+REDRAW LOCAL
+RETURN
+;==================================================
+;子供の口上色を適当に決める関数
+;名前の文字コードから起こして固定化する
+;--------------------------------------------------
+@K39_CHILDWORD()
+#FUNCTION
+SIF !FLAG:口上色
+	RETURNF GETDEFCOLOR()
+RETURNF GET_CN_WORD_COLOR(STR:(2050 + (ENCODETOUNI(SHOW_CHILDNAME(39)) % 13)))
+;==================================================
+;ナズがどれだけヤル気か見る式中関数
+;@ENDUREを仕事やスキンシップ中に使う為に少し削って持ってきただけ
+;本体ではこの値が RAND:300 + 300 より大きいと押し倒されに移行
+;-------------------------------------------------
+@K39_PUSH_DOWN()
+#FUNCTION
+;素質により判定変化
+LOCAL = CFLAG:39:合意判定
+LOCAL += (EX:39:Ｃ寸止め + EX:39:Ｖ寸止め + EX:39:Ａ寸止め + EX:39:Ｂ寸止め + EX:39:Ｍ寸止め) * 20
+;抱き着くと押し倒され率上昇
+SIF SELECTCOM == 311
+	LOCAL += 30
+LOCAL += TALENT:39:性的興味 * 20
+SIF TALENT:39:処女
+	LOCAL -= 50
+SIF TALENT:39:恋慕
+	LOCAL = LOCAL + 50
+SIF TALENT:39:プライド > 0
+	LOCAL -= 20
+SIF CFLAG:39:生解禁 == 2
+	LOCAL = LOCAL + 50
+SIF CFLAG:39:無理矢理膣射
+	LOCAL -= 100
+SIF TALENT:39:度胸 < 0 || TALENT:39:応答 < 0 || TALENT:39:無関心
+	LOCAL = LOCAL - 30
+SIF TALENT:39:羞恥心 > 0
+	LOCAL -= 30
+SIF TALENT:39:羞恥心 < 0
+	LOCAL = LOCAL + 20
+SIF TALENT:39:自制心 
+	LOCAL = LOCAL - 20
+SIF TALENT:39:貞操 < 0 || TALENT:39:小悪魔
+	LOCAL = LOCAL + 20
+SIF TALENT:39:貞操 > 0 || TALENT:39:一線越えない
+	LOCAL -= 20
+IF !GETBIT(CFLAG:39:既成事実, 1) && TALENT:39:貞操 > 0
+	LOCAL -= 30
+	SIF !TALENT:39:恋慕 && !TALENT:39:セフレ
+		LOCAL -= 50
+ENDIF
+SIF OTOKOGIRAI(39) && !(IsHeat(39) || IsInsenceValid(39))
+	LOCAL = LOCAL / 2
+SIF TALENT:39:一線越えない && TALENT:39:恋慕
+	LOCAL = LOCAL * 12 / 5
+SIF MARK:39:反発刻印 == 3
+	LOCAL = 0
+SELECTCASE CFLAG:39:溜まってる度
+	CASE IS >= 1000
+		LOCAL *= 3
+	CASE IS >= 800
+		LOCAL = LOCAL * 3 / 2
+	CASE IS >= 600
+		LOCAL = LOCAL * 5 / 4
+	CASE IS >= 500
+	CASE IS >= 300
+		LOCAL /= 2
+	CASE IS >= 200
+		LOCAL /= 4
+	CASE IS >= 100
+		LOCAL /= 10
+	CASEELSE
+		LOCAL = 0
+ENDSELECT
+;体力に依存して押し倒し率減少
+SELECTCASE BASE:39:体力
+	CASE IS < 750
+		LOCAL = 0
+	CASE IS < 1000
+		LOCAL /= 2
+	CASE IS < 1500
+		LOCAL = LOCAL * 3 / 4
+	CASEELSE
+ENDSELECT
+SELECTCASE BASE:39:気力
+	CASE 0
+		LOCAL = 0
+	CASE IS < 500
+		LOCAL /= 2
+	CASEELSE
+ENDSELECT
+;理性に依存して押し倒し率減少
+IF BASE:39:理性 > 800
+	LOCAL = LOCAL / 5
+ELSEIF BASE:39:理性 > 600
+	LOCAL = LOCAL / 2
+ENDIF
+SELECTCASE BASE:39:ムード
+	CASE IS < 200
+		LOCAL = 0
+	CASE 201 TO 400
+		LOCAL /= 4
+	CASE 401 TO 600
+		LOCAL /= 2
+	CASE 601 TO 800
+	CASEELSE
+		LOCAL = LOCAL * 6 / 5
+ENDSELECT
+SIF FLAG:甲斐性無
+	LOCAL = LOCAL * 2
+SIF CFLAG:39:ブチギレ
+	LOCAL = 0
+RETURNF LOCAL
+;==================================================
+;日記用に場所を文字列で返す式中関数＠月マップ対応
+;数値で残すと拠点引っ越しで変わる場合があるので
+;-------------------------------------------------
+@K39_DIARY_PLACE(ARG)
+#FUNCTIONS
+#DIM 対象マップ
+#DIMS TEMP_NAME
+SIF CFLAG:39:初期位置 == ARG
+	RETURNF "自分の部屋"
+対象マップ =  GET_MAPID(ARG)
+SELECTCASE 対象マップ
+	CASE 0
+		SELECTCASE MAP_SEARCH_REPLACEMENT_0(ARG)
+			CASE 妖精の大樹
+				TEMP_NAME = 三妖精の家
+			CASE 夢幻遺跡
+				TEMP_NAME = 夢幻遺跡
+			CASEELSE
+				TEMP_NAME = 博麗神社
+		ENDSELECT
+	CASE 1
+		SELECTCASE MAP_SEARCH_REPLACEMENT_1(ARG)
+			CASE 神霊廟広場, 神霊廟道場
+				TEMP_NAME = 神霊廟
+			CASEELSE
+				TEMP_NAME = 命蓮寺
+		ENDSELECT
+	CASE 2
+		TEMP_NAME = 人里
+	CASE 3
+		SELECTCASE MAP_SEARCH_REPLACEMENT_3(ARG)
+			CASE 霧の湖, 氷のかまくら
+				TEMP_NAME = 霧の湖
+			CASE 廃洋館
+				TEMP_NAME = 騒霊の廃洋館
+			CASEELSE
+				TEMP_NAME = 紅魔館
+		ENDSELECT
+	CASE 4
+		SELECTCASE MAP_SEARCH_REPLACEMENT_4(ARG)
+			CASE 永遠亭, 永遠亭奥ノ院
+				TEMP_NAME = 永遠亭
+			CASE 無名の丘
+				TEMP_NAME = 無名の丘
+			CASE 太陽の畑
+				TEMP_NAME = 太陽の畑
+			CASE 夢幻館
+				TEMP_NAME = 夢幻館
+			CASEELSE
+				TEMP_NAME = 迷いの竹林
+		ENDSELECT
+	CASE 5
+		SELECTCASE MAP_SEARCH_REPLACEMENT_5(ARG)
+			CASE 香霖堂
+				TEMP_NAME = 香霖堂
+			CASE 霧雨魔法店
+				TEMP_NAME = 霧雨魔法店
+			CASE 人形の洋館
+				TEMP_NAME = 人形の洋館
+			CASE 再思の道
+				TEMP_NAME = 再思の道
+			CASE 無縁塚
+				TEMP_NAME = 無縁塚
+			CASEELSE
+				TEMP_NAME = 魔法の森
+		ENDSELECT
+;		SIF TEMP_NAME == "魔理沙の店"
+;			TEMP_NAME = 霧雨魔法店
+;		SIF TEMP_NAME == "エレンの店"
+;			TEMP_NAME = 魔女の店
+	CASE 6
+		SELECTCASE MAP_SEARCH_REPLACEMENT_6(ARG)
+			CASE マヨヒガ
+				TEMP_NAME = 八雲家
+			CASE 彼岸
+				TEMP_NAME = 是非曲直庁
+			CASE 白玉楼庭, 白玉楼
+				TEMP_NAME = 白玉楼
+			CASE 地獄
+				TEMP_NAME = 地獄
+			CASE 畜生界
+				TEMP_NAME = 畜生界
+			CASE 霊長園
+				TEMP_NAME = 霊長園
+			CASEELSE
+				TEMP_NAME = 三途の川
+		ENDSELECT
+	CASE 7
+		SELECTCASE MAP_SEARCH_REPLACEMENT_7(ARG)
+			CASE 正邪の隠れ家前
+				TEMP_NAME = 天邪鬼の住処
+			CASE 仙人の屋敷
+				TEMP_NAME = 仙人の屋敷
+			CASEELSE
+				TEMP_NAME = 妖怪の山の山麓
+		ENDSELECT
+;		SIF TEMP_NAME == "秋姉妹の家"
+;			TEMP_NAME = 秋神様の住まい
+;		SIF TEMP_NAME == "正邪の隠れ家前"
+;			TEMP_NAME = 天邪鬼の住処
+	CASE 8
+		SELECTCASE MAP_SEARCH_REPLACEMENT_8(ARG)
+			CASE 山の湖, 守矢神社境内, 守矢神社本殿
+				TEMP_NAME = 守矢神社
+			CASE 虹龍洞
+				TEMP_NAME = 虹龍洞
+			CASE 天界
+				TEMP_NAME = 天界
+			CASEELSE
+				TEMP_NAME = 妖怪の山の山頂
+		ENDSELECT
+	CASE 9
+		SELECTCASE MAP_SEARCH_REPLACEMENT_9(ARG)
+			CASE 旧地獄街道, 旧地獄温泉, ラブホ
+				TEMP_NAME = 旧都
+			CASE 地霊殿
+				TEMP_NAME = 地霊殿
+			CASE 灼熱地獄跡
+				TEMP_NAME = 旧地獄
+			CASEELSE
+				TEMP_NAME = 地底
+		ENDSELECT
+	CASE 10
+		SELECTCASE MAP_SEARCH_REPLACEMENT_10(ARG)
+			CASE 槐安通路
+				TEMP_NAME = 槐安通路
+			CASE 月の都, 綿月亭, 玉兎の街
+				TEMP_NAME = 月の都
+			CASE 桃林～砂浜, 静かの海
+				TEMP_NAME = 月都の郊外
+			CASEELSE
+				TEMP_NAME = 月の世界
+		ENDSELECT
+	CASEELSE
+		TEMP_NAME = 見知らぬ場所
+ENDSELECT
+RETURNF TEMP_NAME
+
+;==================================================
+;地の文改変時につじつま合わせる関数
+;-------------------------------------------------
+@K39_COMPENSATE_MESSAGE
+SIF CFLAG:MASTER:うふふ != 2 && SELECTCOM != 461
+	CALL カウンター呼び出し処理
+CALL M_KOJO_COLOR_K39
+RETURN 1
+;==================================================
+;白い線を引く。ただそれだけの関数
+;-------------------------------------------------
+@K39_D_LINE
+RESETCOLOR
+DRAWLINE
+CALL M_KOJO_COLOR_K39
+RETURN 1
+;==================================================
+;ウエイト入れながら地の文で定型３点リーダを表示する関数
+;ARG =１行ごとのウエイト(ms)、1000で１秒
+;ARG:1 =真で表示行入れ替え
+;-------------------------------------------------
+@K39_ELLIPSES(ARG, ARG:1 = 0)
+LOCALS:0 '= "…………", "……", "…"
+SIF ARG:1
+	LOCALS:0 '= "…", "……", "…………"
+RESETCOLOR
+CALL PRINT_GROUP(LOCALS, 3, ARG)
+CALL M_KOJO_COLOR_K39
+RETURN 1
+
+;==================================================
+;画面を揺らす関数。再配布ＯＫなので流用
+;ここから引用
+;≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡
+;「ぱにめーしょん」0527版　By ぱ。
+;Emuera専用汎用、アニメーション・ビジュアル拡張関数ファイル。ほぼバリアント間互換あり
+;無断再配布ＯＫ、その際改変・追記は元の機能を損なわない範囲でお願いします
+;≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡
+;-------------------------------------------------
+;振動エフェクト関数@QUAKE
+;	引数0：振動数。省略すると2
+;
+;画面を上下に揺らします。揺れ幅はある程度ランダムです
+;-------------------------------------------------
+@K39_QUAKE(ARG = 2)
+#LOCALSIZE 3
+;表示オフだと戻る
+;SIF !ANIME_CONFIG("QUAKE")
+;	RETURN RESULT
+REDRAW 0
+FOR LOCAL, 0, ARG
+	LOCAL:1 = RAND:4+1
+	FOR LOCAL:2, 0, LOCAL:1
+		PRINTL 
+	NEXT
+	TWAIT 100, 0
+	CLEARLINE LOCAL:1
+	TWAIT 100, 0
+NEXT
+REDRAW 3
+RETURN RESULT
+;引用ここまで
+
+;==================================================
+;キャラ紹介文関数。早苗口上を参考にしてます
+;--------------------------------------------------
+@CHARA_INFO_KOJO_K39
+;紹介文前半は星蓮船キャラ紹介テキストとか参考に
+PRINTFORML %CSVCSTR(39, 10)%
+PRINTFORML 
+PRINTFORML 妖怪ネズミで、生粋のダウザー。
+PRINTFORML ダウジングロッド・ペンデュラム、それに無数の野鼠を操り、探し物を見つけるという。
+PRINTFORML ただし、探し物が食べられる物だと手元に来る前にネズミたちに食い荒らされてしまう。
+PRINTFORML ずる賢く、相手に敵わないと見るやいなや、すぐに逃げだす。
+PRINTFORML 小さい体に似合わず言動は尊大。命蓮寺の毘沙門天という後ろ盾があるからだが、
+PRINTFORML 本当の性格は小心者である。
+SIF !CFLAG:39:面識
+	RETURN 1
+PRINTFORML 
+;恋慕取得前
+IF !TALENT:39:恋慕
+	IF TALENT:39:セフレ >= 1 || TALENT:39:ヤリマン || TALENT:39:愛欲
+		PRINTFORML オスは苦手だが、丁度いい『発散相手』を最近見つけたらしい。
+	ELSEIF TALENT:39:思慕 && TALENT:MASTER:性別 == 2
+		PRINTFORML 自分勝手なオスは嫌いだが、中にはまともな奴もいると最近認識を改めた。
+	ELSE
+		PRINTFORML オスは自分勝手なので嫌い。
+	ENDIF
+	PRINTFORML
+	;無自覚孕ませ
+	IF CFLAG:1805
+		CALL K39_UNWANTED_PREGNANCY
+	ENDIF
+	RETURN 1
+ENDIF
+;恋慕取得したが恋人ではない
+IF !TALENT:39:恋人
+	PRINTFORML 最近、ある人間に対する認識が大きく様変わりしたが、一時の気の迷いだと思い込み無視しようとしている。
+;恋人取得
+ELSE
+	PRINTFORML しかし最近、ある人物と心を通わすようになってからは随分と余裕が出てきたようだ。
+ENDIF
+SETCOLOR C_PINK
+IF CFLAG:39:引き継ぎ
+	SIF GETBIT (CFLAG:39:引き継ぎ, 0)
+		PRINTFORML %CALLNAME:MASTER%と不思議な縁がある
+	SIF GETBIT (CFLAG:39:引き継ぎ, 1)
+		PRINTFORML %CALLNAME:MASTER%ととても強い縁がある
+ENDIF
+IF 39 == MASTER
+	IF TALENT:39:恋人
+		LOCAL:3 = 1
+		FOR LOCAL:1 ,1 , CHARANUM
+			IF TALENT:(LOCAL:1):恋人
+				SIF !(LOCAL:3 % 15)
+					PRINTL 
+				LOCAL:3 ++
+				PRINTFORM ［%CALLNAME:(LOCAL:1)%］
+			ENDIF
+		NEXT
+		PRINTL と恋仲である
+	ENDIF
+ENDIF
+SIF CFLAG:39:清い交際
+	PRINTFORML 清いお付き合いを経て%CALLNAME:MASTER%と恋仲になった
+SIF CFLAG:39:既成事実 & 合意_キス
+	PRINTFORML %CALLNAME:MASTER%に唇を許している
+IF CFLAG:39:既成事実 & 合意_うふふ
+	PRINTFORML %CALLNAME:MASTER%に体を許している
+ELSEIF CFLAG:39:ヤラせちゃった
+	PRINTFORML 勢いで行為に及んでしまったことはあるが、%CALLNAME:MASTER%に体を許したつもりはない
+ENDIF
+SIF TALENT:39:処女 && TALENT:39:ヤリマン
+	PRINTFORML 一応処女だが、求められれば簡単に体を開くだろう
+IF CFLAG:39:体目当て
+	IF TALENT:39:体型 == -2
+		KARADAMEATE = その幼い
+	ELSEIF TALENT:39:バストサイズ > 0
+		KARADAMEATE = その豊満な
+	ELSEIF TALENT:39:処女 > 0
+		KARADAMEATE = その穢れない
+	ELSE
+		KARADAMEATE = その瑞々しい
+	ENDIF
+	PRINTFORML %CALLNAME:MASTER%に%KARADAMEATE%肢体を狙われている
+ENDIF
+RESETCOLOR
+IF TALENT:39:恋慕
+	IF TALENT:39:無知
+		PRINTFORML %CALLNAME:39%は%CALLNAME:MASTER%のお嫁さんになると密かに決めている
+	ELSEIF !(CFLAG:39:既成事実 & 合意_うふふ)
+		IF TALENT:39:貞操 > 0
+			PRINTFORML 肉体関係などふしだらな事と考えているにも関わらず、%CALLNAME:39%は心の奥底では%CALLNAME:MASTER%と交わりたいと思っている
+		ELSE
+			PRINTFORML %CALLNAME:MASTER%が未だに手をつけないことに苛立ちと不安を感じている
+		ENDIF
+	ENDIF
+ENDIF
+IF TALENT:39:妊娠願望
+	IF !CFLAG:39:面識
+	ELSEIF CFLAG:39:生解禁 == 2
+		PRINTFORML %CALLNAME:MASTER%の子供が欲しいと思っている
+	ELSE
+		PRINTFORML はっきりと意識してはいないが、%CALLNAME:MASTER%の子供が欲しいと感じている
+	ENDIF
+ENDIF
+CALL Valentine_History(39)
+PRINTFORML 
+CALL PRINTLINE, "弾幕スキル"
+CALL DANMAKU_OPPONENT_STATUS(39, 1)
+
+PRINTFORML 
+;無自覚孕ませ
+IF CFLAG:1805
+	CALL K39_UNWANTED_PREGNANCY
+	RETURN 1
+ENDIF
+;妊娠願望。恋慕後でも時姦妊娠とか鬼畜あなたを考慮したら見づらい分岐に
+;願望再取得時
+IF GETBIT(CFLAG:39:1502, 4)
+	PRINTFORML %CALLNAME:MASTER%との子供を再び授かることを望んでいる。
+	PRINTFORML 
+	RETURN 1
+ELSEIF TALENT:39:妊娠願望
+	PRINTFORML %CALLNAME:MASTER%との子供を授かる日を夢見ている。
+	PRINTFORML 
+	RETURN 1
+;妊娠願望再取得可
+ELSEIF GETBIT(CFLAG:39:1502, 3) && !TALENT:39:育児中 && !TALENT:39:妊娠
+	PRINTFORML また[願掛け]をすれば子供を授かるのではないかと期待をしている。
+	PRINTFORML 
+	RETURN 1
+ENDIF
+SIF !INRANGE(CFLAG:39:1502, 1, 7) || TALENT:39:育児中 || TALENT:39:妊娠 || EXP:39:出産経験
+	RETURN 1
+
+RETURN 1
+
+@K39_UNWANTED_PREGNANCY
+IF INRANGE(CFLAG:妊娠経過日数, 1, 19)
+ELSEIF INRANGE(CFLAG:妊娠経過日数, 20, 59)
+	PRINTFORML 自身の身体の変調からあえて目を逸らしている。
+ELSEIF CFLAG:妊娠経過日数
+	PRINTFORML 誰とも知らぬ子を孕まされた異常な事態に辟易としている。
+ELSEIF CFLAG:出産経過日
+	PRINTFORML %CSTR:39:83%に最低限の育児を施しながら、忌々しそうに我が子を見つめている。
+ELSE
+	
+ENDIF
+RETURN
+
+
+;==================================================
+;複数恋人を制御する関数
+;TALENT:MASTER:恋人が変動する仕様変更に対応できないため
+;--------------------------------------------------
+;ARG	状況分類(0=破局チェック（ターン毎） 1=デート後告白イベント制御 2=告白するコマンド制御
+;				 3=破局後チェック
+;--------------------------------------------------
+@K39_DENY_POLYAMORY(ARG)
+;↓のコメントアウト外すと制御解除。エラーは出ないはずだけど@K39_C_NAME関連で変なことにはなる
+;RETURN 0
+SELECTCASE ARG
+	CASE 0
+		SIF !TALENT:39:恋人
+			RETURN
+		SIF TALENT:MASTER:恋人 == 39
+			RETURN
+		CLEARBIT CFLAG:39:既成事実, 2
+		TALENT:39:恋人 = 0
+		SETBIT CFLAG:39:1505, 1
+		PRINTFORML 
+		PRINTFORMDW …%CALLNAME:MASTER%が新たな恋を手に入れた一方で、どこかで何かが砕けたような気がした
+		CALL COLORMESSAGE, "ナズーリンとの恋人関係は終了しました", C_YELLOW, 2, 1
+	CASE 1
+		IF TALENT:MASTER:恋人
+			TCVAR:39:キスキャンセル = 1
+			SETBIT CFLAG:39:デート後イベントフラグ, 1
+		ELSEIF !(TALENT:MASTER:恋人 || TALENT:39:恋人)
+			CLEARBIT CFLAG:39:デート後イベントフラグ, 1
+		ENDIF
+	CASE 2
+		SIF !TALENT:MASTER:恋人
+			RETURN 0
+		SIF GETBIT(CFLAG:1505, 1)
+			RETURN 2
+		RETURN 1
+	CASE 3
+		SIF GETBIT(CFLAG:39:1505, 1)
+			RETURN 1
+ENDSELECT
+
+;==================================================
+;ルビ芸用　ルビを振る関数
+;indoman氏作成
+;--------------------------------------------------
+@RUBYTEMP(ARGS_TEXT = "" , ARGS_RUBY = "")
+#FUNCTIONS
+#DIMS ARGS_TEXT
+#DIMS ARGS_RUBY
+#DIM L_LEN_TEXT
+#DIM L_LEN_RUBY
+#DIMS L_TEMPS
+
+L_LEN_TEXT = HTML_STRINGLEN(ARGS_TEXT , 1)
+L_LEN_RUBY = HTML_STRINGLEN(ARGS_RUBY , 1)
+
+L_TEMPS = %ARGS_TEXT%<div width='{L_LEN_RUBY}px' height='100' xpos='-{L_LEN_TEXT / 2 + L_LEN_RUBY / 2}px' ypos='-{GETCONFIG("一行の高さ")}px'>%ARGS_RUBY%</div>
+
+RETURNF L_TEMPS
+
+;==================================================
+;キス抑制用　思慕かセフレが付くまでは自分からのキスを抑制
+;eratw氏作成
+;--------------------------------------------------
+@K39_キス可能(ARG)
+#FUNCTION
+SIF TALENT:[[ナズーリン]]:恋慕
+	RETURNF 1
+SIF TALENT:[[ナズーリン]]:愛欲
+	RETURNF 1
+SIF TALENT:[[ナズーリン]]:思慕
+	RETURNF 1
+SIF TALENT:[[ナズーリン]]:セフレ
+	RETURNF 1
+RETURNF 0
