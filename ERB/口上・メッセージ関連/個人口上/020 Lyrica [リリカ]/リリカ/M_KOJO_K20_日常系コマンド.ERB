@@ -1,0 +1,5305 @@
+﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;日常系コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;300,会話
+;TFLAG:193(1=大成功 0=成功 -1=失敗 -2=大失敗（TARGETがMASTERより教養が4以上高い)
+;TCVAR:302(0=会話可能 1>=非恋慕時会話不能)
+;MARK:反発刻印(3以上=会話不能)(4以上はバグ
+;TCVAR:泥酔(1=通常成功or大失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_300
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_300
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_300
+;コマンド共通メッセージ(TRAIN_MESSAGE) 
+;削除すると「～話をした。」とかが消えます。また、削除した場合は自動で口上色が付きません。
+;口上メイン呼出
+CALL M_KOJO_MESSAGE_COM_K20_300_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_300_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;初回会話
+	IF FIRSTTIME(SELECTCOM)
+		PRINTFORML 「今更言うまでもないと思うけど、私の担当楽器はキーボードよ」
+		PRINTFORML 「あとヴァイオリンとトランペットやってる姉さんがいるんだけどー…」
+		PRINTFORML 「その二人の音をいい感じに纏めるのが私の仕事」
+		PRINTFORMW 「あ、ちなみにライブでやる作曲も私が担当してるのー♪」
+		PRINTFORML 「どうどう？リリカちゃん、すっごく偉いでしょー？」
+		PRINTFORMW 「%CALLNAME:MASTER%がどうしてもって言うなら、褒めてくれてもいいよー♪」
+		PRINTFORMDL どうやらリリカは、中々にいい性格をしているようだ…
+		PRINTFORMDW %CALLNAME:MASTER%はとりあえず、当たり障りの無い言葉で褒めておく事にした。
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML ♪ーー！♪ーー！
+		PRINTFORML 「なにー！？何か言ったー！？」
+		PRINTFORMDW 騒音にかき消されて、%CALLNAME:MASTER%の声は届かない…
+	;喋りすぎ
+	ELSEIF TCVAR:302
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「え？ゴメン、聞いてなかった」
+			CASE 1
+				PRINTFORML 「その話、面白くなーい」
+			CASE 2
+				PRINTFORML 「そんなつまんない話より、もっと面白い音ネタとか聞きたいわ」
+		ENDSELECT
+		PRINTFORMDW リリカはこの話に興味が無いようだ…
+	;酔っ払い時会話
+	;ぐでぐで
+	ELSEIF BASE:酒気 > (MAXBASE:酒気 / 10) * 8
+		SELECTCASE RAND:6
+			CASE 0
+				PRINTFORML 「ヒック…！ねえさんはー…いっつも、わたしをー…」
+				PRINTFORML 「こど…こどもぉー…あつかいー…するのー…！」
+				PRINTFORMDW リリカは何度も同じ愚痴をこぼしている…
+			CASE 1
+				PRINTFORML 「いいー？%CALLNAME:MASTER%…わたしのほうがー、おねーさんだからー…」
+				PRINTFORML 「…こらぁー…！なんでむしするのぉー…？」
+				PRINTFORMDW リリカは明後日の方向を向いて話しかけている…
+			CASE 2
+				PRINTFORML 「う゛ぇっ」
+				PRINTFORML 「ふー…せーふ…」
+				PRINTFORMDW リリカは何とか持ち堪えたようだが、決壊も時間の問題だろう…
+			CASE 3
+				PRINTFORML 「%CALLNAME:MASTER%ー♪ねー%CALLNAME:MASTER%♪%CALLNAME:MASTER%ー♪」
+				PRINTFORML 「…ちょっと%CALLNAME:MASTER%きいてるー！？ねー！%CALLNAME:MASTER%ってば～！」
+				PRINTFORMDW リリカがしつこく絡んでくる。ものすごく酒くさい…
+			CASE 4
+				CALL HPH_PRINT,@"「ねぇ…%CALLNAME:MASTER%…HPH」","L"
+				CALL HPH_PRINT,@"「なんか…からだ…HPHあつくなってき―」","L"
+				PRINTFORML 「ぶっ！？」
+				PRINTFORMDW リリカは艶めかしく迫ってきたかと思いきや、盛大に転んでしまった…
+			CASE 5
+				PRINTFORML 「♪ー♫…？♪ー…？？♪…」
+				PRINTFORMDL リリカは何故かキーボードを演奏し始めた。
+				PRINTFORMDW 手つきがおぼつかない為か、ミスを連発している…
+		ENDSELECT
+	;酔いどれ
+	ELSEIF BASE:酒気 > (MAXBASE:酒気 / 10) * 5
+		SELECTCASE RAND:6
+			CASE 0
+				PRINTFORML 「やっぱり、おさけと言えばロックよね♪」
+				PRINTFORMDW リリカは氷が入ったグラスを耳元で振り、音を楽しんでいる。
+			CASE 1
+				PRINTFORML 「んふふー♪ん～♪ふふー♪」
+				PRINTFORMDW リリカは上機嫌に歌って（？）いる。
+			CASE 2
+				CALL HPH_PRINT,@"「ふぅ…HPHちょっとだけ、あつくなってきちゃったな～？HPH」","L"
+				PRINTFORMDW リリカが顔を赤らめながらくっついてきた。
+			CASE 3
+				PRINTFORML 「…おつまみどこー？おつまみはー？」
+				PRINTFORMDW リリカは何故か辺りをゴソゴソと探り始めた…
+			CASE 4
+				PRINTFORML 「…ねーさんはー…ねぇさんが、ねぇさんでー…」
+				PRINTFORMDW 酔いが回ってきたのか、リリカは同じ事しか言っていない…
+			CASE 5
+				PRINTFORML 「♪ー♫～♪゛ー」
+				PRINTFORMDL リリカは何故かキーボードを演奏し始めた。
+				PRINTFORMDW 酔っている為か、メロディが少し乱れている…
+		ENDSELECT
+	ELSEIF TALENT:恋人
+		IF FLAG:デート相手 == 20
+			SELECTCASE RAND:2
+				CASE 0
+					CALL LYRICA_DATE
+				CASE 1
+					SELECTCASE RAND:4
+						CASE 0
+							CALL LYRICA_KOIBITO
+						CASE 1
+							CALL LYRICA_OTENKI
+						CASE 2
+							CALL LYRICA_SEASON
+						CASE 3
+							CALL LYRICA_FREETALK
+					ENDSELECT
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:5
+				CASE 0
+					CALL LYRICA_FREETALK
+				CASE 1
+					CALL LYRICA_KOIBITO
+				CASE 2
+					CALL LYRICA_SEASON
+				CASE 3
+					CALL LYRICA_OTENKI
+				CASE 4
+					PRINTFORML 「%CALLNAME:MASTER%ー、何処か遊びに行こうよー」
+					PRINTFORMDW リリカを誘って何処か出掛けようか……
+			ENDSELECT
+		ENDIF
+	ELSEIF TALENT:恋慕
+		IF FLAG:デート相手 == 20
+			SELECTCASE RAND:2
+				CASE 0
+					CALL LYRICA_DATE
+				CASE 1
+					SELECTCASE RAND:4
+						CASE 0
+							CALL LYRICA_RENBO
+						CASE 1
+							CALL LYRICA_OTENKI
+						CASE 2
+							CALL LYRICA_SEASON
+						CASE 3
+							CALL LYRICA_FREETALK
+					ENDSELECT
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:5
+				CASE 0
+					CALL LYRICA_FREETALK
+				CASE 1
+					CALL LYRICA_RENBO
+				CASE 2
+					CALL LYRICA_SEASON
+				CASE 3
+					CALL LYRICA_OTENKI
+				CASE 4
+					PRINTFORML 「%CALLNAME:MASTER%ー、何処か遊びに行こうよー」
+					PRINTFORMDW リリカを誘って何処か出掛けようか……
+			ENDSELECT
+		ENDIF
+	ELSEIF TALENT:思慕
+		IF FLAG:デート相手 == 20
+			SELECTCASE RAND:2
+				CASE 0
+					CALL LYRICA_DATE
+				CASE 1
+					SELECTCASE RAND:4
+						CASE 0
+							CALL LYRICA_SHIBO
+						CASE 1
+							CALL LYRICA_OTENKI
+						CASE 2
+							CALL LYRICA_SEASON
+						CASE 3
+							CALL LYRICA_FREETALK
+					ENDSELECT
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:5
+				CASE 0
+					CALL LYRICA_FREETALK
+				CASE 1
+					CALL LYRICA_SHIBO
+				CASE 2
+					CALL LYRICA_SEASON
+				CASE 3
+					CALL LYRICA_OTENKI
+				CASE 4
+					PRINTFORML 「%CALLNAME:MASTER%ー、何処か遊びに行こうよー」
+					PRINTFORMDW リリカを誘って何処か出掛けようか……
+			ENDSELECT
+		ENDIF
+	ELSE
+		IF FLAG:デート相手 == 20
+			SELECTCASE RAND:2
+				CASE 0
+					CALL LYRICA_NORMAL
+				CASE 1
+					CALL LYRICA_OTENKI
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					CALL LYRICA_NORMAL
+				CASE 1
+					CALL LYRICA_OTENKI
+				CASE 2
+					PRINTFORML 「ちょっと静かにして」
+					PRINTFORML 「もうちょっとで、いいメロディが降りてきそうなんだよねー…」
+					PRINTFORMDW しばらく会話を中断する事にした。
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;301,お茶を淹れる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_301
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_301
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_301
+CALL M_KOJO_MESSAGE_COM_K20_301_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_301_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:318 == 1
+		PRINTFORML 「……ん」
+		PRINTFORMDW リリカは手を出してお茶を催促してきた…
+	ELSEIF TFLAG:193 == 1
+		SELECTCASE RAND:4
+			CASE 0
+				CALL HPH_PRINT,@"「美味しい～HPH」","L"
+				PRINTFORML 「%CALLNAME:MASTER%、褒めてつかわす～♪」
+				PRINTFORMDW リリカに頭を撫でられた。
+			CASE 1
+				PRINTFORML 「う～ん、美味しいお茶！%CALLNAME:MASTER%ありがと♪」
+				PRINTFORML 「…あ！いいフレーズが降りてきたわ！」
+				PRINTFORMDW リリカはお茶を飲みながら作曲を始めた。
+			CASE 2
+				PRINTFORML 「…ねぇ、%CALLNAME:MASTER%」
+				PRINTFORML 「これからも私の為に、美味しいお茶淹れてくれる…？」
+				PRINTFORMDW リリカが何故か上目遣いで見つめてくる…
+			CASE 3
+				PRINTFORML 「ずず……あ！これすっごく美味しい！」
+				PRINTFORML 「さすが、ギョクロは味が違うわ～♪」
+				PRINTFORMDW リリカは喜んでいる。%TEXTR("奮発した甲斐があったと言うものだ/ごく普通の茶葉だが、黙っていれば分からないだろう")%…
+		ENDSELECT
+	ELSEIF TFLAG:193 == 0
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「あ、茶柱が無い」
+				PRINTFORML 「まあ…味は変わんないし、いっか♪」
+				PRINTFORMDW リリカは茶柱の有無を気にせず、お茶を楽しんでいる。
+			CASE 1
+				PRINTFORML 「おいしー！%CALLNAME:MASTER%、もう一杯♪」
+				PRINTFORMDW リリカはお茶を気に入ってくれたようだ。
+			CASE 2
+				CALL HPH_PRINT,@"「…んふふ～♪%CALLNAME:MASTER%、お茶淹れるの上手じゃーんHPH」","L"
+				PRINTFORMDW リリカは何故か身体を寄せてきた。
+			CASE 3
+				PRINTFORML 「%CALLNAME:MASTER%ありがとー！」
+				PRINTFORMW 「ちょうど喉が乾いてたのよね～♪」
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%～、もっと美味しいお茶はないの～？」
+				PRINTFORML 「ほら、あの…ギョクロとか言うやつ！」
+				PRINTFORMDW "贅沢言うな"
+			CASE 1
+				PRINTFORML 「%TEXTR("あつい～…もっと冷たいの飲みたい/にがい～…もっとあっさりしたの飲みたい")%～…」
+				PRINTFORMDW リリカは文句を言いつつも、お茶を飲んでいる…
+			CASE 2
+				PRINTFORML 「…うぇ～…マズい……」
+				PRINTFORMDW リリカは舌をべーと出している……
+			CASE 3
+				;作業用BGMがてらに流し見してたらハマった
+				PRINTFORML 「…このお茶を淹れたのは誰だぁっ！！」
+				PRINTFORMDW 口に合わなかったらしく、リリカが怒鳴り込んできた……
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;302,スキンシップ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_302
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_302
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_302
+CALL M_KOJO_MESSAGE_COM_K20_302_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_302_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;怒り
+	IF CFLAG:318 == 1
+		PRINTFORML 「触んないで」
+		PRINTFORMDW リリカに手を払い除けられた……
+	;お風呂
+	ELSEIF BATHCHECK(CFLAG:MASTER:現在位置) && IN_HOME(CFLAG:MASTER:現在位置)
+		SELECTCASE RAND:(TALENT:恋人 ? 6 # 3)
+			CASE 0
+				PRINTFORML 「痛いぃー！！もっと優しくしてー！」
+				PRINTFORMDW リリカの背中を流してあげた。
+			CASE 1
+				PRINTFORML 「うぇー…私が洗うのー？」
+				PRINTFORML 「%CALLNAME:MASTER%は大人なんだから、自分で洗いなさい」
+				PRINTFORMDW "背中を流してほしい"と頼んだら断られた…
+			CASE 2
+				PRINTFORML 「ちょっと%CALLNAME:MASTER%ー！」
+				PRINTFORML 「リリカちゃんの髪はデリケートなんだから、丁寧に洗ってよ？」
+				PRINTFORML 「て・い・ね・い・にー！」
+				PRINTFORMDW うるさいリリカに生返事をしつつ、髪を洗ってやった。
+			CASE 3
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%…♪お風呂狭いんだから、もっとくっついて…？HPH」","L"
+				PRINTFORMDW 頬を上気させたリリカを抱きしめながら入浴した…！
+			CASE 4
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%ー♪マッサージ…して…？HPH」","L"
+				CALL HPH_PRINT,@"「―痛っ！？ひどっ！ふつーそこで叩く！？」","L"
+				PRINTFORMDW こちらに突き出されたリリカの臀部を軽く叩くと、実に小気味よい音が浴室に響いた。
+			CASE 5
+				CALL HPH_PRINT,@"「私のおっぱいで、身体洗ってあげよっかー？HPH」","L"
+				PRINTFORMDW "無理しなくていい"と言うと、背中を思い切り叩かれた……
+		ENDSELECT
+	;酔っ払い強
+	ELSEIF BASE:酒気 > (MAXBASE:酒気 / 10) * 8
+		CALL HPH_PRINT,@"「…ん～…HPH…んふふー…HPH HPH」","L"
+		PRINTFORML 「う゛ぅおえぇ～……」
+		PRINTFORMDW リリカの背中をさすってあげた…
+	;酔っ払い弱
+	ELSEIF BASE:酒気 > (MAXBASE:酒気 / 10) * 5
+		PRINTFORML 「あ゛～～！！%CALLNAME:MASTER%がえっちなことしよーとしたぁ～～！！」
+		PRINTFORMDW リリカの身体に触れると暴れだした。今はそっとしておいた方がよさそうだ……
+	ELSEIF TALENT:恋慕 || TALENT:思慕
+		SELECTCASE RAND:(TALENT:恋人 ? 21 # 16)
+			CASE 0
+				PRINTFORML 「…くっ…！ふっ…！…もぉー！」
+				PRINTFORML 「%CALLNAME:MASTER%ー！背中かいてー！」
+				PRINTFORMDW どうやら手が届かないらしい…力を貸してあげる事にした。
+			CASE 1
+				PRINTFORML 「んふー♪今日は特別に、リリカちゃんへのお触りを許可しまーす♪」
+				CALL HPH_PRINT,@"「ほら%CALLNAME:MASTER%ー？どうしたのー？触んないのー？HPH」","L"
+				PRINTFORMDW リリカは何かを企んでいるような笑顔でくっついてきた…
+			CASE 2
+				CALL HPH_PRINT,@"「おっ…ふ…♪気持ちい゛い゛～HPHクセになりそ…HPH」","L"
+				PRINTFORMDW リリカの肩をマッサージしてあげた。
+			CASE 3
+				PRINTFORML 「デュクシ！デュクシ、デュクシッ♪」
+				PRINTFORMDW リリカが擬音を口にしながら手刀を突き刺してきた…
+			CASE 4
+				PRINTFORML 「ふふー♪%CALLNAME:MASTER%に、こちょこちょ攻撃だー♪」
+				PRINTFORMDW リリカとじゃれ合って過ごした。
+			CASE 5
+				PRINTFORML 「あっはははは！ま、まいったー！こうさんー！」
+				PRINTFORMDW リリカをくすぐって遊んだ。
+			CASE 6
+				PRINTFORML 「うーん…%CALLNAME:MASTER%、ここのフレーズなんだけど…」
+				PRINTFORMDL リリカから楽譜を見せてもらった。
+				PRINTFORMDL 肩が触れ合っているが、どうやら気付いていないようだ。
+				PRINTFORMW （……♪）
+			CASE 7
+				PRINTFORML 「えー？手相見るのー？」
+				PRINTFORML 「そんな事言って、触りたいだけじゃないのー？やらしー…」
+				PRINTFORMDW 文句を言いながらも、リリカは手を見せてくれた。
+			CASE 8
+				PRINTFORML 「手のひらのこの辺がねー、健康になるツボなんだってー♪」
+				PRINTFORMDW リリカに手をマッサージしてもらった。
+			CASE 9
+				PRINTFORML 「どうー？私の手、すべすべでしょー♪
+				PRINTFORMDW 長年のキーボード演奏で鍛えられた、リリカのしなやかな指に触れた。
+			CASE 10
+				PRINTFORML 「今日は、私が%CALLNAME:MASTER%の肩揉んであげるー♪」
+				PRINTFORML 「…疲れたー、次は%CALLNAME:MASTER%の番ねー」
+				PRINTFORMDW 自発的にマッサージをしてくれただけ、良しとしよう…
+			CASE 11
+				PRINTFORML 「うりうりー♪」
+				PRINTFORMDW リリカが人差し指をぐりぐりと押し付けてくる。ちょっと痛い…
+			CASE 12
+				CALL HPH_PRINT,@"「んふー♪リリカちゃんが隣にいて、嬉しいでしょー？HPH」","L"
+				PRINTFORMDW リリカがぴったりとくっついてきた。
+			CASE 13
+				PRINTFORML 「あー！エッチなお触りは禁止ー！」
+				CALL HPH_PRINT,@"（…エッチじゃないやつならいいよHPH）","L"
+				PRINTFORMDW リリカが囁いてきた…！
+			CASE 14
+				PRINTFORML 「あー！また間違えたー！」
+				PRINTFORML 「もー…%CALLNAME:MASTER%はしょうがないなー…♪ここはこうやって…」
+				PRINTFORMDW リリカの隣に立ち、一緒にキーボードを弾いた。
+			CASE 15
+				PRINTFORML 「あーあ…%CALLNAME:MASTER%より大きくなりたいなー」
+				PRINTFORMDW リリカが恨めしそうに身体を叩いてくる…
+			CASE 16
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%だいすきーHPH」","L"
+				PRINTFORMDW リリカの体を張ったラブコールを受け止めた。
+			CASE 17
+				PRINTFORML 「ねー、%CALLNAME:MASTER%ー！」
+				CALL HPH_PRINT,@"「頑張ってるリリカちゃんに、ご褒美とかないのー？HPH」","L"
+				PRINTFORMDW リリカは何かを期待するように、もたれかかってきた。
+			CASE 18
+				PRINTFORML 「んー？なに、%CALLNAME:MASTER%ー？」
+				CALL HPH_PRINT,@"「もしかして…？HPHリリカちゃんと、えっちな事がシたく―」","L"
+				PRINTFORMW 「…虫！？ギャー！早く取ってー！！」
+			CASE 19
+				CALL HPH_PRINT,@"「あーHPH%CALLNAME:MASTER%がえっちな事しようとしたー♪」","L"
+				PRINTFORMDW リリカは楽しそうにスキンシップを受け入れている。
+			CASE 20
+				PRINTFORML 「あー♪なにー？」
+				CALL HPH_PRINT,@"「リリカお姉ちゃんに、甘えたくなっちゃったのかなー？HPH」","L"
+				PRINTFORMDW リリカが嬉しそうにじゃれてきた。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML 「きゃー！！この人チカンでーす！」
+				PRINTFORML 「…って言ったら、どうするー？」
+				PRINTFORMDW リリカに触れようとした手を引っ込めた…
+			CASE 1
+				PRINTFORML 「おさわり禁止でーす」
+				PRINTFORMDW リリカにスキンシップを止められた…
+			CASE 2
+				PRINTFORMW 「なにー？今いい曲降りてきそうな所なんだけどー？」
+			CASE 3
+				PRINTFORMW 「可愛いリリカちゃんに、気安く触らないでほしいなー？」
+			CASE 4
+				PRINTFORML ♪ーー！！
+				PRINTFORML 「まったくもー、油断も隙もないわねー…」
+				PRINTFORMDW リリカのキーボードから放たれた音圧に吹き飛ばされた…
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;303,謝る
+;TFLAG:193(2=菓子折成功 1=大成功 0=成功 -1=失敗 -2=菓子折失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_303
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_303
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_303
+CALL M_KOJO_MESSAGE_COM_K20_303_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_303_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193 
+		CASE 0,1
+			;幻想郷に海は無いのでこういう表現にした
+			PRINTFORML 「…いいよ。許してあげる」
+			PRINTFORML 「リリカちゃんの、幻想郷より広い心に感謝してよねー♪」
+			PRINTFORMDW リリカと仲直りした。
+		CASE 2
+			PRINTFORML 「はぁー…わかったわよー。許す」
+			PRINTFORML 「…美味しそうなお菓子だしねー♪」
+			PRINTFORMDW リリカと仲直りした。
+		CASE -1
+			PRINTFORML ♪ー！！♪ー！！
+			PRINTFORMDL リリカは激しくキーボードを演奏している。
+			PRINTFORMDW %CALLNAME:MASTER%の謝罪を聞くつもりは無いという事だろう･･･
+		CASE -2
+			PRINTFORML 「わーい！お菓子だー♪」
+			PRINTFORML 「……こんな物で許してもらえると思ってる？」
+			PRINTFORMDW リリカの怒りは菓子折り程度では収まらなかったようだ･･･
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;304,仕事を手伝う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:350(仕事内容(JOB_仕事内容.ERB参照のこと
+;TCVAR:手伝えない(=2 手伝っても早くは終わらない、時間停止中不可 永琳の診察等)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_304
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_304
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_304
+CALL M_KOJO_MESSAGE_COM_K20_304_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_304_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+	;通常
+	ELSE
+	ENDIF
+
+ENDIF
+RETURN 1
+;==================================================
+;305,膝枕してもらう
+;TFLAG:193(-5=MASTERがTARGETよりも巨体の場合(TALENT:MASTER:体型 > TALENT:体型 + 2) 1=大成功 0=成功 -1=失敗)(-5以外は地の文分岐無し)
+;ABL:親密(6以上=顔をのぞき込みながら頭を撫でてくれる 3以上=ただ頭を撫でてくれる 2以下=縮こまっている)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_305
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_305
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_305
+CALL M_KOJO_MESSAGE_COM_K20_305_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_305_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE RAND:(TALENT:恋人 ? 5 # 3)
+		CASE 0
+			PRINTFORML 「うぇ～…重いー…」
+			PRINTFORML 「ねー、早く降りてよー…」
+			PRINTFORMDW 文句を言いながらも、リリカは膝枕をしてくれた。
+		CASE 1
+			PRINTFORML 「%CALLNAME:MASTER%ー、後で私にもやってねー♪」
+			PRINTFORMDW リリカに膝枕をしてもらった。
+		CASE 2
+			PRINTFORML 「キーボード弾きたいから早く降りてー」
+			PRINTFORML 「…あ、そっか！このまま弾けばいいんだ♪」
+			PRINTFORMDW 鼓膜を破られる前に、リリカの膝から降りた……
+		;以下恋人のみ
+		CASE 3
+			CALL HPH_PRINT,@" 「んふー♪リリカお姉ちゃんに、甘えていいよー？HPH」","L"
+			PRINTFORMDW リリカの膝枕をしばらく堪能した。
+		CASE 4
+			CALL HPH_PRINT,@" 「…ねー、%CALLNAME:MASTER%ー…HPH」","L"
+			CALL HPH_PRINT,@" 「…ちゅ…HPHん…ふふー…もう一回…HPH」","L"
+			PRINTFORMDW リリカと口付けを交わした。
+	ENDSELECT
+ENDIF
+RETURN 1
+
+;==================================================
+;306,お腹を撫でる
+;TFLAG:193(1=ABL:親密6以上かつ妊娠時 0=成功 -1=ABL:親密5以下)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_306
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_306
+CALL M_KOJO_MESSAGE_COM_K20_306_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_306_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+		IF TALENT:妊娠
+			PRINTFORMDL %CALLNAME:MASTER%との子を宿しているリリカのお腹を撫でた。
+			PRINTFORMDW 年端もいかない少女にしか見えなかったが、本当に子を孕める年齢だったようだ。
+		ELSE
+			PRINTFORMDL 時を止められて無抵抗になっているリリカのお腹を撫でた。
+			PRINTFORMDW 腹の肉をつまんだりヘソをつついたりと、気が済むまで悪戯をした。
+		ENDIF
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「触んないで」
+		PRINTFORMDW リリカに手を払い除けられた……
+	ELSEIF TALENT:妊娠
+		IF TALENT:恋慕 || TALENT:思慕
+			SELECTCASE RAND:4
+				CASE 0
+					CALL HPH_PRINT,@"「赤ちゃ～ん♪今撫でてくれてるのが、貴方のお父さんよーHPH」","L"
+					PRINTFORMDW リリカのお腹を優しく撫でると、胎動が返ってきた。
+				CASE 1
+					PRINTFORML 「そろそろ赤ちゃんの名前も考えとかなきゃねー♪どんなのがいいかなー…？」
+					PRINTFORMDW リリカのお腹を撫でながら、一緒に名前を考えた。
+				CASE 2
+					PRINTFORML 「お腹からねー、トクン…トクンって音がするの」
+					CALL HPH_PRINT,@"「きっとこれが、赤ちゃんの命の音なのねーHPH」","L"
+					PRINTFORMDW リリカは嬉しそうに、自分のお腹を撫でている。
+				CASE 3
+					PRINTFORML ♪ー♪ー
+					PRINTFORML 「赤ちゃんってお腹の中にいる時にも、ちゃんと音楽が聴こえるんだってー♪」
+					PRINTFORMDW リリカはお腹を撫でながら、空いた手でキーボードを演奏している。
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「…%TEXTR("何で、私がこんな目に/うぅっ…ホントに動いてる/はぁ")%…」
+					PRINTFORMDW %CALLNAME:MASTER%にお腹を撫でられても、リリカは気付いていないようだ…
+				CASE 1
+					PRINTFORML 「…ぐすっ」
+					PRINTFORMDW リリカは目に涙を浮かべながら、膨らんだお腹を撫でている……
+				CASE 2
+					PRINTFORML 「…触らないで」
+					PRINTFORMDW お腹を撫でようとしたら、力無く拒否された…
+			ENDSELECT
+		ENDIF
+	ELSEIF EX:膣内精液 >= 1000
+		PRINTFORML 「だ、ダメッ！押さないで―」
+		CALL HPH_PRINT,@"「あうぅっHPH HPH…うぇぇ…ベトベトするぅ…」","L"
+		PRINTFORMDW 膨らんだリリカの腹を押すと、股から精液が吹き出した…！
+	ELSEIF TALENT:恋慕 || TALENT:思慕
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%、手つきがやらしー」
+				PRINTFORMDW リリカのお腹を触った。
+			CASE 1
+				PRINTFORML 「ちょっと%CALLNAME:MASTER%ー！演奏中にお腹触んないでよー」
+				PRINTFORMDW リリカに叱られた…
+			CASE 2
+				PRINTFORML 「きゃっ！！ちょっと、何してんの！？」
+				PRINTFORMDL この慎ましやかな感触は、リリカの平らな胸…ではなく腹だったようだ。
+				PRINTFORMDL 天下の往来でセクハラ行為をした訳ではないと、%CALLNAME:MASTER%は安堵した。
+				PRINTFORMW （イラッ）
+		ENDSELECT
+	;陥落無し
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「…………。」
+				PRINTFORMDW リリカは腹を撫でてくる%CALLNAME:MASTER%を、蔑むような目で見ている…
+			CASE 1
+				PRINTFORML 「きゃー！この人チカンでーす！」
+				PRINTFORMDW お腹を撫でようとしたら怒られた……
+			CASE 2
+				PRINTFORML 「うわ、気持ち悪っ」
+				PRINTFORMDW お腹を撫でただけで、酷い言われようだ…
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;307,頬をつまむ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+	;以下は先に書いた条件が優先される
+	;TALENT:恋慕(受け入れつつ笑顔でやり返す
+	;ABL:親密(6以上=おずおずとやり返す
+	;ABL:従順(5以上=されるがまま
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_307
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_307
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_307
+CALL M_KOJO_MESSAGE_COM_K20_307_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_307_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+		PRINTFORMDL 時を止められたリリカの頬をつまんだ。
+		PRINTFORMDW 柔らかさはそのままだが、反応が返ってこないので物足りない…
+	;睡眠中
+	ELSEIF CFLAG:睡眠
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「うぁ～…ねぇさんゆるしてぇ～…」
+				PRINTFORMDW 夢の中で姉達にお仕置されているのだろうか…
+			CASE 1
+				PRINTFORML 「んいぃ～…やめろぉ～…！」
+				PRINTFORMDW つい力が入ってしまったが、リリカはまだ眠っている…
+			CASE 2
+				PRINTFORML 「んぅ…？…%CALLNAME:MASTER%…？」
+				PRINTFORMDW 気付かれたかと思ったが、リリカはまだ眠っている…
+		ENDSELECT
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「触んないで」
+		PRINTFORMDW リリカに手を払い除けられた……
+	;通常
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「すーぐそういう事するー」
+				PRINTFORML 「まったく、%CALLNAME:MASTER%はお子様ねー♪」
+				PRINTFORMDW 頬をつままれるリリカは、呆れつつもちょっと楽しそうだ。
+			CASE 1
+				PRINTFORML 「うりうり～♪いつものお返しだー♪」
+				PRINTFORMDW リリカに頬をつままれた。
+			CASE 2
+				PRINTFORML 「ちょっとー、演奏の邪魔しないでよー」
+				PRINTFORMDW リリカは%CALLNAME:MASTER%に頬をつままれながらも、キーボードを弾いている。
+			CASE 3
+				PRINTFORML 「うぇあ～…」
+				PRINTFORMDW リリカの頬をつまむと、よく分からない悲鳴を上げた…
+		ENDSELECT
+	ELSEIF TALENT:思慕 
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「なにすんのよぉー」
+				PRINTFORMDW リリカの頬をつまんだ。
+			CASE 1
+				PRINTFORML 「くっ…！このぉー！わたしだって～！」
+				PRINTFORMDW 頬をつまみ返そうと躍起になっているリリカを見て楽しんだ。
+			CASE 2
+				PRINTFORML 「ねえひゃ～ん！%CALLNAME:MASTER%がいじえるぅ～！」
+				PRINTFORMDW リリカの頬をつまんで悪戯した。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「きゃっ！？なにすんの！」
+				PRINTFORMDW 頬に触ろうとしたら怒られた…
+			CASE 1
+				PRINTFORML 「…………。」
+				PRINTFORMDW リリカに養豚場の豚を見るような目で睨まれた…
+			CASE 2
+				PRINTFORML 「気安く女の子に触れようとするの、よくないと思いまーす」
+				PRINTFORMDW リリカは頬に触られるのが嫌なようだ…
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;308,頬をつつく
+;添い寝中or睡眠中限定
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_308
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_308
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_308
+CALL M_KOJO_MESSAGE_COM_K20_308_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_308_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+		PRINTFORMDL 時の止まったリリカの頬を指でつついた。
+		PRINTFORMDW まるで幼子のような柔らかさと弾力だ。
+	;睡眠中
+	ELSEIF CFLAG:睡眠
+		PRINTFORMW 「んん～……？ぐぅ……」
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「……そろそろ大人しく眠ってもらおうかなぁ……？」
+		PRINTFORMDW 周りの物がカタカタと音を立てながら浮き始めた……！
+	ELSEIF TALENT:恋人
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「…………。」
+				PRINTFORMDL リリカの頬をつついたが、反応が全く返ってこない。
+				PRINTFORMDL 不安に駆られた%CALLNAME:MASTER%は、リリカの名を呼びながら身体を揺すった…！
+				PRINTFORMW 「……な～んちゃって♪びっくりした？」
+			CASE 1
+				PRINTFORML 「…痛い～…！何でぐりぐりするの～……%CALLNAME:MASTER%のバカぁ～……！」
+				PRINTFORMDW 人差し指をドリルのように回転させながら、リリカの頬をつついた。
+			CASE 2
+				PRINTFORML 「…何～？かまって欲しいの～？」
+				PRINTFORML 「%CALLNAME:MASTER%はお子ちゃまね～♪」
+				PRINTFORMDW リリカと布団の中で頬をつつき合った。
+		ENDSELECT
+	ELSEIF TALENT:恋慕 || TALENT:思慕
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「…なーに？%CALLNAME:MASTER%、もしかしてかまって欲しいの？」
+				PRINTFORML 「やーい、さびしんぼ～♪」
+				PRINTFORMDW 頬をつつかれて、リリカはケラケラ笑っている。
+			CASE 1
+				PRINTFORML 「あー！！せっかくいい感じの曲が降りてきてたのに～！」
+				PRINTFORMDW 目を閉じていたのは、頭の中で作曲していたからだったようだ……
+			CASE 2
+				PRINTFORML 「あははは！結構楽しいね♪」
+				PRINTFORMDW リリカとお互いの頬をつつき合った。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ん……？%CALLNAME:MASTER%何してんの？」
+				PRINTFORMDW リリカは頬をつつく%CALLNAME:MASTER%を怪訝そうな顔で見ている…
+			CASE 1
+				PRINTFORML 「ん゛～……！何……？」
+				PRINTFORMDW 眠りを妨げられたからか、目を細めてこちらを睨んでいる。これ以上は止めておこう……
+			CASE 2
+				PRINTFORML 「%TEXTR("ひゃっ！？/わっ！？/あうっ！？")%」
+				PRINTFORML 「び、びっくりした～…急に何すんのよ！？」
+				PRINTFORMDW 日頃のお返しも兼ねたイタズラは成功のようだ。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;309,頭を撫でる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:親密(6以上=通常成功時分岐
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_309
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱きつきモード中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_309
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_309
+CALL M_KOJO_MESSAGE_COM_K20_309_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_309_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;時間停止中
+	IF FLAG:70
+		PRINTFORMDL 時が止まって動かないリリカの頭を撫でた。
+		PRINTFORMDW ついでに日頃の悪戯のお礼として、軽い%TEXTR("デコピン/手刀")%をお見舞いしてあげた。
+	;睡眠中
+	ELSEIF CFLAG:睡眠
+		IF TALENT:恋人 || TALENT:恋慕
+			CALL HPH_PRINT,@"「んふふー…♪%CALLNAME:MASTER%ー…HPH」","L"
+		ELSE
+			PRINTFORML 「んん…♪…%TEXTR("ルナ姉ぇ/メル姉ぇ/レイラ")%…♪」
+		ENDIF
+		PRINTFORMDW ぐっすりと眠っているリリカの頭を撫でた。
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「なに？触んないでよ」
+		PRINTFORMDW リリカに手を払い除けられた…
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:6
+			CASE 0
+				CALL HPH_PRINT,@"「んふふー♪%CALLNAME:MASTER%だーい好きーHPH」","L"
+				PRINTFORMDW リリカのラブコールを聞き流しながら、彼女の頭を撫でた。
+			CASE 1
+				PRINTFORML 「もう…メル姉みたいな髪型になっちゃうじゃん…♪」
+				PRINTFORMDW リリカの髪をくしゃくしゃになるまで撫でた。
+			CASE 2
+				PRINTFORML 「%CALLNAME:MASTER%の撫で方は愛が足りないわ」
+				PRINTFORMW 「ちょっとリリカちゃん大好きー♪って言いながらやってみて？」
+			CASE 3
+				PRINTFORML 「私の髪、サラサラで綺麗でしょ？」
+				PRINTFORML 「リリカちゃんは髪のお手入れも欠かさないのだー♪」
+				PRINTFORMDW リリカの髪を優しく撫でた。
+			CASE 4
+				PRINTFORML 「たまには私も…撫でて…！あげるぅ…！」
+				PRINTFORML 「…ちょっと！頭下げてよー！」
+				PRINTFORMDW 精一杯背伸びをして、リリカをからかった。
+			CASE 5
+				PRINTFORML 「%CALLNAME:MASTER%ー！はい♪」
+				PRINTFORMDW リリカが頭を差し出してきたので撫でてあげた。
+		ENDSELECT
+	ELSEIF TALENT:思慕
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%ー、撫でるだけじゃダメでしょ？」
+				CALL HPH_PRINT,@"「もっと私を褒めちぎらなきゃ♪ほらほらーHPH」","L"
+				PRINTFORMDW 頭を撫でつつ、リリカを褒めた。
+			CASE 1
+				PRINTFORML 「あ！撫でるのちょっと待った！」
+				PRINTFORMDL 頭を撫でようとした手を引っ込めると、リリカはまじまじと自分の帽子の星飾りを見つめた。
+				PRINTFORML 「いやー、昨日取れちゃってさ…」
+				PRINTFORMW 「まだちゃんとくっついてないかもしれないから、優しく撫でてね？」
+			CASE 2
+				PRINTFORML 「あ゛ー！撫で方が優しくない～！」
+				PRINTFORMDW %CALLNAME:MASTER%はリリカの帽子を脱がせると、彼女の髪をぐしゃぐしゃと撫でた。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「あー！？」
+				PRINTFORML 「ちょっと、帽子がズレちゃうでしょ！」
+				PRINTFORMDW リリカの頭を撫でたら怒られてしまった……
+			CASE 1
+				PRINTFORML 「あんまり子供扱いしないでよね！」
+				PRINTFORML 「背が小さくても、私は%CALLNAME:MASTER%より年上なんだからねー？」
+				PRINTFORMDW そういう事を気にしている内は、まだまだ子供だ。
+			CASE 2
+				PRINTFORML 「んー？もしかして、姉妹一偉いリリカちゃんの魅力に気付いちゃった？」
+				PRINTFORML 「しょうがないから、もっと撫でても良いよ♪」
+				PRINTFORMDW リリカは、かなりの自信家のようだ。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;331,お茶を淹れる（薬入り）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_331
+;成否判定
+;TFLAG:192(-2=強制失敗(注、非コマンド終了）、-1＝強制失敗、0=COM依存、1=強制成功or大成功(注、睡眠薬アイスティーは眠気を感じていると飲まない)
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_331
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_331
+CALL M_KOJO_MESSAGE_COM_K20_331_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_331_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:193 == -1
+		PRINTFORML 「いらなーい」
+		PRINTFORML 「…さあ？どうしてでしょうねー」
+		PRINTFORMDW リリカは薬入りのお茶を飲もうとしない……
+	ELSE
+		IF TCVAR:20:媚薬 == 210
+			CALL HPH_PRINT,@" 「……ん…っ…HPHく……！…お股…こすれ、るぅ…HPH」","L"
+			CALL HPH_PRINT,@" （%CALLNAME:MASTER%めぇ…！さっきのお茶に、何か入れたなぁ…あっ…きもちぃ…HPH）","L"
+			PRINTFORMDW リリカは%CALLNAME:MASTER%を睨みながら、肢体をピクピクと震わせている……！
+		ELSEIF TCVAR:20:利尿剤 == 210
+			PRINTFORML 「……っ…！ね、ねぇ%CALLNAME:MASTER%！そろそろト、トイレ行きたいんじゃない？」
+			PRINTFORML 「%CALLNAME:MASTER%がっ…！ど…どうしてもって言うなら、ついて行ってあげてもいいけど～！？」
+			PRINTFORMDW 薬がよく効いてるらしく、リリカの決壊も時間の問題だ……！
+		ELSEIF TCVAR:20:惚れ薬 == 210
+			CALL HPH_PRINT,@" 「……ねぇ%CALLNAME:MASTER%…HPH…もっと私を見て…？HPH」","L"
+			CALL HPH_PRINT,@" 「姉さん達じゃなくて、私だけを見て……？HPH」","L"
+			PRINTFORMDW リリカの以外な一面を見れた気がする……！
+		ELSEIF TCVAR:20:睡眠薬強度 == 2
+			PRINTFORML 「ふぁぁ…！…んぅ……？」
+			PRINTFORMW （眠い……昨日夜更かししたからなぁ？）
+		ELSE
+			PRINTFORML 「ごちそうさまー♪」
+			PRINTFORMW 「…どうしたの？人の顔ジッと見て」
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;332,お酒をふるまう
+;TFLAG:193(0=下戸飲み成功 -1=下戸飲み失敗 -2=下戸飲み大失敗 -5=下戸飲みあきらめ)
+;COM_STR(酒の名称)
+;ALCOHOL_TASTE(TFLAG:194)(15以上=気に入る 9以下=口に合わない)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_332
+;成否判定
+;TFLAG:192(-1＝強制失敗、0=COM依存
+;TFLAG:口上特殊補正 (ここに数値を入れるとALCOHOL_TASTEを増減させられる)
+TFLAG:192 =0
+TFLAG:口上特殊補正 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_332
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_332
+CALL M_KOJO_MESSAGE_COM_K20_332_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_332_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;酔ってる強
+	IF BASE:酒気 > (MAXBASE:酒気 / 10) * 6
+		;イッキ飲みは大変危険なので、絶対に真似をしないでください
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「まだまだー…！リリカー、ちゃんはー…」
+				PRINTFORML 「しゃけに、のまえたりなんかしないのらぁー！」
+			CASE 1
+				PRINTFORML 「うぃっ…ひっく…」
+				PRINTFORML 「…そーだ…おかわり、のまなきゃ…」
+			CASE 2
+				PRINTFORML 「りりかはぁ～…！はっぴぃ～…らから～…♪」
+				CALL HPH_PRINT,@"「かん…あー…？か～ん、ぱ～いHPH」","L"
+		ENDSELECT
+		PRINTFORMDW リリカはふらふらになりながらも、グラスの中身を一気にあおった…
+		IF ALCOHOL_TASTE(TFLAG:194) >= 15
+			PRINTFORML 「…ぷっはー！！うまーーい！！」
+			PRINTFORMDW 普段のリリカからは想像も出来ない程の大声を出している…
+		ELSEIF ALCOHOL_TASTE(TFLAG:194) < 10
+			PRINTFORML 「うっ…！…うぇぇー…」
+			PRINTFORMDW うずくまるリリカの背中をさすった…
+		ELSE
+			PRINTFORML 「んっ…！ほらー♪へいきー、でしょー？」
+			PRINTFORMDW リリカは無事を装っているが、そろそろ限界が近そうだ…
+		ENDIF
+	;酔ってる弱
+	ELSEIF BASE:酒気 > (MAXBASE:酒気 / 10) * 3
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「いけるいけるー！どんどんのもー♪」
+			CASE 1
+				PRINTFORML 「%CALLNAME:MASTER%！おかわりちょーだい♪」
+			CASE 2
+				PRINTFORML 「ねー%CALLNAME:MASTER%ー！リリカちゃん、もっとのみたーい！」
+		ENDSELECT
+		PRINTFORMDW 酔いが回って騒がしくなってきたリリカに、酒のお代わりを注いだ。
+		IF ALCOHOL_TASTE(TFLAG:194) >= 15
+			CALL HPH_PRINT,@"「おいしー♪もっとちょーだーいHPH」","L"
+			PRINTFORMDW リリカの飲むペースがどんどん早くなっている。
+		ELSEIF ALCOHOL_TASTE(TFLAG:194) < 10
+			PRINTFORML 「うぇー…まずいー…」
+			PRINTFORMDW リリカの口には合わなかったようだ……
+		ELSE
+			PRINTFORML 「んふ～♪おとなのあじー♪」
+			PRINTFORMDW リリカは楽しそうに酒を飲んでいる。
+		ENDIF
+	;素面
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「あ、お酒だー！おいしそー♪」
+				PRINTFORML 「…えー？くれるのー♪%CALLNAME:MASTER%ありがとー♪」
+			CASE 1
+				PRINTFORML 「%CALLNAME:MASTER%、お酒作ったんだ？」
+				PRINTFORML 「じゃあリリカちゃんが味見してあげよー♪」
+			CASE 2
+				PRINTFORML 「…ねー、私のぶんはー？」
+				PRINTFORML 「リリカちゃんもう大人だから、お酒飲めるんだけどなー？」
+		ENDSELECT
+		PRINTFORMDL 飲みたそうにしていたので、リリカにも注いであげる事にした。
+		PRINTFORMW 「カンパーイ！いっただきまーす♪」
+		IF ALCOHOL_TASTE(TFLAG:194) >= 15
+			PRINTFORML 「これ…すっごくおいしいー♪」
+			PRINTFORMDW リリカは美味しそうに酒を飲んでいる。
+		ELSEIF ALCOHOL_TASTE(TFLAG:194) < 10
+			PRINTFORML 「うぇ…何これ～！？おいしくなーい…」
+			PRINTFORMDW リリカの口には合わなかったようだ…
+		ELSE
+			PRINTFORML 「うん、まあ…おいしいんじゃない？」
+			PRINTFORMDW リリカの反応はまずまずだった。
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;333,愚痴を聞く
+;TFLAG:193(6=大成功(酔い) 5=成功(酔い) 4=失敗(酔い) 3=大成功 2=成功 1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_333
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_333
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_333
+CALL M_KOJO_MESSAGE_COM_K20_333_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_333_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1 
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 6
+		;大成功（酔い）
+			PRINTFORML 「…ん～ふふ～♪さすが、%CALLNAME:MASTER%は私のみかたね～♪」
+			CALL HPH_PRINT,@"「%CALLNAME:MASTER%のそーいうやさしいとこ、好き～HPH」","L"
+			PRINTFORMDL 機嫌が直ったリリカは、笑顔で%CALLNAME:MASTER%に擦り寄ってきた。
+			PRINTFORMDW 泥酔したリリカは少し酒臭かったが、気の済むまでスキンシップを受け入れる事にした。
+		CASE 5
+		;成功（酔い）
+			PRINTFORML 「ん～…%CALLNAME:MASTER%がそこまで言うなら、私もちょっと反省しよーかな」
+			CALL HPH_PRINT,@"「…あ！今えらいって言った？もっとほめて～HPH」","L"
+			PRINTFORMDW 機嫌が良くなったのか、リリカは%CALLNAME:MASTER%にくっついてきた。
+		CASE 4
+		;失敗（酔い）
+			PRINTFORML 「あ゛あ゛あ～～～！！%CALLNAME:MASTER%まで私のこといじめるうぅぅ～！！」
+			PRINTFORMDW 酔っ払ったリリカに、%CALLNAME:MASTER%の言葉は届かなかった……
+		CASE 3
+		;大成功
+			PRINTFORML 「うん…分かった。姉さん達と話してみる」
+			PRINTFORML 「ありがとね%CALLNAME:MASTER%。お礼に次のライブ、いい席取っといてあげる♪」
+			PRINTFORMDW リリカはとても晴れやかな笑顔をしている。
+		CASE 2
+		;成功
+			PRINTFORML 「ふー…♪いっぱい言ったらスッキリした♪」
+			PRINTFORML 「愚痴聞いてくれてありがとね、%CALLNAME:MASTER%♪」
+			PRINTFORMDW リリカの気分は晴れたようだ。
+		CASE 1
+		;失敗
+			PRINTFORML 「何よー！%CALLNAME:MASTER%は私と姉さん達、どっちの味方なの！？」
+			PRINTFORMDW リリカの機嫌が更に悪くなった……
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;334,杯を交わす
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:妊娠自覚状態(1=食事)
+;TALENT:酒耐性(-2=食事)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_334
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_334
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_334
+CALL M_KOJO_MESSAGE_COM_K20_334_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_334_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 1
+		;大成功
+		CASE 0
+		;成功
+		CASE -1
+		;失敗
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;335,介抱する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_335
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_335
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_335
+CALL M_KOJO_MESSAGE_COM_K20_335_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_335_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+		CASE 1
+		;大成功
+		CASE 0
+		;成功
+		CASE -1
+		;失敗
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;336,膝枕する
+;ABL:親密(4以下=居心地悪げ 9以下=恥ずかしげ それ以上=幸せそう
+;TIME_PROGRESS(TFLAG:膝枕した)(44以下=失敗
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_336
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_336
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_336
+CALL M_KOJO_MESSAGE_COM_K20_336_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_336_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;ねちゃった
+	IF TFLAG:193 > 0
+		PRINTFORML 「ん～…むにゃむにゃ…♪」
+		PRINTFORMDL リリカは%CALLNAME:MASTER%の膝枕でぐっすりと眠っている。
+		PRINTFORMDW きっと疲れていたのだろう…%CALLNAME:MASTER%は起きるまでそのまま待つ事にした。
+	ELSEIF ABL:親密 > 4
+		PRINTFORML 「うぇ～…こんなのじゃ寝れない…」
+		PRINTFORMDW こんなのとは失礼な……
+	ELSE
+		SELECTCASE RAND:(TALENT:恋人 ? 7 # 4)
+			CASE 0
+				PRINTFORML 「うーん…やっぱりここのフレーズは、こんな感じの方が…」
+				PRINTFORMDW リリカは%CALLNAME:MASTER%の膝に頭を乗せながら、キーボードのイメージ練習をしているようだ。
+			CASE 1
+				PRINTFORML 「うぇ～…疲れたー…」
+				PRINTFORMDW リリカは%CALLNAME:MASTER%の膝枕の上でぐったりしている。
+			CASE 2
+				PRINTFORML 「%CALLNAME:MASTER%！急に立ち上がるとか止めてよ！？」
+				PRINTFORML 「頭"ゴンッ！"ってなるから！絶対に止めてよ！？」
+				PRINTFORMDW そこまで言われるとやりたくなる……
+			CASE 3
+				PRINTFORMW 「姉さん達も、私に膝枕してくれないかなー」
+			;以下恋人のみ
+			CASE 4
+				CALL HPH_PRINT,@" 「%CALLNAME:MASTER%、ちゅー？HPH」","L"
+				CALL HPH_PRINT,@" 「んん…HPHちゅ…♪」","L"
+				PRINTFORMDW リリカに覆いかぶさるように、キスをした。
+			CASE 5
+				PRINTFORML 「%CALLNAME:MASTER%ー、よしよしってしてー♪」
+				PRINTFORML 「んふー♪もっともっとー♪」
+				PRINTFORMDW 頭を撫でてやると、リリカは満足そうに鼻を鳴らした。
+			CASE 6
+				PRINTFORML 「"耳掃除"～？いいよ別に。私、耳キレイだし…」
+				PRINTFORML 「ちょ…いい！いいってばー！」
+				PRINTFORMDW 悪戯しようと考えていたのを気付かれてしまったかもしれない……
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;350,押し倒す（時姦時イタズラする
+;TFLAG:194 (0=成功 1=人目がある　2=野外は嫌でござりまする　3=多人数プレイは勘弁　4=合意があってもムードが足りぬ　100=合意はあるが口上内特殊判定によって失敗）
+;TCVAR:抱き寄せ初回　1=普通に合意ゲット　2=先にキスぐらいしろよ　3=媚薬or発情には勝てなかったよお…　4=悔しい…刻印さえなければﾋﾞｸﾋﾞｸﾝ
+;5=強引に迫られると断れぬ(素質臆病持ち専用) 6=まんざらでもない　7=駄目　8=論外 98=口上内特殊判定による失敗 99=口上内特殊判定による成功
+;口上内特殊判定は該当するCFLAGが0だと無効
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_350
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_350
+CALL M_KOJO_MESSAGE_COM_K20_350_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_350_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+SETCOLOR 0xBE1C20
+	IF FLAG:時間停止
+		PRINTFORMDL 時を止められ、無防備になったリリカを押し倒す。
+		PRINTFORMDW いたいけな少女を襲う様な背徳感が、%CALLNAME:MASTER%の情欲を燃え上がらせた…！
+	ELSEIF TFLAG:194
+		SELECTCASE TFLAG:194
+			;人目がある
+			CASE 1
+				PRINTFORML 「は？%CALLNAME:MASTER%、何言ってんの？」
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「誰かに見られたら、私お嫁にいけないじゃん」
+					PRINTFORMDW "自分が貰ってあげる"と説得を試みたが、返事の代わりにビンタをお見舞いされた……
+				ELSE
+					PRINTFORML 「誰かに見られたりしたら、もう人前でライブ出来ないんだけど？」
+					PRINTFORMDW リリカが断固として拒否してくるので諦めた……
+				ENDIF
+			;野外は嫌でござりまする
+			CASE 2
+				PRINTFORML 「うぇ～…外でエッチとか、ありえないわー」
+				PRINTFORMDW リリカに野外プレイを断られた……
+			;多人数プレイは勘弁
+			CASE 3
+				PRINTFORML 「うぇ～…%CALLNAME:MASTER%って、3Pとか好きなの…？」
+				PRINTFORMDL "リリカが姉達と一緒に演奏するのと似たようなものだろう"
+				PRINTFORMW 「一緒にしないで！！」
+			;合意があってもムードが足りぬ
+			CASE 4
+				PRINTFORML 「%CALLNAME:MASTER%ー。エッチな事ばっかり考えてると、女の子に嫌われるよー？」
+				PRINTFORMDW リリカにやんわりと断られた……
+		ENDSELECT
+	ELSEIF TCVAR:抱き寄せ初回
+		SELECTCASE TCVAR:抱き寄せ初回
+			;普通に合意ゲット
+			CASE 1
+				CALL HPH_PRINT,@"「ん…HPH優しくしてよねー？HPH」","L"
+				PRINTFORMDW リリカも少し期待していたのか、頬を赤らめている…！
+			;先にキスぐらいしろよ
+			CASE 2
+				PRINTFORML 「…エッチするのはいいけどさー、私達何か忘れてない？」
+				CALL HPH_PRINT,@"「んっ…ちゅ…HPH…はぁ…♪%CALLNAME:MASTER%ったら、もー…HPH」","L"
+				PRINTFORMDW リリカに口付けをし、ゆっくりと押し倒した。
+			;媚薬or発情には勝てなかったよお…
+			CASE 3
+				CALL HPH_PRINT,@"「んん…っ…！HPHわ、私が抵抗出来ないの知ってて襲うなんてぇー…！」","L"
+				CALL HPH_PRINT,@"「けだものぉー…！さいっ…てぇ…！HPH」","L"
+				PRINTFORMDW リリカはこちらを睨みながら罵っているが、"早く欲しい"と言わんばかりに股をひくつかせている…！
+			;悔しい…刻印さえなければﾋﾞｸﾋﾞｸﾝ
+			CASE 4
+				CALL HPH_PRINT,@"「うぅ…！い、いやぁ…！HPH」","L"
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%となんか…シたくないぃ…HPH」","L"
+				PRINTFORMDW 言葉とは裏腹に、リリカの抵抗は弱い……
+			;強引に迫られると断れぬ(素質臆病持ち専用)
+			CASE 5
+			
+			;まんざらでもない
+			CASE 6
+				CALL HPH_PRINT,@"「えー？どうしよっかなー？HPH」","L"
+				PRINTFORML 「でも、%CALLNAME:MASTER%がどうしてもって言うなら―」
+				PRINTFORMDL 無理強いは良くない…%CALLNAME:MASTER%は引き下がることにした。
+				PRINTFORMW （あ、引き下がるんだ……）
+			;駄目
+			CASE 7
+				PRINTFORML 「%CALLNAME:MASTER%のへんたーい」
+				PRINTFORML 「どうせ、女の子とエッチする事しか考えてないんでしょー？やらしー」
+				PRINTFORMDW リリカに情事を断られた……
+			;論外
+			CASE 8
+				PRINTFORML 「スケベ！変態！ロリコン！！」
+				PRINTFORML 「これでもくらえー！！」
+				PRINTFORMDW リリカのキーボードに吹き飛ばされた……
+		ENDSELECT
+	ELSEIF TALENT:妊娠
+		IF TALENT:恋慕 || TALENT:思慕
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「私は勿論だけど、この子にも優しくしてあげてよー？HPH」","L"
+				CASE 1
+					PRINTFORML 「うぇ～…%CALLNAME:MASTER%って、妊婦さんにもエッチするんだー…」
+					CALL HPH_PRINT,@"「まあ…私もシたかったけどー…HPH」","L"
+				CASE 2
+					PRINTFORML 「うーん、お腹が重いなー」
+					CALL HPH_PRINT,@"「今日は%CALLNAME:MASTER%がいっぱい動いて気持ちよくしてほしいなー？HPH」","L"
+			ENDSELECT
+			PRINTFORMDW 身重のリリカを気遣うように、優しく押し倒した。
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「うぇ～…今するのー…？」
+				CASE 1
+					PRINTFORML 「今しんどいから、ちょっとだけね…」
+				CASE 2
+					PRINTFORML 「言っとくけど、今日はあんまり動けないからねー…」
+			ENDSELECT
+			PRINTFORMDW 身重のリリカを気遣うように、優しく押し倒した。
+		ENDIF
+	ELSEIF TALENT:恋人 
+		SELECTCASE RAND:5
+			CASE 0
+				CALL HPH_PRINT,@"「きゃーHPH%CALLNAME:MASTER%のケダモノーHPH」","L"
+				PRINTFORMDW リリカは%CALLNAME:MASTER%に押し倒されながらもはしゃいでいる。
+			CASE 1
+				CALL HPH_PRINT,@"「さあいらっしゃーい、%CALLNAME:MASTER%ーHPH」","L"
+				CALL HPH_PRINT,@"「今日はリリカちゃんが、いっぱい気持ちよくしてあげるーHPH」","L"
+				PRINTFORMDW 両手を広げているリリカの胸に飛び込んだ…！
+			CASE 2
+				CALL HPH_PRINT,@"「ちゅっHPH恋人エッチ、いっぱいシようね…HPH」","L"
+				PRINTFORMDW 甘いキスをしながら、リリカを押し倒した…！
+			CASE 3
+				CALL HPH_PRINT,@"「んふー♪ロリコン%CALLNAME:MASTER%は、私の身体でしか興奮出来ないもんねーHPH」","L"
+				PRINTFORMDW リリカの小さな肢体に、のしかかるように覆い被さった…！
+			CASE 4
+				CALL HPH_PRINT,@"「はぁ…HPHはぁ…HPH%CALLNAME:MASTER%ー…HPH」","L"
+				CALL HPH_PRINT,@"（今日もいっぱい気持ちよくしてね…？HPH）","L"
+				PRINTFORMDW リリカは耳元でそう囁くと、耳穴を舐めてきた…！
+		ENDSELECT
+	ELSEIF TALENT:恋慕 || TALENT:セフレ
+		SELECTCASE RAND:3
+			CASE 0
+				CALL HPH_PRINT,@"「きゃーHPH%CALLNAME:MASTER%のえっちーHPH HPH」","L"
+				PRINTFORMDW リリカにからかわれながら、ゆっくりと押し倒した…！
+			CASE 1
+				CALL HPH_PRINT,@"「あーHPH%CALLNAME:MASTER%、もう我慢できなくなったのー？HPH」","L"
+				CALL HPH_PRINT,@"「しょうがないなーHPH HPH」","L"
+				PRINTFORMDW %CALLNAME:MASTER%に押し倒されたリリカは、少し嬉しそうだ。
+			CASE 2
+				PRINTFORML 「嫌あぁーー！！姉さん、助けてえぇぇー！！」
+				PRINTFORML 「…あれ？%CALLNAME:MASTER%、こういうの好きじゃなかった？」
+				PRINTFORMDW リリカにはそういう願望でもあるのだろうか…？
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				CALL HPH_PRINT,@"「今日は%CALLNAME:MASTER%に気持ちよくしてもらおーっとHPH」","L"
+				PRINTFORMDW リリカも乗り気のようだ。
+			CASE 1
+				PRINTFORML 「ま…まだちょっと痛いから、優しくしてよー！？」
+				PRINTFORMDW リリカは少し緊張しているようだ。
+			CASE 2
+				CALL HPH_PRINT,@"「ふ、ふーん…♪私相手でも、エッチな気分になるんだー…？HPH」","L"
+				PRINTFORMDW %CALLNAME:MASTER%に押し倒されたリリカは、満更でもなさそうに笑っている。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;351,連れ出す
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_351
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_351
+;連れ出しにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K20_351_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_351_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;酔っぱらってる状態で連れ出す
+	IF ALCOHOL_FACE(20) == "酔いどれ" || ALCOHOL_FACE(20) == "ぐでぐで"
+		PRINTFORML 「%CALLNAME:MASTER%ー…ひっく！うぃ～…」
+		PRINTFORML 「わたしもー…いくー…」
+		PRINTFORMDW リリカが酒瓶を持ったままついてきた……
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:(TALENT:恋人 ? 5 # 3)
+			CASE 0
+				PRINTFORML 「んー…どうしよっかなー？でも、%CALLNAME:MASTER%がどうしてもって言うならー…」
+				PRINTFORML 「あー！？ウソウソー！私も行くー！！」
+				PRINTFORMDW 置いて行こうとしたら慌ててついてきた。
+			CASE 1
+				PRINTFORML 「%CALLNAME:MASTER%ー。向こうに着くまで、抱っこしながら連れてってよー」
+				PRINTFORML 「うぇ～、けちー…」
+				PRINTFORMDW リリカの我儘を窘めると、渋々歩きだした。
+			CASE 2
+				CALL HPH_PRINT,@"「んふー♪%CALLNAME:MASTER%にエスコートしてもらおーっとHPH」","L"
+				PRINTFORMDW 出かける事を承諾すると、リリカはぴったりとくっついてきた。
+			CASE 3
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%ー♪今日はどこに連れていってくれるのー？HPH」","L"
+				PRINTFORMDW リリカもデートを楽しみにしてくれていたようだ。
+			CASE 4
+				CALL HPH_PRINT,@"「二人でいい音見つけようねーHPH」","W"
+		ENDSELECT
+	ELSEIF TALENT:思慕 
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「よし！ここで、イイ感じのBGMを流してっと…♪」
+				PRINTFORMDW リリカが なかまに くわわった！
+			CASE 1
+				PRINTFORML 「出かけるの？いいよー♪」
+				PRINTFORML 「そのかわり、リリカちゃんを楽しませるデートにしてよー？」
+				PRINTFORMDW リリカと一緒に出かけることにした。
+			CASE 2
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%とー…美味しい物、食べに行きたいなー…？HPH」","L"
+				PRINTFORML 「はい決まり！じゃー、早速行こー♪」
+				PRINTFORMDW リリカを連れて出かける事になった。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「え～？そんなに私と出かけたいのー？」
+				PRINTFORMW 「仕方ないなー…そこまで言うなら、ついて行ってあげるー♪」
+			CASE 1
+				PRINTFORML 「なんかいい音、みつかるといいなー♪」
+				PRINTFORMDW リリカが一緒についてきた。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;352,告白する
+;FLAG:甲斐性無(1=失敗)
+;TFLAG:193 (1=成功 0=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_352
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_352
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_352
+CALL M_KOJO_MESSAGE_COM_K20_352_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_352_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+SETCOLOR 0xBE1C20
+	IF TFLAG:193 == 1
+		IF TALENT:恋慕
+			PRINTFORML 「……えっ！？…そ、そっか…♪」
+			PRINTFORMW （%CALLNAME:MASTER%も私の事…♪）
+			PRINTFORMDL %CALLNAME:MASTER%の告白を聞いて、リリカは俯いて口ごもってしまった。
+			PRINTFORMDW 不快な思いをさせてしまっただろうかと謝罪しようとしたが……
+			PRINTFORMW 「い…いいよー？私も%CALLNAME:MASTER%の事す―」
+			CALL HPH_PRINT,@"「き、嫌いじゃないしー…？HPH」","W"
+			PRINTFORMDW リリカは心なしか少し嬉しそうにしながら、キーボードを弾き始めた。
+		ELSE
+			PRINTFORML 「そ、そうなんだー…！%CALLNAME:MASTER%、そんなに私の事好きなんだ～…♪」
+			CALL HPH_PRINT,@"「そこまで言うなら…%CALLNAME:MASTER%の恋人になってあげてもいいよー…？HPH」","L"
+			PRINTFORMDW リリカは%CALLNAME:MASTER%の告白を受け入れてくれたようだ。
+		ENDIF
+	;振られた
+	ELSE
+		PRINTFORML 「んー、ごめんねー…気持ちは嬉しいんだけどー…」
+		PRINTFORML 「今は友達のままでいいかなー？なんて…」
+		PRINTFORMDW リリカに振られてしまった……
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;353,イタズラする
+;FLAG:甲斐性無(1=失敗)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_353
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_353
+CALL M_KOJO_MESSAGE_COM_K20_353_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_353_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMDL 思えば、リリカにはいつも振り回されている気がする。
+	PRINTFORMDW 少し灸を据えてやるとしよう…！
+ENDIF
+RETURN 1
+;==================================================
+;354,添い寝する（相手は起きて布団に招く感じ）
+;CFLAG:衰弱(1以上=起きない
+;CFLAG:お招き(0以外=起きない
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_354
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_354
+CALL M_KOJO_MESSAGE_COM_K20_354_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_354_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠 || CFLAG:衰弱
+		PRINTFORML 「んぅー…？…うーん…」
+		PRINTFORMDW リリカを起こさないようにしながら、布寝床へ潜り込んだ。
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:(TALENT:恋人 ? 5 # 3)
+			CASE 0
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%ー！布団小さいんだから、もっとくっついてーHPH」","L"
+				PRINTFORMDW 布団の中でリリカと密着した…！
+			CASE 1
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%ったら、もーHPHしょうがないなーHPH」","L"
+				PRINTFORMDW リリカは添い寝を許してくれた。
+			CASE 2
+				PRINTFORML 「……♪」
+				PRINTFORML 「んー？%CALLNAME:MASTER%の寝顔見ようとしてるのー♪」
+				PRINTFORMDW 隣のリリカからの視線が気になって眠れない……
+			CASE 3
+				CALL HPH_PRINT,@"「んふーHPH」","L"
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%どう？恋人に腕枕出来て嬉しいー？HPH」","L"
+				PRINTFORMDW リリカにせがまれたので、腕枕をしてあげた。
+			CASE 4
+				CALL HPH_PRINT,@"「…なにー？リリカちゃんに甘えたくなったのー？HPH」","L"
+				PRINTFORMDW リリカはニヤニヤと笑いながら、布団に迎えてくれた。
+		ENDSELECT
+	;それ以外
+	ELSE
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「うぇ～……はいはい。どーぞ」
+				PRINTFORMDW リリカはちょっと嫌そうに添い寝してくれた。
+			CASE 1
+				PRINTFORML 「…んー…？…いいよー…？」
+				PRINTFORMDW リリカは寝惚けているようだが、とりあえず布団に潜り込んだ。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;355,時止め（地の文の改変程度に留めるべき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_355
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_355
+CALL M_KOJO_MESSAGE_COM_K20_355_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_355_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;356,物陰に誘う
+;ABL:露出癖 + TALENT:羞恥心で判定
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_356
+;成否判定
+;TFLAG:192(-1＝強制失敗、0=COM依存、1=強制成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_356
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_356
+CALL M_KOJO_MESSAGE_COM_K20_356_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_356_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;失敗
+	IF !TALENT:無知 && ABL:露出癖 + TALENT:羞恥心 < 3
+		PRINTFORML 「……みなさーん！この人ヘンタイでーす！」
+		PRINTFORML 「私を物陰へ連れ込んで―」
+		PRINTFORMDW 大事になる前に、リリカを何とか宥めた……
+	;成功
+	ELSE
+		CALL HPH_PRINT,@"「え～？そんなにムラムラしちゃったの～？HPH」","L"
+		CALL HPH_PRINT,@"「%CALLNAME:MASTER%って、ほんとにエッチなんだから～……HPH」","L"
+		PRINTFORMDW リリカも乗り気のようで、二人で物陰へと急いだ……！
+	ENDIF
+ENDIF
+RESETCOLOR
+RETURN 1
+;==================================================
+;360,身を任せる
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_360
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_360
+CALL M_KOJO_MESSAGE_COM_K20_360_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_360_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TCVAR:20
+		;谷間を見せる
+		CASE 27
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「んふふーHPHリリカちゃんのおっぱい、見せてあげるーHPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「おっぱい…見たい～？HPH」","W"
+			ENDSELECT
+		;キス
+		CASE 30
+			CALL LYRICA_KISS
+		;前から抱きつく
+		CASE 32
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「ぎゅーってしてあげる～HPH」","L"
+				CASE 1
+					CALL HPH_PRINT,@"「ん…HPH HPH」","L"
+			ENDSELECT
+			PRINTFORMDW リリカに抱きしめられた。
+		;胸を揉ませる
+		CASE 33
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%ー…HPHおっぱい触って…HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「私の心臓の音…聴こえる…？HPH」","L"
+					PRINTFORMDW リリカは%CALLNAME:MASTER%の手を取ると、自分の胸に押し当ててきた…！
+				CASE 2
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%ー♪私のおっぱいどうー？HPH」","L"
+					CALL HPH_PRINT,@"「すっごくえっちで、触りたくなるでしょー？HPH」","W"
+			ENDSELECT
+		;スカートの中を見せる
+		CASE 35
+			IF TEQUIP:TARGET:50 == MASTER
+				CALL HPH_PRINT,@"「ふぅーっHPHふぅーっHPH」","L"
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%のちんちん…HPHはいって、るよー…？HPH」","L"
+				PRINTFORMDW リリカの小さな性器に、%CALLNAME:MASTER%の肉棒がみっちりと挿入っている…！
+			ELSEIF !EQUIP:下半身下着２
+				CALL HPH_PRINT,@"「見て…HPHパンツ濡れてるー…♪HPH」","L"
+				PRINTFORMDW リリカの下着は、大量の愛液に濡れて透けている…！
+			ELSE
+				CALL HPH_PRINT,@"「んっ…HPHふふっ…HPH%CALLNAME:MASTER%、どう…？HPH」","L"
+				CALL HPH_PRINT,@"「今の私……エッチで、可愛い…？HPH」","L"
+				PRINTFORMDW リリカの秘裂が愛液で濡れそぼっている…！
+			ENDIF
+		;挿入おねだり
+		CASE 41, 43, 44
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「おちんちん挿入れちゃおっかなー？HPHどうしよっかなー？HPH HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%っHPH挿入れたい？HPH」","L"
+					CALL HPH_PRINT,@"「リリカちゃんの、キツキツ穴にっHPHちんちんジュポジュポしたいっ？HPH」","W"
+				CASE 2
+					CALL HPH_PRINT,@"「はぁーっHPHはぁーっHPHふっHPHあっHPHはぁぁーっHPH HPH」","L"
+					CALL HPH_PRINT,@"（早くっHPH%CALLNAME:MASTER%、早く言ってHPH）","L"
+					CALL HPH_PRINT,@"（私にっHPHちんちん挿入れたいって、言ってよぉ…HPH HPH）","L"
+					PRINTFORMDW リリカは秘裂を擦り付けて、%CALLNAME:MASTER%の劣情を煽っている…！
+			ENDSELECT
+		;手淫
+		CASE 50
+			;技巧３以上
+			IF ABL:技巧 >= 3
+				SELECTCASE RAND:11
+					CASE 0
+						CALL HPH_PRINT,@"「つんつん♪わー、ピクってしたーHPH」","L"
+						PRINTFORMDW リリカはペニスを突ついて、反応を楽しんでいる。
+					CASE 1
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%のちんちん…HPH硬くて熱くて…すっごくエッチ…HPH」","L"
+						PRINTFORMDW リリカは頬を染めながらペニスを扱いている…！
+					CASE 2
+						CALL HPH_PRINT,@"（しこしこHPHしーこしーこHPH）","L"
+						CALL HPH_PRINT,@"（ほらぁ…HPHさっさと射精しちゃえーHPH）","L"
+						PRINTFORMDW リリカがモノを扱きながら、耳元で囁いてくる…！
+					CASE 3
+						CALL HPH_PRINT,@"「れぇ…HPH」","L"
+						CALL HPH_PRINT,@"「んふふー♪間接フェラってやつー？HPH」","L"
+						PRINTFORMDW リリカの生暖かい唾液が潤滑油となり、腰が浮くほどの快感が押し寄せてくる…！
+					CASE 4
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%のキンタマ、ぱんぱんになってるじゃーんHPH」","L"
+						CALL HPH_PRINT,@"「ここに、どれだけの精子溜まってんのかなー？HPH」","L"
+						PRINTFORMDW リリカはとても愉しそうに、%CALLNAME:MASTER%の睾丸を揉みしだいている。
+					CASE 5
+						PRINTFORML 「手がぬるぬるする～♪」
+						CALL HPH_PRINT,@"「これ、%CALLNAME:MASTER%のガマン汁でしょー？HPHどんだけ出してんのーHPH」","W"
+					CASE 6
+						CALL HPH_PRINT,@"「どうこれ？イけそうでなかなかイけないでしょー？HPH」","L"
+						PRINTFORMDW 親指と人差し指で作られたリングが、もどかしい刺激を与えてくる…！
+					CASE 7
+						CALL HPH_PRINT,@"「力加減は…このくらいでいいわねーHPH」","L"
+						CALL HPH_PRINT,@"「んふふーHPH%CALLNAME:MASTER%のちんちんは、私の手のひらで踊らされるのだーHPH」","W"
+					CASE 8
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%…♪この間も、部屋でこうやってシコシコしてたでしょー？HPH」","L"
+						CALL HPH_PRINT,@"「えー？HPH知ってるよー？HPH」","L"
+						CALL HPH_PRINT,@"「リリカちゃんには、何でもお見通しーHPH」","W"
+					CASE 9
+						CALL HPH_PRINT,@"「ホントにシコシコするだけでいいのー？HPH」","L"
+						CALL HPH_PRINT,@"「私は…♪こっちれも、いいけろぉ～？HPH」","L"
+						PRINTFORMDW リリカの舌がペニスに触れる寸前まで伸ばされ、熱い吐息がかかった…！
+					CASE 10
+						CALL HPH_PRINT,@"「はぁ…HPHはっHPHんうっHPHあ、はぁ…あっHPH」","L"
+						CALL HPH_PRINT,@"「うぅ～、だってぇー…HPH我慢できないんだもーん…HPH」","L"
+						PRINTFORMDW リリカは、%CALLNAME:MASTER%のペニスを扱きながら自慰をしている…！
+				ENDSELECT
+			;それ以外
+			ELSE
+				SELECTCASE RAND:8
+					CASE 0
+						CALL HPH_PRINT,@"「う…うわっ…！あっつ…HPH」","L"
+						PRINTFORMDW 手で直接ペニスに触れたリリカは、驚嘆の声を上げた。
+					CASE 1
+						PRINTFORML 「お、オナニーって…男と女でやり方違うんだー…」
+						PRINTFORMW 「…って、当たり前よねー！あはは…♪」
+					CASE 2
+						PRINTFORML 「%CALLNAME:MASTER%って…自分でする時は、いつもどんな事考えてんの…？」
+						PRINTFORML 「…そ、そうなんだー…へぇー…♪」
+						PRINTFORMDW "リリカの事"と言うと、嬉しそうな反応を見せてくれた。
+					CASE 3
+						PRINTFORML 「い、痛くないの…？」
+						CALL HPH_PRINT,@"「へぇ…気持ちいいんだ…HPH」","W"
+					CASE 4
+						PRINTFORML 「た…玉も触ると、気持ちいいんでしょー？」
+						PRINTFORML 「…ふふー♪リリカちゃんは勉強熱心だからねー♪」
+						PRINTFORMDW リリカは空いた手で、おずおずと睾丸に触れてきた…！
+					CASE 5
+						PRINTFORML 「…しこしこ…しこしこ…」
+						PRINTFORML （ちょっと…いや、かなり恥ずかしい…）
+						PRINTFORMDW リリカは恥じらいながらも、手で%CALLNAME:MASTER%のペニスを扱いている…
+					CASE 6
+						PRINTFORML 「え…？擦るだけじゃダメなの？」
+						CALL HPH_PRINT,@"「じ…じゃあ…こんなのはどう～…？HPH」","L"
+						PRINTFORMDW リリカのしなやかな指が、%CALLNAME:MASTER%の亀頭を%TEXTR("ひっか/突つ")%いてくる…！
+					CASE 7
+						PRINTFORML 「…んっ…！うぅ…！」
+						PRINTFORML （なんか…私もムズムズしてきた…！）
+						PRINTFORMDW リリカはもどかしそうに股を擦り合わせながらペニスを扱いている…
+				ENDSELECT
+			ENDIF
+		;フェラチオ
+		CASE 51
+			CALL LYRICA_FELLATIO
+		;素股
+		CASE 52
+			SELECTCASE RAND:4
+				CASE 0
+					PRINTFORML 「ふんっ…ふんっ…！」
+					PRINTFORMDW リリカは一所懸命に、太ももで%CALLNAME:MASTER%のペニスを擦っている。
+				CASE 1
+					CALL HPH_PRINT,@"「ふあっHPH HPH」","L"
+					PRINTFORMW 「だ…大丈夫よ！クリに当たっただけ…」
+				CASE 2
+					PRINTFORML 「あ…これ手空いてるから、このままキーボード弾けるかも…？」
+					PRINTFORML 「―いや！やっぱ無し！%CALLNAME:MASTER%の精液で汚れたりしたら大変だし…」
+					PRINTFORMDW リリカは一人で葛藤しながら素股をしている…
+				CASE 3
+					PRINTFORML 「%CALLNAME:MASTER%ー？私がいいって言うまで挿入れちゃダメだからねー…♪」
+					PRINTFORML 「あ！これ、そういう"フリ"とかじゃないから！」
+					PRINTFORMDW こちらの考えを見透かしているかのように、念押ししてきた…
+			ENDSELECT
+		;パイズリ
+		CASE 53
+			;胸技術２以上
+			IF ABL:胸 >= 2
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「変態%CALLNAME:MASTER%のちんちんなんか、こうしてやるー！」
+						PRINTFORMDW リリカは胸ではなく、乳首で攻め立ててきた…！
+					CASE 1
+						PRINTFORML 「おらー、はやくイけー」
+						PRINTFORMDW リリカは投げやり気味にパイズリをしているが、存外気持ちがいい…！
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML 「…………。」
+						PRINTFORMDW リリカは、何か言いたそうな目でこちらを見ながらパイズリをしている…
+					CASE 1
+						PRINTFORML 「わたしのおっぱいで、きもちよくなっちゃえー」
+						PRINTFORMDW リリカは投げやり気味にパイズリをしている…
+				ENDSELECT
+			ENDIF
+		;足コキ
+		CASE 54
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「ぐりぐりーっ♪うりうりぃーHPH」","L"
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%ったらー♪女の子にちんちん踏まれて感じるなんて、なっさけなーいHPH」","L"
+					PRINTFORMDW リリカに煽られながら、ペニスを足蹴にされた…！
+				CASE 1
+					PRINTFORML 「根元を指で挟んでー…♪もう片方の足で、シコシコー♪」
+					CALL HPH_PRINT,@"「どうー？HPHイけそうでイけないでしょー♪」","L"
+					PRINTFORMDW 射精感が込み上げてきているが、リリカにペニスの根元を挟まれていて射精できない！
+				CASE 2
+					CALL HPH_PRINT,@"「んっ…よっ…♪ふふーHPH結構上手くなったでしょー？」","L"
+					CALL HPH_PRINT,@"「リリカちゃんは手は勿論、足も器用なのだーHPH」","L"
+					PRINTFORMDW リリカの巧みな足コキで、早くも射精しそうだ…！
+			ENDSELECT
+		;アナル愛撫,アナル舐め
+		CASE 55, 56
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「%CALLNAME:MASTER%ー、お尻の力抜いててねー…？」
+					CALL HPH_PRINT,@"「はいっ♪ずぷーっHPH」","L"
+					PRINTFORMDW 尻穴に指を挿入された…！
+				CASE 1
+					CALL HPH_PRINT,@"「ちろっ…HPHれぇ…♪れろぉ…HPH」","L"
+					CALL HPH_PRINT,@"「…うぇ～…！%CALLNAME:MASTER%のお尻、くっさ…HPH」","L"
+					PRINTFORMDW リリカに尻穴を舐められた…！
+			ENDSELECT
+		;胸愛撫
+		CASE 58
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「…なんか%CALLNAME:MASTER%って、私よりおっぱい大きい気がする…！」
+					CALL HPH_PRINT,@"「このー！こうしてやるーHPH」","L"
+					PRINTFORMDW リリカに理不尽な理由で胸を触られた……
+				CASE 1
+					PRINTFORML 「乳首くりくり攻撃ー♪」
+					PRINTFORMDW リリカのしなやかな指が、%CALLNAME:MASTER%の乳首をこねくり回している…！
+			ENDSELECT
+		;乳首吸い
+		CASE 59
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「ぢうぅーーっHPH HPH…ぷはっ♪もういっかーい…♪」","L"
+					CALL HPH_PRINT,@"「すぅ…ぢゅうぅぅーーっHPH HPH」","L"
+					PRINTFORMDW リリカに何度も乳首を吸われた…！
+				CASE 1
+					CALL HPH_PRINT,@"「はむっ…HPHあーHPH今ビクッてしたーHPH」","L"
+					PRINTFORMDW リリカに乳首を甘噛みされた。
+			ENDSELECT
+		;ディープキス
+		CASE 60
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「ちゅっHPHは…HPHんーHPH HPHじゅるっHPHじゅうるぅっHPH HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「ちゅぷっHPHあむHPHれろぉHPHくちゅHPHじゅるっHPH ちゅぱっHPH」","W"
+			ENDSELECT
+		;クンニ強制
+			CASE 70
+				SELECTCASE RAND:2
+					CASE 0
+						CALL HPH_PRINT,@"「おまんこ気持ちよくして？HPHねー、はやくーHPH」","W"
+					CASE 1
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%のだーいすきな、リリカちゃんのおまんこでーすHPH HPH」","L"
+						PRINTFORMDW リリカの一本筋が、眼前にまで迫ってきた…！
+				ENDSELECT
+		;顔面騎乗アナル
+		CASE 72
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「ほらほらーHPH早くイかせないと大変よー？HPH HPH」","L"
+				CASE 1
+					CALL HPH_PRINT,@"「そーだ♪%CALLNAME:MASTER%にお尻キレイにしてもらおーっとHPH」","L"
+			ENDSELECT
+			PRINTFORMDW リリカが顔面に尻を乗せてきた…！
+		;ぱふぱふ
+		CASE 73
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「ぱふぱふっ！ぱふぱふーHPH」","L"
+				CASE 1
+					PRINTFORML 「うぅ…！おっぱい、ちょっと痛いかも…」
+			ENDSELECT
+			PRINTFORMDW リリカの胸に顔を挟まれた。
+		;乳合わせ
+		CASE 74
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「あっHPHあっHPHこれっHPHちくびっHPHこ、しゅれてっHPHきもちいっHPH HPH」","L"
+				CASE 1
+					CALL HPH_PRINT,@"「んっHPHあんっHPHこれ、ならっHPHちっちゃくてもっHPH大丈夫ねーHPH」","L"
+			ENDSELECT
+			PRINTFORMDW 鈴瑚とお互いの乳首を擦り合わせて愛撫し合った。
+		;強制アソコ愛撫
+		CASE 76
+			IF TALENT:20:処女
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%…HPHおまんこの中、触って…？HPH」","L"
+				PRINTFORMW 「あ！で、でも…ゆっくり…ね…？」
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						CALL HPH_PRINT,@"「ほら%CALLNAME:MASTER%…HPH早くおまんこする準備して…HPH」","L"
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%のおっきいんだから、このままじゃ入んないのー…HPH」","L"
+					CASE 1
+						CALL HPH_PRINT,@"「あ゛あんっHPH」","L"
+						CALL HPH_PRINT,@"「もうちょっとゆっくり…ふっHPHんんっHPH HPH」","L"
+				ENDSELECT
+				PRINTFORMDW リリカの狭い膣内をほぐす様に、ゆっくりと指でかき回した。
+			ENDIF
+		;乳を吸わせる
+		CASE 77
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「んっHPH…%CALLNAME:MASTER%、赤ちゃんみたい…HPH」","L"
+				CASE 1
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%ちゃん、おっぱい美味しいでちゅかー？HPH」","L"
+			ENDSELECT
+			PRINTFORMDW リリカの小さな乳首に吸い付いた…！
+		;85=Ｖ挿入する
+		CASE 85
+			IF TCVAR:破瓜 == 1
+				CALL LYRICA_SEX
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						CALL HPH_PRINT,@"「%CALLNAME:MASTER%ーHPHこのままじゃ、ちんちんがおまんこに挿入っちゃうよー？HPH」","L"
+					CASE 1
+						CALL HPH_PRINT,@"「んっHPHあつっ…HPH」","L"
+						CALL HPH_PRINT,@"「おちんちん…HPHよーく濡らしとかないと…HPH」","L"
+				ENDSELECT
+				PRINTFORMDW リリカが焦らすように、股をペニスに擦り付けている…！
+			ENDIF
+		;だいしゅきホールド
+		CASE 86
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%っHPH私のナカにっHPHせーえきちょうだいっHPH HPH」","L"
+				CASE 1
+					CALL HPH_PRINT,@"「あんっHPHあ゛ぁんっHPH HPH%CALLNAME:MASTER%っHPHもっとくっついてHPH HPH」","L"
+			ENDSELECT
+			PRINTFORMDW リリカが手足を絡め、抱きしめるように腰を振ってくる…！
+		;87=Ａ挿入する
+		CASE 87
+			IF TCVAR:Ａ破瓜
+				CALL LYRICA_SEX
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						CALL HPH_PRINT,@"「ふ…！んんっ…HPHお、しり…でっHPH%CALLNAME:MASTER%のちんちん…HPH犯して、やるぅ…HPH」","L"
+					CASE 1
+						CALL HPH_PRINT,@"「変態ロリコン%CALLNAME:MASTER%は～HPH私のお尻で分からせてやる～HPH HPH」","L"
+				ENDSELECT
+				PRINTFORMDW %CALLNAME:MASTER%のペニスは、リリカの尻穴に飲み込まれようとしている…！
+			ENDIF
+		;88=腰振りＶ 89=腰振りＡ
+		CASE 88, 89
+			SELECTCASE RAND:3
+				CASE 0
+					CALL HPH_PRINT,@"「はっHPHはっHPHあぁっHPHんぅっHPHんっHPHあっHPHあぁぁ…HPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%っHPHイクなら、一緒にねっHPH」","L"
+					CALL HPH_PRINT,@"「先にイったり、しないでよぉっ？HPH HPH」","W"
+				CASE 2
+					CALL HPH_PRINT,@"「あぐうっHPH HPH%CALLNAME:MASTER%のちんちんっHPHやっぱり、お゛っきいぃっHPH HPH」","W"
+			ENDSELECT
+		CASEELSE
+			SELECTCASE RAND:2
+				CASE 0
+					CALL HPH_PRINT,@"「んふふーHPHリリカちゃんが、い～っぱい気持ちよくしてあげるーHPH」","W"
+				CASE 1
+					CALL HPH_PRINT,@"「リリカちゃんとエッチ出来るなんて、%CALLNAME:MASTER%は幸せ者ねー？HPH」","W"
+			ENDSELECT
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;361,抵抗する
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=スカートの中を見せる 53=パイズリ 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_361
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_361
+CALL M_KOJO_MESSAGE_COM_K20_361_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_361_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORML 「ちょ、ちょっとー！何すんのー！？」
+	PRINTFORMW 「私とエッチしたくないのー！？」
+ENDIF
+RETURN 1
+
+;==================================================
+;363,読み聞かせ（[幼稚]持ち専用）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;CFLAG:添い寝中(1=布団orベッドの中で本を読む
+;MASTERがTARGETより大柄の場合、膝の上にTARGETを乗せる
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_363
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_363
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_363
+CALL M_KOJO_MESSAGE_COM_K20_363_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_363_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;364,豆まき(萃香、勇儀、スカーレット姉妹用
+;TFLAG:193(豆まきに参加してる人数
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_364
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_364
+CALL M_KOJO_MESSAGE_COM_K20_364_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_364_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;365,守矢神社へ移動(早苗、神奈子、諏訪子用
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_365
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_365
+CALL M_KOJO_MESSAGE_COM_K20_365_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_365_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;368,自由行動に付き合う 
+;技能系の行動は技能レベルが1以上なら発生
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_368
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_368
+CALL M_KOJO_MESSAGE_COM_K20_368_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_368_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE Activity_Type:TARGET
+		CASE 0
+			;▼考え事［なに考えてるの］
+			;TFLAG:193,-1=はぐらかされる
+			IF TFLAG:193 == -1
+				PRINTFORML 「んふふー♪何でしょー？」
+				PRINTFORML 「当てられたら、リリカちゃんから素敵なプレゼントがもらえまーす♪」
+				PRINTFORMDW 結局何を考えているのかは教えてくれなかった…
+			ELSE
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORML 「…メル姉の唐辛子ジャンキーを、どうにか出来ないかなって…」
+						PRINTFORMDW かなり深刻そうなので、%CALLNAME:MASTER%も一緒に考える事にした…
+					CASE 1
+						PRINTFORML 「どうやったら、ルナ姉に友達できるのかなーって考えてたの」
+						PRINTFORMDL 自分もそこまで多くないだろうに、リリカは姉思いの妹だ。
+						PRINTFORMW 「あ、ひどっ！？」
+					CASE 2
+						PRINTFORML 「次のライブでやる新曲！」
+						PRINTFORML 「リリカちゃんは、いつでも大忙しなのだー♪」
+						PRINTFORMDW リリカは作曲に余念が無いようだ。
+					CASE 3
+						PRINTFORML 「ライブでお客さん達を楽しませる口上を考えてるの」
+						PRINTFORML 「どう？私、結構えらいでしょ♪」
+						PRINTFORMDW リリカはファンの事を考えていたようだ。
+					CASE 4
+						IF TALENT:恋人
+							PRINTFORML 「今ね、%CALLNAME:MASTER%のラブソング考えてるのー♪」
+							CALL HPH_PRINT,@"「完成したら、一番に聴かせてあげるねーHPH」","L"
+							PRINTFORMDW リリカの頭を撫でて、そっと彼女を抱き寄せた…
+						ELSE
+							PRINTFORML 「ふっふっふー…%CALLNAME:MASTER%のことー♪」
+							PRINTFORMDW 何か企んでいるに違いない…しばらく目を光らせておく事にした。
+						ENDIF
+				ENDSELECT
+			ENDIF
+		CASE 1
+			;▼遊ぶ［一緒に遊ぶ］
+			;※[幼稚]持ちのみ
+			;TFLAG:193,1=大いに盛り上がる,-1=あまり盛り上がらない
+			;PRINTFORMW 
+		CASE 2
+			;▼食事［一緒に食事する］
+			;TFLAG:193,-1=MASTERはお腹が空いてなかった
+			IF TFLAG:193 == -1
+				PRINTFORML 「%CALLNAME:MASTER%いらないのー？全部食べちゃうわよー？」
+				PRINTFORMDW お腹がいっぱいで入らない…
+			ELSE
+				SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「ふふー♪…食べたね？」
+					PRINTFORML 「さーて！どんなお願い聞いてもらおっかなー♪」
+					PRINTFORMDW 料理を食べた事を少し後悔した…
+				CASE 1
+					PRINTFORML 「%CALLNAME:MASTER%がそこまで言うなら、分けてあげよう♪」
+					PRINTFORMDW リリカと一緒に料理を食べた。
+				ENDSELECT
+			ENDIF
+		CASE 3
+			;▼つまみ食い［一緒につまみ食い］
+			;※[妖精]持ちとルーミア、こいし、幽々子、紫苑のみ
+			;TFLAG:193,-1=MASTERはお腹が空いてなかった
+			;PRINTFORMW 
+		CASE 4
+			;▼掃除［掃除を手伝う］
+			;※[掃除係]持ちまたは汚臭耐性-1以下のみ
+			;PRINTFORMW 
+		CASE 5
+			;▼運動［一緒に運動する］
+			;※[音楽知識]持ちは除く（演奏になる）
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「私について来れるかなー？」
+				CASE 1
+					PRINTFORML 「いいね！気分がノってきた♪」
+				CASE 2
+					PRINTFORML 「私のキーボードに酔いしれろー♪」
+			ENDSELECT
+			PRINTFORMDW リリカと一緒に演奏した。
+		CASE 6
+			;▼読書［本の感想を聞く］
+			;TFLAG:193,-1=集中していて返事してくれない
+			IF TFLAG:193 == -1
+				PRINTFORML 「あー！！どこまで読んだか分かんなくなっちゃったじゃん！」
+				PRINTFORMDW 読書中のリリカに話しかけたら怒られてしまった……
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「これ？次のライブでやる曲の楽譜ー♪」
+						PRINTFORML 「私、勉強熱心でえらいでしょー♪」
+						PRINTFORMDW リリカの頭を撫でてあげた。
+					CASE 1
+						PRINTFORML 「%CALLNAME:MASTER%何読んでるの？私にも見せてー♪」
+						PRINTFORMDW リリカが隣に座ってきた。
+					CASE 2
+						PRINTFORML 「%CALLNAME:MASTER%、それ読み終わったら後で貸してー♪」
+						PRINTFORMDW リリカと一緒に読書をした。
+				ENDSELECT
+			ENDIF
+		CASE 7
+			;▼料理［料理を手伝う］→［料理を分けてもらう］
+			;TFLAG:193,2=料理を手伝う,0=作った料理を食べる,-1==MASTERはお腹が空いてなかった（食べる時）
+			IF TFLAG:193 == 2
+				;酔っ払い時
+				IF ALCOHOL_FACE(20) == "酔いどれ" || ALCOHOL_FACE(20) == "ぐでぐで"
+					PRINTFORML 「…なんか…りょうりしたくなってきた…」
+					PRINTFORMDW 千鳥足で台所へ向かうリリカを慌てて追いかけた…
+				ELSE
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORML 「レモン汁を高いところから入れるとね、より美味しくなるのよ」
+							PRINTFORMDL リリカは浮遊しながら、料理にレモンをふりかけている。
+							PRINTFORMDW 果たして、この行為に何の意味があるのだろう…？
+						CASE 1
+							PRINTFORML 「%TEXTR("いぬにく、いぬにく/じんにく、じんにく")%～♪」
+							PRINTFORMDW リリカは歌いながら、謎の肉を調理している…
+						CASE 2
+							PRINTFORML 「料理の仕上げは私の仕事♪」
+							PRINTFORMDW リリカはカットしたレモンを、そっと料理に添えた。
+					ENDSELECT
+				ENDIF
+			ELSEIF TFLAG:193 == 0
+				;酔っ払い時
+				IF ALCOHOL_FACE(20) == "酔いどれ" || ALCOHOL_FACE(20) == "ぐでぐで"
+					PRINTFORML 「%CALLNAME:MASTER%もたべたいのー…？しょーがないなー…♪」
+					PRINTFORMDW 何も言っていないが、リリカは料理を分けてくれた。
+				ELSE
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORML 「あー！その美味しそうなとこ、私が狙ってたのにー！！」
+							PRINTFORMDW リリカと騒ぎながら食事をした。
+						CASE 1
+							PRINTFORML 「私は優しいから、%CALLNAME:MASTER%にも分けてあげるー♪」
+							PRINTFORMDW リリカと一緒に料理を食べた。
+						CASE 2
+							CALL HPH_PRINT,@"「はい♪%CALLNAME:MASTER%、あーんしてーHPH」","L"
+							PRINTFORML 「…んー♪美味し♪」
+							PRINTFORMDW リリカのいたずらに翻弄されつつ、一緒に食事をした。
+					ENDSELECT
+				ENDIF
+			ELSEIF TFLAG:193 == -1;腹いっぱい
+				;酔っ払い時
+				IF ALCOHOL_FACE(20) == "酔いどれ" || ALCOHOL_FACE(20) == "ぐでぐで"
+					PRINTFORML 「あー！いーけないんだー！！」
+					PRINTFORML 「そんなこというと、えんまさまにしかられるぞー！」
+					PRINTFORMDW リリカにそう言われ、%CALLNAME:MASTER%は無理やり料理を口に詰め込んだ…
+				ELSE
+					PRINTFORML 「もったいなー。せっかく私が作ってあげたのに…」
+					PRINTFORMDW リリカは不服そうにしている…
+				ENDIF
+			ENDIF
+		CASE 8
+			;▼演奏［セッションする］or［伴奏する］
+			;※[音楽知識]持ちのみ（TALENT:音楽知識で変化）
+			;TALENT:音楽知識,1=演奏してる,2=歌ってる,3=踊ってる
+			;TFLAG:193,1=ノリノリ,0=成功,-1=失敗,-2=楽器がなくて見てるだけ
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「私について来れるかなー？」
+				CASE 1
+					PRINTFORML 「いいね！気分がノってきた♪」
+				CASE 2
+					PRINTFORML 「私のキーボードに酔いしれろー♪」
+			ENDSELECT
+			PRINTFORMDW リリカと一緒に演奏した。
+		CASE 9
+			;▼採集［採集を手伝う］
+			;PRINTFORMW
+		CASE 10
+			;▼釣り［一緒に釣りをする］
+			;TFLAG:193,-1=釣り竿がなくて見てるだけ
+			;PRINTFORMW 
+		CASE 11
+			;▼実験［実験を手伝う］
+			;PRINTFORMW
+		CASE 12
+			;▼のんびり［一緒にのんびりする］
+			SELECTCASE RAND:5
+				CASE 0
+					PRINTFORML 「…%CALLNAME:MASTER%って悩みとか無さそー。羨ましーなー」
+					PRINTFORMDW 何となく、失礼な事を言われてる気がする……
+				CASE 1
+					PRINTFORMW 「頭使い過ぎると疲れちゃうから、たまにはこうやってぼーっとするのよ」
+				CASE 2
+					PRINTFORML 「―あっ！いいフレーズ降りてきた！」
+					PRINTFORMDW リリカは何処からともなくキーボードを取り出した。
+				CASE 3
+					PRINTFORML 「ふふふふ～ん♪ふ～ん、ふふふ～ん♪」
+					PRINTFORMDW リリカは鼻歌を歌っている。
+				CASE 4
+					PRINTFORML 「ところで%CALLNAME:MASTER%…気付いてる？」
+					PRINTFORMW 「今日会った時から、ずっと取り憑かれてるよ」
+					IF TALENT:恋人
+						CALL HPH_PRINT,@"「…私にねHPH」","L"
+						PRINTFORMDW リリカを抱き寄せ、思う存分スキンシップをした。
+					ELSE
+						PRINTFORML 「…って言ったら、ビックリする？」
+						PRINTFORMDW リリカはニヤニヤと意地の悪い笑みを浮かべている…
+					ENDIF
+			ENDSELECT
+		CASE 13
+			;▼晩酌［晩酌に付き合う］
+			;※酒耐性0以上のみ
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ごくごく…」
+					PRINTFORMW 「ぷはーっ！おいしい♪」
+				CASE 1
+					PRINTFORMW 「%CALLNAME:MASTER%お酒注いでー♪」
+				CASE 2
+					PRINTFORMW 「はいカンパーイ♪」
+			ENDSELECT
+		CASE 14
+			;▼買い物［買い物を手伝う］
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「うぇ～、ルナ姉めー…」
+					PRINTFORML 「私が一番下の妹だからって、こんなに買い物押し付けて～…」
+					PRINTFORMDW リリカはびっしりと書き込まれたメモを見て辟易している…
+				CASE 1
+					PRINTFORML 「まずレモン…それからレモンでしょ…あとは…」
+					PRINTFORMDW どれだけレモンを買うつもりなのだろう…？
+				CASE 2
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%が持ってくれると、凄く助かるなーHPH」","L"
+					PRINTFORMDW 買い物袋を持ってもらい、リリカはとても嬉しそうにしている。
+			ENDSELECT
+		CASE 15
+			;▼説教［様子をうかがう］
+			;※神霊・蓬莱人は除く
+			;TFLAG:193,-1
+			;PRINTFORMW 
+		CASE 16
+			;▼落とし穴［いたずらに付き合う］or［様子をうかがう］
+			;※三月精・チルノ・クラウンピースのみ
+			;それ以外は落ちる側
+			;PRINTFORMW 
+		CASE 17
+			;▼雪だるま作り［一緒に雪作り］
+			;※冬の月のみ
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ほらほら%CALLNAME:MASTER%！」
+					PRINTFORML 「どんどんペース上げていかなきゃ、私が投げる分が無くなっちゃうわよ！」
+					PRINTFORMDW 雪合戦の練習と称して、リリカにひたすら雪玉を作らされた…
+				CASE 1
+					PRINTFORML 「ねー、%CALLNAME:MASTER%ー！かまくらまだ出来ないのー？」
+					PRINTFORML 「早くしてくれなきゃ、私凍えちゃうー！」
+					PRINTFORMDW 少しは手伝って欲しい…
+				CASE 2
+					PRINTFORML 「ぎゃー！冷たいー！！」
+					PRINTFORML 「こんな安っぽい軍手じゃ、雪が染みちゃうじゃん！」
+					PRINTFORMDW リリカに雪だるま作りを手伝ってもらった。
+			ENDSELECT
+		CASE 18
+			;▼炬燵でのんびり［炬燵でくつろぐ］
+			;※冬の月のみ
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「%CALLNAME:MASTER%ー、ミカン剥いて～♪」
+					PRINTFORMDW リリカと炬燵に入りながらミカンを食べた。
+				CASE 1
+					PRINTFORML 「あははは！く、くすぐったいー！」
+					PRINTFORML 「まいり…！参りましたあっはははは！！」
+					PRINTFORMDW 足を器用に動かして、リリカの足裏をくすぐった。
+				CASE 2
+					PRINTFORML 「うぇ～…寒い～…」
+					PRINTFORMDW リリカは炬燵に潜り込んでいる。まだまだ出る気は無さそうだ…
+			ENDSELECT
+	ENDSELECT
+ENDIF
+RETURN 1
+
+;自由行動判定用関数
+;上記テンプレに対応するCASEでRETURN -1するとその自由行動をしなくなります
+@M_KOJO_自由行動判定_K20(ARG)
+SELECTCASE ARG
+	;CASE 1, 2, 5
+	;	RETURN -1
+	CASEELSE
+		RETURN 0
+ENDSELECT
+
+;==================================================
+;402,就寝
+;TFLAG:193(0=通常 1=子供と一緒に川の字で寝る)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_402
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_402
+;就寝にTRAIN_MESSAGEは無い
+CALL M_KOJO_MESSAGE_COM_K20_402_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_402_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SETCOLOR 0xBE1C20
+	IF CFLAG:睡眠
+		SELECTCASE RAND:(TALENT:恋人 ? 3 # 2)
+			CASE 0
+				PRINTFORML 「うーん…むにゃむにゃ…」
+				PRINTFORMDW リリカを起こさないように注意しながら、そっと布団に潜り込んだ。
+			CASE 1
+				PRINTFORML 「%CALLNAME:MASTER%～…もっと食べたいなー…♪」
+				PRINTFORMDW あつかましい寝言を言っているリリカの隣で眠った…
+			CASE 2
+				CALL HPH_PRINT,@"「んー…♪ふふー…HPH」","L"
+				PRINTFORMDW 隣で寝ようと目を閉じると、リリカがそっと抱きついてきた…
+		ENDSELECT
+	ELSEIF CFLAG:MASTER:初期位置 == CFLAG:20:初期位置 && CFLAG:MASTER:現在位置 == CFLAG:20:初期位置
+		;川の字で寝る
+		IF TFLAG:193 == 1
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML ♪ー♪ー
+					PRINTFORML 「%CHILDNAME:20:(TALENT:20:育児中)%、まだ寝ないのー？…じゃあもう一曲いってみよー♪」
+					PRINTFORMDL リリカは%CHILDNAME:20:(TALENT:20:育児中)%を寝かしつける為にキーボードを弾いているらしいが…
+					PRINTFORMDW 当の%CHILDNAME:20:(TALENT:20:育児中)%は眠るどころかますます興奮していく…
+				CASE 1
+					PRINTFORML 「%CHILDNAME:20:(TALENT:20:育児中)%ー…♪いい子いい子ー…♪」
+					PRINTFORMDL リリカに抱きしめられながら眠る%CHILDNAME:20:(TALENT:20:育児中)%は、とても嬉しそうな寝顔を浮かべている。
+					PRINTFORMDW 二人の頭を優しく撫でた後、%CALLNAME:MASTER%も目を閉じた……
+				CASE 2
+					CALL HPH_PRINT,@"「んふふー…HPH%CHILDNAME:20:(TALENT:20:育児中)%寝ちゃった…♪可愛い寝顔ーHPH」","L"
+					PRINTFORMW 「じゃあ私達も寝よっか♪おやすみー、%CALLNAME:MASTER%ー…♪」
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「おやすみ%CALLNAME:MASTER%ー♪」
+					PRINTFORML 「…寝れないなら怖い話してあげよっか？昔々、ある所に～…」
+					PRINTFORMDW 眠る直前までリリカが何か話していたようだったが、内容は忘れてしまった…
+				CASE 1
+					CALL HPH_PRINT,@"「今夜はリリカちゃんが一緒に寝てあげるーHPH」","L"
+					PRINTFORMDW リリカと一緒に眠った。
+				CASE 2
+					PRINTFORML 「えー！もう寝るのー！？」
+					PRINTFORML 「私たちの夜はこれからでしょー！？%CALLNAME:MASTER%～！！」
+					PRINTFORMDW リリカの不満気な声を聞きながら眠りについた……
+			ENDSELECT
+		ENDIF
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%おやすみー♪」
+				PRINTFORML 「よいしょっと…えー！何でー！？」
+				PRINTFORMDW 布団に潜り込もうとしてきたリリカを追い出し、眠りについた…
+			CASE 1
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%寝るのー？じゃあリリカちゃんが、おやすみのチューを…HPH」","L"
+				PRINTFORML 「あ、こらー！布団被るな～！！」
+				PRINTFORMDW 就寝前に、リリカを少しからかった。
+			CASE 2
+				PRINTFORML 「おやすみ前の一曲をどうぞー♪」
+				PRINTFORMDW キーボードから流れるクラシック音楽を、目を閉じて聴きながら眠った……
+		ENDSELECT
+	;それ以外
+	ELSE
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「おやすみー♪%CALLNAME:MASTER%、また明日ねー♪」
+				PRINTFORMDW リリカと挨拶を交わした後、眠りについた……
+			CASE 1
+				PRINTFORML 「えー？ホントに寝ちゃうのー？」
+				CALL HPH_PRINT,@"「…今寝ちゃったら、悪戯されるかもよー…？HPH」","L"
+				PRINTFORML 「…うそうそ♪じゃ、おやすみー♪」
+				PRINTFORMDW リリカが帰っていったのを確認した後、念の為鍵をかけておくことにした……
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;403,休憩
+;CFLAG:TARGET:睡眠(1=TARGETが寝てる隣で休憩
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_403
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_403
+CALL M_KOJO_MESSAGE_COM_K20_403_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_403_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:時間停止
+	;睡眠フラグ
+	ELSEIF CFLAG:睡眠
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ぐぅ～……Zzz……」
+				PRINTFORMDW リリカはいびきをかいて寝ている。ちょっとうるさい…
+			CASE 1
+				PRINTFORML 「%CALLNAME:MASTER%…♪」
+				PRINTFORMDW 名前を呼ばれたが、どうやら寝言だったようだ。
+			CASE 2
+				PRINTFORML 「むにゃ…アンコールは～…」
+				PRINTFORML 「幽霊楽団、ファントムアンサンブルぅ～…♪」
+				PRINTFORMDW リリカは夢の中でライブをしているようだ。
+		ENDSELECT
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「……つまんない」
+		PRINTFORMDW 気まずい空気の中、リリカと一緒に休憩した…
+	ELSE
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%ー♪肩揉んでほしいな～？」
+				PRINTFORML 「あと背中と腕と、それから足も～♪」
+				PRINTFORMDW リリカにマッサージをしてあげた。
+			CASE 1
+				PRINTFORML 「こういう時くらいは、お手入れしてあげなきゃね～♪」
+				PRINTFORMDW リリカと一緒に、キーボードを綺麗に拭いた。
+			CASE 2
+				PRINTFORML 「今は頭をからっぽにしてるの」
+				PRINTFORML 「リリカちゃんは、いつも頭をフル回転させて頑張ってるんだからね？」
+				PRINTFORMDW その割には、いつもくだらない事ばかり言ってる気がする……
+			CASE 3
+				PRINTFORML 「天才リリカちゃんは、イメトレも欠かさないのよ～♪」
+				PRINTFORMDW リリカはエアギターならぬ、エアキーボードを弾いている。
+			CASE 4
+				CALL HPH_PRINT,@"「…こうやって二人でだらだらするの、私は好きだなー？HPH」","L"
+				PRINTFORMDW リリカが隣に座ってくっついてきた。
+		ENDSELECT
+	ENDIF
+ENDIF
+;==================================================
+;405,出掛ける(同行時デート
+;条件が厄介なので、COMF405 出掛ける.ERBを参照のこと
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_405
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_405
+;出掛けるにTRAIN_MESSAGEは無い
+CALL M_KOJO_MESSAGE_COM_K20_405_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_405_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;TARGETとデート
+	IF CFLAG:同行
+	;TARGET以外とデート
+	ELSEIF CFLAG:MASTER:同行
+	;お出かけお見送り
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;410,掃除
+;FLAG:70(1=時間停止中
+;TFLAG:193(0=見てるだけ 1=一緒に掃除)
+;TFLAG:194(3=汚れ高 2=汚れ中 1=汚れ低 0=汚れ最小
+;OUTROOF(CFLAG:現在位置)(野外掃除（冬は雪かき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_410
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_410
+CALL M_KOJO_MESSAGE_COM_K20_410_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_410_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠
+		PRINTFORMDL 少しごみが気になったので掃除をすることにした。
+		PRINTFORMDW リリカはぐっすりと眠っている…多少物音を立てても起きる事はなさそうだ。
+	ELSEIF FLAG:時間停止
+		PRINTFORMDW 静止した時間の中で掃除をした。能力の有効活用というやつだ。
+	ELSEIF CFLAG:20:うふふ
+		PRINTFORML 「ねー！%CALLNAME:MASTER%まだ～！？」
+		PRINTFORML 「私とのエッチより掃除の方が大事とか信じらんない！」
+		PRINTFORMDW 情事を中断されてリリカはむくれているが、気にせず掃除をした。
+	;一緒に掃除
+	ELSEIF TFLAG:193 == 1
+		;ブチギレ
+		IF CFLAG:318 == 1
+			PRINTFORML 「もういいでしょ？後はよろしく」
+			PRINTFORMDW リリカは早々に掃除を切り上げた……
+		ELSE
+			;汚れ高
+			IF TFLAG:194 >= 3
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORML 「……%CALLNAME:MASTER%♪そろそろ私の演奏聴きたくなってきたんじゃない？」
+						PRINTFORML 「"聴きたい"？そうよね～！よし、じゃあ掃除はこの辺にして…♪」
+						PRINTFORMDW リリカはよほど休憩がしたいようだ……
+					CASE 1
+						PRINTFORML 「じゃあ私はここを掃除するわ」
+						PRINTFORML 「%CALLNAME:MASTER%はあっちとそっちと、それから向こうと……」
+						PRINTFORMDW 明らかに不平等な配分だが、手伝ってくれるだけマシだと自分に言い聞かせた……
+					CASE 2
+						PRINTFORML 「うぅ……%CALLNAME:MASTER%のおにー……」
+						PRINTFORML 「……おにー……」
+						PRINTFORMDW あまりの過酷さに、悪態をつく余裕さえ無いようだ……
+					CASE 3
+						PRINTFORML （%CALLNAME:MASTER%めー…か弱い私に重労働させるなんて～…）
+						PRINTFORML （ぜっったいに、後で何か奢って貰うんだから…！）
+						PRINTFORMDW リリカの恨みがましい視線を背に受けながら掃除をした……
+				ENDSELECT
+			;汚れ中以下
+			ELSE
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORML 「うぇ～…私もやるの～！？」
+						PRINTFORML 「はーい……」
+						PRINTFORMDW リリカは嫌々ながらも掃除を手伝ってくれた。
+					CASE 1
+						PRINTFORML 「さあ%CALLNAME:MASTER%！私はいつでもバッチこいよ♪」
+						PRINTFORMDW リリカはチリトリを持って待ち構えている。
+					CASE 2
+						PRINTFORML 「%CALLNAME:MASTER%まだやるの～？もう十分綺麗になってるわよ～…」
+						PRINTFORMDW リリカは早く掃除を切り上げて遊びたいようだ。
+					CASE 3
+						PRINTFORML 「もう、何で私まで…」
+						PRINTFORML 「%CALLNAME:MASTER%のおにー…人でなしー…」
+						PRINTFORMDW 文句を言いつつも、リリカは掃除を手伝ってくれた。
+				ENDSELECT
+			ENDIF
+		ENDIF
+	;見てるだけ
+	ELSE
+		IF CFLAG:318 == 1
+			PRINTFORML 「…………。」
+			PRINTFORMDW リリカは何も言わずに、掃除する%CALLNAME:MASTER%を見ている……
+		ELSE
+			;汚れ高
+			IF TFLAG:194 >= 3
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORMW 「きったな～い！誰が掃除すると思ってんのかしら…ねえ、%CALLNAME:MASTER%？」
+					CASE 1
+						PRINTFORML 「%CALLNAME:MASTER%がお掃除頑張れるように、力いっぱい演奏するわね！」
+						PRINTFORMDW どちらかと言えば手伝って欲しい……
+					CASE 2
+						PRINTFORML （うっ…！%CALLNAME:MASTER%が"手伝え"って顔してる……！）
+						PRINTFORML （ダメよリリカ！ここで手伝ったら、%CALLNAME:MASTER%の思うツボだわ！）
+						PRINTFORMDW リリカは、ゴミの山を片付ける%CALLNAME:MASTER%から露骨に目を逸らしている……
+					CASE 3
+						PRINTFORML ♪～♪～
+						PRINTFORML 「……な、何%CALLNAME:MASTER%？」
+						PRINTFORML 「姉さんの名前なんか出したって、絶対手伝わないもん！」
+						PRINTFORMDW %TEXTR("ルナサ/メルラン")%に言いつけると脅したが、それでも手伝いたくないようだ……
+					CASE 4
+						PRINTFORML 「……ね、ねえ%CALLNAME:MASTER%～♪」
+						PRINTFORML 「%CALLNAME:MASTER%がどうしてもって言うなら、ちょっとだけ手伝わない事もないけど～？」
+						PRINTFORMDW あまりの汚さに見かねたのか、リリカも手伝おうとはしてくれているようだ。
+				ENDSELECT
+			;汚れ中以下
+			ELSE
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORML 「ほら%CALLNAME:MASTER%！そっちにもゴミ落ちてるよ！」
+						PRINTFORML 「ふふ～♪どう？私がいると掃除も捗るでしょ？」
+						PRINTFORMDW リリカに見守られながら掃除をした。
+					CASE 1
+						PRINTFORML 「んー……」
+						PRINTFORML 「%CALLNAME:MASTER%。ここ、こんなに汚れているわよ」
+						PRINTFORMDW リリカはまるで姑のように、人差し指で埃をすくっている……
+					CASE 2
+						PRINTFORML （%CALLNAME:MASTER%、よく自分から掃除しようなんて思えるわね…）
+						PRINTFORML （私だったら、姉さん達にやって貰えるように上手い事立ち回るけどなぁ…）
+						PRINTFORMDW リリカはキーボードを弾きながら、%CALLNAME:MASTER%の掃除を見ている。
+					CASE 3
+						PRINTFORML ♪～♪～
+						PRINTFORML 「え？何？リリカちゃん、演奏で忙しい～♪」
+						PRINTFORMDW リリカの手伝いは期待出来なさそうだ……
+					CASE 4
+						PRINTFORML 「ねー%CALLNAME:MASTER%まだー！？早く遊びに行こうよー！」
+						PRINTFORMDW リリカは%CALLNAME:MASTER%が掃除を終えるのを待っているようだ。
+				ENDSELECT
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;411,戦闘訓練
+;TFLAG:194(3=夏の昼間 2=ヤバい天気 1=悪天候 0=屋内or通常天気
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_411
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_411
+CALL M_KOJO_MESSAGE_COM_K20_411_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_411_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:194 == 3 
+		PRINTFORML 「%CALLNAME:MASTER%もう休憩？ちょっと暑いくらいで情けなーい♪」
+		PRINTFORML 「―あﾞあﾞあぁぁ～～！！あﾞづい～～！焼け死ぬうﾞうぅ～～！！」
+		PRINTFORMDW リリカを日陰から連れ出し、一緒に特訓した。
+	ELSEIF TFLAG:194 == 1 || TFLAG:194 == 2
+		PRINTFORML 「ほれほれー♪ただ雨宿りしてるだけってのも暇だからねー♪」
+		PRINTFORML 「ギャー！スカートが汚れたー！」
+		PRINTFORMDW 雨の中、遠くから攻撃してくるリリカに反撃の弾幕を撃ち込んだ。
+	ELSE
+		SELECTCASE RAND:5
+			CASE 0
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%ー頑張れ～！ファイトHPHファイトHPH」","L"
+				PRINTFORMDW リリカに応援されながら訓練をした。
+			CASE 1
+				PRINTFORML ♪～♪～
+				PRINTFORMDW リリカの演奏をBGMに、訓練をした。
+			CASE 2
+				PRINTFORML 「はーい！後1セット～♪」
+				PRINTFORMDW リリカを背中に乗せたまま腕立て伏せをした。
+			CASE 3
+				PRINTFORML 「うぅ～～…後で姉さんに言いつけてやるー……！」
+				PRINTFORMDW 折角なので、リリカにも訓練に付き合ってもらった。
+			CASE 4
+				PRINTFORML 「うーん……弾幕を音速で飛ばせるようにならないかな～？」
+				PRINTFORMDW リリカの弾幕を避ける訓練をした。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;412,勉強
+;ABL:教養(ABL:MASTER:教養より大=MASTERが教えてもらう ABL:MASTER:教養より小=TARGETが教えてもらう
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_412
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_412
+CALL M_KOJO_MESSAGE_COM_K20_412_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_412_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF ABL:MASTER:教養 <= 0
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ほら%CALLNAME:MASTER%！勉強はそのくらいにして、遊びに行こうよ♪」
+				PRINTFORMDW リリカと遊ぶため、早めに勉強を切り上げた。
+			CASE 1
+				PRINTFORML 「大丈夫大丈夫♪これが終わったら再開すればいいのさ……♪」
+				PRINTFORMDW %CALLNAME:MASTER%は勉強の手を止め、リリカの演奏を聴いた。
+			CASE 2
+				PRINTFORML 「ド・レ・ミ・ファ・ソ・ラ・シ・ド♪」
+				PRINTFORML 「ね？簡単でしょ？」
+				PRINTFORMDW リリカと音楽の勉強をした。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML 「えーっと…この問題は、こうで……次はこうでしょ……」
+				PRINTFORMDL リリカはすらすらと問題を解いている。結構難しい筈だが、意外と頭が良いのだろうか……？
+				PRINTFORMW 「ん？ぜんぶ勘♪」
+			CASE 1
+				PRINTFORML 「この記号はね、短く早くって意味があるの」
+				PRINTFORML 「どう？私物知りでしょー？%CALLNAME:MASTER%、褒めていいよ♪」
+				PRINTFORMDW リリカと音楽の勉強をした。
+			CASE 2
+				PRINTFORML 「うえぇ～…！まだやるの～！？」
+				PRINTFORML 「%CALLNAME:MASTER%のおに～！人でなし～！妖怪鬼畜ヤロー！」
+				PRINTFORMDW 文句を言ってくるリリカを窘めつつ、一緒に勉強した。
+			CASE 3
+				PRINTFORML 「…お化けにゃ、学校も試験も無い筈なのにぃ……」
+				PRINTFORMDW 恨みがましい視線を向けてくるリリカと一緒に勉強した…
+			CASE 4
+				PRINTFORML 「……ねえ%CALLNAME:MASTER%♪私、この問題わかんな～い♪」
+				PRINTFORMDW リリカは隣に座ると、身体を寄せてきた。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;413,料理
+;TFLAG:194(100以上=禁断のメニュー 3=デザート 2=主食 1=軽食
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_413
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_413
+;TFLAG:194が100以上の場合のみ
+CALL M_KOJO_MESSAGE_COM_K20_413_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_413_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+;口上の表示タイミングが料理完成後なので、調理終了後の感想っぽくしました
+	;睡眠フラグ
+	IF CFLAG:睡眠
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「…………。」
+		PRINTFORMDL "料理が出来たから早く食べよう"とリリカに促した。
+		PRINTFORMDW %CALLNAME:MASTER%と話したくないのか、彼女は頷いただけだった……
+	ELSE
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%～！お腹すいた～！！」
+				PRINTFORMDW リリカは早く料理を食べたくて仕方がないようだ。
+			CASE 1
+				PRINTFORML 「あれ？もう出来たの！？」
+				PRINTFORML 「私まだ味見してないのに～…」
+				PRINTFORMDW リリカは少し不満そうに唇を尖らせている。
+			CASE 2
+				PRINTFORML 「%TEXTR("ルナ姉って、何にでも砂糖かけ/メル姉って、何にでもトウガラシ入れ")%ようとするのよねー…」
+				PRINTFORML 「%CALLNAME:MASTER%がちゃんと料理出来る人で良かった～♪」
+				PRINTFORMDW リリカも苦労しているようだ…
+			CASE 3
+				PRINTFORML 「ねえ%CALLNAME:MASTER%！」
+				PRINTFORML 「レモンは？レモンは入れないの？」
+				PRINTFORMDW リリカは目を輝かせながらレモンを握りしめている……
+			CASE 4
+				IF TALENT:恋慕 || TALENT:思慕
+					PRINTFORML 「どう？私のおかげで、いつもより早く出来たでしょ♪」
+					PRINTFORMDW リリカが褒めてほしそうなので、頭を撫でてあげた。
+				ELSE
+					PRINTFORML 「ふぅ～……♪美味しそうに出来たわね！」
+					PRINTFORML 「これも、私が手伝ったおかげよね～♪」
+					PRINTFORMDW リリカは調理を見ていただけだった気がする……
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;414,食事を取る
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:194(1=ノーパンしゃぶしゃぶ 2=禁断のメニュー 31=ドーピングコンソメスープ 30=モッツァレラチーズとトマトのサラダ 34=ギンギー料理
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_414
+;成否判定
+;TFLAG:192(-2=コマンド終了(非TARGET時強制失敗)、-1＝強制失敗、0=COM依存(非TARGET時強制成功)、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_414
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_414
+CALL M_KOJO_MESSAGE_COM_K20_414_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_414_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;睡眠フラグ
+	IF CFLAG:睡眠
+		PRINTFORML
+		RETURN 1
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「……いただきます……」
+		PRINTFORMDW 気まずい空気の中、リリカと料理を食べた……
+	ELSE
+		PRINTFORML 「それじゃ…いただきまーす♪」
+		PRINTFORMDW リリカと一緒に料理を食べた。
+		;まずい
+		IF CFLAG:318 == -1
+			PRINTFORML 「……うぇ～……」
+			PRINTFORMDW リリカは苦々しい顔をしている。料理は失敗したようだ……
+		;うまい
+		ELSEIF CFLAG:318 == 0
+			PRINTFORML 「う～ん、美味しい！」
+			PRINTFORML 「どう？私がいて助かったでしょ、%CALLNAME:MASTER%♪」
+			PRINTFORMDW リリカを適当に褒めつつ、料理を完食した。
+		;超うまい
+		ELSEIF CFLAG:318 == 1
+			PRINTFORML 「ん～っ！うまい！」
+			CALL HPH_PRINT,@"「%CALLNAME:MASTER%～HPH私のお嫁さんになって、毎日お料理作って～♪」","L"
+			PRINTFORMDW 猫なで声で甘えてくるリリカを押し退けつつ、料理を完食した。
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;415,食事をふるまう
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_415
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_415
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_415
+CALL M_KOJO_MESSAGE_COM_K20_415_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_415_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;睡眠フラグ
+	IF CFLAG:睡眠
+		PRINTFORML
+		RETURN 1
+	;怒り
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「……いただきます……」
+		PRINTFORMDW リリカはそれだけ言うと、料理を食べ始めた……
+	ELSE
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%隙ありっ！ぱくっ♪」
+				PRINTFORMDW リリカに料理を食べられてしまった！
+				;まずい
+				IF CFLAG:318 == -1
+					PRINTFORML 「…………！」
+					PRINTFORMDL リリカが何か言いたそうな顔で、%CALLNAME:MASTER%を睨んでいる。
+					PRINTFORMDW 料理は失敗したが、彼女にはいい薬になっただろう……
+				;うまい
+				ELSEIF CFLAG:318 == 0
+					PRINTFORML 「う～ん、美味しい！」
+					PRINTFORML 「次もこの調子で頑張ってね、%CALLNAME:MASTER%♪」
+					PRINTFORMDW リリカが喜んでいるので良しとした。
+				;超うまい
+				ELSEIF CFLAG:318 == 1
+					PRINTFORML 「ん～っ！うまい！」
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%～HPH私のお嫁さんになって、毎日お料理作って～♪」","L"
+					PRINTFORMDW リリカが猫なで声で甘えてくる。よほど%CALLNAME:MASTER%の料理を気に入ってくれたようだ。
+				ENDIF
+			CASE 1
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%♪あーん…HPH」","L"
+				PRINTFORMDW 口を開けているリリカに料理を食べさせてあげた。
+				;まずい
+				IF CFLAG:318 == -1
+					PRINTFORML 「…………！」
+					PRINTFORMDW リリカが何か言いたそうな顔で、%CALLNAME:MASTER%を睨んでいる。料理は失敗のようだ……
+				;うまい
+				ELSEIF CFLAG:318 == 0
+					PRINTFORML 「う～ん、美味しい！もっとちょーだい♪」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%の料理を気に入ってくれたようだ。
+				;超うまい
+				ELSEIF CFLAG:318 == 1
+					PRINTFORML 「ん～っ！うまい！」
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%～HPH私のお嫁さんになって、毎日お料理作って～♪」","L"
+					PRINTFORMDW リリカが猫なで声で甘えてくる。よほど%CALLNAME:MASTER%の料理を気に入ってくれたようだ。
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+;==================================================
+;416,演奏する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:使用楽器(1=キーボード 2=ピアノ 3=ギター 4=トランペット 5=ヴァイオリン)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_416
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_416
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_416
+CALL M_KOJO_MESSAGE_COM_K20_416_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_416_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;大成功
+	IF TFLAG:193 == 1
+		;キーボード
+		IF TFLAG:使用楽器 == 1
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ふ、ふーん……！結構上手いんじゃない？」
+					PRINTFORML 「…私の次くらいに！」
+					PRINTFORMDW リリカの悔しそうな顔を見れただけでも、練習した甲斐があったというものだ。
+				CASE 1
+					PRINTFORML 「キーボード、なかなか上手なったじゃない%CALLNAME:MASTER%」
+					PRINTFORML 「私も師匠として、鼻が高いわ～♪」
+					PRINTFORMDW 弟子になった覚えはないが、リリカとの演奏は上手くいったようだ。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_GOOD
+			ENDSELECT
+		;ピアノ
+		ELSEIF TFLAG:使用楽器 == 2
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「%CALLNAME:MASTER%ピアノ上手ね！」
+					PRINTFORML 「今度、私のキーボードと合奏してみようよ♪」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%のピアノを気に入っようだ。
+				CASE 1
+					PRINTFORML 「鍵盤楽器二つでライブするのも、有りかもしれないわね♪」
+					PRINTFORML 「常識に囚われないライブこそ、私達の真骨頂ー♪」
+					PRINTFORMDW リリカのキーボードと%CALLNAME:MASTER%のピアノが合わさり、素晴らしいハーモニーを奏でている。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_GOOD
+			ENDSELECT
+		;ギター
+		ELSEIF TFLAG:使用楽器 == 3
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「%CALLNAME:MASTER%ギター上手いわね」
+					PRINTFORML 「ねえ！次はヘドバンやってみてよ♪」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%のギター演奏を気に入ってくれたようだ。
+				CASE 1
+					PRINTFORML 「ふぅ…♪%CALLNAME:MASTER%、ギター上手じゃん！」
+					PRINTFORML 「私達の楽器と被ってないし、これは新メンバー加入かなー？」
+					PRINTFORMDW リリカとの合奏は大成功のようだ。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_GOOD
+			ENDSELECT
+		;トランペット
+		ELSEIF TFLAG:使用楽器 == 4
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「メル姉以外のトランペット聴くのって、すごく新鮮～♪」
+					PRINTFORML 「%CALLNAME:MASTER%、もう一曲吹いてよー♪」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%の演奏を楽しそうに聴いている。
+				CASE 1
+					PRINTFORML 「%CALLNAME:MASTER%どう？キーボードとトランペット、意外と合うでしょ♪」
+					PRINTFORMDW リリカとの合奏は、とても上手くいったようだ。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_GOOD
+			ENDSELECT
+		;ヴァイオリン
+		ELSEIF TFLAG:使用楽器 == 5
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ヴァイオリンって結構難しいのに…」
+					PRINTFORML 「%CALLNAME:MASTER%上手じゃん♪すごーい♪」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%の演奏を聴いて感心している。
+				CASE 1
+					PRINTFORML 「むむむ…！結構激しめの曲だったのに、ミス一つ無く弾いてみせるとは…」
+					PRINTFORML 「%CALLNAME:MASTER%、さてはルナ姉に弟子入りしたなー？」
+					PRINTFORMDW 合奏が大成功に終わり、リリカも嬉しそうだ。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_GOOD
+			ENDSELECT
+		;今後、楽器が追加された時のエラー防止用
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「やるじゃない%CALLNAME:MASTER%♪」
+					PRINTFORML 「その楽器、相当練習したでしょー？」
+					PRINTFORMDW %CALLNAME:MASTER%の演奏を聴いたリリカはとても感心した様子だ。
+				CASE 1
+					PRINTFORML 「珍しい楽器と一緒だと、テンションも上がるわねー♪」
+					PRINTFORMDW リリカは合奏が上手くいってご機嫌なようだ。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_GOOD
+			ENDSELECT
+		ENDIF
+	;成功
+	ELSEIF TFLAG:193 == 0
+		;キーボード
+		IF TFLAG:使用楽器 == 1
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ふーん…なかなか上手いじゃん」
+					PRINTFORML 「まあ、私ほどじゃないけどね～♪」
+					PRINTFORMDW リリカにキーボード演奏を聴いてもらった。
+				CASE 1
+					PRINTFORML 「やるわね%CALLNAME:MASTER%。私のキーボードについてこれるなんて」
+					PRINTFORML 「気分もノってきたし、もう一曲いっちゃおうよ♪」
+					PRINTFORMDW リリカと一緒に、キーボードを演奏した。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_NORMAL
+			ENDSELECT
+		;ピアノ
+		ELSEIF TFLAG:使用楽器 == 2
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「へぇ～…%CALLNAME:MASTER%、ピアノ弾けるのね」
+					PRINTFORML 「…ところで、それ何処から出したの？」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%の演奏を聴いて感心している。
+				CASE 1
+					PRINTFORML 「楽器の良さは、大きさじゃ決まらないって事を教えてあげよう♪」
+					PRINTFORMDW リリカのキーボードと一緒に、ピアノを演奏した。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_NORMAL
+			ENDSELECT
+		;ギター
+		ELSEIF TFLAG:使用楽器 == 3
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML （へぇ～…♪%CALLNAME:MASTER%、弾き語り出来るんだ）
+					PRINTFORMDW リリカは%CALLNAME:MASTER%のギター演奏を聴いている。
+				CASE 1
+					PRINTFORML 「…うん、まあまあかな」
+					PRINTFORML 「ギターと合奏なんてあまりした事無かったけど、案外上手くいくものね～♪」
+					PRINTFORMDW %CALLNAME:MASTER%はギターでリリカと合奏した。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_NORMAL
+			ENDSELECT
+		;トランペット
+		ELSEIF TFLAG:使用楽器 == 4
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「おー…上手いじゃん%CALLNAME:MASTER%」
+					PRINTFORML 「…"ハッピー"？…いや、普通」
+					PRINTFORMDW リリカにトランペット演奏を聴いてもらった。
+				CASE 1
+					PRINTFORML 「上手いけど…無理してメル姉みたいにやらなくていいんじゃない？」
+					PRINTFORML 「もっと%CALLNAME:MASTER%らしい演奏が聴きたいなー」
+					PRINTFORMDW リリカと合奏をした。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_NORMAL
+			ENDSELECT
+		;ヴァイオリン
+		ELSEIF TFLAG:使用楽器 == 5
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「へぇ…♪いいヴァイオリンね、それ」
+					PRINTFORML 「%CALLNAME:MASTER%上手じゃん♪すごーい♪」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%の演奏を気に入ってくれたようだ。
+				CASE 1
+					PRINTFORML 「ルナ姉ほどじゃないけど、上手ね%CALLNAME:MASTER%♪」
+					PRINTFORMDW リリカとの合奏はそこそこ上手くいったようだ。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_NORMAL
+			ENDSELECT
+		;今後、楽器が追加された時のエラー防止用
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML (%CALLNAME:MASTER%、あの楽器どこで手に入れたんだろ…？)
+					PRINTFORMDW リリカは興味深そうに演奏を聴いている。
+				CASE 1
+					PRINTFORML 「この辺じゃあんまり見ない楽器だけど…」
+					PRINTFORML 「ちゃんとピッタリ合わせられるリリカちゃんなのでしたー♪」
+					PRINTFORMDW リリカと合奏をした。
+				CASE 2
+					CALL LYRICA_PERFORMANCE_NORMAL
+			ENDSELECT
+		ENDIF
+	;失敗
+	ELSE
+		;キーボード
+		IF TFLAG:使用楽器 == 1
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「今の演奏は、キーボーディストとして見過ごせないわ」
+					PRINTFORML 「%CALLNAME:MASTER%、私が一から基礎を教えてあげる」
+					PRINTFORMDW 珍しく真剣なリリカに、キーボードの基礎を叩き込まれた…
+				CASE 1
+					PRINTFORML 「ちょっと%CALLNAME:MASTER%ー！」
+					PRINTFORML 「せっかく私がお手本見せてあげてるのに、何なのその演奏！？」
+					PRINTFORMDW リリカとキーボードを演奏したが、上手く出来なかった…
+				CASE 2
+					CALL LYRICA_PERFORMANCE_BAD
+			ENDSELECT
+		;ピアノ
+		ELSEIF TFLAG:使用楽器 == 2
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「…あーもう！全然なってない！！」
+					PRINTFORML 「いい？まず、指の置き方は…」
+					PRINTFORMDW リリカにピアノの基礎から教えてもらった…
+				CASE 1
+					PRINTFORML 「ピアノのポテンシャルをまっっったく活かせてないわね」
+					PRINTFORMDW リリカとの合奏は上手くいかなかった…
+				CASE 2
+					CALL LYRICA_PERFORMANCE_BAD
+			ENDSELECT
+		;ギター
+		ELSEIF TFLAG:使用楽器 == 3
+			SELECTCASE RAND:3
+				CASE 0
+					;CLANNADネタ
+					PRINTFORMDL "必殺！ギタースケラッチ！！"
+					PRINTFORMW 「全然出来てないわよ。あと、ス"ク"ラッチね」
+				CASE 1
+					PRINTFORML 「…%CALLNAME:MASTER%、うるさいからエアギターでもしてて」
+					PRINTFORMDW リリカとの合奏は上手くいかなかった…
+				CASE 2
+					CALL LYRICA_PERFORMANCE_BAD
+			ENDSELECT
+		;トランペット
+		ELSEIF TFLAG:使用楽器 == 4
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「%CALLNAME:MASTER%、トランペットって"息吹くだけだから楽勝ー"とか思ってない？」
+					PRINTFORML 「メル姉、あれでも結構色々考えてるのよ」
+					PRINTFORMDW リリカは%CALLNAME:MASTER%の演奏が気に入らなかったようだ…
+				CASE 1
+					PRINTFORML 「%CALLNAME:MASTER%、隣でそんなにデカい音出したってうるさいだけよ」
+					PRINTFORML 「メル姉にやり方教えてもらった方がいいんじゃない？」
+					PRINTFORMDW リリカとの合奏は上手くいかなかった…
+				CASE 2
+					CALL LYRICA_PERFORMANCE_BAD
+			ENDSELECT
+		;ヴァイオリン
+		ELSEIF TFLAG:使用楽器 == 5
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ヴァイオリンなんて、素人が手を出していい楽器じゃないわよ」
+					PRINTFORML 「どうしても弾きたいなら、ルナ姉に一から教わったら？」
+					PRINTFORMDW リリカの感想はすごく辛辣だった…
+				CASE 1
+					PRINTFORML 「うぇ～…ルナ姉の演奏とは、違う意味でしんどいー…」
+					PRINTFORMDW リリカは合奏中、ずっと渋い顔をしていた…
+				CASE 2
+					CALL LYRICA_PERFORMANCE_BAD
+			ENDSELECT
+		;今後、楽器が追加された時のエラー防止用
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「珍しい楽器だけど、音色は最悪ね」
+					PRINTFORMDW リリカは不快そうな顔で演奏を聴いている…
+				CASE 1
+					PRINTFORML 「全然息合わないわねー…」
+					PRINTFORML 「%CALLNAME:MASTER%、その楽器向いてないんじゃない？」
+					PRINTFORMDW リリカとの合奏は上手くいかなかった…
+				CASE 2
+					CALL LYRICA_PERFORMANCE_BAD
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;417,昼寝をする
+;TFLAG:193(0=MASTERを抱き枕にして寝ている 1=MASTERの膝を枕にして寝ている 2=寝顔にキスされた 3=寝顔をのぞき込まれた 4=MASTERが膝枕されてる 5=秘処orペニス揉み
+;CFLAG:添い寝中(1=一緒に寝ている
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_417
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_417
+CALL M_KOJO_MESSAGE_COM_K20_417_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_417_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;睡眠フラグ
+	IF CFLAG:睡眠
+		PRINTFORML
+		RETURN 1
+	ELSEIF CFLAG:TARGET:添い寝中
+		IF TALENT:恋人 || TALENT:恋慕
+			CALL HPH_PRINT,@"「んふー…♪%CALLNAME:MASTER%ー…HPH」","L"
+			PRINTFORMDW リリカはまだ寝ているようだ。
+		ELSE
+			PRINTFORML 「うぇ～…姉さん～…」
+			PRINTFORMDW リリカはまだ寝ているらしく、うなされている……
+		ENDIF
+	ELSE
+		SELECTCASE TFLAG:193
+			CASE 0
+				IF TALENT:恋人 || TALENT:恋慕
+					CALL HPH_PRINT,@"「んふー…♪%CALLNAME:MASTER%～…好きぃー…HPH」","L"
+					PRINTFORMDL リリカはいつの間にか、%CALLNAME:MASTER%に抱きついたまま寝ていた。
+					PRINTFORMDW とっくに目は覚めているが、もう少しこのままでいるとしよう……
+				ELSE
+					PRINTFORML 「Zzzー…」
+					PRINTFORMDW いつの間にか、リリカが抱きついて寝ていた。
+				ENDIF
+			CASE 1
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML 「……♪ー♪ー」
+					PRINTFORML 「あ、%CALLNAME:MASTER%起きたー？おはよー♪」
+					PRINTFORMDW リリカが%CALLNAME:MASTER%の膝を枕に、寝転がってキーボードを弾いている……
+				ELSE
+					PRINTFORML 「…うぇ～…！…硬いぃ～…！」
+					PRINTFORMDW リリカは何故か%CALLNAME:MASTER%の膝を枕にした状態で、うなされている……
+				ENDIF
+			CASE 2
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORML （%CALLNAME:MASTER%まだ寝てる…早く起きないかなー…）
+					CALL HPH_PRINT,@"「…ちゅっ…♪%CALLNAME:MASTER%、好き…HPH」","L"
+					PRINTFORML 「―うわっ！！本当に起きたー！？」
+					PRINTFORMDW リリカの甘いキスにより目を覚ました…！
+				ELSE
+					PRINTFORML （…ちょっと…ちょっとだけ、だから…！）
+					PRINTFORML 「ん…ちゅ…♪」
+					PRINTFORML 「…んー！？なに%CALLNAME:MASTER%ー、起きたのー？」
+					PRINTFORMDW 頬に何か柔らかい感触が当たって目を覚ました。
+				ENDIF
+			CASE 3
+				IF TALENT:恋人 || TALENT:恋慕
+					CALL HPH_PRINT,@"「んふー♪%CALLNAME:MASTER%おはよーHPH」","L"
+					CALL HPH_PRINT,@"「退屈だから、%CALLNAME:MASTER%の寝顔ずーっと見てたのーHPH」","L"
+					PRINTFORMDW リリカは隣で寝転がり、%CALLNAME:MASTER%の顔を観察していたようだ。
+				ELSE
+					PRINTFORML 「…あ、起きた」
+					PRINTFORML 「あーあ、せっかく私の特製目覚ましで起こしてあげようと思ってたのにー」
+					PRINTFORMDW 枕元にキーボードと大きなスピーカーが置かれていた……
+				ENDIF
+			CASE 4
+				IF TALENT:恋人 || TALENT:恋慕
+					CALL HPH_PRINT,@"「%CALLNAME:MASTER%ー…HPHZzz…♪」","L"
+					PRINTFORMDL いつの間にか寝てしまっていたらしく、リリカが膝枕をしてくれていた。
+					PRINTFORMDW とりあえずリリカが起きるまで、膝枕を堪能することにした……
+				ELSE
+					PRINTFORML 「あ、%CALLNAME:MASTER%起きたのー？」
+					PRINTFORML 「じゃあ重いから降りてー」
+					PRINTFORMDW いつの間にか寝てしまっていたらしく、リリカが膝枕をしてくれていた。
+				ENDIF
+			CASE 5
+				IF TALENT:恋人 || TALENT:恋慕
+					PRINTFORMDL 股間に違和感を覚えて目を開けると、これまた意地の悪い笑みを浮かべたリリカと目が合った……
+					CALL HPH_PRINT,@"「…んー？%CALLNAME:MASTER%起きたのー？HPH」","L"
+					CALL HPH_PRINT,@"「寝てる間に何回も寸止めしたから、すっごくムラムラするでしょー？HPH」","L"
+					CALL HPH_PRINT,@"「…イかせてほしいー？HPHどうしよっかなー？HPH HPH」","W"
+				ELSE
+					PRINTFORML 「にぎにぎー…ぐにぐにー…」
+					PRINTFORML 「ちんちんって、柔らかくなったり固くなったり不思議ー…」
+					PRINTFORML 「…わっ！？起きてたの！？早く言ってよ、もー！！」
+					PRINTFORMDW リリカの理不尽な怒りを受けた……
+				ENDIF
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;421,願掛けする
+;条件が複雑なので、COMF421 願掛け.ERBおよび、EVENT_MESSAGE_COM400.ERBの願掛けするの項を参照のこと
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_421
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_421
+CALL M_KOJO_MESSAGE_COM_K20_421_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_421_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE RAND:6
+	CASE 0
+		PRINTFORML （次のライブも成功しますように……）
+	CASE 1
+		PRINTFORML （ルナ姉がもうちょっと明るくなりますように……）
+	CASE 2
+		PRINTFORML （メル姉がもうちょっとお淑やかになりますように……）
+	CASE 3
+		PRINTFORML （私のおっぱいがもっと大きくなりますように……）
+	CASE 4
+		PRINTFORML （私の背がもっと高くなりますように……）
+	CASE 5
+		PRINTFORML （%CALLNAME:MASTER%が真人間になりますように……）
+	ENDSELECT
+	SELECTCASE RAND:3
+	CASE 0
+		PRINTFORMW 「さて…神様は私の願い、叶えてくれるかなー？」
+	CASE 1
+		PRINTFORMW 「…あー、%CALLNAME:MASTER%絶対エッチな事お願いしたでしょ？やらしー♪」
+	CASE 2
+		PRINTFORML 「%CALLNAME:MASTER%は、何お願いした？」
+		PRINTFORMW 「私？んー…内緒♪」
+	ENDSELECT
+ENDIF
+RETURN 1
+
+;==================================================
+;422～430は、特殊コマンドなのでテンプレでは対応しません
+;==================================================
+
+;==================================================
+;431,お風呂でくつろぐ
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;TFLAG:194(1=連続入浴不可(表示しない可能性あり？
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_431
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_431
+CALL M_KOJO_MESSAGE_COM_K20_431_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_431_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE RAND:6
+		CASE 0
+			PRINTFORML 「いい湯っだっな～♪あははん♪」
+			PRINTFORMDW リリカは楽しそうに歌いながら、湯船に浸かっている。
+		CASE 1
+			PRINTFORML 「あ～あ。メル姉みたいに、もっと大きくならないかなー」
+			PRINTFORMDW リリカは自分の胸をぺたぺたと触っている……
+		CASE 2
+			PRINTFORML 「ねー%CALLNAME:MASTER%、知ってる～？ルナ姉って意外と―」
+			PRINTFORML 「あ～その顔！エッチな事考えてるでしょー♪ルナ姉に言ってやろ～♪」
+			PRINTFORMDW リリカにからかわれた……
+		CASE 3
+			CALL HPH_PRINT,@"「ほら%CALLNAME:MASTER%♪お風呂狭いんだから、もっとくっついて……？HPH」","L"
+			PRINTFORMDW リリカが身体をぴったりと寄せてきた…！
+		CASE 4
+			PRINTFORMW 「お風呂で演奏したら、音がすっごく反響しそうね」
+		CASE 5
+			IF TALENT:恋人
+				CALL HPH_PRINT,@"「ん…♪…ちゅHPH…%CALLNAME:MASTER%……HPH」","L"
+				CALL HPH_PRINT,@"「今なら、誰も見てないよ…HPH」","L"
+				PRINTFORMDW リリカが上目遣いで見つめてくる…！
+			ELSE
+				PRINTFORML 「あー！今めちゃくちゃこっち見てたー！」
+				PRINTFORML 「%CALLNAME:MASTER%、そんなに私のハダカ見たいの～？」
+				PRINTFORMDW リリカがからかってくるので、見ないふりをしておいた……
+			ENDIF
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;432,お風呂でくつろぐ
+;表示タイミングは入浴後なので、お風呂上がりでの
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_432
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_432
+CALL M_KOJO_MESSAGE_COM_K20_432_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_432_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:209 == 1
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ごくごく……ぷはーっ！もう一杯！」
+				PRINTFORMDL %CALLNAME:MASTER%が風呂から上がると、リリカが大量の牛乳を飲んでいた。
+				PRINTFORMDW 胸と身長のどちらを大きくしたいのかはわからないが、お腹を壊さないか心配だ……
+			CASE 1
+				CALL HPH_PRINT,@"「えへへ～HPH%CALLNAME:MASTER%、どう？お風呂上がりの私♪」","L"
+				CALL HPH_PRINT,@"「…押し倒したく、なっちゃう？HPH」","L"
+				PRINTFORMDW リリカにデコピンを食らわせ、デートに戻った。
+			CASE 2
+				PRINTFORML 「おっ、ピアノがある。一曲弾いちゃお♪」
+				PRINTFORML 「♪～♪～」
+				PRINTFORMDW リリカが休憩スペースのピアノを弾き始めると、いつの間にか人集りが出来ていた。
+		ENDSELECT
+	ELSEIF TFLAG:211 == 1
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「……え？視線？お風呂入ってる時に？」
+				PRINTFORMW 「私、何も感じなかったけど……」
+			CASE 1
+				PRINTFORML 「うーん……銭湯はやっぱり、人里の方がいいかなー」
+				PRINTFORMDW リリカは地底の銭湯があまり気に入らなかったようだ……
+			CASE 2
+				PRINTFORML 「おばちゃん、お酒くださいな♪」
+				PRINTFORML 「……これジュースじゃん！私立派な大人よ！」
+				PRINTFORMDW %CALLNAME:MASTER%が風呂から上がると、リリカが売店の店主と揉めていた……
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;436,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_436
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_436
+CALL M_KOJO_MESSAGE_COM_K20_436_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_436_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:時間停止
+	;睡眠フラグ
+	ELSEIF CFLAG:睡眠
+		PRINTFORML 「ぐ～……むにゃむにゃ……♪」
+		PRINTFORMDW リリカの寝息をBGM代わりに、読書をした。
+	;ブチギレ
+	ELSEIF CFLAG:318 == 1
+		PRINTFORMDW いたたまれなくなった%CALLNAME:MASTER%は読書をして気を紛らわせることにした…
+	ELSEIF TFLAG:193
+		SELECTCASE TFLAG:193
+			CASE 6,7,8;エッチな本
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORML （……何か私の本少なくない？）
+						PRINTFORML （そりゃあ私は、姉さん達みたいにスタイルよくないけどさぁ……）
+						PRINTFORMDW リリカは薄い本を睨みつけている……
+					CASE 1
+						PRINTFORML 「……へー。やっぱり%CALLNAME:MASTER%って、おっぱい大きい娘が好きなんだー」
+						PRINTFORMDW エッチな本を読む%CALLNAME:MASTER%を、リリカは軽蔑するような目で見ている……
+					CASE 2
+						PRINTFORML 「あー！%CALLNAME:MASTER%がエッチな本読んでるー！」
+						PRINTFORML 「こりゃあ姉さん達に報告しなきゃね～♪」
+						PRINTFORMDW エッチな本を読んでいる所をリリカに見られた……
+					CASE 3
+						PRINTFORML （胸が大きくなる方法とか書いてないかな……？）
+						PRINTFORMDW リリカはいかがわしい表紙の雑誌をパラパラとめくっている……
+					CASE 4
+						PRINTFORML （なるほど……手で優しく擦ると気持ちいいのね……♪）
+						PRINTFORMDW リリカは何の本を読んでいるのだろう…？
+				ENDSELECT
+			CASEELSE
+				SELECTCASE RAND:5
+					CASE 0
+						PRINTFORML （う～ん……%CALLNAME:MASTER%のお小遣いじゃ買えないなぁ……）
+						PRINTFORMDW リリカは楽器のカタログを見ているようだ。数えるのも嫌になる程に"0"が並んでいる……
+					CASE 1
+						PRINTFORML 「ねぇ%CALLNAME:MASTER%ー、今度これ作ってよ～」
+						PRINTFORMDW リリカの読んでいる料理本には、とても美味しそうな料理の写真が載っていた。
+					CASE 2
+						PRINTFORML 「色んな曲があるわね～。今度演奏してみようかな？」
+						PRINTFORMDW リリカの読んでいる本には、古い楽譜がたくさん載っていた。
+					CASE 3
+						PRINTFORML 「この漫画、面白いよ♪%CALLNAME:MASTER%も読む？」
+						PRINTFORMDW リリカと一緒に漫画を読んだ。
+					CASE 4
+						PRINTFORML 「あ、見てこの記事。メル姉が載ってる」
+						PRINTFORMDW リリカが見せてくれた雑誌の記事には、墓場でソロライブをするメルランが写っていた。
+				ENDSELECT
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;440,待つ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_440
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_440
+CALL M_KOJO_MESSAGE_COM_K20_440_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_440_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;441,授業を受ける(慧音専用
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_441
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_441
+CALL M_KOJO_MESSAGE_COM_K20_441_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_441_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;442,伐採する（未実装
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_442
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_442
+CALL M_KOJO_MESSAGE_COM_K20_442_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_442_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;445,採集する
+;TFLAG:193(採集物のID, 0=『何も見つからなかった…』
+;TFLAG:194(今回採集した個数
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_445
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_445
+CALL M_KOJO_MESSAGE_COM_K20_445_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_445_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;448,罠を仕掛ける／虫トラップ
+;TFLAG:193,
+;   -1=罠が壊れた
+;    0=罠を仕掛けた
+;    1=獲物が得られた
+;   10=虫トラップを仕掛けた
+;   11=虫トラップを破棄した
+;   12=ムシを捕まえた
+;FLAG:194,獲物の番号
+;ムシの名前は MUSHI_NAME で表示したり判別したりできます
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_448
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_448
+CALL M_KOJO_MESSAGE_COM_K20_448_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_448_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;449,虫捕り
+;TFLAG:193,
+;   -2=殺してでもうばいとる（取っ組み合いの末逃がす）
+;   -1=ゆずってくれ！→拒否
+;    0=捕獲失敗
+;    1=MASTERが捕まえた
+;    2=キャラが捕まえたのをMASTERが褒めた
+;    3=ゆずってくれ！→渋々オッケー
+;    4=ゆずってくれ！→オールオッケー
+;TRAINMESSAGEを省略する場合は虫カゴに入れる処理を忘れないように
+;ムシの名前は MUSHI_NAME で表示したり判別したりできます
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_449
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_449
+CALL M_KOJO_MESSAGE_COM_K20_449_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_449_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;483,ムシバトル
+;TFLAG:193,
+;    1=１対１の対戦
+;    2=３～４人戦
+;    3=２対２のチーム戦
+;TFLAG:194にMASTERの順位が入っています（MASTERが1ならキャラ負け）
+;バトル中の口上はイベント口上ファイルに入っています
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_483
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_483
+CALL M_KOJO_MESSAGE_COM_K20_483_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_483_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;484,スイカ割り
+;TFLAG:193,
+;   -1=失敗
+;    0=成功
+;    1=大成功
+;    2=木刀で大成功（ボーナス点）
+;TFLAG:194
+;    0=正直者
+;    1=ウソつき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_484
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_484
+CALL M_KOJO_MESSAGE_COM_K20_484_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_484_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;490,アイテム
+;TFLAG:193(使用アイテムのID
+;TFLAG:194(対象 0=MASTER,1=TARGET
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_490
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_490
+;アイテムにTRAIN_MESSAGEはない
+CALL M_KOJO_MESSAGE_COM_K20_490_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_490_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+SETCOLOR 0xBE1C20
+	IF TFLAG:194 == 0
+		PRINTFORML 「…%CALLNAME:MASTER%、それ美味しいの？」
+		PRINTFORML 「いや、いい…いいです…」
+		PRINTFORMDW リリカにも薬を薦めたが、断られた…
+	ELSEIF TFLAG:194 == 1
+		PRINTFORML 「いやー！私そんなのいらないー！」
+		PRINTFORML 「や…ヤダヤダー！姉さん助けっ―」
+		PRINTFORMDW 嫌がるリリカの鼻をつまみ、薬を飲ませた。
+	ENDIF
+ENDIF
+RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;デート系コマンド
+;デート系口上は文字通り外出先で発生
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+[SKIPSTART]
+;現状未実装
+;==================================================
+;600,デート会話
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_600
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_600
+CALL M_KOJO_MESSAGE_COM_K20_600_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_600_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;601,デートスキンシップ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_601
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_601
+CALL M_KOJO_MESSAGE_COM_K20_601_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_601_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;602,デートキス
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_602
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_602
+CALL M_KOJO_MESSAGE_COM_K20_602_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_602_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+[SKIPEND]
+;==================================================
+;603,手を繋ぐ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗でもふりほどかれたりはしません
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_603
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_603
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_603
+CALL M_KOJO_MESSAGE_COM_K20_603_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_603_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;怒り
+	IF CFLAG:318 == 1
+		PRINTFORML 「いま忙しいから駄目」
+		PRINTFORMDW リリカは両手でキーボードをかき鳴らしている。手を繋ぐ気は無いようだ……
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:5
+			CASE 0
+				CALL HPH_PRINT,@" 「ふふっ♪%CALLNAME:MASTER%の手、あったかくて好き…HPH」","L"
+				PRINTFORML 「ねぇ、どう？ドキッてした？ねぇってば%CALLNAME:MASTER%～♪」
+				PRINTFORMDW リリカと手を繋いで、目的地へと向かった。
+			CASE 1
+				PRINTFORML 「ほら～、%CALLNAME:MASTER%もちゃんと指絡めて…♪」
+				PRINTFORMDW リリカと恋人繋ぎをした。
+			CASE 2
+				PRINTFORML 「腕組むと、ちょっと歩きづらいね～♪」
+				PRINTFORMDW 言葉とは裏腹に、リリカは少し嬉しそうに見える。
+			CASE 3
+				PRINTFORML 「ほら%CALLNAME:MASTER%～♪ちゃーんとエスコートしてくれなきゃダメでしょ？」
+				PRINTFORMDW 差し出されたリリカの手を取り、二人で歩き出した。
+			CASE 4
+				PRINTFORML 「ふふっ…♪」
+				PRINTFORMDW 何も言わずにリリカと手を繋ぐと、握り返してきた。
+		ENDSELECT
+	ELSEIF TALENT:思慕
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「あ～…♪%CALLNAME:MASTER%の手、あったか～♪」
+				PRINTFORMDW ひんやりするリリカの手を握った。
+			CASE 1
+				PRINTFORML 「んふふ～♪そんなに手繋ぎたいの？」
+				PRINTFORML 「%CALLNAME:MASTER%ってば、子供なんだから～♪」
+				PRINTFORMDW %CALLNAME:MASTER%と手を繋ぐリリカは、ちょっと嬉しそうに見える。
+			CASE 2
+				PRINTFORML 「ん？いいよ～」
+				PRINTFORML 「私なら、片手で演奏できるからね～♪」
+				PRINTFORMDW リリカは%CALLNAME:MASTER%と手を繋ぎ、空いている手でキーボードを弾き始めた。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「え～？そんなに繋ぎたいの～？」
+				PRINTFORML 「仕方ないなぁ……いいよ♪」
+			CASE 1
+				PRINTFORML 「私の手はデリケートなんだから、優しく繋いでよ？」
+			CASE 2
+				PRINTFORML 「%CALLNAME:MASTER%がどうしてもって言うなら、繋いであげない事もないけど～？」
+		ENDSELECT
+		PRINTFORMDW リリカと手を繋いだ。
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;604,散策する
+;デート中の場合、CFLAG:現在位置に移動先の場所が既に入ってる
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_604
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_604
+;散策するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K20_604_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_604_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;605,寄り道する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文無し
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_605
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_605
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_605
+;寄り道するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_MESSAGE_COM_K20_605_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_605_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;怒り
+	SETCOLOR 0xBE1C20
+	IF CFLAG:318 == 1
+		PRINTFORML 「一人で行ってくれば？」
+		PRINTFORMDW リリカからつれない返事が返ってきた…
+	ELSE
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「あ！%CALLNAME:MASTER%、犬がいる！」
+				PRINTFORML 「捕まえよう！いぬにくいぬにく～♪」
+				PRINTFORMDW 犬は何かを察したのか、凄い速さで逃げていった……
+			CASE 1
+				PRINTFORML 「こういう日々の練習の積み重ねが、ライブの成功に繋がるの～♪」
+				PRINTFORML 「どう？私頑張ってるでしょ～♪褒めていいよ、%CALLNAME:MASTER%♪」
+				PRINTFORMDW 頑張るのは良い事だが、そろそろ目的地へと進みたい……
+			CASE 2
+				PRINTFORML 「ふっふっふ～…♪どう？この素晴らしい出来栄えー♪」
+				PRINTFORML 「はい！%CALLNAME:MASTER%にあげる～♪」
+				PRINTFORMDW 小さな花の群生地を見つけ、リリカと花冠を作って遊んだ。
+			CASE 3
+				SELECTCASE TIME:5
+					;雨&雪
+					CASE 4,5,6,8,9,10,11,12,13
+						PRINTFORML 「あーあ。早く止まないかなあ……」
+						PRINTFORMDW リリカと二人で、空を見上げた……
+					CASEELSE
+						PRINTFORML 「ねぇ%CALLNAME:MASTER%。ちょっとそこで休憩していこーよ♪」
+						PRINTFORML 「ん～♪風が気持ちい～♪」
+						PRINTFORMDW リリカと草むらに横たわって休憩した。
+				ENDSELECT
+		ENDSELECT
+	ENDIF
+ENDIF
+RESETCOLOR
+RETURN 1
+;==================================================
+;610,食事に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_610
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_610
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_610
+CALL M_KOJO_MESSAGE_COM_K20_610_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_610_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	;人間の里
+	IF CFLAG:MASTER:現在位置 / 100 == 2
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「はいっ！%CALLNAME:MASTER%の唐揚げにも、レモンかけといてあげたわよ♪」
+				PRINTFORML 「―痛っ！？なんで！？」
+				PRINTFORMDW タブーを犯してしまったリリカを、デコピンで制裁した。
+			CASE 1
+				PRINTFORMDL 美宵が看板娘をしている酒場「鯢呑亭」で食事をすることにした。
+				PRINTFORML 「ねーねー♪%CALLNAME:MASTER%知ってるー？この店、幽霊が出るらしいよ！」
+				PRINTFORML 「幽霊は怖いよー？%CALLNAME:MASTER%、攫われてお酒にされちゃうかも！」
+				PRINTFORML 「もしおごってくれたら、私が%CALLNAME:MASTER%を幽霊から守ってあげるんだけどなー？」
+				PRINTFORMDW リリカのくだらない冗談を聞き流しながら、一緒に食事をした。
+			CASE 2
+				PRINTFORML 「%CALLNAME:MASTER%って、絶対私のこと馬鹿にしてるよね？」
+				PRINTFORML 「…あ、結構美味しい♪」
+				PRINTFORMDW リリカにお子様ランチをご馳走してあげた。
+		ENDSELECT
+	;迷いの竹林
+	ELSEIF CFLAG:MASTER:現在位置 / 100 == 4
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「……この鰻は出来損ないね。皮はベチャベチャ、香りも食感も良くない」
+				PRINTFORMDL ミスティアの屋台で鰻の蒲焼きを食べていると、おもむろにリリカが駄目出しを始めた。
+				PRINTFORML 「明日、私達に付き合ってください」
+				PRINTFORML 「こちらの%CALLNAME:MASTER%が、貴方に本物の鰻というものをご馳走しますわ」
+				PRINTFORMDW 何を勝手に話を進めているのだろう……
+			CASE 1
+				PRINTFORML 「にくにくー♪やきにくー♪」
+				PRINTFORMDL リリカが何かの肉を串に刺して焼いている。
+				PRINTFORMDW どことなく見た目が兎の足に似ているが、きっと気のせいだろう…
+			CASE 2
+				PRINTFORML 「%CALLNAME:MASTER%知ってるー？竹炭って食べられるんだって♪」
+				PRINTFORMDW リリカが竹を焼いている。まさか食べさせるつもりだろうか…？
+		ENDSELECT
+	;三途の川～冥界
+	ELSEIF CFLAG:MASTER:現在位置 / 100 == 6
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「うぇ～…魚よりお肉が食べたいなー…」
+				PRINTFORMDW リリカは文句を言いつつも、魚を食べている。
+			CASE 1
+				PRINTFORML 「…あれ、食べられるかなー？どう思う？」
+				PRINTFORMDW リリカは辺りに浮かぶ人魂を指差している…
+			CASE 2
+				PRINTFORML 「お花見♪おはなみー♪」
+				PRINTFORMDW リリカと西行妖のお花見を楽しんだ。
+		ENDSELECT
+	;地底
+	ELSEIF CFLAG:MASTER:現在位置 / 100 == 9
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ごくごく…ぷはぁ…」
+				PRINTFORML 「…納得いかなーい！私、%CALLNAME:MASTER%より大人なのにぃー！」
+				PRINTFORMDL リリカと地底の飲み屋で食事をする事にした。
+				PRINTFORMDW 店員からも子供にしか見えなかったのか、リリカはサービスで貰った%TEXTR("りんご/オレンジ/ぶどう")%ジュースを飲みながら愚痴っている…
+			CASE 1
+				;食ってた人が45組の一人だったのを読み返して気付いた
+				PRINTFORML 「くちゃ…くちゃ…」
+				PRINTFORML 「うし…うし…」
+				PRINTFORMDL リリカは屋台で買った焼き鳥を食べている。
+				PRINTFORMDW どこからか、変な擬音が聞こえてくる気がする…
+			CASE 2
+				PRINTFORML 「ねー%CALLNAME:MASTER%ー！これ、何の肉かなー？」
+				PRINTFORML 「犬肉？猫肉？もしかして…人肉だったりして♪」
+				PRINTFORMDL リリカと店で焼肉を食べた。
+				PRINTFORMDW あまり食べた事のない味だが、何の肉かは考えない事にした…
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;613,お金稼ぎする（オミットされました
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_613
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_613
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_613
+CALL M_KOJO_MESSAGE_COM_K20_613_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_613_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;614,食材の買い出し
+;TFLAG:193(1=購入＆デート経験アップ 0=購入 -1=非購入)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_614
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_614
+CALL M_KOJO_MESSAGE_COM_K20_614_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_614_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORML 「%CALLNAME:MASTER%ー…ちょっと持ってよ～！」
+			PRINTFORML 「重すぎて…手がしびれてきた…お願いぃ…！」
+			PRINTFORMDW %CALLNAME:MASTER%は心を鬼にして、"頑張れ"と励ました。
+		CASE 1
+			PRINTFORML 「%CALLNAME:MASTER%ー、お菓子買って～」
+			PRINTFORMDL "ダメ"
+			PRINTFORMW 「けちー」
+		CASE 2
+			PRINTFORML 「ふぅ～♪%CALLNAME:MASTER%がいてくれて助かったー♪」
+			PRINTFORMDW 大量の食材が入った袋を両手に持ち、リリカと店を後にした……
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;615,お弁当を食べる
+;実行可能場所　お地蔵通り,枝垂れ柳の下,霧の湖,玄武の沢,大蝦蟇の池,絶景の丘,山の湖,天界
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:料理技能(2未満=微妙な出来 4未満=そこそこ美味しい 4以上=絶品)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_615
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_615
+CALL M_KOJO_MESSAGE_COM_K20_615_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_615_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;恋人または恋慕でお弁当作ってくれるようになる。弁当の味はリリカの料理技能で分岐
+	IF TALENT:恋人 || TALENT:恋慕
+		IF ABL:料理技能 < 2
+			PRINTFORML 「…%CALLNAME:MASTER%、その……」
+			PRINTFORML 「美味しい？ル、ルナ姉が作ってくれたお弁当……」
+			PRINTFORMDL 少し%TEXTR("塩辛い/味が薄い/酸味が強い")%が、食べられなくはなかった。
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMW 「……そっか……」
+				CASE 1
+					PRINTFORMW 「…もっと練習しなきゃ…」
+				CASE 2
+					PRINTFORML 「……次は頑張る」
+					PRINTFORMW 「―って、ルナ姉なら言うかな？ははは……」
+			ENDSELECT
+		ELSEIF ABL:料理技能 < 4
+			PRINTFORML 「…%CALLNAME:MASTER%、その……」
+			PRINTFORML 「美味しい？ル、ルナ姉が作ってくれたお弁当……」
+			PRINTFORMDL "美味しかった"と、リリカに素直な感想を伝えた。
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ホント！？…良かった…♪」
+					PRINTFORML 「―へっ？い、いやあ…」
+					PRINTFORMW 「…そう、ルナ姉！ルナ姉が気にしてたからさー…♪」
+				CASE 1
+					PRINTFORML 「ほ、本当！？」
+					PRINTFORML 「味とか変じゃなかった？どのおかずが一番美味しかった！？」
+					PRINTFORMDW 弁当を作ったのはルナサの筈だが、リリカは食い入るように感想を聞いてきた……
+				CASE 2
+					PRINTFORML 「！…そっか…」
+					PRINTFORML 「…つ、次は私が作ってあげようかなー？何て……♪」
+					PRINTFORMDW リリカはとても嬉しそうだ。
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「ふっふっふ……♪%CALLNAME:MASTER%どう？私が作ったお弁当、美味しかったでしょー？」
+					PRINTFORMDL 確かにとても美味しいお弁当だった。%CALLNAME:MASTER%はリリカを褒め称えた。
+					PRINTFORMW 「うんうん！そうでしょそうでしょー♪もっと褒めていいよ～♪」
+				CASE 1
+					PRINTFORML 「今日のお弁当どうだった？すっごく美味しかったでしょー♪」
+					PRINTFORML 「…えー？卵焼きだけ～？他にも入ってたでしょ？」
+					PRINTFORML 「もっと褒めてくれなきゃ、次は作ってあげなーい♪」
+					PRINTFORMDW %CALLNAME:MASTER%が白米に至るまで弁当の出来を褒めると、リリカはとても嬉しそうな顔になった。
+				CASE 2
+					PRINTFORML 「音楽だけでなく、料理まで上手でしかも可愛い女の子♪」
+					CALL HPH_PRINT,@"「これはもう、私をお嫁さんにするしかないよねー？%CALLNAME:MASTER%HPH」","L"
+					PRINTFORMDW 返事はさておき、リリカの頭を撫でて弁当の礼を言った。
+			ENDSELECT
+		ENDIF
+	ELSE
+		PRINTFORML 「ん？%CALLNAME:MASTER%、お腹空いたの？しょうがないなぁ…」
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「私がちょっと前に買った、このパンをあげよう♪」
+				PRINTFORMDW 古くなっていてちょっと硬かったが、お腹は膨れた。
+			CASE 1
+				PRINTFORML 「人里で大人気の、このプリンをあげよう♪」
+				PRINTFORMDW 蓋に"ルナサ"と書かれているが、食べても大丈夫だろうか……？
+			CASE 2
+				;カラ〇ーチョ
+				PRINTFORML 「メル姉が最近ハマっている、このお菓子をあげよう♪」
+				PRINTFORMDW 袋には、口から火を噴く老婆の絵が描かれている。とても辛そうだ……
+			CASE 3
+				PRINTFORML 「この前のライブで、お客さんに貰ったお菓子を分けてあげよう♪」
+				PRINTFORMDW 量は少ないが、甘くて美味しかった。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;617,甘味処に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐は大成功のみ追加
+;==================================================
+@M_KOJO_SUCCESS_COM_K20_617
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_617
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_617
+CALL M_KOJO_MESSAGE_COM_K20_617_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_617_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	SELECTCASE RAND:5
+		CASE 0
+			PRINTFORML 「あんみつと言えば白玉でしょー！？クリームあんみつなんて邪道よー！」
+			PRINTFORML 「……そんなに美味しいの？……%CALLNAME:MASTER%、一口ちょーだい！」
+			PRINTFORMDW リリカとあんみつを食べた。
+		CASE 1
+			PRINTFORML 「うーん…餡子ときな粉、どっちにしようかな…？」
+			PRINTFORML 「よし、迷ったら両方ー！%CALLNAME:MASTER%も食べていいよ♪」
+			PRINTFORMDW リリカとおはぎを食べた。
+		CASE 2
+			PRINTFORMDL リリカと辺りを散策していると、不意に"ポン"という破裂音のようなものが聞こえてきた。
+			PRINTFORML 「んー？何の音だろ？」
+			PRINTFORML 「…あー！ポン菓子だー♪%CALLNAME:MASTER%、一緒に食べよ♪」
+			CALL HPH_PRINT,@"「う～ん…HPHこの素朴な甘さが堪らん…♪」","L"
+			PRINTFORMDW リリカとポン菓子を食べた。どこか懐かしい味がする……
+		CASE 3
+			PRINTFORML 「ふふ～♪甘さ控えめで、大人の味～♪」
+			PRINTFORML 「ねぇどう？私、大人っぽいでしょー？」
+			PRINTFORMDW リリカと塩大福を食べた。
+		CASE 4
+			;季節もの
+			;春
+			IF DAY:2 == 1
+				PRINTFORML 「この桜餅…本物の桜の花びらが入ってるわね」
+				PRINTFORML 「これじゃ、私の春度が上がりすぎちゃう～♪」
+				PRINTFORMDW 春度というのはよく分からないが、桜餅は美味しかった。
+			;夏
+			ELSEIF DAY:2 == 2
+				PRINTFORML 「%CALLNAME:MASTER%知ってる？スイカに塩かけると、甘みが増すのよ」
+				PRINTFORML 「はい！いっぱいかけてあげるー♪」
+				PRINTFORMDW 塩の味しかしないスイカを、リリカと一緒に食べた……
+			;秋
+			ELSEIF DAY:2 == 3
+				PRINTFORML 「あつあつ！…よーし♪半分に割れたー♪」
+				PRINTFORML 「……はい！%CALLNAME:MASTER%、半分こね♪」
+				PRINTFORMDW リリカの方が少し大きい気がしたが、見なかったことにして焼き芋を食べた。
+			;冬
+			ELSE
+				CALL HPH_PRINT,@"「ごくごく…は～♪甘くて、身体がホカホカする…HPH」","L"
+				PRINTFORML 「ねぇ%CALLNAME:MASTER%ー、もう一杯飲もー♪」
+				PRINTFORMDW %CALLNAME:MASTER%は甘酒のお代わりを貰うため、もう一度リリカと列に並んだ。
+			ENDIF
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;618,花屋（口上は表示されない模様？
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_618
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_618
+CALL M_KOJO_MESSAGE_COM_K20_618_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_618_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;620,鈴奈庵
+;TFLAG:193(1=貸し出しOK 0=貸し出し不可
+;ITEM:10X (X=1戦術指南書 X=2調理指南書 X=3字引 X=4御伽草子
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_620
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_620
+CALL M_KOJO_MESSAGE_COM_K20_620_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_620_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORML 「私も何か借りたいなー」
+	PRINTFORMW 「誰か、私の分も一緒に借りてくれないかなー？」
+ENDIF
+RESETCOLOR
+RETURN 1
+;==================================================
+;621,釣りをする
+;COM_STR（釣れたもの　"釣れない","ローター","木片","紙切れ", またはアイテム名、魚の種類）
+;TFLAG:194(1000以上ならTARGETが釣った)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_621
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_621
+CALL M_KOJO_MESSAGE_COM_K20_621_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_621_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:193
+	;釣れない
+	CASE 0
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%ー、まだ釣れないの～？」
+				PRINTFORMDW リリカはとても退屈そうだ……
+			CASE 1
+				PRINTFORML 「魚が集まってくるような曲？」
+				PRINTFORMW 「そんな都合のいい曲、ある訳ないでしょ」
+			CASE 2
+				PRINTFORML 「あ！いい感じの曲が降りてきたわ！」
+				PRINTFORML 「%CALLNAME:MASTER%、しばらくそのまま釣りしといていいわよ～♪」
+				PRINTFORMDW リリカは釣りに興味を無くし、作曲を始めた…
+			CASE 3
+				PRINTFORML ♪～♪～
+				PRINTFORML （時間の有効活用～っと…♪）
+				PRINTFORML （それにしても%CALLNAME:MASTER%、釣れるまで諦めないつもりかなぁ……？）
+				PRINTFORMDW リリカの演奏を聴きながら釣りを続けた…
+			CASE 4
+				PRINTFORML 「うぇ～…まだやるの～？」
+				PRINTFORML 「%CALLNAME:MASTER%～…人生、諦めることも大切よ？」
+				PRINTFORMDW リリカは妙に達観した事を言い出した…
+		ENDSELECT
+	;ローター
+	CASE 21
+		PRINTFORMW 「うわっ！それ、ウィーンってなる奴じゃん！」
+	;守矢の守札
+	CASE 131
+		PRINTFORML 「うわ、怖っ！」
+		PRINTFORML 「何それ？呪いのお札！？」
+		PRINTFORMDW 何らかのご利益がある札なのだろうが、文字が滲んでいて読めない……
+	;龍の爪・氷の鱗
+	CASE 606,609
+		PRINTFORML 「綺麗～！それ私にちょーだい♪」
+		PRINTFORMW 「…ちぇー、%CALLNAME:MASTER%のけちんぼ～」
+	;木材
+	CASE 610
+		PRINTFORML 「あーっはっはっは！！凄～い！漫画みた～い♪」
+		PRINTFORMDW リリカに大笑いされ、悔しさのあまり木片を力いっぱい握りしめた……
+	;カエル
+	CASE 700
+		PRINTFORML 「なーんだ、魚じゃなくてカエルか…」
+		PRINTFORML 「きゃー！顔にっ…%CALLNAME:MASTER%取ってー！！」
+		PRINTFORMDW カエルは%CALLNAME:MASTER%の手から、リリカの顔面へ飛びついた……
+	;魚多すぎるので統合
+	CASEELSE
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML 「この魚はどうやって食べるの？」
+				PRINTFORML 「塩焼き？お刺身？それともムニエル～？」
+				PRINTFORMDW リリカは早く食べたくて仕方がないようだ。
+			CASE 1
+				PRINTFORML 「%CALLNAME:MASTER%流れ来てるよ！どんどん釣らなきゃ！」
+				PRINTFORML 「あとは姉さん達の分と%CALLNAME:MASTER%の分！」
+				PRINTFORMDW 今しがた釣った分は自分の物にする辺り、リリカらしい……
+			CASE 2
+				PRINTFORMW 「おー！釣れた釣れた♪」
+			CASE 3
+				PRINTFORML 「よーし…♪私が針から外してあげ―」
+				PRINTFORML 「うひぃ！？跳ねた！…やっぱり%CALLNAME:MASTER%がやって～！」
+				PRINTFORMDW リリカは%CALLNAME:MASTER%の背中に隠れてしまった……
+			CASE 4
+				;ゼルダの伝説
+				PRINTFORML 「%CALLNAME:MASTER%。その魚、両手で頭の上に掲げてみて？」
+				PRINTFORML 「デレレレ～♪」
+				PRINTFORMDW サカナを手に入れた！とれたてピチピチ美味しそう！
+		ENDSELECT
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;626,土産屋
+;TFLAG:194(行動結果(-2=ひやかし -1=ウィンドウショッピング 1=400点未満（BAD） 2=～699点（NOMAL） 3=700点以上（GOOD）
+;CFLAG:性格傾向による地の文分岐あり
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_626
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_626
+CALL M_KOJO_MESSAGE_COM_K20_626_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_626_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:194
+		;ひやかし
+		CASE -2
+			PRINTFORML 「やーい、怒られてやんの♪」
+			PRINTFORMDW けらけら笑うリリカを連れて、店を後にした……
+		;やっぱりやめる（見送り）
+		CASE -1
+			PRINTFORML 「%CALLNAME:MASTER%ー。あれ欲しい～、買って～」
+			PRINTFORMDW とても手が出せる値段ではない…聞こえないフリをして、リリカと店を後にした。
+		;400点未満（BAD）
+		CASE 1
+			PRINTFORML 「うぇ～…何これぇ…？」
+			PRINTFORMDW 好みに合わなかったのか、リリカは顔をしかめている……
+		;400点～699点（NOMAL）
+		CASE 2
+			PRINTFORML 「これ、私にくれるの？」
+			PRINTFORML 「%CALLNAME:MASTER%ありがとね～♪」
+			PRINTFORMDW リリカは%CALLNAME:MASTER%からのプレゼントを気に入ってくれたようだ。
+		;700点以上（GOOD）
+		CASE 3
+			PRINTFORML 「わ～！ありがとう%CALLNAME:MASTER%～♪」
+			IF TALENT:恋人 || TALENT:恋慕
+				CALL HPH_PRINT,@"「お礼に…今夜は私の事、好きにしていいよ……HPH」","L"
+				PRINTFORMDW 胸元を見せて誘惑してくるリリカに、手刀を叩きつけた。
+			ELSE
+				PRINTFORML 「お礼に、今度のライブでいい席用意しといてあげるわ♪」
+				PRINTFORMDW リリカは%CALLNAME:MASTER%からのプレゼントをとても気に入ってくれたようだ。
+			ENDIF
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;660,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_660
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_660
+CALL M_KOJO_MESSAGE_COM_K20_660_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_660_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;698,部屋に入る
+;TARGETの部屋に入る場合のみ表示
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_698
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_698
+CALL M_KOJO_MESSAGE_COM_K20_698_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_698_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;不機嫌
+	IF CFLAG:318 == 1
+		PRINTFORML 「…何しに来たの？」
+		PRINTFORMDW リリカは機嫌が悪いようだ…
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:6
+			CASE 0
+				PRINTFORML ♪～♪～
+				PRINTFORML 「…あ！%CALLNAME:MASTER%、今の曲どうだった？」
+				PRINTFORMDW 部屋に入ると、リリカはキーボードを掻き鳴らしていた。
+			CASE 1
+				PRINTFORML 「いや～…いつもごめんね？%CALLNAME:MASTER%」
+				PRINTFORML 「やろうやろうとは思ってたんだけどね？身体が言う事聞かないのよね…♪」
+				PRINTFORMDW 相変わらず散らかっているリリカの部屋を少し片付けた…
+			CASE 2
+				PRINTFORML （あー！？待って！まだ入っちゃ…）
+				PRINTFORML 「もー、片付けまだ終わってないのに…何で泣いてんの？」
+				PRINTFORMDW 自ら片付けをするリリカを見て、思わず感動してしまった…
+			CASE 3
+				PRINTFORML 「いらっしゃーい%CALLNAME:MASTER%～♪」
+				PRINTFORML 「あ！お菓子持ってきてくれたの？ありがと～♪」
+				PRINTFORMDW 手土産に持ってきたお菓子を、リリカは目ざとく発見した。
+			CASE 4
+				PRINTFORML 「…うーん、違うな～…やっぱりこのパートはもう少しテンポ上げて…」
+				PRINTFORML 「―うわ！いつからいたの！？ノックくらいしてよ！」
+				PRINTFORMDW 作曲に夢中で、リリカはノックが聞こえなかったようだ…
+			CASE 5
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%、やっと来たぁ…HPH」","L"
+				CALL HPH_PRINT,@"「ねぇ～…HPH今日は…どんな事するぅ…？HPH」","L"
+				PRINTFORMDW リリカは頬を赤らめながら、隣に座ってきた…！
+		ENDSELECT
+	ELSEIF TALENT:思慕
+		PRINTFORML 「%CALLNAME:MASTER%いらっしゃ～い！」
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「早速だけど、お部屋の片付け手伝って～♪」
+				PRINTFORMDW 散らかっているリリカの部屋を少し片付けた…
+			CASE 1
+				PRINTFORML 「あ！足元、楽譜あるから気をつけ―」
+				PRINTFORML 「あーあ…大丈夫？」
+				PRINTFORMDW 床に散らばった楽譜を踏んで、転んでしまった…
+			CASE 2
+				PRINTFORML 「…あれ？お土産はー？」
+				PRINTFORMDW 手ぶらで来た%CALLNAME:MASTER%を見て、リリカは不満そうな顔をしている…
+			CASE 3
+				PRINTFORML 「早速だけど、お部屋の片付け手伝って～♪」
+				PRINTFORMDW 散らかっているリリカの部屋を少し片付けた…
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「ちょっとー！アポ無し訪問はお断り～」
+			CASE 1
+				PRINTFORML 「女の子の部屋に勝手に入るなんて、非常識ー」
+			CASE 2
+				PRINTFORML 「私の部屋で変な事しないでよねー？」
+		ENDSELECT
+		PRINTFORMDW 文句を言いながらも、リリカは部屋に上げてくれた。
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;699,外に出る
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_COM_K20_699
+RETURN 0
+
+@M_KOJO_MESSAGE_COM_K20_699
+CALL M_KOJO_MESSAGE_COM_K20_699_1
+RETURN RESULT
+
+@M_KOJO_MESSAGE_COM_K20_699_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;睡眠フラグ
+	IF CFLAG:睡眠 && CFLAG:20:衰弱
+		PRINTFORMDW ぐっすり眠っているリリカを起こさないように外に出た。
+	ELSEIF CFLAG:318 == 1
+		PRINTFORML 「…じゃあね」
+		PRINTFORMDW 機嫌の悪いリリカを残して、部屋を後にした…
+	ELSE
+		SELECTCASE RAND:(TALENT:恋人 ? 4 # 3)
+			CASE 0
+				PRINTFORMW 「次はお土産持ってきてねー♪」
+			CASE 1
+				PRINTFORMW 「バイバーイ！%CALLNAME:MASTER%～♪」
+			CASE 2
+				CALL HPH_PRINT,@"「…まだ一緒に居てほしいな…HPH」","L"
+				PRINTFORMW 「あー！ノリわるーい！」
+			CASE 3
+				;恋人のみ
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%…ちゅHPH」","L"
+				PRINTFORML 「えへへ…また来たくなるおまじない～♪」
+				PRINTFORMDW 別れ際に、リリカから頬に口付けをもらった…！
+		ENDSELECT
+	ENDIF
+ENDIF
+RESETCOLOR
+RETURN 1
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;派生コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;60,耳かき
+;前ターン膝枕後スキンシップコマンド
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗するのはTARGET
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K20_60
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K20_60
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K20_60
+CALL M_KOJO_MESSAGE_SCOM_K20_60_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K20_60_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF TFLAG:193 == 1
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「♪～♪～」
+				PRINTFORMDW リリカは鼻歌を歌いながら%CALLNAME:MASTER%の耳掃除をしている。
+			CASE 1
+				PRINTFORML 「ほいほいっと。それじゃ反対向いて～」
+				PRINTFORMDW リリカは器用な手捌きで耳掃除をしてくれている。
+			CASE 2
+				
+				PRINTFORML 「%TEXTR("うぇ～、%CALLNAME:MASTER%の耳ばっちい～/う～ん…もう残ってないかな～？/耳綺麗ねー。自分で掃除してるの？")%」
+				PRINTFORMDW リリカに耳を覗き込まれ、なんだかむず痒くなった……
+		ENDSELECT
+	ELSEIF TFLAG:193 == -1
+		PRINTFORML 「あ！」
+		PRINTFORML 「…まあバレないバレない…♪」
+		PRINTFORMDW 全部聞こえている…後で耳の中を確認したほうがよさそうだ……
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;61,抱きまくら
+;(TARGET睡眠時間or衰弱)添い寝中、前ターン抱きつく後就寝コマンド
+;分岐無し
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K20_61
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K20_61
+CALL M_KOJO_MESSAGE_SCOM_K20_61_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K20_61_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠
+		IF TALENT:恋人 || TALENT:恋慕
+			CALL HPH_PRINT,@"「…んふふー…HPH」","L"
+			PRINTFORMDW リリカは少し微笑んでいる。
+		ELSE
+			PRINTFORML 「…うぇ～…！」
+			PRINTFORMDW リリカは少し寝苦しそうだ…
+		ENDIF
+	ELSEIF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:(TALENT:恋人 ? 4 # 3)
+			CASE 0
+				PRINTFORML 「%CALLNAME:MASTER%ー、寝返り打って私を潰したりしないでよー？」
+				PRINTFORML 「…本当に～？…まあいっか♪おやすみー…♪」
+				PRINTFORMDW そんな事はしないと言い、リリカと一緒に眠った。
+			CASE 1
+				PRINTFORML 「うぇ～…ちょっと寝苦しいかもー…」
+				PRINTFORMDW リリカのしかめ面を見ながら眠った……
+			CASE 2
+				PRINTFORML 「私も%CALLNAME:MASTER%抱っこしよー♪」
+				CALL HPH_PRINT,@"「んふーHPHじゃ、おやすみー♪」","W"
+			CASE 3
+				CALL HPH_PRINT,@"「%CALLNAME:MASTER%おやすみーHPHちゅっHPH」","L"
+				PRINTFORMDW リリカを抱きしめながらおやすみのキスを交わし、眠りについた……
+		ENDSELECT
+	;それ以外
+	ELSE
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML （…あれ…？寝落ちしちゃっ―）
+				PRINTFORML 「っ！？ぎゃー！！」
+				PRINTFORMDW 驚いたリリカに、布団から追い出された……
+			CASE 1
+				PRINTFORML 「…うぇ～…！姉さん、何とかしてー…！」
+				PRINTFORMDW %CALLNAME:MASTER%の腕の中で、リリカはうなされている……
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;62,デコちゅー
+;前ターン頭撫で後キスする
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;ABL:欲望(5以上=物足りない
+;ABL:親密(5以上=照れる
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K20_62
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K20_62
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K20_62
+CALL M_KOJO_MESSAGE_SCOM_K20_62_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K20_62_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF CFLAG:睡眠
+		PRINTFORML 「…うぇ～…！」
+		PRINTFORMDL リリカは嫌そうに顔をしかめている。
+		PRINTFORMDW うなされているだけだと、自分に言い聞かせた……
+	ELSEIF TALENT:恋人
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「んー…？これはそういうプレイってやつ？」
+				PRINTFORMDW リリカは少し物足りなさそうだ。
+			CASE 1
+				PRINTFORML 「私はもっと情熱的なのが好きかな～」
+				PRINTFORML 「それとも…%CALLNAME:MASTER%は自信無いの～？」
+				PRINTFORMDW リリカが挑発的な笑みを浮かべてきた…！
+			CASE 2
+				PRINTFORML 「あれ～？お口にじゃないんだ？」
+				PRINTFORML 「あーあー。私、%CALLNAME:MASTER%に愛されてないんだなー」
+				PRINTFORMDW リリカは拗ねたように唇を尖らせている……
+		ENDSELECT
+	ELSEIF TALENT:恋慕 || TALENT:セフレ
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「あ……♪」
+				PRINTFORML 「…ちょっと、赤くならないでよ！何か私まで恥ずかしいじゃん……！」
+				PRINTFORMDW リリカと気まずい雰囲気になってしまった……
+			CASE 1
+				PRINTFORML 「ん……%CALLNAME:MASTER%は、そこでいいの……？」
+				CALL HPH_PRINT,@"「私は……こっちでも、いいよ……？HPH」","L"
+				PRINTFORMDW リリカは自らの唇を指さした……！
+			CASE 2
+				PRINTFORML 「ねぇ…こういう事って、姉さん達にも…？」
+				PRINTFORMW 「…何でもない！」
+		ENDSELECT
+	ELSEIF TALENT:思慕
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「…え～ん、姉さーん！%CALLNAME:MASTER%に汚された～」
+				PRINTFORMDW 額にキスをすると、リリカが泣き出した。嘘泣きだと思いたい……
+			CASE 1
+				PRINTFORML 「…口じゃなきゃ大丈夫とか思ってる？」
+				PRINTFORML 「%CALLNAME:MASTER%サイテー。女の子のじゅんじょーを傷つけたー」
+				PRINTFORMDW リリカに軽蔑の視線を向けられた…
+			CASE 2
+				PRINTFORML 「うひぃ…なんか、ゾワッてする～…」
+				PRINTFORMDW リリカは身震いしている…
+		ENDSELECT
+	;陥落無し
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「うぇ～、信じらんない！」
+				PRINTFORML 「会って間も無い女の子に、そーいう事する！？」
+				PRINTFORMDW リリカに引かれてしまった…
+			CASE 1
+				PRINTFORML 「ギャー！ちょっと、何する気！？」
+				PRINTFORMDW リリカは%CALLNAME:MASTER%のキスを嫌がっている…
+			CASE 2
+				PRINTFORML 「…よくそんな事できるよねー。正直、ちょっと引くー…」
+				PRINTFORMDW そこまで言わなくても…
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;63,もっとキスする
+;前ターンキスする後キスする
+;分岐条件はEVENT_MESSAGE_COM500.ERB参照
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K20_63
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K20_63
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K20_63
+CALL M_KOJO_MESSAGE_SCOM_K20_63_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K20_63_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:70
+		PRINTFORMDW 止まった時の中で、無抵抗のリリカの唇を奪った。
+	ENDIF
+	IF TALENT:恋人 || TALENT:恋慕
+		SELECTCASE RAND:5
+			CASE 0
+				CALL HPH_PRINT,@"「ちゅ…HPH…はぁ…♪」","L"
+				PRINTFORMDW リリカと唇を触れ合わせた。
+			CASE 1
+				CALL HPH_PRINT,@"「ねー、%CALLNAME:MASTER%ー…もっとちゅーしよ…？HPH」","L"
+				CALL HPH_PRINT,@"「んっ…♪ちゅっ…HPHは…♪はむっHPHちゅるっHPH」","W"
+			CASE 2
+				CALL HPH_PRINT,@"「ちゅっHPHちゅぷっ…HPHちゅ…♪ん…ぷ、は…HPH」","L"
+				PRINTFORMDW リリカと舌を絡め合った後、口を離すと唾液の糸がつ…と垂れた。
+			CASE 3
+				CALL HPH_PRINT,@"「ちゅHPHちゅぱっHPHは、ちゅっHPHちゅHPHんっHPHちゅるっHPHぢゅうぅHPH HPH」","L"
+				PRINTFORMDW リリカと激しいキスを交わした…！
+			CASE 4
+				CALL HPH_PRINT,@"「ちゅるっHPHちゅうぅっHPHんーっHPHじゅっHPHぢゅううぅっHPH HPH」","L"
+				CALL HPH_PRINT,@"（%CALLNAME:MASTER%っHPHキス激しいっHPHあたま、ふわふわ…するぅー…HPH HPH）","W"
+		ENDSELECT
+	ELSEIF TALENT:思慕
+		SELECTCASE RAND:3
+			CASE 0
+				CALL HPH_PRINT,@"「ちゅ…HPH」","L"
+				CALL HPH_PRINT,@"「…ふふっ♪キスしちゃったねーHPH」","W"
+			CASE 1
+				PRINTFORML 「えー？%CALLNAME:MASTER%なんかとキスして、ドキドキするワケ無いじゃーん♪」
+				CALL HPH_PRINT,@"「…えっ！？んっHPH HPHちゅるっHPHちゅ…♪ちゅ…ぷは…HPH」","L"
+				CALL HPH_PRINT,@"「はぁ…はぁ…ちょっとだけ、ドキドキしたかも…HPH」","W"
+			CASE 2
+				CALL HPH_PRINT,@"「ちゅ…♪ちゅ…HPHぷ、は…♪」","L"
+				CALL HPH_PRINT,@"「…ねー…%CALLNAME:MASTER%がどうしてもって言うなら、もう一回してもいいよー…？HPH」","L"
+				CALL HPH_PRINT,@"「あ…HPHちゅ…♪ちゅ…ぷ…んっ…HPH」","L"
+				PRINTFORMDW 素直じゃないリリカと、キスを交わした。
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「んーっ！？んっ…！ちゅ…！んんーっ！！」
+				PRINTFORMDW 抵抗するリリカを押さえつけながらキスをした。
+			CASE 1
+				PRINTFORML 「んっ！？ぷは…！」
+				PRINTFORML 「ちょっと、何すんのよ！！」
+				PRINTFORMDW リリカに思い切り叩かれた……
+			CASE 2
+				PRINTFORML 「ちゅ…い、いやぁー！あ…ちゅっ…んむぅー！」
+				PRINTFORMDW リリカは激しい抵抗を見せている。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;80,手を引く
+;デート出発後目的地に着くまでの間
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_SUCCESS_SCOM_K20_80
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 =0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_MESSAGE_MESSAGECHECK_SCOM_K20_80
+RETURN 0
+
+@M_KOJO_MESSAGE_SCOM_K20_80
+CALL M_KOJO_MESSAGE_SCOM_K20_80_1
+RETURN RESULT
+@M_KOJO_MESSAGE_SCOM_K20_80_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;怒り
+	IF CFLAG:318 == 0
+		PRINTFORML 「ちょっと！触んないでよ…！」
+		PRINTFORMDW リリカに手を振り払われた……
+	ELSE
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「うぇ～、%CALLNAME:MASTER%早い～」
+				PRINTFORML 「もっとゆっくり行こうよ～…」
+				PRINTFORMDW リリカは文句を言いつつも、駆け足で進む%CALLNAME:MASTER%についてきてくれた。
+			CASE 1
+				PRINTFORML 「えー、そんなに急ぐの～…？」
+				PRINTFORML 「じゃあ気持ち！ほんの気持ちだけ急ご！」
+				PRINTFORMDW リリカに合わせ、少しだけ歩みを早めた。
+			CASE 2
+				PRINTFORML 「…何か歩くの早くない！？」
+				PRINTFORML 「%CALLNAME:MASTER%待って…！こける、こける～！」
+				PRINTFORMDW 転びそうなリリカを気遣い、歩くペースを調節した。
+		ENDSELECT
+	ENDIF
+ENDIF
+RETURN 1

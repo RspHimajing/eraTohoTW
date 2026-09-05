@@ -1,0 +1,246 @@
+﻿;==================================================
+;弾幕勝負 
+;==================================================
+;
+@M_KOJO_MESSAGE_COM_K21_DANMAKU(ARGS, 相手残機)
+#DIM 相手残機
+;全体の流れ
+;①【戦闘前】→②ダイスロールとプレイヤー選択肢、ハンデをつけた場合は【ハンデ口上】→③対応スキルが発動した場合【スキル口上】→④被弾判定、キャラが被弾したなら【被弾口上】→
+;どちらかの残機が0になっていなければ②に戻る→⑤【戦闘後口上】
+
+;--------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------
+IF LOCAL
+SIF FLAG:口上色
+	TRYCALLFORM M_KOJO_COLOR_K{NO:TARGET}
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;戦闘前
+	HANDICAP_FIXED = 0
+	HANDICAP_RAND = 0
+	;ハンデをつけることができ、数値が大きいほどあなたが不利になる　数値が負ならあなたが有利に
+	;キャラの能力に関わらずクッソ強くしたり弱くしたりできる
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 1
+	;-------------------------------------------------
+	IF LOCAL:1 && ARGS == "戦闘前"
+		IF ALCOHOL_FACE(21) == "酔いどれ" || ALCOHOL_FACE(21) == "ぐでぐで"
+			PRINTFORML 「よ～し、いくわよぉ～！ふたりとも～！」
+			PRINTFORML 「わたしたちさんしまいのぉ、ゲリラライブだぁ～♪」
+			PRINTFORMDW メルランには何が見えているのだろう…？
+		ELSEIF TALENT:21:機嫌 == -1 || CFLAG:21:ブチギレ || MARK:21:反発刻印 >= 3
+			PRINTFORML 「私の演奏を聴いて、無事だった食料は無いわ」
+			PRINTFORMDW 冗談には聞こえない声色でそう言うと、メルランは弾幕を撃ってきた！
+		ELSE
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 「私の"躁"の音でハッピーになりましょう～♪」
+				CASE 1
+					;メルラン戦闘能力4以上
+					IF ABL:戦闘能力 >= 4
+						PRINTFORML 「パワーアップした私の演奏で、%CALLNAME:MASTER%をもっとハッピーにしてあげる！」
+					ELSE
+						PRINTFORML 「私の演奏で、%CALLNAME:MASTER%をハッピーにしてあげる！」
+					ENDIF
+				CASE 2
+					PRINTFORML 「私のソロライブ、たっぷり聴かせてあげるわ～♪」
+			ENDSELECT
+		ENDIF
+		RETURN 0
+	ENDIF
+	;-------------------------------------------------
+	;ハンデ
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARGS == "ハンデ"
+		;ハンデつけなかったら表示されないので無記入でよい
+		PRINTFORML 
+		RETURN 0
+	ENDIF
+	;-------------------------------------------------
+	;戦闘中TARGET被弾時口上
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 1
+	;-------------------------------------------------
+	IF LOCAL:1 && ARGS == "被弾"
+		IF 相手残機 == 2
+			IF ALCOHOL_FACE(21) == "酔いどれ" || ALCOHOL_FACE(21) == "ぐでぐで"
+				PRINTFORML 「わたしたちのえんそう、たっぷりきかせてあげるぅ～♪」
+				PRINTFORML 「がっそう『プリズムコンチェルト』！」
+				PRINTFORMDW 本来は三姉妹で行うスペルカードのようだが、メルランは一人でよくわからない動きをしている……
+			ELSEIF TALENT:21:機嫌 == -1 || CFLAG:21:ブチギレ || MARK:21:反発刻印 >= 3
+				PRINTFORML 「…これならどうかしら～？」
+				PRINTFORML 「冥管『ゴーストクリフォード』！」
+				PRINTFORMDW 大音量のメルランの演奏を聴いた%CALLNAME:MASTER%は、頭を強く揺さぶられるような錯覚に陥った！
+			ELSE
+				;あなたの戦闘能力4以上でスペルカード増加
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「%CALLNAME:MASTER%、いい感じね～？」
+					CASE 1
+						PRINTFORML 「良いわ良いわ～！%CALLNAME:MASTER%ノってるわ～♪」
+					CASE 2
+						PRINTFORML 「%CALLNAME:MASTER%やるわね～♪」
+				ENDSELECT
+				PRINTFORML 「よーし、私も～♪」
+				IF ABL:MASTER:戦闘能力 >= 4
+					PRINTFORMW 「%TEXTR("管霊『ヒノファンタズム』/冥管『ゴーストクリフォード』")%！」
+				ELSE
+					PRINTFORMW 「管霊『ヒノファンタズム』！」
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+	IF LOCAL:1 && ARGS == "被弾"
+		IF 相手残機 == 1
+			IF ALCOHOL_FACE(21) == "酔いどれ" || ALCOHOL_FACE(21) == "ぐでぐで"
+				PRINTFORML 「やるじゃない、%CALLNAME:MASTER%～！」
+				PRINTFORML 「でも、これでヒナーレよ～♪　だいがっそう『れいしゃコンチェルトグロッソ』～！」
+				PRINTFORMDW 先程と同じく、メルランは一人で出鱈目な動きをしている……
+			ELSEIF TALENT:21:機嫌 == -1 || CFLAG:21:ブチギレ || MARK:21:反発刻印 >= 3
+				PRINTFORML 「痛～い…！もう～！こんなのハッピーじゃない～！」
+				PRINTFORML 「騒符『ソウルゴーハッピー』！」
+				PRINTFORMDW 意識が飛びそうになる演奏の中、%CALLNAME:MASTER%は何とか攻撃を続けた！
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「%CALLNAME:MASTER%ハッピー？私はすっごくハッピー♪」
+					CASE 1
+						PRINTFORML 「まだまだー！もっとも～っと盛り上げていこ～♪」
+					CASE 2
+						PRINTFORML 「%CALLNAME:MASTER%すごいわ～♪私も頑張らなきゃ！」
+				ENDSELECT
+				PRINTFORML 「さあ、フィナーレよ～！」
+				PRINTFORMW 「騒符『メルラン・ハッピーライブ』！！」
+			ENDIF
+		ENDIF
+	ENDIF
+	IF LOCAL:1 && ARGS == "被弾"
+		IF 相手残機 == 0
+			IF ALCOHOL_FACE(21) == "酔いどれ" || ALCOHOL_FACE(21) == "ぐでぐで"
+				PRINTFORML 「きゅ～……」
+				PRINTFORMDW 酔いが回ったのか、メルランは倒れてしまった……
+			ELSEIF TALENT:21:機嫌 == -1 || CFLAG:21:ブチギレ || MARK:21:反発刻印 >= 3
+				PRINTFORML 「うぅ～…アンハッピぃ～…！」
+				PRINTFORMDW メルランの演奏が止まり、気分が落ち着いてきた……
+			ELSE
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORMW 「あ～ん、負けちゃった～」
+					CASE 1
+						PRINTFORMW 「弾幕勝負にアンコールは無いのねー…」
+				ENDSELECT
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+	;-------------------------------------------------
+	;戦闘中
+	;TARGETの【残忍酷薄】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARGS == "残忍酷薄"
+		
+	ENDIF
+	;-------------------------------------------------
+	;戦闘中
+	;TARGETの【乾坤一擲】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARGS == "乾坤一擲"
+		
+	ENDIF
+	;-------------------------------------------------
+	;戦闘中
+	;TARGETの【怪力乱神】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && ARGS == "怪力乱神"
+		IF ALCOHOL_FACE(21) == "酔いどれ" || ALCOHOL_FACE(21) == "ぐでぐで"
+			PRINTFORML 「うお～！パワーアップだぁ～！…♪～♪～」
+			PRINTFORMDW メルランは自分の演奏で能力を強化し、弾幕を防いだ！ちょっとずるい気がする！
+		ELSEIF TALENT:21:機嫌 == -1 || CFLAG:21:ブチギレ || MARK:21:反発刻印 >= 3
+			PRINTFORML 「…っ！……♪～～！！」
+			PRINTFORMDW 思わず耳を塞いでしまう程に凄まじい音圧の音色がトランペットから放たれ、弾幕をかき消した！
+		ELSE
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「私のハッピーサウンドは、こんな事も出来るのよ～！…♪～♪～」
+					PRINTFORMDW メルランは自分の演奏で能力を強化し、弾幕を防いだ！ちょっとずるい気がする！
+				CASE 1
+					PRINTFORML 「%CALLNAME:MASTER%、耳塞いでてね～？」
+					PRINTFORML 「すぅ…♪～～！！」
+					PRINTFORMDW 思わず耳を塞いでしまう程に凄まじい音圧の音色がトランペットから放たれ、弾幕をかき消した！
+			ENDSELECT
+		ENDIF
+	ENDIF
+	
+	;-------------------------------------------------
+	;戦闘後
+	;記入チェック（=0, 非表示、1, 表示）
+	LOCAL:1 = 1
+	;-------------------------------------------------
+	IF LOCAL:1 && ARGS == "戦闘後" 
+		PRINTFORML 
+		;残り残機4が表示されうるのは【洽覧深識】持ちのみ
+		;残機が1以上ならあなたの負け、0の場合はあなたの勝利
+		;あなた勝利
+		IF 相手残機 == 0
+			IF ALCOHOL_FACE(21) == "酔いどれ" || ALCOHOL_FACE(21) == "ぐでぐで"
+				PRINTFORML 「う～ん…あたまがいたくてアンハッピぃ～……」
+				PRINTFORMDW すっかり目を回してしまったメルラン。彼女が落ち着くまでしばらく休憩した……
+			ELSEIF TALENT:21:機嫌 == -1 || CFLAG:21:ブチギレ || MARK:21:反発刻印 >= 3
+				PRINTFORML 「ん～…！まだまだハッピーじゃないわ！」
+				PRINTFORMDL メルランは再びトランペットを吹き始めた！
+				PRINTFORMDW 多少鬱憤が晴れたのか、表情が少しだけ和らいでいる気がする！
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「%CALLNAME:MASTER%、すっごく強いのね～」
+						PRINTFORML 「次こそ勝てるように、私ももっと練習しなくちゃ！」
+						PRINTFORMDW 負けても落ち込む様子を見せず、メルランはラッパを吹き始めた！
+					CASE 1
+						PRINTFORML 「ふ～……%CALLNAME:MASTER%、私のソロライブはどうだった？」
+						PRINTFORMDW 素直な感想を述べると、メルランは太陽のように眩しい笑顔を向けてきた。
+					CASE 2
+						PRINTFORML 「次は姉さん達と一緒に勝負したいわね～…なんて♪」
+						PRINTFORMDW 流石に三姉妹全員と戦うのは厳しいかもしれない……
+				ENDSELECT
+			ENDIF
+		;メルラン勝利
+		ELSE
+			IF ALCOHOL_FACE(21) == "酔いどれ" || ALCOHOL_FACE(21) == "ぐでぐで"
+				PRINTFORML 「…あれ？ルナサねえさ～ん？リリカ～？」
+				PRINTFORML 「あれ～？さっきまでいたのに…どこいったの～？」
+				PRINTFORMDW 少し酔いが醒めたのか、メルランの幻覚（？）は消えたようだ……
+			ELSEIF TALENT:21:機嫌 == -1 || CFLAG:21:ブチギレ || MARK:21:反発刻印 >= 3
+				PRINTFORML 「…%CALLNAME:MASTER%、なんで泣いてるの？」
+				PRINTFORML 「私の演奏で、ハッピーになってる筈なのに…」
+				PRINTFORMDW 今のメルランとは、意思の疎通が出来ないようだ……
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORML 「%CALLNAME:MASTER%、どんな時もハッピーの魂を忘れちゃいけないわ♪」
+					CASE 1
+						PRINTFORML 「%CALLNAME:MASTER%、そんなに落ち込まないで！」
+						PRINTFORML 「さあ、私の演奏を聴いてハッピーになろう～♪」
+					CASE 2
+						PRINTFORML 「次はきっと勝てるわ！頑張って～♪」
+				ENDSELECT
+				PRINTFORMDW 勝負に負けてしまったが、メルランに励まされて%CALLNAME:MASTER%は笑顔になった！
+			ENDIF
+		ENDIF
+	ENDIF
+RESETCOLOR
+RETURN 1
+
