@@ -4019,6 +4019,89 @@ CASE "依頼報告不要"
 	RETURN 0
 ENDSELECT
 
+;==================================================
+;依頼口上・固有依頼102：
+
+;"依頼名"部分に依頼名を入れて下さい
+;==================================================
+@M_KOJO_別人版_IRAI_白玉楼の大掃除_K23(ROLE, SCENE, CLIENT_ID)
+#DIMS ROLE     ;キャラの立場、依頼者かそうでないか
+#DIMS SCENE    ;セリフの表示されるタイミング
+#DIM  CLIENT_ID;依頼者IDだけ抜き出したもの
+;--------------------------------------------------
+;RETURN 0 の部分は共通の口上が表示されます
+;依頼ごとの口上を表示する部分は RETURN 0 を RETURN 1 にしてください
+;--------------------------------------------------
+SELECTCASE SCENE
+CASE "依頼提示時"
+	IF TALENT:[[妖夢]]:恋慕
+		PRINTFORML 「あの、%CALLNAME:MASTER%さんにしかお願いできなくて……」
+	ELSE
+		PRINTFORML 「%CALLNAME:MASTER%さんにこんなこと頼むのも気が引けるのですが……」
+	ENDIF
+	PRINTFORMW 「白玉楼の庭のお掃除を手伝っていただけないでしょうか……？」
+	PRINTL 
+	PRINTFORML 「普段から掃除はしているのですが、なにぶん、庭が広大なものでして……」
+	PRINTFORML 「無理にとは申しません。それに、報酬もお渡しいたします」
+	PRINTW
+	RETURN 1
+CASE "依頼非受託時"
+	IF TALENT:[[妖夢]]:恋慕
+		PRINTFORML 「いきなりではご都合も付きませんよね……申し訳ありませんでした」
+	ELSE
+		PRINTFORML 「そうですか……いきなり頼まれても困りますよね」
+	ENDIF
+	RETURN 1
+CASE "依頼受託時"
+	IF TALENT:[[妖夢]]:恋慕
+		PRINTFORML 「ありがとうございます！　やっぱり、%CALLNAME:MASTER%さんに頼んでよかったです！」
+	ELSE
+		PRINTFORML 「受けていただけますか？　ありがとうございます！」
+	ENDIF
+	RETURN 1
+CASE "依頼確認時"
+	IF TALENT:[[妖夢]]:恋慕
+		PRINTFORML 「確認は大事ですよね。私も買い出しの際には気を付けています」
+	ELSE
+		PRINTFORML 「確認ですか？　有耶無耶なままではいけませんからね」
+	ENDIF
+	RETURN 1
+CASE "依頼破棄時"
+	IF TALENT:[[妖夢]]:恋慕
+		PRINTFORML 「もしやご予定に余裕が……？　でしたら遠慮なくそちらを優先されて下さい」
+	ELSE
+		PRINTFORML 「ご都合が付きませんでしたか……いえ、気になさらないで下さい」
+	ENDIF
+	CFLAG:[[妖夢]]:1551 = DAY
+	CFLAG:[[妖夢]]:1550 = 0
+	RETURN 1
+CASE "依頼実行直前"
+	RETURN 0
+CASE "依頼実行直後"
+	RETURN 0
+CASE "成功報告時"
+;報酬：
+	IF TALENT:[[妖夢]]:恋慕
+		PRINTFORML 「本当に助かりました！　やっぱり、%CALLNAME:MASTER%さんは頼りになります……///」
+	ELSE
+		PRINTFORML 「ありがとうございました！　おかげで、幽々子さまに叱られずにすみそうです」
+	ENDIF
+	RETURN 1
+CASE "失敗報告時"
+	PRINTFORML 「%CALLNAME:MASTER%さん、ご依頼した件なんですけど……」
+	IF TALENT:[[妖夢]]:恋慕
+		PRINTFORML 「ぇ……そ、そうでしたか。次はその旨をご一報いただければと……」
+	ELSE
+		PRINTFORML 「え、忘れてたって……そこはいい加減にするべきじゃないと思います」
+	ENDIF
+	CFLAG:[[妖夢]]:1551 = DAY
+	CFLAG:[[妖夢]]:1550 = 0
+	RETURN 1
+CASE "依頼報告不要"
+	
+	RETURN 0
+ENDSELECT
+
 [SKIPSTART]
 ;＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
 ;依頼口上テンプレのテンプレ
