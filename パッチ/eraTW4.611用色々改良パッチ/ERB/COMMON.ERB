@@ -1,11 +1,11 @@
-;�֐��u����
+﻿;関数置き場
 ;-------------------------------------------------
-;�A�C�e���̔���@ITEMSTOCK
-;�߂�l1 �A�C�e�������݂��Ȃ�
-;�߂�l2 ����
-;�߂�l3 ����������Ȃ�
-;�߂�l4 �����𖞂����Ă��Ȃ�
-;�߂�l5 ���ł�99�������Ă���
+;アイテム販売状況@ITEMSTOCK
+;戻り値1 アイテムが存在しない
+;戻り値2 売切
+;戻り値3 お金が足りない
+;戻り値4 条件を満たしていない
+;戻り値5 すでに99個所持している
 ;-------------------------------------------------
 @ITEMSTOCK(ARG)
 #FUNCTION
@@ -22,14 +22,14 @@ SIF ITEM:ARG >= 99
 RETURNF 0
 
 ;-------------------------------------------------
-;�֐���:CHOICE
-;�T�@�v:�Q�`�S���֐�
-;���@��:ARGS:0�c������e
-;      :ARGS:1�`4�c�I�����̕�����(3,4�͏ȗ���)
-;�߂�l:���[�U���͌���(0�`3)
-;�I�������̖����A�V���v���ȑI�����쐬�֐�
-;����Ƃ��ł��g���邩������Ȃ�
-;�Ƃ肠����4���܂ŁB���₵�Ă���������
+;関数名:CHOICE
+;概　要:２～４択関数
+;引　数:ARGS:0…質問内容
+;      :ARGS:1～4…選択肢の文字列(3,4は省略可)
+;戻り値:ユーザ入力結果(0～3)
+;選択条件の無い、シンプルな選択肢作成関数
+;口上とかでも使えるかもしれない
+;とりあえず4択まで。増やしてもいいけど
 ;-------------------------------------------------
 @CHOICE(ARGS:0, ARGS:1, ARGS:2, ARGS:3, ARGS:4)
 PRINTSL ARGS:0
@@ -49,9 +49,9 @@ SELECTCASE RESULT
 ENDSELECT
 RETURN RESULT
 ;-------------------------------------------------
-;�I������\�������͌��ʂ�Ԃ��֐� �����𖞂����Ȃ��I�������O���[�\���ɂ��Ė����ɂ��邱�Ƃ��\
-;�����ɃZ���t�Ə���(0�Ŗ����A��0�ŗL��)���w��B�ő�6�܂�
-;�߂�l�͑I�������I�����̔ԍ�
+;選択肢を表示し入力結果を返す関数 条件を満たさない選択肢をグレー表示にして無効にすることが可能
+;引数にセリフと条件(0で無効、非0で有効)を指定。最大6個まで
+;戻り値は選択した選択肢の番号
 ;-------------------------------------------------
 @ASK_M(ARGS:0, ARG:0, ARGS:1, ARG:1, ARGS:2, ARG:2, ARGS:3, ARG:3, ARGS:4, ARG:4, ARGS:5, ARG:5, ARGS:6, ARG:6)
 CURRENTREDRAW
@@ -78,25 +78,25 @@ ENDIF
 REDRAW LOCAL:0
 RETURN RESULT
 ;-------------------------------------------------
-;�����ƃJ���X�}�ǂ���ł�������I�����̂��߂̊֐�
+;現金とカリスマどちらでも払える選択肢のための関数
 ;-------------------------------------------------
 @PAY_YEN_OR_CM(ARG,ARG:1)
-PRINTFORML [0] ��߂�
-PRINTFORML [1] \\{ARG}�����@�@�i���݂̏������F\\{MONEY}�j
-PRINTFORML [2] CM{ARG:1}�����@�i���݂̏����J���X�}�FCM{MONEY:2}�j
+PRINTFORML [0] やめる
+PRINTFORML [1] \\{ARG}払う　　（現在の所持金：\\{MONEY}）
+PRINTFORML [2] CM{ARG:1}払う　（現在の所持カリスマ：CM{MONEY:2}）
 $INPUT_LOOP
 INPUT
 SELECTCASE RESULT
 	CASE 0
 	CASE 1
 		IF MONEY < ARG
-			PRINTFORMW ����������܂���
+			PRINTFORMW お金が足りません
 			GOTO INPUT_LOOP
 		ENDIF
 		MONEY -= ARG
 	CASE 2
 		IF MONEY < ARG:2
-			PRINTFORMW �J���X�}������܂���
+			PRINTFORMW カリスマが足りません
 			GOTO INPUT_LOOP
 		ENDIF
 		MONEY -= ARG:2
@@ -105,38 +105,38 @@ SELECTCASE RESULT
 ENDSELECT
 RETURN RESULT
 ;-------------------------------------------------
-;�֐���:GET_REVISION
-;�T�@�v:�ėp�␳�l�擾�֐�
-;���@��:ARG:0�c�Q�Ƃ��鐔�l
-;�߂�l:�␳��̒l
-;���@�l:�����֐�
-;���鐔�l���A����l�ɑQ�߂��Ă������l�ɕϊ��������Ƃ���
-;�㏸�����������Ƃ����ɏ���ɒB����A�傫���Ƌt�ɂȂ��Ȃ�����܂ŋ߂Â��Ȃ�
+;関数名:GET_REVISION
+;概　要:汎用補正値取得関数
+;引　数:ARG:0…参照する数値
+;戻り値:補正後の値
+;備　考:式中関数
+;ある数値を、上限値に漸近していく数値に変換したいときに
+;上昇率が小さいとすぐに上限に達する、大きいと逆になかなか上限まで近づかない
 ;-------------------------------------------------
-@GET_REVISION(ARG:0, ���, �㏸��)
+@GET_REVISION(ARG:0, 上限, 上昇率)
 #FUNCTION
-#DIM ���
-#DIM �㏸��
-RETURNF ��� - �㏸�� * ��� / (�㏸�� + ARG:0)
+#DIM 上限
+#DIM 上昇率
+RETURNF 上限 - 上昇率 * 上限 / (上昇率 + ARG:0)
 
-;eg 10000,2000,20000����2000-2000*20000/30000
+;eg 10000,2000,20000だと2000-2000*20000/30000
 
-@GET_REVISION2(ARG:0, ���, �㏸��)
+@GET_REVISION2(ARG:0, 上限, 上昇率)
 #FUNCTION
-#DIM ���
-#DIM �㏸��
-RETURNF ��� * (ARG:0 + 1) / (�㏸�� + ARG:0 + 1)
+#DIM 上限
+#DIM 上昇率
+RETURNF 上限 * (ARG:0 + 1) / (上昇率 + ARG:0 + 1)
 
 ;eg 5000*1001/1201
 
 ;-------------------------------------------------
-;�֐���:PRINT_BASE
-;�T�@�v:�ėp�␳�l�擾�֐�
-;���@��:ARGS �o�[�̖��O
-;		ARG:0�c�Q�Ƃ���L�����ԍ�
-;       ARG:1�c�x�[�X�̔ԍ�
-;       ARG:2�c�o�[�̒���
-;BAR��\�����������Ƃ���
+;関数名:PRINT_BASE
+;概　要:汎用補正値取得関数
+;引　数:ARGS バーの名前
+;		ARG:0…参照するキャラ番号
+;       ARG:1…ベースの番号
+;       ARG:2…バーの長さ
+;BARを表示させたいときに
 ;-------------------------------------------------
 @PRINT_BASE(ARGS,ARG:0,ARG:1,ARG:2)
 PRINTFORM %ARGS,%
@@ -144,9 +144,9 @@ BAR BASE:ARG:(ARG:1),MAXBASE:ARG:(ARG:1),ARG:2
 PRINTFORML ({BASE:ARG:(ARG:1)}/{MAXBASE:ARG:(ARG:1)})
 
 ;FileName_COMMON.ERB ------------------------------- Rev1.00
-;�������胉�C���\���֐�
+;文字入りライン表示関数
 ;CALL		USER
-;ARG		ARGS:�\�����C����, ARG:0 line_to_"-", ARG:1 ���C����
+;ARG		ARGS:表示ライン名, ARG:0 line_to_"-", ARG:1 ライン長
 ;RETURN		VOID
 ;COMMENT	
 ;-----------------------------------------------------------
@@ -158,9 +158,9 @@ MINUS = -
 LOCAL = ARG:1
 
 IF ARGS =="Info"
-	SIF TFLAG:Info�\����
+	SIF TFLAG:Info表示中
 		RETURN
-	TFLAG:Info�\���� = 1
+	TFLAG:Info表示中 = 1
 ENDIF
 SIF !ARG:1
 	LOCAL = 150
@@ -170,68 +170,68 @@ ELSE
 	PRINTSINGLEFORMS "== %ARGS% " + "%(EQUAL * 150)%"
 ENDIF
 ;-------------------------------------------------
-;�Ⓒ���ȂǁA�`�Ƃa�Ƃc�Ɓc�݂����Ȋ����Łu�Ɓv�łȂ��ŗ񋓂��邽�߂̊֐�
-;�����ɕ\�����镶����Ə���(0�Ŗ����A��0�ŗL��)���w��B�ő�5�܂�
+;絶頂時など、ＡとＢとＤと…みたいな感じで「と」でつないで列挙するための関数
+;引数に表示する文字列と条件(0で無効、非0で有効)を指定。最大5個まで
 ;-------------------------------------------------
-@PRINT_EMUNERATE(�\��:1,����:1,�\��:2,����:2,�\��:3,����:3,�\��:4,����:4,�\��:5,����:5)
-#DIMS �\��,6
-#DIM ����,6
+@PRINT_EMUNERATE(表示:1,条件:1,表示:2,条件:2,表示:3,条件:3,表示:4,条件:4,表示:5,条件:5)
+#DIMS 表示,6
+#DIM 条件,6
 
-SIF ����:1
-	PRINTFORM %�\��:1%
-SIF ����:1 && (����:2 || ����:3 || ����:4 || ����:5)
-	PRINT ��
-SIF ����:2
-	PRINTFORM %�\��:2%
-SIF ����:2 && (����:3 || ����:4 || ����:5)
-	PRINT ��
-SIF ����:3
-	PRINTFORM %�\��:3%
-SIF ����:3 && (����:4 || ����:5)
-	PRINT ��
-SIF ����:4
-	PRINTFORM %�\��:4%
-SIF ����:4 && ����:5
-	PRINT ��
-SIF ����:5
-	PRINTFORM %�\��:5%
+SIF 条件:1
+	PRINTFORM %表示:1%
+SIF 条件:1 && (条件:2 || 条件:3 || 条件:4 || 条件:5)
+	PRINT と
+SIF 条件:2
+	PRINTFORM %表示:2%
+SIF 条件:2 && (条件:3 || 条件:4 || 条件:5)
+	PRINT と
+SIF 条件:3
+	PRINTFORM %表示:3%
+SIF 条件:3 && (条件:4 || 条件:5)
+	PRINT と
+SIF 条件:4
+	PRINTFORM %表示:4%
+SIF 条件:4 && 条件:5
+	PRINT と
+SIF 条件:5
+	PRINTFORM %表示:5%
 ;-------------------------------------------------
-;�����Ń��C�h���痬�p�����Ă��������܂����B���ӁB
-;�P��1/�P��2/�c/�P��n �̏����ŏ����ꂽARGS:0�`�̒P��̂ǂꂩ�𓙊m���ŕԂ�
-;(ARGS����������̂͊֐��Ȃǂ��˂����܂�邱�Ƃ�z�肵�Ă��邽��)
-;�Q�͉����o�͂��Ȃ��I���Ƃ���
-;�I�����̐���100�܂Ŋg���ARESULT�ޔ������ǉ�
-;���I���������m���Ȃ�FOR-NEXT�g��Ȃ��Ă悢�Ǝv�����̂�RAND�ōς܂���
+;悪魔でメイドから流用させていただきました。多謝。
+;単語1/単語2/…/単語n の書式で書かれたARGS:0～の単語のどれかを等確率で返す
+;(ARGSが複数あるのは関数などが突っ込まれることを想定しているため)
+;＿は何も出力しない選択とする
+;選択肢の数を100まで拡張、RESULT退避処理追加
+;抽選処理が等確率ならFOR-NEXT使わなくてよいと思ったのでRANDで済ませる
 ;-------------------------------------------------
 @TEXTR(ARGS, ARGS:1, ARGS:2, ARGS:3, ARGS:4, ARGS:5, ARGS:6)
 #FUNCTIONS
-#DIM  L_RESULT               ;RESULT�ޔ�p
-#DIMS DYNAMIC CHOICES        ;����
-#DIMS DYNAMIC STR_ARRAY, 100 ;�I�����i�[�p�̈ꎞ�ϐ�
-;�܂���ɂ܂Ƃ߂�
+#DIM  L_RESULT               ;RESULT退避用
+#DIMS DYNAMIC CHOICES        ;結果
+#DIMS DYNAMIC STR_ARRAY, 100 ;選択肢格納用の一時変数
+;まず一つにまとめる
 ARGS = %ARGS%\/%ARGS:1%\/%ARGS:2%\/%ARGS:3%\/%ARGS:4%\/%ARGS:5%\/%ARGS:6%
-;�s�v��"/"�������
-;���ARGS�������//����������o���Ĕ���̎ז��ɂȂ�̂�
-;1.//�͒u���ō��
-;2.�Ŗ�����/�Ȃ���iSPLIT��RAND�����̂܂܎g���s����j
+;不要な"/"を削る作業
+;空のARGSがあると//がたくさん出来て判定の邪魔になるので
+;1.//は置換で削る
+;2.最末尾が/なら削る（SPLITとRANDをそのまま使う都合上）
 ARGS '= REPLACE(ARGS, "\/+", "/")
 SIF CHARATU(ARGS, STRLENSU(ARGS) - 1) == "/"
 	ARGS '= SUBSTRINGU(ARGS, 0, STRLENSU(ARGS) - 1)
 SPLIT ARGS, "/", STR_ARRAY
 CHOICES '= STR_ARRAY:(RAND:RESULT)
-SIF CHOICES == "�Q"
+SIF CHOICES == "＿"
 	CHOICES = 
 RESULT = L_RESULT
 RETURNF CHOICES
 ;-------------------------------------------------
-;���ǔ���֐�@ONCE
-;�����Ŏg�p����֐��ł�
-;ARGS�̓C�x���g�ԍ��AARG�͐^���Ə��񔻒���X�V���Ȃ��AARG:1�̓L�����o�^�ԍ��i�ȗ������TARGET,-1�Ȃ�MASTER�j
-;{�C�x���g�ԍ�}/�@�Ƃ����������CSTR:1�ɂԂ�����ł����܂�
+;未読判定関数@ONCE
+;式中で使用する関数です
+;ARGSはイベント番号、ARGは真だと初回判定を更新しない、ARG:1はキャラ登録番号（省略するとTARGET,-1ならMASTER）
+;{イベント番号}/　という文字列をCSTR:1にぶっこんでいきます
 ;-------------------------------------------------
 @ONCE(ARGS,ARG, ARG:1)
 #FUNCTION
-;ARG:2�̕ϊ�
+;ARG:2の変換
 ARG:1 = ARG:1 ? ARG:1 # TARGET
 ARG:1 = ARG:1 == -1 ? MASTER # ARG:1
 
@@ -244,12 +244,12 @@ IF STRCOUNT(CSTR:(ARG:1):1,LOCALS)
 ELSEIF ARG
 	RETURNF 1
 ENDIF
-;���񔻒�X�V
+;初回判定更新
 CSTR:(ARG:1):1 = %CSTR:(ARG:1):1%%ARGS%/
 RETURNF 1
 
 ;FileName_COMMON.ERB ------------------------------- Rev1.00
-;�t���O���Z�b�g����
+;フラグリセット処理
 ;CALL		SYSTEM
 ;ARG		VOID
 ;RETURN		VOID
@@ -261,14 +261,14 @@ FOR LOCAL,0,CHARANUM
 NEXT
 
 ;-------------------------------------------------
-;���ǔ���֐�@FIRSTTIME
-;�����Ŏg�p����֐��ł��B
-;ARGS�̓C�x���g�ԍ��AARG�͐^���Ə��񔻒���X�V���Ȃ��AARG:1�̓L�����o�^�ԍ��i�ȗ������TARGET,-1�Ȃ�MASTER�j
-;{�C�x���g�ԍ�}/�@�Ƃ����������CSTR:0�ɂԂ�����ł����܂�
+;未読判定関数@FIRSTTIME
+;式中で使用する関数です。
+;ARGSはイベント番号、ARGは真だと初回判定を更新しない、ARG:1はキャラ登録番号（省略するとTARGET,-1ならMASTER）
+;{イベント番号}/　という文字列をCSTR:0にぶっこんでいきます
 ;-------------------------------------------------
 @FIRSTTIME(ARGS,ARG, ARG:1)
 #FUNCTION
-;ARG:1�̕ϊ�
+;ARG:1の変換
 ARG:1 = ARG:1 ? ARG:1 # TARGET
 ARG:1 = ARG:1 == -1 ? MASTER # ARG:1
 SIF CSTR:(ARG:1):0 == ""
@@ -280,27 +280,27 @@ IF STRCOUNT(CSTR:(ARG:1):0,LOCALS)
 ELSEIF ARG
 	RETURNF 1
 ENDIF
-;���񔻒�X�V
+;初回判定更新
 CSTR:(ARG:1):0 = %CSTR:(ARG:1):0%%ARGS%/
 RETURNF 1
 
 ;-------------------------------------------------
-;�֐���:EXP_UP
-;�T�@�v:�o���l�ϓ��`�F�b�N
-;���@��:ARG:0�c�Q�Ƃ���EXP
-;       ARG:1�c�Q�Ƃ���L�����ԍ�
+;関数名:EXP_UP
+;概　要:経験値変動チェック
+;引　数:ARG:0…参照するEXP
+;       ARG:1…参照するキャラ番号
 ;-------------------------------------------------
 @EXP_UP(ARG,ARG:1)
 #FUNCTION
 RETURNF EXP:(ARG:1):ARG - TCVAR:(ARG:1):(400 + ARG)
 
 ;-------------------------------------------------
-;�֐���:INVAGINA
-;�T�@�v:V�ɉ��������Ă���̂���Ԃ�
-;���@��:ARG:0�c�Q�Ƃ���L�����ԍ�
-;�߂�l:0�Ȃ�
-;�߂�l:1 �y�j�X
-;�߂�l:2 �o�C�u
+;関数名:INVAGINA
+;概　要:Vに何が入っているのかを返す
+;引　数:ARG:0…参照するキャラ番号
+;戻り値:0なし
+;戻り値:1 ペニス
+;戻り値:2 バイブ
 ;-------------------------------------------------
 @INVAGINA(ARG)
 #FUNCTION
@@ -310,34 +310,34 @@ IF TEQUIP:ARG:50
 	ELSE
 		RETURNF 3
 	ENDIF
-ELSEIF TEQUIP:ARG:�o�C�u
+ELSEIF TEQUIP:ARG:バイブ
 	RETURNF 2
 ENDIF
 ;-------------------------------------------------
-;�֐���:INANAL
-;�T�@�v:A�ɉ��������Ă���̂���Ԃ�
-;���@��:ARG:0�c�Q�Ƃ���L�����ԍ�
-;�߂�l:0�Ȃ�
-;�߂�l:1 �y�j�X
-;�߂�l:2 �A�i���o�C�u
-;�߂�l:3 �A�i���r�[�Y
+;関数名:INANAL
+;概　要:Aに何が入っているのかを返す
+;引　数:ARG:0…参照するキャラ番号
+;戻り値:0なし
+;戻り値:1 ペニス
+;戻り値:2 アナルバイブ
+;戻り値:3 アナルビーズ
 ;-------------------------------------------------
 @INANAL(ARG)
 #FUNCTION
 IF TEQUIP:ARG:51
 	RETURNF 1
-ELSEIF TEQUIP:ARG:�A�i���o�C�u
+ELSEIF TEQUIP:ARG:アナルバイブ
 	RETURNF 2
-ELSEIF TEQUIP:ARG:�A�i���r�[�Y
+ELSEIF TEQUIP:ARG:アナルビーズ
 	RETURNF 3
 ENDIF
 ;-------------------------------------------------
-;�֐���:HETEROSEX
-;ARG��ARG:1�̐��ʂ��������ǂ�����Ԃ��ق�Ƃ�HOMOSEX�����ǌꊴ�������̂�
-;������������̂͏��A�����Ȃ����̂�j�Ƃ���
-;�߂�l0=�ِ�
-;�߂�l1=����(���Y)
-;�߂�l2=����(�Q�C)
+;関数名:HETEROSEX
+;ARGとARG:1の性別が同じかどうかを返すほんとはHOMOSEXだけど語感が悪いので
+;女性器を持つものは女、持たないものを男とする
+;戻り値0=異性
+;戻り値1=同性(レズ)
+;戻り値2=同性(ゲイ)
 ;-------------------------------------------------
 @HETEROSEX(ARG,ARG:1)
 #FUNCTION
@@ -352,20 +352,20 @@ ELSE
 ENDIF
 
 ;-------------------------------------------------
-;�֐���:GET_TARGETNUM
-;��������TARGET�̐���Ԃ�
-;�����p�~����FOR-NEXT��r�����č�����
+;関数名:GET_TARGETNUM
+;同室中のTARGETの数を返す
+;引数廃止してFOR-NEXTを排除して高速化
 ;-------------------------------------------------
 @GET_TARGETNUM()
 #FUNCTION
 RETURNF MAX(0, FINDELEMENT(TARGET, 0) - 1)
 ;-------------------------------------------------
-;�֐���:IN_ROOM_MEMBER
-;�����̒��œ���v�f�ł̍Œ�E�ō������L�������擾
-;ARGS MAX��MIN����I��
-;ARG �����̔ԍ�
-;ARGS:1 �ΏۂƂȂ�ϐ��̖��O
-;ARG:1 �ϐ��̔ԍ�
+;関数名:IN_ROOM_MEMBER
+;部屋の中で特定要素での最低・最高を持つキャラを取得
+;ARGS MAXかMINかを選択
+;ARG 部屋の番号
+;ARGS:1 対象となる変数の名前
+;ARG:1 変数の番号
 ;-------------------------------------------------
 @IN_ROOM_MEMBER, ARGS, ARG, ARGS:1, ARG:1
 #FUNCTION
@@ -373,7 +373,7 @@ VARSET LOCAL, 0
 SELECTCASE ARGS:1
 	CASE "CFLAG"
 		FOR LOCAL, 1, CHARANUM
-			SIF CFLAG:LOCAL:���݈ʒu != ARG
+			SIF CFLAG:LOCAL:現在位置 != ARG
 				CONTINUE
 			IF LOCAL:3++ == 0
 				LOCAL:1 = CFLAG:LOCAL:(ARG:1)
@@ -392,7 +392,7 @@ SELECTCASE ARGS:1
 		RETURNF LOCAL:2
 	CASE "TCVAR"
 		FOR LOCAL, 1, CHARANUM
-			SIF CFLAG:LOCAL:���݈ʒu != ARG
+			SIF CFLAG:LOCAL:現在位置 != ARG
 				CONTINUE
 			IF LOCAL:3++ == 0
 				LOCAL:1 = TCVAR:LOCAL:(ARG:1)
@@ -411,7 +411,7 @@ SELECTCASE ARGS:1
 		RETURNF LOCAL:2
 	CASE "ABL"
 		FOR LOCAL, 1, CHARANUM
-			SIF CFLAG:LOCAL:���݈ʒu != ARG
+			SIF CFLAG:LOCAL:現在位置 != ARG
 				CONTINUE
 			IF LOCAL:3++ == 0
 				LOCAL:1 = ABL:LOCAL:(ARG:1)
@@ -430,7 +430,7 @@ SELECTCASE ARGS:1
 		RETURNF LOCAL:2
 	CASE "TALENT"
 		FOR LOCAL, 1, CHARANUM
-			SIF CFLAG:LOCAL:���݈ʒu != ARG
+			SIF CFLAG:LOCAL:現在位置 != ARG
 				CONTINUE
 			IF LOCAL:3++ == 0
 				LOCAL:1 = TALENT:LOCAL:(ARG:1)
@@ -449,83 +449,83 @@ SELECTCASE ARGS:1
 		RETURNF LOCAL:2
 ENDSELECT
 ;FileName_COMMON.ERB ------------------------------- Rev1.00
-;TARGET�Đݒ�֐�
+;TARGET再設定関数
 ;CALL		USER
 ;ARG		VOID
 ;RETURN		VOID
 ;COMMENT	
 ;-----------------------------------------------------------
 ;
-;���X�g�֐��ƃ\�[�g�֐����ł����̂ł��Ȃ�ȈՉ��ł�������
+;リスト関数とソート関数ができたのでかなり簡易化できたかな
 @TARGETSET_CHACK(OP)
-#DIMS OP         ;SHOW_STATUS�͓����X�V�����ƃ}�Y�C�̂ŃX�L�b�v����p
-#DIM  TARGET_CNT ;�^�[�Q�b�g�̐�
-#DIM  L_ID       ;REF�΍�A�n������
-#DIM  SWAP_ID    ;���݂�TARGET�w�菈���p�̈ꎞ�ϐ�
-;���ӂӒ���TARGET�𓦂����i����o�Ƃ��ŃY�����Ⴄ�̂Łj
-SIF !TFLAG:���݂�TARGET && (CFLAG:TARGET:���ӂ� || CFLAG:MASTER:������)
-	TFLAG:���݂�TARGET = TARGET
+#DIMS OP         ;SHOW_STATUSは同室更新入れるとマズイのでスキップする用
+#DIM  TARGET_CNT ;ターゲットの数
+#DIM  L_ID       ;REF対策、渡すだけ
+#DIM  SWAP_ID    ;現在のTARGET指定処理用の一時変数
+;うふふ中はTARGETを逃がす（情事発覚とかでズレちゃうので）
+SIF !TFLAG:現在のTARGET && (CFLAG:TARGET:うふふ || CFLAG:MASTER:お招き)
+	TFLAG:現在のTARGET = TARGET
 
-CALL MAKE_CHARA_LIST("TARGET���X�g", L_ID, TARGET, TARGET_CNT)
+CALL MAKE_CHARA_LIST("TARGETリスト", L_ID, TARGET, TARGET_CNT)
 SIF !TARGET_CNT
 	RETURN
-CALL SORT_LIST("�D���~��", TARGET, TARGET_CNT)
+CALL SORT_LIST("好感降順", TARGET, TARGET_CNT)
 
 LOCAL:1 = TARGET
-IF TFLAG:���݂�TARGET > 0
-	LOCAL:1 = FINDELEMENT(TARGET, TFLAG:���݂�TARGET)
+IF TFLAG:現在のTARGET > 0
+	LOCAL:1 = FINDELEMENT(TARGET, TFLAG:現在のTARGET)
 	IF LOCAL:1 == -1
 		LOCAL:1 = 0
-		TFLAG:���݂�TARGET = 0
+		TFLAG:現在のTARGET = 0
 	ENDIF
 	LOCAL:1 = TARGET:(LOCAL:1)
 ENDIF
 ARRAYSHIFT TARGET, 1, LOCAL:1
 
-SIF STRCOUNT(OP, "�u�����X�V�����v")
+SIF STRCOUNT(OP, "「同室更新無し」")
 	RETURN
 
-;�����m�F�̓��X�g���ł���Ă���̂ł����ł͕K�v�Ȃ�
+;同室確認はリスト側でやっているのでここでは必要ない
 FOR LOCAL, 1, 1 + TARGET_CNT
-	CFLAG:(TARGET:LOCAL):���� = 1
+	CFLAG:(TARGET:LOCAL):同室 = 1
 NEXT
 
 
 
 
 ;FileName_COMMON.ERB ------------------------------- Rev1.00
-;�f�[�g�����i�s
+;デート道中進行
 ;CALL		USER
-;ARG		�i�߂鎞�ԁi10���P�ʁj
+;ARG		進める時間（10分単位）
 ;RETURN		VOID
 ;COMMENT	
 ;-----------------------------------------------------------
 @DATE_GOES_ON(ARG)
-IF (CFLAG:MASTER:���݈ʒu % 100) % 10 && !AT_HOME(MASTER) && CFLAG:MASTER:���݈ʒu != OMANEKIBEYA()
-	IF (CFLAG:MASTER:���݈ʒu % 100 % 10) - ARG < 0
-		LOCAL:1 = CFLAG:MASTER:���݈ʒu - (CFLAG:MASTER:���݈ʒu % 100 % 10)
+IF (CFLAG:MASTER:現在位置 % 100) % 10 && !AT_HOME(MASTER) && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
+	IF (CFLAG:MASTER:現在位置 % 100 % 10) - ARG < 0
+		LOCAL:1 = CFLAG:MASTER:現在位置 - (CFLAG:MASTER:現在位置 % 100 % 10)
 	ELSE
-		LOCAL:1 = CFLAG:���݈ʒu - ARG
+		LOCAL:1 = CFLAG:現在位置 - ARG
 	ENDIF
 	FOR LOCAL,0,CHARANUM
-		SIF CHK_DATENOW(CFLAG:LOCAL:�f�[�g��)
-			CFLAG:LOCAL:���݈ʒu = LOCAL:1
+		SIF CHK_DATENOW(CFLAG:LOCAL:デート中)
+			CFLAG:LOCAL:現在位置 = LOCAL:1
 	NEXT
 ENDIF
 ;====================================================
-@���Z�␳(ARG)
+@性技補正(ARG)
 #FUNCTION
 RETURNF 1 + (ABL:PLAYER:ARG - 2) / 10
 ;====================================================
 
 ;-------------------------------------------------
-;�֐���:RECOVER
-;�T�@�v:BASE�񕜏���
-;���@��:ARGS
-;		ARG:0�c�Q�Ƃ���L�����ԍ�
-;		ARG:1�c�񕜗�
-;       ARGS�c�x�[�X
-;		ARGS:1	�\���t��
+;関数名:RECOVER
+;概　要:BASE回復処理
+;引　数:ARGS
+;		ARG:0…参照するキャラ番号
+;		ARG:1…回復量
+;       ARGS…ベース
+;		ARGS:1	表示付き
 ;-------------------------------------------------
 @RECOVER(ARG,ARG:1,ARGS,ARGS:1)
 #DIM  BASE_ID
@@ -533,51 +533,51 @@ BASE_ID = FINDELEMENT(BASENAME, ARGS)
 BASE:ARG:(ARGS) = LIMIT(BASE:ARG:(ARGS) + ARG:1, 0, MAXBASE:ARG:(ARGS))
 SIF ARG:1 > 0 && ARG:1 < 100
 	RETURN
-IF ARGS != "" && CFLAG:ARG:���݈ʒu == CFLAG:MASTER:���݈ʒu
+IF ARGS != "" && CFLAG:ARG:現在位置 == CFLAG:MASTER:現在位置
 	IF ARG:1 > 0
-		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%�{{ARG:1} �i%CALLNAME:ARG%�j(%ARGS:1%)",C_GREEN,1)
+		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%＋{ARG:1} （%CALLNAME:ARG%）(%ARGS:1%)",C_GREEN,1)
 	ELSEIF ARG:1 < 0
-		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%�|{ARG:1 * -1} �i%CALLNAME:ARG%�j",C_RED,1)
+		CALL COLORMESSAGE(@"%BASENAME:BASE_ID%－{ARG:1 * -1} （%CALLNAME:ARG%）",C_RED,1)
 	ENDIF
 ENDIF
 
 ;-------------------------------------------------
-;�֐���:RECOVER_PERMIL
-;�T�@�v:BASE�����񕜏���
-;���@��:ARGS
-;		ARG:0�c�Q�Ƃ���L�����ԍ�
-;       ARGS�c�x�[�X
-;�񕜗ʂ�0.1%�P��
+;関数名:RECOVER_PERMIL
+;概　要:BASE割合回復処理
+;引　数:ARGS
+;		ARG:0…参照するキャラ番号
+;       ARGS…ベース
+;回復量は0.1%単位
 ;-------------------------------------------------
-@RECOVER_PERMIL(ARG,�񕜗�,ARGS,�񕜑��x�̉e��)
-#DIM �񕜗�
-#DIM �񕜑��x�̉e��
-SIF !TALENT:ARG:2 & 2 && ARGS == "����"
-	�񕜗� = 0
-LOCAL = MAXBASE:ARG:(ARGS) * �񕜗� / 1000
-SIF �񕜑��x�̉e��
-	LOCAL = LOCAL * (TALENT:ARG:�񕜑��x + 4) / 4
+@RECOVER_PERMIL(ARG,回復量,ARGS,回復速度の影響)
+#DIM 回復量
+#DIM 回復速度の影響
+SIF !TALENT:ARG:2 & 2 && ARGS == "精力"
+	回復量 = 0
+LOCAL = MAXBASE:ARG:(ARGS) * 回復量 / 1000
+SIF 回復速度の影響
+	LOCAL = LOCAL * (TALENT:ARG:回復速度 + 4) / 4
 BASE:ARG:(ARGS) = LIMIT(BASE:ARG:(ARGS) + LOCAL, 0, MAXBASE:ARG:(ARGS))
 
 ;-------------------------------------------------
-;�֐���:BUFF_BASE
-;�T�@�v:����BASE���ꎞ�I�ɋ���
+;関数名:BUFF_BASE
+;概　要:特定BASEを一時的に強化
 ;-------------------------------------------------
-@BUFF_BASE(ARG,�����\��,�ϓ��l)
-#DIM �ϓ��l
-#DIM �����\��
-SIF !TALENT:ARG:2 & 2 && �����\�� == 6
-	�ϓ��l = 0
-SIF �ϓ��l < 0 && ABS(�ϓ��l) > MAXBASE:ARG:�����\��
-	�ϓ��l = MAXBASE:ARG:�����\�� * -1
+@BUFF_BASE(ARG,強化能力,変動値)
+#DIM 変動値
+#DIM 強化能力
+SIF !TALENT:ARG:2 & 2 && 強化能力 == 6
+	変動値 = 0
+SIF 変動値 < 0 && ABS(変動値) > MAXBASE:ARG:強化能力
+	変動値 = MAXBASE:ARG:強化能力 * -1
 
-MAXBASE:ARG:�����\�� += �ϓ��l
-BASE:ARG:�����\�� += �ϓ��l
-BUFF:ARG:�����\�� += �ϓ��l
+MAXBASE:ARG:強化能力 += 変動値
+BASE:ARG:強化能力 += 変動値
+BUFF:ARG:強化能力 += 変動値
 
 ;-------------------------------------------------
-;�֐���:BUFF_RESET
-;�T�@�v:�o�t�����S�Ƀ��Z�b�g
+;関数名:BUFF_RESET
+;概　要:バフを完全にリセット
 ;-------------------------------------------------
 @BUFF_RESET
 FOR LOCAL,0,CHARANUM
@@ -589,30 +589,30 @@ FOR LOCAL,0,CHARANUM
 NEXT
 
 ;-------------------------------------------------
-;�֐���:CHANGE_CFLAG
-;�T�@�v:���b�Z�[�W�t��CFLAG�ϓ�
-;�}�C�i�X�ɂ͂Ȃ�Ȃ��悤�ɂȂ��Ă�̂Œ���
+;関数名:CHANGE_CFLAG
+;概　要:メッセージ付きCFLAG変動
+;マイナスにはならないようになってるので注意
 ;-------------------------------------------------
-@CHANGE_CFLAG(�ϓ��t���O,�Ώ�,�ϓ���)
-#DIM �ϓ��t���O
-#DIM �Ώ�
-#DIM �ϓ���
+@CHANGE_CFLAG(変動フラグ,対象,変動数)
+#DIM 変動フラグ
+#DIM 対象
+#DIM 変動数
 
-CFLAG:�Ώ�:�ϓ��t���O = MAX(CFLAG:�Ώ�:�ϓ��t���O + �ϓ���, 0)
-IF �ϓ��� > 0
-	CALL COLORMESSAGE(@"%CFLAGNAME:�ϓ��t���O%�{{�ϓ���}�i%CALLNAME:�Ώ�%�j",C_YELLOW,2,1)
+CFLAG:対象:変動フラグ = MAX(CFLAG:対象:変動フラグ + 変動数, 0)
+IF 変動数 > 0
+	CALL COLORMESSAGE(@"%CFLAGNAME:変動フラグ%＋{変動数}（%CALLNAME:対象%）",C_YELLOW,2,1)
 ELSE
-	CALL COLORMESSAGE(@"%CFLAGNAME:�ϓ��t���O%�|{-�ϓ���}�i%CALLNAME:�Ώ�%�j",C_RED,2,1)
+	CALL COLORMESSAGE(@"%CFLAGNAME:変動フラグ%－{-変動数}（%CALLNAME:対象%）",C_RED,2,1)
 ENDIF
 ;-------------------------------------------------
-;�֐���:SHIRAHU
-;�T�@�v:���ʂɈӎ��������Ԃ��@2���ƃE�t�t��
+;関数名:SHIRAHU
+;概　要:普通に意識がある状態か　2だとウフフ中
 ;-------------------------------------------------
 @SHIRAHU(ARG)
 #FUNCTION
 IF FLAG:70
 	RETURNF 0
-ELSEIF !CFLAG:ARG:���� && !CFLAG:ARG:�Y���Q�� && !TCVAR:ARG:�D�� && !CFLAG:ARG:����
+ELSEIF !CFLAG:ARG:睡眠 && !CFLAG:ARG:添い寝中 && !TCVAR:ARG:泥酔 && !CFLAG:ARG:衰弱
 	IF TFLAG:102 == 2
 		RETURNF 2
 	ELSE
@@ -623,8 +623,8 @@ ELSE
 ENDIF
 
 ;-------------------------------------------------
-;�֐���:BETWEENTIME
-;�T�@�v:TIME��ARG����ARG:1�܂ł̊ԂȂ̂��Ԃ��֐�
+;関数名:BETWEENTIME
+;概　要:TIMEがARGからARG:1までの間なのか返す関数
 ;-------------------------------------------------
 @BETWEENTIME(ARG,ARG:1)
 #FUNCTION
@@ -642,57 +642,57 @@ ELSE
 	ENDIF
 ENDIF
 ;-------------------------------------------------
-;�֐���:VISIT
-;�T�@�v:���̃L�����̊������ԑт��ǂ�����Ԃ��֐�
+;関数名:VISIT
+;概　要:そのキャラの活動時間帯かどうかを返す関数
 ;-------------------------------------------------
 @VISIT(ARG)
 #FUNCTION
-RETURNF BETWEENTIME(CFLAG:ARG:���K����,CFLAG:ARG:�A���)
+RETURNF BETWEENTIME(CFLAG:ARG:来訪時間,CFLAG:ARG:帰宅時間)
 ;-------------------------------------------------
-;�֐���:��������
-;�T�@�v:�Z�ݍ��݃L�������Q�Ă邩�ǂ�����Ԃ��֐��������̂�S���g����悤��
-;�Q�Ă��1��Ԃ�
+;関数名:睡眠時間
+;概　要:住み込みキャラが寝てるかどうかを返す関数だったのを全員使えるように
+;寝てると1を返す
 ;-------------------------------------------------
-@��������(ARG)
+@睡眠時間(ARG)
 #FUNCTION
 SIF ARG == MASTER
-	RETURNF CFLAG:MASTER:����
-IF CFLAG:ARG:����
+	RETURNF CFLAG:MASTER:睡眠
+IF CFLAG:ARG:衰弱
 	RETURNF 1
-ELSEIF !BETWEENTIME(CFLAG:ARG:�N������, CFLAG:ARG:�A�Q����)
+ELSEIF !BETWEENTIME(CFLAG:ARG:起床時間, CFLAG:ARG:就寝時間)
 	RETURNF 1
 ELSE
 	RETURNF 0
 ENDIF
 ;-------------------------------------------------
-;�֐���:�q���̐�������
-;�T�@�v:�L����ARG�̎q�����Q�Ă邩�ǂ�����Ԃ��֐�
-;�Q�Ă��1��Ԃ�
+;関数名:子供の睡眠時間
+;概　要:キャラARGの子供が寝てるかどうかを返す関数
+;寝てると1を返す
 ;-------------------------------------------------
-@�q���̐�������(ARG)
+@子供の睡眠時間(ARG)
 #FUNCTION
-#DIM �q���̋N������
-#DIM �q���̏A�Q����
-SIF !TALENT:ARG:�玙��
+#DIM 子供の起床時間
+#DIM 子供の就寝時間
+SIF !TALENT:ARG:育児中
 	RETURNF 0
-�q���̋N������ = CFLAG:ARG:�N������
-�q���̏A�Q���� = CFLAG:ARG:�A�Q���� - 120 + (CFLAG:ARG:�A�Q���� - 120 < 0 ? 1440 # 0 )
-IF !BETWEENTIME(�q���̋N������, �q���̏A�Q����)
+子供の起床時間 = CFLAG:ARG:起床時間
+子供の就寝時間 = CFLAG:ARG:就寝時間 - 120 + (CFLAG:ARG:就寝時間 - 120 < 0 ? 1440 # 0 )
+IF !BETWEENTIME(子供の起床時間, 子供の就寝時間)
 	RETURNF 1
 ELSE
 	RETURNF 0
 ENDIF
 ;-------------------------------------------------
-;�֐���:WORKING
-;�T�@�v:���̃L�����̎d�����ԑт��ǂ�����Ԃ��֐�
+;関数名:WORKING
+;概　要:そのキャラの仕事時間帯かどうかを返す関数
 ;-------------------------------------------------
 @WORKING(ARG)
 #FUNCTION
 IF !SHIRAHU(ARG)
 	RETURNF 0
-ELSEIF !BETWEENTIME(TCVAR:ARG:�d���J�n,TCVAR:ARG:�d���I��)
+ELSEIF !BETWEENTIME(TCVAR:ARG:仕事開始,TCVAR:ARG:仕事終了)
 	RETURNF 0
-ELSEIF BASE:ARG:�d���� <= 0
+ELSEIF BASE:ARG:仕事量 <= 0
 	RETURNF 0
 ELSEIF CHARA_HOLIDAY(ARG)
 	RETURNF 0
@@ -700,11 +700,11 @@ ELSE
 	RETURNF 1
 ENDIF
 ;-------------------------------------------------
-;�֐���:�A�����s
-;�T�@�v:����R�}���h�A�����s�����ۃy�i���e�B���������邩
-;�߂�l:0���ƃy�i���������Ȃ�
+;関数名:連続実行
+;概　要:同一コマンド連続実行した際ペナルティが発生するか
+;戻り値:0だとペナが発生しない
 ;-------------------------------------------------
-@�A�����s()
+@連続実行()
 #FUNCTION
 SIF TARGET != TFLAG:103
 	RETURNF 0
@@ -716,10 +716,10 @@ SELECTCASE PREVCOM
 ENDSELECT
 
 ;-------------------------------------------------
-;�֐���:�J�E���^�[�s���R�}���h
-;�߂�l:0�łȂ��ƃJ�E���^�[�s��
+;関数名:カウンター不発コマンド
+;戻り値:0でないとカウンター不発
 ;-------------------------------------------------
-@�J�E���^�[�s���R�}���h(ARG)
+@カウンター不発コマンド(ARG)
 #FUNCTION
 SELECTCASE ARG
 	CASE 697 TO 699
@@ -728,96 +728,96 @@ SELECTCASE ARG
 		RETURNF 0
 ENDSELECT
 ;-------------------------------------------------
-;�֐���:ENDUFUFU
-;�T�@�v:���ӂӏI�������Z�b�g����
+;関数名:ENDUFUFU
+;概　要:うふふ終了時リセット処理
 ;-------------------------------------------------
 @ENDUFUFU(ARG)
-;���Ԓ�~���͕����Z�b�g���Ȃ�
-;����������Ȃǂ͂��ׂă��Z�b�g�������ɂ���܂�
+;時間停止中は服装セットしない
+;睡眠中分岐などはすべてリセット処理側にあります
 SIF !FLAG:70
-	CALL CHANGE_CLOTHES(ARG, "�ߑ����Z�b�g")
-;������TEQUIP��
+	CALL CHANGE_CLOTHES(ARG, "衣装リセット")
+;服装をTEQUIPへ
 CALL CLOTHES_SETTING_TRAIN(ARG)
 
-;�E�t�t���n�������Z�b�g
-;TEQUIP:ARG:10-TEQUIP:ARG:149������������
+;ウフフ時系装備リセット
+;TEQUIP:ARG:10-TEQUIP:ARG:149を初期化する
 VARSET TEQUIP:ARG:0, 0, 10, 150
 ;FOR ARG:1,10,150
 ;	TEQUIP:ARG:(ARG:1) = 0
 ;NEXT
 
-;�ː��֌W���Z�b�g
+;射精関係リセット
 IF TFLAG:102 < 2
-	BASE:ARG:�ː� = 0
-	TCVAR:ARG:�C������ = 0
+	BASE:ARG:射精 = 0
+	TCVAR:ARG:イきそう = 0
 ENDIF
-CFLAG:ARG:���ӂ� = 0
+CFLAG:ARG:うふふ = 0
 TEQUIP:ARG:50 = -1
 TEQUIP:ARG:51 = -1
-TEQUIP:ARG:�㔼�g�͂������ = 0
-TEQUIP:ARG:�����g���炵��� = 0
-TCVAR:ARG:����� = 0
-TCVAR:ARG:�D���ɂ��� = 0
+TEQUIP:ARG:上半身はだけ状態 = 0
+TEQUIP:ARG:下半身ずらし状態 = 0
+TCVAR:ARG:無理矢理 = 0
+TCVAR:ARG:好きにして = 0
 
-;�ꉞMASTER���������i���Ƃ��Ȃ��ƁA�I������������������\�������\��������̂�
-IF CFLAG:MASTER:���ӂ�
-	CFLAG:MASTER:���ӂ� = 0
-	CALL CHANGE_CLOTHES(MASTER, "�ߑ����Z�b�g")
+;一応MASTERも初期化（しとかないと、終了後も○○装着中が表示される可能性があるので
+IF CFLAG:MASTER:うふふ
+	CFLAG:MASTER:うふふ = 0
+	CALL CHANGE_CLOTHES(MASTER, "衣装リセット")
 	CALL CLOTHES_SETTING_TRAIN(MASTER)
 	VARSET TEQUIP:MASTER:0, 0, 10, 150
 	TEQUIP:MASTER:50 = -1
 	TEQUIP:MASTER:51 = -1
-	TEQUIP:MASTER:�㔼�g�͂������ = 0
-	TEQUIP:MASTER:�����g���炵��� = 0
+	TEQUIP:MASTER:上半身はだけ状態 = 0
+	TEQUIP:MASTER:下半身ずらし状態 = 0
 ENDIF
 
-IF CFLAG:����
-	IF CFLAG:ARG:���ɐ��t
-		PRINTFORML %CALLNAME:MASTER%��%CALLNAME:ARG%�̌��̒��Ɏc���Ă������t���n������
-		CFLAG:ARG:���ɐ��t = 0
+IF CFLAG:睡眠
+	IF CFLAG:ARG:口に精液
+		PRINTFORML %CALLNAME:MASTER%は%CALLNAME:ARG%の口の中に残っていた精液を始末した
+		CFLAG:ARG:口に精液 = 0
 	ENDIF
-	IF CFLAG:ARG:��ɐ��t || CFLAG:ARG:��ɐ��t
-		PRINTFORM %CALLNAME:MASTER%��%CALLNAME:ARG%��
-		IF CFLAG:ARG:��ɐ��t && !CFLAG:ARG:��ɐ��t
-			PRINTFORM ��ɂւ΂����
-		ELSEIF !CFLAG:ARG:��ɐ��t && CFLAG:ARG:��ɐ��t
-			PRINTFORM ��ɂ��т����
+	IF CFLAG:ARG:顔に精液 || CFLAG:ARG:手に精液
+		PRINTFORM %CALLNAME:MASTER%は%CALLNAME:ARG%の
+		IF CFLAG:ARG:顔に精液 && !CFLAG:ARG:手に精液
+			PRINTFORM 顔にへばりついた
+		ELSEIF !CFLAG:ARG:顔に精液 && CFLAG:ARG:手に精液
+			PRINTFORM 手にこびりついた
 		ELSE
-			PRINTFORM ��Ǝ�������Ă���
+			PRINTFORM 顔と手を汚している
 		ENDIF
-		PRINTFORML ���t��@���Ƃ���
-		CFLAG:ARG:��ɐ��t = 0
-		CFLAG:ARG:��ɐ��t = 0
+		PRINTFORML 精液を拭きとった
+		CFLAG:ARG:顔に精液 = 0
+		CFLAG:ARG:手に精液 = 0
 	ENDIF
 ENDIF
 IF !FLAG:70
-	TFLAG:�^�� = 0
-	IF CFLAG:ARG:���ɐ��t
-		PRINTFORML %CALLNAME:ARG%�͌��̒��Ɏc���Ă������t��\@ ABL:ARG:���t���� > 2 ? ���݊����� # �f���o���� \@
-		CFLAG:ARG:���ɐ��t = 0
+	TFLAG:運搬 = 0
+	IF CFLAG:ARG:口に精液
+		PRINTFORML %CALLNAME:ARG%は口の中に残っていた精液を\@ ABL:ARG:精液中毒 > 2 ? 飲み干した # 吐き出した \@
+		CFLAG:ARG:口に精液 = 0
 	ENDIF
-	IF CFLAG:ARG:��ɐ��t || CFLAG:ARG:��ɐ��t
-		PRINTFORM %CALLNAME:ARG%��
-		IF CFLAG:ARG:��ɐ��t && !CFLAG:ARG:��ɐ��t
-			PRINTFORM ��ɂւ΂����
-		ELSEIF !CFLAG:ARG:��ɐ��t && CFLAG:ARG:��ɐ��t
-			PRINTFORM ��ɂ��т����
+	IF CFLAG:ARG:顔に精液 || CFLAG:ARG:手に精液
+		PRINTFORM %CALLNAME:ARG%は
+		IF CFLAG:ARG:顔に精液 && !CFLAG:ARG:手に精液
+			PRINTFORM 顔にへばりついた
+		ELSEIF !CFLAG:ARG:顔に精液 && CFLAG:ARG:手に精液
+			PRINTFORM 手にこびりついた
 		ELSE
-			PRINTFORM ��Ǝ�������Ă���
+			PRINTFORM 顔と手を汚している
 		ENDIF
-		PRINTFORML ���t��\@ ABL:ARG:���t���� > 2 ? ���Ɋ܂� # �@���� \@
-		CFLAG:ARG:��ɐ��t = 0
-		CFLAG:ARG:��ɐ��t = 0
+		PRINTFORML 精液を\@ ABL:ARG:精液中毒 > 2 ? 口に含んだ # 拭った \@
+		CFLAG:ARG:顔に精液 = 0
+		CFLAG:ARG:手に精液 = 0
 	ENDIF
 ENDIF
 ;-------------------------------------------------------------
-;ARG�Ƃ��Ȃ��������������ꍇ�A���҂Ƀ��Y�i�Q�C�j�o����ǉ�����֐�
+;ARGとあなたが同性だった場合、両者にレズ（ゲイ）経験を追加する関数
 ;-------------------------------------------------------------
 @ADD_EXP_LESNIAN(UP_EXP,ARG,ARGS)
 #DIM UP_EXP
 #DIM SAMESEX
 
-;���������ȗ������TARGET����
+;第二引数を省略するとTARGET扱い
 SIF !ARG
 	ARG = TARGET
 IF HETEROSEX(ARG,MASTER)
@@ -825,47 +825,47 @@ IF HETEROSEX(ARG,MASTER)
 	EXP:SAMESEX += UP_EXP
 	EXP:PLAYER:SAMESEX += UP_EXP
 	IF ARGS != ""
-		CALL COLORMESSAGE(@"%EXPNAME:SAMESEX%�{{UP_EXP}�i%CALLNAME:ARG%�j",C_YELLOW,2,1)
-		CALL COLORMESSAGE(@"%EXPNAME:SAMESEX%�{{UP_EXP}�i%CALLNAME:MASTER%�j",C_YELLOW,2,1)
+		CALL COLORMESSAGE(@"%EXPNAME:SAMESEX%＋{UP_EXP}（%CALLNAME:ARG%）",C_YELLOW,2,1)
+		CALL COLORMESSAGE(@"%EXPNAME:SAMESEX%＋{UP_EXP}（%CALLNAME:MASTER%）",C_YELLOW,2,1)
 	ENDIF
 ENDIF
 
 
 ;-------------------------------------------------
-;�C�x���g�ȂǂŃL�����ꍇ�̏���
+;イベントなどでキレた場合の処理
 ;-------------------------------------------------
 @GET_ANGRY(ARG)
-CFLAG:ARG:�s�@�� = 1
-CFLAG:ARG:�u�`�M�� = 1
-TALENT:ARG:�@�� = -1
+CFLAG:ARG:不機嫌 = 1
+CFLAG:ARG:ブチギレ = 1
+TALENT:ARG:機嫌 = -1
 
 ;FileName_COMMON.ERB ------------------------------- Rev1.00
-;�𐌂���Ԏ擾
+;酒酔い状態取得
 ;CALL		USER
-;ARG		�L����No
-;RETURN		�𐌂����_toSTR
+;ARG		キャラNo
+;RETURN		酒酔い状態_toSTR
 ;COMMENT	
 ;-----------------------------------------------------------
 @ALCOHOL_FACE(ARG)
 #FUNCTIONS
-SIF BASE:ARG:���C <= 2
-	RETURNF "�@�f�ʁ@"
-SELECTCASE BASE:ARG:���C
-	CASE IS > (MAXBASE:ARG:���C / 10) * 8
-		RETURNF "���ł���"
-;	CASE IS > (MAXBASE:ARG:���C / 10) * 7
-;		RETURNF "�ւׂꂯ"
-	CASE IS > (MAXBASE:ARG:���C / 10) * 5
-		RETURNF "�����ǂ�"
-	CASE IS <= (MAXBASE:ARG:���C / 10) * 5
-		RETURNF "�ق됌��"
+SIF BASE:ARG:酒気 <= 2
+	RETURNF "　素面　"
+SELECTCASE BASE:ARG:酒気
+	CASE IS > (MAXBASE:ARG:酒気 / 10) * 8
+		RETURNF "ぐでぐで"
+;	CASE IS > (MAXBASE:ARG:酒気 / 10) * 7
+;		RETURNF "へべれけ"
+	CASE IS > (MAXBASE:ARG:酒気 / 10) * 5
+		RETURNF "酔いどれ"
+	CASE IS <= (MAXBASE:ARG:酒気 / 10) * 5
+		RETURNF "ほろ酔い"
 ENDSELECT
 ;-------------------------------------------------
-;�͂��^������ �̑I������\�������͌��ʂ�Ԃ��֐�
-;���� 0=�m��I�����̕�����A1=�ے�I�����̕�����
-;�߂�l 0=�͂��A1=������
+;はい／いいえ の選択肢を表示し入力結果を返す関数
+;引数 0=肯定選択肢の文字列、1=否定選択肢の文字列
+;戻り値 0=はい、1=いいえ
 ;-------------------------------------------------
-@ASK_YN(ARGS:0 = "��  ��", ARGS:1 = "������")
+@ASK_YN(ARGS:0 = "は  い", ARGS:1 = "いいえ")
 CURRENTREDRAW
 LOCAL:0 = RESULT
 REDRAW 0
@@ -882,9 +882,9 @@ ENDIF
 REDRAW LOCAL:0
 RETURN RESULT
 ;-------------------------------------------------
-;����ȋ@�\�����{�^�����쐬����֐�
-;ARG�͓��͂���鐔���AARG:1��1��ݒ肷��ƊD�F�ɁA
-;ARG:2��1��ݒ肷��ƃ{�^�������F�AARG:3��1��ݒ肷��ƃ{�^��������(�D�F)
+;特殊な機能を持つボタンを作成する関数
+;ARGは入力される数字、ARG:1に1を設定すると灰色に、
+;ARG:2に1を設定するとボタンが黄色、ARG:3に1を設定するとボタンが無効(灰色)
 ;-------------------------------------------------
 @PRINTBUTTON_EX(ARGS:0, ARG,ARG:1,ARG:2,ARG:3)
 IF ARG:3
@@ -899,9 +899,9 @@ ELSE
 ENDIF
 RESETCOLOR
 ;-------------------------------------------------
-;����ȋ@�\�����{�^�����쐬����֐�
-;ARG�͓��͂���鐔���AARG:1��1��ݒ肷��ƊD�F�ɁA
-;ARG:2��1��ݒ肷��ƃ{�^�������F�AARG:3��1��ݒ肷��ƃ{�^��������(�D�F)
+;特殊な機能を持つボタンを作成する関数
+;ARGは入力される数字、ARG:1に1を設定すると灰色に、
+;ARG:2に1を設定するとボタンが黄色、ARG:3に1を設定するとボタンが無効(灰色)
 ;-------------------------------------------------
 @PRINTBUTTON_EXC(ARGS:0, ARG,ARG:1,ARG:2,ARG:3)
 IF ARG:3
@@ -916,16 +916,16 @@ ELSE
 ENDIF
 RESETCOLOR
 ;-------------------------------------------------
-;Fisher-Yates�A���S���Y���ɂ��V���b�t���z��̍쐬
-;��p�z��SHAFFLE_ARRAY���g�p
-;���� 0:�z��̒����i0�`ARG:0-1�܂ł̃V���b�t���j 
+;Fisher-Yatesアルゴリズムによるシャッフル配列の作成
+;専用配列SHAFFLE_ARRAYを使用
+;引数 0:配列の長さ（0～ARG:0-1までのシャッフル） 
 ;-------------------------------------------------
 @FISHER_YATES_SHAFFLE(ARG:0)
-;�V���b�t���z��̏�����
+;シャッフル配列の初期化
 SIF !INRANGE(ARG:0 , 1 , 499)
-	THROW ����({ARG:0})���ُ�ł��B1�`499�͈̔͂Ŏw�肵�Ă��������B
+	THROW 引数({ARG:0})が異常です。1～499の範囲で指定してください。
 VARSET SHAFFLE_ARRAY , 0
-;SHAFFLE_ARRAY�̏�����
+;SHAFFLE_ARRAYの初期化
 FOR LOCAL:0 , 0 , ARG:0
 	SHAFFLE_ARRAY:(LOCAL:0) = LOCAL:0
 NEXT
@@ -934,36 +934,36 @@ FOR LOCAL:0 , 0 , ARG:0 - 1
 	LOCAL:1 = RAND(LOCAL:0 , ARG:0)
 	SWAP SHAFFLE_ARRAY:(LOCAL:0), SHAFFLE_ARRAY:(LOCAL:1)
 NEXT
-;�I�[�p��-1���Z�b�g
+;終端用に-1をセット
 SHAFFLE_ARRAY:(ARG:0) = -1
 RETURN 0
 
 @NEMUKE()
 #FUNCTION
-LOCAL =  TIME + 1440 * DAY - TFLAG:���Ȃ��N�� - TFLAG:198
+LOCAL =  TIME + 1440 * DAY - TFLAG:あなた起床 - TFLAG:198
 RETURNF LOCAL
 
 ;-------------------------------------------------
-;�����\��(ARG)
-;�^����ꂽTIME��H��MM���\���ɕϊ�
+;時刻表示(ARG)
+;与えられたTIMEをH時MM分表示に変換
 ;-------------------------------------------------
-@�����\��(ARG)
+@時刻表示(ARG)
 #FUNCTIONS
 #DIM HOUR
 #DIM MINUTE
-#DIMS ����
+#DIMS 時刻
 HOUR   = ARG / 60
 MINUTE = ARG % 60
-���� = %TOSTR(HOUR)%��%TOSTR(MINUTE,"00")%��
-RETURNF ����
+時刻 = %TOSTR(HOUR)%時%TOSTR(MINUTE,"00")%分
+RETURNF 時刻
 ;-------------------------------------------------
 ;TIMESTOP(ARG)
-;���̃L�����̎��Ԓ�~��Ԃ�Ԃ�
-;0=���Ԓ�~�Ȃ��i�ӎ�����j�@1=���Ԓ�~���E����i�ӎ�����j�@2=���S�Ɏ~�߂��Ă�i�ӎ����Ȃ���ԁj
+;そのキャラの時間停止状態を返す
+;0=時間停止なし（意識あり）　1=時間停止世界入り（意識あり）　2=完全に止められてる（意識がない状態）
 ;-------------------------------------------------
 @TIMESTOP(ARG)
 #FUNCTION
-;�����𗪂���TARGET
+;引数を略すとTARGET
 SIF !ARG
 	ARG = TARGET
 IF !FLAG:70
@@ -975,45 +975,45 @@ ELSE
 ENDIF
 RETURNF LOCAL
 
-@KIGEN_CHANGE(ARG,�m��,�X��)
-#DIM �m��
-#DIM �X��
-;�X����1�ɂ����+�̂݁A-1�ɂ����-�̂�
-SIF TALENT:ARG:����R����
-	�m�� /= 2
-IF RAND:100 < �m��
-	IF !�X��
+@KIGEN_CHANGE(ARG,確率,傾向)
+#DIM 確率
+#DIM 傾向
+;傾向を1にすると+のみ、-1にすると-のみ
+SIF TALENT:ARG:感情乏しい
+	確率 /= 2
+IF RAND:100 < 確率
+	IF !傾向
 		IF !RAND:2
-			TALENT:ARG:�@�� ++
+			TALENT:ARG:機嫌 ++
 		ELSE
-			TALENT:ARG:�@�� --
+			TALENT:ARG:機嫌 --
 		ENDIF
 	ELSE
-		TALENT:ARG:�@�� += �X��
+		TALENT:ARG:機嫌 += 傾向
 	ENDIF
 ENDIF
-TALENT:ARG:�@�� = LIMIT(TALENT:ARG:�@��,-1,1)
+TALENT:ARG:機嫌 = LIMIT(TALENT:ARG:機嫌,-1,1)
 
 ;-------------------------------------------------
-;ARG���j�����ł��Ȃ����j�Ȃ�1
-;ARG���������ł��Ȃ������Ȃ�2��Ԃ�
-;���爤�~�����Ŗ���
+;ARGが男嫌いであなたが男なら1
+;ARGが女嫌いであなたが女なら2を返す
+;恋慕愛欲両刀で無効
 ;-------------------------------------------------
 @OTOKOGIRAI(ARG)
 #FUNCTION
-;����
-SIF TALENT:ARG:���ʚn�D == -1
+;両刀
+SIF TALENT:ARG:性別嗜好 == -1
 	RETURNF 0
-;����
-SIF TALENT:ARG:����
+;恋慕
+SIF TALENT:ARG:恋慕
 	RETURNF 0
-SIF TALENT:ARG:���~
+SIF TALENT:ARG:愛欲
 	RETURNF 0
-;�j����
-IF TALENT:ARG:���ʚn�D & 1 && !(TALENT:PLAYER:2 & 1)
+;男嫌い
+IF TALENT:ARG:性別嗜好 & 1 && !(TALENT:PLAYER:2 & 1)
 	RETURNF 1
-;������
-ELSEIF TALENT:ARG:���ʚn�D & 2 && !(TALENT:PLAYER:2 & 2)
+;女嫌い
+ELSEIF TALENT:ARG:性別嗜好 & 2 && !(TALENT:PLAYER:2 & 2)
 	RETURNF 2
 ENDIF
 RETURNF 0
@@ -1021,83 +1021,83 @@ RETURNF 0
 
 
 ;-------------------------------------------------
-;�L�����`�F�b�NF�֐�
+;キャラチェックF関数
 ;-------------------------------------------------
-;�L�����N�^�[����������ɍ��v���Ă��邩�ǂ�����Ԃ�
-;������TYPE���ƂɎw��
-;�������������ɖ��O�����鎞�̓L�������X�g�N���X�֐��𑝐݂��邱�Ƃɂ���
+;キャラクターが特定条件に合致しているかどうかを返す
+;条件はTYPEごとに指定
+;複合した条件に名前をつける時はキャラリストクラス関数を増設することにした
 ;-------------------------------------------------
-@CHECK_CHARA(C_ID, TYPE = "����")
+@CHECK_CHARA(C_ID, TYPE = "存在")
 #FUNCTION
 #LOCALSIZE 1
 #LOCALSSIZE 1
-#DIMS DYNAMIC TYPE ;����^�C�v�ADYNAMIC�����̂ő��d�Ăяo���\
-#DIM C_ID          ;�o�^�ԍ�
+#DIMS DYNAMIC TYPE ;判定タイプ、DYNAMICしたので多重呼び出し可能
+#DIM C_ID          ;登録番号
 SELECTCASE TYPE
-;��{����
-CASE "����"
-	RETURNF !CFLAG:C_ID:�o��
-CASE "�ח�"
-	RETURNF (TALENT:C_ID:�v�� || TALENT:C_ID:���� || TALENT:C_ID:���~ || TALENT:C_ID:���l || TALENT:C_ID:�Z�t��)
-CASE "��݈���"
-;C_ID��MASTER�̎�݂������Ă���
-	RETURNF CFLAG:C_ID:��݈���
-CASE "��݈����"
-;C_ID��MASTER�Ɏ�݂������Ă���
-	RETURNF CFLAG:C_ID:��݈����
-CASE "��������"
-	RETURNF (MARK:C_ID:�������� >= 1)
-CASE "��������"
-	RETURNF (MARK:C_ID:�������� >= 1)
-CASE "�����o��"
-	RETURNF (EXP:C_ID:�����o�� >= 1)
-CASE "��������"
-	RETURNF (CFLAG:C_ID:�������� >= 1)
-CASE "����"
-	RETURNF (CFLAG:C_ID:���݈ʒu == CFLAG:MASTER:���݈ʒu)
-CASE "�S��"
+;基本条件
+CASE "存在"
+	RETURNF !CFLAG:C_ID:出禁
+CASE "陥落"
+	RETURNF (TALENT:C_ID:思慕 || TALENT:C_ID:恋慕 || TALENT:C_ID:愛欲 || TALENT:C_ID:恋人 || TALENT:C_ID:セフレ)
+CASE "弱み握り"
+;C_IDがMASTERの弱みを握っている
+	RETURNF CFLAG:C_ID:弱み握り
+CASE "弱み握られ"
+;C_IDがMASTERに弱みを握られている
+	RETURNF CFLAG:C_ID:弱み握られ
+CASE "反発刻印"
+	RETURNF (MARK:C_ID:反発刻印 >= 1)
+CASE "時姦刻印"
+	RETURNF (MARK:C_ID:時姦刻印 >= 1)
+CASE "時姦経験"
+	RETURNF (EXP:C_ID:時姦経験 >= 1)
+CASE "清い交際"
+	RETURNF (CFLAG:C_ID:清い交際 >= 1)
+CASE "同室"
+	RETURNF (CFLAG:C_ID:現在位置 == CFLAG:MASTER:現在位置)
+CASE "全裸"
 	{
-	SIF EQUIP:C_ID:�A�N�Z�T�� || EQUIP:C_ID:�X�q || EQUIP:C_ID:�C || EQUIP:C_ID:�C��
-		 || EQUIP:C_ID:�����g�����P || EQUIP:C_ID:�����g�����Q
-		 || EQUIP:C_ID:�㔼�g�����P || EQUIP:C_ID:�㔼�g�����Q
-		 || EQUIP:C_ID:���I�^�[�h || EQUIP:C_ID:�{�f�B�[�X�[�c || EQUIP:C_ID:�����s�[�X || EQUIP:C_ID:����
-		 || EQUIP:C_ID:�Y�{�� || EQUIP:C_ID:�����g�㒅 || EQUIP:C_ID:�X�J�[�g
-		 || EQUIP:C_ID:�㔼�g�㒅�P || EQUIP:C_ID:�㔼�g�㒅�Q || EQUIP:C_ID:�O��
-		 || EQUIP:C_ID:���̑��P || EQUIP:C_ID:���̑��Q || EQUIP:C_ID:���̑��R || EQUIP:C_ID:�r������
+	SIF EQUIP:C_ID:アクセサリ || EQUIP:C_ID:帽子 || EQUIP:C_ID:靴 || EQUIP:C_ID:靴下
+		 || EQUIP:C_ID:下半身下着１ || EQUIP:C_ID:下半身下着２
+		 || EQUIP:C_ID:上半身下着１ || EQUIP:C_ID:上半身下着２
+		 || EQUIP:C_ID:レオタード || EQUIP:C_ID:ボディースーツ || EQUIP:C_ID:ワンピース || EQUIP:C_ID:着物
+		 || EQUIP:C_ID:ズボン || EQUIP:C_ID:下半身上着 || EQUIP:C_ID:スカート
+		 || EQUIP:C_ID:上半身上着１ || EQUIP:C_ID:上半身上着２ || EQUIP:C_ID:外衣
+		 || EQUIP:C_ID:その他１ || EQUIP:C_ID:その他２ || EQUIP:C_ID:その他３ || EQUIP:C_ID:腕部装束
 	}
 		RETURNF 0
 	RETURNF 1
-CASE "�I���i"
-	RETURNF TALENT:C_ID:���� == 1
-CASE "�ӂ��Ȃ�"
-	RETURNF TALENT:C_ID:���� == 3
-CASE "�P���~�~"
-	RETURNF TALENT:C_ID:������ != 0
-CASE "�l�Ԏ�"
-	RETURNF TALENT:C_ID:������ == 0
-CASE "�񏈏�"
-	SIF TALENT:C_ID:���� == 2
+CASE "オンナ"
+	RETURNF TALENT:C_ID:性別 == 1
+CASE "ふたなり"
+	RETURNF TALENT:C_ID:性別 == 3
+CASE "ケモミミ"
+	RETURNF TALENT:C_ID:動物耳 != 0
+CASE "人間耳"
+	RETURNF TALENT:C_ID:動物耳 == 0
+CASE "非処女"
+	SIF TALENT:C_ID:性別 == 2
 		RETURNF 0
-	RETURNF GROUPMATCH(TALENT:C_ID:����, 0, -1)
+	RETURNF GROUPMATCH(TALENT:C_ID:処女, 0, -1)
 CASEELSE
-	THROW �s����TYPE%TYPE%
+	THROW 不明なTYPE%TYPE%
 ENDSELECT
 
 
 
 ;-------------------------------------------------
-;�L������r�֐�
+;キャラ比較関数
 ;-------------------------------------------------
-;�S�����K�{
-;�X�}�[�g�Ƃ͒������R�s�y�S�������ł���
+;全引数必須
+;スマートとは程遠いコピペゴリ押しである
 ;-------------------------------------------------
 @CHARA_COMPARE(VAR_NAME, VAR_ID, CHARA_A, TYPE, CHARA_B)
 #FUNCTION
-#DIMS VAR_NAME ;��r�ΏۃL�����ϐ�
-#DIM  VAR_ID   ;��r�ΏۃL�����ϐ���ID
-#DIM  CHARA_A  ;��r�ΏۃL����A�̓o�^�ԍ�
-#DIMS TYPE     ;��r���e
-#DIM  CHARA_B  ;��r�ΏۃL����B�̓o�^�ԍ�
+#DIMS VAR_NAME ;比較対象キャラ変数
+#DIM  VAR_ID   ;比較対象キャラ変数のID
+#DIM  CHARA_A  ;比較対象キャラAの登録番号
+#DIMS TYPE     ;比較内容
+#DIM  CHARA_B  ;比較対象キャラBの登録番号
 SELECTCASE VAR_NAME
 CASE "ABL"
 	SELECTCASE TYPE
@@ -1112,7 +1112,7 @@ CASE "ABL"
 	CASE "<="
 		RETURNF ABL:CHARA_A:VAR_ID <= ABL:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "BASE"
@@ -1128,7 +1128,7 @@ CASE "BASE"
 	CASE "<="
 		RETURNF BASE:CHARA_A:VAR_ID <= BASE:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "MAXBASE"
@@ -1144,7 +1144,7 @@ CASE "MAXBASE"
 	CASE "<="
 		RETURNF MAXBASE:CHARA_A:VAR_ID <= MAXBASE:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "EXP"
@@ -1160,7 +1160,7 @@ CASE "EXP"
 	CASE "<="
 		RETURNF EXP:CHARA_A:VAR_ID <= EXP:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "CFLAG"
@@ -1176,7 +1176,7 @@ CASE "CFLAG"
 	CASE "<="
 		RETURNF CFLAG:CHARA_A:VAR_ID <= CFLAG:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "PALAM"
@@ -1192,7 +1192,7 @@ CASE "PALAM"
 	CASE "<="
 		RETURNF PALAM:CHARA_A:VAR_ID <= PALAM:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "TALENT"
@@ -1208,7 +1208,7 @@ CASE "TALENT"
 	CASE "<="
 		RETURNF TALENT:CHARA_A:VAR_ID <= TALENT:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "TCVAR"
@@ -1224,7 +1224,7 @@ CASE "TCVAR"
 	CASE "<="
 		RETURNF TCVAR:CHARA_A:VAR_ID <= TCVAR:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASE "MARK"
@@ -1240,15 +1240,15 @@ CASE "MARK"
 	CASE "<="
 		RETURNF MARK:CHARA_A:VAR_ID <= MARK:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 	
 CASEELSE
-	THROW �s����VAR_NAME�@%VAR_NAME%
+	THROW 不明なVAR_NAME　%VAR_NAME%
 ENDSELECT
 
 [SKIPSTART]
-�R�����R�s�y���Ēu������΍��ڂ��ӂ₹��
+コレをコピペして置換すれば項目をふやせる
 CASE "CVAR"
 	SELECTCASE TYPE
 	CASE "=="
@@ -1262,43 +1262,43 @@ CASE "CVAR"
 	CASE "<="
 		RETURNF CVAR:CHARA_A:VAR_ID <= CVAR:CHARA_B:VAR_ID
 	CASEELSE
-		THROW �s����TYPE�@%TYPE%
+		THROW 不明なTYPE　%TYPE%
 	ENDSELECT
 [SKIPEND]
 
 
 
 ;-------------------------------------------------
-;�X�e�[�^�X�]���\���֐�
+;ステータス評価表示関数
 ;-------------------------------------------------
-;����@PRINT_�A���t�@�x�b�g�]��
-;������]���Ώې��l�ɂ��邱�ƂŔėp����
-;RANK_SCALE�̖��̂��킩��₷������
+;元は@PRINT_アルファベット評価
+;引数を評価対象数値にすることで汎用化し
+;RANK_SCALEの名称をわかりやすくした
 ;-------------------------------------------------
 @PRINT_RANK(VAR_VALUE, RANK_SCALE)
-#DIM  VAR_VALUE  ;�]���Ώې��l
-#DIMS RANK_SCALE ;�]���Ɏg�p����ړx�̎��
-#DIM  RANK       ;�]�������N�A�����������قǗD�G
-#DIM  RANK_NUM   ;�]���ړx�Ɋ܂܂��]���̎퐔
+#DIM  VAR_VALUE  ;評価対象数値
+#DIMS RANK_SCALE ;評価に使用する尺度の種類
+#DIM  RANK       ;評価ランク、数が小さいほど優秀
+#DIM  RANK_NUM   ;評価尺度に含まれる評価の種数
 CALL CALC_RANK(VAR_VALUE, RANK_SCALE, RANK, RANK_NUM)
 CALL PRINT_ALPHABET(RANK, RANK_NUM)
 
 
 
 ;-------------------------------------------------
-;�X�e�[�^�X�]���Z�o�֐�
+;ステータス評価算出関数
 ;-------------------------------------------------
-;RANK_SCALE�ɂ��ƂÂ���VAR_VALUE�̕]�����s��
-;REF�ɂ��RANK/RANK_NUM�Ƃ��ēn���ꂽ�����̐��l�𒼐ڏ���������
+;RANK_SCALEにもとづいてVAR_VALUEの評価を行う
+;REFによりRANK/RANK_NUMとして渡された引数の数値を直接書き換える
 ;-------------------------------------------------
 @CALC_RANK(VAR_VALUE, RANK_SCALE, RANK, RANK_NUM)
-#DIM      VAR_VALUE  ;�]���Ώې��l
-#DIMS     RANK_SCALE ;�]���Ɏg�p����ړx�̎��
-#DIM  REF RANK       ;�]�������N�A�����������قǗD�G
-#DIM  REF RANK_NUM   ;�]���ړx�Ɋ܂܂��]���̎퐔
+#DIM      VAR_VALUE  ;評価対象数値
+#DIMS     RANK_SCALE ;評価に使用する尺度の種類
+#DIM  REF RANK       ;評価ランク、数が小さいほど優秀
+#DIM  REF RANK_NUM   ;評価尺度に含まれる評価の種数
 SELECTCASE RANK_SCALE
 CASE "MAX_50000"
-;�D���x�p
+;好感度用
 	RANK_NUM = 10
 	SELECTCASE VAR_VALUE
 	CASE IS >= 50000
@@ -1323,7 +1323,7 @@ CASE "MAX_50000"
 		RANK = 9
 	ENDSELECT
 CASE "MAX_20000"
-;�M���x�p
+;信頼度用
 	RANK_NUM = 10
 	SELECTCASE VAR_VALUE
 	CASE IS >= 20000
@@ -1348,8 +1348,8 @@ CASE "MAX_20000"
 		RANK = 9
 	ENDSELECT
 CASE "MAX_99"
-;�Z�p�n�ȊO��ABL
-	;�������c�ɕ��ԂƔ��Ɍ��ɂ���������ňӐ}�I�ɃC���f���g���炵�Ă܂�
+;技術系以外のABL
+	;数字が縦に並ぶと非常に見にくかったんで意図的にインデントずらしてます
 	RANK_NUM = 10
 	SELECTCASE VAR_VALUE
 	CASE IS >= 99
@@ -1374,7 +1374,7 @@ CASE "MAX_99"
 			RANK = 9
 	ENDSELECT
 CASE "MAX_6"
-;�Z�\�nABL
+;技能系ABL
 	RANK_NUM = 7
 	SELECTCASE VAR_VALUE
 	CASE IS >= 6
@@ -1393,16 +1393,16 @@ CASE "MAX_6"
 			RANK = 6
 	ENDSELECT
 CASEELSE
-	THROW �s����RANK_SCALE %RANK_SCALE%
+	THROW 不明なRANK_SCALE %RANK_SCALE%
 ENDSELECT
 
 
 
 ;-------------------------------------------------
-;�����N�]���\���֐�
+;ランク評価表示関数
 ;-------------------------------------------------
-;�����N�]��(�������������قǗD�G)�̓��e���A���t�@�x�b�g�\�L���ăJ���[�\������
-;�`�����������Ă��ʂ�PRINT_RANK�łȂ��Ƃ��g���邼
+;ランク評価(数字が小さいほど優秀)の内容をアルファベット表記してカラー表示する
+;形式さえあってりゃ別にPRINT_RANKでなくとも使えるぞ
 ;-------------------------------------------------
 @PRINT_ALPHABET(RANK, RANK_NUM)
 #DIM RANK
@@ -1421,17 +1421,17 @@ CASE 10
 CASE  7
 	CALL COLOR_PRINT(STR_RANK7:RANK, C_RANK7:RANK, 2)
 CASEELSE
-	THROW �s����RANK_NUM {RANK_NUM}
+	THROW 不正なRANK_NUM {RANK_NUM}
 ENDSELECT
 RESETCOLOR
 
 
 
 ;-------------------------------------------------
-;�F�t��PRINT�֐�
+;色付きPRINT関数
 ;-------------------------------------------------
-;�n����������n�����F��PRINT����RESETCOLOR
-;�L��ϐ���DIM���Ă���F���̂݉\�i�ǉ��͗e�Ձj
+;渡した文字を渡した色でPRINTしてRESETCOLOR
+;広域変数でDIMってある色名のみ可能（追加は容易）
 ;-------------------------------------------------
 @COLOR_PRINT(ARGS, C_NAME, STR_NUM = 2)
 #DIMS C_NAME
@@ -1458,7 +1458,7 @@ CASE "C_AQUA"
 CASE "C_GRAY"
 	SETCOLOR C_GRAY
 CASEELSE
-	THROW �s����C_NAME %C_NAME%
+	THROW 不正なC_NAME %C_NAME%
 ENDSELECT
 PRINTFORM %ARGS, STR_NUM%
 RESETCOLOR
@@ -1466,9 +1466,9 @@ RESETCOLOR
 
 
 ;-------------------------------------------------
-;BASE�J���[�o�[�֐�
+;BASEカラーバー関数
 ;-------------------------------------------------
-;�̗͂Ȃǂ̃J���[�o�[
+;体力などのカラーバー
 ;-------------------------------------------------
 @BASE_BAR(C_ID, BASE_NAME, BAR_LENGTH, COLOR_NAME, OP)
 #DIM  C_ID
@@ -1479,11 +1479,11 @@ RESETCOLOR
 #DIM  BASE_ID
 BASE_ID = FINDELEMENT(BASENAME, BASE_NAME)
 SIF BASE_ID < 0
-	THROW ���݂��Ȃ�BASE_NAME %BASE_NAME%
-SIF !STRCOUNT(OP, "�u��ޕ\�L�����v")
+	THROW 存在しないBASE_NAME %BASE_NAME%
+SIF !STRCOUNT(OP, "「種類表記無し」")
 	PRINTFORM %BASE_NAME, 4% 
 CALL PRINT_COLORBAR(BASE:C_ID:BASE_ID, MAXBASE:C_ID:BASE_ID, BAR_LENGTH, UNICODE(0x2585), UNICODE(0x2585), BARCOLORSET(COLOR_NAME), RESULT:1)
-IF !STRCOUNT(OP, "�u�����\�L�����v")
+IF !STRCOUNT(OP, "「数字表記無し」")
 	IF BUFF:C_ID:BASE_ID > 0
 		SETCOLOR C_AQUA
 	ELSEIF BUFF:C_ID:BASE_ID < 0
@@ -1492,25 +1492,25 @@ IF !STRCOUNT(OP, "�u�����\�L�����v")
 	PRINTFORM  ({BASE:C_ID:BASE_ID,5}/{MAXBASE:C_ID:BASE_ID,5}) 
 	RESETCOLOR
 ENDIF
-SIF STRCOUNT(OP, "�u���s�v")
+SIF STRCOUNT(OP, "「改行」")
 	PRINTFORML 
 
 
 ;-------------------------------------------------
-;�J���[�X�^���v�֐�
+;カラースタンプ関数
 ;-------------------------------------------------
-;����̋L�������̐F�ŕ��ׂ�
-;MARK�̕\���p�����ǂȂ񂩂��̑��ɂ��g����ł��傤
+;特定の記号を特定の色で並べる
+;MARKの表示用だけどなんかその他にも使えるでしょう
 ;-------------------------------------------------
 @COLOR_STAMP(STAMP_NUM, MAX_NUM, STAMP_STR, STAMP_COLOR)
-#DIM  STAMP_NUM   ;���ׂ�X�^���v�̐�
-#DIM  MAX_NUM     ;�X�^���v�̍ő吔
-#DIMS STAMP_STR   ;�X�^���v�Ɏg�p���镶����
-#DIM  STAMP_COLOR ;�X�^���v�̐F
-#DIM  STAMP_LENGTH;�X�^���v������̒���
+#DIM  STAMP_NUM   ;並べるスタンプの数
+#DIM  MAX_NUM     ;スタンプの最大数
+#DIMS STAMP_STR   ;スタンプに使用する文字列
+#DIM  STAMP_COLOR ;スタンプの色
+#DIM  STAMP_LENGTH;スタンプ文字列の長さ
 STAMP_LENGTH = STRLENS(STAMP_STR)
 SIF !STAMP_LENGTH
-	THROW STAMP_STR���w�肳��Ă��܂���
+	THROW STAMP_STRが指定されていません
 SIF STAMP_COLOR
 	SETCOLOR STAMP_COLOR
 PRINTFORM %" " * (MAX_NUM - STAMP_NUM) * STAMP_LENGTH%
@@ -1518,17 +1518,17 @@ PRINTFORM %STAMP_STR * STAMP_NUM%
 RESETCOLOR
 
 ;-------------------------------------------------
-;�L�������I�֐�
+;キャラ抽選関数
 ;-------------------------------------------------
-;�L�������X�g���烉���_����1����I�o����
-;�߂�l�͓o�^�ԍ��A���s������-1
+;キャラリストからランダムで1名を選出する
+;戻り値は登録番号、失敗したら-1
 ;-------------------------------------------------
-@RAND_CHARASELECT(L_TYPE = "��l���ȊO�̃L�������X�g")
-#DIMS L_TYPE                       ;���I�Ώۃ^�C�v
-#DIM  L_ID                         ;���X�g�̃N���XID
-#DIM  CHARA_LIST, �L�����N�^����� ;�쐬���郊�X�g
-#DIM  CHARA_CNT                    ;�L�����J�E���^
-CALL MAKE_CHARA_LIST("��l���ȊO�̃L�������X�g", L_ID, CHARA_LIST, CHARA_CNT)
+@RAND_CHARASELECT(L_TYPE = "主人公以外のキャラリスト")
+#DIMS L_TYPE                       ;抽選対象タイプ
+#DIM  L_ID                         ;リストのクラスID
+#DIM  CHARA_LIST, キャラクタ数上限 ;作成するリスト
+#DIM  CHARA_CNT                    ;キャラカウンタ
+CALL MAKE_CHARA_LIST("主人公以外のキャラリスト", L_ID, CHARA_LIST, CHARA_CNT)
 SIF !CHARA_CNT
 	RETURN -1
 RETURN CHARA_LIST:(RAND:CHARA_CNT)
@@ -1536,8 +1536,8 @@ RETURN CHARA_LIST:(RAND:CHARA_CNT)
 
 
 ;----------------------------------------------------------------------------------------------------
-;�L�����̓o�ꔻ��
-;�Ƃ肠�������Ȃ��͒e���悤�ɂ���
+;キャラの登場判定
+;とりあえずあなたは弾くようにした
 ;----------------------------------------------------------------------------------------------------
 @CAN_MEET(CHARA)
 #FUNCTION
@@ -1546,38 +1546,38 @@ SIF !CHARA
 	RETURNF 0
 SIF !EXISTCSV(CHARA)
 	RETURNF 0
-SIF CFLAG:CHARA:�o��
+SIF CFLAG:CHARA:出禁
 	RETURNF 0
-SIF CHARA == FLAG:�Ȃ肫��
+SIF CHARA == FLAG:なりきり
 	RETURNF 0
 RETURNF 1
 
 ;----------------------------------------------------------------------------------------------------
-;���ݒn�_����ړ��\�ȏꏊ�ֈړ�
-;��������ǂ��o�����Ƃ��Ȃ�
+;現在地点から移動可能な場所へ移動
+;部屋から追い出されるときなど
 ;----------------------------------------------------------------------------------------------------
 @GETOUT(ARG)
 FOR LOCAL,MINROOM(),MAXROOM
-	IF CAN_MOVE(CFLAG:ARG:���݈ʒu, LOCAL) & 1
-		CFLAG:ARG:���݈ʒu = LOCAL
+	IF CAN_MOVE(CFLAG:ARG:現在位置, LOCAL) & 1
+		CFLAG:ARG:現在位置 = LOCAL
 		BREAK
 	ENDIF
 NEXT
 
 ;----------------------------------------------------------------------------------------------------
-;�L�����̃����_���I���֐�
-;�蔲�������łł��邾���ȑf�Ȓ��I�֐����Ǝv�����iRAND_CHARASELECT�͂��ƋÂ�߂��j
-;�n�����L�����͑I�΂�Ȃ�
-;�o�փL��������������Ɩ������[�v�̂����ꂪ����̂���_
-;��_�Ƃ͂������S�L�����Ώۂ̒��I�ł�
-;�ɒ[�ȃv���C���O�����Ȃ���Ζ��ɂ͂Ȃ�Ȃ��A�͂�
+;キャラのランダム選抜関数
+;手抜き処理でできるだけ簡素な抽選関数をと思った（RAND_CHARASELECTはちと凝り過ぎ）
+;渡したキャラは選ばれない
+;出禁キャラが多すぎると無限ループのおそれがあるのが難点
+;難点とはいうが全キャラ対象の抽選では
+;極端なプレイングをしなければ問題にはならない、はず
 ;----------------------------------------------------------------------------------------------------
 @RAND_PERSON(CHARA)
 #FUNCTION
 #DIM CHARA
 #DIM HIT_CHARA
 DO
-	HIT_CHARA = RAND(1, �L�����N�^�����)
+	HIT_CHARA = RAND(1, キャラクタ数上限)
 	SIF !CAN_MEET(HIT_CHARA) || HIT_CHARA == CHARA
 		CONTINUE
 	BREAK
@@ -1587,33 +1587,33 @@ RETURNF HIT_CHARA
 
 
 ;----------------------------------------------------------------------------------------------------
-;����ʒu�擾�֐�
+;自宅位置取得関数
 ;----------------------------------------------------------------------------------------------------
 @GET_CHARAHOME(CHARA)
 #FUNCTION
 #DIM CHARA
-;MASTER�͏����ʒu���܂��Ă�
+;MASTERは初期位置決まってる
 SIF CHARA == MASTER
-	RETURNF CFLAG:CHARA:�����ʒu
-;�Z�ݍ��ރt���O�����Ă�Ȃ猈�܂��Ă�
-SIF CHARA == FLAG:�Z�ݍ��݃L����
-	RETURNF CFLAG:CHARA:�����ʒu
-;�Z���s��̃L�����͐��
-SIF GROUPMATCH(CSVCFLAG(CHARA, GETNUM(CFLAG, "�����ʒu")), 0, 99)
+	RETURNF CFLAG:CHARA:初期位置
+;住み込むフラグ立ってるなら決まってる
+SIF CHARA == FLAG:住み込みキャラ
+	RETURNF CFLAG:CHARA:初期位置
+;住所不定のキャラは先に
+SIF GROUPMATCH(CSVCFLAG(CHARA, GETNUM(CFLAG, "初期位置")), 0, 99)
 	RETURNF -100
-RETURNF CSVCFLAG(CHARA, GETNUM(CFLAG, "�����ʒu"))
+RETURNF CSVCFLAG(CHARA, GETNUM(CFLAG, "初期位置"))
 
 
 ;----------------------------------------------------------------------------------------------------
-;�ꏊ���擾�֐�
-;MAIN_MAP����ŋ������ς���Ă��܂��Čl�I�ɋC��������
-;���_�FGET_MAP_REPLACEMENT���g�p�ς݂�PLACE_ID���󂯎��ƌ듮����U��}�b�v�̏ꏊID�͎󂯎��܂���
+;場所名取得関数
+;MAIN_MAP次第で挙動が変わってしまって個人的に気持ち悪い
+;問題点：GET_MAP_REPLACEMENTを使用済みのPLACE_IDを受け取ると誤動作≒散策マップの場所IDは受け取れません
 ;----------------------------------------------------------------------------------------------------
 @GET_PLACENAME(PLACE_ID)
 #FUNCTIONS
 #DIM PLACE_ID
 SIF PLACE_ID == SUKIMA()
-	RETURNF "�X�L�}���"
+	RETURNF "スキマ空間"
 SIF PLACE_ID == OMANEKIBEYA()
 	RETURNF OMANEKI_PLACE()
 IF GET_MAPID(PLACE_ID) == MAIN_MAP
@@ -1623,8 +1623,8 @@ ELSE
 ENDIF
 
 ;----------------------------------------------------------------------------------------------------
-;�����ʒu�̒n�於�擾�֐�
-;���ݒ�Ȃ�Ƃ肠����"�s��"��
+;初期位置の地域名取得関数
+;未設定ならとりあえず"不明"で
 ;----------------------------------------------------------------------------------------------------
 @AREANAME_CHARA_HOME(C_ID)
 #FUNCTIONS
@@ -1634,71 +1634,71 @@ ENDIF
 #DIM HOME_ID
 HOME_ID = GET_CHARAHOME(C_ID)
 SIF HOME_ID <= 0
-	RETURNF "�s��"
+	RETURNF "不明"
 RETURNF MAP_AREANAME(HOME_ID)
 
 ;----------------------------------------------------------------------------------------------------
-;���݈ʒu�̒n�於�擾�֐�
+;現在位置の地域名取得関数
 ;----------------------------------------------------------------------------------------------------
 @AREANAME_CHARA_NOW(C_ID)
 #FUNCTIONS
 #LOCALSIZE 1
 #LOCALSSIZE 1
 #DIM C_ID
-RETURNF MAP_AREANAME(CFLAG:C_ID:���݈ʒu)
+RETURNF MAP_AREANAME(CFLAG:C_ID:現在位置)
 
 ;----------------------------------------------------------------------------------------------------
-;�z�񒊑IF�֐�
+;配列抽選F関数
 ;----------------------------------------------------------------------------------------------------
 @ARRAY_HIT(HIT_LIST, LIST_SIZE)
 #FUNCTION
-#DIM REF HIT_LIST ;�m�����z���X�g
-#DIM     LIST_SIZE;�m�����z���X�g�̃T�C�Y
-#DIM     CHK_ID   ;����ΏۂƂȂ�v�f
-#DIM     HIT_RAND ;���I��������
+#DIM REF HIT_LIST ;確率分布リスト
+#DIM     LIST_SIZE;確率分布リストのサイズ
+#DIM     CHK_ID   ;判定対象となる要素
+#DIM     HIT_RAND ;抽選乱数処理
 LOCAL = MAX(SUMARRAY(HIT_LIST, 0, LIST_SIZE),1)
 HIT_RAND = RAND(0, LOCAL)
-;DEBUGPRINTFORML LIST_SIZE��{LIST_SIZE}�@HIT_RAND{HIT_RAND}
+;DEBUGPRINTFORML LIST_SIZE＝{LIST_SIZE}　HIT_RAND{HIT_RAND}
 FOR CHK_ID, 0, LIST_SIZE
 	SIF HIT_RAND < SUMARRAY(HIT_LIST, 0, CHK_ID + 1)
 		RETURNF CHK_ID
 NEXT
-;THROW ���I���s
-;�J�E���^�[���I���s�ɂ��THROW�������������Ă�̂Ű1��Ԃ����Ƃɂ���
+;THROW 抽選失敗
+;カウンター抽選失敗によるTHROW落ちが発生してるのでｰ1を返すことにする
 RETURNF -1
 
 ;----------------------------------------------------------------------------------------------------
-;�z��RAND���֐�
-;�d�������Ȃ��Ȃ̂œK�XFISHER_YATES_SHAFFLE�Ǝg�������ĉ�����
+;配列RAND化関数
+;重複制限なしなので適宜FISHER_YATES_SHAFFLEと使い分けて下さい
 ;----------------------------------------------------------------------------------------------------
 @ARRAY_RAND(RAND_ARRAY, ARRAY_SIZE, RAND_MIN, RAND_MAX)
-#DIM REF RAND_ARRAY; �Ώ۔z��
-#DIM     ARRAY_SIZE; �z��T�C�Y�i1�ȏ�j
-#DIM     RAND_MIN  ; RAND�̉����i0�ȏ�j
-#DIM     RAND_MAX  ; RAND�̏��-1�A���̐����̂͒��I�ɑI�΂�Ȃ��iRAND_MIN+1�ȏ�j
-#DIM     ID_ARRAY  ; ���[�v�p
+#DIM REF RAND_ARRAY; 対象配列
+#DIM     ARRAY_SIZE; 配列サイズ（1以上）
+#DIM     RAND_MIN  ; RANDの下限（0以上）
+#DIM     RAND_MAX  ; RANDの上限-1、この数自体は抽選に選ばれない（RAND_MIN+1以上）
+#DIM     ID_ARRAY  ; ループ用
 FOR ID_ARRAY, 0, ARRAY_SIZE
 	RAND_ARRAY:ID_ARRAY = RAND(RAND_MIN, RAND_MAX)
 NEXT
 
 
 ;----------------------------------------------------------------------------------------------------
-;FISHER_YATES_SHAFFLE�iF�֐��Łj
-;�\�[�X��wikipedia
+;FISHER_YATES_SHAFFLE（F関数版）
+;ソースはwikipedia
 ;CALLF FUNC_FISHER_YATES_SHAFFLE(LOCAL, 10)
-;�����LOCAL:0�`9��0�`9���d���Ȃ��ő�������
+;これでLOCAL:0～9に0～9が重複なしで代入される
 ;----------------------------------------------------------------------------------------------------
 @FUNC_FISHER_YATES_SHAFFLE(ARRAY, ARRAY_SIZE)
 #FUNCTION
-#DIM REF ARRAY   ;�Ώ۔z��
-#DIM ARRAY_SIZE  ;�z��̒����i2�ȏ�̐��l�ɂ��ĉ������j
-#DIM ELE_SHAFFLE ;�V���b�t���Ώۗv�f
+#DIM REF ARRAY   ;対象配列
+#DIM ARRAY_SIZE  ;配列の長さ（2以上の数値にして下さい）
+#DIM ELE_SHAFFLE ;シャッフル対象要素
 VARSET ARRAY, -1
 ARRAY:0 = 0
-;�v�f0�ɑ΂��遫�̏����͕K��0�ɂȂ�񂾂���1�ȍ~�ł���
+;要素0に対する↓の処理は必ず0になるんだから1以降でおｋ
 FOR LOCAL:0, 1, ARRAY_SIZE
 	ELE_SHAFFLE = RAND(0, LOCAL:0 + 1)
-	;�����ς��Ȃ��悤�Ȃ�if�݂�����f�ʂ��̕������������Ȃ��Ȃ����肹�񂩁H
+	;挙動変わらないようならif設けるより素通しの方が処理数少なくなったりせんか？
 	;SIF ELE_SHAFFLE != LOCAL:0
 	ARRAY:(LOCAL:0) = ARRAY:ELE_SHAFFLE
 	ARRAY:ELE_SHAFFLE = LOCAL:0
@@ -1706,19 +1706,19 @@ NEXT
 
 
 ;----------------------------------------------------------------------------------------------------
-;�����s�����\���֐�
-;���̒��ȈՃA�j���[�V����
-;1�b��1�s�ǋL���Ă�����֐�����
-;�n���ꂽ�z��̗v�f�����Ԃɕ\������
-;�{�i�I�ɓ����������Ȃ�ςɂ߁[�����g��
-;�g�p�ӏ��̓i�Y�[�����̃_�E�W���O�R�}���h
+;複数行自動表示関数
+;一種の超簡易アニメーション
+;1秒に1行追記していくよ関数だよ
+;渡された配列の要素を順番に表示する
+;本格的に動かしたいならぱにめーしょん使え
+;使用箇所はナズーリンのダウジングコマンド
 ;----------------------------------------------------------------------------------------------------
 @PRINT_GROUP(COMMENT, NUM_COMMENT, TIME_REDRAW = 1000)
-#DIMS REF COMMENT         ;�\�����镶����̔z��
-#DIM  NUM_COMMENT         ;�z��̗v�f��
-#DIM  PREV_REDRAW         ;�ꎞ�ޔ�p
-#DIM  TIME_REDRAW         ;�s�ǉ��̊Ԋu�A�W����1�b
-#DIM  DYNAMIC NOW_COMMENT ;�\���B������p
+#DIMS REF COMMENT         ;表示する文字列の配列
+#DIM  NUM_COMMENT         ;配列の要素数
+#DIM  PREV_REDRAW         ;一時退避用
+#DIM  TIME_REDRAW         ;行追加の間隔、標準で1秒
+#DIM  DYNAMIC NOW_COMMENT ;表示隠蔽制御用
 PREV_REDRAW = CURRENTREDRAW()
 REDRAW 0
 FOR LOCAL:0, 0, NUM_COMMENT
@@ -1739,25 +1739,25 @@ WAIT
 
 
 ;----------------------------------------------------------------------------------------------------
-;ARG(DAY)��N�����ɕϊ�����֐�
+;ARG(DAY)を年月日に変換する関数
 ;----------------------------------------------------------------------------------------------------
 @DAY_TO_DATE(ARG)
 #FUNCTION
 VARSET LOCAL
-;�~�̌�31���͗�O
+;冬の月31日は例外
 SIF ARG % 124 == 0
 	LOCAL:5 = 1
-;�N��
+;年目
 LOCAL:1 = ARG / 124
 SIF !LOCAL:5
 	LOCAL:1 += 1
-;��
+;月
 IF LOCAL:5
 	LOCAL:2 = 4
 ELSE
 	LOCAL:2 = ARG % 124 / 31 + 1
 ENDIF
-;��
+;日
 IF LOCAL:5 || ARG % 124 % 31 == 0
 	LOCAL:3 = 31
 ELSE
@@ -1767,7 +1767,7 @@ LOCAL = LOCAL:1 * 1000 + LOCAL:2 * 100 + LOCAL:3
 RETURNF LOCAL
 
 ;----------------------------------------------------------------------------------------------------
-;ARG(�N����)��DAY�ɕϊ�����֐�
+;ARG(年月日)をDAYに変換する関数
 ;----------------------------------------------------------------------------------------------------
 @DATE_TO_DAY(ARG)
 #FUNCTION
@@ -1778,21 +1778,21 @@ LOCAL += ARG % 1000 % 100
 RETURNF LOCAL
 
 ;----------------------------------------------------------------------------------------------------
-;ARG(DAY)��N�����i�j���j�ŕ\������֐�
-;ARG���N�����ł���Ȃ�ARG:1��^�ɂ��邱��
+;ARG(DAY)を年月日（曜日）で表示する関数
+;ARGが年月日であるならARG:1を真にすること
 ;----------------------------------------------------------------------------------------------------
 @PRINT_DATE(ARG, ARG:1)
-;ARG��DAY�Ɣ���
+;ARGをDAYと判定
 IF !ARG:1
 	LOCAL:1 = DAY_TO_DATE(ARG)
 	LOCAL:2 = ARG
-;ARG��N�����Ɣ���
+;ARGを年月日と判定
 ELSE
 	LOCAL:1 = ARG
 	LOCAL:2 = DATE_TO_DAY(ARG)
 ENDIF
 LOCAL:3 = LOCAL:1 % 1000 / 100
-PRINTFORM {LOCAL:1 / 1000}�N�� %GET_MONTH(LOCAL:3)% {LOCAL:1 % 1000 % 100}���i%GET_DAY(LOCAL:2)%�j
+PRINTFORM {LOCAL:1 / 1000}年目 %GET_MONTH(LOCAL:3)% {LOCAL:1 % 1000 % 100}日（%GET_DAY(LOCAL:2)%）
 
 @PRINT_DATE_F(ARG)
 #FUNCTIONS
@@ -1800,41 +1800,41 @@ LOCAL = DAY_TO_DATE(ARG)
 LOCAL:1 = LOCAL / 1000
 LOCAL:2 = LOCAL % 1000 / 100
 LOCAL:3 = LOCAL % 1000 % 100
-LOCALS = {LOCAL:1}�N�� %GET_MONTH(LOCAL:2)%��{LOCAL:3}��
+LOCALS = {LOCAL:1}年目 %GET_MONTH(LOCAL:2)%の{LOCAL:3}日
 RETURNF LOCALS
 
 ;----------------------------------------------------------------------------------------------------
-;����������J�E���gF�֐�
+;複数文字列カウントF関数
 ;----------------------------------------------------------------------------------------------------
-;TARGET_STR�Ɋ܂܂�镡���̕�����̐�����������
-;TARGET_STR�AKEY_STR�Ƃ���"/"���d�؂�Ƃ��ĕ����̒P����J�E���g����
-;TARGET_STR�AKEY_STR�ň�x�ɓn���P��̎�ނ͂��ꂼ��100��ޖ����A��Q��1000�����ɂ��邱��
+;TARGET_STRに含まれる複数の文字列の数を検索する
+;TARGET_STR、KEY_STRともに"/"を仕切りとして複数の単語をカウントする
+;TARGET_STR、KEY_STRで一度に渡す単語の種類はそれぞれ100種類未満、語群は1000個未満にすること
 ;
-;�����j
-;TARGET_STR�F"������/������/������/����/�˂�/�˂�/"
-;��P�j
-;�@KEY_STR�F"������/�˂�/"
-;�@"������"��3�A"�˂�"��2�ō��v�l��5��Ԃ�
-;��Q�j
-;�@KEY_STR�F"����/�˂�/"
-;�@"����"��1�A"�˂�"��2�ō��v�l��3��Ԃ�
-;��R�j
-;�@KEY_STR�F"������/������/"
-;�@"������"��3�A�̏�����2�񕪂����6��Ԃ�
+;動作例）
+;TARGET_STR："うさぎ/うさぎ/うさぎ/きつね/ねこ/ねこ/"
+;例１）
+;　KEY_STR："うさぎ/ねこ/"
+;　"うさぎ"が3、"ねこ"が2で合計値の5を返す
+;例２）
+;　KEY_STR："きつね/ねこ/"
+;　"きつね"が1、"ねこ"が2で合計値の3を返す
+;例３）
+;　KEY_STR："うさぎ/うさぎ/"
+;　"うさぎ"が3、の処理を2回分やって6を返す
 ;----------------------------------------------------------------------------------------------------
 @STR_MULTI_COUNT(TARGET_STR, KEY_STR)
 #FUNCTION
-#DIMS TARGET_STR             ;�����Ώە�����
-#DIMS KEY_STR                ;������������Q�A��Q�̎�ނ̏����100���
-#DIMS DYNAMIC KEY_LIST, 100  ;������̒P�ꃊ�X�g
-#DIM  DYNAMIC KEY_CNT,  100  ;�e�P��̏o����
-#DIM  DYNAMIC KEY_NUM        ;�P��̑���
-#DIM          KEY_ID         ;���[�v�����p
-#DIM  DYNAMIC STR_CNT        ;�J�E���g��
-#DIMS DYNAMIC TEMP_STR, 1000 ;SPLIT�p�ꎟ�z��
-#DIM  DYNAMIC TEMP_NUM       ;�ꎟ�z��Ŏg�p�����v�f��
-#DIM          TEMP_RESULT    ;RESULT�ޔ�
-;�O�̂���
+#DIMS TARGET_STR             ;検索対象文字列
+#DIMS KEY_STR                ;検索したい語群、語群の種類の上限は100種類
+#DIMS DYNAMIC KEY_LIST, 100  ;分割後の単語リスト
+#DIM  DYNAMIC KEY_CNT,  100  ;各単語の出現回数
+#DIM  DYNAMIC KEY_NUM        ;単語の総数
+#DIM          KEY_ID         ;ループ処理用
+#DIM  DYNAMIC STR_CNT        ;カウント個数
+#DIMS DYNAMIC TEMP_STR, 1000 ;SPLIT用一次配列
+#DIM  DYNAMIC TEMP_NUM       ;一次配列で使用した要素数
+#DIM          TEMP_RESULT    ;RESULT退避
+;念のため
 TARGET_STR '= REPLACE(TARGET_STR, "\/+", "/")
 CALLF CNT_SPLIT(KEY_STR, KEY_LIST, KEY_CNT, KEY_NUM)
 
@@ -1849,38 +1849,38 @@ RETURNF STR_CNT
 
 
 ;----------------------------------------------------------------------------------------------------
-;�J�E���g�@�\��SPLIT�֐�
+;カウント機能つきSPLIT関数
 ;----------------------------------------------------------------------------------------------------
-;�ERESULT�����������AF�֐����ł��g�p�\
-;�ECALLF�Ŏg�p�̂��ƁAREF���g�p���ĕϐ��𒼐ڏ���������
-;�E�����K�{�A�P�ꃊ�X�g/�o�������X�g�̔z�����ɒ��ӁI
-;�E��؂蕶����"/"�ŌŒ�
-;�ESTR�p�̔z��ϐ��ƕʂɁA�e�P��̏o���񐔃��X�g��ǉ�
-;�E�߂�l�P�jSTR_LIST�A"/"�ŕ�������o�͂����P�ꃊ�X�g
-;�E�߂�l�Q�jCNT_LIST�A�e�P��̏o���񐔃��X�g
-;�E�߂�l�R�jSTR_NUM�A�P��̎�ނ̑���
-;�ETARGET_STR�ň�x�ɓn���P��̎�ނ�100��ޖ����A��Q��1000�����ɂ��邱��
-;�����)
-;TARGET_STR�F"�얲/�얲/�얲/�얲/������/������/���c/"
-;�@STR_LIST:0 == "�얲"
-;�@STR_LIST:1 == "������"
-;�@STR_LIST:2 == "���c"
-;�@CNT_LIST:0 == 4   ;"�얲"�̏o���񐔂�4��
-;�@CNT_LIST:1 == 2   ;"������"�̏o���񐔂�2��
-;�@CNT_LIST:2 == 1   ;"���c"�̏o���񐔂�1��
-;�@STR_NUM    == 3   ;"�얲"�A"������"�A"���c"�ō��v3���
+;・RESULTを汚染せず、F関数中でも使用可能
+;・CALLFで使用のこと、REFを使用して変数を直接書き換える
+;・引数必須、単語リスト/出現個数リストの配列上限に注意！
+;・区切り文字は"/"で固定
+;・STR用の配列変数と別に、各単語の出現回数リストを追加
+;・戻り値１）STR_LIST、"/"で分割され出力される単語リスト
+;・戻り値２）CNT_LIST、各単語の出現回数リスト
+;・戻り値３）STR_NUM、単語の種類の総数
+;・TARGET_STRで一度に渡す単語の種類は100種類未満、語群は1000個未満にすること
+;動作例)
+;TARGET_STR："霊夢/霊夢/霊夢/霊夢/魔理沙/魔理沙/早苗/"
+;　STR_LIST:0 == "霊夢"
+;　STR_LIST:1 == "魔理沙"
+;　STR_LIST:2 == "早苗"
+;　CNT_LIST:0 == 4   ;"霊夢"の出現回数は4回
+;　CNT_LIST:1 == 2   ;"魔理沙"の出現回数は2回
+;　CNT_LIST:2 == 1   ;"早苗"の出現回数は1回
+;　STR_NUM    == 3   ;"霊夢"、"魔理沙"、"早苗"で合計3種類
 ;----------------------------------------------------------------------------------------------------
 @CNT_SPLIT(TARGET_STR, STR_LIST, CNT_LIST, STR_NUM)
 #FUNCTION
-#DIMS         TARGET_STR     ;�����Ώ�STR
-#DIMS         NEW_STR        ;�X�V�p�ꎞSTR
-#DIMS REF     STR_LIST       ;�P�ꃊ�X�g
-#DIM  REF     CNT_LIST       ;�e�P��̏o�������X�g
-#DIM  REF     STR_NUM        ;�P��̎�ނ̑���
-#DIMS DYNAMIC TEMP_STR, 1000 ;SPLIT�p�ꎟ�z��
-#DIM  DYNAMIC TEMP_NUM       ;�ꎟ�z��Ŏg�p�����v�f��
-#DIM          TEMP_RESULT    ;RESULT�ޔ�
-#DIM          TEMP_ID        ;���[�v�p
+#DIMS         TARGET_STR     ;分割対象STR
+#DIMS         NEW_STR        ;更新用一時STR
+#DIMS REF     STR_LIST       ;単語リスト
+#DIM  REF     CNT_LIST       ;各単語の出現個数リスト
+#DIM  REF     STR_NUM        ;単語の種類の総数
+#DIMS DYNAMIC TEMP_STR, 1000 ;SPLIT用一次配列
+#DIM  DYNAMIC TEMP_NUM       ;一次配列で使用した要素数
+#DIM          TEMP_RESULT    ;RESULT退避
+#DIM          TEMP_ID        ;ループ用
 VARSET STR_LIST
 VARSET CNT_LIST
 STR_NUM = 0
@@ -1889,10 +1889,10 @@ TEMP_RESULT = RESULT
 SPLIT TARGET_STR, "/", TEMP_STR
 TEMP_NUM = RESULT
 FOR TEMP_ID, 0, TEMP_NUM
-	;����������
+	;文字長判定
 	SIF !STRLENS(TEMP_STR:TEMP_ID)
 		CONTINUE
-	;�d������
+	;重複判定
 	SIF FINDELEMENT(STR_LIST, TEMP_STR:TEMP_ID, 0, STR_NUM, 1) != -1
 		CONTINUE
 	STR_LIST:STR_NUM '= TEMP_STR:TEMP_ID
@@ -1902,13 +1902,13 @@ NEXT
 RESULT = TEMP_RESULT
 
 ;----------------------------------------------------------------------------------------------------
-;���s���̐l����Ԃ��֐�
+;同行中の人数を返す関数
 ;----------------------------------------------------------------------------------------------------
-@���s�l��()
+@同行人数()
 #FUNCTION
 VARSET LOCAL
 FOR LOCAL, 1, CHARANUM
-	SIF CFLAG:LOCAL:���s
+	SIF CFLAG:LOCAL:同行
 		LOCAL:1 ++
 NEXT
 RETURNF LOCAL:1

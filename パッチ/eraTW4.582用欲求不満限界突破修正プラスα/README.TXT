@@ -1,24 +1,24 @@
-eraTW4.582�p�~���s�����E�˔j�C���v���X��
+﻿eraTW4.582用欲求不満限界突破修正プラスα
 
- CSV��CFLAG.csv
+ CSV─CFLAG.csv
 
- ERB��MOVEMENTS��BASE���R�ϓ�.ERB
-	���C�x���g�֘A��AFTERTRA.ERB
-	��			�@������o.ERB
-	������E���b�Z�[�W�֘A��KOJO_MESSAGE.ERB
+ ERB┬MOVEMENTS─BASE自然変動.ERB
+	├イベント関連┬AFTERTRA.ERB
+	│			　└情事発覚.ERB
+	└口上・メッセージ関連─KOJO_MESSAGE.ERB
 
- �����Ƃ����Ă݂����l�̂��߂̂��ꂱ�ꄟ����֘A������e���v����M_KOJO_KX_�C�x���g.ERB
-
-
-242�X��>>632�̏C���i���Y����>>626���C���ɂȂ锤�j(BASE���R�ϓ�.ERB
-	LOCAL��ARG���ԈႦ�Ă܂����A�܂��Ƃɂ܂��Ƃɂ܂��Ƃɐ\���󂠂�܂���ł���
-
-�{�����̂P(����o.ERB,KOJO_MESSAGE.ERB,M_KOJO_KX_�C�x���g.ERB
-	���������Ƀv���X���ĂȂ肫�莞���t���O����Œ���Ȃ��悤�ɂ��Ă݂�
-
-�{�����̂Q(AFTERTRA.ERB
-	��Ԏ��Ԃ́u������ɗ��邽�߉䖝�v�]�X�����A������Ă΂Ȃ��֌W�ŉ��s������Ȃ��̂Œǉ�
+ 改造とかしてみたい人のためのあれこれ─口上関連─口上テンプレ─M_KOJO_KX_イベント.ERB
 
 
+242スレ>>632の修正（副産物で>>626も修正になる筈）(BASE自然変動.ERB
+	LOCALとARGを間違えてました、まことにまことにまことに申し訳ありませんでした
 
-by������
+＋αその１(情事発覚.ERB,KOJO_MESSAGE.ERB,M_KOJO_KX_イベント.ERB
+	睡姦時姦にプラスしてなりきり時もフラグ制御で喋らないようにしてみた
+
+＋αその２(AFTERTRA.ERB
+	夜間自慰の「翌日会いに来るため我慢」云々だけ、口上を呼ばない関係で改行がたらないので追加
+
+
+
+byさもま

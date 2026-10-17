@@ -1,7 +1,7 @@
-MAP_COMM_09
-���u�z�ɓ����悤��ENDSELECT�̌��RETURNF 1��ǉ�
+﻿MAP_COMM_09
+ラブホに入れるようにENDSELECTの後にRETURNF 1を追加
 
 MAP_09
-����24��MAP_CHIREIDEN_1����폜
+噴水24をMAP_CHIREIDEN_1から削除
 
-JK�D��
+JK好き

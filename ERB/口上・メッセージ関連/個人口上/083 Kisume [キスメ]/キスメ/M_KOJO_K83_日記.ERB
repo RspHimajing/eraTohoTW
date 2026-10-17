@@ -1,115 +1,115 @@
-;���L����
+﻿;日記口上
 
-;����̏I�����̗���
-;@DIARY_TEXT_K83�i���L�{���j��@DIARY_AFTER_CHECK_K83�i�t���O�̏����j
+;一日の終了時の流れ
+;@DIARY_TEXT_K83（日記本文）→@DIARY_AFTER_CHECK_K83（フラグの処理）
 
 
-;�����L�̎d�l��
-;���P@DIARY_BEFORE_CHECK_K83�œ��L�̃t���O�����B
-;�����ǃt���O(2)�������Ă���ƈ���̏I���Ƀf�C���[�C�x���g�Ƃ��ē��L���ǂ܂��i���ǂɂȂ�j�B
-;�����Q���ǃt���O(3)�������Ă����[���L��ǂ�]�œǂގ����ł���B�ǂނƊ���(1)�ɂȂ�B
-;���P�e���C�x���g�����R�}���h����Ńt���O�𗧂����Ă��ǂ��ł��B
-;���Q��{�I�ɂ͖���(2)�����ł��B����(1)�A����(3)�̓����X�e�b�v�K�v�B
+;◆日記の仕様◆
+;※１@DIARY_BEFORE_CHECK_K83で日記のフラグが立つ。
+;→未読フラグ(2)が立っていると一日の終わりにデイリーイベントとして日記が読まれる（既読になる）。
+;→※２未読フラグ(3)が立っていると[日記を読む]で読む事ができる。読むと既読(1)になる。
+;※１各所イベント口上やコマンド口上でフラグを立たせても良いです。
+;※２基本的には未読(2)推奨です。既読(1)、未読(3)はワンステップ必要。
 
-;[���L��ǂ�]�ɂ́A�����傪[����]�Ȃ玩�R�ɓǂނ��Ƃ��ł��A
-;�����łȂ��ꍇ�͗���łȂ��l�������̏�ɋ��Ȃ����A�������͎��Ԓ�~���邱�Ƃœ��ݓǂ݂ł���B
-;���_�Z���łȂ��L�����͗���ł���Ύ���i�����������j�œǂނ��Ƃ��ł���B
+;[日記を読む]には、持ち主が[恋慕]なら自由に読むことができ、
+;そうでない場合は恋慕でない人物がその場に居ない時、もしくは時間停止することで盗み読みできる。
+;拠点住民でないキャラは恋慕であれば自宅（お招き部屋）で読むことができる。
 
-;MAX_DIARY_PAGE:XX:0�@�L�����ԍ�XX�̓��L�̍ő�y�[�W���@���x��101�i1�`100�j
-;DIARY:XX:YY�@�@�@�@�@�L�����ԍ�XX�̓��L�ԍ�YY�̏��
-;�@�@ 3=���ǁ@�@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂނƊ��ǂɂȂ�B
-;�@�@ 2=���ǁ@�@�@�@�@�f�C���[�C�x���g�œǂ܂��B�ǂ܂��܂ł�[���L��ǂ�]�ł͓ǂ߂Ȃ��B�ǂ܂��Ɗ��ǂɂȂ�B
-;�@�@ 1=���ǁ@�@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂ߂�B
-;�@�@ 0=�ǂ߂Ȃ��@�@�@�����ցB
-;PAGESET:XX:YY�@�@�@�@�L�����ԍ�XX�̎��ۂɏ����ꂽYY�y�[�W�ڂ̓��L�ԍ��B
+;MAX_DIARY_PAGE:XX:0　キャラ番号XXの日記の最大ページ数　限度は101（1～100）
+;DIARY:XX:YY　　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　　未解禁。
+;PAGESET:XX:YY　　　　キャラ番号XXの実際に書かれたYYページ目の日記番号。
 ;=============================
 @DIARY_K83_EXIST
-;���ݔ���
-;0���Ɠ��L�͏�����܂���B
+;存在判定
+;0だと日記は書かれません。
 ;=============================
 RETURN 1
 
 ;=============================
 @DIARY_AFTER_CHECK_K83
-;�f�C���[�C�x���g�œ��L���ǂ܂ꂽ�ۂ̌㏈���B
-;�t���O�̊Ǘ������R�Ɉ����ėǂ��B
+;デイリーイベントで日記が読まれた際の後処理。
+;フラグの管理等自由に扱って良い。
 
-;�����t���O�̃��Z�b�g�┻��ǉ��������� 
-;���Ƃ��΁F�����\�����t���O
-;�����\�������L���\��������A�\�����t���O�����Z�b�g�B
-; CFLAG:XX:�����\�����t���O = 0
-;���邢�͉����̏�Ԃ��������Ƃ��t���O�̏ꍇ
-;��F�D���x���قڕς��Ȃ�����������
-;�u���Ȃ��v�̑ԓx���₽���ȁ`�݂����ȓ��L������
-; SIF CFLAG:XX:�D���x <= LAST_LP+3
+;条件フラグのリセットや判定追加もここに 
+;たとえば：今日構ったフラグ
+;今日構った日記が表示した後、構ったフラグをリセット。
+; CFLAG:XX:今日構ったフラグ = 0
+;あるいは何かの状態が続くことがフラグの場合
+;例：好感度がほぼ変わらない日が続くと
+;「あなた」の態度が冷たいな～みたいな日記を書く
+; SIF CFLAG:XX:好感度 <= LAST_LP+3
 ;   NOTOUCH_DAY ++
 ;=============================
 
 
 ;=============================
 @DIARY_BEFORE_CHECK_K83
-;�펞�`�F�b�N�������L�̏�ԏ��B
-;������DIARY:XX:YY�̍X�V���s���B
-;��DIARY:XX:0�Ԃ͎g���܂���B
+;常時チェックされる日記の状態情報。
+;ここでDIARY:XX:YYの更新を行う。
+;※DIARY:XX:0番は使えません。
 
-;�����Ŕėp�����������L������
-;�R�}���h�ʂ̔���������M_KOJO�̊e�t�@�C�����Œǉ����Ă��������B
+;ここで汎用発生条件を記入する
+;コマンド別の発生条件はM_KOJOの各ファイル中で追加してください。
 
-;��{�I�ɔ��������ɂ�"DIARY:XX:YY == 0"�����邱�ƁB
-;�������Ȃ��Ɠ������L�������ꂽ�肵�Ă��܂��B
+;基本的に発生条件には"DIARY:XX:YY == 0"を入れること。
+;そうしないと同じ日記が書かれたりしてしまう。
 
-;DIARY:XX:YY�@�@�@�@�L�����ԍ�XX�̓��L�ԍ�YY�̏��
-;�@�@ 3=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂނƊ��ǂɂȂ�B
-;�@�@ 2=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂��B�ǂ܂��܂ł�[���L��ǂ�]�ł͓ǂ߂Ȃ��B�ǂ܂��Ɗ��ǂɂȂ�B
-;�@�@ 1=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂ߂�B
-;�@�@ 0=�ǂ߂Ȃ��@�@�����ցB
+;DIARY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　未解禁。
 
-;������(2)�ɂ���ꍇ�i��{�j
-;����(2)�ɂ���ƃf�C���[�C�x���g�Ƃ��Ĕ������A����̏I���ɂP�����ǂ܂��B
-;�����̃y�[�W������(2)�ɂȂ��Ă���ꍇ�͔ԍ������������̂��ǂ܂�A����ȊO�̓��Z�b�g(0)�����B
-;���ׁ̈A���������ɔ�������ƁA���������̂ɓǂ܂ꂸ���Z�b�g�����ꍇ������B
-;����(2)�ɂ���ɂ͒P���Ƀt���O��2�����邾���ŗǂ��B
+;○未読(2)にする場合（基本）
+;未読(2)にするとデイリーイベントとして発生し、一日の終わりに１つだけ読まれる。
+;複数のページが未読(2)になっている場合は番号が小さいものが読まれ、それ以外はリセット(0)される。
+;その為、複数同時に発生すると、発生したのに読まれずリセットされる場合もある。
+;未読(2)にするには単純にフラグに2を入れるだけで良い。
 
-;��P)���Ζ�
-;SIF DIARY:XX:YY == 0 && CFLAG:XX:�ʎ�
+;例１)初対面
+;SIF DIARY:XX:YY == 0 && CFLAG:XX:面識
 ;	DIARY:XX:YY = 2
 
-;������(3)�ɂ���ꍇ�i���p�j
-;����(3)�ɂ���ƃf�C���[�C�x���g�Ƃ��ēǂ܂ꂸ�A�����ꂽ���_��[���L��ǂ�]�ɂ���ēǂ߂�悤�ɂȂ�B
-;�v���C���[������I�ɓǂ܂Ȃ�����ǂ܂ꂸ�A����ɕ����y�[�W���M�����ꍇ������B
-;����(3)�ɂ���ɂ̓t���O��3����ꂽ��ŁACALL CHARA_DIARY_PAGESETTING(XX, YY)������K�v������B
+;○未読(3)にする場合（応用）
+;未読(3)にするとデイリーイベントとして読まれず、書かれた時点で[日記を読む]によって読めるようになる。
+;プレイヤーが自主的に読まない限り読まれず、一日に複数ページ加筆される場合もある。
+;未読(3)にするにはフラグに3を入れた上で、CALL CHARA_DIARY_PAGESETTING(XX, YY)をする必要がある。
 
-;��Q�j�D���x100�ȏ�
-;IF DIARY:XX:YY == 0 && CFLAG:XX:�D���x >= 100
+;例２）好感度100以上
+;IF DIARY:XX:YY == 0 && CFLAG:XX:好感度 >= 100
 ;	DIARY:XX:YY = 3
 ;	CALL CHARA_DIARY_PAGESETTING(XX, YY)
 ;ENDIF
 
-;��R�j��Q�̓��L���ǂ܂ꂽ��ōD���x1000�ȏ�
-;����������YY��ǂ񂾒����ZZ���������܂�邱�Ƃ��N����B
-;IF DIARY:XX:ZZ == 0 && DIARY:XX:YY == 1 && CFLAG:XX:�D���x >= 1000
+;例３）例２の日記が読まれた上で好感度1000以上
+;これをするとYYを読んだ直後にZZが書き込まれることも起こる。
+;IF DIARY:XX:ZZ == 0 && DIARY:XX:YY == 1 && CFLAG:XX:好感度 >= 1000
 ;	DIARY:XX:ZZ = 3
 ;	CALL CHARA_DIARY_PAGESETTING(XX, ZZ)
 ;ENDIF
 
-;�������������Ȓ���
-;�t�@�[�X�g�L�X�͊�{�I�ɑS��[�L�X���o��]���������Ă���̂ŁA"!TALENT:XX:�L�X���o��"�Ŕ���ł��܂��B
-;�f�[�g�A��̃L�X�ŕ��򂵂����Ȃ�f�[�g�A��̃L�X����Ńt���O�𗧂Ă܂��B
-;���̏ꍇ�A�ʏ�̃t�@�[�X�g�L�X�r���Əd�����Ȃ��悤�ɋC�����܂��傤�B
-;�����r���͏����ݒ�ŏ����r�����Ă���ꍇ������̂ŁA�����r������̕��Ńt���O�𗧂Ă������ǂ��ł��B
-;���̑������E�ח����̃C�x���g�͊e��C�x���g����Ńt���O�𗧂Ă܂��B���Ζʂ͂������ł����v�ł��B
-;���t�𐳊m�ɑ���ɂ͕ʓr�t���O���K�v�ł��B�Ⴆ�Ώ��߂ĉ�������Ƃ��B
+;▽おせっかいな注釈
+;ファーストキスは基本的に全員[キス未経験]を所持しているので、"!TALENT:XX:キス未経験"で判定できます。
+;デート帰りのキスで分岐したいならデート帰りのキス口上でフラグを立てます。
+;その場合、通常のファーストキス喪失と重複しないように気をつけましょう。
+;処女喪失は初期設定で処女喪失している場合もあるので、処女喪失口上の方でフラグを立てた方が良いです。
+;その他告白・陥落等のイベントは各種イベント口上でフラグを立てます。初対面はそっちでも大丈夫です。
+;日付を正確に測るには別途フラグが必要です。例えば初めて会った日とか。
 ;=============================
-SIF CHARANUM <= [[�L�X��]] + 1
+SIF CHARANUM <= [[キスメ]] + 1
 	RETURN
-;MAXPAGE�͂����ŋL������
-MAX_DIARY_PAGE:[[�L�X��]]:0 = 100
+;MAXPAGEはここで記入する
+MAX_DIARY_PAGE:[[キスメ]]:0 = 100
 
-;�ȉ��A����Ȑݒ�
-;�L�X���͒P����ƂƂ��D����������L���悭�������ǁA������Ə����Ė�������B
-;�L�X�⍐���̓V���b�N�����ǁA�G�b�`�Ɋւ��Ă͎��R�Ǝv���Ă���̂œ��ʎ����Ă��Ȃ��B
+;以下、勝手な設定
+;キスメは単純作業とか好きだから日記をよく書くけど、ちょっと書いて満足する。
+;キスや告白はショックだけど、エッチに関しては自然と思っているので特別視していない。
 
-;�����ݒ�
+;初期設定
 CALL M_KOJO_DIARYSETTING_K83(1)
 CALL M_KOJO_DIARYSETTING_K83(2)
 CALL M_KOJO_DIARYSETTING_K83(3)
@@ -127,386 +127,386 @@ CALL M_KOJO_DIARYSETTING_K83(14)
 CALL M_KOJO_DIARYSETTING_K83(15)
 CALL M_KOJO_DIARYSETTING_K83(16)
 
-;�ėp
-SIF ABL:[[�L�X��]]:�e�� >= 1 && ABL:[[���}��]]:�e�� >= 1
+;汎用
+SIF ABL:[[キスメ]]:親密 >= 1 && ABL:[[ヤマメ]]:親密 >= 1
 	CALL M_KOJO_DIARYSETTING_K83(17)
-SIF ABL:[[�L�X��]]:�e�� >= 4 && ABL:[[���}��]]:�e�� >= 4
+SIF ABL:[[キスメ]]:親密 >= 4 && ABL:[[ヤマメ]]:親密 >= 4
 	CALL M_KOJO_DIARYSETTING_K83(18)
-SIF ABL:[[�L�X��]]:�e�� >= 6 && ABL:[[���}��]]:�e�� >= 6
+SIF ABL:[[キスメ]]:親密 >= 6 && ABL:[[ヤマメ]]:親密 >= 6
 	CALL M_KOJO_DIARYSETTING_K83(19)
-SIF ABL:[[�L�X��]]:�e�� >= 10 && ABL:[[���}��]]:�e�� >= 10
+SIF ABL:[[キスメ]]:親密 >= 10 && ABL:[[ヤマメ]]:親密 >= 10
 	CALL M_KOJO_DIARYSETTING_K83(20)
-SIF ABL:[[�L�X��]]:�e�� >= 3 && ABL:[[�p���X�B]]:�e�� >= 1
+SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[パルスィ]]:親密 >= 1
 	CALL M_KOJO_DIARYSETTING_K83(21)
-SIF ABL:[[�L�X��]]:�e�� >= 6 && ABL:[[�p���X�B]]:�e�� >= 4
+SIF ABL:[[キスメ]]:親密 >= 6 && ABL:[[パルスィ]]:親密 >= 4
 	CALL M_KOJO_DIARYSETTING_K83(22)
-SIF ABL:[[�L�X��]]:�e�� >= 10 && ABL:[[�p���X�B]]:�e�� >= 8
+SIF ABL:[[キスメ]]:親密 >= 10 && ABL:[[パルスィ]]:親密 >= 8
 	CALL M_KOJO_DIARYSETTING_K83(23)
-SIF ABL:[[�L�X��]]:�e�� >= 1 && ABL:[[�E�V]]:�e�� >= 4
+SIF ABL:[[キスメ]]:親密 >= 1 && ABL:[[勇儀]]:親密 >= 4
 	CALL M_KOJO_DIARYSETTING_K83(24)
-SIF ABL:[[�L�X��]]:�e�� >= 4 && ABL:[[�E�V]]:�e�� >= 8
+SIF ABL:[[キスメ]]:親密 >= 4 && ABL:[[勇儀]]:親密 >= 8
 	CALL M_KOJO_DIARYSETTING_K83(25)
-SIF ABL:[[�L�X��]]:�e�� >= 3 && ABL:[[����]]:�e�� >= 5
+SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[お燐]]:親密 >= 5
 	CALL M_KOJO_DIARYSETTING_K83(26)
-SIF ABL:[[�L�X��]]:�e�� >= 3 && ABL:[[����]]:�e�� >= 5
+SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[お空]]:親密 >= 5
 	CALL M_KOJO_DIARYSETTING_K83(27)
-SIF ABL:[[�L�X��]]:�e�� >= 5 && ABL:[[������]]:�e�� >= 5
+SIF ABL:[[キスメ]]:親密 >= 5 && ABL:[[こいし]]:親密 >= 5
 	CALL M_KOJO_DIARYSETTING_K83(28)
-SIF ABL:[[�L�X��]]:�e�� >= 9 && ABL:[[������]]:�e�� >= 9
+SIF ABL:[[キスメ]]:親密 >= 9 && ABL:[[こいし]]:親密 >= 9
 	CALL M_KOJO_DIARYSETTING_K83(29)
-SIF ABL:[[�L�X��]]:�e�� >= 3 && ABL:[[���Ƃ�]]:�e�� >= 5
+SIF ABL:[[キスメ]]:親密 >= 3 && ABL:[[さとり]]:親密 >= 5
 	CALL M_KOJO_DIARYSETTING_K83(30)
-SIF ABL:[[�L�X��]]:�e�� >= 3 && TALENT:[[���Ƃ�]]:���� && MAIN_MAP != 9
+SIF ABL:[[キスメ]]:親密 >= 3 && TALENT:[[さとり]]:恋慕 && MAIN_MAP != 9
 	CALL M_KOJO_DIARYSETTING_K83(31)
-SIF TALENT:[[�L�X��]]:���� && TALENT:[[������]]:����
+SIF TALENT:[[キスメ]]:恋慕 && TALENT:[[こいし]]:恋慕
 	CALL M_KOJO_DIARYSETTING_K83(32)
-SIF ABL:[[�L�X��]]:�e�� >= 5 && DAY >= 30
+SIF ABL:[[キスメ]]:親密 >= 5 && DAY >= 30
 	CALL M_KOJO_DIARYSETTING_K83(33)
-SIF ABL:[[�L�X��]]:�e�� >= 8 && DAY >= 60
+SIF ABL:[[キスメ]]:親密 >= 8 && DAY >= 60
 	CALL M_KOJO_DIARYSETTING_K83(34)
-SIF ABL:[[�L�X��]]:�e�� >= 10 && DAY >= 90
+SIF ABL:[[キスメ]]:親密 >= 10 && DAY >= 90
 	CALL M_KOJO_DIARYSETTING_K83(35)
 
-;�C�x���g�n
-;36:�����Ζʁi�n��j
-;37:�����Ζʁi�n��O�j
-;38:�����Ζʁi�n��P�j
-SIF TALENT:[[�L�X��]]:�v��
+;イベント系
+;36:＠初対面（地底）
+;37:＠初対面（地上０）
+;38:＠初対面（地上１）
+SIF TALENT:[[キスメ]]:思慕
 	CALL M_KOJO_DIARYSETTING_K83(39)
-SIF TALENT:[[�L�X��]]:����
+SIF TALENT:[[キスメ]]:恋慕
 	CALL M_KOJO_DIARYSETTING_K83(40)
-;41:���f�[�g�ɏo�|����i���_����o�|���鎞����Ȃ��Ƒʖځj
-;42:���L�X�L�����Z��
-;43:���f�[�g�A��̃t�@�[�X�g�L�X
-SIF !FIRSTTIME("�t�@�[�X�g�L�X", 1, [[�L�X��]])
+;41:＠デートに出掛ける（拠点から出掛ける時じゃないと駄目）
+;42:＠キスキャンセル
+;43:＠デート帰りのファーストキス
+SIF !FIRSTTIME("ファーストキス", 1, [[キスメ]])
 	CALL M_KOJO_DIARYSETTING_K83(44)
-;45:���������s
-;46:�������I�b�P�[�i����j
+;45:＠告白失敗
+;46:＠告白オッケー（恋慕）
 ;=============================
 @DIARY_TEXT_K83, PAGENUM, MODE, PAGECOUNT
-;���L�̓��e
-;PAGENUM   = ���L�ԍ��i���L�̃p�^�[���j
-;MODE      = "�f�C���[":����I�����̃f�C���[�C�x���g�ł̓ǂݏグ
-;          = "�R�}���h":[���L��ǂ�]�R�}���h�ł̓ǂݏグ
-;PAGECOUNT = ���y�[�W�ڂɏ�����Ă��邩
+;日記の内容
+;PAGENUM   = 日記番号（日記のパターン）
+;MODE      = "デイリー":一日終了時のデイリーイベントでの読み上げ
+;          = "コマンド":[日記を読む]コマンドでの読み上げ
+;PAGECOUNT = 何ページ目に書かれているか
 ;=============================
 #DIM PAGENUM
 #DIMS MODE
 #DIM PAGECOUNT
 
-;����F�w�肠��Ȃ�R�����g�A�E�g���O��
+;口上色指定あるならコメントアウトを外す
 CALL M_KOJO_COLOR_K83
 
-;�O���[�v�}�b�`�ɓ��L��ID�����āA�\������������G��\������
-;�\��E�����E����摜���I�v�V�����w��ŕ\���i�ȗ��j
-;������\resources\��.CSV�Ɖ��̗���Q��
+;グループマッチに日記のIDを入れて、表示させたい顔絵を表示する
+;表情・服装・特殊画像をオプション指定で表示（省略可）
+;書式は\resources\顔.CSVと下の例を参照
 
-;�ȉ��̓T���v��
-IF MODE == "�f�C���["
+;以下はサンプル
+IF MODE == "デイリー"
 ;	IF GROUPMATCH(PAGENUM, 1) 
-;		CALL PRINT_FACE, XX, "����", "��", "_1"
+;		CALL PRINT_FACE, XX, "発情", "裸", "_1"
 ;	ELSEIF GROUPMATCH(PAGENUM, 2)
-;		CALL PRINT_FACE, XX, "�Ί�", "��1"
+;		CALL PRINT_FACE, XX, "笑顔", "服1"
 ;	ELSEIF GROUPMATCH(PAGENUM, 3)
-;		CALL PRINT_FACE, XX, "�{��"
+;		CALL PRINT_FACE, XX, "怒り"
 ;	ELSE
 ;		CALL PRINT_FACE, XX
 ;	ENDIF
 ENDIF
 
-PRINTFORMDL - �L�X���̓��L�@��.%M_KOJO_K83_�������ϊ�(PAGECOUNT)% --------------------------------------------------------------------------------------
-CALL M_KOJO_K83_�K�����t�ݒ�(PAGECOUNT)
+PRINTFORMDL - キスメの日記　頁.%M_KOJO_K83_漢数字変換(PAGECOUNT)% --------------------------------------------------------------------------------------
+CALL M_KOJO_K83_適当日付設定(PAGECOUNT)
 PRINTL 
 
-;��PAGENUM:0�͎g���܂���
+;※PAGENUM:0は使えません
 SELECTCASE PAGENUM
 	CASE 1
-		PRINTFORML �V�i�̃m�[�g���E�����B
-		PRINTFORML ���L�����Ă݂悤�B
+		PRINTFORML 新品のノートを拾った。
+		PRINTFORML 日記をつけてみよう。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 2
-		PRINTFORML ���}�������ƗV�񂾁B
+		PRINTFORML ヤマメちゃんと遊んだ。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 3
-		PRINTFORML �ނ�������B
-		PRINTFORML �މʖ����B
+		PRINTFORML 釣りをした。
+		PRINTFORML 釣果無し。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 4
-		PRINTFORML ���}������񂩂�e���������������Ă�������B
-		PRINTFORML �������ĂȂ������B
-		PRINTFORML ����B
+		PRINTFORML ヤマメちゃんから弾幕ごっこを教えてもらった。
+		PRINTFORML 一回も勝てなかった。
+		PRINTFORML 難しい。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 5
-		PRINTFORML �p���X�B�ƒe�������������B
-		PRINTFORML �������B
+		PRINTFORML パルスィと弾幕ごっこした。
+		PRINTFORML 負けた。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 6
-		PRINTFORML �E�V����ƒe�������������B
-		PRINTFORML �������B
-		PRINTFORML �������Ȃ��B
+		PRINTFORML 勇儀さんと弾幕ごっこした。
+		PRINTFORML 負けた。
+		PRINTFORML もうやらない。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 7
-		PRINTFORML �ӂ���񂪗����B
-		PRINTFORML �_�l�����Ă��Ȃ��������ꂽ�B
-		PRINTFORML �H
+		PRINTFORML 燐ちゃんが来た。
+		PRINTFORML 神様を見ていないか聞かれた。
+		PRINTFORML ？
 		PRINTFORML 
 		PRINTFORML 
 	CASE 8
-		PRINTFORML ���}�������������ꂽ�炵���B
-		PRINTFORML ���̂��Ƃ��낤�B
+		PRINTFORML ヤマメちゃんも聞かれたらしい。
+		PRINTFORML 何のことだろう。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 9
-		PRINTFORML �������͂��ꉅ�삪�������B
-		PRINTFORML �n��a�ŉ����������̂����B
-		PRINTFORML ������ƋC�ɂȂ�B
+		PRINTFORML 昨日からはぐれ怨霊が増えた。
+		PRINTFORML 地霊殿で何かあったのかも。
+		PRINTFORML ちょっと気になる。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 10
-		PRINTFORML �n�ォ��l�Ԃ����ăR�e���p���ɂ��ꂽ�B
-		PRINTFORML ���}���������������B
-		PRINTFORML �p���X�B���������B
-		PRINTFORML �n��a�̑��������߂ɗ����񂾂낤�B
-		PRINTFORML �u�c�u�c�ƓƂ茾�������Ă��ĕ|�������B
-		PRINTFORML ����͗d���ގ��ׂ̈ɐl�Ԃ��̂Ă����Ƃ��B
+		PRINTFORML 地上から人間が来てコテンパンにされた。
+		PRINTFORML ヤマメちゃんも負けた。
+		PRINTFORML パルスィも負けた。
+		PRINTFORML 地霊殿の騒ぎを治めに来たんだろう。
+		PRINTFORML ブツブツと独り言を言っていて怖かった。
+		PRINTFORML あれは妖怪退治の為に人間を捨てた専門家だ。
 	CASE 11
-		PRINTFORML ����̑����͒n�ォ�痈���_�l�������������炵���B
-		PRINTFORML �n��Ƃ̎�����n�܂��������ŁA�x�X�n�㖯������悤�ɂȂ����B
-		PRINTFORML ����܂藎�������Ȃ��B
+		PRINTFORML 先日の騒動は地上から来た神様が原因だったらしい。
+		PRINTFORML 地上との取引が始まったせいで、度々地上民が来るようになった。
+		PRINTFORML あんまり落ち着かない。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 12
-		PRINTFORML �n�ꖯ�̉��l�����n��֓������炵���B
-		PRINTFORML ����Ȏ������ėǂ��񂾂낤���B
-		PRINTFORML ���X�̕���������Ă����B
+		PRINTFORML 地底民の何人かが地上へ逃げたらしい。
+		PRINTFORML そんな事をして良いんだろうか。
+		PRINTFORML 日々の平穏が崩れていく。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 13
-		PRINTFORML ���}�������ƒn��֏o�|�����B
-		PRINTFORML �d�����𕨌��ɍs������A�n��̗d���͂��f�肳�ꂽ�B
-		PRINTFORML �A��ɐl�Ԃ��P�����B
-		PRINTFORML �C�����ǂ��B
+		PRINTFORML ヤマメちゃんと地上へ出掛けた。
+		PRINTFORML 妖怪寺を物見に行ったら、地底の妖怪はお断りされた。
+		PRINTFORML 帰りに人間を襲った。
+		PRINTFORML 気分が良い。
 		PRINTFORML 
 	CASE 14
-		PRINTFORML �V�炪����Ă��Ďˉe�@�ōU�����ꂽ�B
-		PRINTFORML �K���ɒ�R�������ǁA�B���Ă��܂�����������Ȃ��B
-		PRINTFORML �ʐ^���΂�T���ꂽ��ǂ����悤�B
-		PRINTFORML �s���Ŗ���Ȃ��B
+		PRINTFORML 天狗がやってきて射影機で攻撃された。
+		PRINTFORML 必死に抵抗したけど、撮られてしまったかもしれない。
+		PRINTFORML 写真をばら撒かれたらどうしよう。
+		PRINTFORML 不安で眠れない。
 		PRINTFORML 
 	CASE 15
-		PRINTFORML ���}�������ɓV��̐V���������Ă�������B
-		PRINTFORML ����ς�B���Ă��B�{���ɒp���������B
-		PRINTFORML �e���Ŋ炪�B��Ă����͕̂s�K���̍K���B
+		PRINTFORML ヤマメちゃんに天狗の新聞を見せてもらった。
+		PRINTFORML やっぱり撮られてた。本当に恥ずかしい。
+		PRINTFORML 弾幕で顔が隠れていたのは不幸中の幸い。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 16
-		PRINTFORML �ŋ߁A�n�㖯��p�ɂɌ���悤�ɂȂ������A���B���悭�n��֏o�|����悤�ɂȂ����B
-		PRINTFORML �ς��Ȃ����X���ǂ��������ǁA�ς����X���ǂ��B
-		PRINTFORML �����Đl�Ԃ��������͖̂{���Ɋy�����B
+		PRINTFORML 最近、地上民を頻繁に見るようになったし、私達もよく地上へ出掛けるようになった。
+		PRINTFORML 変わらない日々も良かったけど、変わる日々も良い。
+		PRINTFORML そして人間を驚かすのは本当に楽しい。
 		PRINTFORML 
 		PRINTFORML 
 	
 	CASE 17
-		PRINTFORML ���}�������ƗV�񂾁B
-		PRINTFORML ���}������񂪃��}����ނ����B
-		PRINTFORML �ʔ����B
+		PRINTFORML ヤマメちゃんと遊んだ。
+		PRINTFORML ヤマメちゃんがヤマメを釣った。
+		PRINTFORML 面白い。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 18
-		PRINTFORML ���}�������̂��d������`�����B
-		PRINTFORML ��ꂽ�B
+		PRINTFORML ヤマメちゃんのお仕事を手伝った。
+		PRINTFORML 疲れた。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 19
-		PRINTFORML ���}�������ƗV�񂾁B
-		PRINTFORML �l�Ԃ����������B
-		PRINTFORML �y���������B
+		PRINTFORML ヤマメちゃんと遊んだ。
+		PRINTFORML 人間を驚かした。
+		PRINTFORML 楽しかった。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 20
-		PRINTFORML ���}������񂪂��т�����Ă��ꂽ�B
-		PRINTFORML �Ȃ�Ƃ������A�ƒ�I�Ȋ����������B
-		PRINTFORML ���}�������͉ƒ�I���������B
+		PRINTFORML ヤマメちゃんがご飯を作ってくれた。
+		PRINTFORML なんというか、家庭的な感じがした。
+		PRINTFORML ヤマメちゃんは家庭的が似合う。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 21
-		PRINTFORML �p���X�B�ɓi�܂ꂽ�B
+		PRINTFORML パルスィに妬まれた。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 22
-		PRINTFORML �p���X�B�ɂ������i�܂ꂽ�B
+		PRINTFORML パルスィにすごく妬まれた。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 23
-		PRINTFORML �p���X�B�ɂ��̂������i�܂ꂽ�B
+		PRINTFORML パルスィにものすごく妬まれた。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 24
-		PRINTFORML �E�V����Ƃ�����ۂ񂾁B
-		PRINTFORML �C���������B
+		PRINTFORML 勇儀さんとお酒を呑んだ。
+		PRINTFORML 気持ち悪い。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 25
-		PRINTFORML �E�V����Ƃ�����ۂ񂾁B
-		PRINTFORML ���������ރt�������Đ������񂾁B
-		PRINTFORML �o���Ȃ������B
+		PRINTFORML 勇儀さんとお酒を呑んだ。
+		PRINTFORML お酒を飲むフリをして水を飲んだ。
+		PRINTFORML バレなかった。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 26
-		PRINTFORML �n����U�����Ă�����A�ӂ����Əo������B
-		PRINTFORML ���̂�T���ďo����Ă�炵���B
-		PRINTFORML ��������T�����B
-		PRINTFORML �ǂ����͌�����Ȃ������B
+		PRINTFORML 地上を散歩していたら、燐ちゃんと出会った。
+		PRINTFORML 死体を探して出回ってるらしい。
+		PRINTFORML 私も骨を探した。
+		PRINTFORML 良い骨は見つからなかった。
 		PRINTFORML 
 	CASE 27
-		PRINTFORML �󂿂��Ɏd����U��ꂽ�B
-		PRINTFORML ���̋S�΂ł͖����B
+		PRINTFORML 空ちゃんに仕事を誘われた。
+		PRINTFORML 私の鬼火では無理。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 28
-		PRINTFORML �����������������B
-		PRINTFORML �l�ԂɈ��Y�����Ă����B
-		PRINTFORML �ǂ����Ď��ɂ͌������񂾂낤�B
+		PRINTFORML こいしちゃんを見た。
+		PRINTFORML 人間に悪戯をしていた。
+		PRINTFORML どうして私には見えたんだろう。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 29
-		PRINTFORML �ƂɋA�����炱��������񂪋��ċh�������B
-		PRINTFORML �ꏏ�ɂ��т�H�ׂ��B
+		PRINTFORML 家に帰ったらこいしちゃんが居て吃驚した。
+		PRINTFORML 一緒にご飯を食べた。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 30
-		PRINTFORML ���Ƃ肳�񂪊O������Ă��B
-		PRINTFORML �ŋ߂悭��������C������B
-		PRINTFORML �n��ɂ��o�Ă���̂����B
+		PRINTFORML さとりさんが外を歩いてた。
+		PRINTFORML 最近よく見かける気がする。
+		PRINTFORML 地上にも出ているのかも。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 31
-		PRINTFORML �ŋ߂��Ƃ肳�񂪒n��֍s���l�q���悭��������B
-		PRINTFORML �������ɍs���Ă�񂾂낤�B
+		PRINTFORML 最近さとりさんが地上へ行く様子をよく見かける。
+		PRINTFORML 何をしに行ってるんだろう。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 32
-		PRINTFORML �����������%CALLNAME:MASTER%�ƗV��ł����B
-		PRINTFORML ���Ȃ񂩂Ƌ�����y�������������B
-		PRINTFORML �����̓p���X�B�ƗV�ڂ��B
+		PRINTFORML こいしちゃんが%CALLNAME:MASTER%と遊んでいた。
+		PRINTFORML 私なんかと居るより楽しそうだった。
+		PRINTFORML 明日はパルスィと遊ぼう。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 33
-		PRINTFORML �n��̕�n�ɗǂ������̍����������̂ŏE���Ă����B
-		PRINTFORML �������͂����̗�������C�����Ȃ��ƙ�߂���B
+		PRINTFORML 地上の墓地に良い感じの骨があったので拾ってきた。
+		PRINTFORML あそこはお寺の裏だから気をつけないと咎められる。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 34
-		PRINTFORML ���̃g�[�e����������B
-		PRINTFORML �ǂ��o���B
+		PRINTFORML 骨のトーテムを作った。
+		PRINTFORML 良い出来。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 35
-		PRINTFORML �ŋ߂͗��O��͈̌�˂����C�ɓ���B
-		PRINTFORML �N�����Ȃ����ȁB
+		PRINTFORML 最近は里外れの枯井戸がお気に入り。
+		PRINTFORML 誰か来ないかな。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 36
-		PRINTFORML �����A�n��Ől�ԂƏo������B
-		PRINTFORML �n��ŕ�炷�炵���B
-		PRINTFORML �������񂾐l�ԂȂ炢����ł��P���邯�ǁA�Z�ނƌ���ꂽ�炻��������ɂ͍s���Ȃ��B
-		PRINTFORML �쐂�ꎀ��łȂ���������ƁA�����\�͍͂������B
+		PRINTFORML 今日、地底で人間と出会った。
+		PRINTFORML 地底で暮らすらしい。
+		PRINTFORML 迷い込んだ人間ならいくらでも襲えるけど、住むと言われたらそういう訳には行かない。
+		PRINTFORML 野垂れ死んでない所を見ると、生存能力は高そう。
 		PRINTFORML 
 	CASE 37
-		PRINTFORML �n��ŎU�����Ă�����l�Ԃɋ������ꂽ�B���J�I���B
-		PRINTFORML �C�z���L���������Ȃ������B���҂ł͂Ȃ��B
-		PRINTFORML ����d�����Ɣ����Ă��Ȃ���C�����ɘb�������Ă��邵�B
+		PRINTFORML 地上で散歩していたら人間に驚かされた。屈辱的だ。
+		PRINTFORML 気配も臭いも感じなかった。只者ではない。
+		PRINTFORML 私を妖怪だと判っていながら気さくに話しかけてくるし。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 38
-		PRINTFORML �n��Ől�Ԃ��P������A�아�Ɍ���Ă��Ēɂ��v���������B
-		PRINTFORML �ŋ߂̐l�Ԃ͕���Ȃ��B���m�h�����z�����B
+		PRINTFORML 地上で人間を襲ったら、護符に護られていて痛い思いをした。
+		PRINTFORML 最近の人間は侮れない。世知辛い幻想郷だ。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 39
-		PRINTFORML �ŋ�%CALLNAME:MASTER%�����ǂ����Ă����B
-		PRINTFORML �l�Ԃ̂����ɗd�����낤�������낤�����\���Ȃ��́A�ςȐl�Ԃ��B
-		PRINTFORML �ł��A���������Ƃ��낪������ƍD����������Ȃ��B
+		PRINTFORML 最近%CALLNAME:MASTER%が仲良くしてくれる。
+		PRINTFORML 人間のくせに妖怪だろうが何だろうがお構いなしの、変な人間だ。
+		PRINTFORML でも、そういうところがちょっと好きかもしれない。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 40
 		FONTSTYLE 4
 		PRINTFORML %CALLNAME:MASTER%
-		PRINTFORML ��
-		PRINTFORML ����
-		PRINTFORML ���ꂪ
-		PRINTFORML �ŋ߁A
-		PRINTFORML ���߂�
+		PRINTFORML 私
+		PRINTFORML 私が
+		PRINTFORML これが
+		PRINTFORML 最近、
+		PRINTFORML 初めて
 		FONTREGULAR
-		PRINTFORML %CALLNAME:MASTER%���D���B
+		PRINTFORML %CALLNAME:MASTER%が好き。
 	CASE 41
-		PRINTFORML %CALLNAME:MASTER%�ƗV�񂾁B
-		IF TALENT:MASTER:���� == 2
-			PRINTFORML �l�Ԃ́A����ɒj�ƗV�ԓ�������Ȃ�āB
+		PRINTFORML %CALLNAME:MASTER%と遊んだ。
+		IF TALENT:MASTER:性別 == 2
+			PRINTFORML 人間の、それに男と遊ぶ日が来るなんて。
 		ELSE
-			PRINTFORML �l�ԂƗV�ԓ�������Ȃ�āB
+			PRINTFORML 人間と遊ぶ日が来るなんて。
 		ENDIF
-		PRINTFORML ������ăf�[�g�Ȃ̂��ȁB
+		PRINTFORML これってデートなのかな。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 42
-		PRINTFORML %CALLNAME:MASTER%�ƗV�񂾁B
-		PRINTFORML �A��ɋ��������Ǝv���āA���낤�Ƃ����Ƃ���Œp���������Ȃ��Ă��܂����B
-		PRINTFORML ����Ȃ����玄�͒ዉ�d���Ȃ񂾁B
+		PRINTFORML %CALLNAME:MASTER%と遊んだ。
+		PRINTFORML 帰りに驚かそうと思って、迫ろうとしたところで恥ずかしくなってしまった。
+		PRINTFORML こんなだから私は低級妖怪なんだ。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 43
-		PRINTFORML %CALLNAME:MASTER%�ƗV�񂾁B
-		PRINTFORML �A��ɋ��������Ǝv���؂��āA�ڕ������킵���B
-		PRINTFORML �I����Ă݂�΂Ȃ�Ď������������ǁA�������p�������������B
-		PRINTFORML ����Ȏ��o����̂�%CALLNAME:MASTER%�����炾�B
-		PRINTFORML %CALLNAME:MASTER%�͎��ɗ͂������B���ʂȑ��݁B
+		PRINTFORML %CALLNAME:MASTER%と遊んだ。
+		PRINTFORML 帰りに驚かそうと思い切って、接吻を交わした。
+		PRINTFORML 終わってみればなんて事無かったけど、すごく恥ずかしかった。
+		PRINTFORML こんな事出来るのも%CALLNAME:MASTER%だからだ。
+		PRINTFORML %CALLNAME:MASTER%は私に力をくれる。特別な存在。
 	CASE 44
-		PRINTFORML %CALLNAME:MASTER%�ƃL�X�����B
-		PRINTFORML ���̏��߂āB
-		PRINTFORML �ςȊ����B
+		PRINTFORML %CALLNAME:MASTER%とキスした。
+		PRINTFORML 私の初めて。
+		PRINTFORML 変な感じ。
 		PRINTFORML 
 		PRINTFORML 
 	CASE 45
-		PRINTFORML %CALLNAME:MASTER%�͎��̎��D������Ȃ������B
-		PRINTFORML �n���݂����B
+		PRINTFORML %CALLNAME:MASTER%は私の事好きじゃなかった。
+		PRINTFORML 馬鹿みたい。
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORML 
 	CASE 46
-		PRINTFORML ���l���ł����B
-		PRINTFORML %CALLNAME:MASTER%�B
-		PRINTFORML �����ӂ�ӂ킵�Ă�B
-		PRINTFORML �N���Ƒz�����ʂ������Ƃ����̂́A����Ȃɂ��S�n�ǂ����̂Ȃ񂾁B
-		PRINTFORML %CALLNAME:MASTER%�̘r�̒��Ŗ��肽���B
+		PRINTFORML 恋人ができた。
+		PRINTFORML %CALLNAME:MASTER%。
+		PRINTFORML 頭がふわふわしてる。
+		PRINTFORML 誰かと想いが通じ合うというのは、こんなにも心地良いものなんだ。
+		PRINTFORML %CALLNAME:MASTER%の腕の中で眠りたい。
 ENDSELECT
 
 RESETCOLOR
@@ -519,117 +519,117 @@ RETURN RESULT
 
 ;=============================
 @M_KOJO_MESSAGE_COM_K83_406_1
-;�R�}���h����
-;TFLAG:194�i�N�̓��L��ǂ�ł��邩�j
-;TFLAG:194��XX�łȂ��ꍇ�͑��l�̓��L�Ȃ̂Œ��ӁB
-;PAGE�͏�����Ă���y�[�W���B
-;SHIRAHU(XX)�̓L����XX�̏�Ԃ����킩�ǂ����B
+;コマンド口上
+;TFLAG:194（誰の日記を読んでいるか）
+;TFLAG:194がXXでない場合は他人の日記なので注意。
+;PAGEは書かれてあるページ数。
+;SHIRAHU(XX)はキャラXXの状態が正常かどうか。
 ;=============================
 
 CALL M_KOJO_COLOR_K83
-IF SHIRAHU([[�L�X��]]) && TFLAG:194 == [[�L�X��]]
-	PRINTFORMW �u����܂茩�Ȃ��Łc�c\/\/\/�v
+IF SHIRAHU([[キスメ]]) && TFLAG:194 == [[キスメ]]
+	PRINTFORMW 「あんまり見ないで……\/\/\/」
 ENDIF
 
 ;=============================
 @M_KOJO_DIARYSETTING_K83(ARG)
-;���L���������̈ꊇ�Ǘ��֐�
+;日記発生処理の一括管理関数
 ;=============================
-SIF DIARY:[[�L�X��]]:ARG != 0
+SIF DIARY:[[キスメ]]:ARG != 0
 	RETURN
 SELECTCASE ARG
-	;43,44,�r��
+	;43,44,排他
 	CASE 43, 44
-		SIF CFLAG:[[�L�X��]]:1051
+		SIF CFLAG:[[キスメ]]:1051
 			RETURN
-		CFLAG:[[�L�X��]]:1051 = DAY
+		CFLAG:[[キスメ]]:1051 = DAY
 	CASEELSE
 ENDSELECT
-DIARY:[[�L�X��]]:ARG = 3
-CALL CHARA_DIARY_PAGESETTING([[�L�X��]], ARG)
+DIARY:[[キスメ]]:ARG = 3
+CALL CHARA_DIARY_PAGESETTING([[キスメ]], ARG)
 
 ;=============================
-@M_KOJO_K83_�������ϊ�(ARG)
+@M_KOJO_K83_漢数字変換(ARG)
 #FUNCTIONS
-;���L�p�ɍ����������������ɂ��ĕԂ��֐�
-;1�`99�܂�
+;日記用に作った漢数字文字列にして返す関数
+;1～99まで
 ;=============================
 LOCALS = 
 SELECTCASE ARG / 10
 CASE 1
-	LOCALS += "�\"
+	LOCALS += "十"
 CASE 2
-	LOCALS += "��\"
+	LOCALS += "二十"
 CASE 3
-	LOCALS += "�O�\"
+	LOCALS += "三十"
 CASE 4
-	LOCALS += "�l�\"
+	LOCALS += "四十"
 CASE 5
-	LOCALS += "�܏\"
+	LOCALS += "五十"
 CASE 6
-	LOCALS += "�Z�\"
+	LOCALS += "六十"
 CASE 7
-	LOCALS += "���\"
+	LOCALS += "七十"
 CASE 8
-	LOCALS += "���\"
+	LOCALS += "八十"
 CASE 9
-	LOCALS += "��\"
+	LOCALS += "九十"
 ENDSELECT
 SELECTCASE ARG % 10
 CASE 1
-	LOCALS += "��"
+	LOCALS += "一"
 CASE 2
-	LOCALS += "��"
+	LOCALS += "二"
 CASE 3
-	LOCALS += "�O"
+	LOCALS += "三"
 CASE 4
-	LOCALS += "�l"
+	LOCALS += "四"
 CASE 5
-	LOCALS += "��"
+	LOCALS += "五"
 CASE 6
-	LOCALS += "�Z"
+	LOCALS += "六"
 CASE 7
-	LOCALS += "��"
+	LOCALS += "七"
 CASE 8
-	LOCALS += "��"
+	LOCALS += "八"
 CASE 9
-	LOCALS += "��"
+	LOCALS += "九"
 ENDSELECT
 RETURNF LOCALS
 
 ;=============================
-@M_KOJO_K83_�K�����t�ݒ�(ARG)
-;���L�p�ɍ�����K���ɓ��t��t����֐�
+@M_KOJO_K83_適当日付設定(ARG)
+;日記用に作った適当に日付を付ける関数
 ;=============================
 SELECTCASE ARG % 12
 CASE 1, 2, 3
-	PRINT ����
+	PRINT ○月
 CASE 4, 5, 6
-	PRINT ����
+	PRINT □月
 CASE 7, 8, 9
-	PRINT ����
+	PRINT △月
 CASEELSE
-	PRINT ����
+	PRINT ☆月
 ENDSELECT
 SELECTCASE ARG % 10
 CASE 1
-	PRINT �~��
+	PRINT ×日
 CASE 2
-	PRINT ����
+	PRINT ■日
 CASE 3
-	PRINT ����
+	PRINT ●日
 CASE 4
-	PRINT ����
+	PRINT ▲日
 CASE 5
-	PRINT ����
+	PRINT ★日
 CASE 6
-	PRINT ����
+	PRINT ◆日
 CASE 7
-	PRINT ����
+	PRINT ☆日
 CASE 8
-	PRINT ����
+	PRINT □日
 CASE 9
-	PRINT ����
+	PRINT △日
 CASE 0
-	PRINT ����
+	PRINT ○日
 ENDSELECT

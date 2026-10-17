@@ -1,230 +1,230 @@
-@COM619
-#DIM �ǂԂ낭�̔���
-#DIM ����̔���
-#DIM �S�E���̔���
-#DIM �݌ɑ�����
-;RAND��������͈̂�����
-IF FLAG:�Ō�Ɏ����ɖK�ꂽ�� != DAY
-	;������͎����i����
-	IF FLAG:�J�n�� == DAY
-		�ǂԂ낭�̔��� = RAND:(4 + FLAG:�����̔��p���t���O * 4)
-		����̔���     = RAND:(3 + FLAG:�����̔��p���t���O * 3)
-		�S�E���̔���   = RAND:(2 + FLAG:�����̔��p���t���O * 2)
+﻿@COM619
+#DIM どぶろく販売個数
+#DIM 清酒販売個数
+#DIM 鬼殺し販売個数
+#DIM 在庫増加数
+;RANDをかけるのは一日一回
+IF FLAG:最後に酒屋に訪れた日 != DAY
+	;宴会当日は酒が品薄に
+	IF FLAG:開始日 == DAY
+		どぶろく販売個数 = RAND:(4 + FLAG:酒屋の売却率フラグ * 4)
+		清酒販売個数     = RAND:(3 + FLAG:酒屋の売却率フラグ * 3)
+		鬼殺し販売個数   = RAND:(2 + FLAG:酒屋の売却率フラグ * 2)
 	ELSE
-		�ǂԂ낭�̔��� = RAND:(6 + FLAG:�����̔��p���t���O * 8)
-		����̔���     = RAND:(5 + FLAG:�����̔��p���t���O * 6)
-		�S�E���̔���   = RAND:(4 + FLAG:�����̔��p���t���O * 4)
+		どぶろく販売個数 = RAND:(6 + FLAG:酒屋の売却率フラグ * 8)
+		清酒販売個数     = RAND:(5 + FLAG:酒屋の売却率フラグ * 6)
+		鬼殺し販売個数   = RAND:(4 + FLAG:酒屋の売却率フラグ * 4)
 	ENDIF
-	;�ݐύw���z�ɉ����Ă��݌ɂ�����
-	IF FLAG:�����ł̗ݐύw���z
-		�݌ɑ����� = MAX(FLAG:�����ł̗ݐύw���z / 100000 - 2, 0) + 1
-		�ǂԂ낭�̔��� += RAND:�݌ɑ�����
-		����̔���     += RAND:�݌ɑ�����
-		�S�E���̔���   += RAND:�݌ɑ�����
+	;累積購入額に応じても在庫が増加
+	IF FLAG:酒屋での累積購入額
+		在庫増加数 = MAX(FLAG:酒屋での累積購入額 / 100000 - 2, 0) + 1
+		どぶろく販売個数 += RAND:在庫増加数
+		清酒販売個数     += RAND:在庫増加数
+		鬼殺し販売個数   += RAND:在庫増加数
 	ENDIF
 ENDIF
 
-IF FLAG:�Ō�Ɏ����ɖK�ꂽ�� == 0
-	PRINTL �u���߂Ă̂��q���񂾂ˁH�T�[�r�X�����v
-ELSEIF DAY - FLAG:�Ō�Ɏ����ɖK�ꂽ�� > 7
-	PRINTL �u���v���Ԃ�ł��ˁ[�A�ǂ������������v
-ELSEIF FLAG:�Ō�Ɏ����ɖK�ꂽ�� == DAY
-	PRINTL �u��������Ⴂ�A���Ă����H�ǂ������́H�v
-ELSEIF FLAG:�����ł̗ݐύw���z > 1000000 && FLAG:�J�n�� != DAY
-	PRINTL �u��������Ⴂ�A%CALLNAME:MASTER%�̂��߂ɑ�R�d����Ă�������v
-ELSEIF FLAG:�J�n�� == DAY
-	PRINTL �u�Ԃ����������ˁA�������������q���񂪂قƂ�ǔ����čs�����������v
-ELSEIF �ǂԂ낭�̔��� + ����̔��� + �S�E���̔��� > 30
-	PRINTL �u��������Ⴂ�A�����������������񂻂���Ă��[�v
+IF FLAG:最後に酒屋に訪れた日 == 0
+	PRINTL 「初めてのお客さんだね？サービスするよ」
+ELSEIF DAY - FLAG:最後に酒屋に訪れた日 > 7
+	PRINTL 「お久しぶりですねー、どうぞごゆっくり」
+ELSEIF FLAG:最後に酒屋に訪れた日 == DAY
+	PRINTL 「いらっしゃい、ってあらら？どうしたの？」
+ELSEIF FLAG:酒屋での累積購入額 > 1000000 && FLAG:開始日 != DAY
+	PRINTL 「いらっしゃい、%CALLNAME:MASTER%のために沢山仕入れておいたよ」
+ELSEIF FLAG:開始日 == DAY
+	PRINTL 「間が悪かったね、さっきいたお客さんがほとんど買って行っちゃったよ」
+ELSEIF どぶろく販売個数 + 清酒販売個数 + 鬼殺し販売個数 > 30
+	PRINTL 「いらっしゃい、いいお酒がたくさんそろってるよー」
 ELSE
-	PRINTL �u��������Ⴂ�܂��[�v
+	PRINTL 「いらっしゃいませー」
 ENDIF
-SIF FLAG:�������拭��
-	PRINTFORML �u�������ܔ��拭���L�����y�[��������@�����Ă����Ȃ�F��t�����v
+SIF FLAG:酒屋買取強化
+	PRINTFORML 「ただいま買取強化キャンペーン中だよ　卸してくれるなら色を付けるよ」
 $INPUT_LOOP2
-PRINTL [0] - ���𔃂�
-PRINTL [1] - ���𔄂�
-PRINTL [100] - �߂�
+PRINTL [0] - 酒を買う
+PRINTL [1] - 酒を売る
+PRINTL [100] - 戻る
 $INPUT_LOOP
 INPUT
 
 IF RESULT == 0
-	CALL ���w��(�ǂԂ낭�̔���,����̔���,�S�E���̔���)
+	CALL 酒購入(どぶろく販売個数,清酒販売個数,鬼殺し販売個数)
 	GOTO INPUT_LOOP2
 ELSEIF RESULT == 1
-	CALL ������(�ǂԂ낭�̔���,����̔���,�S�E���̔���)
+	CALL 酒卸売(どぶろく販売個数,清酒販売個数,鬼殺し販売個数)
 	GOTO INPUT_LOOP2
 ELSEIF RESULT != 100
 	GOTO INPUT_LOOP
 ENDIF
 
-FLAG:�Ō�Ɏ����ɖK�ꂽ�� = DAY
-IF FLAG:�����̗ݐϓ]�����v > 3000000 && FLAG:�����̔��p���t���O == 2
-	FLAG:�����̔��p���t���O = 3
+FLAG:最後に酒屋に訪れた日 = DAY
+IF FLAG:酒屋の累積転売利益 > 3000000 && FLAG:酒屋の売却率フラグ == 2
+	FLAG:酒屋の売却率フラグ = 3
 	PRINTL 
-	PRINTL �X���o�悤�Ƃ���ƌĂю~�߂�ꂽ
-	PRINTL �u��R�����������Ă���Ė{���ɏ������`�A���x��������Ɣ�����z�������ˁv
-ELSEIF FLAG:�����̗ݐϓ]�����v > 1000000 && FLAG:�����̔��p���t���O == 1
-	FLAG:�����̔��p���t���O = 2
+	PRINTL 店を出ようとすると呼び止められた
+	PRINTL 「沢山お酒を卸してくれて本当に助かるわ～、今度からもっと買取金額あげるわね」
+ELSEIF FLAG:酒屋の累積転売利益 > 1000000 && FLAG:酒屋の売却率フラグ == 1
+	FLAG:酒屋の売却率フラグ = 2
 	PRINTL 
-	PRINTL �X���o�悤�Ƃ���ƌĂю~�߂�ꂽ
-	PRINTL �u��R�����������Ă���ď������[�A������z�����邩������Ɖ����Ă݂Ȃ��H�v
-ELSEIF FLAG:�����̗ݐϓ]�����v > 100000 && FLAG:�����̔��p���t���O == 0
-	FLAG:�����̔��p���t���O = 1
+	PRINTL 店を出ようとすると呼び止められた
+	PRINTL 「沢山お酒を卸してくれて助かるわー、買取金額あげるからもっと卸してみない？」
+ELSEIF FLAG:酒屋の累積転売利益 > 100000 && FLAG:酒屋の売却率フラグ == 0
+	FLAG:酒屋の売却率フラグ = 1
 	PRINTL 
-	PRINTL �X���o�悤�Ƃ���ƌĂю~�߂�ꂽ
-	PRINTL �u���������������Ă���Ă��肪�Ƃ��A���Ɏ��񂩂甃����z������ˁ[�v
+	PRINTL 店を出ようとすると呼び止められた
+	PRINTL 「いつもお酒を卸してくれてありがとう、御礼に次回から買取金額あげるねー」
 ELSE
-	PRINTL �u�܂��̂��������[�v
+	PRINTL 「またのおこしをー」
 ENDIF
 TIME += 10
 RETURN -1
 
-@���w��(�ǂԂ낭�̔���,����̔���,�S�E���̔���)
-#DIM REF �ǂԂ낭�̔���
-#DIM REF ����̔���
-#DIM REF �S�E���̔���
-#DIM �̔���
-#DIM �����\��
-#DIM �l����
-#DIM �I���������i
-#DIM �w����
-#DIM �����Ɣ�����
+@酒購入(どぶろく販売個数,清酒販売個数,鬼殺し販売個数)
+#DIM REF どぶろく販売個数
+#DIM REF 清酒販売個数
+#DIM REF 鬼殺し販売個数
+#DIM 販売個数
+#DIM 所持可能個数
+#DIM 値引率
+#DIM 選択した商品
+#DIM 購入個数
+#DIM ちゃんと買った
 
-;�l������20���ɐݒ�(�艿��80���Ŕ̔�)
-�l���� = 20
+;値引率を20％に設定(定価の80％で販売)
+値引率 = 20
 
-;���ꂼ��̂����̍ő及���\����80�ɐݒ�(80�ȏ㎝���Ă�Ƃ��̂����͔����܂���)
-�����\�� = 80
+;それぞれのお酒の最大所持可能数を80に設定(80個以上持ってるとそのお酒は買えません)
+所持可能個数 = 80
 
 PRINTL 
-IF FLAG:�Ō�Ɏ����ɖK�ꂽ�� == 0
-	PRINTL �u���߂Ă�����T�[�r�X���[�v
-	;�l������40���ɐݒ�(�艿��60���Ŕ̔�)
-	�l���� = 40
+IF FLAG:最後に酒屋に訪れた日 == 0
+	PRINTL 「初めてだからサービスだー」
+	;値引率を40％に設定(定価の60％で販売)
+	値引率 = 40
 ELSE
-	PRINTL �u�ǂ��������������[�v
+	PRINTL 「どれもお買い得だよー」
 ENDIF
 $INPUT_LOOP2
-PRINTFORML ������:\\%TOSTR(MONEY,"#,###")%
+PRINTFORML 所持金:\\%TOSTR(MONEY,"#,###")%
 FOR LOCAL,51,54
 	SELECTCASE LOCAL
 		CASE 51
-			�̔��� = �ǂԂ낭�̔���
+			販売個数 = どぶろく販売個数
 		CASE 52
-			�̔��� = ����̔���
+			販売個数 = 清酒販売個数
 		CASE 53
-			�̔��� = �S�E���̔���
+			販売個数 = 鬼殺し販売個数
 	ENDSELECT
-	LOCALS = [{LOCAL}]%ITEMNAME:(LOCAL),8,LEFT%	(\\%TOSTR(ITEMPRICE:(LOCAL) * (100 - �l����) / 100),5,RIGHT%) 
+	LOCALS = [{LOCAL}]%ITEMNAME:(LOCAL),8,LEFT%	(\\%TOSTR(ITEMPRICE:(LOCAL) * (100 - 値引率) / 100),5,RIGHT%) 
 	IF ITEMPRICE:LOCAL
 		PRINTFORM %LOCALS% 
-		IF �̔��� == 0
+		IF 販売個数 == 0
 			SETCOLOR C_RED
-			PRINT 	(���؂�) 
+			PRINT 	(売切れ) 
 			RESETCOLOR
 		ELSE
-			PRINTFORM 	(�݌�:{�̔���}) 
+			PRINTFORM 	(在庫:{販売個数}) 
 		ENDIF
-		IF ITEM:LOCAL >= �����\��
+		IF ITEM:LOCAL >= 所持可能個数
 			SETCOLOR C_YELLOW
-			PRINTFORM \t����:{ITEM:LOCAL,2,RIGHT} 
+			PRINTFORM \t所持:{ITEM:LOCAL,2,RIGHT} 
 			FONTSTYLE 1
-			PRINTL �w���s��
+			PRINTL 購入不可
 			RESETCOLOR
 			FONTREGULAR
 		ELSE
-			PRINTFORML \t����:{ITEM:LOCAL,2,RIGHT}
+			PRINTFORML \t所持:{ITEM:LOCAL,2,RIGHT}
 		ENDIF
 	ENDIF
 NEXT
-PRINT [100] - �߂�
+PRINT [100] - 戻る
 $INPUT_LOOP
 INPUT
 IF RESULT == 100
 	RETURN -1
 ELSEIF RESULT >= 51 && RESULT <= 53
 	
-	;���Ƃł������INPUT���g�����ߍ��̒l��ޔ�
-	�I���������i = RESULT
+	;あとでもう一回INPUTを使うため今の値を退避
+	選択した商品 = RESULT
 	
-	;�I�񂾔ԍ��ɂ��������Ĕ̔������i�[
-	SELECTCASE �I���������i
+	;選んだ番号にしたがって販売個数を格納
+	SELECTCASE 選択した商品
 		CASE 51
-			�̔��� = �ǂԂ낭�̔���
+			販売個数 = どぶろく販売個数
 		CASE 52
-			�̔��� = ����̔���
+			販売個数 = 清酒販売個数
 		CASE 53
-			�̔��� = �S�E���̔���
+			販売個数 = 鬼殺し販売個数
 	ENDSELECT
 	
-	;�i�؂�̏ꍇ
-	IF �̔��� == 0
+	;品切れの場合
+	IF 販売個数 == 0
 		PRINTL 
-		PRINTL �u���߂�Ȃ����A����؂ꂿ�Ⴂ�܂����v
+		PRINTL 「ごめんなさい、売り切れちゃいました」
 		
-	;�ő及���\���ȏ�̂������������Ă���ꍇ
-	ELSEIF ITEM:�I���������i >= �����\��
-		PRINTL �u���q����A���ꂾ�������Ă�Ώ\���ł���H�@�ނ��뉵���Ă��傤������[�v
+	;最大所持可能数以上のお酒を所持している場合
+	ELSEIF ITEM:選択した商品 >= 所持可能個数
+		PRINTL 「お客さん、それだけもってれば十分でしょ？　むしろ卸してちょうだいよー」
 	
-	;����ȊO�̏ꍇ����q�˂�
+	;それ以外の場合個数を尋ねる
 	ELSE
-		�w���� = 0
+		購入個数 = 0
 		$BUY_LOOP
-		PRINTFORML %ITEMNAME:�I���������i%���������������c
-		PRINTFORML �������F{�w����}
-		PRINTFORML [ -10]�@[  -1]�@[  +1]�@[ +10]
-		PRINTBUTTON "[�S��] ", 999
-		PRINTBUTTON " [���Z�b�g]", -999
+		PRINTFORML %ITEMNAME:選択した商品%をいくつ買おうか…
+		PRINTFORML 買う数：{購入個数}
+		PRINTFORML [ -10]　[  -1]　[  +1]　[ +10]
+		PRINTBUTTON "[全部] ", 999
+		PRINTBUTTON " [リセット]", -999
 		PRINTL 
-		PRINTBUTTON "[����]", 0
+		PRINTBUTTON "[買う]", 0
 		INPUT
 		IF RESULT
 			IF RESULT == 999
-				�w���� = �̔���
+				購入個数 = 販売個数
 			ELSEIF RESULT == -999
-				�w���� = 0
+				購入個数 = 0
 			ELSE
-				�w���� = LIMIT(�w���� + RESULT, 0, �̔���)
+				購入個数 = LIMIT(購入個数 + RESULT, 0, 販売個数)
 			ENDIF
 			CLEARLINE 6
 			GOTO BUY_LOOP
 		ENDIF
-		;0�ȉ��̒l����͂����ꍇ
-		IF �w���� <= 0
+		;0以下の値を入力した場合
+		IF 購入個数 <= 0
 			PRINTL 
-			PRINTW ����ς蔃���̂͂�߂悤
+			PRINTW やっぱり買うのはやめよう
 			GOTO INPUT_LOOP2
-		;�݌ɂ̐���葽���w�����悤�Ƃ����ꍇ
-		ELSEIF �̔��� < �w����
-			PRINTW ����Ȃɍ݌ɂ͖����悤��
+		;在庫の数より多く購入しようとした場合
+		ELSEIF 販売個数 < 購入個数
+			PRINTW そんなに在庫は無いようだ
 			GOTO INPUT_LOOP2
-		;�ő及���\����葽���w�����悤�Ƃ����ꍇ
-		ELSEIF �����\�� < ITEM:�I���������i + �w����
-			PRINTW ����ȂɎ����Ă��d�����Ȃ�
+		;最大所持可能数より多く購入しようとした場合
+		ELSEIF 所持可能個数 < ITEM:選択した商品 + 購入個数
+			PRINTW そんなに持っても仕方がない
 			GOTO INPUT_LOOP2
 		ENDIF
-		CALL BUY_ABLE(�I���������i,0,�w����,�l����)
-		�����Ɣ����� = RESULT
-		IF FLAG:�����ł̗ݐύw���z > 100000 && !RAND:9 && �����Ɣ�����
+		CALL BUY_ABLE(選択した商品,0,購入個数,値引率)
+		ちゃんと買った = RESULT
+		IF FLAG:酒屋での累積購入額 > 100000 && !RAND:9 && ちゃんと買った
 			PRINTL 
-			PRINTL �u���������Ă���Ă��肪�Ƃ��A���ꂨ�܂��ˁv
-			PRINTFORMW �\���܂��Ƃ���%ITEMNAME:510%����������\
+			PRINTL 「いつも買ってくれてありがとう、これおまけね」
+			PRINTFORMW ―おまけとして%ITEMNAME:510%をもらった―
 			ITEM:510 ++
 		ELSE
 			PRINTL 
-			PRINTW �u�܂��ǂ���[�v
+			PRINTW 「まいどありー」
 		ENDIF
-		IF �����Ɣ�����
-			FLAG:�����ł̗ݐύw���z += ITEMPRICE:�I���������i * (100 - �l����) / 100 * �w����
-			;�̔��������������鏈��
-			SELECTCASE �I���������i
+		IF ちゃんと買った
+			FLAG:酒屋での累積購入額 += ITEMPRICE:選択した商品 * (100 - 値引率) / 100 * 購入個数
+			;販売個数を減少させる処理
+			SELECTCASE 選択した商品
 				CASE 51
-					�ǂԂ낭�̔��� -= �w����
+					どぶろく販売個数 -= 購入個数
 				CASE 52
-					����̔���     -= �w����
+					清酒販売個数     -= 購入個数
 				CASE 53
-					�S�E���̔���   -= �w����
+					鬼殺し販売個数   -= 購入個数
 			ENDSELECT
 		ENDIF
 	ENDIF
@@ -234,113 +234,113 @@ ELSE
 ENDIF
 RETURN
 
-@������(�ǂԂ낭�̔���,����̔���,�S�E���̔���)
-#DIM REF �ǂԂ낭�̔���
-#DIM REF ����̔���
-#DIM REF �S�E���̔���
-#DIM �l����
-#DIM ������
-#DIM �I���������i
-#DIM ���p��
-#DIM ���p�z
+@酒卸売(どぶろく販売個数,清酒販売個数,鬼殺し販売個数)
+#DIM REF どぶろく販売個数
+#DIM REF 清酒販売個数
+#DIM REF 鬼殺し販売個数
+#DIM 値引率
+#DIM 所持数
+#DIM 選択した商品
+#DIM 売却個数
+#DIM 売却額
 
-SELECTCASE FLAG:�����̔��p���t���O
+SELECTCASE FLAG:酒屋の売却率フラグ
 	CASE 0
-		;�l������90���ɐݒ�(�艿��10���ōw�����Ă����)
-		�l���� = 90
+		;値引率を90％に設定(定価の10％で購入してくれる)
+		値引率 = 90
 	CASE 1
-		;�l������85���ɐݒ�(�艿��15���ōw�����Ă����)
-		�l���� = 85
+		;値引率を85％に設定(定価の15％で購入してくれる)
+		値引率 = 85
 	CASE 2
-		;�l������80���ɐݒ�(�艿��20���ōw�����Ă����)
-		�l���� = 80
+		;値引率を80％に設定(定価の20％で購入してくれる)
+		値引率 = 80
 	CASE 3
-		;�l������70���ɐݒ�(�艿��30���ōw�����Ă����)
-		�l���� = 70
+		;値引率を70％に設定(定価の30％で購入してくれる)
+		値引率 = 70
 ENDSELECT
-SIF FLAG:�������拭��
-	�l���� -= 20
+SIF FLAG:酒屋買取強化
+	値引率 -= 20
 PRINTL 
-PRINT �u
-IF FLAG:�������拭��
-	PRINT ���拭���L�����y�[������������ʂ�
-ELSEIF FLAG:�����̔��p���t���O
-	PRINT �����ӗl��������ʂ�
+PRINT 「
+IF FLAG:酒屋買取強化
+	PRINT 買取強化キャンペーン中だから特別に
+ELSEIF FLAG:酒屋の売却率フラグ
+	PRINT お得意様だから特別に
 ENDIF
-PRINTFORML �艿��{100 - �l����}���Ŕ�������v
-PRINTL ���𔄂낤���c
+PRINTFORML 定価の{100 - 値引率}％で買い取るわ」
+PRINTL 何を売ろうか…
 $INPUT_LOOP2
-PRINTFORML ������:\\%TOSTR(MONEY,"#,###")%
+PRINTFORML 所持金:\\%TOSTR(MONEY,"#,###")%
 FOR LOCAL,51,54
 	LOCALS = [{LOCAL}]%ITEMNAME:(LOCAL)%
 	IF ITEMPRICE:LOCAL
-		PRINTFORML %LOCALS%	(\\{ITEMPRICE:(LOCAL) * (100 - �l����) / 100})  	(����:{ITEM:LOCAL})
+		PRINTFORML %LOCALS%	(\\{ITEMPRICE:(LOCAL) * (100 - 値引率) / 100})  	(所持:{ITEM:LOCAL})
 	ENDIF
 NEXT
-PRINT [100] - �߂�
+PRINT [100] - 戻る
 $INPUT_LOOP
 INPUT
 IF RESULT == 100
 	RETURN -1
 ELSEIF RESULT >= 51 && RESULT <= 53
-	;�I�񂾔ԍ��ɂ��������ď��������i�[
-	������ = ITEM:RESULT
+	;選んだ番号にしたがって所持数を格納
+	所持数 = ITEM:RESULT
 	
-	;����0�̏ꍇ
-	IF ������ == 0
+	;所持0の場合
+	IF 所持数 == 0
 		PRINTL 
-		PRINTL �i�����Ȃ��̂Ŕ��낤�ɂ�����Ȃ�
-	;����0�Ŗ����ꍇ����q�˂�
+		PRINTL 品物がないので売ろうにも売れない
+	;所持0で無い場合個数を尋ねる
 	ELSE
-		;�������INPUT���g�����ߍ��̒l��ޔ�
-		�I���������i = RESULT
-		���p�� = 0
+		;もう一回INPUTを使うため今の値を退避
+		選択した商品 = RESULT
+		売却個数 = 0
 		$SELL_LOOP
-		PRINTFORML %ITEMNAME:�I���������i%���������낤���c
-		PRINTFORML ���鐔�F{���p��}
-		PRINTFORML [-100]�@[ -10]�@[  -1]�@[  +1]�@[ +10]�@[+100]
-		PRINTBUTTON "[�S��] ", 999
-		PRINTBUTTON " [���Z�b�g]", -999
+		PRINTFORML %ITEMNAME:選択した商品%をいくつ売ろうか…
+		PRINTFORML 売る数：{売却個数}
+		PRINTFORML [-100]　[ -10]　[  -1]　[  +1]　[ +10]　[+100]
+		PRINTBUTTON "[全部] ", 999
+		PRINTBUTTON " [リセット]", -999
 		PRINTL 
-		PRINTBUTTON "[����]", 0
+		PRINTBUTTON "[売る]", 0
 		INPUT
 		IF RESULT
 			IF RESULT == 999
-				���p�� = ������
+				売却個数 = 所持数
 			ELSEIF RESULT == -999
-				���p�� = 0
+				売却個数 = 0
 			ELSE
-				���p�� = LIMIT(���p�� + RESULT, 0, ������)
+				売却個数 = LIMIT(売却個数 + RESULT, 0, 所持数)
 			ENDIF
 			CLEARLINE 6
 			GOTO SELL_LOOP
 		ENDIF
-		IF ���p�� <= 0
+		IF 売却個数 <= 0
 			PRINTL 
-			PRINTL ����ς蔄��̂͂�߂悤
+			PRINTL やっぱり売るのはやめよう
 			GOTO INPUT_LOOP2
 		ENDIF
-		IF ���p�� > ������
+		IF 売却個数 > 所持数
 			PRINTL 
-			PRINTL ����Ȃɂ������񎝂��ĂȂ�
+			PRINTL そんなにたくさん持ってない
 			GOTO INPUT_LOOP2
 		ENDIF
 		
-		;�������̔��p�z���Z�o
-		���p�z = ITEMPRICE:�I���������i * (100 - �l����) / 100
-		ITEM:�I���������i -= ���p��
-		MONEY += ���p�z * ���p��
-		;���X�͒艿��80���Ŕ̔�
-		FLAG:�����̗ݐϓ]�����v += ITEMPRICE:�I���������i * (�l���� - 20) / 100 * ���p��
-		PRINTFORMW %ITEMNAME:�I���������i%����{���p�z*���p��}��{���p��}���p���܂���
-		;�̔����𑝉������鏈��
-		SELECTCASE �I���������i
+		;一つあたりの売却額を算出
+		売却額 = ITEMPRICE:選択した商品 * (100 - 値引率) / 100
+		ITEM:選択した商品 -= 売却個数
+		MONEY += 売却額 * 売却個数
+		;お店は定価の80％で販売
+		FLAG:酒屋の累積転売利益 += ITEMPRICE:選択した商品 * (値引率 - 20) / 100 * 売却個数
+		PRINTFORMW %ITEMNAME:選択した商品%を￥{売却額*売却個数}で{売却個数}個売却しました
+		;販売個数を増加させる処理
+		SELECTCASE 選択した商品
 		CASE 51
-			�ǂԂ낭�̔��� += ���p��
+			どぶろく販売個数 += 売却個数
 		CASE 52
-			����̔���     += ���p��
+			清酒販売個数     += 売却個数
 		CASE 53
-			�S�E���̔���   += ���p��
+			鬼殺し販売個数   += 売却個数
 		ENDSELECT
 	ENDIF
 	GOTO INPUT_LOOP2
@@ -348,24 +348,24 @@ ELSE
 	GOTO INPUT_LOOP
 ENDIF
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;����
+;酒屋
 @COM_ABLE619
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(619)
 	RETURN RESULT
 IF !AT_HOME(MASTER)
-	SIF CFLAG:MASTER:���݈ʒu != �ۉ�����
+	SIF CFLAG:MASTER:現在位置 != 呑屋小道
 		RETURN 0
 ELSE
-	SIF CFLAG:MASTER:���݈ʒu != 211
+	SIF CFLAG:MASTER:現在位置 != 211
 		RETURN 0
 ENDIF
-;������
-SIF CFLAG:����
+;睡眠中
+SIF CFLAG:睡眠
 	RETURN 0
-;���Ԓ�~��
+;時間停止中
 SIF FLAG:70
 	RETURN 0
 RETURN 1

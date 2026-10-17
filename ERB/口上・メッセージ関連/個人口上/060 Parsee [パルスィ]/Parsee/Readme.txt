@@ -1,4 +1,4 @@
-For EraToho The World, Parsee Mizuhashi by Vinumsabbathi
+﻿For EraToho The World, Parsee Mizuhashi by Vinumsabbathi
 
 v0.2.2 (February 27, 2025)
 

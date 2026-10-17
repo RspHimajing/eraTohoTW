@@ -1,4 +1,4 @@
-Wriggle Nightbug dialogue by Vinumsabbathi
+﻿Wriggle Nightbug dialogue by Vinumsabbathi
 v0.4.0
 Latest revision: February 27, 2025
 

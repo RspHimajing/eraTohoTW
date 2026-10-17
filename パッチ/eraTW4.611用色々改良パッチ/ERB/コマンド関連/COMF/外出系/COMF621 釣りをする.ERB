@@ -1,283 +1,283 @@
-;�ނ������
+﻿;釣りをする
 @COM621
-#DIM �ނꂽ����
-#DIM �ނ�p���[
-#DIM �ނ�p���[M
-#DIM �ނ�p���[T
-#DIM �ނ�Ȃ��␳
-#DIM �ނ�^
+#DIM 釣れたもの
+#DIM 釣りパワー
+#DIM 釣りパワーM
+#DIM 釣りパワーT
+#DIM 釣れない補正
+#DIM 釣り運
 #DIM CHARA
-#DIM �������ނ���
-�������ނ��� = 0
-;�Q���Ҕ���
-IF FLAG:�f�[�g����
-	CHARA = FLAG:�f�[�g����
-ELSEIF TARGET && ABL:TARGET:�e�� >= 5 - ABL:TARGET:�ނ�Z�\
+#DIM 相方が釣った
+相方が釣った = 0
+;参加者判定
+IF FLAG:デート相手
+	CHARA = FLAG:デート相手
+ELSEIF TARGET && ABL:TARGET:親密 >= 5 - ABL:TARGET:釣り技能
 	CHARA = TARGET
 ELSE
 	CHARA = 0
 ENDIF
-;���킢�����G�G
+;かわいそう；；
 IF CHARA == 93 || TARGET == 93
-	PRINTFORMW �ޏ��̑O�Œނ������͍̂��Ȃ��̂��c
+	PRINTFORMW 彼女の前で釣りをするのは酷なものだ…
 	RETURN -1
 ENDIF
 
 
-;���ւ���-50�`+50,�A�C�e���₨�F�蓙�ŕ␳�������邱�Ƃ���
-�ނ�^ = FLAG:���ւ��C�x���g / 10 - 50
-;�ނ�̑�햡�͑҂����Ԃ��ƕ�����
+;日替わりで-50～+50,アイテムやお祈り等で補正をかけることも可
+釣り運 = FLAG:日替わりイベント / 10 - 50
+;釣りの醍醐味は待ち時間だと聞いた
 FOR LOCAL, 0, 5
-	REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%�ƈꏏ�� #  \@�ނ蒆.%"." * LOCAL%
+	REUSELASTLINE  \@ CHARA ? %CALLNAME:CHARA%と一緒に #  \@釣り中.%"." * LOCAL%
 	TWAIT 150, 1
 NEXT
-;�ނ�p���[�ݒ�
-�ނ�p���[M = 10 + ABL:MASTER:�ނ�Z�\ * 15 + �ނ�^ + �ނ�Ȃ��␳
+;釣りパワー設定
+釣りパワーM = 10 + ABL:MASTER:釣り技能 * 15 + 釣り運 + 釣れない補正
 SIF CHARA
-	�ނ�p���[T = 10 + ABL:CHARA:�ނ�Z�\ * 15 + �ނ�Ȃ��␳
+	釣りパワーT = 10 + ABL:CHARA:釣り技能 * 15 + 釣れない補正
 
-;�i�ނ�p���[�j���Œނ��
-IF RAND:100 < �ނ�p���[M
-	�ނ�p���[ = �ނ�p���[M
+;（釣りパワー）％で釣れる
+IF RAND:100 < 釣りパワーM
+	釣りパワー = 釣りパワーM
 	$FISH
-	;�ނꂽ��␳���Z�b�g
-	�ނ�Ȃ��␳ = 0
-	;�ނ�p���[�Œނ����̂��ς��
-	SELECTCASE MIN(RAND:�ނ�p���[, 100)
+	;釣れたら補正リセット
+	釣れない補正 = 0
+	;釣りパワーで釣れるものが変わる
+	SELECTCASE MIN(RAND:釣りパワー, 100)
 	CASE IS < 5
-		;�؍�
-		�ނꂽ���� = 610
+		;木材
+		釣れたもの = 610
 	CASE IS < 10
-		;���̎�D
-		�ނꂽ���� = 131
+		;守矢の守札
+		釣れたもの = 131
 	CASE IS < 20
-		;�E�O�C
-		�ނꂽ���� = 1
+		;ウグイ
+		釣れたもの = 1
 	CASE IS < 30
-		;�A�}�S
-		�ނꂽ���� = 2
+		;アマゴ
+		釣れたもの = 2
 	CASE IS < 40
-		;���}�������
-		�ނꂽ���� = 3
+		;ヤマメちゃん
+		釣れたもの = 3
 	CASE IS < 50
-		;�C���i
-		�ނꂽ���� = 4
+		;イワナ
+		釣れたもの = 4
 	CASE IS < 60
-		;�J�G��
-		�ނꂽ���� = 706
+		;カエル
+		釣れたもの = 706
 	CASE IS < 70
 		IF DAY:2 == 3
-			;�T�P,�H
-			�ނꂽ���� = 11
+			;サケ,秋
+			釣れたもの = 11
 		ELSEIF DAY:2 == 4
-			;���J�T�M,�~
-			�ނꂽ���� = 12
+			;ワカサギ,冬
+			釣れたもの = 12
 		ELSE
-			;�j�W�}�X
-			�ނꂽ���� = 13
+			;ニジマス
+			釣れたもの = 13
 		ENDIF
 	CASE IS < 80
-		;���c���E�i�M
-		�ނꂽ���� = 14
+		;ヤツメウナギ
+		釣れたもの = 14
 	CASE IS < 90
-		;�J�����`�[
-		�ނꂽ���� = 15
+		;カムルチー
+		釣れたもの = 15
 	CASE IS < 95
-		;���[�^�[
-		�ނꂽ���� = 21
+		;ローター
+		釣れたもの = 21
 	CASEELSE
 		IF DAY:2 == 4
-			;�X�̗�,�~
-			�ނꂽ���� = 609
+			;氷の鱗,冬
+			釣れたもの = 609
 		ELSE
-			;���̒�
-			�ނꂽ���� = 606
+			;龍の爪
+			釣れたもの = 606
 		ENDIF
-		;�{�[�i�X
-		IF �������ނ���
-			EXP:CHARA:�ނ�o�� ++
+		;ボーナス
+		IF 相方が釣った
+			EXP:CHARA:釣り経験 ++
 		ELSE
-			EXP:MASTER:�ނ�o�� ++
+			EXP:MASTER:釣り経験 ++
 		ENDIF
 	ENDSELECT
-	;�A�C�e���ɒǉ�
-	SELECTCASE �ނꂽ����
+	;アイテムに追加
+	SELECTCASE 釣れたもの
 	CASE IS < 10
-		ITEM:�� ++
+		ITEM:魚 ++
 	CASE IS < 20
-		ITEM:���܂��� ++
+		ITEM:うまい魚 ++
 	CASE 21
-		ITEM:���[�^�[ ++
+		ITEM:ローター ++
 	CASEELSE
-		ITEM:�ނꂽ���� ++
+		ITEM:釣れたもの ++
 	ENDSELECT
-;CHARA���ނ����ꍇ
-ELSEIF CHARA && RAND:100 < �ނ�p���[T
-	�ނ�p���[ = �ނ�p���[T
-	�������ނ��� = 1
+;CHARAが釣った場合
+ELSEIF CHARA && RAND:100 < 釣りパワーT
+	釣りパワー = 釣りパワーT
+	相方が釣った = 1
 	GOTO FISH
-;�ނ�Ȃ�������␳���Z,�ނ��܂Œ~�ς��Ă���
+;釣れなかったら補正加算,釣れるまで蓄積していく
 ELSE
-	�ނ�Ȃ��␳ += 10
-	�ނꂽ���� = 0
+	釣れない補正 += 10
+	釣れたもの = 0
 ENDIF
 
-;��{�̌o��
-EXP:MASTER:�ނ�o�� ++
+;基本の経験
+EXP:MASTER:釣り経験 ++
 SIF CHARA
-	EXP:CHARA:�ނ�o�� ++
-;�ނ����l�̒ǉ��o��
-IF �ނꂽ����
-	IF �������ނ���
-		EXP:CHARA:�ނ�o�� ++
+	EXP:CHARA:釣り経験 ++
+;釣った人の追加経験
+IF 釣れたもの
+	IF 相方が釣った
+		EXP:CHARA:釣り経験 ++
 	ELSE
-		EXP:MASTER:�ނ�o�� ++
+		EXP:MASTER:釣り経験 ++
 	ENDIF
 ENDIF
-;�f�[�g�o��
-IF CHK_DATENOW(CFLAG:CHARA:�f�[�g��) && CHARA > 0
-	EXP:MASTER:�f�[�g�o�� ++
-	EXP:CHARA:�f�[�g�o�� ++
+;デート経験
+IF CHK_DATENOW(CFLAG:CHARA:デート中) && CHARA > 0
+	EXP:MASTER:デート経験 ++
+	EXP:CHARA:デート経験 ++
 ENDIF
 
-;���Ȃ����ނ�����̗͌���
-SIF �ނꂽ���� && !�������ނ���
-	DOWNBASE:MASTER:�̗� = 50
-DOWNBASE:MASTER:�C�� = 100
+;あなたが釣ったら体力減少
+SIF 釣れたもの && !相方が釣った
+	DOWNBASE:MASTER:体力 = 50
+DOWNBASE:MASTER:気力 = 100
 
-;�Q���҂̃\�[�X,�K���ɐݒ肵�Ă܂�,����R�}���h�������󂯂Ȃ��̂ōT���߂�,�������ނ�Ȃ��Ɩ��񔼌�
+;参加者のソース,適当に設定してます,同一コマンド制限を受けないので控えめに,ただし釣れないと毎回半減
 IF CHARA > 0
-	;�Œ�Ŋl������\�[�X
-	SOURCE:CHARA:���y = 400
-	SOURCE:CHARA:� = 50
+	;固定で獲得するソース
+	SOURCE:CHARA:歓楽 = 400
+	SOURCE:CHARA:情愛 = 50
 	
-	;ABL:�]�����݂�
-	IF ABL:�]�� <= 1
-		SOURCE:CHARA:���y += (ABL:�]�� * 40)
-		SOURCE:CHARA:� += (ABL:�e�� * 20)
-	ELSEIF ABL:�]�� <= 3
-		SOURCE:CHARA:���y += 200 + (ABL:�]�� * 40)
-		SOURCE:CHARA:� += 50 + (ABL:�e�� * 30)
-	ELSEIF ABL:�]�� <= 5
-		SOURCE:CHARA:���y += 500 + (ABL:�]�� * 40)
-		SOURCE:CHARA:� += 200 + (ABL:�e�� * 30)
-	ELSEIF ABL:�]�� <= 8
-		SOURCE:CHARA:���y += 750 + (ABL:�]�� * 60)
-		SOURCE:CHARA:� += 300 + (ABL:�e�� * 40)
-	ELSEIF ABL:�]�� <= 11
-		SOURCE:CHARA:���y += 1000 + (ABL:�]�� * 60)
-		SOURCE:CHARA:� += 600 + (ABL:�e�� * 40)
+	;ABL:従順をみる
+	IF ABL:従順 <= 1
+		SOURCE:CHARA:歓楽 += (ABL:従順 * 40)
+		SOURCE:CHARA:情愛 += (ABL:親密 * 20)
+	ELSEIF ABL:従順 <= 3
+		SOURCE:CHARA:歓楽 += 200 + (ABL:従順 * 40)
+		SOURCE:CHARA:情愛 += 50 + (ABL:親密 * 30)
+	ELSEIF ABL:従順 <= 5
+		SOURCE:CHARA:歓楽 += 500 + (ABL:従順 * 40)
+		SOURCE:CHARA:情愛 += 200 + (ABL:親密 * 30)
+	ELSEIF ABL:従順 <= 8
+		SOURCE:CHARA:歓楽 += 750 + (ABL:従順 * 60)
+		SOURCE:CHARA:情愛 += 300 + (ABL:親密 * 40)
+	ELSEIF ABL:従順 <= 11
+		SOURCE:CHARA:歓楽 += 1000 + (ABL:従順 * 60)
+		SOURCE:CHARA:情愛 += 600 + (ABL:親密 * 40)
 	ELSE
-		SOURCE:CHARA:���y += 1600 + (ABL:�]�� * 30)
-		SOURCE:CHARA:� += 1000 + (ABL:�e�� * 20)
+		SOURCE:CHARA:歓楽 += 1600 + (ABL:従順 * 30)
+		SOURCE:CHARA:情愛 += 1000 + (ABL:親密 * 20)
 	ENDIF
-	SIF CHARA != FLAG:�f�[�g���� 
-		SOURCE:CHARA:� = 0
+	SIF CHARA != FLAG:デート相手 
+		SOURCE:CHARA:情愛 = 0
 	
-	;�D���x�݂͂Ȃ�
+	;好感度はみない
 	
 	
-	SOURCE:CHARA:�� = 200 + 100 * ABL:�]��
-	SOURCE:CHARA:���� = 200 + 100 * ABL:�T�h���C
+	SOURCE:CHARA:受動 = 200 + 100 * ABL:従順
+	SOURCE:CHARA:征服 = 200 + 100 * ABL:サドっ気
 	
-	;�މʂ��݂�
-	SELECTCASE �ނꂽ����
-	;�ނ�Ȃ�
+	;釣果をみる
+	SELECTCASE 釣れたもの
+	;釣れない
 	CASE 0
-		TIMES SOURCE:CHARA:���y , 0.50
-		TIMES SOURCE:CHARA:�� , 0.50
-		TIMES SOURCE:CHARA:���� , 0.50
-	;�؍�, ���̎�D
+		TIMES SOURCE:CHARA:歓楽 , 0.50
+		TIMES SOURCE:CHARA:受動 , 0.50
+		TIMES SOURCE:CHARA:征服 , 0.50
+	;木材, 守矢の守札
 	CASE 610, 131
-		TIMES SOURCE:CHARA:���y , 0.10
-		TIMES SOURCE:CHARA:�� , 0.50
-		TIMES SOURCE:CHARA:���� , 0.50
-		SOURCE:CHARA:�B�� = 20
-	;�E�O�C, �A�}�S, ���}�������, �C���i
+		TIMES SOURCE:CHARA:歓楽 , 0.10
+		TIMES SOURCE:CHARA:受動 , 0.50
+		TIMES SOURCE:CHARA:征服 , 0.50
+		SOURCE:CHARA:達成 = 20
+	;ウグイ, アマゴ, ヤマメちゃん, イワナ
 	CASE 1, 2, 3, 4
-		TIMES SOURCE:CHARA:���y , 1.00
-		TIMES SOURCE:CHARA:�� , 1.00
-		TIMES SOURCE:CHARA:���� , 1.00
-		SOURCE:CHARA:�B�� = 100
-	;�J�G��
+		TIMES SOURCE:CHARA:歓楽 , 1.00
+		TIMES SOURCE:CHARA:受動 , 1.00
+		TIMES SOURCE:CHARA:征服 , 1.00
+		SOURCE:CHARA:達成 = 100
+	;カエル
 	CASE 706
-		;�`���m
+		;チルノ
 		IF CHARA == 14
-			TIMES SOURCE:CHARA:���y , 2.00
-			TIMES SOURCE:CHARA:�� , 2.00
-			TIMES SOURCE:CHARA:���� , 2.00
-		;�z�K�q
+			TIMES SOURCE:CHARA:歓楽 , 2.00
+			TIMES SOURCE:CHARA:受動 , 2.00
+			TIMES SOURCE:CHARA:征服 , 2.00
+		;諏訪子
 		ELSEIF CHARA == 33
-			TIMES SOURCE:CHARA:���y , 0.50
-			TIMES SOURCE:CHARA:�� , 0.50
-			TIMES SOURCE:CHARA:���� , 0.50
+			TIMES SOURCE:CHARA:歓楽 , 0.50
+			TIMES SOURCE:CHARA:受動 , 0.50
+			TIMES SOURCE:CHARA:征服 , 0.50
 		ELSE
-			TIMES SOURCE:CHARA:���y , 1.25
-			TIMES SOURCE:CHARA:�� , 1.00
-			TIMES SOURCE:CHARA:���� , 1.00
+			TIMES SOURCE:CHARA:歓楽 , 1.25
+			TIMES SOURCE:CHARA:受動 , 1.00
+			TIMES SOURCE:CHARA:征服 , 1.00
 		ENDIF
-		SOURCE:CHARA:�B�� = 150
-	;�T�P, ���J�T�M, �j�W�}�X, �J�����`�[
+		SOURCE:CHARA:達成 = 150
+	;サケ, ワカサギ, ニジマス, カムルチー
 	CASE 11, 12, 13, 15
-		TIMES SOURCE:CHARA:���y , 1.50
-		TIMES SOURCE:CHARA:�� , 1.50
-		TIMES SOURCE:CHARA:���� , 1.50
-		SOURCE:CHARA:�B�� = 200
-	;���c���E�i�M
+		TIMES SOURCE:CHARA:歓楽 , 1.50
+		TIMES SOURCE:CHARA:受動 , 1.50
+		TIMES SOURCE:CHARA:征服 , 1.50
+		SOURCE:CHARA:達成 = 200
+	;ヤツメウナギ
 	CASE 14
-		;�݂����[
+		;みすちー
 		IF CHARA == 28
-			TIMES SOURCE:CHARA:���y , 2.00
-			TIMES SOURCE:CHARA:�� , 2.00
-			TIMES SOURCE:CHARA:���� , 2.00
+			TIMES SOURCE:CHARA:歓楽 , 2.00
+			TIMES SOURCE:CHARA:受動 , 2.00
+			TIMES SOURCE:CHARA:征服 , 2.00
 		ELSE
-			TIMES SOURCE:CHARA:���y , 1.50
-			TIMES SOURCE:CHARA:�� , 1.50
-			TIMES SOURCE:CHARA:���� , 1.50
+			TIMES SOURCE:CHARA:歓楽 , 1.50
+			TIMES SOURCE:CHARA:受動 , 1.50
+			TIMES SOURCE:CHARA:征服 , 1.50
 		ENDIF
-		SOURCE:CHARA:�B�� = 250
-	;���[�^�[
+		SOURCE:CHARA:達成 = 250
+	;ローター
 	CASE 21
-		SOURCE:CHARA:�~�� = 200
-	;�X�̗�, ���̒�
+		SOURCE:CHARA:欲情 = 200
+	;氷の鱗, 龍の爪
 	CASE 609, 606
-		TIMES SOURCE:CHARA:���y , 2.00
-		TIMES SOURCE:CHARA:�� , 2.00
-		TIMES SOURCE:CHARA:���� , 2.00
-		SOURCE:CHARA:�B�� = 300
+		TIMES SOURCE:CHARA:歓楽 , 2.00
+		TIMES SOURCE:CHARA:受動 , 2.00
+		TIMES SOURCE:CHARA:征服 , 2.00
+		SOURCE:CHARA:達成 = 300
 	ENDSELECT
 ENDIF
 
-;���Ԍo��
+;時間経過
 TIME += 20
 
-;�t���O�����n��
-TFLAG:SELECTCOM�̕��� = �ނꂽ����
-TFLAG:SOURCE�Ȃǂɉe�����Ȃ�SELECTCOM�̕��� = CHARA + (�������ނ��� * 1000)
+;フラグ引き渡し
+TFLAG:SELECTCOMの分岐 = 釣れたもの
+TFLAG:SOURCEなどに影響しないSELECTCOMの分岐 = CHARA + (相方が釣った * 1000)
 
 RETURN 1
 
 ;-------------------------------------------------
-;���s�\����
+;実行可能判定
 ;-------------------------------------------------
-;�ނ������
+;釣りをする
 @COM_ABLE621
-;�ꊇ�Ǘ�
+;一括管理
 SIF GLOBAL_COMABLE(621)
 	RETURN RESULT
-;�ނ�Ƃ��Ȃ�
-SIF !ITEM:�ނ��
+;釣り竿がない
+SIF !ITEM:釣り竿
 	RETURN 0
-;���_�ł͂ł��Ȃ��i���j
-SIF !FISHING_SPOT(CFLAG:MASTER:���݈ʒu)
+;拠点ではできない（仮）
+SIF !FISHING_SPOT(CFLAG:MASTER:現在位置)
 	RETURN 0
-;�f�[�g���̓f�[�g����Ƃ���
-SIF FLAG:�f�[�g���� && TARGET != FLAG:�f�[�g����
+;デート中はデート相手とだけ
+SIF FLAG:デート相手 && TARGET != FLAG:デート相手
 	RETURN 0
-;������
-SIF CFLAG:MASTER:����
+;睡眠中
+SIF CFLAG:MASTER:睡眠
 	RETURN 0
-;���Ԓ�~��
+;時間停止中
 SIF FLAG:70
 	RETURN 0
 RETURN 1

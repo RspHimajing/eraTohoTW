@@ -1,231 +1,231 @@
-eraTW4.572�pSPEVENT�n�̕�����ݏC��
+﻿eraTW4.572用SPEVENT地の文がらみ修正
 
- ERB������E���b�Z�[�W�֘A��KOJO_MESSAGE.ERB
+ ERB─口上・メッセージ関連─KOJO_MESSAGE.ERB
 
- �����Ƃ����Ă݂����l�̂��߂̂��ꂱ�ꄟ����֘A������e���v����M_KOJO_KX_�C�x���g.ERB
+ 改造とかしてみたい人のためのあれこれ─口上関連─口上テンプレ─M_KOJO_KX_イベント.ERB
 
-����̃o�O�C���́A������Ƃ�₱�����̂ŕύX��������
-�n�̕��֐���ǋL��������ǁA����I�ɕs�v�ƌ�����ꍇ�ł̓R�����g�A�E�g���Ă܂�
-�Ȃ��A������n�̕������݂��Ă���OD�g����A�y�сA�A���X�p�`�F����ɂ͎�����Ă��܂���
+今回のバグ修正は、ちょっとややこしいので変更部分羅列
+地の文関数を追記したけれど、口上的に不要と見える場合ではコメントアウトしてます
+なお、元から地の文が存在していたOD組口上、及び、アリスパチェ口上には手をつけていません
 
-[����]era���@��OvDr!!1.0+�C��Pv1�p�I�n���[���q��������+�C����M_KOJO_K88.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A����ɖ���
+[口上]era命蓮寺OvDr!!1.0+修正Pv1用オハヨー響子ちゃん口上+修正─M_KOJO_K88.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、追加
+	SPEVENT３、口上に無し
 
-eraTW�p���J����������ver,0.03��M_KOJO_K11_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+eraTW用霧雨魔理沙口上ver,0.03─M_KOJO_K11_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-era���@��ODv1.0+�C��Pv4�p���ь���Ver0.204��M_KOJO_K86.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A����ɖ���
+era命蓮寺ODv1.0+修正Pv4用村紗口上Ver0.204─M_KOJO_K86.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、口上に無し
 
-eTW���炱�t������M_KOJO_K50_�C�x���g.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;KX�̂܂܂ŕύX����ĂȂ�������K50�ɒ���
+eTWたらこフラン─M_KOJO_K50_イベント.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
+	備考;KXのままで変更されてない部分をK50に訂正
 
-TW���˄�M_KOJO_K67_�C�x���g .ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
+TWけね─M_KOJO_K67_イベント .ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
-�G������M_KOJO_K44_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+エレン─M_KOJO_K44_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-�T�O����M_KOJO_K110_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+サグメ─M_KOJO_K110_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-���Ƃ�����
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;�Ⓒ������ɂȂ������݂��Ă�KX�̏C���c�c�A�ǉ������o���Ȃ��񂾂��Ȃ�
+さとりん口上
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
+	備考;絶頂口上内になぜか存在してたKXの修正……、追加した覚えないんだがなぁ
 
-�ɂƂ脟M_KOJO_K51_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+にとり─M_KOJO_K51_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-�}�~�]�E�������
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
+マミゾウさん口上
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
-�~�X�e�B�A��M_KOJO_K28_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A����ɖ���
-	���l;RETURN 0��RETURN 1�ɕύX
+ミスティア─M_KOJO_K28_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、口上に無し
+	備考;RETURN 0をRETURN 1に変更
 
-��`���Ƅ�M_KOJO_K2_�C�x���g.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
+る～こと─M_KOJO_K2_イベント.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
-����??.v1.1��������M_KOJO_K80_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+阿求??.v1.1─阿求─M_KOJO_K80_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-�e�T��M_KOJO_K63_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;RETURN 0��RETURN 1�ɕύX
+影狼─M_KOJO_K63_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
+	備考;RETURN 0をRETURN 1に変更
 
-�ؐM_KOJO_K43_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;RETURN 0��RETURN 1�ɕύX
+華扇─M_KOJO_K43_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
+	備考;RETURN 0をRETURN 1に変更
 
-����M_KOJO_K65_�C�x���g.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
+椛─M_KOJO_K65_イベント.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
-��������M_KOJO_K59_�C�x���g.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
+小悪魔─M_KOJO_K59_イベント.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
-���P��M_KOJO_K40_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A����ɖ���
-	���l;RETURN 0��RETURN 1�ɕύX
+小傘─M_KOJO_K40_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、口上に無し
+	備考;RETURN 0をRETURN 1に変更
 
-���鄟M_KOJO_K70_01_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+小鈴─M_KOJO_K70_01_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-�j���ۄ�M_KOJO_K71_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;RETURN 0��RETURN 1�ɕύX
+針妙丸─M_KOJO_K71_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
+	備考;RETURN 0をRETURN 1に変更
 
-���ׄ�M_KOJO_K97_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;RETURN 0��RETURN 1�ɕύX
+正邪─M_KOJO_K97_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、追加
+	SPEVENT３、追加
+	備考;RETURN 0をRETURN 1に変更
 
-�M��M_KOJO_K90_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+青娥─M_KOJO_K90_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-���c��M_KOJO_K31_�C�x���g.ERB
-	��M_KOJO_K31_���[�U�֐�.ERB
-	��M_KOJO_K31_�C�x���g_�V�i���I.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;�ŐV�o�[�W�����Ńt�@�C���\�����ς�����̂ɁA���̂܂܏㏑������Ď�荞�܂�Ă��邹���Ŋ֐��d�����������Ă����͗l
-		�Ƃ肠�����A�ŐV�o�[�W�����ŏ��������̊֐��t�@�C�������I�[���X�L�b�v�Ŏb��Ή�
-		�����荞�݊֘A�ł̂��ƂȂ̂ŁA�s�v�t�@�C���̍폜�́�eraTWk3.v6���ɂ��C�����܂�
+早苗┬M_KOJO_K31_イベント.ERB
+	├M_KOJO_K31_ユーザ関数.ERB
+	└M_KOJO_K31_イベント_シナリオ.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
+	備考;最新バージョンでファイル構成が変わったのに、そのまま上書きされて取り込まれているせいで関数重複が発生していた模様
+		とりあえず、最新バージョンで消えた方の関数ファイル内をオールスキップで暫定対応
+		口上取り込み関連でのことなので、不要ファイルの削除は◆eraTWk3.v6氏にお任せします
 
-�V�q��M_KOJO_K34_�C�x���g.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;RETURN 0��RETURN 1�ɕύX
+天子─M_KOJO_K34_イベント.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
+	備考;RETURN 0をRETURN 1に変更
 
-������M_KOJO_K95_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+八橋─M_KOJO_K95_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-�؊M_KOJO_K73_�C�x���g.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
+蛮奇─M_KOJO_K73_イベント.ERB
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
-���鄟M_KOJO_K58_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+美鈴─M_KOJO_K58_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-�z�s��M_KOJO_K92_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+布都─M_KOJO_K92_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-����M_KOJO_K29_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�R�����g�A�E�g�ǉ�
+文─M_KOJO_K29_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、コメントアウト追加
 
-�فX��M_KOJO_K94_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
+弁々─M_KOJO_K94_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
-�����������
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
-	���I�@�玙�C�x���g���オ�������Ă܂����A�܂��r���ł�
+もこたん口上
+	SPEVENT１、追加
+	SPEVENT２、追加
+	SPEVENT３、追加
+	注！　育児イベント口上が混じってますが、まだ途中です
 
-������M_KOJO_K4_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�R�����g�A�E�g�ǉ�
+魅魔─M_KOJO_K4_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、コメントアウト追加
 
-�H����M_KOJO_K68_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+幽香─M_KOJO_K68_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-�d����M_KOJO_K23_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�R�����g�A�E�g�ǉ�
+妖夢─M_KOJO_K23_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、追加
+	SPEVENT３、コメントアウト追加
 
-���ۄ�M_KOJO_K96_�C�x���g.ERB
-	��M_KOJO_K96_�R�}���h.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;�\�t�g�n�R�}���h����A[�L�X����]��[�������Ȃ�]���Ȃ������d���݂��Ă����̂ŒP��ɂ��Ă݂�
+雷鼓┬M_KOJO_K96_イベント.ERB
+	└M_KOJO_K96_コマンド.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
+	備考;ソフト系コマンド口上、[キスする]と[何もしない]がなぜか多重存在していたので単一にしてみる
 
-����M_KOJO_K25_�C�x���g.ERB
-	SPEVENT�P�A�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+藍─M_KOJO_K25_イベント.ERB
+	SPEVENT１、追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-��償M_KOJO_K52_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
-	���l;RETURN 0��RETURN 1��
+鈴仙─M_KOJO_K52_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
+	備考;RETURN 0をRETURN 1に
 
-�얲��M_KOJO_K1_�C�x���g.ERB
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�R�����g�A�E�g�ǉ�
-	SPEVENT�R�A�ǉ�
+霊夢─M_KOJO_K1_イベント.ERB
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、コメントアウト追加
+	SPEVENT３、追加
 
-M_KOJO_K10_�C�x���g.ERB(��)
-	SPEVENT�P�A�R�����g�A�E�g�ǉ�
-	SPEVENT�Q�A�ǉ�
-	SPEVENT�R�A�ǉ�
-
-
-
-�V�X�e���ňꗥ�n�̕��Ăяo�����悤�ɂ��A���ɓƎ��H���ŏ�����Ă�������Ď��W���Ȃ��Ȃ肻���������̂ŁA�Ƃ肠�����قڑS�Ă̌���ɒǋL�A�������n�̕��Ɩ����������Ȍ���ɂ����Ă̓R�����g�A�E�g��ԂƂ����͋ƂőΉ����Ă݂�
-���łɂ������̌���ɑ��݂����o�O�������C��
+M_KOJO_K10_イベント.ERB(萃香)
+	SPEVENT１、コメントアウト追加
+	SPEVENT２、追加
+	SPEVENT３、追加
 
 
 
-by������
+システムで一律地の文呼び出ししようにも、既に独自路線で書かれてる方もいて収集つかなくなりそうだったので、とりあえずほぼ全ての口上に追記、ただし地の文と矛盾しそうな口上においてはコメントアウト状態という力業で対応してみた
+ついでにいくつかの口上に存在したバグ未満を修正
+
+
+
+byさもま

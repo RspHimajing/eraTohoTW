@@ -1,4 +1,4 @@
-原图片规约/元画像規約/Original Image Protocol：
+﻿原图片规约/元画像規約/Original Image Protocol：
 この立ち絵は東方projectの二次創作物となります、まず公式様の規約を順守するようにしてください
 東方Projectの二次創作ガイドライン→【https://touhou-project.news/guideline/】
 本配布物は東方幻想郷、夢月 幻月の立ち絵となります

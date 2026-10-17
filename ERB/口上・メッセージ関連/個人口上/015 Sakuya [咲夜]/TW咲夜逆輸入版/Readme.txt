@@ -1,4 +1,4 @@
-For EraToho The World, Sakuya Izayoi by some /hgg/ anon
+﻿For EraToho The World, Sakuya Izayoi by some /hgg/ anon
 
 About this
 	The dialog is mainly intended for a butler living in the SDM, but other plays should be supported

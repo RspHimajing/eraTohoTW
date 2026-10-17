@@ -1,4 +1,4 @@
-Momoyo Himemushi dialogue by Vinumsabbathi
+﻿Momoyo Himemushi dialogue by Vinumsabbathi
 v0.1.6
 Latest revision: Feburary 27, 2025
 

@@ -1,47 +1,47 @@
-;���L����
+﻿;日記口上
 
-;����̏I�����̗���
-;@DIARY_TEXT_K6�i���L�{���j��@DIARY_AFTER_CHECK_K6�i�t���O�̏����j
+;一日の終了時の流れ
+;@DIARY_TEXT_K6（日記本文）→@DIARY_AFTER_CHECK_K6（フラグの処理）
 
 
-;�����L�̎d�l��
-;���P@DIARY_BEFORE_CHECK_K6�œ��L�̃t���O�����B
-;�����ǃt���O(2)�������Ă���ƈ���̏I���Ƀf�C���[�C�x���g�Ƃ��ē��L���ǂ܂��i���ǂɂȂ�j�B
-;�����Q���ǃt���O(3)�������Ă����[���L��ǂ�]�œǂގ����ł���B�ǂނƊ���(1)�ɂȂ�B
-;���P�e���C�x���g�����R�}���h����Ńt���O�𗧂����Ă��ǂ��ł��B
-;���Q��{�I�ɂ͖���(2)�����ł��B����(1)�A����(3)�̓����X�e�b�v�K�v�B
+;◆日記の仕様◆
+;※１@DIARY_BEFORE_CHECK_K6で日記のフラグが立つ。
+;→未読フラグ(2)が立っていると一日の終わりにデイリーイベントとして日記が読まれる（既読になる）。
+;→※２未読フラグ(3)が立っていると[日記を読む]で読む事ができる。読むと既読(1)になる。
+;※１各所イベント口上やコマンド口上でフラグを立たせても良いです。
+;※２基本的には未読(2)推奨です。既読(1)、未読(3)はワンステップ必要。
 
-;[���L��ǂ�]�ɂ́A�����傪[����]�Ȃ玩�R�ɓǂނ��Ƃ��ł��A
-;�����łȂ��ꍇ�͗���łȂ��l�������̏�ɋ��Ȃ����A�������͎��Ԓ�~���邱�Ƃœ��ݓǂ݂ł���B
-;���_�Z���łȂ��L�����͗���ł���Ύ���i�����������j�œǂނ��Ƃ��ł���B
+;[日記を読む]には、持ち主が[恋慕]なら自由に読むことができ、
+;そうでない場合は恋慕でない人物がその場に居ない時、もしくは時間停止することで盗み読みできる。
+;拠点住民でないキャラは恋慕であれば自宅（お招き部屋）で読むことができる。
 
-;MAX_DIARY_PAGE:XX:0�@�L�����ԍ�XX�̓��L�̍ő�y�[�W���@���x��101�i1�`100�j
-;DIARY:XX:YY�@�@�@�@�@�L�����ԍ�XX�̓��L�ԍ�YY�̏��
-;�@�@ 3=���ǁ@�@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂނƊ��ǂɂȂ�B
-;�@�@ 2=���ǁ@�@�@�@�@�f�C���[�C�x���g�œǂ܂��B�ǂ܂��܂ł�[���L��ǂ�]�ł͓ǂ߂Ȃ��B�ǂ܂��Ɗ��ǂɂȂ�B
-;�@�@ 1=���ǁ@�@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂ߂�B
-;�@�@ 0=�ǂ߂Ȃ��@�@�@�����ցB
-;PAGESET:XX:YY�@�@�@�@�L�����ԍ�XX�̎��ۂɏ����ꂽYY�y�[�W�ڂ̓��L�ԍ��B
+;MAX_DIARY_PAGE:XX:0　キャラ番号XXの日記の最大ページ数　限度は101（1～100）
+;DIARY:XX:YY　　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　　未解禁。
+;PAGESET:XX:YY　　　　キャラ番号XXの実際に書かれたYYページ目の日記番号。
 ;=============================
 @DIARY_K6_EXIST
-;���ݔ���
-;0���Ɠ��L�͏�����܂���B
+;存在判定
+;0だと日記は書かれません。
 ;=============================
 RETURN 1
 
 ;=============================
 @DIARY_AFTER_CHECK_K6
-;�f�C���[�C�x���g�œ��L���ǂ܂ꂽ�ۂ̌㏈���B
-;�t���O�̊Ǘ������R�Ɉ����ėǂ��B
+;デイリーイベントで日記が読まれた際の後処理。
+;フラグの管理等自由に扱って良い。
 
-;�����t���O�̃��Z�b�g�┻��ǉ��������� 
-;���Ƃ��΁F�����\�����t���O
-;�����\�������L���\��������A�\�����t���O�����Z�b�g�B
-; CFLAG:XX:�����\�����t���O = 0
-;���邢�͉����̏�Ԃ��������Ƃ��t���O�̏ꍇ
-;��F�D���x���قڕς��Ȃ�����������
-;�u���Ȃ��v�̑ԓx���₽���ȁ`�݂����ȓ��L������
-; SIF CFLAG:XX:�D���x <= LAST_LP+3
+;条件フラグのリセットや判定追加もここに 
+;たとえば：今日構ったフラグ
+;今日構った日記が表示した後、構ったフラグをリセット。
+; CFLAG:XX:今日構ったフラグ = 0
+;あるいは何かの状態が続くことがフラグの場合
+;例：好感度がほぼ変わらない日が続くと
+;「あなた」の態度が冷たいな～みたいな日記を書く
+; SIF CFLAG:XX:好感度 <= LAST_LP+3
 ;   NOTOUCH_DAY ++
 ;=============================
 
@@ -49,245 +49,245 @@ RETURN 1
 ;=============================
 @DIARY_BEFORE_CHECK_K6
 
-;�펞�`�F�b�N�������L�̏�ԏ��B
-;������DIARY:XX:YY�̍X�V���s���B
-;��DIARY:XX:0�Ԃ͎g���܂���B
+;常時チェックされる日記の状態情報。
+;ここでDIARY:XX:YYの更新を行う。
+;※DIARY:XX:0番は使えません。
 
-;�����Ŕėp�����������L������
-;�R�}���h�ʂ̔���������M_KOJO�̊e�t�@�C�����Œǉ����Ă��������B
+;ここで汎用発生条件を記入する
+;コマンド別の発生条件はM_KOJOの各ファイル中で追加してください。
 
-;��{�I�ɔ��������ɂ�"DIARY:XX:YY == 0"�����邱�ƁB
-;�������Ȃ��Ɠ������L�������ꂽ�肵�Ă��܂��B
+;基本的に発生条件には"DIARY:XX:YY == 0"を入れること。
+;そうしないと同じ日記が書かれたりしてしまう。
 
-;DIARY:XX:YY�@�@�@�@�L�����ԍ�XX�̓��L�ԍ�YY�̏��
-;�@�@ 3=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂނƊ��ǂɂȂ�B
-;�@�@ 2=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂��B�ǂ܂��܂ł�[���L��ǂ�]�ł͓ǂ߂Ȃ��B�ǂ܂��Ɗ��ǂɂȂ�B
-;�@�@ 1=���ǁ@�@�@�@�f�C���[�C�x���g�œǂ܂�Ȃ��B[���L��ǂ�]�œǂ߂�B
-;�@�@ 0=�ǂ߂Ȃ��@�@�����ցB
+;DIARY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　未解禁。
 
-;������(2)�ɂ���ꍇ�i��{�j
-;����(2)�ɂ���ƃf�C���[�C�x���g�Ƃ��Ĕ������A����̏I���ɂP�����ǂ܂��B
-;�����̃y�[�W������(2)�ɂȂ��Ă���ꍇ�͔ԍ������������̂��ǂ܂�A����ȊO�̓��Z�b�g(0)�����B
-;���ׁ̈A���������ɔ�������ƁA���������̂ɓǂ܂ꂸ���Z�b�g�����ꍇ������B
-;����(2)�ɂ���ɂ͒P���Ƀt���O��2�����邾���ŗǂ��B
+;○未読(2)にする場合（基本）
+;未読(2)にするとデイリーイベントとして発生し、一日の終わりに１つだけ読まれる。
+;複数のページが未読(2)になっている場合は番号が小さいものが読まれ、それ以外はリセット(0)される。
+;その為、複数同時に発生すると、発生したのに読まれずリセットされる場合もある。
+;未読(2)にするには単純にフラグに2を入れるだけで良い。
 
-;��P)���Ζ�
-;SIF DIARY:XX:YY == 0 && CFLAG:XX:�ʎ�
+;例１)初対面
+;SIF DIARY:XX:YY == 0 && CFLAG:XX:面識
 ;	DIARY:XX:YY = 2
 
-;������(3)�ɂ���ꍇ�i���p�j
-;����(3)�ɂ���ƃf�C���[�C�x���g�Ƃ��ēǂ܂ꂸ�A�����ꂽ���_��[���L��ǂ�]�ɂ���ēǂ߂�悤�ɂȂ�B
-;�v���C���[������I�ɓǂ܂Ȃ�����ǂ܂ꂸ�A����ɕ����y�[�W���M�����ꍇ������B
-;����(3)�ɂ���ɂ̓t���O��3����ꂽ��ŁACALL CHARA_DIARY_PAGESETTING(XX, YY)������K�v������B
+;○未読(3)にする場合（応用）
+;未読(3)にするとデイリーイベントとして読まれず、書かれた時点で[日記を読む]によって読めるようになる。
+;プレイヤーが自主的に読まない限り読まれず、一日に複数ページ加筆される場合もある。
+;未読(3)にするにはフラグに3を入れた上で、CALL CHARA_DIARY_PAGESETTING(XX, YY)をする必要がある。
 
-;��Q�j�D���x100�ȏ�
-;IF DIARY:XX:YY == 0 && CFLAG:XX:�D���x >= 100
+;例２）好感度100以上
+;IF DIARY:XX:YY == 0 && CFLAG:XX:好感度 >= 100
 ;	DIARY:XX:YY = 3
 ;	CALL CHARA_DIARY_PAGESETTING(XX, YY)
 ;ENDIF
 
-;��R�j��Q�̓��L���ǂ܂ꂽ��ōD���x1000�ȏ�
-;����������YY��ǂ񂾒����ZZ���������܂�邱�Ƃ��N����B
-;IF DIARY:XX:ZZ == 0 && DIARY:XX:YY == 1 && CFLAG:XX:�D���x >= 1000
+;例３）例２の日記が読まれた上で好感度1000以上
+;これをするとYYを読んだ直後にZZが書き込まれることも起こる。
+;IF DIARY:XX:ZZ == 0 && DIARY:XX:YY == 1 && CFLAG:XX:好感度 >= 1000
 ;	DIARY:XX:ZZ = 3
 ;	CALL CHARA_DIARY_PAGESETTING(XX, ZZ)
 ;ENDIF
 
-;�������������Ȓ���
-;�t�@�[�X�g�L�X�͊�{�I�ɑS��[�L�X���o��]���������Ă���̂ŁA"!TALENT:XX:�L�X���o��"�Ŕ���ł��܂��B
-;�f�[�g�A��̃L�X�ŕ��򂵂����Ȃ�f�[�g�A��̃L�X����Ńt���O�𗧂Ă܂��B
-;���̏ꍇ�A�ʏ�̃t�@�[�X�g�L�X�r���Əd�����Ȃ��悤�ɋC�����܂��傤�B
-;�����r���͏����ݒ�ŏ����r�����Ă���ꍇ������̂ŁA�����r������̕��Ńt���O�𗧂Ă������ǂ��ł��B
-;���̑������E�ח����̃C�x���g�͊e��C�x���g����Ńt���O�𗧂Ă܂��B���Ζʂ͂������ł����v�ł��B
-;���t�𐳊m�ɑ���ɂ͕ʓr�t���O���K�v�ł��B�Ⴆ�Ώ��߂ĉ�������Ƃ��B
+;▽おせっかいな注釈
+;ファーストキスは基本的に全員[キス未経験]を所持しているので、"!TALENT:XX:キス未経験"で判定できます。
+;デート帰りのキスで分岐したいならデート帰りのキス口上でフラグを立てます。
+;その場合、通常のファーストキス喪失と重複しないように気をつけましょう。
+;処女喪失は初期設定で処女喪失している場合もあるので、処女喪失口上の方でフラグを立てた方が良いです。
+;その他告白・陥落等のイベントは各種イベント口上でフラグを立てます。初対面はそっちでも大丈夫です。
+;日付を正確に測るには別途フラグが必要です。例えば初めて会った日とか。
 
 ;=============================
-;���Ζʂ��̂P
-IF DIARY:6:1 == 0 && CFLAG:6:�ʎ�
+;初対面その１
+IF DIARY:6:1 == 0 && CFLAG:6:面識
 	DIARY:6:1 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,1)
 ENDIF
 
-;�D���x500�ȏ�
-IF DIARY:6:2 == 0 && CFLAG:6:�D���x > 500
+;好感度500以上
+IF DIARY:6:2 == 0 && CFLAG:6:好感度 > 500
 	DIARY:6:2 = 3
-		SELECTCASE CFLAG:MASTER:�����ʒu
-		;CFLAG:6:1002�ɏ����ʒu�̏ꏊ���i�[���Ă��܂��B
+		SELECTCASE CFLAG:MASTER:初期位置
+		;CFLAG:6:1002に初期位置の場所を格納しています。
 			CASE 35
-			;�O�d���̉�
+			;三妖精の家
 				CFLAG:6:1002 = 35
 			CASE 51
-			;����_��
+			;博麗神社
 				CFLAG:6:1002 = 51
 			CASE 53
-			;�������
+			;夢幻遺跡
 				CFLAG:6:1002 = 53
 			CASE 119
-			;���@��
+			;命蓮時
 				CFLAG:6:1002 = 119
 			CASE 134
-			;�_��_
+			;神霊廟
 				CFLAG:6:1002 = 134
 			CASE 230
-			;�l�Ԃ̗�
+			;人間の里
 				CFLAG:6:1002 = 230
 			CASE 304
-			;�g����
+			;紅魔館
 				CFLAG:6:1002 = 304
 			CASE 412 TO 428
-			;�i����
+			;永遠亭
 				CFLAG:6:1002 = 412
 			CASE 442		
-			;�����̒|��
+			;迷いの竹林
 				CFLAG:6:1002 = 442
 			CASE 460
-			;������(�H���̉�)
+			;夢幻館(幽香の家)
 				CFLAG:6:1002 = 460
 			CASE 515 TO 536
-			;���@�̐X
+			;魔法の森
 				CFLAG:6:1002 = 515
 			CASE 634
-			;���_��
+			;八雲亭
 				CFLAG:6:1002 = 634
 			CASE 618
-			;�Ȓ���(�n��)
+			;曲直庁(地獄)
 				CFLAG:6:1002 = 618
 			CASE 625
-			;���ʘO
+			;白玉楼
 				CFLAG:6:1002 = 625
 			CASE 719 TO 823
-			;�d���̎R
+			;妖怪の山
 				CFLAG:6:1002 = 719
 			CASE 842
-			;�V�E
+			;天界
 				CFLAG:6:1002 = 842
 			CASE 916 TO 943
-			;�`�e�C
+			;チテイ
 				CFLAG:6:1002 = 916
 			CASE 1007
-			;��
+			;月
 				CFLAG:6:1002 = 1007
 			CASEELSE
-			;���̑�
+			;その他
 		ENDSELECT
 	CALL CHARA_DIARY_PAGESETTING(6,2)
 ENDIF
 
-;�v��l��
-IF DIARY:6:3 == 0 && TALENT:�v��
+;思慕獲得
+IF DIARY:6:3 == 0 && TALENT:思慕
 	DIARY:6:3 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,3)
 ENDIF
 
-;����l��
-IF DIARY:6:4 == 0 && TALENT:����
+;恋慕獲得
+IF DIARY:6:4 == 0 && TALENT:恋慕
 	DIARY:6:4 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,4)
 ENDIF
 
-;���l�l��
-IF DIARY:6:5 == 0 && TALENT:���l
+;恋人獲得
+IF DIARY:6:5 == 0 && TALENT:恋人
 	DIARY:6:5 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,5)
 ENDIF
 
-;�t�@�[�X�g�L�X�l��(�e��������)
-IF DIARY:6:6 == 0 && ABL:6:�e�� > 5 && !TALENT:6:�L�X���o��
+;ファーストキス獲得(親密が高い)
+IF DIARY:6:6 == 0 && ABL:6:親密 > 5 && !TALENT:6:キス未経験
 	DIARY:6:6 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,6)
 ENDIF
 
-;�t�@�[�X�g�L�X�l��(�e�����Ⴂ)
-IF DIARY:6:7 == 0 && ABL:6:�e�� < 5 && !TALENT:6:�L�X���o��
+;ファーストキス獲得(親密が低い)
+IF DIARY:6:7 == 0 && ABL:6:親密 < 5 && !TALENT:6:キス未経験
 	DIARY:6:7 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,7)
 ENDIF
 
-;�����r�������B
-IF !TALENT:6:���� && DIARY:6:9 == 0 && DIARY:6:11 == 0 && DIARY:6:12 == 0
-	;����
-	IF TALENT:����
+;処女喪失した。
+IF !TALENT:6:処女 && DIARY:6:9 == 0 && DIARY:6:11 == 0 && DIARY:6:12 == 0
+	;恋慕
+	IF TALENT:恋慕
 		DIARY:6:9 = 3
 		CALL CHARA_DIARY_PAGESETTING(6,9)
-	;��������3�ŏ����r�������B
-	ELSEIF MARK:6:�������� == 3
+	;反発刻印3で処女喪失した。
+	ELSEIF MARK:6:反発刻印 == 3
 		DIARY:6:11 = 3
 		CALL CHARA_DIARY_PAGESETTING(6,11)
-	;���̑�
+	;その他
 	ELSE
 		DIARY:6:12 = 3
 		CALL CHARA_DIARY_PAGESETTING(6,12)
 	ENDIF
 ENDIF
 
-;�T�j�[������l��
-IF DIARY:6:13 == 0 && TALENT:6:���� && TALENT:5:����
+;サニーが恋慕獲得
+IF DIARY:6:13 == 0 && TALENT:6:恋慕 && TALENT:5:恋慕
 	DIARY:6:13 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,13)
 ENDIF
 
-;�X�^�[������l��
-IF DIARY:6:14 == 0 && TALENT:6:���� && TALENT:7:����
+;スターが恋慕獲得
+IF DIARY:6:14 == 0 && TALENT:6:恋慕 && TALENT:7:恋慕
 	DIARY:6:14 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,14)
 ENDIF
 
-;�T�j�[�����l�l��
-IF DIARY:6:15 == 0 && TALENT:6:���� && TALENT:5:���l
+;サニーが恋人獲得
+IF DIARY:6:15 == 0 && TALENT:6:恋慕 && TALENT:5:恋人
 	DIARY:6:15 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,15)
 ENDIF
 
-;�X�^�[�����l�l��
-IF DIARY:6:16 == 0 && TALENT:6:���� && TALENT:7:���l
+;スターが恋人獲得
+IF DIARY:6:16 == 0 && TALENT:6:恋慕 && TALENT:7:恋人
 	DIARY:6:16 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,16)
 ENDIF
 
-;�l�Ԃ̗��փf�[�g�ɍs�����B
-IF DIARY:6:17 == 0 && FLAG:�f�[�g���� == 6 && CFLAG:6:�f�[�g�� == 2
+;人間の里へデートに行った。
+IF DIARY:6:17 == 0 && FLAG:デート相手 == 6 && CFLAG:6:デート中 == 2
 	DIARY:6:17 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,17)
 ENDIF
 
-;���@�̐X�փf�[�g�ɍs�����B
-IF DIARY:6:18 == 0 && FLAG:�f�[�g���� == 6 && CFLAG:6:�f�[�g�� == 5
+;魔法の森へデートに行った。
+IF DIARY:6:18 == 0 && FLAG:デート相手 == 6 && CFLAG:6:デート中 == 5
 	DIARY:6:18 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,18)
 ENDIF
 
-;�|�тփf�[�g�ɍs�����B
-IF DIARY:6:19 == 0 && FLAG:�f�[�g���� == 6 && CFLAG:6:�f�[�g�� == 4
+;竹林へデートに行った。
+IF DIARY:6:19 == 0 && FLAG:デート相手 == 6 && CFLAG:6:デート中 == 4
 	DIARY:6:19 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,19)
 ENDIF
 
-;�`�e�C�փf�[�g�ɍs�����B
-IF DIARY:6:20 == 0 && FLAG:�f�[�g���� == 6 && CFLAG:6:�f�[�g�� == 9
+;チテイへデートに行った。
+IF DIARY:6:20 == 0 && FLAG:デート相手 == 6 && CFLAG:6:デート中 == 9
 	DIARY:6:20 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,20)
 ENDIF
 
 
-;�ǂ����蕨
-IF DIARY:6:21 == 0 && GET_GIFTDATA(TCVAR:6:�����̑��蕨, "���_") >= 700
+;良い贈り物
+IF DIARY:6:21 == 0 && GET_GIFTDATA(TCVAR:6:今日の贈り物, "得点") >= 700
 	DIARY:6:21 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,21)
 ENDIF
 
-;���ʂ̑��蕨
-IF DIARY:6:22 == 0 && GET_GIFTDATA(TCVAR:6:�����̑��蕨, "���_") >= 400
+;普通の贈り物
+IF DIARY:6:22 == 0 && GET_GIFTDATA(TCVAR:6:今日の贈り物, "得点") >= 400
 	DIARY:6:22 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,22)
 ENDIF
 
-;�������蕨
-IF DIARY:6:23 == 0 && GET_GIFTDATA(TCVAR:6:�����̑��蕨, "���_") < 400
+;悪い贈り物
+IF DIARY:6:23 == 0 && GET_GIFTDATA(TCVAR:6:今日の贈り物, "得点") < 400
 	DIARY:6:23 = 3
 	CALL CHARA_DIARY_PAGESETTING(6,23)
 ENDIF
 
-;���ʂ̓��L
+;普通の日記
 SELECTCASE DAY:0
 	CASE 5
 		SIF DIARY:6:24 == 0
@@ -333,414 +333,414 @@ SELECTCASE DAY:0
 	
 ENDSELECT
 ;=============================
-;MAXPAGE�͂����ŋL������
+;MAXPAGEはここで記入する
 MAX_DIARY_PAGE:6:0 = 34
 
 ;=============================
 @DIARY_TEXT_K6, PAGENUM, MODE, PAGECOUNT
-;���L�̓��e
-;PAGENUM   = ���L�ԍ��i���L�̃p�^�[���j
-;MODE      = "�f�C���[":����I�����̃f�C���[�C�x���g�ł̓ǂݏグ
-;          = "�R�}���h":[���L��ǂ�]�R�}���h�ł̓ǂݏグ
-;PAGECOUNT = ���y�[�W�ڂɏ�����Ă��邩
+;日記の内容
+;PAGENUM   = 日記番号（日記のパターン）
+;MODE      = "デイリー":一日終了時のデイリーイベントでの読み上げ
+;          = "コマンド":[日記を読む]コマンドでの読み上げ
+;PAGECOUNT = 何ページ目に書かれているか
 ;=============================
 #DIM PAGENUM
 #DIMS MODE
 #DIM PAGECOUNT
 
-;����F�w�肠��Ȃ�R�����g�A�E�g���O��
+;口上色指定あるならコメントアウトを外す
 CALL M_KOJO_COLOR_K6
 SETCOLOR C_CREAM
-;�O���[�v�}�b�`�ɓ��L��ID�����āA�\������������G��\������
-;�\��E�����E����摜���I�v�V�����w��ŕ\���i�ȗ��j
-;������\resources\��.CSV�Ɖ��̗���Q��
+;グループマッチに日記のIDを入れて、表示させたい顔絵を表示する
+;表情・服装・特殊画像をオプション指定で表示（省略可）
+;書式は\resources\顔.CSVと下の例を参照
 
-;�ȉ��̓T���v��
-IF MODE == "�f�C���["
+;以下はサンプル
+IF MODE == "デイリー"
 	IF GROUPMATCH(PAGENUM, 1) 
-		CALL PRINT_FACE, 6, "����", "��", "_1"
+		CALL PRINT_FACE, 6, "発情", "裸", "_1"
 	ELSEIF GROUPMATCH(PAGENUM, 2)
-		CALL PRINT_FACE, 6, "�Ί�", "��1"
+		CALL PRINT_FACE, 6, "笑顔", "服1"
 	ELSEIF GROUPMATCH(PAGENUM, 3)
-		CALL PRINT_FACE, 6, "�{��"
+		CALL PRINT_FACE, 6, "怒り"
 	ELSE
 		CALL PRINT_FACE, 6
 	ENDIF
 ENDIF
 
-PRINTFORMDL - %CALLNAME:6%�̓��L�@PAGE.{PAGECOUNT} --------------------------------------------------------------------------------------
+PRINTFORMDL - %CALLNAME:6%の日記　PAGE.{PAGECOUNT} --------------------------------------------------------------------------------------
 PRINTL
 
-;��PAGENUM:0�͎g���܂���
-IF TALENT:MASTER:�N�� == -1 || TALENT:MASTER:�c���^�c���ލs || CFLAG:6:1001 == 1
-;���Ȃ����V���^�̏ꍇ�̂ݕ\��
+;※PAGENUM:0は使えません
+IF TALENT:MASTER:年齢 == -1 || TALENT:MASTER:幼児／幼児退行 || CFLAG:6:1001 == 1
+;あなたがショタの場合のみ表示
 	SELECTCASE PAGENUM
 		CASE 1
-		;���Ζʂ��̂P
-			IF CFLAG:MASTER:�����ʒu  == 35
-				PRINTFORML �T�j�[���l�Ԃ̎q�ǂ����E���Ă����B
-				PRINTFORML �߂��炵���T�j�[����̂���ۂɍs�����Ǝv������l�Ԃ̎q�ǂ���������Ƃ͎v��Ȃ������c�B
-				PRINTFORML �u���̎q����ĂĂ߂������ɂ�����I�v�Ƃ������Ă�T�j�[�̓���@�������͂�邭�Ȃ��B
-				PRINTFORML ���傤�ǃL�[�c���Ă�݂��������A�n���̂ւ�ɂ˂����Ă����B
-				PRINTFORML �ł��A���̂܂܂ق��Ƃ��킯�ɂ͂����Ȃ��B�������̎q�ǂ���������A�������͐l���炢�Ǝv���邩���B
-				PRINTFORML ���C������Ƀ^�C�W����邩�A�}���T����ɂ����Ƃ΂���邩�c�c�B
-				PRINTFORML �ǂ��������_�B�����Ȃ�Ƃ����Ȃ���c�B
+		;初対面その１
+			IF CFLAG:MASTER:初期位置  == 35
+				PRINTFORML サニーが人間の子どもを拾ってきた。
+				PRINTFORML めずらしくサニーが夜のさんぽに行ったと思ったら人間の子どもを見つけるとは思わなかった…。
+				PRINTFORML 「この子を育ててめしつかいにするわよ！」とか言ってるサニーの頭を叩いた私はわるくない。
+				PRINTFORML ちょうどキゼツしてるみたいだし、地下のへやにねかせておく。
+				PRINTFORML でも、あのままほっとくわけにはいかない。もし里の子どもだったら、私たちは人さらいと思われるかも。
+				PRINTFORML レイムさんにタイジされるか、マリサさんにけしとばされるか……。
+				PRINTFORML どっちもヤダ。早くなんとかしなきゃ…。
 			ELSE
-				PRINTFORML �����̓w���Ȑl�Ԃ̎q�ǂ��ɏo������B
-				PRINTFORML ��l�ł�������C�^�Y�����悤�Ǝv������A�Ԃ����Ă��̎q�̑O�ł����ł��܂����B������ƒp���������B
-				PRINTFORML ���̂܂܋߂Â��Ă��邩��A�C�W���Ă���Ǝv���ď����|�������ǁA���̎q�͎��������N�����Ă��ꂽ�B
-				PRINTFORML �l�Ԃ̎q�ǂ��͎����������炢���߂邩�A�ɂ��邩�̂ǂ������Ȃ̂ɁB�ς�����q�����̒��ɂ͂���݂����B
-				PRINTFORML ���̂��Ƃ�b������T�j�[�Ɂu���i���h�W���������炨��ŏ������񂶂�Ȃ��H�v�ƌ���ꂽ�B
-				PRINTFORML �c�T�j�[�����[�H�̂������𔼕��ɂ��Ă����B
+				PRINTFORML 今日はヘンな人間の子どもに出会った。
+				PRINTFORML 一人でいたからイタズラしようと思ったら、ぶつかってその子の前でころんでしまった。ちょっと恥ずかしい。
+				PRINTFORML そのまま近づいてくるから、イジメてくると思って少し怖かっけど、その子は私を助け起こしてくれた。
+				PRINTFORML 人間の子どもは私を見つけたらいじめるか、にげるかのどっちかなのに。変わった子も世の中にはいるみたい。
+				PRINTFORML そのことを話したらサニーに「ルナがドジだったからお情けで助けたんじゃない？」と言われた。
+				PRINTFORML …サニーだけ夕食のおかずを半分にしておく。
 				PRINTFORML 
-				PRINTFORML ���������΂���ȕ��ɒj�̎q�Ƙb���̂͏��߂Ă�������Ȃ��B
-				PRINTFORML �܂������b�������Ă݂悤�Ǝv���B
+				PRINTFORML そういえばあんな風に男の子と話すのは初めてかもしれない。
+				PRINTFORML また会えたら話しかけてみようと思う。
 			ENDIF
 		CASE 2
-		;�D���x500�ȏ�
-			PRINTFORML ���̂���A�O�ɉ����%CALLNAME:MASTER%�Ƃ悭��B
-			PRINTFORM %CALLNAME:MASTER%�̘b�𕷂���
+		;好感度500以上
+			PRINTFORML このごろ、前に会った%CALLNAME:MASTER%とよく会う。
+			PRINTFORM %CALLNAME:MASTER%の話を聞くと
 				SELECTCASE CFLAG:6:1002
 					CASE 35
-					;�O�d���̉�
-						PRINTFORML %CALLNAME:MASTER%�͊O���l�Ȃ̂�������Ȃ��B���΂炭�����ł����b���ĂĂ����v�����B
+					;三妖精の家
+						PRINTFORML %CALLNAME:MASTER%は外来人なのかもしれない。しばらくここでお世話してても大丈夫そう。
 					CASE 51
-					;����_��
-						PRINTFORML ���C������Ƃ�������ɂ��炵�Ă���炵���B�c���͂�͂����ƐH�ׂ����Ă�����Ă�݂����B
+					;博麗神社
+						PRINTFORML レイムさんといっしょにくらしているらしい。…ごはんはちゃんと食べさせてもらってるみたい。
 					CASE 53
-					;�������
-						PRINTFORML �_�Ђ̋߂��ɂƂ��񌻂ꂽ�C�Z�L�ɏZ��ł���悤���B�c���������ăE�`���[�l�H
+					;夢幻遺跡
+						PRINTFORML 神社の近くにとつぜん現れたイセキに住んでいるようだ。…もしかしてウチュー人？
 					CASE 119
-					;���@��
-						PRINTFORML �d���̂��鎛�ɏZ�܂킹�Ă�����Ă���ƌ����Ă����B���V����ɂł��Ȃ�̂��ȁH
+					;命蓮時
+						PRINTFORML 妖怪のいる寺に住まわせてもらっていると言っていた。お坊さんにでもなるのかな？
 					CASE 134
-					;�_��_
-						PRINTFORML �M�̂��鉹�����铹��ɏZ�܂킹�Ă�����Ă���ƌ����Ă����B��l�ɂȂ����Ȃ̂����B
+					;神霊廟
+						PRINTFORML 皿のわれる音がする道場に住まわせてもらっていると言っていた。仙人になるつもりなのかも。
 					CASE 230
-					;�l�Ԃ̗�
-						PRINTFORML �l�Ԃ̗��ł��炵�Ă���B�Ȃ��悭�Ȃ�ΐl�Ԃ̗��ɓ����悤�ɂȂ邩������Ȃ��B
+					;人間の里
+						PRINTFORML 人間の里でくらしている。なかよくなれば人間の里に入れるようになるかもしれない。
 					CASE 304
-					;�g����
-						PRINTFORML �g���قɏZ��ł���炵�����ǁc�B���̋z���S�̃S�n����������Ȃ��B���܂ŉ�邾�낤���B
+					;紅魔館
+						PRINTFORML 紅魔館に住んでいるらしいけど…。あの吸血鬼のゴハンかもしれない。いつまで会えるだろうか。
 					CASE 412
-					;�i����
-						PRINTFORML �����̒|�т̂����ɂ���傫�Ȃ��₵���ɏZ��ł���ƌ����Ă�������
-						PRINTFORML ����ȂƂ���ɂ����~�Ȃ�Ă��������ȁH
+					;永遠亭
+						PRINTFORML 迷いの竹林のおくにある大きなおやしきに住んでいると言っていたけど
+						PRINTFORML あんなところにお屋敷なんてあったかな？
 					CASE 442		
-					;�����̒|��
-						PRINTFORML �Ȃ�Ɩ����̒|�тł��炵�Ă��邻�����B�����ڂ��%CALLNAME:MASTER%�͂����Ƌ����̂����B
+					;迷いの竹林
+						PRINTFORML なんと迷いの竹林でくらしているそうだ。見た目より%CALLNAME:MASTER%はずっと強いのかも。
 					CASE 460
-					;������(�H���̉�)
-						PRINTFORML �b���̂����킢�Ԃ̗d���̉ƂɏZ�܂킹�Ă�����Ă�ƌ����Ă����B���킢�d���̉Ƃł悭���C�ł�����Ǝv���B
+					;夢幻館(幽香の家)
+						PRINTFORML 話すのもこわい花の妖怪の家に住まわせてもらってると言っていた。こわい妖怪の家でよく平気でいられると思う。
 					CASE 515
-					;���@�̐X
-						PRINTFORML ���@�̐X�ł��炵�Ă�炵���B�}���T����̉Ƃ������������A�l�Ԃł�����΂�ΐ����Ă�����悤���B
+					;魔法の森
+						PRINTFORML 魔法の森でくらしてるらしい。マリサさんの家もあそこだし、人間でもがんばれば生きていけるようだ。
 					CASE 634
-					;���_��
-						PRINTFORML �}���q�K�ɏZ��ł���ƌ����Ă����B�c����%CALLNAME:MASTER%�������A������K���ɂȂ��̂����B
+					;八雲亭
+						PRINTFORML マヨヒガに住んでいると言っていた。…私が%CALLNAME:MASTER%を持ち帰ったら幸せになれるのかも。
 					CASE 618
-					;�Ȓ���(�n��)
-						PRINTFORML �������ł��炵�Ă�ƌ����Ă����B%CALLNAME:MASTER%�͂ǂ�Ȃ�邢���Ƃ������񂾂�B
+					;曲直庁(地獄)
+						PRINTFORML じごくでくらしてると言っていた。%CALLNAME:MASTER%はどんなわるいことをしたんだろ。
 					CASE 625
-					;���ʘO
-						PRINTFORML �߂������ł��炵�Ă���ƌ����Ă����B���������Ǝv���ď����`�r��������̂̓o���Ȃ��Ė{���ɗǂ������B
+					;白玉楼
+						PRINTFORML めいかいでくらしていると言っていた。お化けだと思って少しチビちゃったのはバレなくて本当に良かった。
 					CASE 719
-					;�d���̎R
-						PRINTFORML �d���̎R�ł��炵�Ă�炵���B�e���O��J�b�p�ɂ����܂�Ă����C��%CALLNAME:MASTER%�͂����܂����B				
+					;妖怪の山
+						PRINTFORML 妖怪の山でくらしてるらしい。テングやカッパにかこまれても平気な%CALLNAME:MASTER%はたくましい。				
 					CASE 842
-					;�V�E
-						PRINTFORML �V�E�ł��炵�Ă�炵���B���͓V�E�̃����������Ă��ĂƂ��˂������Ă������B
+					;天界
+						PRINTFORML 天界でくらしてるらしい。次は天界のモモを持ってきてとおねがいしておいた。
 					CASE 916
-					;�`�e�C
-						PRINTFORML �`�e�C�ł��炵�Ă���ƌ����Ă����B%CALLNAME:MASTER%�͂Ђ���Ƃ��ă��O���H
+					;チテイ
+						PRINTFORML チテイでくらしていると言っていた。%CALLNAME:MASTER%はひょっとしてモグラ？
 					CASE 1007
-					;��
-						PRINTFORML ���������Ă����ƌ����Ă����B�E�\�Ȃ̂��z���g�Ȃ̂��킩��Ȃ��B
+					;月
+						PRINTFORML 月からやってきたと言っていた。ウソなのかホントなのかわからない。
 					CASEELSE
-					;���̑�
-						PRINTFORML �ςȂƂ���ɏZ��ł�炵���B�ς�����q���B
+					;その他
+						PRINTFORML 変なところに住んでるらしい。変わった子だ。
 			ENDSELECT
-			PRINTFORML �����A���z���ɂȂ�ĂȂ��悤�Ō��Ă��Ă�����Ɗ�Ȃ��������B(�������������Ƃ���Ȃ����ǁc�j
-			PRINTFORML ���̑O���d���ɕ��C�Řb�������Ă����̂����ĂƂĂ��q���q�������B
-			PRINTFORML �j�̎q�̓��e�b�|�E�ȂƂ��낪����炵�����ǂ��ꂶ�ᖽ�����������Ă�����Ȃ��B
-			PRINTFORML ������A��������%CALLNAME:MASTER%�Ɍ��z���̂��Ƃ��������Ă����悤�Ǝv���B
-			PRINTFORML �l�Ԃ̎q�ǂ��ƒ��ǂ��Ȃ�ΐl�Ԃ̗��ɂ��E�э��݂₷�����́B
+			PRINTFORML ただ、幻想郷になれてないようで見ていてちょっと危なっかしい。(私が言えたことじゃないけど…）
+			PRINTFORML この前も妖怪に平気で話しかけていたのを見てとてもヒヤヒヤいた。
+			PRINTFORML 男の子はムテッポウなところがあるらしいけどあれじゃ命がいくつあっても足りない。
+			PRINTFORML だから、少しだけ%CALLNAME:MASTER%に幻想郷のことをおしえてあげようと思う。
+			PRINTFORML 人間の子どもと仲良くなれば人間の里にも忍び込みやすいもの。
 		CASE 3
-		;�v��
-			PRINTFORML ������%CALLNAME:MASTER%�Ƃ����񂾁B������������ł����񂺂񂠂��Ȃ��B
-			PRINTFORML ��Ԋy�����̂�%CALLNAME:MASTER%�ƌ��z�������񂯂񂷂邱�ƁB
-			PRINTFORML �����s�������Ƃ���ꏊ�Ȃ�A%CALLNAME:MASTER%�ƍs���ƋC�Â��Ȃ��������Ƃ��킩�����肷��B
-			PRINTFORML �����s�������ƂȂ��ꏊ�ł��A%CALLNAME:MASTER%�Ǝ���Ȃ��Ȃ���^���P������΂��킭�Ȃ�������S�ł����B
-			PRINTFORML ����%CALLNAME:MASTER%���d����������A���̎O�d������Ȃ��Č��̎l�d���ɂȂ��Ă������B
-			PRINTFORML ���ꂮ�炢����%CALLNAME:MASTER%�͂Ȃ��悭�Ȃ����B
-			PRINTFORML �����͉������Ă����ڂ����A�����̒��ōl���Ă������B
+		;思慕
+			PRINTFORML 今日も%CALLNAME:MASTER%とあそんだ。毎日いっしょでもぜんぜんあきない。
+			PRINTFORML 一番楽しいのは%CALLNAME:MASTER%と幻想郷をたんけんすること。
+			PRINTFORML 私が行ったことある場所なら、%CALLNAME:MASTER%と行くと気づかなかったことがわかったりする。
+			PRINTFORML 私が行ったことない場所でも、%CALLNAME:MASTER%と手をつなぎながらタンケンすればこわくないから安心できた。
+			PRINTFORML もし%CALLNAME:MASTER%も妖精だったら、光の三妖精じゃなくて光の四妖精になってたかも。
+			PRINTFORML それぐらい私と%CALLNAME:MASTER%はなかよくなった。
+			PRINTFORML 明日は何をしてあそぼうか、ユメの中で考えておこう。
 		CASE 4
-		;����
-			PRINTFORML %CALLNAME:MASTER%�Ɩڂ����킹���Ȃ��B
-			PRINTFORML ������ׂ肵�悤�Ƃ��Ă��p���������Č������܂������Ȃ��B
-			PRINTFORML �Ȃ����Ƃ����肪�ӂ邦��%CALLNAME:MASTER%�̎�����߂Ȃ��B
-			PRINTFORML ���l�̂������h�N�h�N�Ȃ��ċꂵ���āA�炩��΂��ł�݂����ɂ����Ȃ�B
-			PRINTFORML �ł��A�L���C����Ȃ��B�D���B
+		;恋慕
+			PRINTFORML %CALLNAME:MASTER%と目を合わせられない。
+			PRINTFORML おしゃべりしようとしても恥ずかしくて口がうまく動かない。
+			PRINTFORML つなごうとした手がふるえて%CALLNAME:MASTER%の手をつかめない。
+			PRINTFORML ムネのおくがドクドクなって苦しくて、顔から火がでるみたいにあつくなる。
+			PRINTFORML でも、キライじゃない。好き。
 			PRINTFORML
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �c�c�c%CALLNAME:MASTER%�����Ɠ����C�����Ȃ̂��ȁB
+			PRINTFORML ………%CALLNAME:MASTER%も私と同じ気持ちなのかな。
 		CASE 5
-		;���l
-			PRINTFORML %CALLNAME:MASTER%�Ɨ��l�ɂȂ����B
-			PRINTFORML �������Ȃ��󂯂����肾���ǁA��������Ί炪�������ĂƂ�Ȃ��B
-			PRINTFORML �T�j�[��X�^�[�ɂ���ς����ꂽ���ǏΊ�ł����Ƃ������B
-			PRINTFORML ���l�̒��̃R�[�q�[�J�b�v�����ꂵ���ł����ς��ł��ӂ�Ă��܂������B
-			PRINTFORML �����Ȃ�ď�������킩��Ȃ��B���ꂮ�炢���̎��͍K���ł����ς��ɂȂ��Ă�B
-			PRINTFORML �����Ɩ�������y�������Ƃ΂���ɂȂ�Ǝv���B
+		;恋人
+			PRINTFORML %CALLNAME:MASTER%と恋人になった。
+			PRINTFORML そっけなく受けたつもりだけど、今日一日笑顔がくっついてとれない。
+			PRINTFORML サニーやスターにしんぱいされたけど笑顔でおしとおした。
+			PRINTFORML ムネの中のコーヒーカップがうれしいでいっぱいであふれてしまいそう。
+			PRINTFORML もうなんて書いたらわからない。それぐらい今の私は幸せでいっぱいになってる。
+			PRINTFORML きっと明日から楽しいことばかりになると思う。
 			PRINTFORML 
 		CASE 6
-		;�t�@�[�X�g�L�X�l��(�e��������)
-			PRINTFORML ���L�ɏ������ƂȂ�񂾂��ǁA�v���؂��ď����Ă��܂����B
-			PRINTFORML ����%CALLNAME:MASTER%�ƃL�X�������B
-			PRINTFORML �͂��߂ẴL�X�́A%CALLNAME:MASTER%�̖��������B �c�Â��Ƃ������ς��Ƃ�����Ȃ��A%CALLNAME:MASTER%�̖��B
-			PRINTFORML �����畷�����鏬���Ȑ������C�P�Ȃ����Ƃ����Ă�݂����������B
-			PRINTFORML �z���b�ċC�����悭�Ȃ��āA�v���o���ƍ��ł����l���h�L�h�L����B
-			PRINTFORML ��l�������猩��΂������т݂����ȃL�X���Ǝv���邯�ǁA���͂��̃L�X���Y����Ȃ��B
-			PRINTFORML �c�܂�%CALLNAME:MASTER%�ƃL�X���Ă݂悤���ȁB
+		;ファーストキス獲得(親密が高い)
+			PRINTFORML 日記に書こうとなやんだけど、思い切って書いてしまおう。
+			PRINTFORML ついに%CALLNAME:MASTER%とキスをした。
+			PRINTFORML はじめてのキスは、%CALLNAME:MASTER%の味がした。 …甘いとかすっぱいとかじゃない、%CALLNAME:MASTER%の味。
+			PRINTFORML 口から聞こえる小さな水音がイケないことをしてるみたいだった。
+			PRINTFORML ホワッて気持ちよくなって、思い出すと今でもムネがドキドキする。
+			PRINTFORML 大人たちから見ればおあそびみたいなキスだと思われるけど、私はあのキスが忘れられない。
+			PRINTFORML …また%CALLNAME:MASTER%とキスしてみようかな。
 		CASE 7
-		;�t�@�[�X�g�L�X�l��(�e�����Ⴂ)
-			PRINTFORML ���͂��̂���݂�Y��Ȃ����ߓ��L�ɏ����Ă����B
-			PRINTFORML %CALLNAME:MASTER%�Ƀ������L�X�����ꂽ�B
-			PRINTFORML ���v���o���Ă��f���C������B����ȓz���Ǝv��Ȃ������B
-			PRINTFORML ���������ɂ䂤���Ȃ��B
+		;ファーストキス獲得(親密が低い)
+			PRINTFORML 私はこのうらみを忘れないため日記に書いておく。
+			PRINTFORML %CALLNAME:MASTER%にムリやりキスをされた。
+			PRINTFORML 今思い出しても吐き気がする。あんな奴だと思わなかった。
+			PRINTFORML ぜったいにゆうさない。
 		CASE 8
-		;����ŏ����r�����A�u�Ⓒ�����B
-		;����͕\������܂���B�����g�߂܂���ł����B
-			PRINTFORML �����A����%CALLNAME:MASTER%�ƈ�ɂȂ����B
-			PRINTFORML %CALLNAME:MASTER%�͍D���Ȑl���m�����邱�Ƃ��Č����Ă����B
-			PRINTFORML �傫���Ȃ��������񂿂񂪂����ɓ����Ă���̂̓C�^���������ǁA���͂ƂĂ��K���������B
-			PRINTFORML �g�̂��H���̐�܂ł��ꂵ���ł����ς��ɂȂ��āA�����Ƒ����΂����Ǝv�������炢�B
-			PRINTFORML ����%CALLNAME:MASTER%�͈ꐶ�����J���_�������������ăL���`�����̂����������Ă��B
-			PRINTFORML �v���o���ƃL�����ƃJ���_���������������Ȃ�B
-			PRINTFORML �܂�������%CALLNAME:MASTER%�Ɓc�c�B
+		;恋慕で処女喪失し、Ｖ絶頂した。
+		;これは表示されません。式が組めませんでした。
+			PRINTFORML 今日、私は%CALLNAME:MASTER%と一つになった。
+			PRINTFORML %CALLNAME:MASTER%は好きな人同士がすることって言っていた。
+			PRINTFORML 大きくなったおちんちんがお腹に入ってくるのはイタかったけど、私はとても幸せだった。
+			PRINTFORML 身体が羽根の先までうれしいでいっぱいになって、ずっと続けばいいと思ったぐらい。
+			PRINTFORML 私と%CALLNAME:MASTER%は一生懸命カラダをくっつけあってキモチいいのを感じあってた。
+			PRINTFORML 思い出すとキュンとカラダがくすぐったくなる。
+			PRINTFORML また明日も%CALLNAME:MASTER%と……。
 		CASE 9
-		;����ŏ����r�������B
-			PRINTFORML �����A����%CALLNAME:MASTER%�ƈ�ɂȂ����B
-			PRINTFORML %CALLNAME:MASTER%�͍D���Ȑl�ǂ��������邱�Ƃ��Č����Ă����B
-			PRINTFORML �傫���Ȃ��������񂿂񂪂����ɓ����Ă���̂͂������������ǁA���͂ƂĂ��K���������B
-			PRINTFORML %CALLNAME:MASTER%���؂Ȃ����Ȋ�����Ă�ƁA���͈�����Ă�񂾁c�킩��������B
-			PRINTFORML �܂�������ƃJ���_�����������ǁA���̂����݂͎��̑�؂Ȏv���o�ɂȂ�Ǝv���B
+		;恋慕で処女喪失した。
+			PRINTFORML 今日、私は%CALLNAME:MASTER%と一つになった。
+			PRINTFORML %CALLNAME:MASTER%は好きな人どうしがすることって言っていた。
+			PRINTFORML 大きくなったおちんちんがお腹に入ってくるのはいたかったけど、私はとても幸せだった。
+			PRINTFORML %CALLNAME:MASTER%が切なそうな顔を見てると、私は愛されてるんだ…わかったから。
+			PRINTFORML まだちょっとカラダがいたいけど、このいたみは私の大切な思い出になると思う。
 		CASE 10
-		;�����r�����A�u�Ⓒ�����B
-		;����͕\������܂���B�����g�߂܂���ł����B
-			PRINTFORML �����A����%CALLNAME:MASTER%�ƃG�b�`�Ȃ����т������B
-			PRINTFORML ������l��������Ă���̂��������Ƃ��邩��A�������Ȃ��킯����Ȃ������B
-			PRINTFORML �n�W���e�̓C�^�������B�ł�����%CALLNAME:MASTER%�̓C�P�Ȃ����Ƃ����Ă�񂾂Ǝv���ƃ]�N�]�N���Ă���B
-			PRINTFORML ���ꂩ�炨���񂿂񂪎��̒����C���Ă�ƁA�����Ƃ肵�Ă��ăL���`���������݂����Ă����B
-			PRINTFORML �r�����玄�������ō��𓮂����ăL���`������~�������Ă��B�����p���������c�B
-			PRINTFORML ����̓T�j�[��X�^�[�ɂ��������Ȃ��B����%CALLNAME:MASTER%�̃q�~�c�B
-			PRINTFORML �A��Ƃ��A%CALLNAME:MASTER%�Ƃ��̂����т�����񑩂������B����ǂ͂ǂ��ł��悤���ȁB
+		;処女喪失し、Ｖ絶頂した。
+		;これは表示されません。式が組めませんでした。
+			PRINTFORML 今日、私は%CALLNAME:MASTER%とエッチなあそびをした。
+			PRINTFORML 私も大人がかくれてするのを見たことあるから、興味がないわけじゃなかった。
+			PRINTFORML ハジメテはイタかった。でも私と%CALLNAME:MASTER%はイケないことをしてるんだと思うとゾクゾクしてくる。
+			PRINTFORML それからおちんちんが私の中を擦ってると、うっとりしてきてキモチいいがこみあげてきた。
+			PRINTFORML 途中から私も夢中で腰を動かしてキモチいいを欲しがってた。少し恥ずかしい…。
+			PRINTFORML これはサニーやスターにも教えられない。私と%CALLNAME:MASTER%のヒミツ。
+			PRINTFORML 帰るとき、%CALLNAME:MASTER%とこのあそびをする約束をした。こんどはどこでしようかな。
 		CASE 11
-		;��������3�ŏ����r�������B
-			PRINTFORML ��邳�Ȃ�
+		;反発刻印3で処女喪失した。
+			PRINTFORML ゆるさない
 			PRINTFORML 
-			PRINTFORML ���������ɂ�邳�Ȃ��B
+			PRINTFORML ぜったいにゆるさない。
 			PRINTFORML 
-			PRINTFORML �����͎����L�Y����B
+			PRINTFORML あいつは私をキズつける。
 			PRINTFORML 
-			PRINTFORML ��߂ĂƂ�����ł������͎����C�W�߂Ă���E
+			PRINTFORML やめてとさけんでもあいつは私をイジめてくる・
 			PRINTFORML 
-			PRINTFORML �킷��Ă����񂩁B
+			PRINTFORML わすれてやるもんか。
 			PRINTFORML 
-			PRINTFORML �����������c�c�B
+			PRINTFORML いつかあいつを……。
 		CASE 12
-		;�����r�������B
-			PRINTFORML �����A����%CALLNAME:MASTER%�ƃG�b�`�Ȃ����т������B
-			PRINTFORML ������l��������Ă���̂��������Ƃ��邩��A���킢���ǂ��傤�݂��Ȃ��킯����Ȃ������B
-			PRINTFORML �ł��S�R�y�����Ȃ��B���������Ƃ΂���B�����������Ȃ��ɂ͂����Ă�݂����ŃY�L�Y�L����B
-			PRINTFORML %CALLNAME:MASTER%�̓L���`�悳�����ɂ����񂿂�����̒��ɏo�����ꂷ�邽��
-			PRINTFORML ���͂����������������ł����݂������ƃK�}�����Ă��B�c�c�ӂ����ւ����B
-			PRINTFORML ���񂩂��肩�����΃L���`�����炵�����ǁA�c�Ђ���Ƃ��Ď����܂���ĂȂ��H
+		;処女喪失した。
+			PRINTFORML 今日、私は%CALLNAME:MASTER%とエッチなあそびをした。
+			PRINTFORML 私も大人がかくれてするのを見たことあるから、こわいけどきょうみがないわけじゃなかった。
+			PRINTFORML でも全然楽しくない。いたいことばかり。今も何かおなかにはいってるみたいでズキズキする。
+			PRINTFORML %CALLNAME:MASTER%はキモチよさそうにおちんちんを私の中に出し入れするたび
+			PRINTFORML 私はあそこがさけそうでいたみをぐっとガマンしてた。……ふこうへいだ。
+			PRINTFORML 何回かくりかえせばキモチいいらしいけど、…ひょっとして私だまされてない？
 			PRINTFORML 
 		CASE 13
-		;�T�j�[������
-			PRINTFORML ��������%CALLNAME:MASTER%�ƃT�j�[����l�ł���̂��悭����B
-			PRINTFORML %CALLNAME:MASTER%�̓T�j�[�̃C�^�Y���ɂ܂����܂�Ă���B
-			PRINTFORML �ł��A%CALLNAME:MASTER%���y�������ɏ΂��Ă�񂾁B
+		;サニーが恋慕
+			PRINTFORML さいきん%CALLNAME:MASTER%とサニーが二人でいるのをよく見る。
+			PRINTFORML %CALLNAME:MASTER%はサニーのイタズラにまきこまれている。
+			PRINTFORML でも、%CALLNAME:MASTER%も楽しそうに笑ってるんだ。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML ������Ȃ��ăT�j�[��%CALLNAME:MASTER%�͂��̏Ί�������Ă���B
-			PRINTFORML �����v���Ȃ����l�����Ă���ƁA��l�ڂ����ɂȂ����݂����Ń��l�̂������؂Ȃ��Ȃ����B
+			PRINTFORML 私じゃなくてサニーに%CALLNAME:MASTER%はあの笑顔を向けている。
+			PRINTFORML そう思いながら二人を見ていると、一人ぼっちになったみたいでムネのおくが切なくなった。
 		CASE 14
-		;�X�^�[������
-			PRINTFORML ��������̃X�^�[��%CALLNAME:MASTER%�ɂ��܂Ƃ��Ă���B
-			PRINTFORML ���炩���Ȃ����%CALLNAME:MASTER%�Ƃ�������ɂ���X�^�[�B
-			PRINTFORML �X�^�[������ȂɊy�������ɂ�炤�́A���܂茩�����ƂȂ��B
-			PRINTFORML %CALLNAME:MASTER%���܂񂴂炶��Ȃ��悤�Ȋ�ŃX�^�[�Ƃ�����ׂ�����Ă���B
+		;スターが恋慕
+			PRINTFORML さいきんのスターは%CALLNAME:MASTER%につきまとっている。
+			PRINTFORML からかいながらも%CALLNAME:MASTER%といっしょにいるスター。
+			PRINTFORML スターがあんなに楽しそうにわらうの、あまり見たことない。
+			PRINTFORML %CALLNAME:MASTER%もまんざらじゃないような顔でスターとおしゃべりをしている。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �����݂����ɂ��̒��ɂ܂���C�ɂȂ�Ȃ��B
-			PRINTFORML ����Ȃ��Ƃ����玄�͓�l�ɓ{�����苃�����肵�Ă��܂�����������B
+			PRINTFORML いつもみたいにあの中にまじる気になれない。
+			PRINTFORML そんなことしたら私は二人に怒ったり泣いたりしてしまいそうだから。
 		CASE 15
-		;�T�j�[�����l
-			PRINTFORML �T�j�[��%CALLNAME:MASTER%�̗��l�ɂȂ����B
+		;サニーが恋人
+			PRINTFORML サニーが%CALLNAME:MASTER%の恋人になった。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML %CALLNAME:MASTER%���D���������̂́A������Ȃ������B
+			PRINTFORML %CALLNAME:MASTER%が好きだったのは、私じゃなかった。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �悭�l���Ă݂�΁A������O�������B
+			PRINTFORML よく考えてみれば、当たり前だった。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML ���̓T�j�[�ƂȂ��悭�Ȃ邽�߂̂ӂ݂����������񂾁B
+			PRINTFORML 私はサニーとなかよくなるためのふみだいだったんだ。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML ���������Ă�%CALLNAME:MASTER%���D���ɂȂ��āA�����ĂɃt���ꂽ�������B
+			PRINTFORML 私がかってに%CALLNAME:MASTER%を好きになって、かってにフラれただけだ。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �����قǉ��������\�͂������Ă悩�����Ǝv���B
+			PRINTFORML 今日ほど音をけす能力があってよかったと思う。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML ����ɂ��C�Â���Ȃ��ŁA���͂����ς��������Ƃ��ł��邩��B
+			PRINTFORML だれにも気づかれないで、私はいっぱい泣くことができるから。
 			PRINTFORML 
 		CASE 16
-		;�X�^�[�����l
-			PRINTFORML �X�^�[��%CALLNAME:MASTER%�̗��l�ɂȂ����B
+		;スターが恋人
+			PRINTFORML スターが%CALLNAME:MASTER%の恋人になった。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �X�^�[�΂���A���邢�B
+			PRINTFORML スターばかり、ずるい。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML ��������%CALLNAME:MASTER%�̂��Ƃ��D���Ȃ̂ɁB
+			PRINTFORML 私だって%CALLNAME:MASTER%のことが好きなのに。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �ł��A�X�^�[�͂��炢�ɂȂ�Ȃ��B
+			PRINTFORML でも、スターはきらいになれない。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �X�^�[�����āA%CALLNAME:MASTER%���z���g�ɍD�������Ă��Ǝ����킩���Ă�����B
+			PRINTFORML スターだって、%CALLNAME:MASTER%がホントに好きだってこと私もわかってたから。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �c�C��������������ŃO�`���O�`���ɂ���܂����ю��ʂ݂����B
+			PRINTFORML …気持ちがおちこんでグチャグチャにからまった毛糸玉みたい。
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML ���������̂܂܂ǂ����ւ����Ă��܂��΋C���y�ɂȂ�邩������Ȃ��B
+			PRINTFORML いっそこのままどこかへおちてしまえば気が楽になれるかもしれない。
 
 		CASE 17
-		;�f�[�g�悪�l�Ԃ̗�
-			PRINTFORML ������%CALLNAME:MASTER%�Ɛl�Ԃ̗��ւ����тɍs�����B
-			PRINTFORML ���������ɗ���̂̓s�[�X�̎��𕷂��ɃR�\�R�\���̂т��񂾂��炢�ł������ăt�c�E�ɓ���̂́A�͂��߂Ă��B
-			PRINTFORML ��������͏������킭��%CALLNAME:MASTER%�ɃM���b�Ƃ����݂��Ȃ�������Ă��B
-			PRINTFORML �ł�%CALLNAME:MASTER%�Ƃ�������ɉԉ��ɓ�������A�ݖ{���Ŗ{���񂵂�݂��Ă��炻��ȋC���͂ǂ����ւ����Ă��܂����B
-			PRINTFORML �R�\�R�\�ƌ������A%CALLNAME:MASTER%�Ƃ͂��Ⴌ�Ȃ��痢����������ƂĂ��y�����B
-			PRINTFORML ���̓���%CALLNAME:MASTER%�Ƃ�������ɂ�����܂ŗ���������āA�Ƃ��Ă��������낢����������B
-			PRINTFORML �܂��A��������ɍs�����炢���ȁB
+		;デート先が人間の里
+			PRINTFORML 今日は%CALLNAME:MASTER%と人間の里へあそびに行った。
+			PRINTFORML 私がここに来るのはピースの事を聞きにコソコソしのびこんだぐらいでこうしてフツウに入るのは、はじめてだ。
+			PRINTFORML さいしょは少しこわくて%CALLNAME:MASTER%にギュッとしがみつきながら歩いてた。
+			PRINTFORML でも%CALLNAME:MASTER%といっしょに花屋に入ったり、貸本屋で本を回しよみしてたらそんな気分はどこかへいってしまった。
+			PRINTFORML コソコソと見回るより、%CALLNAME:MASTER%とはしゃぎながら里を歩く方がとても楽しい。
+			PRINTFORML その日は%CALLNAME:MASTER%といっしょにあきるまで里を見回って、とってもおもしろい一日だった。
+			PRINTFORML また、いっしょに行けたらいいな。
 		CASE 18
-		;�f�[�g�悪���@�̐X
-			PRINTFORML ������%CALLNAME:MASTER%�Ƃ܂ق��̐X�ւ����тɍs�����B
-			PRINTFORML �X�̋�C�͐l�Ԃ̃J���_�ɂ�邢����%CALLNAME:MASTER%���S�z���������ǖ{�l�͕��C�ȃJ�I�ł�����ł����B���񂶂傤�Ȏq���B
-			PRINTFORML �����͎����T�j�[��X�^�[�ƃ^���P�����ɍs������悭�m���Ă���B������%CALLNAME:MASTER%��X������Ȃ����Ă������B
-			PRINTFORML �����%CALLNAME:MASTER%���y�������Ɏ��̘b�𕷂��Ă����B�v�킸�h����ɂȂ肻���B
-			PRINTFORML �Ƃ��イ�A�m�荇���̗d����%CALLNAME:MASTER%�Ƃ���Ƃ���������āu���ꂵ�H�v�Ƃ��炩��ꂽ�B
-			PRINTFORML �ł������������Ƃ�������ɁA�J�I���Ԃ��Ȃ���%CALLNAME:MASTER%������Ăă`�K�E�ƌ������B
-			PRINTFORML �c�c�S�J�C�͂Ƃꂽ���ǁA�Ȃ񂾂��X�b�L���Ƃ��Ȃ��B����ȕK���ȃJ�I���Ȃ��Ă���������Ȃ��c�B
-			PRINTFORML ������Ƃ����������������C���ɂȂ�Ȃ���A�����̃f�[�g�͂�������B
+		;デート先が魔法の森
+			PRINTFORML 今日は%CALLNAME:MASTER%とまほうの森へあそびに行った。
+			PRINTFORML 森の空気は人間のカラダにわるいから%CALLNAME:MASTER%が心配だったけど本人は平気なカオですすんでいく。がんじょうな子だ。
+			PRINTFORML ここは私もサニーやスターとタンケンしに行くからよく知っている。だから%CALLNAME:MASTER%を森をあんないしてあげた。
+			PRINTFORML すると%CALLNAME:MASTER%も楽しそうに私の話を聞いてくれる。思わずドヤ顔になりそう。
+			PRINTFORML とちゅう、知り合いの妖精に%CALLNAME:MASTER%といるところを見られて「かれし？」とからかわれた。
+			PRINTFORML でも私がちがうというより先に、カオが赤くなった%CALLNAME:MASTER%があわててチガウと言った。
+			PRINTFORML ……ゴカイはとれたけど、なんだかスッキリとしない。あんな必死なカオしなくてもいいじゃない…。
+			PRINTFORML ちょっとだけモヤモヤした気分になりながら、今日のデートはおわった。
 			PRINTFORML 
 		CASE 19
-		;�f�[�g�悪�����̒|��
-			PRINTFORML ������%CALLNAME:MASTER%�Ɩ����̒|�тւ����тɍs�����B
-			PRINTFORML �E�T�M�������̂ŃE�T�M��肷�邱�Ƃɂ����B%CALLNAME:MASTER%�͏��߂Ă炵���̂ł���Ȃ玄�͂��Ȃ炸���Ă�I�c�Ǝv���Ă��B
-			PRINTFORML ���傤�Ԃ̓{�������B�������������Ȃ������ƂP�H���܂���O�ɁA%CALLNAME:MASTER%�͂T�A�U�H���E�T�M�����܂��Ă����B
-			PRINTFORML ������Ƃ��₵���B�c����ς�Ƃ��Ă����₵���B
-			PRINTFORML ���₵���鎄�������˂Ă�%CALLNAME:MASTER%���P�H���ɂ��ꂽ���ǁA�������������_�C����Ȃ��I
-			PRINTFORML ����%CALLNAME:MASTER%�̔\�͂����΂��Č�����I�����S�ɂ��������B
+		;デート先が迷いの竹林
+			PRINTFORML 今日は%CALLNAME:MASTER%と迷いの竹林へあそびに行った。
+			PRINTFORML ウサギが多いのでウサギ狩りすることにした。%CALLNAME:MASTER%は初めてらしいのでこれなら私はかならず勝てる！…と思ってた。
+			PRINTFORML しょうぶはボロ負け。私が音を消しながらやっと１羽つかまえる前に、%CALLNAME:MASTER%は５、６羽もウサギをつかまえていた。
+			PRINTFORML ちょっとくやしい。…やっぱりとってもくやしい。
+			PRINTFORML くやしがる私を見かねてか%CALLNAME:MASTER%が１羽私にくれたけど、そういうモンダイじゃない！
+			PRINTFORML いつか%CALLNAME:MASTER%の能力をあばいて見せる！そう心にちかった。
 		CASE 20
-		;�f�[�g�悪�`�e�C
-			PRINTFORML ������%CALLNAME:MASTER%�ƃ`�e�C�Ƀ^���P�����ɍs�����B
-			PRINTFORML �`�e�C�͒n��������킢�d����S���Z�ޏ����Ęb�͕����Ă�����A�{���͂��܂�s�������Ȃ������c�B
-			PRINTFORML �~�h���F�̖ڂ̗d�����n���j���̂悤�Ȋ�Ŏ��������ɂ��ł������A
-			PRINTFORML �q�ǂ����߂��炵���̂��S�≅�삪���܂ɂ����Â��Ă���B���͂������킭�Ă��킭�Ă��傤���Ȃ������B
-			PRINTFORML �ł����̂��т�%CALLNAME:MASTER%�������͂���Ă��ꂽ�B
-			PRINTFORML %CALLNAME:MASTER%�����킩�����Ǝv���A�����ǎ����������炪��΂��Ă��΂��Ă��ꂽ�݂����B
-			PRINTFORML �����%CALLNAME:MASTER%�������Ă��ꂽ���ꂵ���ƁA�`�e�C�̋S�������|���̂��܂����ď��������Ă��܂����B
-			PRINTFORML �`�e�C�͂ƂĂ������낵���������ǁA%CALLNAME:MASTER%�Ƃ�������Ȃ�����Ɛ[���܂ōs���邩������Ȃ��B
+		;デート先がチテイ
+			PRINTFORML 今日は%CALLNAME:MASTER%とチテイにタンケンしに行った。
+			PRINTFORML チテイは地上よりもこわい妖怪や鬼が住む所って話は聞いてたから、本当はあまり行きたくなかった…。
+			PRINTFORML ミドリ色の目の妖怪がハンニャのような顔で私たちをにらんできたし、
+			PRINTFORML 子どもがめずらしいのか鬼や怨霊がたまにちかづいてくる。私はもうこわくてこわくてしょうがなかった。
+			PRINTFORML でもそのたびに%CALLNAME:MASTER%がおいはらってくれた。
+			PRINTFORML %CALLNAME:MASTER%もこわかったと思う、だけど私がいたからがんばってかばってくれたみたい。
+			PRINTFORML そんな%CALLNAME:MASTER%が助けてくれたうれしさと、チテイの鬼たちが怖いのがまざって少し泣いてしまった。
+			PRINTFORML チテイはとてもおそろしい所だけど、%CALLNAME:MASTER%といっしょならもっと深くまで行けるかもしれない。
 			PRINTFORML 
 
 		CASE 21
-		;�ǂ����蕨���������
-			PRINTFORML %CALLNAME:MASTER%����v���[���g����������B
-			PRINTFORML ���ǂ낢���͎̂����O����~�����������̂��������Ă��ꂽ���Ƃ��B
-			PRINTFORML �������Ȃ����甃���Ȃ��āA�������̂��E���Ă̓R������Ȃ��ƃ^���������Ă��̂͂��ڂ��Ă���B
-			PRINTFORML ���͕��C�Ȋ�ł����Ƃ������肾����
-			PRINTFORML %CALLNAME:MASTER%�͎��̊���̂�������ł��ꂵ�����ɂ��Ă�����o���o�������������c�B
-			PRINTFORML �������L�������Ȃ���v���[���g���Ȃ��߂Ă�B���ꂵ���Ă��ǂ��Ă��܂������B
-			PRINTFORML ����͂ƂĂ��ǂ����������ꂻ���Ǝv�����c�B
+		;良い贈り物をもらった
+			PRINTFORML %CALLNAME:MASTER%からプレゼントをもらった。
+			PRINTFORML おどろいたのは私が前から欲しかったものをおくってくれたことだ。
+			PRINTFORML お金がないから買えなくて、似たものを拾ってはコレじゃないとタメ息をついてたのはおぼえている。
+			PRINTFORML 私は平気な顔でうけとったつもりだけど
+			PRINTFORML %CALLNAME:MASTER%は私の顔をのぞき込んでうれしそうにしてたからバレバレたったかも…。
+			PRINTFORML 今も日記を書きながらプレゼントもながめてる。うれしくておどってしまいそう。
+			PRINTFORML 今夜はとても良いユメが見れそうと思った…。
 		CASE 22
-		;���蕨���������
-			PRINTFORML %CALLNAME:MASTER%����v���[���g����������B
-			PRINTFORML ���̎q�ɂ��Ă݂�Ύ����v���Ă����ł��ꂽ�Ǝv���B
-			PRINTFORML ��������%CALLNAME:MASTER%�����ꂽ���̂��B�������Ȃ��悤�厖�ɂƂ��Ă������Ƃɂ����B
+		;贈り物をもらった
+			PRINTFORML %CALLNAME:MASTER%からプレゼントをもらった。
+			PRINTFORML あの子にしてみれば私を思ってえらんでくれたと思う。
+			PRINTFORML せっかく%CALLNAME:MASTER%がくれたものだ。無くさないよう大事にとっておくことにした。
 		CASE 23
-		;�������蕨���������
-		;������������\������Ȃ���������܂���B
-			PRINTFORML %CALLNAME:MASTER%����v���[���g����������B��������񂾂��ǁc�B
-			PRINTFORML ����%CALLNAME:MASTER%�Ƃ��ẮA�{�l���D�܂������̂��������Ă��ꂽ����Ȃ񂾂낤�B�ł�����͂Ȃ��c�B
-			PRINTFORML �T�j�[����́u������A�Z���X�����I�v�ƌ����c
-			PRINTFORML �X�^�[����́u�܂����΂炵������݂ˁI�v�ƌ����c
-			PRINTFORML ���������B
-			PRINTFORML %CALLNAME:MASTER%�ɂ͂�邢���ǁA����͂�����Ǝ̂Ă��Ⴈ���c�B
-		;���ʂ̓��L����1
+		;悪い贈り物をもらった
+		;もしかしたら表示されないかもしれません。
+			PRINTFORML %CALLNAME:MASTER%からプレゼントをもらった。もらったんだけど…。
+			PRINTFORML 多分%CALLNAME:MASTER%としては、本人が好ましいものをおくってくれたつもりなんだろう。でもこれはない…。
+			PRINTFORML サニーからは「うわっ、センスわるっ！」と言われ…
+			PRINTFORML スターからは「まぁすばらしいしゅみね！」と言われ…
+			PRINTFORML 泣きそう。
+			PRINTFORML %CALLNAME:MASTER%にはわるいけど、これはちょっと捨てちゃおう…。
+		;普通の日記その1
 		CASE 24
-			PRINTFORML ���������ӂ����݂��̍���
+			PRINTFORML おいしいふうきみその作り方
 			PRINTFORML 
 			PRINTFORML 
-			PRINTFORML �ӂ��̂Ƃ��c�W�����炢
-			PRINTFORML �݂��c�c�c�c�傳���S
-			PRINTFORML ���Ƃ��c�c�c�������P
-			PRINTFORML �݂��c�c�c�傳���Q
-			PRINTFORML �c�c���̃y�[�W�͗����̃����������B
-		;���ʂ̓��L����2
+			PRINTFORML ふきのとう…８こぐらい
+			PRINTFORML みそ…………大さじ４
+			PRINTFORML さとう………小さじ１
+			PRINTFORML みりん………大さじ２
+			PRINTFORML ……このページは料理のメモ書きだ。
+		;普通の日記その2
 		CASE 25
-			PRINTFORML �����̃C�^�Y�����ɂ������ꂽ�B�����玄�͂������傤�ԁH�ƌ������̂Ɂc�B
-			PRINTFORML ����񂾂Ƃ�������C������̎D���������Ă��̂܂܂��܂�B�z�[�~���O���D�̓Y�����Ǝv���B
-			PRINTFORML �u����������C�����ނ̂�c�v���ă��C������ɕ�����Ȃ��炨�������傤���ꂽ�B����ł�������ڂȂ̂��ȁH
-		;���ʂ̓��L����3
+			PRINTFORML 今日のイタズラもにげおくれた。だから私はだいじょうぶ？と言ったのに…。
+			PRINTFORML ころんだところをレイムさんの札が当たってそのままつかまる。ホーミングお札はズルいと思う。
+			PRINTFORML 「何回やったら気がすむのよ…」ってレイムさんに呆れられながらおせっきょうされた。これでもう何回目なのかな？
+		;普通の日記その3
 		CASE 26
-			PRINTFORML �܂����������C������ɂ��܂����B���ƂP�܂��Ń^�^�~������ԂЂ�����Ԃ����̂Ɂc�B
-			PRINTFORML ���C������̘b�͒Z���悤�Œ������瑫�����т�Đh���c�B�����܂ɂ��������j���������B
-			PRINTFORML ���������͂ɂ������Ă��Ǝv���Ȃ���A���������傤�𕷂��t���������B
-		;���ʂ̓��L����4
+			PRINTFORML また今日もレイムさんにつかまった。あと１まいでタタミをぜんぶひっくり返せたのに…。
+			PRINTFORML レイムさんの話は短いようで長いから足がしびれて辛い…。あたまにささった針もいたい。
+			PRINTFORML 明日こそはにげきってやると思いながら、おせっきょうを聞くフリをした。
+		;普通の日記その4
 		CASE 27
-			PRINTFORML ������������C������Ƀ^�C�W���ꂽ�B���t���p�̃}�L������ԃr�V���k���ɂ����̂̓}�Y�����������B
-			PRINTFORML �S�@�����ꂽ�����肪�������c�B���������傤�����h�������B
-			PRINTFORML �ł����̂������@���Ă������C�����񂪊y�������ɏ΂��Ă��̂͂�����Ƃ��킩�����c�B
-		;���ʂ̓��L����5
+			PRINTFORML あくる日もレイムさんにタイジされた。おフロ用のマキをぜんぶビショヌレにしたのはマズかったかも。
+			PRINTFORML 百叩きされたおしりがいたい…。おせっきょうよりも辛かった。
+			PRINTFORML でも私のおしりを叩いていたレイムさんが楽しそうに笑ってたのはちょっとこわかった…。
+		;普通の日記その5
 		CASE 28
-			PRINTFORML ���C������ɂ��炵�߂�ꂽ�B���������Ă��̂ɉ�������ɂ��܂����l�Y�~�ɋC�Â������C������͂������Ǝv���B
-			PRINTFORML �u�E�\�����Ɛ����������ăG���}�ɔ������̂�I�v���Đ���Ђ��ς�ꂽ�B���΂炭�A�c���R�[�q�[�����߂Ȃ��c�B
-			PRINTFORML ����ǔ�����Ă������悤�ɁA�}���T����ɐ��񖇂ɂ�����@�������Ă��炨���Ǝv�����B
-		;���ʂ̓��L����6
+			PRINTFORML レイムさんにこらしめられた。音を消してたのに押し入れにしまったネズミに気づいたレイムさんはすごいと思う。
+			PRINTFORML 「ウソをつくと舌をこうやってエンマに抜かれるのよ！」って舌をひっぱられた。しばらくアツいコーヒーが飲めない…。
+			PRINTFORML こんど抜かれてもいいように、マリサさんに舌を二枚にする方法を教えてもらおうと思った。
+		;普通の日記その6
 		CASE 29
-			PRINTFORML �����̂悤�Ƀ��C������ɂ�����ꂽ�B�u�H�v�Ə������������Ȃ��ɓ\�鑊��̓`���m�ȊO�ɂ̓����݂����B
-			PRINTFORML �o�c�Ƃ��ċ�������������������ꂽ�B�����ɂ������ė����t��S�~�������c�B
-			PRINTFORML �Ȃ�Ƃ�����点���烌�C������ɂ����Ƃ��܂񂶂イ����������B�����䂤�̂��u���Ȃ���{�^���`�v�ƌ������͂��B
-			PRINTFORML �ł��̂͂��܂񂶂イ�����ǁB
-		;���ʂ̓��L����7
+			PRINTFORML いつものようにレイムさんにしかられた。「⑨」と書いた紙をせなかに貼る相手はチルノ以外にはムリみたい。
+			PRINTFORML バツとして境内をそうじをさせられた。今日にかぎって落ち葉やゴミが多い…。
+			PRINTFORML なんとかおわらせたらレイムさんにお茶とおまんじゅうをもらった。こうゆうのを「たなからボタモチ」と言ったはず。
+			PRINTFORML でたのはおまんじゅうだけど。
+		;普通の日記その7
 		CASE 30
-			PRINTFORML ����_�Ђł܂��������������J���Ă���炵���B���C��������悭�����Ȃ��Ǝv���B
-			PRINTFORML ��������3�l�ł��̌��������ʂ������Ƃ����炠���Ƃ����Ԃɂ��΂��ꂽ�B
-			PRINTFORML �����䂤���̃��C������͂������悢����A�����݂����ɃJ���R�h�����Ȃ��܂ő҂��Ƃɂ���B
-		;���ʂ̓��L����8
+			PRINTFORML 博麗神社でまた何か見世物を開いているらしい。レイムさんもよくあきないと思う。
+			PRINTFORML さっそく3人でその見世物をぬすもうとしたらあっという間にしばかれた。
+			PRINTFORML こうゆう時のレイムさんはいつもよりつよいから、いつもみたいにカンコドリがなくまで待つことにする。
+		;普通の日記その8
 		CASE 31
-			PRINTFORML �����̖�A�T���|���Ă���₯�ɂ������{�������Ă����B�O�̖{��������Ȃ��B
-			PRINTFORML �������ł݂�ƁA�j�Ə��̐l���n�_�J�ł��������Ă�G�������Ă��������炠��Ăĕ��Ă��܂����B
-			PRINTFORML ���̖{�͂������莝���A���ăx�b�h�̉��ɂ������Ă���B�ǂ�ł݂������ǁA�����͂��������ēǂ߂����܂��B
-		;���ʂ̓��L����9
+			PRINTFORML 今日の夜、サンポしてたらやけにうすい本がおちていた。外の本かもしれない。
+			PRINTFORML 中をよんでみると、男と女の人がハダカでだき合ってる絵がかいてあったからあわてて閉じてしまった。
+			PRINTFORML その本はこっそり持ち帰ってベッドの下にかくしてある。読んでみたいけど、今もはずかしくて読めずじまい。
+		;普通の日記その9
 		CASE 32
-			PRINTFORML ���N������X�^�[���傫���Ȃ����B�����Ƃ��������Ȃ������B
-			PRINTFORML ���������w���̂т����ǁA�����Ɠ��������܂����݃p�b�c���ł����̃j�R�j�R�Ί�͂������ɃX�^�[���B
-			PRINTFORML �������ƌ��������ςȂ��ƂɂȂ�B�_�J���A���n�X�^�[�B�����ɂ��Ȃ��X�^�[�ɐS�̒��ł���܂�Ȃ���A���������Ȃ����X�^�[�ƈ�������������B
-		;���ʂ̓��L����10
+			PRINTFORML 朝起きたらスターが大きくなった。そうとしか言えなかった。
+			PRINTFORML 私たちより背がのびたけど、いつもと同じ黒いまえがみパッツンでいつものニコニコ笑顔はたしかにスターだ。
+			PRINTFORML ちがうと言ったら大変なことになる。ダカラアレハスター。ここにいないスターに心の中であやまりながら、おおきくなったスターと一日をすごした。
+		;普通の日記その10
 		CASE 33
-			PRINTFORML �T�j�[���L�����������Ƃ��킢�ł��B�Ȃ�ł��l���̋߂��Ō����炵���B
-			PRINTFORML �u�񂪂��[��Ȃɒ����ǂ��Ԃ̓L���������Ȃ��ł���I�v�Ƃ��������ǐF�͐Ԃ������炵�����炿�����Ǝv���B
-			PRINTFORML �u�񂪒����ĐԂ��Ȃ�t���~���S����Ȃ��H�v�ƁA�X�^�[���؂�Ă����O�̐��E�̃h�E�u�c������������Ă��ꂽ�B�������ꂾ�B
-			PRINTFORML ���̂��Ɨ��̋߂��ł��܂��悤�Ƙb����������Ԃ����݂̂��o����ɂɂ�܂ꂽ���炠��Ăē������B������������t���~���S�̂����ʂ��������̂����c�B
+			PRINTFORML サニーがキリンを見たとさわいでた。なんでも人里の近くで見たらしい。
+			PRINTFORML 「首がこーんなに長いどうぶつはキリンしかないでしょ！」とか言うけど色は赤かったらしいからちがうと思う。
+			PRINTFORML 「首が長くて赤いならフラミンゴじゃない？」と、スターが借りてきた外の世界のドウブツずかんを見せてくれた。多分これだ。
+			PRINTFORML そのあと里の近くでつかまえようと話し合ったら赤いかみのお姉さんににらまれたからあわてて逃げた。もしかしたらフラミンゴのかいぬしだったのかも…。
 			
 	ENDSELECT
 ENDIF
@@ -756,15 +756,15 @@ RETURN RESULT
 
 ;=============================
 @M_KOJO_MESSAGE_COM_K6_406_1
-;�R�}���h����
-;TFLAG:194�i�N�̓��L��ǂ�ł��邩�j
-;TFLAG:194��XX�łȂ��ꍇ�͑��l�̓��L�Ȃ̂Œ��ӁB
-;PAGE�͏�����Ă���y�[�W���B
-;SHIRAHU(XX)�̓L����XX�̏�Ԃ����킩�ǂ����B
+;コマンド口上
+;TFLAG:194（誰の日記を読んでいるか）
+;TFLAG:194がXXでない場合は他人の日記なので注意。
+;PAGEは書かれてあるページ数。
+;SHIRAHU(XX)はキャラXXの状態が正常かどうか。
 ;=============================
 #DIM PAGE
 
-;�ȉ��̓T���v��
+;以下はサンプル
 PAGE = 0
 FOR LOCAL, 0, MAX_DIARY_PAGE:(TFLAG:194):0
 	IF GROUPMATCH(DIARY:(TFLAG:194):LOCAL, 1, 3)
@@ -773,10 +773,10 @@ FOR LOCAL, 0, MAX_DIARY_PAGE:(TFLAG:194):0
 NEXT
 
 IF SHIRAHU(6) && TFLAG:194 == 6
-;���L��ǂݏI�������̔���
+;日記を読み終わった後の反応
 	IF PAGE > 2
-		CALL SPTALK, 6,"�ʏ�",0,@"�u�ȁA�ȂȂȉ�����ɓǂ�ł�̂�I�I�v//%CALLNAME:6%�͍Q�Ă�%CALLNAME:MASTER%�̎肩����L���Ђ����������B"
-		;�摜���g�[�N�͍ő�U�s�܂ŁB
+		CALL SPTALK, 6,"通常",0,@"「な、ななな何勝手に読んでるのよ！！」//%CALLNAME:6%は慌てて%CALLNAME:MASTER%の手から日記をひったくった。"
+		;画像つきトークは最大６行まで。
 	ELSE
 		PRINTFORML 
 	ENDIF

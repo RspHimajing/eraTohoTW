@@ -1,222 +1,222 @@
-;�퓬�\�͂��グ��ΐ킦��͂��I
+﻿;戦闘能力を上げれば戦えるはず！
 ;==================================================
-;�e������
+;弾幕勝負
 ;==================================================
 ;
-@M_KOJO_MESSAGE_COM_K127_DANMAKU(ARGS, ����c�@)
-#DIM ����c�@
-;�S�̗̂���
-;�@�y�퓬�O�z���A�_�C�X���[���ƃv���C���[�I�����A�n���f�������ꍇ�́y�n���f����z���B�Ή��X�L�������������ꍇ�y�X�L������z���C��e����A�L��������e�����Ȃ�y��e����z��
-;�ǂ��炩�̎c�@��0�ɂȂ��Ă��Ȃ���·A�ɖ߂遨�D�y�퓬�����z
+@M_KOJO_MESSAGE_COM_K127_DANMAKU(ARGS, 相手残機)
+#DIM 相手残機
+;全体の流れ
+;①【戦闘前】→②ダイスロールとプレイヤー選択肢、ハンデをつけた場合は【ハンデ口上】→③対応スキルが発動した場合【スキル口上】→④被弾判定、キャラが被弾したなら【被弾口上】→
+;どちらかの残機が0になっていなければ②に戻る→⑤【戦闘後口上】
 
 ;--------------------------------------------------
-;�L���`�F�b�N�i=0, ��\���A1, �\���j
+;記入チェック（=0, 非表示、1, 表示）
 LOCAL = 1
 ;-------------
 IF LOCAL
-	SIF FLAG:����F
+	SIF FLAG:口上色
 		TRYCALLFORM M_KOJO_COLOR_K{NO:TARGET}
 	;-------------------------------------------------
-	;������
+	;小分岐
 	;-------------------------------------------------
-	;�퓬�O
+	;戦闘前
 	HANDICAP_FIXED = 0
 	HANDICAP_RAND = 0
-	;�n���f�����邱�Ƃ��ł��A���l���傫���قǂ��Ȃ����s���ɂȂ�@���l�����Ȃ炠�Ȃ����L����
-	;�L�����̔\�͂Ɋւ�炸�N�b�\����������キ������ł���
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデをつけることができ、数値が大きいほどあなたが不利になる　数値が負ならあなたが有利に
+	;キャラの能力に関わらずクッソ強くしたり弱くしたりできる
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬�O"
-		IF ALCOHOL_FACE(127) == "�����ǂ�" || ALCOHOL_FACE(127) == "���ł���"
-			PRINTFORMW �u���`�H�e������������́`�H�v
-		ELSEIF TALENT:127:�@�� == -1 || CFLAG:127:�u�`�M�� || MARK:127:�������� >= 3
-			PRINTFORMW �u�΂�ςނ��Ƃ�n���ɂ����ȁ[�I������A���˂��I�v
+	IF LOCAL:1 && ARGS == "戦闘前"
+		IF ALCOHOL_FACE(127) == "酔いどれ" || ALCOHOL_FACE(127) == "ぐでぐで"
+			PRINTFORMW 「え～？弾幕ごっこするの～？」
+		ELSEIF TALENT:127:機嫌 == -1 || CFLAG:127:ブチギレ || MARK:127:反発刻印 >= 3
+			PRINTFORMW 「石を積むことを馬鹿にしたなー！許さん、死ねい！」
 		ELSE
 			SELECTCASE RAND:3
 			CASE 1
-				PRINTFORMW �u�ςݐ΂قǓ��ӂ���Ȃ��񂾂��ǁc�v
+				PRINTFORMW 「積み石ほど得意じゃないんだけど…」
 			CASE 2
-				PRINTFORMW �u�ςݐΒe���������Ă�����I�v
+				PRINTFORMW 「積み石弾幕を見せてあげる！」
 			CASEELSE
-				PRINTFORMW �u�΂͓�����ƒɂ��񂾂�B�Ȃ߂Ă�����ƒɂ��ڌ��邩��ˁI�v
+				PRINTFORMW 「石は当たると痛いんだよ。なめてかかると痛い目見るからね！」
 			ENDSELECT
 		ENDIF
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;�n���f
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;ハンデ
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�n���f"
-		;�n���f���Ȃ�������\������Ȃ��̂Ŗ��L���ł悢
+	IF LOCAL:1 && ARGS == "ハンデ"
+		;ハンデつけなかったら表示されないので無記入でよい
 		PRINTFORML 
 		RETURN 0
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��TARGET��e������
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中TARGET被弾時口上
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "��e" 
-		IF ����c�@ == 0
-			IF ALCOHOL_FACE(127) == "�����ǂ�" || ALCOHOL_FACE(127) == "���ł���"
-				PRINTFORML �u�����������`���I�v
-			ELSEIF TALENT:127:�@�� == -1 || CFLAG:127:�u�`�M�� || MARK:127:�������� >= 3
-				PRINTFORML �u�������������c�c�v
+	IF LOCAL:1 && ARGS == "被弾" 
+		IF 相手残機 == 0
+			IF ALCOHOL_FACE(127) == "酔いどれ" || ALCOHOL_FACE(127) == "ぐでぐで"
+				PRINTFORML 「いっっった～い！」
+			ELSEIF TALENT:127:機嫌 == -1 || CFLAG:127:ブチギレ || MARK:127:反発刻印 >= 3
+				PRINTFORML 「しくしくしく……」
 			ELSE
 				SELECTCASE RAND:2
 				CASE 1
-					PRINTFORML �u�������c�܂��~�܂�Ȃ��c�v
+					PRINTFORML 「いたた…涙が止まらない…」
 				CASEELSE
-					PRINTFORML �u�c�����c�v
+					PRINTFORML 「つ…強い…」
 				ENDSELECT
 			ENDIF
 		ELSE
-			IF ALCOHOL_FACE(127) == "�����ǂ�" || ALCOHOL_FACE(127) == "���ł���"
+			IF ALCOHOL_FACE(127) == "酔いどれ" || ALCOHOL_FACE(127) == "ぐでぐで"
 				SELECTCASE RAND:3
 				CASE 1
-					PRINTFORML �u������I�H�v
+					PRINTFORML 「うぎゃ！？」
 				CASE 2
-					PRINTFORML �u�������I�H�v
+					PRINTFORML 「あうっ！？」
 				CASEELSE
-					PRINTFORML �u���������[���I�v
+					PRINTFORML 「いっったーい！」
 				ENDSELECT
-			ELSEIF TALENT:127:�@�� == -1 || CFLAG:127:�u�`�M�� || MARK:127:�������� >= 3
+			ELSEIF TALENT:127:機嫌 == -1 || CFLAG:127:ブチギレ || MARK:127:反発刻印 >= 3
 				SELECTCASE RAND:3
 				CASE 1
-					PRINTFORML �u�������c�c�v
+					PRINTFORML 「ぐぐぐ……」
 				CASE 2
-					PRINTFORML �u�����c�c�v
+					PRINTFORML 「酷い……」
 				CASEELSE
-					PRINTFORML �u�������c�c�v
+					PRINTFORML 「ううっ……」
 				ENDSELECT
 			ELSE
 				SELECTCASE RAND:7
 				CASE 1
-					PRINTFORML �u�����I�v
+					PRINTFORML 「あっ！」
 				CASE 2
-					PRINTFORML �u���Ă��I�v
+					PRINTFORML 「いてっ！」
 				CASE 3
-					PRINTFORML �u���������I�v
+					PRINTFORML 「いたたっ！」
 				CASE 4
-					PRINTFORML �u���킟���I�v
+					PRINTFORML 「うわぁっ！」
 				CASE 5
-					PRINTFORML �u������I�v
+					PRINTFORML 「きゃっ！」
 				CASE 6
-					PRINTFORML �u���႟���I�v
+					PRINTFORML 「きゃぁっ！」
 				CASEELSE
-					PRINTFORML �u����I�v
+					PRINTFORML 「わっ！」
 				ENDSELECT
 			ENDIF
 		ENDIF
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�c�E�����z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【残忍酷薄】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�c�E����"
+	IF LOCAL:1 && ARGS == "残忍酷薄"
 		
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y�����ꝱ�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【乾坤一擲】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�����ꝱ"
+	IF LOCAL:1 && ARGS == "乾坤一擲"
 		
 	ENDIF
 	;-------------------------------------------------
-	;�퓬��
-	;TARGET�́y���͗��_�z������
-	;ARG��TARGET�̎c�@
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘中
+	;TARGETの【怪力乱神】発動時
+	;ARGはTARGETの残機
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 0
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "���͗��_"
+	IF LOCAL:1 && ARGS == "怪力乱神"
 		
 	ENDIF
 	
 	;-------------------------------------------------
-	;�퓬��
-	;�L���`�F�b�N�i=0, ��\���A1, �\���j
+	;戦闘後
+	;記入チェック（=0, 非表示、1, 表示）
 	LOCAL:1 = 1
 	;-------------------------------------------------
-	IF LOCAL:1 && ARGS == "�퓬��" 
+	IF LOCAL:1 && ARGS == "戦闘後" 
 		PRINTFORML 
-		;�c��c�@4���\�����ꂤ��̂́y�����[���z�����̂�
-		;�c�@��1�ȏ�Ȃ炠�Ȃ��̕����A0�̏ꍇ�͂��Ȃ��̏���
-		;���Ȃ�����
-		IF ����c�@ == 0
-			IF ALCOHOL_FACE(127) == "�����ǂ�" || ALCOHOL_FACE(127) == "���ł���"
-				PRINTFORMW �u��`�H ���������Ă킽���̂܂��`�H�v
-			ELSEIF TALENT:127:�@�� == -1 || CFLAG:127:�u�`�M�� || MARK:127:�������� >= 3
-				PRINTFORMW �u�ӂ�̂��悶��Ȃ��́H�v
+		;残り残機4が表示されうるのは【洽覧深識】持ちのみ
+		;残機が1以上ならあなたの負け、0の場合はあなたの勝利
+		;あなた勝利
+		IF 相手残機 == 0
+			IF ALCOHOL_FACE(127) == "酔いどれ" || ALCOHOL_FACE(127) == "ぐでぐで"
+				PRINTFORMW 「ん～？ もしかしてわたしのまけ～？」
+			ELSEIF TALENT:127:機嫌 == -1 || CFLAG:127:ブチギレ || MARK:127:反発刻印 >= 3
+				PRINTFORMW 「謝るのが先じゃないの？」
 			ELSE
-				IF TALENT:127:����
+				IF TALENT:127:恋慕
 					SELECTCASE RAND:3
 					CASE 1
-						PRINTFORMW �u%CALLNAME:MASTER%�͋S��苭������ˁI�v
+						PRINTFORMW 「%CALLNAME:MASTER%は鬼より強いもんね！」
 					CASE 2
-						PRINTFORMW �u�������c%CALLNAME:MASTER%�͗��΂ɋ����ˁv
+						PRINTFORMW 「ぐぐぐ…%CALLNAME:MASTER%は流石に強いね」
 					CASEELSE
-						PRINTFORMW �u�悵�I�킢�͏I����������͈ꏏ�ɐςݐ΂̎��ԂˁI�v
+						PRINTFORMW 「よし！戦いは終わったし次は一緒に積み石の時間ね！」
 					ENDSELECT
-				ELSEIF TALENT:127:�v��
+				ELSEIF TALENT:127:思慕
 					SELECTCASE RAND:3
 					CASE 1
-						PRINTFORMW �u�A���͕����Ȃ��I�c���Ԃ�v
+						PRINTFORMW 「つ、次は負けない！…たぶん」
 					CASE 2
-						PRINTFORMW �u�����͐ςݐ΂���Ȃ��Ēe�������̓��P�����肩�Ȃ��v
+						PRINTFORMW 「今日は積み石じゃなくて弾幕勝負の特訓もありかなあ」
 					CASEELSE
-						PRINTFORMW �u�ςݐΏ����Ȃ珟�Ă�̂ɁI�v
+						PRINTFORMW 「積み石勝負なら勝てるのに！」
 					ENDSELECT
 				ELSE
 					SELECTCASE RAND:3
 					CASE 1
-						PRINTFORMW �u��������c�c�v
+						PRINTFORMW 「強すぎる……」
 					CASE 2
-						PRINTFORMW �u�S�̂悤�ȋ������c�c�v
+						PRINTFORMW 「鬼のような強さだ……」
 					CASEELSE
-						PRINTFORMW �u�������c���ꂽ�c�v
+						PRINTFORMW 「ぐぐぐ…やられた…」
 					ENDSELECT
 				ENDIF
 			ENDIF
 		ELSE
-			IF ALCOHOL_FACE(127) == "�����ǂ�" || ALCOHOL_FACE(127) == "���ł���"
-				PRINTFORML �u���`�H �܂���%CALLNAME:MASTER%���܂���́`�H�v
-			ELSEIF TALENT:127:�@�� == -1 || CFLAG:127:�u�`�M�� || MARK:127:�������� >= 3
-				PRINTFORML �u������I �������肵���I�v
+			IF ALCOHOL_FACE(127) == "酔いどれ" || ALCOHOL_FACE(127) == "ぐでぐで"
+				PRINTFORML 「んん～？ まさか%CALLNAME:MASTER%がまけるの～？」
+			ELSEIF TALENT:127:機嫌 == -1 || CFLAG:127:ブチギレ || MARK:127:反発刻印 >= 3
+				PRINTFORML 「勝利よ！ すっきりした！」
 			ELSE
-				IF TALENT:127:����
+				IF TALENT:127:恋慕
 					SELECTCASE RAND:2
 					CASE 1
-						PRINTFORMW �u�����H%CALLNAME:MASTER%�ɏ��Ȃ�āv
+						PRINTFORMW 「あれれ？%CALLNAME:MASTER%に勝つなんて」
 					CASEELSE
-						PRINTFORMW �u�����������񂾂��獡���͈ꏏ�ɐςݐ΂��悤��I�v
+						PRINTFORMW 「私が勝ったんだから今日は一緒に積み石しようよ！」
 					ENDSELECT
-				ELSEIF TALENT:127:�v��
+				ELSEIF TALENT:127:思慕
 					SELECTCASE RAND:2
 					CASE 1
-						PRINTFORMW �u�����H%CALLNAME:MASTER%�キ�Ȃ����H�v
+						PRINTFORMW 「あれれ？%CALLNAME:MASTER%弱くなった？」
 					CASEELSE
-						PRINTFORMW �u�����I���x�ꏏ�ɐςݐ΂��悤��v
+						PRINTFORMW 「勝ち！今度一緒に積み石しようよ」
 					ENDSELECT
 				ELSE
 					SELECTCASE RAND:2
 					CASE 1
-						PRINTFORMW �u�����c�H�ΐςݐ��q�ɕ�������Ăǂ��Ȃ́H�v
+						PRINTFORMW 「あれれ…？石積み水子に負けるってどうなの？」
 					CASEELSE
-						PRINTFORMW �u�΂̋����v���m���������I�v
+						PRINTFORMW 「石の強さ思い知ったかっ！」
 					ENDSELECT
 				ENDIF
-				TALENT:127:�@�� = 1
+				TALENT:127:機嫌 = 1
 			ENDIF
 		ENDIF
 	ENDIF
