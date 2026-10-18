@@ -8,6 +8,8 @@
 #DIM 狩った総数
 #DIM 消去行数
 #DIM 改行
+#DIMS sPrint_Text		; HTML_PRINTする文字列TEMP
+#DIM 教養判定値
 
 VARSET LOCAL
 全種数 = 0
@@ -19,43 +21,37 @@ VARSET LOCAL
 CLEARLINE 1
 PRINTFORML 今までに狩った鳥獣のリスト
 DRAWLINE
+sPrint_Text = <p align='left'><nobr>
 FOR LOCAL, 1, 61
 	CALL CRITTER_DATA(LOCAL)
 	;獣が無名でない
 	IF CritterName != ""
 		全種数 ++
-		SIF LOCAL < 10
-			PRINTFORM  
+		LOCALS '= CritterHint
+		教養判定値 = MIN(CritterEffort / 30 + STRCOUNT(CritterTribe, "希少") + STRCOUNT(CritterTribe, "謎")*2 + STRCOUNT(CritterTribe, "絶滅"), 5) 
+		SIF ABL:MASTER:教養 < LOCAL:1
+			LOCALS '= "（教養Lvを上げると、分布域・猟期がわかる…）"
 		IF CAPTURE_RECORD:LOCAL
 			狩った種数 ++
-			PRINTFORM [{LOCAL}] %CritterName, 20, LEFT%
-			SETCOLOR C_L_GRAY
-			PRINTFORM （狩った頭数：
-			SELECTCASE CAPTURE_RECORD:LOCAL
-				CASE IS < 10
-					PRINTFORM     
-				CASE IS < 100
-					PRINTFORM    
-				CASE IS < 1000
-					PRINTFORM   
-				CASE IS < 10000
-					PRINTFORM  
-			ENDSELECT
+			sPrint_Text += @" <button value='{LOCAL}' title='ヒント：%LOCALS%'>"
+			sPrint_Text += @" [{LOCAL, 2}] %CritterName, 20, LEFT%"
+			sPrint_Text += "<font color = '#777777'>"
+			sPrint_Text += @"（狩った頭数： {CAPTURE_RECORD:LOCAL, 6, RIGHT}\@ STRCOUNT(CritterTribe, "鳥/")? 羽# 匹\@ ）"
 			狩った総数 += CAPTURE_RECORD:LOCAL
-			IF STRCOUNT(CritterTribe, "鳥/")
-				PRINTFORM {CAPTURE_RECORD:LOCAL}羽 ）
-			ELSE
-				PRINTFORM {CAPTURE_RECORD:LOCAL}匹 ）
-			ENDIF
+			sPrint_Text += "</font>"
 		ELSE
-			PRINTFORM [{LOCAL}] ????????????                                
+			sPrint_Text += @" <button value='{LOCAL}' title='ヒント：%LOCALS%'>"
+			sPrint_Text += @" [{LOCAL, 2}] %"????????????", 46, LEFT%"
 		ENDIF
+		sPrint_Text += @"</button>"
 		改行 ++
 		IF 改行 == 2
-			PRINTL 
+			sPrint_Text += @"<br>"
+			HTML_PRINT sPrint_Text
+			sPrint_Text = <p align='left'><nobr>
 			改行 = 0
 		ELSE
-			PRINT 　　　
+			sPrint_Text += "　　　"
 		ENDIF
 	ENDIF
 	RESETCOLOR
@@ -109,7 +105,15 @@ ENDSELECT
 ;ARG …選んだ獣番号
 ;-----------------------------------------------------------
 @PRINT_CRITTERINFO(ARG)
+#DIM 教養判定値
 
+LOCAL = GETCOLOR()
+LOCALS '= CritterHint
+教養判定値 = MIN(CritterEffort / 30 + STRCOUNT(CritterTribe, "希少") + STRCOUNT(CritterTribe, "謎")*2 + STRCOUNT(CritterTribe, "絶滅"), 5) 
+IF ABL:MASTER:教養 < 教養判定値
+	LOCALS '= "　　（教養Lvを上げると、分布域・猟期がわかる…）"
+	LOCAL = C_L_GRAY
+ENDIF
 DRAWLINE
 IF CAPTURE_RECORD:ARG
 	FONTSTYLE 1
@@ -120,16 +124,12 @@ IF CAPTURE_RECORD:ARG
 	ELSE
 		PRINTFORML （狩った数：{CAPTURE_RECORD:ARG}頭 ）
 	ENDIF
-	IF ABL:MASTER:教養 < 3
-		CALL COLORMESSAGE(@"　　（教養Lvを上げると、分布域・猟期がわかる…）",C_L_GRAY,1)
-	ELSE
-		PRINTFORML 　　%CritterHint%
-	ENDIF
+	CALL COLORMESSAGE(LOCALS,LOCAL,1)
 	PRINTFORML 　　◇平均的な収穫物： %ITEMNAME:CritterMeat% × {CritterMeat_Value} ◇
 	PRINTFORML 　　%CritterIntro%
 ELSE
 	PRINTPLAINFORM [{ARG}] ?????????????
-	PRINTFORML 　　%CritterHint%
+	CALL COLORMESSAGE(LOCALS,LOCAL,1)
 ENDIF
 WAIT
 
