@@ -29,8 +29,8 @@ FOR LOCAL, 1, 61
 		全種数 ++
 		LOCALS '= CritterHint
 		教養判定値 = MIN(CritterEffort / 30 + STRCOUNT(CritterTribe, "希少") + STRCOUNT(CritterTribe, "謎")*2 + STRCOUNT(CritterTribe, "絶滅"), 5) 
-		SIF ABL:MASTER:教養 < LOCAL:1
-			LOCALS '= "（教養Lvを上げると、分布域・猟期がわかる…）"
+		SIF ABL:MASTER:教養 + (CAPTURE_RECORD:LOCAL / 10) < 教養判定値
+			LOCALS '= "（対象の狩猟経験を積むか教養Lvを上げると、分布域・猟期がわかる…）"
 		IF CAPTURE_RECORD:LOCAL
 			狩った種数 ++
 			sPrint_Text += @" <button value='{LOCAL}' title='ヒント：%LOCALS%'>"
@@ -108,10 +108,10 @@ ENDSELECT
 #DIM 教養判定値
 
 LOCAL = GETCOLOR()
-LOCALS '= CritterHint
+LOCALS '= "　　" + CritterHint
 教養判定値 = MIN(CritterEffort / 30 + STRCOUNT(CritterTribe, "希少") + STRCOUNT(CritterTribe, "謎")*2 + STRCOUNT(CritterTribe, "絶滅"), 5) 
-IF ABL:MASTER:教養 < 教養判定値
-	LOCALS '= "　　（教養Lvを上げると、分布域・猟期がわかる…）"
+IF ABL:MASTER:教養 + (CAPTURE_RECORD:ARG / 10) < 教養判定値
+	LOCALS '= "　　（対象の狩猟経験を積むか教養Lvを上げると、分布域・猟期がわかる…）"
 	LOCAL = C_L_GRAY
 ENDIF
 DRAWLINE
