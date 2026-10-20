@@ -384,7 +384,7 @@ RETURN 1
 VARSET L_参照受け取り配列 , -1
 
 FOR L_カウント , 0 , COM641_AC_タイプBIT数
-	IF GETBIT(COM641_AC_カードタイプ付与BIT配列:対象カード番号,L_カウント)
+	IF GETBIT(F_COM641_GET_TYPEBIT(対象カード番号),L_カウント)
 		L_参照受け取り配列:L_STORE_COUNT = L_カウント 
 		L_STORE_COUNT += 1
 
@@ -482,3 +482,17 @@ SELECTCASE ARG
 	CASEELSE
 		;#;PRINTFORML デバッグメッセージ：存在しないBITか特殊効果がありません
 ENDSELECT
+
+;----------------------------------------------------------------------
+;カードのタイプBITを返す
+;CONST配列の範囲内ならCONST、範囲外（追加カード）ならSAVEDATAの追加タイプBITを返す
+;Returns a card's type bits: the CONST table when in range, else the SAVEDATA table
+;----------------------------------------------------------------------
+@F_COM641_GET_TYPEBIT(対象カード番号)
+#FUNCTION
+#DIM DYNAMIC 対象カード番号
+SIF 対象カード番号 < 0 || 対象カード番号 >= COM641_AC_カード全体枚数
+	RETURNF 0
+SIF 対象カード番号 < VARSIZE("COM641_AC_カードタイプ付与BIT配列")
+	RETURNF COM641_AC_カードタイプ付与BIT配列:対象カード番号
+RETURNF COM641_AC_カードデータ_追加タイプBIT:対象カード番号
