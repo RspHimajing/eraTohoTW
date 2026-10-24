@@ -3851,3 +3851,89 @@ RETURNF 0
 @C_TO_F(ARG)
 #FUNCTION
 RETURNF ARG * 9 / 5 + 320
+
+@語尾伸ばし(ARG_STR = "" , ARG_小文字フラグ = 0 , ARG_カタカナフラグ = 0)
+#FUNCTIONS
+#DIMS ARG_STR
+#DIM ARG_小文字フラグ
+#DIM ARG_カタカナフラグ
+#DIM L_IDX
+#DIM L_UNI
+#DIM L_UNIRES
+#DIMS L_REG , 6
+#DIMS L_TEMPS
+#DIMS L_語尾
+
+;正規表現はgoogleAI様にやっていだたきました
+L_REG:0 = [あかさたなはまやらわがざだばぱ]
+L_REG:1 = [いきしちにひみりぎじぢびぴ]
+L_REG:2 = [うくすつぬふむゆるをぐずづぶぷ]
+L_REG:3 = [けせてねへめれげぜでべぺ]
+L_REG:4 = [おこそとのほもよろごぞどぼぽ]
+;何も返さない文字
+L_REG:5 = [ん]
+
+L_IDX = STRLENSU(ARG_STR)
+VARSET L_語尾
+SIF L_IDX == 0
+	RETURNF ""
+
+;最後尾から一文字ずつ切り出して場合分けする
+VARSET L_UNIRES , -1
+DO
+	L_TEMPS = %CHARATU(ARG_STR , L_IDX--)%
+	L_UNI = ENCODETOUNI(L_TEMPS)
+	;もしカタカナならひらがなに直す(unicode表見て0x60引いちゃう)
+	SIF L_UNI >= 0x30A1
+		L_TEMPS = %UNICODE(L_UNI - 0x60)%
+
+	IF REGEXPMATCH(L_TEMPS , L_REG:0)
+		IF ARG_小文字フラグ
+			L_UNIRES = ENCODETOUNI("ぁ")
+		ELSE
+			L_UNIRES = ENCODETOUNI("あ")
+		ENDIF
+		BREAK
+	ELSEIF REGEXPMATCH(L_TEMPS , L_REG:1)
+		IF ARG_小文字フラグ
+			L_UNIRES = ENCODETOUNI("ぃ")
+		ELSE
+			L_UNIRES = ENCODETOUNI("い")
+		ENDIF
+		BREAK
+	ELSEIF REGEXPMATCH(L_TEMPS , L_REG:2)
+		IF ARG_小文字フラグ
+			L_UNIRES = ENCODETOUNI("ぅ")
+		ELSE
+			L_UNIRES = ENCODETOUNI("う")
+		ENDIF
+		BREAK
+	ELSEIF REGEXPMATCH(L_TEMPS , L_REG:3)
+		IF ARG_小文字フラグ
+			L_UNIRES = ENCODETOUNI("ぇ")
+		ELSE
+			L_UNIRES = ENCODETOUNI("え")
+		ENDIF
+		BREAK
+	ELSEIF REGEXPMATCH(L_TEMPS , L_REG:4)
+		IF ARG_小文字フラグ
+			L_UNIRES = ENCODETOUNI("ぉ")
+		ELSE
+			L_UNIRES = ENCODETOUNI("お")
+		ENDIF
+		BREAK
+	ELSEIF REGEXPMATCH(L_TEMPS , L_REG:5)
+		L_UNIRES = -1
+		BREAK
+	ELSE
+		CONTINUE
+	ENDIF
+LOOP L_IDX > 0
+
+IF L_UNIRES == -1
+	RETURNF ""
+ELSE
+	SIF ARG_カタカナフラグ
+		L_UNIRES += 0x60
+	RETURNF UNICODE(L_UNIRES)
+ENDIF
