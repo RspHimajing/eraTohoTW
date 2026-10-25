@@ -49,11 +49,11 @@ CASE "全裸"
 				ENDIF
 
 				;こっからRESULT == 0
-				IF ABL:C_ID:従順 > 7 && ABL:C_ID:親密 > 7
-					IF ABL:C_ID:欲望 > 7 && !RAND:4
-						PRINTFORMW %CALLNAME:TARGET%は代わりに%CALLNAME:MASTER%の下着を欲しがっている…
+				IF ABL:C_ID:従順 + TALENT:C_ID:ヤリマン > 7 && ABL:C_ID:親密 + TALENT:C_ID:ヤリマン > 7
+					IF ABL:C_ID:欲望 + TALENT:C_ID:ヤリマン > 7 && !RAND:4
+						PRINTFORMW %CALLNAME:C_ID%は代わりに%CALLNAME:MASTER%の下着を欲しがっている…
 						IF EQUIP:MASTER:下半身下着２
-							SIF !PANTS_ALREADY_COLLECTED()
+							SIF !PANTS_ALREADY_COLLECTED(C_ID)
 								SETCOLOR C_PINK
 							PRINTFORMW %CALLNAME:MASTER%は自分の下着と引き換えに%CALLNAME:C_ID%の%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を手に入れた！
 							RESETCOLOR
@@ -70,7 +70,7 @@ CASE "全裸"
 							PRINTFORMW %CALLNAME:C_ID%はちょっと引いている…
 						ENDIF
 					ELSE
-						SIF !PANTS_ALREADY_COLLECTED()
+						SIF !PANTS_ALREADY_COLLECTED(C_ID)
 							SETCOLOR C_PINK
 						PRINTFORMW %CALLNAME:C_ID%は顔を真っ赤にして脱いだばかりの%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を%CALLNAME:MASTER%に手渡した
 						PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:C_ID%の%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を手に入れた！
@@ -78,16 +78,35 @@ CASE "全裸"
 						CALL KOJO_MESSAGE_SEND("EVENT", 28, C_ID, 3, 1)
 						CALL PANTS_GET(C_ID, "もらう")
 					ENDIF
-				ELSEIF ABL:TARGET:従順 > 5 && ABL:TARGET:親密 > 5
-					SIF !PANTS_ALREADY_COLLECTED()
+				ELSEIF ABL:C_ID:従順 + TALENT:C_ID:ヤリマン > 5 || ABL:C_ID:親密 + TALENT:C_ID:ヤリマン > 5
+					$SYOUGANAI
+					SIF !PANTS_ALREADY_COLLECTED(C_ID)
 						SETCOLOR C_PINK
-					PRINTFORMW %CALLNAME:C_ID%は渋々脱いだばかりの%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を差し出してきた
+					PRINTFORMW %CALLNAME:C_ID%は\@ ENJO:C_ID:0? \\{ENJO:C_ID:1}も貰ったから…と呟きながら# 渋々\@脱いだばかりの%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を差し出してきた
+					PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:C_ID%の%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を手に入れた！
+					RESETCOLOR
+					CALL KOJO_MESSAGE_SEND("EVENT", 28, C_ID, 3, 2)
+					CALL PANTS_GET(C_ID, "もらう")
+				ELSEIF ENJO:C_ID:0
+					LOCAL = ENJO:C_ID:1 * 2 / 10
+					SIF LOCAL < 1
+						GOTO SYOUGANAI
+					PRINTFORMW %CALLNAME:C_ID%はさらに\\{LOCAL}くれるなら、と言ってきた
+					CALL ASK_M("渡す", MONEY > LOCAL, "諦める", 1)
+					IF RESULT
+						EQUIP:C_ID:下半身下着２ = 0
+						BREAK
+					ENDIF
+					MONEY -= LOCAL
+					SIF !PANTS_ALREADY_COLLECTED(C_ID)
+						SETCOLOR C_PINK
+					PRINTFORMW %CALLNAME:C_ID%は追加料金を受け取ると、脱ぎたての%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を%CALLNAME:MASTER%に手渡した
 					PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:C_ID%の%PANTSNAME(EQUIP:C_ID:下半身下着２, C_ID)%を手に入れた！
 					RESETCOLOR
 					CALL KOJO_MESSAGE_SEND("EVENT", 28, C_ID, 3, 2)
 					CALL PANTS_GET(C_ID, "もらう")
 				ELSE
-					PRINTFORMW %CALLNAME:TARGET%はちょっと引き気味に拒否した
+					PRINTFORMW %CALLNAME:C_ID%はちょっと引き気味に拒否した
 					;PRINTFORMW 仕方なく脱がすだけにした…
 					CALL KOJO_MESSAGE_SEND("EVENT", 28, C_ID, 3, 3)
 					EQUIP:C_ID:下半身下着２ = 0
@@ -105,7 +124,7 @@ CASE "全裸"
 	CALL CLOTHES_SETTING_TRAIN(C_ID)
 	RETURN 0
 CASE "くすねる"
-	SIF EQUIP:TARGET:ズボン
+	SIF EQUIP:C_ID:ズボン
 		CALL MESSAGE_脱衣下(1)
 	TSTR:3 = %CALLNAME:C_ID%{EQUIP:C_ID:下半身下着２}/
 	CALL MESSAGE_脱衣下下着
@@ -126,7 +145,7 @@ CASE "下着姿にする"
 	;"現在衣装の変更_下着姿"にはTEQUIPの直接操作がある、全容を把握してないがもとの構文だと
 	;呼び出し元で最終的に全キャラに対してCLOTHES_SETTING_TRAINを実行していたため
 	;挙動としては変わらないはず
-	;TEQUIP:TARGET:上半身はだけ状態 = 1
+	;TEQUIP:C_ID:上半身はだけ状態 = 1
 	RETURN 0
 CASE "パンツ貰う"
 CASE "半脱ぎ"

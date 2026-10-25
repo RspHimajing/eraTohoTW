@@ -223,7 +223,41 @@ CALL SHOW_LOVEPOWER(好意判定値)
 WAIT
 理性判定値 = CHK_HININ_REASON(ARG, "", ARG:1)
 
+IF TALENT:ARG:ヤリマン
+	SELECTCASE TALENT:ARG:ヤリマン
+		CASE 1, 2
+			STRDATA LOCALS
+				DATA 生膣内射精への期待
+				DATA 精液を求める渇望
+				DATA オスを求める本能
+				DATA 無責任に種付けされる興奮
+				DATA 卵子までもを蹂躙される背徳感
+			ENDDATA
+		CASE 3
+			LOCALS =  便器の本懐を遂げる悦び
+		CASE 4
+			LOCALS =  新たなオナホを孕むことへの期待
+		CASE 5
+			LOCALS =  雄に都合よくコキ捨てられる充足感
+	ENDSELECT
+	CALL COLORMESSAGE(@"%CALLNAME:ARG%は、子宮から湧き上がる%LOCALS%に脳髄まで支配されようとしている……",C_PINK,1,1)
+	理性判定値 = 理性判定値 / (TALENT:ARG:ヤリマン + 1)
+	CALL SHOW_REASONWALL(理性判定値)
+ENDIF
+
 CALL SHOW_REASONWALL(理性判定値)
+
+IF ENJO:ARG:0
+	IF ARG:1 == 2
+		CALL COLORMESSAGE(@"%CALLNAME:ARG%は、さらに\\{ENJO:1}貰えるなら…と躊躇した……",C_PINK,1,1)
+		理性判定値 = 理性判定値 / 4
+	ELSE
+		CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%に\\{ENJO:1}貰っていることを思い出した……",C_PINK,1,1)
+		理性判定値 = 理性判定値 / 2
+	ENDIF
+	CALL SHOW_REASONWALL(理性判定値)
+ENDIF
+
 IF TALENT:MASTER:謎の魅力
 	CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%CALLNAME:MASTER%の謎の魅力に理性がぐらつくのを感じた……",C_PINK,1,1)
 	IF ARG:1
@@ -310,11 +344,24 @@ ENDIF
 WAIT
 
 IF CHK_HININ_LOVE(ARG, ARG:1) > 理性判定値
-	IF ARG:1
+	IF ARG:1 == 1
 		PRINTFORML
 		TCVAR:ARG:外出し約束 = 1
 		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,6,0)
 		CALL COLORMESSAGE(@"膣外に射精するなら避妊せずセックスしていいことになった！",C_GREEN,2,1)
+	ELSEIF ENJO:ARG:0
+		PRINTFORMW %CALLNAME:ARG%は\\{ENJO:ARG:1}も\@ ARG:1 == 2 ? 追加で貰えるならいいよ # 貰ったから仕方ないか \@…と\@ CHK_HININ_LOVE(ARG) > 理性判定値 * 2? 嬉しそうに# 渋々\@受け入れた
+		ENJO:ARG:3 += CFLAG:ARG:生解禁 * 100000
+		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,3 + CFLAG:ARG:生解禁,0)
+		PRINTFORMW 今日一日は避妊なしで\@ ESTRUS_CYCLE(ARG) != 150? # 種付け\@セックスしていいことになった！
+		CFLAG:ARG:生解禁 = (ESTRUS_CYCLE(ARG) != 150? 1# 2)
+		SIF ARG:1 == 2
+			MONEY -= ENJO:ARG:1
+	ELSEIF TALENT:ARG:ヤリマン > 1
+		PRINTFORMW %CALLNAME:ARG%に『ツベコベ言うな』と凄むと、%CALLNAME:ARG%は顔を赤らめながら大洪水となった秘部をくぱぁ%GET_HEART()%と自ら割り開いた
+		CFLAG:ARG:生解禁 = 2
+		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,5,0)
+		PRINTFORMW %CALLNAME:ARG%に無責任種付けできるようになった！
 	ELSE
 		; Raw sex success
 		IF ESTRUS_CYCLE(ARG) != 150
@@ -330,7 +377,7 @@ IF CHK_HININ_LOVE(ARG, ARG:1) > 理性判定値
 		ENDIF
 	ENDIF
 ELSE
-	IF ARG:1
+	IF ARG:1 == 1
 		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,7,0)
 		PRINTFORMW %CALLNAME:ARG%は説得に応じず、避妊しなければセックスさせないと言い張った…
 		TCVAR:ARG:挿入拒絶 = 1
@@ -347,7 +394,12 @@ ELSE
 			LOCAL = (4 - TALENT:ARG:応答 - TALENT:ARG:度胸 - TALENT:ARG:態度) * (ABL:MASTER:話術技能 + 3 * CFLAG:ARG:ダメ出し)
 			LOCAL:2 = 理性判定値 * (100 - LOCAL) / 100
 			CALL SHOW_REASONWALL(LOCAL:2)
-			IF CHK_HININ_LOVE(ARG) > LOCAL:2
+			IF TALENT:ARG:ヤリマン > 2
+				PRINTFORMW 返事を無視して一気に貫くと、%CALLNAME:ARG%は%GET_TALENTNAME(142,TALENT:ARG:ヤリマン)%の本性を剥き出しにして嬌声をあげた……
+				CFLAG:ARG:生解禁 = 2
+				CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,5,0)
+				PRINTFORMW %CALLNAME:ARG%に無責任種付けできるようになった！
+			ELSEIF CHK_HININ_LOVE(ARG) > LOCAL:2
 				PRINTFORMW %CALLNAME:MASTER%は舌先三寸でどうにか%CALLNAME:ARG%を丸め込んだ
 				IF ESTRUS_CYCLE(ARG) != 150
 					CFLAG:ARG:生解禁 = 1

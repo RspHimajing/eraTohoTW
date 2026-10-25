@@ -52,6 +52,7 @@ NEXT
 @PRINT_STATE_PERSONAL(選択中キャラID)
 #DIM 選択中キャラID
 #DIMS KARADAMEATE
+VARSET LOCALS
 PRINTL
 CALL PRINTBUTTON_EX("個人情報 ",169,TFLAG:169, , , 1)
 PRINTL  
@@ -147,16 +148,37 @@ ENDIF
 IF 選択中キャラID == MASTER
 	IF TALENT:選択中キャラID:恋人
 		LOCAL:3 = 1
+		LOCAL:4 = 1
 		FOR LOCAL:1 ,1 , CHARANUM
-			IF TALENT:(LOCAL:1):恋人
+			IF TALENT:(LOCAL:1):恋人 == 1
 				SIF !(LOCAL:3 % 15)
-					PRINTL 
+					LOCALS += UNICODE(13) + UNICODE(10)
 				LOCAL:3 ++
-				PRINTFORM ［%CALLNAME:(LOCAL:1)%］
+				LOCALS += @"［%CALLNAME:(LOCAL:1)%］"
+			ELSEIF TALENT:(LOCAL:1):恋人 == 2
+				SIF !(LOCAL:4 % 15)
+					LOCALS:1 += UNICODE(13) + UNICODE(10)
+				LOCAL:4 ++
+				LOCALS:1 += @"［%CALLNAME:(LOCAL:1)%］"
 			ENDIF
 		NEXT
-		PRINTL と恋仲である
+		SIF LOCAL:3 > 1
+			PRINTFORML %LOCALS%と恋仲である
+		SIF LOCAL:4 > 1
+			PRINTFORML %LOCALS:1%を性的に飼っている
 	ENDIF
+;	IF 娘オナホ > -1
+;		LOCAL:3 = 1
+;		FOR LOCAL ,0 ,100
+;			SIF LOCAL > 娘オナホ
+;				BREAK
+;			SIF !(LOCAL:3 % 10)
+;				PRINTL 
+;			LOCAL:3 ++
+;			PRINTFORM ［%娘オナホ名:LOCAL%］
+;		NEXT
+;		PRINTL と禁断の関係を結んでいる
+;	ENDIF
 ENDIF
 SIF CFLAG:選択中キャラID:清い交際
 	PRINTFORML 清いお付き合いを経て%CALLNAME:MASTER%と恋仲になった
@@ -167,6 +189,8 @@ IF CFLAG:選択中キャラID:既成事実 & 合意_うふふ
 ELSEIF CFLAG:選択中キャラID:ヤラせちゃった
 	PRINTFORML 勢いで行為に及んでしまったことはあるが、%CALLNAME:MASTER%に体を許したつもりはない
 ENDIF
+SIF TALENT:選択中キャラID:処女 && TALENT:選択中キャラID:ヤリマン > 2
+	PRINTFORML 未だ処女だが、その肢体は男の情欲で純潔を散らされたくて常に発情している
 SIF TALENT:選択中キャラID:処女 && TALENT:選択中キャラID:ヤリマン
 	PRINTFORML 一応処女だが、求められれば簡単に体を開くだろう
 IF CFLAG:選択中キャラID:体目当て
@@ -242,6 +266,12 @@ CALL PRINT_STATE_BODYGRAPH(選択中キャラID)
 SIF !GETBIT(TALENT:選択中キャラID:2, 1)
 	RETURN
 PRINTL 【男性器】
+PRINT 童貞喪失履歴：
+IF CSTR:選択中キャラID:童貞喪失履歴 != ""
+	CALL COLORMESSAGE(@"%CSTR:選択中キャラID:童貞喪失履歴%",C_P_BLUE,1)
+ELSE
+	CALL COLORMESSAGE(@"まだ誰の中にも入っていない",C_YELLOW,1)
+ENDIF
 SELECTCASE TALENT:選択中キャラID:形状
 CASE 1
 	LOCALS = 子供のような可愛らしい
@@ -497,7 +527,12 @@ PRINTL 嫌い：
 CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "感性：嫌い"), "NEGATIVE", ABL:選択中キャラID:親密 < 5)
 DRAWLINE
 PRINTL 好きな味：
-CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "料理：好きな味"), "POSITIVE", ABL:選択中キャラID:親密 < 3)
+LOCALS '= GET_STR(, "キャラデータ", 選択中キャラID, "料理：好きな味")
+IF TALENT:選択中キャラID:精愛味覚
+	LOCALS += "苦塩っぱい/" * (ABL:選択中キャラID:精液中毒/2 + 1)
+	LOCALS += "雄臭い/" * (ABL:選択中キャラID:精液中毒/2 + ABL:選択中キャラID:精液中毒/5)
+ENDIF
+CALL SHOW_TASTE(LOCALS, "POSITIVE", ABL:選択中キャラID:親密 < 3)
 PRINTL 嫌いな味：
 CALL SHOW_TASTE(GET_STR(, "キャラデータ", 選択中キャラID, "料理：嫌いな味"), "NEGATIVE", ABL:選択中キャラID:親密 < 3)
 PRINTL 助手効果：

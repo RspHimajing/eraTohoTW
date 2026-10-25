@@ -1,0 +1,302 @@
+﻿;こっそりフェラ
+@COM338_DISPLAY
+#FUNCTIONS
+SIF TALENT:TARGET:キス未経験 && (FLAG:ＦＫ判定 & 2)
+	COM_DISPLAY_COLOR = C_PINK
+RETURNF TRAINNAME:338
+
+@COM338
+#DIM 監視人数
+#DIM 見逃し人数
+#DIM 総人数
+#DIM バレた
+#DIM 強度アップ
+;-------------------------------------------------
+;COM別FLAGの設定
+;-------------------------------------------------
+;行為者
+TCVAR:116 = PLAYER
+
+監視人数 = 0
+見逃し人数 = 0
+総人数 = 0
+強度アップ = 20
+
+;人の有無の確認
+FOR LOCAL,0,CHARANUM
+	;TARGET:1～をさがす( MASTER [0] は見ない )
+	SIF !TARGET:LOCAL
+	CONTINUE
+	IF CFLAG:(TARGET:LOCAL):同室 && (TARGET:LOCAL) != TARGET && GETBIT(CFLAG:(TARGET:LOCAL):既成事実 , 1)
+		見逃し人数 ++
+		CONTINUE
+	ENDIF
+	;同室フラグチェック
+	SIF CFLAG:(TARGET:LOCAL):同室 && (TARGET:LOCAL) != TARGET
+		監視人数 ++
+NEXT
+
+総人数 = 見逃し人数 + 監視人数
+
+;-------------------------------------------------
+;メッセージ
+;-------------------------------------------------
+PRINTL 
+
+IF DATE_HITOGOMI()
+	IF 見逃し人数 > 0
+		IF 監視人数 > 0
+			PRINTFORML 辺りは人通りが多く、{総人数}人ほど知り合いの姿が見える。うち{見逃し人数}人くらいは親しい間柄だ……
+		ELSE
+			PRINTFORML 辺りは人通りが多く、{見逃し人数}人ほど親しい人物の姿もある……
+		ENDIF
+	ELSEIF 監視人数 > 0
+		PRINTFORML 辺りは人通りが多く、{監視人数}人ほど知り合いの姿もある……
+	ENDIF
+ELSE
+	IF 見逃し人数 > 0
+		IF 監視人数 > 0
+			PRINTFORML 近くには{総人数}人ほど知り合いの姿がある。うち{見逃し人数}人くらいは親しい間柄だ……
+		ELSE
+			PRINTFORML 近くには{見逃し人数}人ほど親しい人物の姿がある……
+		ENDIF
+	ELSEIF 監視人数 > 0
+		PRINTFORML 近くには{監視人数}人ほど知り合いの姿がある……
+	ENDIF
+ENDIF
+IF CHK_DATENOW(CFLAG:デート中) && CFLAG:現在位置 != OMANEKIBEYA()
+	PRINTFORMW デート中の二人は物陰へ隠れ、気配に神経を尖らせながら淫行を始めた
+ELSEIF CFLAG:TARGET:睡眠
+	PRINTFORMW %CALLNAME:MASTER%はすやすやと寝息を立てる%CALLNAME:TARGET%の唇に、そっと亀頭を押し付けた
+ELSE
+	PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%を周りから見えないように隠し、逸物でぺちぺちと頬を叩いた
+ENDIF
+
+PRINTL 
+
+PRINTFORM %CALLNAME:TARGET%は
+IF CFLAG:TARGET:睡眠
+	PRINTFORML 無意識のうちに亀頭に吸い付き、ちゅうちゅうとしゃぶりついている……
+	強度アップ -= 6
+ELSEIF TALENT:TARGET:恋人
+	PRINTFORML 上目遣いで%CALLNAME:MASTER%の表情を窺いながらちゅぱちゅぱとチンポを頬張っている…
+;気弱系
+ELSEIF CFLAG:TARGET:性格傾向 == 1
+	PRINTFORML しきりに周りを気にしながらちゅうちゅうとチンポを吸っている…
+;強気系
+ELSEIF CFLAG:TARGET:性格傾向 == 2
+	PRINTFORML 文句のありそうな顔でチンポにかぶりつき、かぷかぷと甘噛みを繰り返している…
+;素直系
+ELSEIF CFLAG:TARGET:性格傾向 == 3
+	PRINTFORML 頭を撫でられるとチンポをしゃぶりながら嬉しそうに笑顔を浮かべた…
+;真面目系
+ELSEIF CFLAG:TARGET:性格傾向 == 4
+	PRINTFORML 音を立てないようにチンポをしゃぶりながらジト目で%CALLNAME:MASTER%を睨んでいる…
+;その他
+ELSEIF CFLAG:TARGET:性格傾向 == 5
+	PRINTFORML 冷めた表情のまま、暖かいお口の中で亀頭をれるれると舐っている…
+ENDIF
+
+IF ABS(TALENT:TARGET:精愛味覚) * 5 + ABL:TARGET:精液中毒 > 6
+	PRINTFORML やがて%CALLNAME:MASTER%のペニスの先端から先走りが溢れ出すと、その味と精臭に当てられた%CALLNAME:TARGET%は
+	IF CFLAG:TARGET:睡眠
+		PRINTFORML 眠りについたまま舌先でチロチロと先端を舐り、鈴口を更に強く吸い上げてきた……
+	ELSE
+		PRINTFORML うっとりとした表情で喉奥まで肉棒を飲み込み、周囲を気にすることなく一心不乱にむしゃぶりついてきた…
+	ENDIF
+	強度アップ += RAND:(ABS(TALENT:TARGET:精愛味覚) * 5 + ABL:TARGET:精液中毒) + 5
+ENDIF
+
+PRINTL 
+
+SIF DATE_HITOGOMI()
+	総人数 += 3 + RAND:5
+
+IF RAND:15 < 総人数
+	SETCOLOR COLOR("RED")
+	PRINTFORMW なんと！ 誰かに見つかってしまった！
+	IF RAND:総人数 < 見逃し人数
+		RESETCOLOR
+		PRINTFORMW ……が、幸運にも彼女は見て見ぬふりをしてくれた
+	ELSEIF (!RAND:3 && TALENT:TARGET:恋人) || TALENT:TARGET:愛欲 || TALENT:TARGET:ヤリマン > 2
+		PRINTFORMW 見つかったことに興奮した%CALLNAME:TARGET%は、 より一層激しく%CALLNAME:MASTER%へ奉仕した
+		RESETCOLOR
+		強度アップ += 20
+	ELSEIF ABS(TALENT:TARGET:精愛味覚) * 5 + ABL:TARGET:精液中毒
+		PRINTFORMW ……が、すでに肉棒から滲み出る我慢汁の虜となった%CALLNAME:TARGET%は、 意に介さず%CALLNAME:MASTER%のペニスを貪っている
+		RESETCOLOR
+		強度アップ += 10
+	ELSE
+		PRINTFORMW 驚いた%CALLNAME:TARGET%の歯がガリッと直撃！ %CALLNAME:MASTER%は深刻なダメージを受けた！
+		DOWNBASE:MASTER:体力 = 500
+		DOWNBASE:MASTER:気力 = 500
+		BASE:ムード = 0
+	ENDIF
+	RESETCOLOR
+ENDIF
+
+;-------------------------------------------------
+;ソース追加処理
+;-------------------------------------------------
+
+LOCALS = {TARGET}/
+CSTR:PLAYER:10 += LOCALS
+TCVAR:PLAYER:2 = 4
+;強度
+TCVAR:PLAYER:4 = 1500 * 強度アップ / 10
+;奉仕快楽
+TCVAR:108 = 1 * 強度アップ / 10
+
+;消費体力、気力
+DOWNBASE:体力 += 30 * 強度アップ / 10
+DOWNBASE:気力 += 100 * 強度アップ / 10
+SOURCE:PLAYER:快Ｃ = 110 * 強度アップ / 10
+SOURCE:快Ｍ = 50 * 強度アップ / 10
+SOURCE:情愛 = 200 * 強度アップ / 10
+SOURCE:性行動 = 500 * 強度アップ / 10
+SOURCE:露出 = 600 * 強度アップ / 10
+SOURCE:達成 = 150 * 強度アップ / 10
+SOURCE:屈従 = 700 * 強度アップ / 10
+SOURCE:反感 = 600 * 10 / 強度アップ
+SOURCE:逸脱 = 300 * 10 / 強度アップ
+
+;上のほうで計算した汚れデータ
+SOURCE:不潔 = 100
+
+;信頼
+TFLAG:98 = -5
+
+;-------------------------------------------------
+;特殊ソース処理
+;-------------------------------------------------
+;抑圧、抵抗持ちには、抑鬱ソース追加
+SIF TALENT:自己愛 < 0 || TALENT:抵抗
+	SOURCE:鬱屈 += 500 * 10 / 強度アップ
+
+TCVAR:MASTER:イきそう = 1
+
+;-------------------------------------------------
+;汚れの処理
+;-------------------------------------------------
+;奴隷の指⇔調教者のＰの汚れが移動
+STAIN:0 |= STAIN:PLAYER:2
+STAIN:PLAYER:2 |= STAIN:0
+
+;-------------------------------------------------
+;経験の処理
+;-------------------------------------------------
+;フェラ経験
+;とりあえずM経験追加
+EXP:Ｍ経験 += 強度アップ / 10
+
+;同性愛　レズなら戻り値1ゲイなら戻り値2
+SIF HETEROSEX(TARGET,PLAYER)
+	EXP:PLAYER:(50 + HETEROSEX(TARGET,PLAYER)) += 7
+
+;性技補正
+IF ABL:舌 >= 4
+	SOURCE:PLAYER:快Ｃ += 100 * 強度アップ / 10
+ELSE
+	SOURCE:PLAYER:快Ｃ += ABL:舌 * 25 * 強度アップ / 10
+ENDIF
+
+;調教者のTALENT:舌使いをみる
+SIF TALENT:舌使い
+	TIMES SOURCE:PLAYER:快Ｃ , 1.50
+;調教者のTALENT:猫舌をみる
+SIF TALENT:猫舌
+	TIMES SOURCE:PLAYER:快Ｃ , 0.75
+
+IF !FLAG:70 && !CFLAG:イタズラ
+	EXP:口淫経験 += 3
+	;奴隷が猫舌持ちの場合は、調教者に嗜虐快楽経験を追加
+	SIF TALENT:TARGET:猫舌
+		EXP:嗜虐快楽経験 += 1
+	;同性愛　レズなら戻り値1ゲイなら戻り値2
+	SIF HETEROSEX(TARGET,PLAYER)
+		EXP:PLAYER:(50 + HETEROSEX(TARGET,PLAYER)) += 7
+	IF HETEROSEX(TARGET,PLAYER)
+		EXP:(50 + HETEROSEX(TARGET,PLAYER)) += 7
+		EXP:PLAYER:(50 + HETEROSEX(TARGET,PLAYER)) += 7
+	ENDIF
+	;愛情経験
+	SIF TALENT:恋慕 && ASSIPLAY == 0
+		EXP:愛情経験 += 1
+ENDIF
+
+TIME += 10
+TCVAR:TARGET:ＦＫ喪失 = 2
+
+RETURN 1
+
+;-------------------------------------------------
+;実行判定
+;-------------------------------------------------
+@COM_ABLE338
+;こっそりフェラ実行判定
+SIF !TFLAG:100
+	RETURN 0
+;一括管理
+SIF GLOBAL_COMABLE(338)
+	RETURN RESULT
+;睡眠中
+SIF CFLAG:睡眠 && CFLAG:イタズラ
+	RETURN 1
+LOCAL = (CFLAG:溜まってる度/100 + ABS(TALENT:精愛味覚)*10 + ABL:精液中毒 - MAX(20 - EXP:キス経験, 0)) * TALENT:ヤリマン
+SIF (ABL:親密 < 10 && ABL:従順 < 10 && ABL:欲望 < 10) && LOCAL < 50 - ENJO:0*50
+	RETURN 0
+SIF TALENT:ヤリマン == 0 && TALENT:淫乱 == 0 && TALENT:精愛味覚 == 0 && TALENT:恋人 == 0 && !ENJO:0
+	RETURN 0
+;既成事実がないとダメ
+SIF !GETBIT(CFLAG:TARGET:既成事実, 1) && TALENT:ヤリマン < 3 && !ENJO:0
+	RETURN 0
+;お招き部屋
+SIF CFLAG:MASTER:現在位置 == OMANEKIBEYA()
+	RETURN 0
+;デート道中
+SIF (CFLAG:現在位置 % 100) % 10 && CHK_DATENOW(CFLAG:デート中)
+	RETURN 0
+;時間停止中はスキップ
+SIF FLAG:70
+	RETURN 0
+;添い寝中
+SIF CFLAG:添い寝中
+	RETURN 0
+;仕事中
+SIF CFLAG:行動 == 5
+	RETURN 0
+;気力0
+SIF BASE:MASTER:気力 <= 0
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;コマンド名
+;-------------------------------------------------
+@COM_NAME338
+#FUNCTIONS
+
+SIF COM_BRANCH338() == -1
+	RETURNF RESULTS
+
+RETURNF "こっそりフェラ"
+
+;-------------------------------------------------
+;分岐判定
+;-2 発生なし -1 母娘　0 こっそり 
+;-------------------------------------------------
+@COM_BRANCH338
+#FUNCTION
+
+RESULTS '= ""
+SIF TARGET < 0
+	RETURNF -2
+
+IF TFLAG:描写中の子供 < 1000
+	IF CFLAG:MASTER:現在位置 == CFLAG:(TFLAG:描写中の子供):現在位置
+		IF TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1
+			RESULTS = 母娘フェラ
+			RETURNF -1
+		ENDIF
+	ENDIF
+ENDIF

@@ -112,6 +112,8 @@ SIF TCVAR:ARG:次回カウンター && 候補:(TCVAR:ARG:次回カウンター) 
 	LOCAL:4 = TCVAR:ARG:次回カウンター
 TCVAR:ARG:次回カウンター = 0
 ; 決定
+カウンター好感度:ARG:0 = 0
+カウンター好感度:ARG:1 = 0
 IF LOCAL:4 > 0
 	TCVAR:ARG:カウンター行動 = LOCAL:4
 	;実行中コマンドとして登録
@@ -127,6 +129,21 @@ IF LOCAL:4 > 0
 	TRYCALLFORM CCOMF{TCVAR:ARG:カウンター行動}(ARG)
 	SIF !RESULT
 		DEBUGPRINTFORML CCOMF{TCVAR:ARG:カウンター行動}({ARG})の呼び出しに失敗しました。
+	IF TALENT:ARG:ヤリマン > 1
+		SELECTCASE TFLAG:102
+			CASE 1
+				カウンター好感度:ARG:0 = LIMIT(候補:(LOCAL:4), (TALENT:ARG:即落ち + TALENT:ARG:ヤリマン) * 100, (250 * LIMIT(ABL:ARG:親密+ABL:ARG:欲望, 1, 12))) / 100
+			CASE 2
+				カウンター好感度:ARG:0 = LIMIT(候補:(LOCAL:4), (TALENT:ARG:即落ち + TALENT:ARG:ヤリマン) * 150, (250 * LIMIT(ABL:ARG:欲望+ABL:ARG:奉仕精神, 1, 12))) / 100
+			CASE 3
+				カウンター好感度:ARG:0 = LIMIT(候補:(LOCAL:4), (TALENT:ARG:即落ち + TALENT:ARG:ヤリマン) * 200, (250 * LIMIT(ABL:ARG:欲望+ABL:ARG:サドっ気, 1, 12))) / 100
+		ENDSELECT
+		CFLAG:ARG:好感度 += カウンター好感度:ARG:0
+		IF TFLAG:102 == 1 && (TCVAR:ARG:カウンター行動 < 40 || TCVAR:ARG:カウンター行動 > 119)
+			カウンター好感度:ARG:1 = カウンター好感度:ARG:0 / 10
+			CFLAG:ARG:信頼度 += カウンター好感度:ARG:1
+		ENDIF
+	ENDIF
 ENDIF
 
 

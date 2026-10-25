@@ -9,11 +9,19 @@ IF FLAG:甲斐性無
 	RETURN 1
 ENDIF
 ;告白対象確認
-PRINTFORML %CALLNAME:TARGET%に告白します。%COND_STR(@"まだ{FLAG:追加恋人枠 + 1}人まで恋人になれます", FLAG:追加恋人枠 > 0)%
-PRINTL よろしいですか？
-CALL ASK_YN("やめる","告白する")
+PRINTFORML %CALLNAME:TARGET%に告白します。%\@ TALENT:MASTER:ポリアモリー ? # あと{FLAG:追加恋人枠 - INRANGECARRAY(TALENT:恋人, 1, CHARANUM, 1, CHARANUM) + 1}人を恋人にできます。 \@%
+PRINTW よろしいですか？
+;CALL ASK_YN("やめる","告白する")
+CALL ASK_M("やめる", 1, "告白する", CAN_MAKE_恋人(), "ペットにする", CAN_MAKE_ペット(TARGET))
 IF !RESULT
 	RETURN -1
+ELSEIF RESULT == 2
+	TFLAG:193 = 2
+	TALENT:恋人 = RESULT
+	SOURCE:歓楽 = 1000
+	SOURCE:受動 = 500 + 100 * ABL:従順
+	SOURCE:屈従 = 500 + 100 * ABL:マゾっ気
+	RETURN 1
 ENDIF
 
 ;to display description
@@ -43,6 +51,7 @@ SELECTCASE TFLAG:192
 ENDSELECT
 
 IF TFLAG:193 == 1
+	TALENT:恋人 = RESULT
 	SOURCE:歓楽 = 1000
 	SOURCE:受動 = 500 + 100 * ABL:従順
 	SOURCE:征服 = 500 + 100 * ABL:サドっ気
@@ -77,7 +86,7 @@ SIF TALENT:恋人
 SIF GETBIT(TFLAG:一日一回, 12)
 	RETURN 0
 ;恋人の数が上限に達していてはだめ
-SIF !CAN_MAKE_恋人()
+SIF !CAN_MAKE_恋人() && !CAN_MAKE_ペット(TARGET)
 	RETURN 0
 SIF TALENT:TARGET:行きずり
 	RETURN 0

@@ -105,8 +105,9 @@ IF (LOCAL > 220 + TALENT:ARG:一線越えない * 30 + TALENT:ARG:キス未経�
 ;告白していない（MASTERに恋人が居ない）
 ;ELSEIF !(CFLAG:ARG:1 & 4) && !(CFLAG:ARG:13 & 2) && !TALENT:MASTER:恋人
 ;告白イベント	;成功判定
-ELSEIF CFLAG:K17C_ID:K17C_CF_デートイベント && (LOCAL > 530 + TALENT:ARG:一線越えない * 20)
-
+ELSEIF CFLAG:K17C_ID:K17C_CF_デートイベント && (MAX(CAN_MAKE_ペット(ARG), LOCAL) > 530 + TALENT:ARG:一線越えない * 20)
+	CALL DATE_EVENT_CONFESSION(TARGET)
+[SKIPSTART]
 	CALL KOJO_MESSAGE_SEND("SP_EVENT",2,ARG,0)
 	;恋人になる選択肢はこっちに　上のイベントでも判定しておく
 	IF !(CFLAG:ARG:1 & 4) && !TALENT:MASTER:恋人
@@ -134,7 +135,7 @@ ELSEIF CFLAG:K17C_ID:K17C_CF_デートイベント && (LOCAL > 530 + TALENT:ARG:
 			RETURN 1
 		ENDIF
 	ENDIF
-
+[SKIPEND]
 ELSEIF !MARK:ARG:反発刻印
 	;改造前のこの地点に入ったものをもう一度ここで再評価する
 	;ここで戻るので一回判定のみ一度外す

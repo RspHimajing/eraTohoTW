@@ -29,9 +29,12 @@ IF TARGET
 	IF !TFLAG:LOOK非表示
 		PRINT 【上半身】
 		IF TEQUIP:1 == 0
-			PRINT はだか 
-			SIF PALAM:欲情 >= PALAMLV:3
-				PRINTFORM %NIPPLE_DESCRIPTION(TARGET)%が勃っている 
+			PRINT  はだか
+			IF PALAM:欲情 >= PALAMLV:3
+				PRINTFORM  %NIPPLE_DESCRIPTION(TARGET)%が勃っている
+			ELSEIF TALENT:恋人 == 2 && !TEQUIP:ニプルキャップ && !TEQUIP:胸揉み && !TEQUIP:乳首吸い
+				PRINTFORM  %TEXTR("乳首/突起/先端/蕾")%%TEXTR("にはペットに堕した証が煌めいている/はピアスで貫かれている/には家畜用のタグが揺れている")%
+			ENDIF
 		ELSE
 			;外側の服から表示
 			FOR 装備部位, 17, 6, -1
@@ -166,7 +169,10 @@ IF TARGET
 						ELSEIF PALAM:潤滑 >= PALAMLV:2
 							PRINTFORM %表示内容%が湿っている 
 						ENDIF
-					CASE "貞操帯", "ラビアピアス", "クリピアス"
+					CASEELSE
+					IF GROUPMATCH(表示内容, "貞操帯", "ラビアピアス", "クリピアス") || TALENT:恋人 == 2
+						SIF TALENT:恋人 == 2 && !GROUPMATCH(表示内容, "貞操帯", "ラビアピアス", "クリピアス")
+							表示内容 = %TEXTR("隷属の証である/家畜証明の")%%TEXTR("ラビアピアス/クリピアス")%
 						IF 充填率(TARGET,1) >= 100 || 充填率(TARGET,2) >= 100
 							IF 表示内容 == "貞操帯"
 								PRINTFORM %表示内容%は溢れかえる精液を止められない 
@@ -178,7 +184,11 @@ IF TARGET
 						ELSEIF CFLAG:TARGET:膣内射精 == 1 || CFLAG:TARGET:アナル射精 == 1 || PALAM:潤滑 >= PALAMLV:3
 							PRINTFORM %表示内容%に雫が出来ている 
 						ELSEIF PALAM:潤滑 >= PALAMLV:2
-							PRINTFORM %表示内容%が湿っている 
+							PRINTFORM  %表示内容%が湿っている
+						ELSE
+							PRINTFORM  %表示内容%が%TEXTR("光っている/煌めいている/自己主張している")%
+						ENDIF
+
 						ENDIF
 					ENDSELECT
 				ENDIF
@@ -188,7 +198,9 @@ IF TARGET
 				SIF TEQUIP:クリキャップ
 					PRINT クリキャップがクリトリスに吸い付いている 
 				SIF TEQUIP:オナホール
-					PRINT ペニスにオナホールがハメられている 
+					PRINT  ペニスにオナホールがハメられている
+				SIF TALENT:恋人 == 2
+					表示内容 = %TEXTR("隷属の証である/家畜証明の")%%TEXTR("ラビアピアス/クリピアス")%
 				IF !CFLAG:うふふ
 					IF CFLAG:TARGET:膣内射精
 						IF CFLAG:TARGET:アナル射精 == 1
@@ -202,36 +214,42 @@ IF TARGET
 								PRINT 秘裂と肛門から精液が流れ出ている 
 							ENDIF
 						ELSEIF EX:処女喪失チェック
-							PRINT 秘裂から破瓜血混じりの精液があふれ出ている 
+							PRINTFORM  秘裂から破瓜血混じりの精液があふれ出て\@ TALENT:恋人 == 2 ? %表示内容%を淫らに彩って# \@いる
 						ELSEIF PALAM:潤滑 >= PALAMLV:2
-							PRINT 秘裂から精液と愛液の混ざり合った汁があふれ出ている 
+							PRINTFORM  秘裂から精液と愛液の混ざり合った汁があふれ出て\@ TALENT:恋人 == 2 ? %表示内容%から滴り落ちて# \@いる
 						ELSE
-							PRINT 秘裂から精液が流れ出ている 
+							PRINTFORM  秘裂から精液が流れ出て\@ TALENT:恋人 == 2 ? %表示内容%を伝って# \@いる
 						ENDIF
 					ELSEIF CFLAG:TARGET:アナル射精 == 1
 						PRINT 肛門から精液が流れ出ている 
 					ELSEIF PALAM:潤滑 >= PALAMLV:2
 						IF PALAM:潤滑 >= PALAMLV:6
-							PRINTFORM 秘裂から愛液\@ EX:処女喪失チェック? の混じった破瓜血# \@が滴っている 
+							PRINTFORM  秘裂から\@ TALENT:恋人 == 2 ? %表示内容%を伝い# \@愛液\@ EX:処女喪失チェック? の混じった破瓜血# \@が滴っている
 						ELSEIF EX:処女喪失チェック
-							PRINT 秘裂から破瓜血が流れている 
+							PRINTFORM  秘裂から破瓜血が流れて\@ TALENT:恋人 == 2 ? %表示内容%を彩って# \@いる
 						ELSEIF PALAM:潤滑 >= PALAMLV:4
-							PRINT 太ももを愛液が伝っている 
+							PRINTFORM  太ももを\@ TALENT:恋人 == 2 ? %表示内容%から滴る# \@愛液が伝っている
 						ELSEIF PALAM:潤滑 >= PALAMLV:2
-							PRINT 秘裂が愛液で湿っている 
+							PRINTFORM  秘裂が愛液で湿って\@ TALENT:恋人 == 2 ? %表示内容%が光って# \@いる
+						ELSEIF TALENT:処女 == 1
+							PRINTFORM 未使用のぴったりと閉じ\@ TALENT:恋人 == 2 ? %表示内容%が痛々しく貫いている# た\@すじが露わになっている
+						ELSEIF TALENT:恋人 == 2
+							PRINTFORM  %表示内容%が%TEXTR("光っている/煌めいている/自己主張している")%
 						ENDIF
 					ENDIF
 				ELSEIF PALAM:潤滑 >= PALAMLV:2 && !(CFLAG:TARGET:膣内射精 == 1 || TEQUIP:Ｖセックス == PLAYER || TEQUIP:バイブ)
 					IF PALAM:潤滑 >= PALAMLV:4
-						PRINTFORM 秘裂から愛液\@ EX:処女喪失チェック? の混じった破瓜血# \@が滴っている 
+						PRINTFORM  秘裂から\@ TALENT:恋人 == 2 ? %表示内容%を伝い# \@愛液\@ EX:処女喪失チェック? の混じった破瓜血# \@が滴っている
 					ELSEIF EX:処女喪失チェック
-						PRINT 秘裂から破瓜血が流れている 
+						PRINTFORM  秘裂から破瓜血が流れて\@ TALENT:恋人 == 2 ? %表示内容%を彩って# \@いる
 					ELSEIF PALAM:潤滑 >= PALAMLV:3
-						PRINTFORM 太ももを愛液が伝っている 
+						PRINTFORM  太ももを\@ TALENT:恋人 == 2 ? %表示内容%から滴る# \@愛液が伝っている
 					ELSEIF PALAM:潤滑 >= PALAMLV:2
-						PRINTFORM 秘裂が愛液で湿っている 
+						PRINTFORM  秘裂が愛液で湿って\@ TALENT:恋人 == 2 ? %表示内容%が光って# \@いる
 					ELSEIF TALENT:処女 == 1
-						PRINTFORM 未使用のぴったりと閉じたすじが露わになっている 
+						PRINTFORM 未使用のぴったりと閉じ\@ TALENT:恋人 == 2 ? %表示内容%が痛々しく貫いている# た\@すじが露わになっている
+					ELSEIF TALENT:恋人 == 2
+						PRINTFORM  %表示内容%が%TEXTR("光っている/煌めいている/自己主張している")%
 					ENDIF
 				ENDIF
 			ENDIF
@@ -312,11 +330,18 @@ IF TARGET
 							ELSEIF PALAM:潤滑 >= PALAMLV:2
 								PRINTFORM %表示内容%が湿っている 
 							ENDIF
-						CASE "貞操帯", "ラビアピアス", "クリピアス"
+						CASEELSE
+						IF GROUPMATCH(表示内容, "貞操帯", "ラビアピアス", "クリピアス") || TALENT:恋人 == 2
+							SIF TALENT:恋人 == 2 && !GROUPMATCH(表示内容, "貞操帯", "ラビアピアス", "クリピアス")
+								表示内容 = %TEXTR("隷属の証である/家畜証明の")%%TEXTR("ラビアピアス/クリピアス")%
 							IF CFLAG:TARGET:膣内射精 == 1 || CFLAG:TARGET:アナル射精 == 1 || PALAM:潤滑 >= PALAMLV:3
 								PRINTFORM %表示内容%に雫が出来ている 
 							ELSEIF PALAM:潤滑 >= PALAMLV:2
-								PRINTFORM %表示内容%が湿っている 
+								PRINTFORM  %表示内容%が湿っている
+							ELSE
+								PRINTFORM  %表示内容%が%TEXTR("光っている/煌めいている/自己主張している")%
+							ENDIF
+
 							ENDIF
 						ENDSELECT
 					ENDIF

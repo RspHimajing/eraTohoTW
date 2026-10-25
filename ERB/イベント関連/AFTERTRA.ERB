@@ -139,7 +139,11 @@ FOR LOCAL,1,CHARANUM
 			ABL:LOCAL:精液中毒 = 1
 		ENDIF
 	ENDIF
-	IF CFLAG:LOCAL:累計精飲 > 10000 * (10 - 2 * TALENT:LOCAL:中毒しやすい) / 10 && !TALENT:LOCAL:精愛味覚
+	IF CFLAG:LOCAL:累計精飲 && TALENT:LOCAL:精愛味覚 < 0
+		PRINTFORML 精液の味を知った%CALLNAME:LOCAL%は、自身の渇きを潤す最高の飲み物が何であるかを頭ではなく子宮で理解した…
+		PRINTFORMW %CALLNAME:LOCAL%は【精愛味覚】を自覚した
+		TALENT:LOCAL:精愛味覚 = 1
+	ELSEIF CFLAG:LOCAL:累計精飲 > 10000 * (10 - 2 * TALENT:LOCAL:中毒しやすい) / 10 && !TALENT:LOCAL:精愛味覚
 		PRINTFORML 精液を飲まされ続けた%CALLNAME:LOCAL%の身体は、精液の味そのものに悦びを覚えるようになってしまった…
 		PRINTFORMW %CALLNAME:LOCAL%は【精愛味覚】を得た
 		TALENT:LOCAL:精愛味覚 = 1
@@ -164,7 +168,11 @@ FOR LOCAL,1,CHARANUM
 	ENDIF
 NEXT
 
-IF CFLAG:MASTER:累計精飲 > 10000 * (10 - 2 * TALENT:MASTER:中毒しやすい) / 10 && !TALENT:MASTER:精愛味覚
+IF CFLAG:LOCAL:累計精飲 && TALENT:LOCAL:精愛味覚 < 0
+	PRINTFORML 精液の味を知った%CALLNAME:LOCAL%は、自身の渇きを潤す最高の飲み物が何であるかを頭ではなく子宮で理解した…
+	PRINTFORMW %CALLNAME:LOCAL%は【精愛味覚】を自覚した
+	TALENT:LOCAL:精愛味覚 = 1
+ELSEIF CFLAG:LOCAL:累計精飲 > 10000 * (10 - 2 * TALENT:LOCAL:中毒しやすい) / 10 && !TALENT:LOCAL:精愛味覚
 	PRINTFORML 精液を飲まされ続けた%CALLNAME:MASTER%の身体は、精液の味そのものに悦びを覚えるようになってしまった…
 	PRINTFORMW %CALLNAME:MASTER%は【精愛味覚】を得た
 	TALENT:MASTER:精愛味覚 = 1
@@ -327,8 +335,6 @@ ENDIF
 
 BASE:MASTER:TSP = MAXBASE:MASTER:TSP
 
-CALL ONANISM
-
 FOR LOCAL,1,CHARANUM
 	IF FLAG:妊娠スイッチ == 1
 			;enable pregnancy check while pregnant if the character isn't using the normal or litters pregnancy type.
@@ -370,6 +376,7 @@ IF TALENT:MASTER:2 & 2
 	ENDIF
 ENDIF
 
+CALL ONANISM
 
 CALL GIFT_FAVORITE
 
@@ -392,6 +399,17 @@ ENDIF
 FOR LOCAL,0,CHARANUM
 	SIF CFLAG:LOCAL:出禁
 		CONTINUE
+	IF ENJO:LOCAL:0
+		PRINTFORMW %CALLNAME:LOCAL%との援助交際が終了した
+		CFLAG:LOCAL:好感度 = MAX(CFLAG:LOCAL:好感度-ENJO:LOCAL:2,0)
+		TALENT:LOCAL:思慕 = 援交前チェック(LOCAL,"思慕")
+		TALENT:LOCAL:セフレ = 援交前チェック(LOCAL,"セフレ")
+		TALENT:LOCAL:恋慕 = 援交前チェック(LOCAL,"恋慕")
+		TALENT:LOCAL:愛欲 = 援交前チェック(LOCAL,"愛欲")
+		TALENT:LOCAL:恋人 = 援交前チェック(LOCAL,"恋人")
+		CFLAG:LOCAL:生解禁 = 援交前チェック(LOCAL,"生解禁")
+		VARSET ENJO:LOCAL:0
+	ENDIF
 	CALL SOURCE_ABLUP(LOCAL)
 	CALL JUEL_CHECK(LOCAL)
 	CALL DENIAL_CHECK(LOCAL)
@@ -501,23 +519,31 @@ WHILE LOCAL
 WEND
 
 @ONANISM
+
+FOR LOCAL,1,CHARANUM
+	SIF CFLAG:LOCAL:出禁
+		CONTINUE
+	CALL ONANISM2(LOCAL)
+NEXT
+
+@ONANISM2(ARG, ARG:1)
 #DIM 欲求不満度
 #DIM 満足度
 #DIM 嫉妬度
 #DIM 珠入手倍率
-#DIM 部位指定
+#DIM 部位指定;自慰タイプ=6のとき1=VA,2=V それ以外のとき1=C,2=V,3=A,4=B,5=部位指定なし
 #DIM 追加Ｖ自慰
 #DIM 追加Ａ自慰
 #DIM 追加Ｂ自慰
-#DIM 自慰タイプ
+#DIM 自慰タイプ;1=通常,2=同室,3=中出し精液自慰,4=無知自慰,5=陥落済み,6=自慰中毒,7=我慢
 #DIM 自慰発生閾値
 #DIM CONST 文字サイズ = 15
 #DIMS 自慰画像
 VARSET LOCAL
 
-FOR LOCAL,1,CHARANUM
+	LOCAL = ARG
 	SIF CFLAG:LOCAL:出禁
-		CONTINUE
+		RETURN 0
 	部位指定 = 0
 	自慰タイプ = 0
 	追加Ｖ自慰 = 0
@@ -553,6 +579,7 @@ FOR LOCAL,1,CHARANUM
 				CFLAG:LOCAL:翌日来訪 = 1
 			PRINTL
 		ELSEIF CFLAG:MASTER:現在位置 == CFLAG:LOCAL:初期位置
+			SIF !ARG:1
 			PRINTFORML 夜中、%CALLNAME:MASTER%は物音を聞いて目を覚ました
 			PRINTFORML ……%CALLNAME:LOCAL%が%CALLNAME:MASTER%の手を握りながら声を押し殺して自慰に耽っていた……
 			自慰タイプ = 2
@@ -562,7 +589,8 @@ FOR LOCAL,1,CHARANUM
 		ELSEIF TALENT:LOCAL:無知
 			LOCAL:1 = 0
 			LOCAL:1 = EXP:LOCAL:自慰経験 - EXP:LOCAL:調教自慰経験
-			IF LOCAL:1 >= 120 - (MIN(ABL:LOCAL:親密,6) * 10) && !FLAG:無知自動喪失禁止
+			
+			IF LOCAL:1 >= 120 - (MIN(ABL:LOCAL:親密,6) * 10) && !FLAG:無知自動喪失禁止 && !ARG:1
 				PRINTFORMW とうとう%CALLNAME:LOCAL%は保護者に相談した……
 				PRINTFORMW %CALLNAME:LOCAL%は無知を失った……
 				TALENT:LOCAL:無知 = 0
@@ -600,6 +628,8 @@ FOR LOCAL,1,CHARANUM
 				ELSE
 					PRINTFORM やわらかな乳房をやわやわと揉みしだき、
 				ENDIF
+				SIF TALENT:LOCAL:恋人 == 2
+					PRINTFORM 従属の証であるピアスを引き絞り
 				PRINTFORM 幾度も絶頂を迎えるも
 				部位指定 = 4
 				追加Ｂ自慰 = 1
@@ -647,7 +677,7 @@ FOR LOCAL,1,CHARANUM
 		ENDIF
 		CALL KOJO_MESSAGE_SEND("EVENT",22,LOCAL,自慰タイプ,部位指定)
 		SIF 自慰タイプ == 7
-			CONTINUE
+			RETURN
 		EXP:LOCAL:自慰経験 += ABL:LOCAL:自慰中毒 * 2 + 1
 		CALL COLORMESSAGE(@"自慰経験＋{ABL:LOCAL:自慰中毒 * 2 + 1}",C_PINK,1)
 		SELECTCASE ABL:LOCAL:自慰中毒
@@ -670,11 +700,11 @@ FOR LOCAL,1,CHARANUM
 		CALL JUEL_UP_SPECIAL(LOCAL,"恥情","自慰中毒",珠入手倍率 * 2,1)
 		;欲情
 		CALL JUEL_UP_SPECIAL(LOCAL,"欲情","欲望",珠入手倍率,1)
-		CFLAG:LOCAL:溜まってる度 /= 4
+		CFLAG:LOCAL:溜まってる度 = CFLAG:LOCAL:溜まってる度 * (5 + TALENT:LOCAL:ヤリマン) / 10
 		PRINTW 
 	ENDIF
 	;まず欲望で基礎値を決める
-	SELECTCASE ABL:LOCAL:欲望
+	SELECTCASE ABL:LOCAL:欲望 + TALENT:LOCAL:ヤリマン
 		CASE 0 TO 2
 			欲求不満度 = 10
 		CASE 3 TO 5
@@ -698,7 +728,7 @@ FOR LOCAL,1,CHARANUM
 			欲求不満度 = (欲求不満度 - 100) / 2 + 100
 	ENDSELECT
 	SIF 自慰タイプ
-		欲求不満度 = 0
+		欲求不満度 /= 2
 	SIF TCVAR:LOCAL:今日会ったか
 		欲求不満度 /= 2
 	SIF TALENT:LOCAL:妊娠
@@ -708,7 +738,6 @@ FOR LOCAL,1,CHARANUM
 	;溜まってる度は0~1000の間に
 	CFLAG:LOCAL:溜まってる度 = LIMIT(CFLAG:LOCAL:溜まってる度 + 欲求不満度, 0, 1000)
 	DEBUGPRINTFORML %CALLNAME:LOCAL%の満足度：{満足度}　欲求不満上昇値：{欲求不満度}　溜まってる度：{CFLAG:LOCAL:溜まってる度}
-NEXT
 
 @DAILYEVENT
 ;デイリー最大数は イベント関連\デイリーイベント\DAILY_VARS.ERH で指定

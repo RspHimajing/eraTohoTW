@@ -761,7 +761,7 @@ ENDIF
 #FUNCTION
 #DIM CHECK_SCORE
 
-CHECK_SCORE = ABL:ARG:露出癖 - TALENT:ARG:羞恥心
+CHECK_SCORE = ABL:ARG:露出癖 - TALENT:ARG:羞恥心 + TALENT:ARG:ヤリマン
 
 SIF CHECK_SCORE < 3
 	RETURNF 1
@@ -2874,9 +2874,13 @@ MAXBASE:ARG:勃起 = 0
 ;ロリ
 ;-----------------------------------------------------------
 @SET_LOLI(ARG)
-TALENT:ARG:バストサイズ = MAX(TALENT:ARG:バストサイズ - 2, -2)
-TALENT:ARG:ヒップサイズ = MAX(TALENT:ARG:ヒップサイズ - 2, -2)
 TALENT:ARG:体型 = -2
+SELECTCASE ARG:1
+	CASE 0
+		TALENT:ARG:バストサイズ = MAX(TALENT:ARG:バストサイズ - 2, -2)
+	CASE 2
+		TALENT:ARG:バストサイズ = MIN(TALENT:ARG:バストサイズ + 2, 2)
+ENDSELECT
 
 ;-----------------------------------------------------------
 ;処女化
@@ -2922,32 +2926,36 @@ ABL:ARG:欲望 = CSVABL(ARG, GETNUM(ABL, "欲望"))
 ;経験豊富
 ;-----------------------------------------------------------
 @SET_WELL_EXP(ARG)
+LOCAL = (TALENT:ARG:ヤリマン > 1 ? TALENT:ARG:ヤリマン / 2 # 0)
 TALENT:ARG:処女 = 0
 SIF TALENT:ARG:性別嗜好 == 1
 	TALENT:ARG:性別嗜好 = 0
-EXP:ARG:Ｖ経験 = MAX(EXP:ARG:Ｖ経験, 50)
-ABL:ARG:Ｖ感覚 = MAX(ABL:ARG:Ｖ感覚, 2)
-ABL:ARG:腰 = MAX(ABL:ARG:腰, 2)
-EXP:ARG:Ｖ性交経験 = MAX(EXP:ARG:Ｖ経験, 50)
+EXP:ARG:Ｖ経験 = MAX(EXP:ARG:Ｖ経験, 50 * (1+LOCAL))
+ABL:ARG:Ｖ感覚 = MAX(ABL:ARG:Ｖ感覚, 2 + LOCAL)
+ABL:ARG:腰 = MAX(ABL:ARG:腰, 2 + LOCAL)
+EXP:ARG:Ｖ性交経験 = MAX(EXP:ARG:Ｖ経験, 50 * (1+LOCAL))
 EXP:ARG:Ｖ拡張経験 = MAX(EXP:ARG:Ｖ拡張経験, 3)
-EXP:ARG:精液経験 = MAX(EXP:ARG:精液経験, 10)
+EXP:ARG:精液経験 = MAX(EXP:ARG:精液経験, 10 * (1+LOCAL*4))
+EXP:ARG:キス経験 = MAX(EXP:ARG:キス経験, 50 * (1+LOCAL))
+EXP:ARG:精飲経験 = MAX(EXP:ARG:精飲経験, 3 * (1+LOCAL*4))
 
 ;-----------------------------------------------------------
 ;ヤリマン
 ;-----------------------------------------------------------
 @SET_YARIMAN(ARG)
-TALENT:ARG:処女 = 0
 SIF TALENT:ARG:性別嗜好 == 1
 	TALENT:ARG:性別嗜好 = 0
-EXP:ARG:Ｖ経験 = MAX(EXP:ARG:Ｖ経験, 100)
-ABL:ARG:Ｖ感覚 = MAX(ABL:ARG:Ｖ感覚, 3)
-ABL:ARG:腰 = MAX(ABL:ARG:腰, 3)
-ABL:ARG:欲望 = 3
-EXP:ARG:Ｖ性交経験 = MAX(EXP:ARG:Ｖ経験, 100)
-EXP:ARG:Ｖ拡張経験 = MAX(EXP:ARG:Ｖ拡張経験, 3)
-EXP:ARG:精液経験 = MAX(EXP:ARG:精液経験, 50)
-TALENT:ARG:ヤリマン = 1
-TALENT:ARG:貞操 = -1
+TALENT:ARG:ヤリマン = (ヤリマン範囲:0 == ヤリマン範囲:1 ? ヤリマン範囲:0 # MAX(RAND(ヤリマン範囲:0, ヤリマン範囲:1), RAND(ヤリマン範囲:0, ヤリマン範囲:1)))
+ABL:ARG:欲望 = MAX(ABL:ARG:欲望, TALENT:ARG:ヤリマン / 2 + 3)
+TALENT:ARG:貞操 = MAX(TALENT:ARG:貞操 - 1)
+ABL:ARG:精液中毒 = MAX(ABL:ARG:精液中毒, (TALENT:ARG:ヤリマン) * 2 / 3 + (TALENT:ARG:ヤリマン) / 2)
+IF TALENT:ARG:ヤリマン > 1
+	SIF ABL:ARG:精液中毒 > 2
+		TALENT:ARG:精愛味覚 = 1
+	SIF EXP:ARG:精飲経験 == 0
+		TALENT:ARG:精愛味覚 = -1
+	TALENT:ARG:即落ち = 1
+ENDIF
 
 ;/**************************************************************************************
 ;Game related functions
@@ -3117,7 +3125,9 @@ IF FLAG:交流来訪モード == 1 && CFLAG:ARG:好感度 <= 50
 	RETURNF 0
 ELSEIF FLAG:交流来訪モード == 2 && !TALENT:ARG:思慕 && !IS_LOVER(ARG) && !TALENT:ARG:恋人 && !TALENT:ARG:セフレ
 	RETURNF 0
-ELSEIF FLAG:交流来訪モード == 3
+ELSEIF FLAG:交流来訪モード == 3 && !TALENT:ARG:思慕 && !IS_LOVER(ARG) && !TALENT:ARG:恋人 && !TALENT:ARG:セフレ
+	RETURNF 0
+ELSEIF FLAG:交流来訪モード == 4
 	RETURNF 0
 ELSE
 	RETURNF 1

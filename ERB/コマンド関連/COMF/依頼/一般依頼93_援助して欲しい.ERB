@@ -1,0 +1,255 @@
+﻿;存否関数
+;F関数はTRYCALL系が使えないので通常関数で存否配列を作っちゃう
+@EXIST_一般依頼93
+#LOCALSIZE 1
+#LOCALSSIZE 1
+
+;特殊シチュ：クリスマス、処女、無知、バレンタイン、ホワイトデー、夏祭り、元日
+;デート券販売、お年玉、処女販売、お小遣い
+;オブジェクト本体
+;ここでARGで渡されるのはCLIENT_IDです
+@一般依頼93(ARG, O_DATA, V_NAME)
+#FUNCTION
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIMS O_DATA
+#DIMS V_NAME
+LOCAL = 10000 * (2 - !TALENT:ARG:処女) + (5000 * TALENT:ARG:貞操)
+SIF CFLAG:ARG:溜まってる度 >= 500
+	LOCAL = MAX(LOCAL - (CFLAG:ARG:溜まってる度/100)*1000, 5000)
+SIF TALENT:ARG:無知
+	LOCAL /= 10
+SIF TALENT:ARG:ヤリマン
+	LOCAL /= TALENT:ARG:ヤリマン * TALENT:ARG:ヤリマン
+;上から3桁目を切り捨て。100円未満はそのまま
+SIF LOCAL > 100
+	LOCAL = (LOCAL / POWER(10,(LOG10(LOCAL)-1))) * POWER(10, (LOG10(LOCAL)-1))
+SIF LOCAL < 0
+	LOCAL = 10
+SELECTCASE O_DATA
+CASE "依頼名"
+	IF FESTIVAL() == "元日"
+		CALLF MAKE_STR(V_NAME, @"\@ TALENT:ARG:無知 ? お年玉ちょーだい！# お年賀くれたらいいことしてあげる\@")
+	ELSEIF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, @"お小遣いちょーだい！")
+	ELSEIF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"ホワイトデーのお返しはデートで。費用は%CALLNAME:MASTER%持ちで")
+	ELSEIF TALENT:ARG:処女
+		CALLF MAKE_STR(V_NAME, @"処女\@ LOCAL < 5001? 格安販売中！# を売ってでもお金が欲しい\@")
+	ELSEIF FESTIVAL() != ""
+		CALLF MAKE_STR(V_NAME, @"一日彼女、貸出中")
+	ELSE
+		CALLF MAKE_STR(V_NAME, @"援交希望\\{LOCAL}ホ別")
+	ENDIF
+CASE "依頼内容表示"
+	IF FESTIVAL() == "元日"
+		CALLF MAKE_STR(V_NAME, @"\@ TALENT:ARG:無知 ? お年玉# お年賀\@として\\{LOCAL}渡す")
+	ELSEIF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, @"お小遣い\\{LOCAL}あげる")
+	ELSEIF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"デート費用\\{LOCAL}先払いでエスコートする")
+	ELSEIF TALENT:ARG:処女
+		CALLF MAKE_STR(V_NAME, @"\\{LOCAL}で処女を買い\@ LOCAL < 5001? 叩く# 上げる\@")
+	ELSEIF FESTIVAL() != ""
+		CALLF MAKE_STR(V_NAME, @"\\{LOCAL}で%CALLNAME:ARG%をレンタルする")
+	ELSE
+		CALLF MAKE_STR(V_NAME, @"\\{LOCAL}援助する")
+	ENDIF
+CASE "依頼報酬表示"
+	IF FESTIVAL() == "元日"
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%と正月デートできる")
+	ELSEIF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%をなすがままにできる")
+	ELSEIF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%をエスコートできる")
+	ELSEIF TALENT:ARG:処女
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の処女を頂く")
+	ELSEIF FESTIVAL() != ""
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%と%FESTIVAL()%デートできる")
+	ELSE
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%とデートできる")
+	ENDIF
+CASE "依頼実行コマンド名"
+	IF FESTIVAL() == "元日"
+		CALLF MAKE_STR(V_NAME, @"\@ TALENT:ARG:無知 ? お年玉# お年賀\@をあげる")
+	ELSEIF TALENT:ARG:無知
+		CALLF MAKE_STR(V_NAME, @"お小遣いをあげる")
+	ELSEIF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"デート費用を払う")
+	ELSEIF TALENT:ARG:処女
+		CALLF MAKE_STR(V_NAME, @"処女を買い\@ LOCAL < 5001? 叩く# 上げる\@")
+	ELSEIF FESTIVAL() != ""
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%をレンタルする")
+	ELSE
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%に援助する")
+	ENDIF
+CASE "依頼内容"
+	CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(0, "作業"))
+CASE "依頼サブ"
+	CALLF MAKE_INT(V_NAME, LOCAL)
+	ENJO:ARG:1 = LOCAL
+CASE "依頼期限"
+;発生時ではなく受託時に確定します
+CASE "依頼発生率"
+	;プライドが高かったり恥じらいを持ってるキャラは言い出しづらいだろうから確率低下
+	IF (TALENT:ARG:プライド == 1 || TALENT:ARG:羞恥心 == 1 || TALENT:ARG:貞操 == 1) && TALENT:ARG:ヤリマン < 6
+		CALLF MAKE_INT(V_NAME, 9)
+	;初期設定でヤリマン幻想郷にした場合は依頼発生頻度高すぎると阿鼻叫喚になりそうだからヤリマンの場合は確率低下
+	ELSEIF TALENT:ARG:ヤリマン
+		CALLF MAKE_INT(V_NAME, 10 - TALENT:ARG:ヤリマン/2)
+	;お祭りの日も低下
+	ELSEIF FESTIVAL() != ""
+		CALLF MAKE_INT(V_NAME, 10)
+	;それ以外は発生条件が厳しめなので基本の発生率はとりあえず高めに
+	ELSE
+		CALLF MAKE_INT(V_NAME, 15)
+	ENDIF
+CASE "依頼発生条件"
+;溜まってる度350以上orヤリマンorお祭り
+	SIF FESTIVAL() != "" || CFLAG:ARG:溜まってる度 > 500 - (TALENT:ARG:ヤリマン * 50)
+		CALLF MAKE_INT(V_NAME, 1)
+CASE "依頼受託可能条件"
+;デート中ではなく、依頼者が仕事ではない
+;	SIF !CFLAG:MASTER:同行 && CHARA_HOLIDAY(ARG)
+	SIF (!FLAG:デート相手 || TALENT:(FLAG:デート相手):思慕 == 2) && CHARA_HOLIDAY(ARG)
+		CALLF MAKE_INT(V_NAME, 1)
+CASE "依頼実行可能条件"
+;デート中ではなく、依頼者が仕事中ではなく、お金が足りている
+;	SIF !CFLAG:MASTER:同行 && CHARA_HOLIDAY(ARG) && MONEY > ENJO:ARG:1
+	SIF (!FLAG:デート相手 || TALENT:(FLAG:デート相手):思慕 == 2) && CHARA_HOLIDAY(ARG) && MONEY > ENJO:ARG:1
+		CALLF MAKE_INT(V_NAME, 1)
+;成功/失敗処理はCARRYOUTで直接書く
+;SOURCEやITEM入手、消費が煩雑になるので
+CASE "依頼消滅条件"
+;依頼以外の要因で溜まってる度が解消された場合消えるべきなのかもしれないけど文法とかよくわかんないので雑にスルー
+	SIF RAND:100 < 30
+		CALLF MAKE_INT(V_NAME, 1)
+CASE "依頼人連れ出し可能"
+	CALLF MAKE_INT(V_NAME, 1)
+ENDSELECT
+
+
+
+@IRAI_一般93(CHARA, IRAI_ID, SCENE)
+#DIM  CHARA
+#DIM  IRAI_ID
+#DIMS SCENE
+#DIM  CLIENT_ID
+#DIM  CHK_SLOT
+CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
+CHK_SLOT  = SEARCH_IRAI_SLOT(IRAI_ID)
+SELECTCASE SCENE
+CASE "依頼条件表示"
+;何か専用の表示情報を設けたい時用
+;受託済みの依頼表示で使用されます
+;
+;PRINT系だけでSOURCEとかは入れちゃダメ、WAITも無しで
+;ここ以外の表示項目は
+;PRINTFORML 　　　　　：
+;となっているのでスペースを揃えたほうが見栄えが良いです
+
+CASE "依頼実行時"
+;このCASEに限り、RESULTが意味を持ちます
+;依頼実行時のRESULTにはIRAI_CONST_RESULT()を使用してください
+;可能な引数は"キャンセル", "実行して成功", "実行して失敗", "実行して未解決"です
+;独自処理を仕込みたい時は"実行して未解決"で先延ばしするなりしてください
+;
+;"依頼実行時"に限っていえば、CHARAはTARGETと同一であり、必ずしもCLIENT_IDと一致するとは限りません
+;個々のケースで確認する必要があります
+;この依頼は「作業」扱いであり、CLIENTがTARGETになっている時のみ実行できます
+;
+;
+	LOCAL = CFLAG:好感度 / 100 + (ABL:MASTER:話術技能 - ABL:話術技能)*10 + (TALENT:ヤリマン - 1) * 10
+	PRINTFORML %CALLNAME:TARGET%の要求する金額\\{ENJO:1}は手持ちにある…渡そうか
+	CALL ASK_M("やめておく", 1, "渡す", 1, @"値切る(成功率{LOCAL}％)", LOCAL > 0 && IRAI_SUB:CHK_SLOT == ENJO:1)
+	SELECTCASE RESULT
+	CASE 0
+		RETURN IRAI_CONST_RESULT("キャンセル")
+	CASE 1
+		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%に\\{ENJO:1}を渡\@ TALENT:無知? し、かわりに今日は一日言うことを聞くように言い含め# すと、%CALLNAME:TARGET%は嬉しそうに腕を組んでき\@た
+		ENJO:0 = 1
+		MONEY -= ENJO:1
+		ENJO:2 = (ENJO:1 + CFLAG:溜まってる度) * POWER(10,TALENT:無知) / 2
+		SIF TALENT:ヤリマン
+			ENJO:2 *= TALENT:ヤリマン * TALENT:ヤリマン
+		ENJO:3 = TALENT:思慕 + TALENT:セフレ*10 + TALENT:恋慕*100 + TALENT:愛欲*1000 + TALENT:恋人*10000
+		CFLAG:好感度 += ENJO:2
+		TALENT:思慕 = 2
+		TALENT:セフレ = MAX(TALENT:セフレ, 1)
+;		TALENT:愛欲 = MAX(TALENT:愛欲, 1)
+		DEBUGPRINTFORML ENJO:0={ENJO:0}/ENJO:1={ENJO:1}/ENJO:2={ENJO:2}/ENJO:3={ENJO:3}
+		PRINTFORML 早速、%CALLNAME:TARGET%の\@ TALENT:処女? 処女をいただき# 肢体を味わい\@ますか？
+		CALL ASK_YN("当然","後の楽しみにとっておく")
+		SIF !RESULT
+			CALL IRAI_性行為15(TARGET, "援交")
+		RETURN IRAI_CONST_RESULT("実行して成功")
+	CASE 2
+		PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%相手に値切り交渉を行った……
+		TIME += 10
+		IF RAND:100 < LOCAL
+			PRINTFORML %CALLNAME:TARGET%は\@ TALENT:ヤリマン > 2? 嬉々として# 渋々\@応じてくれた
+			ENJO:1 = MAX((TALENT:ヤリマン > 2 ? ENJO:1 / 10 # ENJO:1 * 8 / 10), 1)
+			PRINTFORMW \\{ENJO:1}まで下げてもらった！
+			RETURN IRAI_CONST_RESULT("実行して未解決")
+		ELSEIF RAND:50 < LOCAL
+			ENJO:1 = (TALENT:ヤリマン > 2 ? ENJO:1 + 10# ENJO:1 * 15 / 10)
+			SIF LOG10(ENJO:1) > 1 && TALENT:ヤリマン < 3
+				ENJO:1 = (ENJO:1 / 10*(LOG(ENJO:1)-1)) * 10 * (LOG(ENJO:1)-1)
+			PRINTFORML %CALLNAME:TARGET%は逆に\\{ENJO:1}に値上げしてきた！
+			RETURN IRAI_CONST_RESULT("実行して未解決")
+		ELSE
+			PRINTFORMW %CALLNAME:TARGET%はもう頼まない、と拗ねてしまった……
+			RETURN IRAI_CONST_RESULT("実行して失敗")
+		ENDIF
+	ENDSELECT
+	RETURN IRAI_CONST_RESULT("実行して未解決")
+
+CASE "依頼成功時"
+	IF GET_MAPID(CFLAG:MASTER:現在位置) != MAIN_MAP
+		CFLAG:MASTER:同行 = 360
+		CFLAG:CHARA:同行 = 360
+		CFLAG:CHARA:デート中 = CFLAG:MASTER:現在位置 / 100
+		FLAG:デート相手 = CHARA
+		CFLAG:CHARA:来訪時間 = 0
+		CFLAG:CHARA:帰宅時間 += 360
+		CFLAG:CHARA:眠気覚まし = 360
+	;メインマップ時は最大三時間まで
+	ELSE
+		CFLAG:MASTER:同行 = 360
+		CFLAG:CHARA:同行 = 360
+	ENDIF
+;成功報告時の報酬など
+	TALENT:CLIENT_ID:機嫌 = LIMIT(TALENT:CLIENT_ID:機嫌 + 1, -1, 1)
+	CALL CHANGE_CFLAG(2, CLIENT_ID, 30)
+	CALL CHANGE_CFLAG(4, CLIENT_ID, 5)
+
+CASE "依頼失敗時"
+;失敗報告時の処理
+	TALENT:CLIENT_ID:機嫌 = LIMIT(TALENT:CLIENT_ID:機嫌 - 1, -1, 1)
+	CALL CHANGE_CFLAG(2, CLIENT_ID, -10)
+	CALL CHANGE_CFLAG(4, CLIENT_ID, -5)
+	CALL CHANGE_CFLAG(340, CLIENT_ID, 100)
+ENDSELECT
+
+@援交前チェック(ARG,ARGS)
+#FUNCTION
+#LOCALSIZE 1
+SIF !INRANGE(ARG, 0, CHARANUM - 1)
+	RETURNF 0
+SIF !ENJO:ARG:0
+	RETURNF TALENT:ARG:ARGS
+SELECTCASE ARGS
+	CASE "思慕"
+		LOCAL = 0
+	CASE "セフレ"
+		LOCAL = 1
+	CASE "恋慕"
+		LOCAL = 2
+	CASE "愛欲"
+		LOCAL = 3
+	CASE "恋人"
+		LOCAL = 4
+	CASE "生解禁"
+		LOCAL = 5
+ENDSELECT
+RETURNF ENJO:ARG:3/POWER(10, LOCAL)%10

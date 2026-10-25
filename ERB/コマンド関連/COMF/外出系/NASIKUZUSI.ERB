@@ -89,6 +89,8 @@ ELSEIF RESULT == 1
 		なし崩し必要値 -= 50
 	SIF TALENT:ARG:度胸 < 0
 		なし崩し必要値 -= 200
+	SIF ENJO:ARG:0
+		なし崩し必要値 -= ENJO:ARG:2 / 50
 	CALL SHOW_LOVEPOWER(CFLAG:ARG:合意判定,50)
 	CALL SHOW_REASONWALL(なし崩し必要値 ,50)
 	;失敗
@@ -122,7 +124,7 @@ ELSEIF RESULT == 1
 				PRINTFORML 服を脱ぎながら、それでも肝心な部分は手で隠している
 			ENDIF
 			PRINTFORML そんな、%CALLNAME:ARG%に、続きを促す%CALLNAME:MASTER%
-			PRINTFORMW 小さくため息をついた%CALLNAME:ARG%がゆっくりと、手を動かし始めた
+			PRINTFORMW \@ ENJO:ARG:0? 今日は\\{ENJO:ARG:1}貰ったから仕方ないか、とつぶやくと# 小さくため息をついた\@%CALLNAME:ARG%がゆっくりと、手を動かし始めた
 
 			PRINTFORML ぬちくちと音をたてて\@ !LOCAL:2 ? 膣口 # 菊座 \@へと埋まる中指
 			;デカパイ
@@ -200,6 +202,8 @@ ELSEIF RESULT == 2
 		なし崩し必要値 -= 50
 	SIF TALENT:ARG:度胸 < 0
 		なし崩し必要値 -= 200
+	SIF ENJO:ARG:0
+		なし崩し必要値 -= ENJO:ARG:2 / 50
 	CALL SHOW_LOVEPOWER(CFLAG:ARG:合意判定,50)
 	CALL SHOW_REASONWALL(なし崩し必要値 ,50)
 	$ GOOUT
@@ -371,15 +375,16 @@ IF RESULT == 2
 		DATAFORM 荒々しく
 		DATAFORM ねっとりと
 	ENDDATA
-	日記記述 '= @"%CALLNAME:ARG%のオナニー現場に出くわして、"
+	日記記述 '= @"%CALLNAME:ARG%のオナニー現場に出くわして、そこからなし崩しで"
 	IF TALENT:ARG:処女 && !本番はどっちか
 		PRINTFORM 純潔を奪い、
-		日記記述 += "そこからなし崩しで処女を奪った"
+		日記記述 += "処女を奪い"
 	ELSE
 		PRINTFORM {回数}度%TEXTR("犯し/交わり/貫き")%、
-		日記記述 += @"そこからなし崩しで\@本番はどっちか ? アナルで# 膣\@{回数}発した"
+		日記記述 += @"%TEXTR("セックスして/性交して/交尾して/交わり/男女の営みを行い/肢体を貪り/肉体を求め合い")%"
 	ENDIF
 	PRINTFORMW \@本番はどっちか ? アナル# 膣\@に{注入量}の精液を注ぎ込んだ……
+	日記記述 += @"\@本番はどっちか ? アナルで# 膣内に\@{回数}回%TEXTR("射精した/精液を注ぎ込んだ/獣欲を解き放った/生で中出しした/")%。ラッキー。"
 
 	;以上デフォルト地の文
 ;口上側で処理した場合も日記記述に文章を挿入できるように
@@ -409,6 +414,16 @@ IF !CFLAG:ARG:アナル処女喪失記念日 && 本番はどっちか
 	PRINTFORMW 【アナル処女喪失】
 	CALL SET_HISTORY_LOST_A(ARG, MASTER, "ペニス", "自室", "流されるままに")
 ENDIF
+
+;童貞喪失記述がなかったので追加
+IF !TALENT:MASTER:非童貞
+	SETCOLOR 247,171,166
+	PRINTFORMW 【童貞喪失(%CALLNAME:MASTER%)】
+	SETBIT TALENT:MASTER:非童貞, 0
+	LOCALS = \@ 本番はどっちか ? %TEXTR("アヌス/アナル/尻穴/菊門/アスホール/不浄の穴")%# \@
+	CALL SET_HISTORY_LOST_DT(MASTER, ARG, LOCALS, @"%CALLNAME:ARG%の自室", "オナニー現場を目撃してなし崩しで")
+ENDIF
+
 SETCOLOR C_YELLOW
 FOR LOCAL,0,58
 	IF 経験増加数:LOCAL
@@ -524,7 +539,7 @@ IF TALENT:ARG:恋慕 && CFLAG:MASTER:デート中 != MAIN_MAP
 				経験増加数:1 += 2 * MIN(ABL:ARG:親密,15)
 			ENDIF
 			経験増加数:41 =  MIN(ABL:ARG:親密,15) * 2
-			注入量 = MIN(注入量, BASE:MASTER:精力)
+			注入量 = 注入量補正(注入量, MASTER)
 			CALL JUEL_UP_SPECIAL(ARG,"欲情","欲望",15)
 			IF !本番はどっちか
 				CALL ADD_SAMEN_V(ARG, 注入量)
@@ -540,14 +555,14 @@ IF TALENT:ARG:恋慕 && CFLAG:MASTER:デート中 != MAIN_MAP
 				ENDIF
 			NEXT
 			CALL ADD_EXP_LESNIAN(ABL:ARG:親密 * 2,ARG, "PRINT")
-			好感度上昇量 = ABL:ARG:親密 * 10
+			好感度上昇量 = MAX(ABL:ARG:親密, TALENT:ARG:ヤリマン, (本番はどっちか? ABL:ARG:Ａ感覚# ABL:ARG:Ｖ感覚), 1) * 10
 			EXP:MASTER:清掃経験 ++
 			EXP:MASTER:料理経験 ++
 			TIME += 720 - NEMUKE()
 		ELSE
 			PRINTFORML 眠くなってきたので、そのまま%CALLNAME:ARG%と一緒に寝た
 			CALL ADD_EXP_LESNIAN(ABL:ARG:親密,ARG, "PRINT")
-			好感度上昇量 = ABL:ARG:親密 * 5
+			好感度上昇量 = MAX(ABL:ARG:親密, TALENT:ARG:ヤリマン, 1) * 5
 			日記記述 += "<br>そのまま彼女の部屋に泊まって一緒に寝た"
 		ENDIF
 		CALL CHANGE_CFLAG(2,ARG,好感度上昇量)

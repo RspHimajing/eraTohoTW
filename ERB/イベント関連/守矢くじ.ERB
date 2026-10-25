@@ -8,7 +8,7 @@
 ;特賞の薬がどちらなのかはFLAG:999の第４ビットで判定（判定後INVERTBITでフラグを入れ替える）
 ;ユーザー変数がセーブ出来ないのでSAVESTRを一つ拝借してそこに結果を文字列で残しておく
 ;(16/07/02)仕様変更によりユーザー変数のセーブが可能になったのでSAVESTRの利用を停止
-@FOTUNE_MORIYA
+@FOTUNE_MORIYA(ARG)
 #DIM RANK_FORTUNE
 #DIM お相手
 #DIM SKIP_FLAG
@@ -106,7 +106,7 @@ ARRAYSHIFT MORIYA_BOX, -1, -1
 ;FOR LOCAL:0, 1, 300
 ;	SAVESTR:9 = %SAVESTR:9%,{MORIYA_BOX:(LOCAL:0)}
 ;NEXT
-PRINTDATAW
+STRDATA LOCALS
 	DATAFORM 「さて、結果は…」
 	DATAFORM 「むむ、これは……」
 	DATAFORM 「あー…あー？あー、あー！」
@@ -120,7 +120,12 @@ PRINTDATAW
 	DATAFORM 「こんなんでましたけど～」
 	DATAFORM 「……？……！………！？」
 ENDDATA
-PRINTW 
+IF ARG > 1
+	PRINTFORML %LOCALS%
+ELSE
+	PRINTFORMW %LOCALS%
+ENDIF
+
 ;結果処理。地の文まで書き込んでいます
 SELECTCASE RANK_FORTUNE
 ;特賞：奇数回目であれば体力、偶数回であれば気力が上がる丸薬（最大値＋50）
@@ -231,10 +236,10 @@ CASE 4
 	PRINTL 「４等の景品は幻想郷呑み比べセットです」
 	PRINTL 「神奈子様秘蔵の甘酒にどぶろくと清酒、そして鬼殺しをご用意させていただきました」
 	PRINTW 「ゆっくりのみくらべてね！」
-	ITEM:甘酒 = MIN(ITEM:甘酒 + 1, 99)
-	ITEM:どぶろく = MIN(ITEM:どぶろく + 1, 99)
-	ITEM:清酒 = MIN(ITEM:清酒 + 1, 99)
-	ITEM:鬼殺し = MIN(ITEM:鬼殺し + 1, 99)
+	ITEM:甘酒 = MIN(ITEM:甘酒 + 1, 999)
+	ITEM:どぶろく = MIN(ITEM:どぶろく + 1, 999)
+	ITEM:清酒 = MIN(ITEM:清酒 + 1, 999)
+	ITEM:鬼殺し = MIN(ITEM:鬼殺し + 1, 999)
 	PRINTW 「あ、持ちきれなかったぶんは神奈子様に返さないといけないので置いていってくださいね」
 
 ;５等：健康に興味ないあなたに、元気ハツラツぅ～？セット
@@ -245,12 +250,12 @@ CASE 5
 	PRINTL 中身は精力剤、ギンギンＺ、ポーション、ウコンドリンク5本
 	PRINTL 青汁顆粒10杯分（守矢のおいしい水2Lボトル付き）、スポーツドリンク10本だった
 	PRINTW 持って歩くだけで疲れるんですけど……
-	ITEM:精力剤 = MIN(ITEM:精力剤 + 1, 99)
-	ITEM:ギンギンＺ = MIN(ITEM:ギンギンＺ + 1, 99)
-	ITEM:ポーション = MIN(ITEM:ポーション + 1, 99)
-	ITEM:ウコンドリンク = MIN(ITEM:ウコンドリンク + 5, 99)
-	ITEM:青汁 = MIN(ITEM:青汁 + 10, 99)
-	ITEM:スポーツドリンク = MIN(ITEM:スポーツドリンク + 10, 99)
+	ITEM:精力剤 = MIN(ITEM:精力剤 + 1, 999)
+	ITEM:ギンギンＺ = MIN(ITEM:ギンギンＺ + 1, 999)
+	ITEM:ポーション = MIN(ITEM:ポーション + 1, 999)
+	ITEM:ウコンドリンク = MIN(ITEM:ウコンドリンク + 5, 999)
+	ITEM:青汁 = MIN(ITEM:青汁 + 10, 999)
+	ITEM:スポーツドリンク = MIN(ITEM:スポーツドリンク + 10, 999)
 	PRINTW 「あ、持ちきれなかったぶんは守矢神社への寄贈扱いで返却していただきます」
 
 ;６等：これであの子とイイ仲に！？恋のハプニングセット
@@ -258,11 +263,11 @@ CASE 6
 	PRINTL 「６等になります」
 	PRINTL 「景品は…恋のハプニングセット、だそうです」
 	PRINTW 顔を赤らめながら賞品を出してきた。
-	ITEM:ローション = MIN(ITEM:ローション + 1, 99)
-	ITEM:媚薬 = MIN(ITEM:媚薬 + 1, 99)
-	ITEM:惚れ薬 = MIN(ITEM:惚れ薬 + 1, 99)
-	ITEM:コンドーム = MIN(ITEM:コンドーム + 1, 99)
-	ITEM:ピル = MIN(ITEM:ピル + 1, 99)
+	ITEM:ローション = MIN(ITEM:ローション + 1, 999)
+	ITEM:媚薬 = MIN(ITEM:媚薬 + 1, 999)
+	ITEM:惚れ薬 = MIN(ITEM:惚れ薬 + 1, 999)
+	ITEM:コンドーム = MIN(ITEM:コンドーム + 1, 999)
+	ITEM:ピル = MIN(ITEM:ピル + 1, 999)
 
 ;７等：実りの喜びをあなたに、野菜の苗セット（野菜ができるとは言っていない）
 CASE 7
@@ -272,7 +277,7 @@ CASE 7
 	PRINTW 「なお、我が守矢神社では豊作祈願及び奉納の受付も行っております」
 	FOR LOCAL, 0, 1000
 		SIF STRCOUNT(ITEMNAME:LOCAL, "の苗")
-			ITEM:LOCAL = MIN(ITEM:LOCAL + 1, 99)
+			ITEM:LOCAL = MIN(ITEM:LOCAL + 1, 999)
 	NEXT
 	PRINTW 「あ、持ちきれなかったぶんは守矢神社への寄贈扱いで返してくださいね」
 
@@ -282,7 +287,7 @@ CASE 8
 	PRINTL 「一つ食べるとやめられない止められない、義理チョコの代名詞のエントリーだ！」
 	PRINTL 「というわけでこちらをどうぞ」
 	PRINTW そう言いながら渡されたのはチョコ菓子の箱だった
-	ITEM:ブラックサンダー = MIN(ITEM:ブラックサンダー + 20, 99)
+	ITEM:ブラックサンダー = MIN(ITEM:ブラックサンダー + 20, 999)
 
 ;残念…９等：たわし、10個集めると金のたわしと交換です！
 CASE 9
@@ -310,24 +315,30 @@ CASE 9
 	ENDIF
 ;スカ：守矢の守札（はずれくじ）、5枚でもう一回引けるドン
 CASE 10
-	PRINTW にこやかな笑顔でくじをあなたに渡してきた
-	PRINTW ……
-	PRINTW …
-	PRINTL ┌─────────────┐
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　　守矢の守札　　　　　　｜
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　　五枚揃えると　　　　　｜
-	PRINTL ｜　　　くじを一回引けます　｜
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　ご利益は保証しかねます　｜
-	PRINTL ｜　　　　　　　　　　　　　｜
-	PRINTL ｜　　　　　　　　守矢神社　｜
-	PRINTL └─────────────┘
-	PRINTW 遠回しに言ってはずれだよね、スカじゃないのこれ？
+	IF ARG > 1
+		PRINTL にこやかな笑顔でくじをあなたに渡してきた
+		PRINTL ……
+		PRINTL …
+		PRINTL 遠回しに言ってはずれだよね、スカじゃないのこれ？
+	ELSE
+		PRINTW にこやかな笑顔でくじをあなたに渡してきた
+		PRINTW ……
+		PRINTW …
+		PRINTL ┌─────────────┐
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　　守矢の守札　　　　　　｜
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　　五枚揃えると　　　　　｜
+		PRINTL ｜　　　くじを一回引けます　｜
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　ご利益は保証しかねます　｜
+		PRINTL ｜　　　　　　　　　　　　　｜
+		PRINTL ｜　　　　　　　　守矢神社　｜
+		PRINTL └─────────────┘
+		PRINTW 遠回しに言ってはずれだよね、スカじゃないのこれ？
+	ENDIF
 	PRINTFORMW 「次はきっといいのが引けますよ、がんばれ%UNICODE(0x2665)%がんばれ%UNICODE(0x2665)%」
 	ITEM:守矢の守札 ++
-
 CASEELSE
 	PRINTFORML 「あれ、おかしいですね」
 	PRINTFORML くじの中身を見て首を傾げている

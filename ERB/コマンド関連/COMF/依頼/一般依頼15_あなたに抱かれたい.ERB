@@ -16,6 +16,8 @@ SELECTCASE O_DATA
 CASE "依頼名"
 	IF TALENT:ARG:無知
 		CALLF MAKE_STR(V_NAME, @"%TEXTR("胸がドキドキするの/お股がじんじんするの")%")
+	ELSEIF TALENT:ARG:恋人
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に構って欲しい")
 	ELSEIF TALENT:ARG:マゾ
 		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に%TEXTR("犯されたい/滅茶苦茶にされたい")%")
 	ELSE
@@ -24,6 +26,8 @@ CASE "依頼名"
 CASE "依頼内容表示"
 	IF TALENT:ARG:無知
 		CALLF MAKE_STR(V_NAME, "なんとかして")
+	ELSEIF TALENT:ARG:恋人
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の相手をする")
 	ELSEIF TALENT:ARG:マゾ
 		CALLF MAKE_STR(V_NAME, "望みどおり虐めてやる")
 	ELSE
@@ -32,6 +36,8 @@ CASE "依頼内容表示"
 CASE "依頼報酬表示"
 	IF TALENT:ARG:無知
 		CALLF MAKE_STR(V_NAME, "お小遣い")
+	ELSEIF TALENT:ARG:恋人
+		CALLF MAKE_STR(V_NAME, "\\40000(ホ別)")
 	ELSE
 	;性技術を売ると考えたら技巧*5000円とかのがいいのかも？
 		CALLF MAKE_STR(V_NAME, @"%金額表示(20000)%(ホ別)")
@@ -55,7 +61,7 @@ CASE "依頼発生率"
 	;初期設定でヤリマン幻想郷にした場合は依頼発生頻度高すぎると阿鼻叫喚になりそうだからヤリマンの場合は確率低下
 	;かわりに溜まってる度に関わらず発生するようにしてバランスが取れるといいなぁ
 	IF TALENT:ARG:ヤリマン
-		CALLF MAKE_INT(V_NAME, 4)
+		CALLF MAKE_INT(V_NAME, 4 * TALENT:ARG:ヤリマン)
 	ELSEIF TALENT:ARG:プライド == 1 || TALENT:ARG:羞恥心 == 1
 		;プライドが高かったり恥じらいを持ってるキャラは言い出しづらいだろうから確率低下
 		;CALLF MAKE_INT(V_NAME, 9)
@@ -70,7 +76,7 @@ CASE "依頼発生条件"
 ;セフレor愛欲かつ溜まってる度500以上 or ヤリマン
 	;debug
 	;SIF TALENT:ARG:処女
-	SIF (TALENT:ARG:セフレ && CFLAG:ARG:溜まってる度 > 500) || (TALENT:ARG:愛欲 && CFLAG:ARG:溜まってる度 > 500) || TALENT:ARG:ヤリマン
+	SIF ((TALENT:ARG:セフレ || TALENT:ARG:愛欲) && CFLAG:TARGET:溜まってる度 > 500) || (TALENT:ARG:恋人 && CFLAG:TARGET:溜まってる度 > 700) || TALENT:ARG:ヤリマン
 		CALLF MAKE_INT(V_NAME, 1)
 CASE "依頼受託可能条件"
 	CALLF MAKE_INT(V_NAME, 1)
@@ -122,6 +128,51 @@ CASE "依頼実行時"
 ;この依頼は「作業」扱いであり、CLIENTがTARGETになっている時のみ実行できます
 ;
 ;
+	IF TALENT:CLIENT_ID:無知
+		ENJO:MASTER:1 = 2000
+	ELSEIF TALENT:CLIENT_ID:恋人
+		ENJO:MASTER:1 = 40000
+	ELSE
+		ENJO:MASTER:1 = 20000
+	ENDIF
+	CALL IRAI_性行為15(CLIENT_ID, "逆援交")
+	ENJO:MASTER:1 = 0
+
+	RETURN IRAI_CONST_RESULT("実行して成功")
+
+
+CASE "依頼成功時"
+;成功報告時の報酬など
+	TALENT:CLIENT_ID:機嫌 = LIMIT(TALENT:CLIENT_ID:機嫌 + 1, -1, 1)
+	CALL CHANGE_CFLAG(2, CLIENT_ID, 30)
+	CALL CHANGE_CFLAG(4, CLIENT_ID, 5)
+	IF TALENT:CLIENT_ID:無知
+		CALL GET_MONEY_YEN(2000, 2)
+	ELSEIF TALENT:CLIENT_ID:恋人
+		CALL GET_MONEY_YEN(40000, 2)
+	ELSE
+		CALL GET_MONEY_YEN(20000, 2)
+	ENDIF
+CASE "依頼失敗時"
+;失敗報告時の処理
+	CALL CHANGE_CFLAG(2, CLIENT_ID, -10)
+	CALL CHANGE_CFLAG(4, CLIENT_ID, -5)
+	CALL CHANGE_CFLAG(340, CLIENT_ID, 100)
+ENDSELECT
+
+@IRAI_性行為15(CLIENT_ID, パターン)
+#DIM CLIENT_ID
+#DIMS パターン
+#DIM 場所
+;1=対象の自室 2=連れ込み宿・ラブホ 3=紫派生専用 4=その他
+#DIM 注入量
+#DIMS 日記記述
+#DIM ペニキスフラグ = 0
+
+#DIM 好感度上昇量
+#DIM 回数
+#DIMS PLACE
+VARSET LOCAL
 ;以下デフォルト地の文
 
 IF TALENT:CLIENT_ID:無知
@@ -136,8 +187,17 @@ ELSE
 ENDIF
 
 	;場所分岐
+	;自室ならそのままスタート
+	IF CFLAG:MASTER:現在位置 == CFLAG:CLIENT_ID:初期位置
+		PRINTFORMW %CALLNAME:CLIENT_ID%の寝床へ押し倒した
+			IF TALENT:CLIENT_ID:プライド == 1
+				PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+				PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
+			ELSE
+			ENDIF
+		場所 = 1
 	;そのキャラの自室があるMAPの場合33%で自室に連れ込む
-	IF GET_MAPID(CFLAG:MASTER:現在位置) == GET_MAPID(GET_CHARAHOME(CLIENT_ID)) && RAND:3 == 0
+	ELSEIF GET_MAPID(CFLAG:MASTER:現在位置) == GET_MAPID(GET_CHARAHOME(CLIENT_ID)) && RAND:3 == 0
 		PRINTFORMW %CALLNAME:CLIENT_ID%の自室にしけ込んだ
 			IF TALENT:CLIENT_ID:プライド == 1
 				PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
@@ -153,7 +213,7 @@ ENDIF
 		PRINTFORML 
 		PRINTFORML 
 		PRINTFORMW ………………
-		SELECTCASE RAND:5
+			SELECTCASE RAND:6
 			CASE 0
 				PRINTFORML 
 				PRINTFORML スキマを出ると、幻想郷よりもどこか煙たい空気と夜の街独特の喧騒が%CALLNAME:MASTER%を迎えた
@@ -180,6 +240,7 @@ ENDIF
 				PRINTFORML 
 				PRINTFORML 二回戦のおねだりに早くも肉棒に活力を漲らせた%CALLNAME:MASTER%はシャワーを止めると、
 				PRINTFORMW 水も滴る%CALLNAME:CLIENT_ID%を横抱きに抱いてベッドへと向かうのだった
+				LOCALS = 外の世界のラブホテル
 			CASE 1
 				PRINTFORML 
 				PRINTFORML スキマを出ると、独特の硫黄臭とともに、湿気と熱気のこもった空気が%CALLNAME:MASTER%の肺を満たした
@@ -198,6 +259,7 @@ ENDIF
 				PRINTFORML 
 				PRINTFORML やがて限界を迎えた%CALLNAME:MASTER%がどこに出してほしいかと問うと、熱と快楽に蕩かされきった%CALLNAME:CLIENT_ID%は
 				PRINTFORMW 快感に喘ぐばかりで、答えられないまま%CALLNAME:MASTER%の精を膣の奥に受け入れた
+				LOCALS = 外の世界の秘湯
 			CASE 2
 				PRINTFORML 
 				PRINTFORML スキマを出ると、燦燦と照りつける太陽と心地よい潮風が%CALLNAME:MASTER%を迎えた
@@ -222,6 +284,7 @@ ENDIF
 				PRINTFORML 
 				PRINTFORML %CALLNAME:MASTER%が男根をずぱんっと根元まで埋め、望み通りに子宮の中までたっぷりとマーキングしてやると、
 				PRINTFORMW 快楽に咽ぶこの美しい雌はひときわ甘い鳴き声をあげて絶頂に身を震わせた
+				LOCALS = とある無人島
 			CASE 3
 				PRINTFORML 
 				PRINTFORML スキマを出ると、幻想郷よりもどこか煙たい空気と夜の街独特の喧騒が%CALLNAME:MASTER%を迎えた
@@ -244,9 +307,11 @@ ENDIF
 				PRINTFORML 
 				PRINTFORML ねろ…ぬろ…と慈愛を込めた丁寧なお掃除フェラに%CALLNAME:MASTER%の肉槍は見る間に硬さを取り戻し、
 				PRINTFORMW 路地裏には再び蕩けた女の甘い鳴き声が響き渡るのだった
+				LOCALS = 外の世界の路地裏
 			;ここまで書いといてなんだけどいまいちピンと来なかったのでコメントアウトしとく
 			;加筆してみました。イマイチだったら再度コメントアウトして、SELECTCASE:RANDの値を4にセットし直してください(2023/03/18)
-			CASE 4
+			CASE 4, 5
+				LOCAL = RAND:2
 				PRINTFORML 
 				PRINTFORML スキマを出て目の前に広がっていたのは、幻想郷の寺子屋に似ているがどこか違う光景だった
 				PRINTFORMW 整然と並んだ机と椅子、黒板にスピーカー、そして教壇。ここは……外の世界の「学校」だろうか
@@ -267,19 +332,38 @@ ENDIF
 				PRINTFORML 
 				PRINTFORML そして、情欲に濡れた瞳で%CALLNAME:MASTER%を上目遣いに見上げ、囁いた。
 				PRINTFORML 
-				CALL HPH_PRINT("「さ、気持ちいいコト、しましょ？ ――セ・ン・パ・イHPH」","W")
-				CALL 一般依頼15_AEGI_YUKARI
-				PRINTFORML 
-				PRINTFORMW ふたつ繋げた机を寝台代わりにして、%CALLNAME:MASTER%と%CALLNAME:CLIENT_ID%が交わっている
-				PRINTFORMW 誰もいない教室内に響くのは二つの荒い息と机が不規則に揺れる音、そして「後輩」の嬌声だけだ
-				PRINTFORML 
-				PRINTFORMW いつもと何もかもが違う%CALLNAME:CLIENT_ID%の姿に%CALLNAME:MASTER%の興奮は高まり、抽挿が一層激しくなってゆく
-				PRINTFORMW それに合わせて「後輩」の嬌声も大きく、よりあられのないものへと変わっていく
-				PRINTFORMW そして子宮口に何度目かの膣内射精を受けると%CALLNAME:CLIENT_ID%は大きく背を反らせ、潮を吹いて絶頂した
-				PRINTFORML 
-				CALL HPH_PRINT("絶頂の余韻に体を震わせながら「せんぱい……HPH　せんぱい……HPH」とうわ言のように繰り返す姿に、","W")
-				PRINTFORMW %CALLNAME:MASTER%の一物は瞬く間に硬度を取り戻すと、蕩けたままの「後輩」の膣口に再び宛がわれる
-				PRINTFORMW 教室内には着崩れた精液塗れの学生服姿でよがる%CALLNAME:CLIENT_ID%の声が響き渡った
+				IF LOCAL
+					CALL HPH_PRINT("「保健体育の補習に、ナニを教えてくださるんですか？ ――セ・ン・セ・イHPH」","W")
+					CALL 一般依頼15_AEGI_YUKARI
+					PRINTFORML 
+					PRINTFORMW 誰もいない教室内に肉がパァン、パァンとぶつかる音と「女生徒」の嬌声とが鳴り響く
+					PRINTFORML ガラス窓に、はだけた\@ TALENT:CLIENT_ID:バストサイズ > 0? 豊かな乳房を歪むほど強く押し付け# 乳房を乳首が潰れるほどピタリと貼り付け\@、%CALLNAME:CLIENT_ID%は
+					PRINTFORMW 後ろから%CALLNAME:MASTER%に犯されている。窓の外には夕焼けの中、談笑しながら帰宅する本物の生徒たちの姿が見える。
+					PRINTFORML 
+					PRINTFORMW もし、見上げられればたやすく見つかってしまうだろう。そんなスリルが%CALLNAME:CLIENT_ID%を更に乱れさせ、%CALLNAME:MASTER%の興奮の興奮を煽っていく
+					PRINTFORMW 神聖な学び舎に似つかわしくない「女生徒」と「教師」の実技実習は、ただ２匹のケダモノの交尾へと加速していく。
+					PRINTFORMW そして子宮口を割り込んだ亀頭から溢れるほどの子宮内種付けを受けると、%CALLNAME:CLIENT_ID%は顔をガラス窓へ押し当て、豚のような啼き声を上げて絶頂した
+					PRINTFORML 
+					CALL HPH_PRINT("「せんせぇ……HPH　せんせぇ……HPH」と呟きながら精液と愛液にまみれたペニスを口で清める姿に、","W")
+					PRINTFORMW %CALLNAME:MASTER%の一物は瞬く間に硬度を取り戻すと、蕩けたままの「女生徒」の膣口に再び宛がわれる
+					PRINTFORMW 教室内にはザーメンで白く染まったブルマで乱れる%CALLNAME:CLIENT_ID%の声が響き渡った
+					ペニキスフラグ = 4
+				ELSE
+					CALL HPH_PRINT("「さ、気持ちいいコト、しましょ？ ――セ・ン・パ・イHPH」","W")
+					CALL 一般依頼15_AEGI_YUKARI
+					PRINTFORML 
+					PRINTFORMW ふたつ繋げた机を寝台代わりにして、%CALLNAME:MASTER%と%CALLNAME:CLIENT_ID%が交わっている
+					PRINTFORMW 誰もいない教室内に響くのは二つの荒い息と机が不規則に揺れる音、そして「後輩」の嬌声だけだ
+					PRINTFORML 
+					PRINTFORMW いつもと何もかもが違う%CALLNAME:CLIENT_ID%の姿に%CALLNAME:MASTER%の興奮は高まり、抽挿が一層激しくなってゆく
+					PRINTFORMW それに合わせて「後輩」の嬌声も大きく、よりあられのないものへと変わっていく
+					PRINTFORMW そして子宮口に何度目かの膣内射精を受けると%CALLNAME:CLIENT_ID%は大きく背を反らせ、潮を吹いて絶頂した
+					PRINTFORML 
+					CALL HPH_PRINT("絶頂の余韻に体を震わせながら「せんぱい……HPH　せんぱい……HPH」とうわ言のように繰り返す姿に、","W")
+					PRINTFORMW %CALLNAME:MASTER%の一物は瞬く間に硬度を取り戻すと、蕩けたままの「後輩」の膣口に再び宛がわれる
+					PRINTFORMW 教室内には着崩れた精液塗れの学生服姿でよがる%CALLNAME:CLIENT_ID%の声が響き渡った
+				ENDIF
+				LOCALS = とある学校の教室
 		ENDSELECT
 		場所 = 3
 	ELSE
@@ -288,6 +372,7 @@ ENDIF
 			CASE 0
 				;ちゆり限定
 				IF CLIENT_ID == 8 && RAND:2 == 0
+					LOCALS = 遺跡内の資料室
 					PRINTFORMW 遺跡内の第二資料室に連れ込むと、ドアロックをONにして鍵を閉めた
 					PLACE = 膨大な資料が収められた書架の奥
 					IF !RAND:2
@@ -297,6 +382,7 @@ ENDIF
 					ENDIF
 				;夢美限定
 				ELSEIF CLIENT_ID == 9 && RAND:2 == 0
+					LOCALS = 遺跡内の資料室
 					PRINTFORMW 遺跡内の第一資料室に連れ込むと、ドアロックをONにして鍵を閉めた
 					PLACE = 膨大な資料が収められた書架の奥
 					IF !RAND:2
@@ -305,7 +391,8 @@ ENDIF
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("物置の陰/離れの裏/トイレの中/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("物置の陰/離れの裏/トイレの中/近くの茂み/近くの木陰/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -316,11 +403,13 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU("神聖な神社の片隅", "に、", "響く")
 					ENDIF
+					LOCALS = 神社の%LOCALS%
 				ENDIF
 				場所 = 4
 			;寺
 			CASE 1
-				PRINTFORMW 人気のない%TEXTR("経蔵の裏/本堂の裏/講堂の裏/トイレの中/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+				LOCALS = %TEXTR("経蔵の裏/本堂の裏/講堂の裏/トイレの中/近くの茂み/近くの木陰/")%
+				PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 					IF TALENT:CLIENT_ID:プライド == 1
 						PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 						PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -332,6 +421,7 @@ ENDIF
 					CALL 一般依頼15_AEGI_ROSYUTSU("静謐な命蓮寺の片隅", "に、", "響く")
 				ENDIF
 				場所 = 4
+				LOCALS = お寺の%LOCALS%
 			;人里
 			CASE 2
 				;小鈴限定で50%で鈴奈庵の本棚の陰で。こういうの好き
@@ -344,12 +434,15 @@ ENDIF
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
 					場所 = 4
+					LOCALS = 鈴奈庵の本棚の陰
 				;人里限定で50%で連れ込み宿でしっぽりする。ホ別だからあなたの懐は痛まない
 				ELSEIF RAND:2 == 0
 					PRINTFORMW 連れ込み宿にしけ込んだ
 					場所 = 2
+					LOCALS = 人里の連れ込み宿
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("長屋の裏手/奥まった路地裏/寺子屋近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("長屋の裏手/奥まった路地裏/寺子屋近くの木陰/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -362,6 +455,7 @@ ENDIF
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "", "響く")
 					ENDIF
 					場所 = 4
+					LOCALS = 人里の%LOCALS%
 				ENDIF
 			;紅魔館
 			CASE 3
@@ -374,13 +468,18 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
+					場所 = 4
+					LOCALS = 紅魔館の図書館
 				;咲夜限定。紅魔館に蒸留室(スティルルーム)とかあんのかね…？
 				ELSEIF CLIENT_ID == 15 && RAND:2 == 0
 					PRINTFORMW 使われていない応接間の一つに連れ込むと、かちゃりと音をたてて鍵を閉めた
 					PLACE = 鍵のかかった応接室のドアの向こう
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
+					場所 = 4
+					LOCALS = 紅魔館の応接間
 				ELSEIF RAND:3 >= 1
-					PRINTFORMW 人気のない%TEXTR("紅魔館の広間のカーテンの陰/紅魔館の大階段の陰/倉庫の暗がり/トイレの中/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = 紅魔館の%TEXTR("広間のカーテンの陰/大階段の陰/倉庫の暗がり/トイレの中/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -392,8 +491,11 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
+					場所 = 4
+					LOCALS = 紅魔館の%LOCALS%
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("霧のかかった湖畔の木陰/霧のかかった湖畔の茂み/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("霧のかかった湖畔の木陰/霧のかかった湖畔の茂み/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -401,6 +503,8 @@ ENDIF
 						ENDIF
 					PLACE = 霧がかかって薄暗い湖畔
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、波音にまぎれて", "響いている")
+					場所 = 4
+					LOCALS = 紅魔館近くの%LOCALS%
 				ENDIF
 				場所 = 4
 			;竹林
@@ -419,11 +523,15 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
+					場所 = 4
+					LOCALS = 竹林の向日葵畑
 				;ミスティア限定
 				ELSEIF CLIENT_ID == 28 && RAND:2 == 0
 					PRINTFORMW 準備中の屋台の陰に隠れるように身を寄せた
 					PLACE = 今日の仕込みも終わっていない屋台の陰
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
+					場所 = 4
+					LOCALS = 竹林の屋台の陰
 				;うどんげ限定
 				ELSEIF CLIENT_ID == 52 && RAND:2 == 0
 					PRINTFORMW 調剤室に連れ込むと、かちゃりと音を立てて鍵を閉めた
@@ -433,7 +541,9 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
-				;えーりん限定
+					場所 = 4
+					LOCALS = 永遠亭の調剤室
+			;えーりん限定
 				ELSEIF CLIENT_ID == 72 && RAND:2 == 0
 					PRINTFORMW 診察室に連れ込むと、かちゃりと音を立てて鍵を閉めた
 					PLACE = 待合室のドアに「臨時休診中」の札が掲げられた診察室の中
@@ -442,8 +552,11 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					ENDIF
+					場所 = 4
+					LOCALS = 永遠亭の診察室
 				ELSEIF RAND:3 >= 1
-					PRINTFORMW 人気のない%TEXTR("来客用トイレ/物置の陰/竹藪の奥/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("来客用トイレ/物置の陰/竹藪の奥/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -455,6 +568,8 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
+					場所 = 4
+					LOCALS = 永遠亭の%LOCALS%
 				ELSE
 					PRINTFORMW 人気のない竹藪の奥に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
@@ -468,6 +583,8 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
+					場所 = 4
+					LOCALS = 人気のない竹藪の奥
 				ENDIF
 				場所 = 4
 			;魔法の森 派生できそうなとこが思ったより少ないから加筆できそうならじゃんじゃん欲しい
@@ -481,6 +598,8 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
+					場所 = 4
+					LOCALS = アリスの研究室
 				;魔理沙限定
 				ELSEIF CLIENT_ID == 11 && RAND:2 == 0
 					PRINTFORMW 彼女の研究部屋に連れ込むと、かちゃりと音をたてて鍵を閉めた
@@ -489,9 +608,12 @@ ENDIF
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
+					場所 = 4
+					LOCALS = 魔理沙の研究室
 					ENDIF
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("大樹の傍の茂み/香霖堂近くの木陰/竹藪の奥/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("大樹の傍の茂み/香霖堂近くの木陰/竹藪の奥/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -503,6 +625,8 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "るように、", "響いている")
 					ENDIF
+					場所 = 4
+					LOCALS = 竹林の%LOCALS%
 				ENDIF
 				場所 = 4
 			;冥界 白玉楼マヨヒガ是非曲直庁畜生界と大型拠点が多すぎて派生場所を下手に設定できない…
@@ -518,32 +642,38 @@ ENDIF
 					PLACE = 罪人を裁く神聖な法廷
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					場所 = 4
+					LOCALS = 閻魔の座す法壇の陰
 				;小町限定
 				ELSEIF CLIENT_ID == 76
 					PRINTFORMW 彼岸花の咲き乱れる茂みの中にその身をそっと押し倒した
 					PLACE = むせかえるような彼岸花の芳香の中
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					場所 = 4
+					LOCALS = 冥界の彼岸花の茂み
 				;妖夢、幽々子限定
 				ELSEIF CLIENT_ID == 23 || CLIENT_ID == 66
-					PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
+					LOCALS = %TEXTR("空き部屋/居間/台所/厠の中/")%
+					PRINTFORMW 人のいない白玉楼の%LOCALS%へと連れ込み、体を寄せ合った
 					PLACE = 冥界一立派な屋敷の一室
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					場所 = 4
+					LOCALS = 白玉楼の%LOCALS%
 				;八雲家限定
 				ELSEIF CLIENT_ID == 24 || CLIENT_ID == 25 || CLIENT_ID == 26
-					PRINTFORMW 人のいないマヨヒガの%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
-					;PRINTFORMW 人のいない白玉楼の%TEXTR("空き部屋/居間/台所/厠の中/")%へと連れ込み、体を寄せ合った
+					LOCALS = %TEXTR("空き部屋/居間/台所/厠の中/")%
+					PRINTFORMW 人のいないマヨヒガの%LOCALS%へと連れ込み、体を寄せ合った
 					PLACE = 尋ね人に富をもたらすと伝わるマヨヒガの一室
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					場所 = 4
+					LOCALS = マヨヒガの%LOCALS%
 				;畜生界住み限定…と思ったんだけど正直畜生界の設定とかよくわかってないのでここだけ全員自室行き。だれか書いて(切実)
 				ELSEIF CLIENT_ID == 130 || CLIENT_ID == 131 || CLIENT_ID == 132 || CLIENT_ID == 133
 					PRINTFORMW %CALLNAME:CLIENT_ID%の自室にしけ込んだ
 					場所 = 1
 				;その他 あまりにも適当
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("茂み/木陰/")%
+					PRINTFORMW 人気のない近くの%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -556,6 +686,7 @@ ENDIF
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
 					場所 = 4
+					LOCALS = 冥界の%LOCALS%
 				ENDIF
 			;妖怪の山 山麓 景観ががっつり山というか山道だからどうにも派生先が…
 			CASE 7
@@ -564,9 +695,11 @@ ENDIF
 					PRINTFORMW 河童のアジトの秘密部屋に連れ込んで抱き合った
 					PLACE = 河童たちの喧騒にまぎれて、
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "", "漏れ聞こえてくる")
-					;場所 = 4
+					場所 = 4
+					LOCALS = 河童のアジトの秘密部屋
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("大蝦蟇の池のほとり/沢のそばの茂み/水浴び場傍の茂み/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("大蝦蟇の池のほとり/沢のそばの茂み/水浴び場傍の茂み/近くの茂み/近くの木陰/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -578,14 +711,16 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "るように、", "響いている")
 					ENDIF
-					;場所 = 4
+					場所 = 4
+					LOCALS = 妖怪の山の%LOCALS%
 				ENDIF
 				場所 = 4
 			;妖怪の山 山頂
 			CASE 8
 				;天子、衣玖限定
 				IF  (CLIENT_ID == 34 && RAND:2 == 0) || (CLIENT_ID == 35 && RAND:2 == 0)
-					PRINTFORMW %TEXTR("誰もいない桃園の木陰/人通りのない有頂天街の路地裏/")%に身を寄せた
+					LOCALS = %TEXTR("誰もいない桃園の木陰/人通りのない有頂天街の路地裏/")%
+					PRINTFORMW %LOCALS%に身を寄せた
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -593,19 +728,23 @@ ENDIF
 						ENDIF
 					PLACE = 刺激の少ない天界に、
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "", "響いている")
-					;場所 = 4
+					場所 = 4
+					LOCALS = %LOCALS%
 				;もりやさんち限定
 				ELSEIF (CLIENT_ID == 31 && RAND:2 == 0)  || (CLIENT_ID == 32 && RAND:2 == 0)  || (CLIENT_ID == 33 && RAND:2 == 0) 
-					PRINTFORMW %TEXTR("本殿の居間/本殿の厠/")%に連れ込むと、誰もいないのを確認して抱き合った
+					LOCALS = %TEXTR("本殿の居間/本殿の厠/")%
+					PRINTFORMW %LOCALS%に連れ込むと、誰もいないのを確認して抱き合った
 					PLACE = 文字通り神が住まう社の一室
 					IF !RAND:2
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "から、", "漏れ聞こえてくる")
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					ENDIF
-					;場所 = 4
+					場所 = 4
+					LOCALS = 守矢神社の%LOCALS%
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("九天の滝の裏/山の湖の湖畔の岩陰/索道駅傍の茂み/近くの茂み/近くの木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("九天の滝の裏/湖の湖畔の岩陰/索道駅傍の茂み/近くの茂み/近くの木陰/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -617,7 +756,8 @@ ENDIF
 					ELSE
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "るように、", "響いている")
 					ENDIF
-					;場所 = 4
+					場所 = 4
+					LOCALS = 妖怪の山の%LOCALS%
 				ENDIF
 				場所 = 4
 			;地底
@@ -625,18 +765,21 @@ ENDIF
 				;パルスィ限定 限定にしないと嫉妬がヤバい
 				;手が滑って川の土手の下の前に「滅多に人が来ない」って入れそうになったよね…
 				IF CLIENT_ID == 60 && RAND:2 == 0
-					PRINTFORMW 誰もいない%TEXTR("橋の下/川の土手の下/")%に身を寄せ抱き合った
+					LOCALS = %TEXTR("橋の下/川の土手の下/")%
+					PRINTFORMW 誰もいない%LOCALS%に身を寄せ抱き合った
 					PRINTFORML %CALLNAME:CLIENT_ID%は気恥ずかしいのかつんとした表情を装って普段通り「妬ましい」などと零しているが、
 					PRINTFORMW いつもより熱のこもった視線と上気した頬は隠せていない
 					PLACE = 彼女が守る橋のたもと
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 					場所 = 4
+					LOCALS = 地底の入り口の%LOCALS%
 				;さとり限定
 				ELSEIF CLIENT_ID == 49
 					PRINTFORMW 書斎に連れ込んでそっと鍵を閉めた
 					PLACE = 日々の業務をこなす彼女の仕事机を
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "前にして、", "響く")
 					場所 = 4
+					LOCALS = 地霊殿の書斎
 				;こいし限定も作りたかった(過去形)だれかつくって
 				;ELSEIF CLIENT_ID == 38
 				
@@ -644,8 +787,10 @@ ENDIF
 				ELSEIF RAND:2 == 0
 					PRINTFORMW 地底のラブホテルに連れ込んだ
 					場所 = 2
+					LOCALS = 地底のラブホテル
 				ELSE
-					PRINTFORMW 人気のない%TEXTR("旧地獄繁華街の路地裏/旧地獄の名残の空き家/地底温泉近くの木陰/誰のとも知れぬあばら家/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("旧地獄繁華街の路地裏/旧地獄の名残の空き家/地底温泉近くの木陰/地底街外れの誰のとも知れぬあばら家/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -662,7 +807,8 @@ ENDIF
 			;月 設備とかわかんねぇ！ので！適当！
 			CASE 10
 				IF RAND:3 >= 1
-					PRINTFORMW 人気のない%TEXTR("月の都の路地裏/玉兎の街の裏路地/桃林の木陰/")%に%TEXTR("導いた/連れ込んだ/")%
+					LOCALS = %TEXTR("月の都の路地裏/玉兎の街の裏路地/月の桃林の木陰/")%
+					PRINTFORMW 人気のない%LOCALS%に%TEXTR("導いた/連れ込んだ/")%
 						IF TALENT:CLIENT_ID:プライド == 1
 							PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 							PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -672,7 +818,8 @@ ENDIF
 						CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響いている")
 						;場所 = 4
 				ELSE
-					PRINTFORMW 人気のない月の都の路地裏に%TEXTR("導いた/連れ込んだ/")%
+					PRINTFORML 人の絶えない月の都の大通りで身を寄せ抱き合った
+					PRINTFORMW 道行く月人たちは、穢れを嫌って見て見ぬ振りをしている……
 					IF TALENT:CLIENT_ID:プライド == 1
 						PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
 						PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
@@ -681,6 +828,7 @@ ENDIF
 					PLACE = 穢れを許さないはずの月の都
 					CALL 一般依頼15_AEGI_ROSYUTSU(PLACE, "に、", "響く")
 					;場所 = 4
+					LOCALS = 月の都の大通り
 				ENDIF
 				場所 = 4
 			ENDSELECT
@@ -691,16 +839,29 @@ ENDIF
 		;各キャラの自室／人里内
 		PRINTFORM %CALLNAME:CLIENT_ID%は
 			IF 場所 == 1
+				SIF CFLAG:MASTER:現在位置 != CFLAG:CLIENT_ID:初期位置
 				PRINTFORML %CALLNAME:MASTER%を部屋に上げると、
+				LOCALS = 自宅
 			ELSE
 				PRINTFORML 通された部屋の鍵を閉めると、
 			ENDIF
-		PRINTFORMW 待ちきれないとばかりに%CALLNAME:MASTER%の首に腕を回し、キスをねだる
-		PRINTFORM %CALLNAME:MASTER%が望みどおり
-			SIF TALENT:CLIENT_ID:キス未経験
-				PRINTFORM 未だ誰も知らない唇に
-		PRINTFORML 口付けてやると、%CALLNAME:CLIENT_ID%は欲情と歓喜に躰をくねらせ、
-		CALL HPH_PRINT(@"腰をすり…HPHすり…HPHと%CALLNAME:MASTER%のペニスへと擦りつけてきた","W")
+		IF RAND:100 < 25 + ABS(TALENT:CLIENT_ID:精愛味覚)*20 + ABL:CLIENT_ID:精液中毒*5
+			PRINTFORMW 待ちきれないとばかりに%CALLNAME:MASTER%の前に跪き、股間の隆起に頬を寄せる
+			PRINTFORM %CALLNAME:MASTER%が望みどおりギンギンに勃起したペニスを露わにすると%CALLNAME:CLIENT_ID%は
+				SIF TALENT:CLIENT_ID:キス未経験
+					PRINTFORM 未だキスも知らない唇で
+			PRINTFORML 美味しそうにくわえ込み、
+			CALL HPH_PRINT(@"ジュルっHPHジュポっHPHと%CALLNAME:MASTER%の逸物へ熱烈な奉仕を始めた","W")
+			SIF FLAG:ＦＫ判定 & 2
+				ペニキスフラグ = 4
+		ELSE
+			PRINTFORMW 待ちきれないとばかりに%CALLNAME:MASTER%の首に腕を回し、キスをねだる
+			PRINTFORM %CALLNAME:MASTER%が望みどおり
+				SIF TALENT:CLIENT_ID:キス未経験
+					PRINTFORM 未だ誰も知らない唇に
+			PRINTFORML 口付けてやると、%CALLNAME:CLIENT_ID%は欲情と歓喜に躰をくねらせ、
+			CALL HPH_PRINT(@"腰をすり…HPHすり…HPHと%CALLNAME:MASTER%のペニスへと擦りつけてきた","W")
+		ENDIF
 		PRINTFORML ・
 		PRINTFORML ・
 		PRINTFORMW ・
@@ -786,6 +947,8 @@ ENDIF
 		ENDSELECT
 	ELSEIF 場所 == 4
 		;紫以外、その他の場所
+		SIF FLAG:ＦＫ判定 & 2 && RAND:100 < 25 + ABS(TALENT:CLIENT_ID:精愛味覚)*20 + ABL:CLIENT_ID:精液中毒*5
+			ペニキスフラグ = 4
 		SIF TALENT:CLIENT_ID:無知
 			PRINTFORMW 頭では理解できていなくても、%CALLNAME:MASTER%の手で雌の本能に目覚めさせられた%CALLNAME:CLIENT_ID%の躰はすっかり快楽の虜だ
 		PRINTFORML 
@@ -796,7 +959,7 @@ ENDIF
 		CASE 0
 			PRINTFORML 髪を撫で耳元で甘い言葉を囁きながら
 		CASE 1
-			PRINTFORML クリトリスを揉むように刺激しながら
+			PRINTFORML クリトリス\@ TALENT:CLIENT_ID:恋人 == 2? を貫くピアスを爪弾き# を揉むように刺激し\@ながら
 		CASE 2
 			PRINTFORML 指先でアナルを揉むように刺激しながら
 		CASE 3
@@ -812,9 +975,9 @@ ENDIF
 			PRINTFORML 胸を揉みしだきながら
 		CASE 4
 			IF ABL:CLIENT_ID:マゾっ気 >= 3
-				PRINTFORML 乳首をぎゅっと抓るように押し潰しながら
+				PRINTFORML 乳首\@ TALENT:CLIENT_ID:恋人 == 2? が千切れんばかりにピアスを引き絞り# をぎゅっと抓るように押し潰し\@ながら
 			ELSE
-				PRINTFORML 乳首を指先でしごくように摺りあげながら
+				PRINTFORML 乳首\@ TALENT:CLIENT_ID:恋人 == 2? を飾るピアスを指先で弄くり# を指先でしごくように摺りあげ\@ながら
 			ENDIF
 		ENDSELECT
 		PRINTFORML %TEXTR("子宮口/Ｇスポット/")%を%TEXTR("ねっとりと捏ねるように/ごりごりと力強く/")%突いてやると、
@@ -823,38 +986,38 @@ ENDIF
 			だらしないイキ顔を晒した/快楽にゆるんだ口からだらしなく涎をこぼした/抑えきれないエクスタシーの声があたりに響いた")%
 		}
 	ELSE
-	
+		SIF FLAG:ＦＫ判定 & 2 && RAND:100 < 25 + ABS(TALENT:CLIENT_ID:精愛味覚)*20 + ABL:CLIENT_ID:精液中毒*5
+			ペニキスフラグ = 4
 	ENDIF
 
 	;以上デフォルト地の文
+	SELECTCASE パターン
+		CASE "逆援交"
+			LOCAL = 32 + ペニキスフラグ
+			LOCALS:1 = お金を払って
+			LOCALS:2 = 逆援交で
+			LOCALS:3 = %CALLNAME:CLIENT_ID%にお金で買われ、
+		CASE "援交"
+			LOCAL = 64 + ペニキスフラグ
+			LOCALS:1 = 援助交際で
+			LOCALS:2 = お金を払って
+			LOCALS:3 = %CALLNAME:CLIENT_ID%に援交を持ちかけられ、
+		CASE "お礼"
+			LOCAL = 8 + ペニキスフラグ
+			LOCALS:1 = 依頼のお礼に
+			LOCALS:2 = 依頼のお礼で
+			LOCALS:3 = %CALLNAME:CLIENT_ID%の依頼をこなした際、お礼にと
+	ENDSELECT
+	SETBIT CFLAG:CLIENT_ID:既成事実, 0
+	SETBIT CFLAG:CLIENT_ID:既成事実, 1
+	SIF 場所 == 1
+		LOCAL += 2
 回数 = MAX(MIN(ABL:CLIENT_ID:欲望 / 2, 5) + CFLAG:CLIENT_ID:溜まってる度 / 200,1)
-CALL MAKELOVE(CLIENT_ID, "V", 回数, "逆援交/お金を払って", @"%CALLNAME:CLIENT_ID%に逆援交を持ちかけられ、{回数}回した")
+CALL MAKELOVE(CLIENT_ID, "V", 回数, @"%LOCALS%/%LOCALS:1%/%LOCALS:2%", @"%LOCALS:3%\@ LOCALS == "自宅"? %CALLNAME:CLIENT_ID%の自室# %LOCALS%\@で%TEXTR("セックスして/性交して/交尾して/交わり/男女の営みを行い/肢体を貪り/肉体を求め合い")%、膣内に{回数}回%TEXTR("射精した/精液を注ぎ込んだ/種付けを行った/獣欲を解き放った/生で中出しした/")%", LOCAL)
 
 PRINTFORMW …
 PRINTFORMW ……
 PRINTFORMW ………
-
-EXP:MASTER:清掃経験 ++
-
-RETURN IRAI_CONST_RESULT("実行して成功")
-
-
-CASE "依頼成功時"
-;成功報告時の報酬など
-	TALENT:TARGET:機嫌 = LIMIT(TALENT:機嫌 + 1, -1, 1)
-	CALL CHANGE_CFLAG(2, TARGET, 30)
-	CALL CHANGE_CFLAG(4, TARGET, 5)
-IF TALENT:CLIENT_ID:無知
-	CALL GET_MONEY_YEN(2000, 2)
-ELSE
-	CALL GET_MONEY_YEN(20000, 2)
-ENDIF
-CASE "依頼失敗時"
-;失敗報告時の処理
-	CALL CHANGE_CFLAG(2, TARGET, -10)
-	CALL CHANGE_CFLAG(4, TARGET, -5)
-	CALL CHANGE_CFLAG(340, TARGET, 100)
-ENDSELECT
 
 @一般依頼15_AEGI_YUKARI
 PRINTFORML ・
@@ -905,7 +1068,7 @@ PRINTFORMW %TEXTR("抑えきれない甘い声/くぐもった嬌声/")%が%POST
 
 ;抱かれたい依頼の経験などの処理を切り出し
 
-@MAKELOVE(C_ID, type, 回数, シチュエーション, 日記記述)
+@MAKELOVE(C_ID, type, 回数, シチュエーション, 日記記述, FK判定)
 #DIM  C_ID
 #DIM 注入量
 #DIM 基本注入量
@@ -914,9 +1077,17 @@ PRINTFORMW %TEXTR("抑えきれない甘い声/くぐもった嬌声/")%が%POST
 #DIM 経験増加数,58
 #DIMS type
 #DIMS シチュエーション
-#DIMS 日記記述
+#DIMS 日記記述,2
+#DIM FK判定
+#DIMS 脱童貞
 VARSET 経験増加数
+日記記述:1 '= ""
 SPLIT @"%シチュエーション%", "/", LOCALS
+;LOCALS:0 場所 LOCALS:1 シチュ LOCALS:2 MASTERからみたシチュ
+
+;空打ち補正でDOWNBASEを補正する可能性があるのでその前に処理
+DOWNBASE:MASTER:体力 = 回数 * 100
+DOWNBASE:MASTER:気力 = 回数 * 150
 
 注入量 = 0
 基本注入量 = BASE:MASTER:精力 / 25
@@ -925,13 +1096,16 @@ SELECTCASE type
 		基本注入量 += (ABL:C_ID:アナル + ABL:C_ID:腰 + 1) * 10
 	CASE "V"
 		基本注入量 += (ABL:C_ID:膣 + ABL:C_ID:腰 + 1) * 10
+		SIF TALENT:C_ID:処女 == 1
+			基本注入量 += 50
 ENDSELECT
 
 FOR LOCAL,1,回数 + 1
 	注入量 += 基本注入量 + RAND:(基本注入量)
 NEXT
 
-注入量 = MIN(注入量, BASE:MASTER:精力)
+;空打ち補正
+注入量 = 注入量補正(注入量, MASTER)
 
 PRINTFORML ・
 PRINTFORML ・
@@ -940,13 +1114,13 @@ PRINTFORM %CALLNAME:MASTER%は
 IF TALENT:C_ID:処女 && type == "V"
 	PRINTFORM %CALLNAME:C_ID%の純潔を奪い、
 ELSE
-	PRINTFORM %CALLNAME:C_ID%を{回数}度%TEXTR("犯し/抱き/")%、
+	PRINTFORM %CALLNAME:C_ID%を{回数}度%TEXTR("犯し/抱き/まぐわい/交わり")%、
 ENDIF
-PRINTFORMW \@ type == "A"? 尻穴# 子宮\@に{注入量}の精液を注ぎ込んだ
+PRINTFORMW \@ type == "A"? 尻穴# 子宮\@に{注入量}の%SAMEN_DESCRIPTION(MASTER)%を注ぎ込んだ
 SIF TALENT:MASTER:キス未経験
-	CALL SET_FIRSTKISS(MASTER, C_ID, 2)
+	CALL SET_FIRSTKISS(MASTER, C_ID, 0, LOCALS:1)
 SIF TALENT:C_ID:キス未経験
-	CALL SET_FIRSTKISS(C_ID, MASTER, 2)
+	CALL SET_FIRSTKISS(C_ID, MASTER, FK判定, LOCALS:2)
 
 ;C
 経験増加数:0 += 1 + RAND:(回数 * 2) 
@@ -966,34 +1140,58 @@ EXP:MASTER:Ｍ経験 += 経験増加数:4
 EXP:MASTER:キス経験 += 経験増加数:4
 EXP:MASTER:口淫経験 += 経験増加数:4
 
+;童貞喪失記述がなかったので追加
+IF !TALENT:MASTER:非童貞
+	SETCOLOR 247,171,166
+	PRINTFORMW 【童貞喪失(%CALLNAME:MASTER%)】
+	IF type == "V"
+		脱童貞 = %TEXTR("マンコ/ヴァギナ/膣穴/中/肉壺/アソコ/蜜壺/膣肉",@"\@ TALENT:C_ID:体型 < 0? ロリマンコ/幼穴/幼膣/蕾/未熟な果実/ロリマンコ/幼穴/幼膣/蕾/ロリマンコ/幼穴/幼膣/蕾/未熟な果実# \@")%
+		日記記述:1 '= @"<br>初めて緊張したが、意外となんとかなるもんだった。%CALLNAME:C_ID%\@ TALENT:C_ID:処女 == 1? も初めてだったので緊張していたのか、普段より可愛く見えた# の%脱童貞%は想像以上に気持ちよかった\@"
+	ELSEIF type == "A"
+		脱童貞 = %TEXTR("アヌス/アナル/尻穴/菊門/アスホール/ケツマンコ")%
+		日記記述:1 '= @"<br>初めてがアナルセックスなのは我ながら変態じみてると思った。%CALLNAME:C_ID%\@ !CFLAG:C_ID:アナル処女喪失記念日? も初めてだったのでお互い様か# の%脱童貞%は思いの外気持ちよかった\@"
+	ENDIF
+	CALL SET_HISTORY_LOST_DT(MASTER,C_ID, 脱童貞,@"\@ LOCALS == "自宅"? %CALLNAME:C_ID%の自室# %LOCALS%\@",LOCALS:2)
+ENDIF
+
 IF type == "A"
 	IF !CFLAG:C_ID:アナル処女喪失記念日
 		SETCOLOR 247,171,166
 		PRINTFORMW 【アナル処女喪失】
-		CALL SET_HISTORY_LOST_A(C_ID, MASTER, "ペニス", @"%LOCALS:0%", @"%LOCALS:1%")
+		CALL SET_HISTORY_LOST_A(C_ID, MASTER, "ペニス", LOCALS, LOCALS:1)
+		SIF 日記記述:1 == ""
+			日記記述:1 '= @"<br>%CALLNAME:C_ID%はお尻でするのは初めてだったようだが、痛がったのは最初だけですぐに感じてきたようでとても乱れていてエロかった。"
 	ENDIF
 	経験増加数:2 += 回数 * 2 
 	経験増加数:7 += 回数
 	経験増加数:17 += 回数
 	経験増加数:21 += 回数 * 2 
 	CALL ADD_SAMEN_A(C_ID, 注入量)
+	SIF 日記記述:1 == ""
+		日記記述:1 '= @"<br>%CALLNAME:C_ID%は尻穴から得られる快楽に我を忘れてヨガり狂っていた。エロかった。"
 ENDIF
 IF type == "V"
 	IF TALENT:C_ID:処女 == -1
 		SETCOLOR 247,171,166
 		PRINTFORMW 【無自覚非処女喪失】
 		TALENT:C_ID:処女 = 0
+		SIF 日記記述:1 == ""
+			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めてにも関わらず痛みがないことに戸惑った様子だったが、すぐにそんなことも考えられなくなるくらい乱れていた。事前に開発しておいた甲斐があった。"
 	ENDIF
 	IF TALENT:C_ID:処女 == 1
 		SETCOLOR 247,171,166
 		PRINTFORMW 【処女喪失】
-		CALL SET_HISTORY_LOST_V(C_ID, MASTER, "ペニス", @"%LOCALS:0%", @"%LOCALS:1%")
+		CALL SET_HISTORY_LOST_V(C_ID, MASTER, "ペニス", LOCALS, LOCALS:1)
+		SIF 日記記述:1 == ""
+			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めて受け入れる異物に少し怖がった様子だったが、痛がったのは最初だけですぐに何もかも忘れて絶頂しまくっていた。<br>男としての自信がついた。"
 	ENDIF
 	経験増加数:1 += 回数 * 2 
 	経験増加数:6 += 回数
 	経験増加数:16 += 回数
 	経験増加数:20 += 回数 * 2 
 	CALL ADD_SAMEN_V(C_ID, 注入量)
+	SIF 日記記述:1 == ""
+		日記記述:1 '= @"<br>%CALLNAME:C_ID%はメスとしての本性むき出しで自分を求めてきた。男冥利に尽きるというものだ。"
 ENDIF
 
 SETCOLOR C_YELLOW
@@ -1016,13 +1214,33 @@ ELSEIF type == "A"
 ENDIF
 CALL ADD_EXP_LESNIAN(回数 * 5, C_ID, "PRINT")
 TIME += 回数 * 20
-DOWNBASE:MASTER:体力 = 回数 * 100
-DOWNBASE:MASTER:気力 = 回数 * 150
-好感度上昇量 = 回数 * ABL:C_ID:親密 * 5
+好感度上昇量 = 回数 * MAX(ABL:C_ID:親密, TALENT:C_ID:ヤリマン, 1) * 5
 
 CALL CHANGE_CFLAG(2,C_ID,好感度上昇量)
 CFLAG:C_ID:溜まってる度 = 0
 TCVAR:C_ID:破瓜 = 0
 SIF GETBIT(TALENT:MASTER:性別, 1)
-	DOWNBASE:MASTER:精力 = 注入量
-CALL ASK_DIARY(@"%日記記述%")
+	DOWNBASE:MASTER:精力 = MIN(注入量, BASE:MASTER:精力)
+IF 日記記述 != ""
+	日記記述 += 日記記述:1
+	CALL ASK_DIARY(@"%日記記述%")
+ELSE
+	RESULTS = %日記記述:1%
+ENDIF
+
+;空打ち防止
+@注入量補正(注入量, ARG)
+#FUNCTION
+#DIM 注入量
+SIF !INRANGE(ARG,0, CHARANUM-1)
+	RETURNF 注入量
+IF 注入量 > BASE:ARG:精力
+	注入量 = (注入量 - BASE:ARG:精力) / 5 + BASE:ARG:精力
+	DOWNBASE:ARG:体力 += (注入量 - BASE:ARG:精力) * (TFLAG:ポイズンボディ ? 10# 4)
+	IF BASE:ARG:体力 <= DOWNBASE:ARG:体力
+		DOWNBASE:ARG:体力 = BASE:ARG:体力 - 1
+		DOWNBASE:ARG:気力 = BASE:ARG:気力
+	ENDIF
+ENDIF
+
+RETURNF 注入量

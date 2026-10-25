@@ -132,8 +132,17 @@ IF TALENT:ARG:処女 == 1 && EXP_UP(1,ARG) > 0 && !TFLAG:2 && GETBIT(TALENT:ARG:
 			ELSEIF CFLAG:ARG:睡眠
 				PRINTFORMW %喪失者名%の初めては眠っている間に奪われてしまった……
 			ELSEIF TALENT:ARG:無知
+				IF TALENT:ARG:ヤリマン > 1
+					PRINTFORMW 性知識の乏しい%喪失者名%は\@ TCVAR:ARG:誤爆挿入フラグ ? 何が起こったのか # 何をされたのか\@わからぬまま、処女喪失の痛みと快楽に脳を灼かれている……
+					PRINTFORMW %取得者名%は%喪失者名%を落ち着かせた
+					TIMES SOURCE:ARG:歓楽 , 3.00
+					TIMES SOURCE:ARG:反感 , 0.10
+					EXP:ARG:愛情経験 += 15
+					CFLAG:ARG:処女喪失対象 |= 喪失_ヤリマン
+				ELSE
 				PRINTFORMW 性知識の乏しい%喪失者名%は\@ TCVAR:ARG:誤爆挿入フラグ ? 何が起こったのか # 何をされたのか\@わからず、処女喪失の痛みに戸惑い怯えている……
 				PRINTFORMW %取得者名%は%喪失者名%を落ち着かせた
+				ENDIF
 			;親愛かつ相手が主人(現在親愛がないので、恋人で代用
 			ELSEIF TALENT:ARG:恋人 || TALENT:ARG:恋慕 > 1
 				SIF TCVAR:ARG:誤爆挿入フラグ
@@ -153,6 +162,13 @@ IF TALENT:ARG:処女 == 1 && EXP_UP(1,ARG) > 0 && !TFLAG:2 && GETBIT(TALENT:ARG:
 				TIMES SOURCE:ARG:反感 , 0.30
 				EXP:ARG:愛情経験 += 30
 				CFLAG:ARG:処女喪失対象 |= 喪失_恋慕
+			ELSEIF TALENT:ARG:ヤリマン > 1
+				PRINTFORMW %喪失者名%は%取得者名%に処女を奪ってもらったことに事に興奮を抑えられないようだ……
+				TFLAG:150 = 2
+				TIMES SOURCE:ARG:情愛 , 1.50
+				TIMES SOURCE:ARG:反感 , 0.10
+				EXP:ARG:愛情経験 += 15
+				CFLAG:ARG:処女喪失対象 |= 喪失_ヤリマン
 			ELSEIF TALENT:ARG:思慕
 				IF TCVAR:ARG:無理矢理 == 1
 					PRINTFORMW 好意を持っていた相手に裏切られた%喪失者名%は、大粒の涙を流し始めた……
@@ -296,6 +312,25 @@ IF TALENT:ARG:キス未経験 && (TCVAR:ARG:ＦＫ喪失 || GROUPMATCH(TCVAR:ARG
 		CALL SET_FIRSTKISS(ARG, MASTER, シチュエーション)
 	ELSEIF TCVAR:ARG:カウンター行動 == 39
 		CALL SET_FIRSTKISS(ARG, MASTER, シチュエーション, "飴と一緒に")
+
+	ENDIF
+ELSEIF TALENT:ARG:キス未経験 && TCVAR:ARG:ＦＫ喪失
+	;無自覚
+	SIF CFLAG:ARG:睡眠 || FLAG:70
+		シチュエーション |= 16
+	;自発的に
+	SIF GROUPMATCH(TCVAR:ARG:カウンター行動,30,60, 51)
+		シチュエーション |= 8
+	;ペニスに
+;	SIF GROUPMATCH(SELECTCOM,81, 88, 140 ,338) || GROUPMATCH(TCVAR:ARG:カウンター行動,51)
+	SIF TCVAR:ARG:ＦＫ喪失 == 2
+		シチュエーション |= 4
+
+	IF (GROUPMATCH(SELECTCOM,20,312) || GROUPMATCH(TCVAR:ARG:カウンター行動,30,60))
+		SIF GROUPMATCH(TCVAR:ARG:カウンター行動,30,60) || (TFLAG:193 != 99 && PREVCOM != 309)
+			CALL SET_FIRSTKISS(ARG, MASTER, シチュエーション)
+	ELSEIF GROUPMATCH(SELECTCOM,81, 88, 140 ,338) || GROUPMATCH(TCVAR:ARG:カウンター行動,51)
+		CALL SET_FIRSTKISS(ARG, MASTER, シチュエーション)
 	ENDIF
 ENDIF
 
@@ -354,7 +389,9 @@ ELSEIF !TALENT:ARG:無知 && !TALENT:ARG:恋慕 && !TALENT:ARG:愛欲 && !TALENT
 ;貞操観念持ちor貞操普通かつ思慕なし
 	IF TALENT:ARG:貞操 > 0 || (!TALENT:ARG:貞操 && !TALENT:ARG:思慕)
 		PRINTFORMW %CALLNAME:ARG%はそれは待って欲しいと言い出した
-		IF (EXP:ARG:60 + EXP:ARG:61 + EXP:ARG:62 + EXP:ARG:63 + EXP:ARG:64) == 0
+		IF TALENT:ARG:ヤリマン > 1
+			PRINTFORMW 潤んで蕩けた瞳と媚びた声色から、本心ではないのは明らかだ…
+		ELSEIF (EXP:ARG:60 + EXP:ARG:61 + EXP:ARG:62 + EXP:ARG:63 + EXP:ARG:64) == 0
 			IF TALENT:ARG:貞操 > 0
 				PRINTFORMW 流石に身持ちが固い……
 			ELSE
@@ -365,7 +402,11 @@ ELSEIF !TALENT:ARG:無知 && !TALENT:ARG:恋慕 && !TALENT:ARG:愛欲 && !TALENT
 		ENDIF
 		CALL ASK_YN("あきらめる","据え膳食わぬは")
 		IF RESULT == 1
-			IF TALENT:ARG:貞操 > 0 && ABL:ARG:戦闘能力 > ABL:MASTER:戦闘能力 && !TCVAR:ARG:無理矢理
+			IF TALENT:ARG:ヤリマン > 1
+				PRINTFORMW %CALLNAME:MASTER%が強引に押し迫ると、%CALLNAME:ARG%は口では拒みながら何一つ抵抗せずに受け入れた…
+				TCVAR:ARG:待たぬ = 1
+				RETURN 0
+			ELSEIF TALENT:ARG:貞操 > 0 && ABL:ARG:戦闘能力 > ABL:MASTER:戦闘能力 && !TCVAR:ARG:無理矢理
 				PRINTFORMW %CALLNAME:MASTER%は強引に迫ったが、%CALLNAME:ARG%があまりに激しく抵抗するのであきらめた
 				RETURN -1
 			ELSEIF TALENT:ARG:貞操 > 0
@@ -404,10 +445,21 @@ ENDIF
 ;					 8:自発的に
 ;					16:無自覚
 ;					32:買春
+;					64:売春
 #DIM 無理矢理シチュ
 #DIM シチュエーション
 #DIMS 修飾語
+#DIMS 場所
 #DIM 自分で
+#DIMS どんな
+#DIMS いつ
+#DIMS 何に
+#DIMS どうした
+
+どんな '= ""
+いつ '= ""
+何に '= ""
+どうした '= ""
 
 VARSET LOCALS
 自分で = 0
@@ -451,49 +503,53 @@ TALENT:ARG:キス未経験 = 0
 CFLAG:ARG:ファーストキス喪失相手 = キス相手
 
 ;対象と修飾語決定
-IF TALENT:ARG:思慕
+IF TALENT:ARG:思慕 && 援交前チェック(ARG,"思慕")
 	自分で = 1
-	LOCALS:0 = 思いを寄せていた
+	どんな = 思いを寄せていた
 ELSEIF ARG == MASTER && TALENT:(キス相手):恋人
 	自分で = 1
-	LOCALS:0 = 愛する
+	どんな = 愛する
 ELSEIF TALENT:ARG:恋人 || TALENT:ARG:恋慕
 	自分で = 1
-	LOCALS:0 = 愛する
+	どんな = 愛する
 ENDIF
 IF シチュエーション & 2
 	IF ARG != MASTER
-		LOCALS:2 = オナニー中、闖入してきた
+		どんな = オナニー中、闖入してきた
 	ELSE
-		LOCALS:2 = オナニーしていた
+		どんな = オナニーしていた
 		自分で = 1
 	ENDIF
 ENDIF
 IF シチュエーション & 4
-	LOCALS:1 = のペニス
+	何に = のペニス
 	CFLAG:ARG:ファーストキス喪失対象 = 1
 ENDIF
 SIF シチュエーション & 8
 	自分で = 1
 IF シチュエーション & 16
 	IF FLAG:70
-		LOCALS:2 = 時間停止中に
+		いつ = 時間停止中に
 	ELSEIF CFLAG:ARG:睡眠
-		LOCALS:2 = 眠っている間に
+		いつ = 眠っている間に
 	ELSE
-		LOCALS:2 = 自分でも預かり知らぬ間に
+		いつ = 自分でも預かり知らぬ間に
 	ENDIF
 	CFLAG:ARG:ファーストキス喪失対象 = 2
 	TALENT:ARG:キス未経験 = -1
 ENDIF
 SIF TALENT:ARG:無知 && シチュエーション & 4
-	LOCALS:2 = %LOCALS:2%その意味もわからぬまま
+	いつ = %いつ%その意味もわからぬまま
 
 SIF 無理矢理シチュ
-	LOCALS:2 = %LOCALS:2%無理矢理で
+	いつ = %いつ%無理矢理
 
 ;場所決定
-IF シチュエーション & 1
+IF 場所 != ""
+	CSTR:ARG:ファーストキス位置 = %場所%
+	SIF シチュエーション & 1 ^^ ARG == MASTER
+		自分で = 1
+ELSEIF シチュエーション & 1
 	CSTR:ARG:ファーストキス位置 = デートからの帰り道
 	SIF ARG != MASTER
 		自分で = 1
@@ -511,27 +567,40 @@ ELSE
 	ELSE
 		CSTR:ARG:ファーストキス位置 = %NAME_FROM_PLACE(CFLAG:ARG:現在位置)%
 	ENDIF
+
+	SIF ARG == MASTER
+		自分で = 1
+
 ENDIF
 
 ;動詞決定
-IF 修飾語 == "飴と一緒に"
-	LOCALS:1 += "と"
-	LOCALS:3 = 交わした
+IF シチュエーション & 16
+	何に += "に"
+	どうした = 奪われた
+ELSEIF シチュエーション & 64 || ENJO:ARG:1
+	何に += "に"
+	修飾語 = \\{ENJO:ARG:1}\@ ENJO:ARG:1<1000? というはした金# \@で
+	どうした = 売り渡した
+ELSEIF 修飾語 == "飴と一緒に"
+	何に += "と"
+	どうした = 交わした
 ELSEIF 自分で
-	LOCALS:1 += "に"
-	LOCALS:3 = 捧げた
+	何に += "に"
+	どうした = 捧げた
 ELSEIF シチュエーション & 32
-	LOCALS:1 += "に"
-	LOCALS:3 = 奪ってもらった
+	何に += "に"
+	どうした = 差し出した
+ELSEIF (TALENT:ARG:ヤリマン > 1 && !FLAG:70 && !CFLAG:ARG:睡眠)
+	何に += "に"
+	どうした = 差し出した
 ELSE
-	LOCALS:1 += "に"
-	LOCALS:3 = 奪われた
+	何に += "に"
+	どうした = 奪われた
 ENDIF
 IF CSTR:ARG:ファーストキス喪失履歴 == ""
-	CSTR:ARG:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%CSTR:ARG:ファーストキス位置%で%LOCALS:2%%LOCALS:0%%CALLNAME:キス相手%%LOCALS:1%%修飾語%ファーストキスを%LOCALS:3%
+	CSTR:ARG:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%CSTR:ARG:ファーストキス位置%で%いつ%%どんな%%CALLNAME:キス相手%%何に%%修飾語%ファーストキスを%どうした%
 ELSE
-	;無自覚キスがある場合のみ重複する
-	CSTR:ARG:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%CSTR:ARG:ファーストキス位置%で%LOCALS:2%%LOCALS:0%%CALLNAME:キス相手%%LOCALS:1%%修飾語%ファーストキスを%LOCALS:3%￥ＢＲ%CSTR:ARG:ファーストキス喪失履歴%
+	CSTR:ARG:ファーストキス喪失履歴 = %PRINT_DATE_F(DAY)%、%CSTR:ARG:ファーストキス位置%で%いつ%%どんな%%CALLNAME:キス相手%%何に%%修飾語%ファーストキスを%どうした%￥ＢＲ%CSTR:ARG:ファーストキス喪失履歴%
 ENDIF
 ;既成事実もつけておく
 SIF ARG != MASTER && !(シチュエーション & 16) && !無理矢理シチュ
@@ -596,7 +665,7 @@ TCVAR:ARG:筆下ろし = 1
 CFLAG:ARG:童貞喪失相手 = 相手
 ;by default we assume it's vagina
 IF STRLENS(対象) ;for events and such outside of normal sex
-	CATCHER_ORIFICE:ARG:0 = (対象 == "アナル" ? DT_ANUS # DT_VAGINA)
+	CATCHER_ORIFICE:ARG:0 = (GROUPMATCH(対象,"アヌス","アナル","尻穴","菊門","アスホール","ケツマンコ") ? DT_ANUS # DT_VAGINA)
 ELSE
 	;to specify the orifice it was lost to
 	IF GROUPMATCH(TFLAG:3, 62, 63, 66, 69, 70, 92, 93, 94) ||  TEQUIP:相手:Ａセックス == ARG
@@ -608,8 +677,8 @@ ELSE
 	対象 '= (LOCAL ? "アナル" # "膣")
 ENDIF
 ;failsafe if something retarded happens
-SIF !GROUPMATCH(対象, "膣", "アナル")
-	THROW "Wrong orifice specified for SET_HISTORY_LOST_DT: " + 対象
+;SIF !GROUPMATCH(対象, "膣", "アナル")
+;	THROW "Wrong orifice specified for SET_HISTORY_LOST_DT: " + 対象
 	
 CSTR:ARG:童貞喪失履歴 = %HISTORY_LOST_TEXT(ARG,相手,対象,場所,修飾語,"童貞")%
 
@@ -622,26 +691,33 @@ CSTR:ARG:童貞喪失履歴 = %HISTORY_LOST_TEXT(ARG,相手,対象,場所,修飾
 #DIMS 喪失したもの
 #DIMS 状況
 #DIM 自分で
+#DIMS どんな
+#DIMS 何に
+#DIMS どうした
+
+どんな '= ""
+何に '= ""
+どうした '= ""
 
 VARSET LOCALS
 自分で = 0
 IF ARG == MASTER || (CFLAG:MASTER:うふふ != 2 && ARG != MASTER && ARG != TARGET)
-	LOCALS:0 = 
-ELSEIF TALENT:ARG:思慕
+	どんな = 
+ELSEIF TALENT:ARG:思慕 && 援交前チェック(ARG,"思慕")
 	自分で = 1
-	LOCALS:0 = 思いを寄せていた
+	どんな = 思いを寄せていた
 ELSEIF TALENT:ARG:恋人 || TALENT:ARG:恋慕
 	自分で = 1
-	LOCALS:0 = 愛する
+	どんな = 愛する
 ELSEIF !CFLAG:ARG:面識 && ARG != MASTER
-	LOCALS:0 = 見ず知らずの
+	どんな = 見ず知らずの
 ELSEIF TALENT:ARG:行きずり == 1
-	LOCALS:0 = 初対面の
+	どんな = 初対面の
 ENDIF
 
 SIF !SHIRAHU(ARG)
 	自分で = 0
-SIF 対象 == ""
+SIF 対象 == "" && 喪失したもの != "童貞"
 	対象 = ペニス
 
 IF 修飾語 == "流されるままに"
@@ -662,14 +738,14 @@ SIF ARG == MASTER && TALENT:相手:無知
 
 IF 対象 == "ペニス"
 	IF GETBIT(TALENT:相手:2,1)
-		LOCALS:1 = %CALLNAME:相手%の%TINKO_SIMPLE(相手)%に
+		何に = %CALLNAME:相手%の%TINKO_SIMPLE(相手)%に
 	ELSE
-		LOCALS:1 = %CALLNAME:相手%にペニスバンドで
+		何に = %CALLNAME:相手%にペニスバンドで
 	ENDIF
 ELSEIF 対象 == "指"
-	LOCALS:1 = %CALLNAME:相手%の指に
+	何に = %CALLNAME:相手%の指に
 ELSE
-	LOCALS:1 = %CALLNAME:相手%に%対象%で
+	何に = %CALLNAME:相手%に%対象%で
 ENDIF
 SIF 場所 == ""
 	場所 = %PLACE_NAME(ARG)%
@@ -693,17 +769,41 @@ IF 修飾語 == ""  && SHIRAHU(ARG)
 	ENDIF
 ENDIF
 
-IF 自分で
-	LOCALS:3 = 捧げた
-ELSEIF ARG == MASTER || 修飾語 == "治療と称して"
-	LOCALS:3 = 与えた
+IF 喪失したもの == "童貞"
+	IF 修飾語 == "売春" || ENJO:ARG:0
+		修飾語 = \\{ENJO:ARG:1}で
+		どうした = 買い上げられた
+	ELSEIF 修飾語 == "お金を払って"
+		どうした = 捨てさせてもらった
+	ELSEIF 自分で || 修飾語 == "依頼のお礼に"
+		どうした = 捧げた
+	ELSEIF TCVAR:ARG:無理矢理 || TALENT:ARG:無知
+		どうした = 奪われた
+	ELSEIF (TALENT:ARG:ヤリマン > 1 && !FLAG:70 && !CFLAG:ARG:睡眠) || 修飾語 == "依頼のお礼で"
+		どうした = 捨てさせてもらった
+	ELSEIF ARG == MASTER
+		どうした = 捨てた
+	ELSE
+		どうした = 奪われた
+	ENDIF
+ELSEIF 修飾語 == "売春" || ENJO:ARG:0
+	修飾語 = \\{ENJO:ARG:1}\@ ENJO:ARG:1<1000? というはした金# \@で
+	どうした = 売り渡した
 ELSEIF 修飾語 == "お金を払って"
-	LOCALS:3 = 奪ってもらった
+	どうした = 散らしてもらった
+ELSEIF 自分で || 修飾語 == "依頼のお礼に"
+	どうした = 捧げた
+ELSEIF ARG == MASTER
+	どうした = 与えた
+ELSEIF 修飾語 == "治療と称して"
+	どうした = 使わせた
+ELSEIF (TALENT:ARG:ヤリマン > 1 && !FLAG:70 && !CFLAG:ARG:睡眠)
+	どうした = 散らしてもらった
 ELSE
-	LOCALS:3 = 奪われた
+	どうした = 奪われた
 ENDIF
 
-LOCALS:10 = %PRINT_DATE_F(DAY)%、%状況%%場所%で%LOCALS:0%%LOCALS:1%%修飾語%%喪失したもの%を%LOCALS:3%
+LOCALS:10 = %PRINT_DATE_F(DAY)%、%状況%%場所%で%どんな%%何に%%修飾語%%喪失したもの%を%どうした%
 
 RETURNF LOCALS:10
 

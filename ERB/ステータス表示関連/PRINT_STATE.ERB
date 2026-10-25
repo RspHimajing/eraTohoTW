@@ -186,6 +186,7 @@ ENDIF
 
 @SHOW_ALLITEM
 #DIM LSTART
+#DIM SHOW_IRAI, 2
 DRAWLINE
 PRINTL
 CALL PRINTLINE, "所持アイテム一覧"
@@ -196,8 +197,51 @@ WHILE 20-(LINECOUNT-LSTART) > 0
 PRINTL
 WEND
 DRAWLINE
+[IF_DEBUG]
+	PRINTBUTTON "【今日の遭遇位置】", 101
+	PRINTL
+	IF SHOW_IRAI:1
+		LOCAL:9 = RESULT
+		RESULT = 0
+		SPLIT 今日の依頼:1, "CR", LOCALS
+		IF RESULT > 0
+			FOR LOCAL, 0, RESULT
+				PRINTFORML %LOCALS:LOCAL%
+			NEXT
+		ENDIF
+		RESULT = LOCAL:9
+	ENDIF
+	DRAWLINE
+	PRINTBUTTON "【今日発生した依頼】", 100
+	PRINTL
+	IF SHOW_IRAI
+		LOCAL:9 = RESULT
+		RESULT = 0
+		SPLIT 今日の依頼, "CR", LOCALS
+		IF RESULT > 0
+			FOR LOCAL, 0, RESULT
+				PRINTFORM %LOCALS:LOCAL, 60, LEFT%
+				SIF LOCAL % 2
+					PRINTL
+			NEXT
+		ENDIF
+		SIF LOCAL % 2 == 0
+			PRINTL
+		RESULT = LOCAL:9
+	ENDIF
+[ENDIF]
+DRAWLINE
 PRINTL [999] 戻る
 INPUT
+IF RESULT == 100
+	INVERTBIT SHOW_IRAI,0
+	CLEARLINE LINECOUNT - LSTART + 3
+	RESTART
+ELSEIF RESULT == 101
+	INVERTBIT SHOW_IRAI:1,0
+	CLEARLINE LINECOUNT - LSTART + 3
+	RESTART
+ENDIF
 
 @SHOW_ALLITEM_INFO
 #DIM LSTART
@@ -481,7 +525,8 @@ IF !TFLAG:165
 			;素質によっては色変え
 			{
 			IF GROUPMATCH(LOCALS:ENTRY, "無自覚非処女", "処女", "恋慕", "キス未経験", "淫乱", "恋人", "自慰狂い",
-										"淫壺", "尻穴狂い", "淫乳", "キス魔", "ポルチオ性感", "精愛味覚", "ヤリマン"
+										"淫壺", "尻穴狂い", "淫乳", "キス魔", "ポルチオ性感", "精愛味覚", "無自覚精愛味覚", "ヤリマン"
+										,"チョロイン", "潜在的性奴隷", "先天性肉便器", "天然オナホ娘", "都合のいいメス穴"
 						 ) || (LOCALS:ENTRY == "風俗嬢" && IS_FEMALE(選択中キャラID))
 				}
 				SETCOLOR 255, 120, 200

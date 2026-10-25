@@ -1,0 +1,496 @@
+﻿;存否関数
+;F関数はTRYCALL系が使えないので通常関数で存否配列を作っちゃう
+@EXIST_一般依頼92
+#LOCALSIZE 1
+#LOCALSSIZE 1
+
+;オブジェクト本体
+;ここでARGで渡されるのはCLIENT_IDです
+@一般依頼92(ARG, O_DATA, V_NAME)
+#FUNCTION
+#LOCALSIZE 2
+#LOCALSSIZE 1
+#DIMS O_DATA
+#DIMS V_NAME
+
+LOCAL = 10000 * (MAX(TALENT:ARG:ヤリマン/2, 1) + TALENT:ARG:精愛味覚)
+SIF CFLAG:ARG:溜まってる度  > 750
+	LOCAL *= 2
+SIF !EXP:ARG:キス経験
+	LOCAL /= 2
+SIF TALENT:ARG:幼稚
+	LOCAL /= 10
+
+SELECTCASE O_DATA
+CASE "依頼名"
+	IF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"ホワイトデーのお返しが欲しい%UNICODE(0x2665)%")
+	ELSEIF STRFIND(FESTIVAL(), "クリスマス") > -1
+		CALLF MAKE_STR(V_NAME, "ホワイトクリスマスを味わいたい")
+	ELSEIF TALENT:ARG:幼稚
+		CALLF MAKE_STR(V_NAME, "ミルクちょーだい")
+	ELSEIF NO:ARG == 10
+		CALLF MAKE_STR(V_NAME, "どぶろく飲ませろ")
+	ELSEIF NO:ARG == 14
+		CALLF MAKE_STR(V_NAME, "練乳ちょーだい")
+	ELSEIF NO:ARG == 29
+		CALLF MAKE_STR(V_NAME, "食レポです！")
+	ELSEIF NO:ARG == 79
+		CALLF MAKE_STR(V_NAME, "苦い甘酒ください")
+	ELSE
+		CALLF MAKE_STR(V_NAME, "精液飲みたいの！")
+	ENDIF
+CASE "依頼内容表示"
+	IF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%にホワイトデーのお返しを飲ませる")
+	ELSEIF STRFIND(FESTIVAL(), "クリスマス") > -1
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の口内にホワイトデコレーションを施す")
+	ELSEIF TALENT:ARG:幼稚
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%にパパのミルクをあげる")
+	ELSEIF NO:ARG == 10
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%に搾りたてのどぶろくをあげる")
+	ELSEIF NO:ARG == 14
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%に苦い練乳をあげる")
+	ELSEIF NO:ARG == 29
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の食ザーレポートに協力する")
+	ELSEIF NO:ARG == 79
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%に苦い甘酒をあげる")
+	ELSE
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の精飲欲求を満たす")
+	ENDIF
+CASE "依頼報酬表示"
+	LOCAL = 400 + TALENT:ARG:ヤリマン*50 + TALENT:ARG:精愛味覚*100
+	CALLF MAKE_STR(V_NAME, @"\\{LOCAL}")
+CASE "依頼実行コマンド名"
+	IF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, "お返しを飲ませる")
+	ELSEIF STRFIND(FESTIVAL(), "クリスマス") > -1
+		CALLF MAKE_STR(V_NAME, "白く染め上げる")
+	ELSEIF TALENT:ARG:幼稚
+		CALLF MAKE_STR(V_NAME, "ミルクをあげる")
+	ELSEIF NO:ARG == 10
+		CALLF MAKE_STR(V_NAME, "どぶろくをあげる")
+	ELSEIF NO:ARG == 14
+		CALLF MAKE_STR(V_NAME, "練乳をあげる")
+	ELSEIF NO:ARG == 29
+		CALLF MAKE_STR(V_NAME, "材料を提供する")
+	ELSEIF NO:ARG == 79
+		CALLF MAKE_STR(V_NAME, "苦い甘酒をあげる")
+	ELSE
+		CALLF MAKE_STR(V_NAME, "精液をふるまう")
+	ENDIF
+CASE "依頼内容"
+	CALLF MAKE_INT(V_NAME, MAKE_IRAI_DATA(0, "作業"))
+CASE "依頼サブ"
+	SIF !EXP:ARG:キス経験
+		CALLF MAKE_INT(V_NAME, LOCAL)
+CASE "依頼期限"
+;発生時ではなく受託時に確定します
+CASE "依頼発生率"
+;これは他の一般依頼との相対確率なんで2％ではありません
+	IF FESTIVAL() == "ホワイトデー"
+		LOCAL:1 = 3 * CFLAG:ARG:バレンタイン
+	ELSEIF STRFIND(FESTIVAL(), "クリスマス") > -1
+		LOCAL:1 = 2
+	ELSE
+		LOCAL:1 = 1
+	ENDIF
+	CALLF MAKE_INT(V_NAME, LIMIT((LOCAL/5000), 2, LIMIT((TALENT:ARG:ヤリマン+ABL:ARG:精液中毒)/2, 2, 10)) * LOCAL:1)
+CASE "依頼発生条件"
+	SIF (TALENT:MASTER:2 & 2) && (CFLAG:ARG:溜まってる度 > 1000 - LIMIT(TALENT:ARG:精愛味覚*5+ABL:ARG:精液中毒, 0, 15)*50)
+		CALLF MAKE_INT(V_NAME, 1)
+CASE "依頼受託可能条件"
+	CALLF MAKE_INT(V_NAME, 1)
+CASE "依頼実行可能条件"
+	;犯すのはCLIENTをTARGETにする必要がある
+	SIF TARGET == ARG
+		CALLF MAKE_INT(V_NAME, 1)
+;成功/失敗処理はCARRYOUTで直接書く
+;SOURCEやITEM入手、消費が煩雑になるので
+CASE "依頼消滅条件"
+	SIF RAND:100 < 30
+		CALLF MAKE_INT(V_NAME, 1)
+CASE "依頼人連れ出し可能"
+	CALLF MAKE_INT(V_NAME, 1)
+CASE "判定値検査"
+	RETURNF LOCAL
+ENDSELECT
+
+
+@IRAI_一般92(CHARA, IRAI_ID, SCENE)
+#DIM  CHARA
+#DIM  IRAI_ID
+#DIMS SCENE
+#DIM  CLIENT_ID
+CLIENT_ID = IRAI_ID_TO_CLIENT(IRAI_ID)
+SELECTCASE SCENE
+CASE "依頼条件表示"
+;何か専用の表示情報を設けたい時用
+;受託済みの依頼表示で使用されます
+;
+;PRINT系だけでSOURCEとかは入れちゃダメ、WAITも無しで
+;ここ以外の表示項目は
+;PRINTFORML 　　　　　：
+;となっているのでスペースを揃えたほうが見栄えが良いです
+
+CASE "依頼実行時"
+;このCASEに限り、RESULTが意味を持ちます
+;依頼実行時のRESULTにはIRAI_CONST_RESULT()を使用してください
+;可能な引数は"キャンセル", "実行して成功", "実行して失敗", "実行して未解決"です
+;独自処理を仕込みたい時は"実行して未解決"で先延ばしするなりしてください
+;
+;"依頼実行時"に限っていえば、CHARAはTARGETと同一であり、必ずしもCLIENT_IDと一致するとは限りません
+;個々のケースで確認する必要があります
+;この依頼は「作業」扱いであり、CLIENTがTARGETになっている時のみ実行できます
+;
+;
+	CALL IRAI_口淫(TARGET, 0)
+	RETURN IRAI_CONST_RESULT("実行して成功")
+CASE "依頼成功時"
+;成功報告時の報酬など
+	TALENT:TARGET:機嫌 = LIMIT(TALENT:機嫌 + 1, -1, 1)
+;	CALL CHANGE_CFLAG(2, TARGET, 30)
+;	CALL CHANGE_CFLAG(4, TARGET, 5)
+	CALL KIGEN_CHANGE(TARGET,100,1)
+	LOCAL = 500 + TALENT:TARGET:ヤリマン*20 + TALENT:TARGET:精愛味覚*80
+	MONEY += LOCAL
+	PRINTFORMW %CALLNAME:MASTER%は依頼報酬の\\{LOCAL}を受け取った
+CASE "依頼失敗時"
+;失敗報告時の処理
+	CALL CHANGE_CFLAG(2, TARGET, -10)
+	CALL CHANGE_CFLAG(4, TARGET, -5)
+ENDSELECT
+
+@IRAI_口淫(ARG,ARG:1)
+#DIM 前戯１
+;1=チロチロ 2=ぐぽぐぽ 3=ディープ
+#DIM 本番はどっちか
+#DIM 注入量
+#DIM 好感度上昇量
+#DIM 信頼上昇量
+#DIM 回数
+#DIM 経験増加数,58
+#DIMS 日記記述
+
+VARSET 経験増加数
+;CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,4,0)
+回数 = MAX(MIN(ABL:ARG:精液中毒 / 2, 5) + CFLAG:ARG:溜まってる度 / 200,1)
+注入量 = 0
+IF TALENT:ARG:キス未経験 && ABL:ARG:Ｍ感覚 + ABL:ARG:精液中毒 < 10
+	前戯１ = 1
+	経験増加数:40 += 回数 / 2 + 1
+ELSEIF !RAND:3
+	前戯１ = 1
+	経験増加数:40 += 回数
+ELSEIF ABL:ARG:Ｍ感覚 + ABL:ARG:精液中毒 < 15
+	前戯１ = 2
+	経験増加数:40 += 回数 * 2
+ELSE
+	前戯１ = 3
+	経験増加数:40 += 回数 * 2
+	経験増加数:42 += 回数
+ENDIF
+本番はどっちか = ARG:1
+
+基本注入量 = (ABL:ARG:Ｍ感覚 + ABL:ARG:精液中毒 + 1) * 10 + BASE:MASTER:精力 / 25
+経験増加数:25 += 回数
+経験増加数:15 += 回数 * 3
+経験増加数:10 += 回数 / 3 + 回数 / 2 + 1
+経験増加数:9 += 回数 / 3 + 回数 / 2 + 1
+経験増加数:4 += 回数
+SIF TALENT:ARG:恋慕
+	経験増加数:41 += 回数 * 3
+
+EXP:MASTER:射精経験 += 回数
+EXP:MASTER:絶頂経験 += 回数
+SIF TALENT:ARG:猫舌
+	EXP:MASTER:嗜虐快楽経験 += 回数
+
+
+FOR LOCAL,0,回数
+	注入量 += 基本注入量 + RAND:(基本注入量)
+NEXT
+SIF TALENT:ARG:キス未経験
+	基本注入量 += 100
+DEBUGPRINTFORM  注入量:{注入量}
+注入量 = 注入量補正(注入量, MASTER)
+DEBUGPRINTFORML →{注入量}
+
+CALL ADD_SAMEN_M(ARG, 注入量)
+
+;口上チェック
+;TRYCCALLFORM M_KOJO_EVENT_K{NO:ARG}_ONABARE_3(前戯１,本番はどっちか,回数,注入量)
+;CATCH
+	;以下デフォルト地の文
+	PRINTFORMW %CALLNAME:MASTER%は\@ ABL:ARG:精液中毒 ? 羞恥と好奇心のないまぜになった表情で股間を凝視する # 傅いて艶かしく開いた唇に指を当て誘ってくる \@%CALLNAME:ARG%の眼前にペニスを突き出した…
+	PRINTFORM %CALLNAME:ARG%は
+
+	IF TALENT:ARG:キス未経験
+		PRINTDATAL
+			DATAFORM 恐る恐る指先で剛直をつついた後に、意を決したように亀頭を咥えてきた
+			DATAFORM 初めて嗅ぐ匂いに鼻を鳴らしたのちに、ゆっくりと舌を伸ばした
+			DATAFORM 目を細めて男根に頬ずりしてから、愛おしげに鈴口にキスをした
+		ENDDATA
+	ELSE
+		PRINTDATAL
+			DATAFORM カリ首をぐるりと舌でなぞってからペニスの先端をチロチロと舐め回した
+			DATAFORM 陰嚢を柔らかくマッサージしながら、竿に沿うようにキスの雨を振らせた
+			DATAFORM 鈴口に鼻をつけて雄の臭いを胸いっぱい堪能した後に、愛おしげに鈴口にキスをした
+		ENDDATA
+	ENDIF
+	IF 前戯１ + RAND:2 > 2
+		PRINTDATAL
+			DATAFORM そして、愛しげに頬ずりした後に、男根を咥え込むと手と舌で刺激を与えてきた
+			DATAFORM そして、竿を手で扱き上げながら、玉袋にしゃぶりついて精液産生を促してきた
+			DATAFORM そして、肉棒を舐め回すと亀頭を貪るように飲み込み、舌を絡めてきた
+		ENDDATA
+		IF 前戯１ + RAND:3 > 2
+			PRINTDATAL
+				DATAFORM さらに、餓えた獣のように剛直を一気に根本まで飲み込むと、舌や喉奥で締め付けて射精を促した
+				DATAFORM さらに、ペニス全体を唾液まみれにすると、喉の奥までずるりと咥え込んだ
+				DATAFORM さらに、唇をすぼめて陰茎に吸い付いた後に、頭を大きく前後して刺激を与えてきた
+			ENDDATA
+		ENDIF
+	ENDIF
+	PRINTW
+
+	PRINTFORM %CALLNAME:MASTER%は、そのまま
+	LOCAL = RAND:3
+	SELECTCASE LOCAL
+		CASE 0
+			PRINTFORM 逃げられないように頭を押さえて
+		CASE 1
+			PRINTFORM 大きく口を開かせ、舌と掌で受け止める準備をさせて
+		CASE 2
+			PRINTFORM こぼさないよう咥えさせたまま
+	ENDSELECT
+
+	PRINTFORM {回数}度
+	PRINTDATA
+		DATAFORM 射精し、
+		DATAFORM ぶちまけ、
+		DATAFORM 絶頂し、
+	ENDDATA
+	PRINTFORMW 口腔内に{注入量}の精液を注ぎ込んだ……
+
+	;以上デフォルト地の文
+;ENDCATCH
+
+IF EXP:TARGET:精飲経験 == 0
+	IF LOCAL == 0
+		PRINTFORML %CALLNAME:ARG%は口内を埋め尽くす%TINKO(PLAYER)%から勢いよく噴出する%SAMEN_DESCRIPTION(PLAYER)%の味と勢いに目を白黒させている
+		PRINTFORMW 頬をリスのように膨らませ、なお鼻から溢れた%SAMEN_DESCRIPTION(PLAYER)%で提灯を作った%CALLNAME:ARG%はゴクリ…ゴクリ…と僅かづつ嚥下していった
+		PRINTFORML 頬の膨らみがなくなったところでペニスを引き抜いてやると、可憐な唇と陰茎との間に唾液と精液で形作られた卑猥な糸が繋がっている
+		PRINTFORMW 息を落ち着かせた%CALLNAME:ARG%は、感謝の意を伝えるように鈴口に優しく口付けした……
+	ELSE
+		PRINTFORML %CALLNAME:ARG%はびっくりして%TINKO(PLAYER)%から\@ LOCAL == 2 ? 口を離してしまった# 顔をそむけてしまった\@
+		PRINTFORMW 顔を%SAMEN_DESCRIPTION(PLAYER)%で汚しながら初めての味\@ TALENT:ARG:精愛味覚 ? に興奮する自分 # \@に少し戸惑っているようだ…
+		PRINTFORML こくり、と口の中に飛び込んでいた精液を飲み込んだ%CALLNAME:ARG%は熱に浮かされたような表情で
+		PRINTFORML 顔に\@ TALENT:PLAYER:濃厚精液 ? へばりついた # 飛び散った \@%SAMEN_DESCRIPTION(PLAYER)%を指で拭い取っては口へと運んでいる……
+		PRINTFORMW あらかた拭い終えた%CALLNAME:ARG%は、感謝の意を伝えるように鈴口に優しく口付けした……
+	ENDIF
+ELSE
+	PRINTFORML %CALLNAME:ARG%は\@ LOCAL? 唇で亀頭をしごいて# 頬を膨らませて\@すべての%SAMEN_DESCRIPTION(PLAYER)%を口内に受け止めてから
+	IF EXP:ARG:精飲経験 < 20 && ABL:ARG:精液中毒 < 3 && !TALENT:ARG:精愛味覚
+		PRINTFORML 広げた手の上に%SAMEN_DESCRIPTION(PLAYER)%を吐き出し%CALLNAME:PLAYER%に見せつけると
+		PRINTFORMW 掌で波打つ%SAMEN_DESCRIPTION(PLAYER)%に口をつけ、恍惚としながら一気に啜り飲んだ…
+	ELSE
+		PRINTFORML 口を大きく開き、%CALLNAME:PLAYER%に白く染め上げられたさまを見せつけると
+		PRINTFORMW 噛みしめるように%SAMEN_DESCRIPTION(PLAYER,1)%を喉を鳴らして飲み込んだ…
+	ENDIF
+ENDIF
+
+;IF CFLAG:MASTER:現在位置 == CFLAG:ARG:初期位置
+;	LOCALS = 自宅
+IF CHK_DATENOW(CFLAG:ARG:デート中) && CFLAG:ARG:現在位置 != OMANEKIBEYA()
+	LOCALS = %DATENAME_SPOT()%
+ELSEIF CHK_DATENOW(CFLAG:MASTER:デート中) && CFLAG:MASTER:現在位置 != OMANEKIBEYA()
+	LOCALS = %DATENAME_PLACE()%の%DATENAME_SPOT()%
+ELSE
+	LOCALS = %NAME_FROM_PLACE(CFLAG:ARG:現在位置)%
+ENDIF
+
+日記記述 '= @"＜%STR_DATA_IRAI(CFLAG:ARG:依頼内容, "依頼名", ARG)%＞という依頼を受け、お金を貰って"
+日記記述 += @"%LOCALS%で%CALLNAME:ARG%の\@ TALENT:ARG:キス未経験? キスも知らない唇に# 口内へ\@{回数}発"
+日記記述 += @"%SAMEN_DESCRIPTION(PLAYER)%を%TEXTR("射精した/ぶちまけた/飲ませてあげた/味わわせた/注ぎ込んだ/")%"
+日記記述 += @"<br>%CALLNAME:ARG%は\@ !EXP:TARGET:精飲経験? %TEXTR("初めて味わう/未知の味の/初めて口にした/体験したことのない")%# %TEXTR("口内に広がる/舌の痺れさせる/幾ばくぶりかの/待ちわびていた/")%\@%SAMEN_DESCRIPTION(PLAYER)%の"
+日記記述 += @"味わいに%TEXTR("満足したようだ/恍惚の表情を浮かべていた/淫蕩に目を蕩かせていた/かえってメスとしてのスイッチが入ったようだった/脳天まで貫かれているようだった/目にハートマークを浮かべていた/喜色満面の笑みで感謝していた/恥も外聞もなく夢中になっていた")%。"
+
+
+SIF TALENT:ARG:キス未経験
+	CALL SET_FIRSTKISS(ARG, MASTER, 36, "お金を払って")
+
+SETCOLOR C_YELLOW
+FOR LOCAL,0,58
+	IF 経験増加数:LOCAL
+		PRINTFORML %EXPNAME:LOCAL% ＋{経験増加数:LOCAL}
+		EXP:ARG:LOCAL += 経験増加数:LOCAL
+	ENDIF
+NEXT
+RESETCOLOR
+CALL JUEL_UP_SPECIAL(ARG,"欲情","欲望",20,1)
+CALL JUEL_UP_SPECIAL(ARG,"快Ｍ","Ｍ感覚",50,1)
+CALL JUEL_UP_SPECIAL(ARG,"屈服","精液中毒",5,1)
+
+CALL ADD_EXP_LESNIAN(回数 * 5, ARG, "PRINT")
+PRINTFORMW …
+PRINTFORMW ……
+PRINTFORMW ………
+
+;CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,5,0)
+TIME += 回数 * 10
+DOWNBASE:MASTER:体力 += 回数 * 50
+DOWNBASE:MASTER:気力 = 回数 * 100
+好感度上昇量 = MAX(回数 * (ABL:ARG:親密 + 1) * 5, CFLAG:ARG:溜まってる度 * ABL:ARG:欲望 / 20, 30)
+信頼上昇量 = 好感度上昇量 / 5
+
+CALL CHANGE_CFLAG(2,ARG,好感度上昇量)
+CALL CHANGE_CFLAG(4,ARG,信頼上昇量)
+CFLAG:ARG:溜まってる度 = 0
+TCVAR:ARG:破瓜 = 0
+
+IF (TALENT:ARG:恋慕 || (TALENT:ARG:ヤリマン*5 + ABL:ARG:精液中毒) > RAND:50) && CFLAG:MASTER:デート中 != MAIN_MAP
+	PRINTFORML 行為を終えた%CALLNAME:MASTER%はペニスをしまおうとしたが、肉欲に火のついた%CALLNAME:ARG%はもっと一緒にいて欲しそうだ……
+	CALL ASK_YN("断る", "一夜を共にする")
+	IF !RESULT
+		PRINTFORML 今日はまだやりたいことがあるので、と断ると%CALLNAME:ARG%は残念そうな顔をした……
+		GOTO BYEBYE
+	ELSE
+		CALL KOJO_MESSAGE_SEND("EVENT",26,ARG,6)
+		;お招きフラグにARGを代入
+		CFLAG:ARG:お招き = ARG
+		CFLAG:MASTER:お招き = ARG
+		;初期位置をOMANEKIBEYA()=98にする
+		CFLAG:ARG:初期位置 = OMANEKIBEYA()
+		;移動させる
+		CFLAG:ARG:現在位置 = OMANEKIBEYA()
+		CFLAG:MASTER:現在位置 = OMANEKIBEYA()
+		IF NEMUKE() < 720 && BASE
+			日記記述 += @"<br>そして、興奮冷めやらぬ%CALLNAME:ARG%に自室へ招かれ、"
+			PRINTFORML 今日一日%CALLNAME:ARG%のところで過ごすことを伝えると、%CALLNAME:ARG%は満面の笑みを浮かべて%CALLNAME:MASTER%に抱きついた。
+			PRINTFORML 二人は腕を組んで%CALLNAME:ARG%の自室へと向かった…
+			SELECTCASE RAND:3
+			CASE 1 
+				PRINTFORML 冗談混じりに今日一日繋がったまま過ごしてみないかと提案すると、%CALLNAME:ARG%は普段からは想像もつかない妖艶な表情を浮かべ、%CALLNAME:MASTER%に同意した。
+				PRINTFORMW 繋がったまましばらく休憩して、抱き合ったままのんびり過ごした。
+				PRINTFORMW 思い出したかのように少し腰を動かすと、%CALLNAME:ARG%はそれだけで達してしまうのか膣壁を痙攣させて%CALLNAME:MASTER%にしがみついた。
+				PRINTFORMW 何度も射精するうちに、遂に勃起を維持できず萎びた一物が抜けてしまったが、%CALLNAME:ARG%はまだまだ物足りないようだ…
+				PRINTFORMW ふにゃふにゃのペニスを復活させようと%CALLNAME:ARG%は懸命に口で奉仕し、%CALLNAME:MASTER%を奮い立たせた。
+				PRINTFORMW %CALLNAME:MASTER%が音を上げても気にも止めず、%CALLNAME:MASTER%は%CALLNAME:ARG%の精飲欲を満たすための玩具として扱われた…
+				PRINTFORMW すっかり%CALLNAME:ARG%に蹂躙されてしまった%CALLNAME:MASTER%は、%CALLNAME:ARG%への反撃を誓いつつ意識を手放した…
+				日記記述 += "うっかり今日一日繋がったまま過ごしてみないかと提案してしまったせいで、散々搾り取られることになった"
+			CASE 2
+				PRINTFORML 押し付けられる柔らかい感触にこみ上げる衝動を抑えきれず、%CALLNAME:MASTER%は%CALLNAME:ARG%を押し倒し、残りの衣服を乱暴に剥ぎ取った。
+				PRINTFORMW ときに激しく、ときにゆったりとした抽挿で攻め立て、耳元で愛をささやくと%CALLNAME:ARG%は甘い声で泣き、膣内射精を求めた。
+				PRINTFORMW 食事を忘れるほどに二人は夢中で性交に耽り、同時に絶頂したのを最後に、心地よい微睡みに身を任せ意識を手放した…
+				日記記述 += "その後も寝食を忘れて性交に耽った"
+			CASEELSE
+				PRINTFORML 冗談混じりに今日一日裸で過ごしてみようかと提案すると、%CALLNAME:ARG%は恥じらいつつも服を脱ぎ捨てた。
+				PRINTFORMW %CALLNAME:ARG%は平然を装っているが、%CALLNAME:MASTER%の視姦に興奮しているのか、太ももから愛液が垂れて床に水たまりを作った…
+				PRINTFORMW しばらく普通に過ごして、イチャイチャして、勃起したら鎮めてもらい、一緒に食事を作って食べて、デザート代わりにしゃぶってもらい
+				PRINTFORMW お風呂で洗いっこして、最後にもう一度セックスして、繋がりあったまま寝た。
+				PRINTFORMW %CALLNAME:MASTER%と一日中、身も心もつながっていた満足感からか、%CALLNAME:ARG%の寝顔はこの上なく幸せそうだった…
+				日記記述 += "その後は二人で裸で暮らして何度もセックスした"
+			ENDSELECT
+			VARSET 経験増加数
+			IF 本番はどっちか
+				注入量 = ABL:ARG:アナル * MIN(ABL:ARG:親密,15) * 10
+				経験増加数:21 += MIN(ABL:ARG:親密,15)
+				経験増加数:17 += MIN(ABL:ARG:親密,15)
+				経験増加数:7 += MIN(ABL:ARG:親密,15) * 2
+				経験増加数:2 += MIN(ABL:ARG:親密,15) * 2
+				IF !CFLAG:ARG:アナル処女喪失記念日
+					SETCOLOR 247,171,166
+					PRINTFORMW 【アナル処女喪失】
+					CALL SET_HISTORY_LOST_A(ARG, MASTER, "ペニス", "自宅", "お金を払って")
+				ENDIF
+				RESETCOLOR
+			ELSE
+				注入量 = ABL:ARG:膣 * MIN(ABL:ARG:親密,15) * 10
+				経験増加数:20 += MIN(ABL:ARG:親密,15)
+				経験増加数:16 += MIN(ABL:ARG:親密,15)
+				経験増加数:6 += 2 * MIN(ABL:ARG:親密,15)
+				経験増加数:1 += 2 * MIN(ABL:ARG:親密,15)
+				IF TALENT:ARG:処女 == -1
+					SETCOLOR 247,171,166
+					PRINTFORMW 【無自覚非処女喪失】
+					TALENT:ARG:処女 = 0
+				ELSEIF TALENT:ARG:処女 == 1
+					SETCOLOR 247,171,166
+					PRINTFORMW 【処女喪失】
+					CALL SET_HISTORY_LOST_V(ARG, MASTER, "ペニス", "自宅", "お金を払って")
+				ENDIF
+				RESETCOLOR
+			ENDIF
+			IF !TALENT:MASTER:非童貞
+				SETCOLOR 247,171,166
+				PRINTFORMW 【童貞喪失(%CALLNAME:MASTER%)】
+				SETBIT TALENT:MASTER:非童貞, 0
+				LOCALS = \@ 本番はどっちか ? %TEXTR("アヌス/アナル/尻穴/菊門/アスホール/不浄の穴")%# \@
+				CALL SET_HISTORY_LOST_DT(MASTER, ARG, LOCALS, @"%CALLNAME:ARG%の自室", "精液を飲ませる依頼からの流れで")
+			ENDIF
+			経験増加数:41 =  MIN(ABL:ARG:親密,15) * 2
+			注入量 = 注入量補正(注入量, MASTER)
+			CALL JUEL_UP_SPECIAL(LOCAL,"欲情","欲望",15)
+			IF !本番はどっちか
+				CALL ADD_SAMEN_V(ARG, 注入量)
+				CALL JUEL_UP_SPECIAL(ARG,"快Ｖ","Ｖ感覚",10,1)
+			ELSE
+				CALL ADD_SAMEN_A(ARG, 注入量)
+				CALL JUEL_UP_SPECIAL(ARG,"快Ａ","Ａ感覚",10,1)
+			ENDIF
+			FOR LOCAL,0,58
+				IF 経験増加数:LOCAL
+					PRINTFORML %EXPNAME:LOCAL% ＋{経験増加数:LOCAL}
+					EXP:ARG:LOCAL += 経験増加数:LOCAL
+				ENDIF
+			NEXT
+			CALL ADD_EXP_LESNIAN(MAX(ABL:ARG:親密, TALENT:ARG:ヤリマン, 1) * 2,ARG, "PRINT")
+			好感度上昇量 = MAX(ABL:ARG:親密, TALENT:ARG:ヤリマン, ABL:ARG:精液中毒, 1) * 10
+			EXP:MASTER:清掃経験 ++
+			EXP:MASTER:料理経験 ++
+			TIME += 720 - NEMUKE()
+		ELSE
+			PRINTFORML 眠くなってきたので、そのまま%CALLNAME:ARG%と一緒に寝た
+			CALL ADD_EXP_LESNIAN(ABL:ARG:親密,ARG, "PRINT")
+			好感度上昇量 = MAX(ABL:ARG:親密, TALENT:ARG:ヤリマン, 1) * 5
+			日記記述 += "<br>そのまま彼女の部屋に泊まって一緒に寝た"
+		ENDIF
+		CALL CHANGE_CFLAG(2,ARG,好感度上昇量)
+		CFLAG:MASTER:就寝時間 = DAY * 1440 + TIME
+		CALL ASK_DIARY(@"%日記記述%")
+
+		BEGIN AFTERTRAIN
+		RETURN 1
+	ENDIF
+ENDIF
+
+;TWあなたは片づけせずにはいられない
+$BYEBYE
+PRINTFORM 後始末をした%CALLNAME:MASTER%は、ザーメンの余韻に浸る%CALLNAME:ARG%に、
+PRINTDATA
+	DATAFORM いつでも飲みにおいで
+	DATAFORM いい口マンコだったよ
+	DATAFORM 満足してもらえて何より
+	DATAFORM お金を出してまで飲んだ精液は美味しかったかい？
+	DATAFORM 次はロハで使ってあげるよ
+ENDDATA
+PRINTW と囁いた……
+
+CALL ASK_DIARY(@"%日記記述%")
+
+;通常のコマンド外であなたがMに出した時の処理を一括でやる関数
+;基本的に依頼用
+@ADD_SAMEN_M(ARG, 射精した精液量,無自覚)
+#DIM 射精した精液量
+#DIM 無自覚
+
+射精した精液量 = MIN(BASE:MASTER:精力, 射精した精液量)
+
+BASE:MASTER:精力 -= 射精した精液量
+CFLAG:ARG:累計精飲 += 射精した精液量
+
+STAIN:ARG:口 |= STAIN:MASTER:Ｐ
+STAIN:MASTER:Ｐ |= STAIN:ARG:口
+
+STAIN:ARG:口 |= 4

@@ -8,7 +8,7 @@
 @CHARA_ATTITUDE
 VARSET LOCAL
 FOR LOCAL,1,CHARANUM
-	SELECTCASE CFLAG:LOCAL:好感度
+	SELECTCASE CFLAG:LOCAL:好感度 - ENJO:LOCAL:2
 		CASE IS < 1000
 			LOCAL:1 = 0
 		CASE 1001 TO 3000
@@ -39,7 +39,8 @@ FOR LOCAL,1,CHARANUM
 			LOCAL:1 += 100
 	ENDSELECT
 	;陥落素質による修正
-	LOCAL:1 += TALENT:LOCAL:恋慕 * 100 + TALENT:LOCAL:思慕 * 30 + TALENT:LOCAL:愛欲 * 80 + TALENT:LOCAL:セフレ * 30
+;	LOCAL:1 += TALENT:LOCAL:恋慕 * 100 + TALENT:LOCAL:思慕 * 30 + TALENT:LOCAL:愛欲 * 80 + TALENT:LOCAL:セフレ * 30
+	LOCAL:1 += 援交前チェック(LOCAL, "恋慕") * 100 + 援交前チェック(LOCAL, "思慕") * 30 + 援交前チェック(LOCAL, "愛欲") * 80 + 援交前チェック(LOCAL, "セフレ") * 30
 	;ABLによる修正
 	LOCAL:1 += MIN(ABL:LOCAL:親密, 20) * 10 + MIN(ABL:LOCAL:欲望, 20) * 5
 	;PALAMによる修正（共に最大15LV）
@@ -75,7 +76,7 @@ FOR LOCAL,1,CHARANUM
 		;ENDIF
 	ENDIF
 	SIF TALENT:LOCAL:ヤリマン
-		LOCAL:1 += 400
+		LOCAL:1 += 300 + TALENT:LOCAL:ヤリマン * 100
 	SIF CFLAG:LOCAL:無理矢理膣射
 		LOCAL:1 -= 100
 	SIF LOCAL:1 >= 100 && FLAG:甲斐性無
@@ -93,6 +94,8 @@ FOR LOCAL,1,CHARANUM
 	ENDSELECT
 	SIF CFLAG:LOCAL:ブチギレ && !FLAG:70
 		CFLAG:LOCAL:態度 = 0
+	SIF ENJO:LOCAL:0
+		CFLAG:LOCAL:態度 = 3
 	SIF CFLAG:LOCAL:睡眠
 		CFLAG:LOCAL:態度 = 0
 NEXT
@@ -119,6 +122,8 @@ SELECTCASE ARG
 			必要値 -= 20
 		SIF TALENT:思慕 && !TALENT:恋慕
 			必要値 -= 30
+		SIF ENJO:0
+			必要値 -= SQRT(ENJO:2)
 		;キスにより合意が付く、合意有りの場合判定無し
 		IF (CFLAG:合意判定 > 必要値) || GETBIT(CFLAG:既成事実 , 2)
 			RETURNF 0
@@ -155,12 +160,30 @@ SIF TFLAG:仙香玉兎
 CALL SHOW_LOVEPOWER(好意判定値,50)
 CALL SHOW_REASONWALL(理性判定値,50)
 
+IF TALENT:ARG:ヤリマン
+	CALL COLORMESSAGE(@"%CALLNAME:ARG%は、%GET_TALENTNAME(142,TALENT:ARG:ヤリマン)%という本性に抗いきれない……",C_PINK,1,1)
+	理性判定値 = 理性判定値 / (TALENT:ARG:ヤリマン * 2)
+	CALL SHOW_REASONWALL(理性判定値,50)
+ENDIF
+
 ;この補正だけは合意を阻害しない
 IF CFLAG:ARG:ヤラせちゃった
 	CALL COLORMESSAGE(@"勢いとはいえ以前身体を許してしまっているぶん、抵抗が薄いようだ",C_YELLOW,2)
 	理性判定値 -= 20
 	CALL SHOW_REASONWALL(理性判定値,50)
 ENDIF
+IF ENJO:ARG:0
+	IF TALENT:ARG:処女
+		理性判定値 = 0
+		CALL COLORMESSAGE(@"%CALLNAME:ARG%の処女は%CALLNAME:MASTER%に\\{ENJO:ARG:1}で買い上げられている",C_YELLOW,2)
+		CALL SHOW_REASONWALL(理性判定値,50)
+	ELSE
+		理性判定値 -= ENJO:ARG:2 / 100
+		CALL COLORMESSAGE(@"%CALLNAME:ARG%は\\{ENJO:ARG:1}も\@ TALENT:ARG:無知? お小遣いを# 援助して\@もらったため抵抗が薄くなっている",C_YELLOW,2)
+		CALL SHOW_REASONWALL(理性判定値,50)
+	ENDIF
+ENDIF
+
 IF 好意判定値 >= 理性判定値
 	IF !GETBIT(CFLAG:ARG:既成事実 , 0) && !TALENT:ARG:無知
 		TCVAR:ARG:抱き寄せ初回 = 2
@@ -353,4 +376,7 @@ SIF CFLAG:ARG:弱み握られ
 ;欲求不満
 LOCAL -= CFLAG:ARG:溜まってる度 / 20
 LOCAL -= (EX:ARG:Ｃ寸止め + EX:ARG:Ｖ寸止め + EX:ARG:Ａ寸止め + EX:ARG:Ｂ寸止め + EX:ARG:Ｍ寸止め) * 20
+SIF TALENT:ARG:ヤリマン
+	LOCAL -= TALENT:ARG:ヤリマン * 100
+
 RETURNF LOCAL

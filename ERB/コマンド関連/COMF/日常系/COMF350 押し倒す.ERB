@@ -69,12 +69,12 @@ ELSE
 		;合意未取得
 		ELSEIF !GETBIT(CFLAG:C_ID:既成事実 , 1)
 			;未取得だと多人数は駄目
-			IF NUM_TARGET > 1
+			IF NUM_TARGET > 1 && !ENJO:C_ID:0
 				TFLAG:194 = 3
 				TFLAG:押し倒せない ++
 				BREAK
 			;口上側による制御
-			ELSEIF CFLAG:C_ID:口上内抱き寄せ判定_初回
+			ELSEIF CFLAG:C_ID:口上内抱き寄せ判定_初回 && !ENJO:C_ID:0
 				CALL KOJO_MESSAGE_SEND("PERMISSION", 1, C_ID)
 				SELECTCASE RESULT
 					CASE -1
@@ -99,7 +99,7 @@ ELSE
 				TFLAG:194 = 4
 				TFLAG:押し倒せない ++
 			;口上側による制御
-			ELSEIF CFLAG:C_ID:口上内抱き寄せ判定_通常
+			ELSEIF CFLAG:C_ID:口上内抱き寄せ判定_通常 && !ENJO:C_ID:0
 				CALL KOJO_MESSAGE_SEND("PERMISSION", 2, C_ID)
 				IF RESULT == -1
 					TFLAG:194 = 100
@@ -162,6 +162,8 @@ SELECTCASE ARG
 	CASE 67
 		SIF TCVAR:ARG:特殊イベント >= 4 && CFLAG:ARG:行動 != 5 && GETBIT(CFLAG:ARG:既成事実 , 1) && TCVAR:ARG:馴れ合い >= 2 && CFLAG:ARG:現在位置 == 寺子屋 && GET_TARGETNUM() < 2
 			RETURNF 1
+		SIF ENJO:ARG:0
+			RETURNF 1
 ENDSELECT
 
 ;-------------------------------------------------
@@ -189,7 +191,7 @@ IF !FLAG:70
 	CASEELSE
 		FOR LOCAL, 1, NUM_TARGET + 1
 			;全キャラに合意がないとダメ
-			SIF !GETBIT(CFLAG:(TARGET:LOCAL):既成事実 , 1)
+			SIF !GETBIT(CFLAG:(TARGET:LOCAL):既成事実 , 1) && !ENJO:(TARGET:LOCAL):0
 				RETURN 0
 			;寝てるキャラが居るとダメ
 			SIF CFLAG:(TARGET:LOCAL):睡眠

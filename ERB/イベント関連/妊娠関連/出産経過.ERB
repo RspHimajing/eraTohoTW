@@ -3,6 +3,7 @@
 #DIM D_BEFORE
 #DIM nCurrentChildCareCount
 #DIM nCurrentCareChild
+#DIM 父無し子
 
 IF CFLAG:ARG:妊娠経過日数 > 0
 	D_BEFORE = CFLAG:ARG:妊娠経過日数
@@ -27,6 +28,17 @@ CALL PROGRESS_PREGNANCIES(ARG)
 nCurrentChildCareCount = CFLAG:ARG:出産経過日
 nCurrentCareChild = TALENT:ARG:育児中
 
+IF TALENT:ARG:母性 == 0 && CFLAG:ARG:出産経過日 && !RAND:CHILD_自立
+	PRINTFORMW %CALLNAME:ARG%の%CHILDNAME:ARG:CHILDNUM%を見る目が変わった……
+	PRINTFORMW 日々続く育児の中で、%CALLNAME:ARG%は[母性]に目覚めた！
+	TALENT:ARG:母性 = 1
+ENDIF
+;父無し子の場合、口上チェック自体をすっ飛ばす
+父無し子 = 0
+SIF CFLAG:ARG:身に覚え_父 == -1
+	父無し子 = 1
+
+
 FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 + 1 ;bug fix loop, process all children
 	CHILDNUM = CHILD_INDEX(LOCAL)
 	SIF CHILDNUM >= VARSIZE("CHILDNAME")
@@ -42,12 +54,17 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック,存在しないならRESULT=2,以下同様
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_自立")
-		IF RESULT == 2
-			PRINTFORMW %CALLNAME:ARG%と%CALLNAME:MASTER%の子の%CHILDNAME:ARG:CHILDNUM%は無事に独り立ちの日を迎え、自立した。
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_自立")
+		IF RESULT == 2 || 父無し子
+			PRINTFORMW %CALLNAME:ARG%\@ 父無し子 ? の父親不明 # と%CALLNAME:MASTER% \@の子の%CHILDNAME:ARG:CHILDNUM%は無事に独り立ちの日を迎え、自立した。
 			PRINTFORML 
 			PRINTFORML たまには顔を見せにきてほしい
-			PRINTFORML %CALLNAME:MASTER%の願望が口にされることは無かった……。
+			IF 父無し子
+				PRINTFORML いつ、誰相手に授かったのかもわからぬ子供だったが、それでもそう思う程度には%CALLNAME:ARG%は母親だった……
+			ELSE
+				PRINTFORML %CALLNAME:MASTER%の願望が口にされることは無かった……。
+			ENDIF
 			PRINTFORMW 
 		ENDIF
 		CFLAG:ARG:育児人数 -= 1
@@ -60,10 +77,16 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 				PRINTFORML 遠くなる子の背中を見届けながら、
 				PRINTFORML まだ小さい子も無事に育てきろうと、
 				;PRINTFORML %CALLNAME:ARG%は%CALLNAME:MASTER%と静かに誓った。
-				PRINTFORMW %CALLNAME:ARG%は%CALLNAME:MASTER%の手を握り、静かに誓った。
+				PRINTFORMW %CALLNAME:ARG%は\@ 父無し子? 幼い我が子# %CALLNAME:MASTER%\@の手を握り、静かに誓った。
 			ELSE
 				;PRINTFORML 遠くなる子の背中を見ながら%CALLNAME:ARG%は%CALLNAME:MASTER%とこどもの無事を祈った。
-				PRINTFORMW 遠くなる我が子の背中を見ながら%CALLNAME:ARG%は%CALLNAME:MASTER%と子供の無事を祈った。
+				PRINTFORMW 遠くなる我が子の背中を見ながら%CALLNAME:ARG%は\@ 父無し子? 独り# %CALLNAME:MASTER%と\@子供の無事を祈った。
+			ENDIF
+			IF CHILD_SEX:ARG:CHILDNUM == 1 && TALENT:ARG:ヤリマン > 1 && !父無し子
+				PRINTFORML しかし、幼さの残る%CHILDNAME:ARG:CHILDNUM%は母から受け継いだ%GET_TALENTNAME(142,TALENT:ARG:ヤリマン)%の血には逆らえず
+				PRINTFORML 度々戻ってきては実の父である%CALLNAME:MASTER%の%EXPR_VAR("SPERM")%を手・口・そして未熟なおマンコで搾り取っていた。
+				PRINTFORML %CHILDNAME:ARG:CHILDNUM%が%CALLNAME:MASTER%の孫を孕む日も遠くはないだろう……。
+				PRINTFORMW 
 			ENDIF
 			;PRINTFORML 別れ際、子供は%CALLNAME:MASTER%が%CALLNAME:ARG%を顧みず他の女の尻を追い回していたことを口汚く罵り、
 			;PRINTFORML 自分は絶対に%CALLNAME:MASTER%のようにはならないと吐き捨てて去っていった
@@ -78,56 +101,100 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_自立前")
-		IF RESULT == 2
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_自立前")
+		IF RESULT == 2 || 父無し子
 			PRINTFORML %CHILDNAME:ARG:CHILDNUM%も随分と分別がついてきた。
 			PRINTFORML 背丈も伸びて、もう%CALLNAME:ARG%と大差ない。
-			PRINTFORMW この子も遠からず家を出てしまうだろう、残された時間を大事に過ごそう……。
+			PRINTFORMW この子も遠からず家を出てしまうだろう、\@ TALENT:ARG:母性 == 0? %CALLNAME:ARG%はようやく肩の荷が下ろせる、と少し安堵した……。# 残された時間を大事に過ごそう……。\@
+		ENDIF
+		IF CHILD_SEX:ARG:CHILDNUM == 1 && TALENT:ARG:ヤリマン > 1 && !父無し子
+			PRINTFORML 自らの%EXPR_VAR("SPERM")%を穴という穴に注ぎこみ、白く染め上げた%CALLNAME:ARG%と%CHILDNAME:ARG:CHILDNUM%に
+			PRINTFORML 奉仕されている%CALLNAME:MASTER%はこの極上の母娘丼を味わえる幸せを噛み締めた……
+			PRINTFORMW 
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_就学
 		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
+		SIF !父無し子
 		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_就学")
-		IF RESULT == 2
+		IF RESULT == 2 || 父無し子
 			PRINTFORML %CALLNAME:ARG%の子の%CHILDNAME:ARG:CHILDNUM%は寺子屋に通い始めた。
 			PRINTFORML 子供の成長は早いものだ。
 			PRINTFORML 親離れの日もあっという間に来てしまうのだろうか……。
 			PRINTFORMW %CALLNAME:MASTER%はちょっと感傷的になった。
+		ENDIF
+		IF CHILD_SEX:ARG:CHILDNUM == 1 && TALENT:ARG:ヤリマン > 1 && !父無し子
+			PRINTFORML %CHILDNAME:ARG:CHILDNUM%は家の手伝いもよくしてくれるようになったが、ご褒美として
+			PRINTFORML パパのミルクが飲みたいな%GET_HEART()%と甘えてくるのは、年相応と言うべきか
+			PRINTFORML %GET_TALENTNAME(142,TALENT:ARG:ヤリマン)%の片鱗が見えて末恐ろしいと言うべきか……
+			PRINTFORMW 
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_しつけ
 		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_しつけ")
-		IF RESULT == 2
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_しつけ")
+		IF RESULT == 2 || 父無し子
 			PRINTFORML %CHILDNAME:ARG:CHILDNUM%もだいぶ知恵がついてきて、様々な行動をとるようになり、
 			PRINTFORML 同時に悪戯や我儘も増えてきた。
 			PRINTFORMW そろそろしつけについて真面目に考えなければ……。
+			IF TALENT:ARG:母性 == 0
+				PRINTFORMW なんでこんなことに、と%CALLNAME:ARG%は頭を悩ませた……。
+			ELSEIF !父無し子
+				PRINTFORMW 父無し子でも、いや、だからこそきちんと躾をしないと困るのは%CHILDNAME:ARG:CHILDNUM%自身なのだから。
+			ENDIF
+		ENDIF
+		IF CHILD_SEX:ARG:CHILDNUM == 1 && TALENT:ARG:ヤリマン > 1 && !父無し子
+			PRINTFORML 母親の%CALLNAME:ARG%の真似をすることも増え、明け方は二人して
+			PRINTFORML 布団の中で%CALLNAME:MASTER%の朝立ちを鎮めることも多くなった。
+			PRINTFORML 今朝もその小さなお口から溢れんばかりの、愛情たっぷりの%EXPR_VAR("SPERM")%を受け止めた%CHILDNAME:ARG:CHILDNUM%はとても幸せそうだ……
+			PRINTFORMW 
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_語彙
 		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_語彙")
-		IF RESULT == 2
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_語彙")
+		IF RESULT == 2 || 父無し子
 			PRINTFORML %CHILDNAME:ARG:CHILDNUM%の語彙が増えてきた。
 			PRINTFORMW 喋る内容も、断片的に２つ３つ単語を口にするだけだったのが文が成立するようになってきている。
+		ENDIF
+		IF CHILD_SEX:ARG:CHILDNUM == 1 && TALENT:ARG:ヤリマン > 1 && !父無し子
+			PRINTFORML もうおしゃぶりも卒業する頃合いだろうが、%CHILDNAME:ARG:CHILDNUM%はまだまだパパのミルクが出てくる肉棒が大好きなようだ
+			PRINTFORML %EXPR_VAR("SPERM")%がこぼれ出るたびに、美味しそうに飲み込んではしゃぐ%CHILDNAME:ARG:CHILDNUM%が愛おしい…
+			PRINTFORMW 
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_喋る
 		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_喋る")
-		IF RESULT == 2
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_喋る")
+		IF RESULT == 2 || 父無し子
 			PRINTFORML %CALLNAME:ARG%がすごい勢いで駆け込んできた。
 			PRINTFORML %CHILDNAME:ARG:CHILDNUM%が%CALLNAME:ARG%を呼んだというのだ。
 			PRINTFORML 急いで行ってみると、確かに%CALLNAME:ARG%の顔を見てはっきりと呼んでいる。
 			PRINTFORMW %CALLNAME:MASTER%は自分も呼んでもらえるよう、顔を近づけてお父さんと連呼した。
+		ELSE
+			PRINTFORML %CHILDNAME:ARG:CHILDNUM%が指差してあうあうあーと呼びかけているのを、%CALLNAME:ARG%は\@ TALENT:ARG:母性 == 0? ボーッと# 慈しみの表情で\@眺めていた。
+			PRINTFORML 幾度めかわからない発音のあと、%CHILDNAME:ARG:CHILDNUM%が確かに、%TEXTR("ママ/おかーさん/かーちゃ/かぁさま/ははうえ")%とはっきりと声に出した！
+			PRINTFORM 驚いた%CALLNAME:ARG%は
+			IF TALENT:ARG:母性 == 0 && RAND:(CHILD_自立 - CHILD_喋る + 1)
+				PRINTW すぐに落ち着いて、そうだよーと軽くあしらった……
+			ELSE
+				PRINTFORMW とても嬉しそうに、もう一度、もう一度と催促した……
+				SIF TALENT:ARG:母性 == 0
+					PRINTFORMW %CALLNAME:ARG%は%CHILDNAME:ARG:CHILDNUM%の母親としての自分を自覚し、[母性]に目覚めた！
+				TALENT:ARG:母性 = 1
+			ENDIF
 		ENDIF
 	;stop this message from overriding previous growth messages if the previous growth lengths are set low.
 	ELSEIF (CHILD_喋る > CHILD_よちよち+3 && INRANGE(CFLAG:ARG:出産経過日, CHILD_喋る - 3, CHILD_喋る - 1)) || (CHILD_喋る > CHILD_よちよち+1 && CFLAG:ARG:出産経過日 == CHILD_喋る-1)
@@ -135,7 +202,8 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_会話寸前")
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_会話寸前")
 		IF RESULT == 2
 			PRINTFORML 近頃%CHILDNAME:ARG:CHILDNUM%はよく喋ろうとするようになった。
 			PRINTFORML まだ意味のあることは話せないが、欲しいものを指さしてあうあう言ったりと、明らかに言葉を使おうとしている。
@@ -146,20 +214,22 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_よちよち")
-		IF RESULT == 2
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_よちよち")
+		IF RESULT == 2 || 父無し子
 			PRINTFORML まだ危なっかしいが、%CHILDNAME:ARG:CHILDNUM%は両足で立って歩き回るようになった。
 			PRINTFORML 視界と行動半径が広がったせいで色々なものに興味を示している。
-			PRINTFORMW %CALLNAME:MASTER%は危なそうなものを%CHILDNAME:ARG:CHILDNUM%の手の届かない場所へ移動させた。
+			PRINTFORMW \@ 父無し子? %CALLNAME:ARG%# %CALLNAME:MASTER%\@は危なそうなものを%CHILDNAME:ARG:CHILDNUM%の手の届かない場所へ移動させた。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_つかまり立ち
 		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_つかまり立ち")
-		IF RESULT == 2
-			PRINTFORML %CALLNAME:MASTER%はしゃがんで%CHILDNAME:ARG:CHILDNUM%に指を握らせている。
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_つかまり立ち")
+		IF RESULT == 2 || 父無し子
+			PRINTFORML \@ 父無し子? %CALLNAME:ARG%# %CALLNAME:MASTER%\@はしゃがんで%CHILDNAME:ARG:CHILDNUM%に指を握らせている。
 			PRINTFORMW そしてゆっくりと指を持ち上げ、つかまり立ちの練習をさせた。
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_玩具
@@ -167,20 +237,26 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_玩具")
-		IF RESULT == 2
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_玩具")
+		IF RESULT == 2 && !父無し子
 			PRINTFORML %CHILDNAME:ARG:CHILDNUM%のために%CALLNAME:MASTER%は木を削って簡単な玩具を作っている。
 			PRINTFORML どうせ投げたりかじったりするだろうから単純で丈夫な作りがいいだろう。
 			PRINTFORMW 怪我をさせないように、%CALLNAME:MASTER%は念入りに断面を磨いた。
+		ELSEIF 父無し子
+			PRINTFORML %CHILDNAME:ARG:CHILDNUM%はハイハイで動き回れるまでに大きくなり、目が離せなくなった
+			PRINTFORMW %CALLNAME:ARG%は毎日振り回されっぱなしで\@ TALENT:ARG:母性 == 0? 心底しんどそうにしている# も、どこか嬉しそうだ\@……
 		ENDIF
 	ELSEIF CFLAG:ARG:出産経過日 == CHILD_離乳
 		SIF CHILD_MULTIPLE_FIRST(ARG,CHILDNUM) == CHILDNUM
 				;only print a line for the first child of a litter.
 			DRAWLINE
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_離乳")
-		IF RESULT == 2
-			PRINTFORMW 満面の笑顔で離乳食をほおばる幼子の姿に%CALLNAME:MASTER%の口元が緩む。
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_離乳")
+		IF RESULT == 2 || 父無し子
+			LOCALS = \@ 父無し子? %CALLNAME:ARG%# %CALLNAME:MASTER%\@
+			PRINTFORMW 満面の笑顔で離乳食をほおばる幼子の姿に%LOCALS%\@ TALENT:ARG:母性 == 0? は少し疲れた笑顔を浮かべた。# の口元が緩む。\@
 		ENDIF
 		IF CHILD_MULTIPLE_LAST(ARG,CHILDNUM) == CHILDNUM && CFLAG:ARG:妊娠経過日数 < 60 && TALENT:ARG:NESTING < 60
 				;only after the last child in a litter.
@@ -213,7 +289,8 @@ FOR LOCAL,MAX(CFLAG:ARG:子供人数 - MAXCHILD + 1, 1),CFLAG:ARG:子供人数 +
 			DRAWLINE
 		PRINTFORMW 無事に産後の肥立ちを終え、%CALLNAME:ARG%はすっかり元気になった。
 		;口上チェック
-		CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_回復")
+		SIF !父無し子
+			CALL KOJO_MESSAGE_SEND("CHILD", 0, ARG, 0, 0, "RAISING_回復")
 		IF RESULT == 2
 			;体質変化があるので省略しない
 		ENDIF

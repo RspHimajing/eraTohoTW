@@ -1,5 +1,10 @@
 ﻿@COM616
 #DIM 買うもの
+#DIM 代金
+#DIM 生フラグ
+代金 = 0
+生フラグ = 0
+
 PRINTL 「今日はどうしたのかしら？」
 $LOOP
 DRAWLINE
@@ -10,7 +15,8 @@ PRINTL [1] なんだか気疲れして…
 PRINTL [3] 最近彼女とマンネリ気味で…
 SIF TALENT:MASTER:清掃中毒
 	PRINTL [4] 掃除が楽しすぎてやめられないんです
-;PRINTL [5] 先生の事を考えるとおちんちんがおっきくなっちゃうんです
+SIF TALENT:MASTER:2 & 2 && BASE:MASTER:精力 > 500
+	PRINTL [5] 先生の事を考えるとおちんちんがおっきくなっちゃうんです
 ;PRINTL [5] 先生の事を考えるとお股がムズムズするんです
 ;SIF GETBIT(TALENT:MASTER:性別 & 1)
 ;PRINTL [10] おちんちんの悩み
@@ -105,35 +111,239 @@ ELSEIF RESULT == 4 && TALENT:MASTER:清掃中毒
 			FLAG:850 ++
 		ENDIF
 	ENDIF
-ELSEIF RESULT == 6
-	IF GETBIT(CFLAG:72:既成事実,1) && EXP:72:口淫経験 > 10 && !TALENT:72:キス未経験
-		IF TALENT:72:機嫌 == -1
+ELSEIF RESULT == 5
+
+	LOCAL:1 = TALENT:72:淫壺*5 + ABL:72:膣射中毒*2 + ABL:72:Ｖ感覚 + (TALENT:72:ヤリマン-1)*5 - ABS(TALENT:72:処女)*10
+	LOCAL:2 = TALENT:72:精愛味覚*5 + ABL:72:精液中毒*2 + ABL:72:奉仕精神 + (TALENT:72:ヤリマン-1)*5 - ABS(TALENT:72:キス未経験)*10
+	DEBUGPRINTFORM マンコ{LOCAL:1}／口マンコ{LOCAL:2}
+;	IF ((GETBIT(CFLAG:72:既成事実,1) && EXP:72:Ｖ性交経験 > 10) || TALENT:72:ヤリマン > 2) && LOCAL:1 > 10
+	IF ((GETBIT(CFLAG:72:既成事実,1) && EXP:72:Ｖ性交経験 > 10) || TALENT:72:ヤリマン > 2) && LOCAL:1 > 0
+		;フェラの方が好きそうならそっちに飛ぶ
+		SIF EXP:72:口淫経験 + LOCAL:2 > EXP:72:Ｖ性交経験 + LOCAL:1
+			GOTO フェラーチョ
+		
+		IF TALENT:72:ヤリマン > 3 && BASE:MASTER:精力 >= 1000
+			;にんっしん
+			CFLAG:72:生理周期 = 7
+			CFLAG:72:生解禁 = 2
+			生フラグ = 3
+		ELSEIF CFLAG:72:生解禁 == 2 || LOCAL:1*10 + CHK_HININ_LOVE(72) > CHK_HININ_REASON(72,"COUNTER")
+			;危険日生解禁
+			IF  CFLAG:72:生解禁 == 2 || ESTRUS_CYCLE(72) == 150
+				CFLAG:72:生解禁 = 2
+			;生解禁
+			ELSE
+				CFLAG:72:生解禁 = 1
+			ENDIF
+			生フラグ = 1
+		ELSEIF LOCAL:2 > 15
+			;ゴム精飲
+			生フラグ = 2
+		ELSEIF LOCAL:1 > 5 || CHK_HININ_LOVE(72) > 100
+			;ピル飲み
+			TCVAR:72:ピル = 1
+			生フラグ = -3
+		ELSE
+			;ゴム付き
+			生フラグ = -2
+		ENDIF
+		IF LOCAL:1 > 20
+			PRINTFORMDW %CALLNAME:72%は嬉しそうにそそくさと%CALLNAME:MASTER%を奥に案内した
+			PRINTFORMDW …
+			PRINTFORMDL %CALLNAME:72%は%CALLNAME:MASTER%を診察台へ寝かせると、愛液でビショビショになったパンツを脱ぎ捨てて
+			IF ABS(生フラグ) == 3
+				PRINTFORMDL 何やら錠剤を１つ服用すると、%CALLNAME:MASTER%の腰にまたがり
+			ELSEIF ABS(生フラグ) == 2
+				PRINTFORMDL 焦る気持ちを抑えながらコンドームを取り付けると%CALLNAME:MASTER%の腰にまたがり
+			ELSE
+				PRINTFORMDL 剥ぎ取るように露出させた%CALLNAME:MASTER%の腰にまたがり
+			ENDIF
+			PRINTFORMDW いきり立った陰茎を、愛液をダラダラと垂れ流している肉壺で一気に飲み込んだ
+			PRINTFORMDL 獣のように髪を振り乱し腰を打ち付ける%CALLNAME:72%\@ABS(生フラグ) == 2 ? にたまらず # の子宮に \@たっぷりと射精すると
+			PRINTFORMDW %CALLNAME:72%は背中を反らして激しく絶頂し、そのまま気絶してしまった
+			PRINTFORMD しばらくすると%CALLNAME:72%はのそのそと起き上がり、
+			SELECTCASE 生フラグ
+				CASE 3
+					PRINTFORMDL 精液がこぼれないようにプラグで膣口に栓をすると
+				CASE -2
+					PRINTFORMDL 膨らみきったゴムから精液を舌の上に垂らし音を立てて飲み込むと
+				CASE 2
+					PRINTFORMDL コンドームから精液を試験管に移しラベルを書き込むと
+				CASEELSE
+					PRINTFORMDL 膣から溢れた精液をティッシュで拭うと
+			ENDSELECT
+			PRINTFORMDW 淫臭を纏わりつかせたまま、ふらついた足取りで診察に戻っていった
+			代金 = -5000
+		ELSE
+			PRINTFORMDW %CALLNAME:72%は\@ TALENT:72:機嫌 == -1 ? ため息をつくと # 呆れたような顔をすると \@%CALLNAME:MASTER%を奥に案内した
+			PRINTFORMDW …
+			PRINTFORMD %CALLNAME:72%は診察台へ寝かせた%CALLNAME:MASTER%のペニス
+			SELECTCASE 生フラグ
+				CASE 3
+					CALL HPH_PRINT, @"を露出させた途端に、目の色を変えて下着を脱ぎ捨てると、濡れそぼった蜜壺でバチュンHPHバチュンHPHと淫猥な音を響かせながら貪った"
+				CASE -3
+					PRINTFORMDW を、淡々とピルを服用してからゆっくりと膣内へ迎え入れた
+				CASE 2 , -2
+					PRINTFORMDW に無表情でコンドームを被せて挿入した
+				CASEELSE
+					PRINTFORMDW を、しっとり湿る膣口に押し当てそのまま腰を下ろした
+			ENDSELECT
+			PRINTFORMD そのまま腰を\@生フラグ == 3 ? 激しく #  \@打ち付けて%CALLNAME:MASTER%を射精に導くと
+			SELECTCASE 生フラグ
+				CASE 3
+					CALL HPH_PRINT, @"『妊娠率１００％HPH排卵・着床誘発剤HPH』と書かれたラベルの瓶に入った錠剤を飲んでから"
+				CASE -2
+					PRINTFORMD パンパンになったゴムから精液を直接すすり上げてから
+				CASE 2
+					PRINTFORMD コンドームから精液を試験管に移しラベルを書き込んでから
+				CASEELSE
+					PRINTFORMD 膣から溢れた精液をティッシュで拭い
+			ENDSELECT
+			PRINTFORMDW パンツを履き直して診察に戻った
+			代金 = 10000
+			SIF 生フラグ == 3
+				代金 = -5000
+			SIF TALENT:72:機嫌 == -1
+				代金 *= 2
+		ENDIF
+		;射精処理
+		IF 生フラグ == 3
+			LOCAL = 1000
+		ELSE
+			LOCAL = MIN(600, BASE:MASTER:精力)
+		ENDIF
+		LOCAL = 注入量補正(LOCAL, MASTER)
+		TCVAR:72:種付けられ自覚 = 1
+		IF ABS(生フラグ) != 2
+			CALL APPLY_EJACULATION(MASTER, 72, 1, LOCAL, 2)
+		ELSEIF 生フラグ == -2
+			EXP:72:精飲経験 += 3
+			CFLAG:72:累計精飲 += LOCAL
+		ELSE
+			TFLAG:ゴム内 = LOCAL
+		ENDIF
+		BASE:MASTER:精力 -= LOCAL
+		;経験操作他
+		EXP:72:Ｖ性交経験 += 4
+		EXP:72:絶頂経験 += 3
+		EXP:MASTER:絶頂経験 += 4
+		EXP:MASTER:射精経験 += 4
+		EXP:MASTER:挿入経験 += 3
+		TIME += 20
+		DOWNBASE:MASTER:体力 = 100
+		DOWNBASE:MASTER:気力 = 150
+		IF TALENT:72:処女 == 1
+			SETCOLOR 247,171,166
+			PRINTFORMW 【処女喪失】
+			CALL SET_HISTORY_LOST_V(72, MASTER, "ペニス", , "治療と称して")
+			代金 = 代金 * 2
+		ENDIF
+	ELSEIF ((GETBIT(CFLAG:72:既成事実,1) && EXP:72:口淫経験 > 10) || TALENT:72:ヤリマン > 2) && LOCAL:2 > 10
+		$フェラーチョ
+		LOCAL = MIN(300, BASE:MASTER:精力)
+		IF LOCAL:2 > 20
+			PRINTFORMDW %CALLNAME:72%は嬉しそうにそそくさと%CALLNAME:MASTER%を奥に案内した
+			PRINTW …
+			PRINTFORMDL %CALLNAME:72%は%CALLNAME:MASTER%を診察台へ寝かせると、髪が乱れるのも構わず一気に%CALLNAME:MASTER%の陰茎を咥え込み一心不乱に口奉仕した
+			CALL HPH_PRINT, @"じゅるっHPH じゅぷっHPH ずぽっHPHHPH　じゅるるるるっHPH HPH HPHと", "L"
+			PRINTFORMDL 大好物を前に、一切の我慢が効かずがっつく様はまさに浅ましいメス豚そのものであり、先程までの凛として理知的な女医姿からは程遠いものだ
+			PRINTFORMDW そのギャップに興奮を抑えられず、頭を押さえ込み喉奥まで剛直を突き立てると、溜まりに溜まった獣欲を一気に開放した
+			PRINTFORMDL 咽頭に直接精液をぶつけられる感覚に脳を貫かれ、目を白黒させて絶頂に身悶えながらも%CALLNAME:72%は口を離そうとはしなかった
+			PRINTFORMDL そして口内にたっぷりと吐き出されたザーメンを歯の一本一本に行き渡らせるように口遊びをし、一口飲み込んでは体を痙攣させ絶頂に達していた
+			PRINTFORMDW 息も絶え絶えな%CALLNAME:72%は、呼吸を落ち着かせると鼻から溢れ出た精液の残渣と口元にへばりついた陰毛をそのままに診察へと戻っていった…
+			代金 = -10000
+			LOCAL = MIN(BASE:MASTER:精力, 600)
+			EXP:72:精飲経験 += 3
+			CFLAG:72:累計精飲 += LOCAL
+		ELSEIF TALENT:72:機嫌 == -1
 			PRINTFORMDW %CALLNAME:72%はため息をつくと%CALLNAME:MASTER%を奥に案内した
-			PRINTFORMDW %CALLNAME:72%は不機嫌そうに横髪をかきあげながら%CALLNAME:MASTER%の陰茎を咥え込んだ
-			PRINTFORMDW %CALLNAME:72%は精液を口内に受け止めた後うがいをし手を洗い診察に戻った
+			PRINTW …
+			PRINTFORMDW %CALLNAME:72%は%CALLNAME:MASTER%を診察台へ寝かせると、不機嫌そうに横髪をかきあげながら%CALLNAME:MASTER%の陰茎を咥え込んだ
+			PRINTD そのまま乱暴に射精させると
+			IF TALENT:72:精愛味覚 * 10 + ABL:72:精液中毒 + TALENT:72:ヤリマン * 2 < 6
+				PRINTFORMDW %CALLNAME:72%は口で受け止めた精液をティッシュに吐き出してからうがいをし、手を洗い診察に戻った
+				代金 = 10000
+				EXP:72:精飲経験 += 1
+			ELSE
+				PRINTFORMDW %CALLNAME:72%は口で受け止めた精液を肉欲に抗えずに飲み込んだ後、尿道に残った精液を啜り上げてから診察に戻った
+				代金 = 5000
+				EXP:72:精飲経験 += 3
+				CFLAG:72:累計精飲 += LOCAL
+			ENDIF
+		ELSE
+			PRINTFORMDW %CALLNAME:72%は呆れたような顔をすると%CALLNAME:MASTER%を奥に案内した
+			PRINTW …
+			PRINTFORMDW %CALLNAME:72%は%CALLNAME:MASTER%を診察台へ寝かせると、頬を赤らめ横髪をかきあげながら%CALLNAME:MASTER%の陰茎を咥え込んだ
+			PRINTFORMDW %CALLNAME:72%は射精された精液を飲み込んだ後、口を濯ぎ手を洗い診察に戻った
+			代金 = 5000
+			EXP:72:精飲経験 += 3
+			CFLAG:72:累計精飲 += LOCAL
+		ENDIF
+		SIF TALENT:72:キス未経験
+			CALL SET_FIRSTKISS(72, MASTER, 8, "治療と称して")
 			EXP:MASTER:射精経験 ++
-			BASE:MASTER:精力 = MAX(BASE:MASTER:精力 - 200, 0)
+			TIME += 20
+			DOWNBASE:MASTER:体力 = 50
+			DOWNBASE:MASTER:気力 = 100
+			DOWNBASE:MASTER:精力 = LOCAL
 			EXP:72:口淫経験 ++
 			EXP:72:精液経験 ++
 			IF TALENT:MASTER:濃厚精液
 				PRINTFORMW %CALLNAME:MASTER%の[濃厚精液]が治った
 				TALENT:MASTER:濃厚精液 = 0
 			ENDIF
-			PRINTFORML 治療費として%金額表示(10000)%請求されました
-			MONEY -= 10000
-		ELSE
+	ELSEIF TALENT:72:機嫌 > -1
 			PRINTFORMDW 永琳に忙しいから後でと軽くあしらわれてしまった…
 			TALENT:72:機嫌 --
-		ENDIF
 	ELSE
 		PRINTFORMDW %CALLNAME:72%は感謝の言葉を口にすると%CALLNAME:MASTER%を奥に案内した
 		PRINTW …
 		PRINTW ……
 		PRINTW ………
+		LOCAL = MIN(BASE:MASTER:体力-100, 400)
+		IF LOCAL > 0
 		PRINTFORMDW %CALLNAME:MASTER%は献血に協力することになった…
-		BASE:MASTER:体力 = MIN(MAXBASE:MASTER:体力,BASE:MASTER:体力 - 400)
+			DOWNBASE:MASTER:体力 += LOCAL
+		ELSE
+			PRINTFORMDW %CALLNAME:MASTER%は新開発の薬の治験に協力することになった…
+		ENDIF
 		TALENT:72:機嫌 = 1
 	ENDIF
+	IF 代金 > 0
+		PRINTFORML 治療費として%金額表示(代金)%請求されました
+	ELSEIF 代金 < 0
+		PRINTFORML 実験の謝礼と称して%金額表示(ABS(代金))%渡されました
+		TALENT:72:機嫌 = MIN(TALENT:72:機嫌 + 1, 1)
+	ENDIF
+	MONEY -= 代金
+	IF MONEY < 0
+		LOCAL:3 = CHARISMA_NOW()
+		IF MONEY:2 * LOCAL:3 + MONEY > 0
+			LOCAL = MONEY / LOCAL:3
+			SIF MONEY % LOCAL:3 != 0
+				LOCAL += 1
+			PRINTFORMW ……手持ちに足りない分はカリスマ{LOCAL}CMで支払うことになりました
+			MONEY:2 -= LOCAL
+		ELSE
+			PRINT ……不足分は
+			IF MONEY:2 > 0
+				MONEY += MONEY:2 * LOCAL:3
+				PRINTFORML カリスマ{MONEY:2}CMで支払い
+				PRINT それでも足りない分は
+				MONEY:2 = 0
+			ENDIF
+			LOCAL = MIN(MAX(BASE:MASTER:体力-100, 0), ABS(MONEY)/10, 2000)
+			IF LOCAL > 0
+				PRINTFORMW 献血{LOCAL}mlで支払うことになりました
+				DOWNBASE:MASTER:体力 = LOCAL
+			ELSE
+				PRINTL 
+				PRINTW ……私も絞りすぎたので勘弁してあげる、と言われました
+			ENDIF
+		ENDIF
+		MONEY = 0
+	ENDIF
+	MONEY -= 代金
 ;ELSEIF RESULT == 10
 ;	CALL PENIS_CHANGE
 ELSEIF RESULT == 100

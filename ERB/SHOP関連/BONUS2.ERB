@@ -568,6 +568,7 @@ SELECTCASE ARG
 	CASE 2
 		PRINTFORML 神への献身を積み始めた%CALLNAME:MASTER%は、その奇跡の片鱗に触れることが許された
 		PRINTFORMW %CALLNAME:MASTER%は【性欲を持て余している少女を見抜く程度の能力】を得た
+		TALENT:MASTER:パンツボーナス能力 = 1
 	CASE 3
 		PRINTW 体力の上限が上がりました。
 		MAXBASE:MASTER:体力 += 300
@@ -578,6 +579,7 @@ SELECTCASE ARG
 	CASE 5
 		PRINTFORML 神への献身を重ねた%CALLNAME:MASTER%は、さらなる奇跡に触れることが許された
 		PRINTFORMW %CALLNAME:MASTER%は【性欲を持て余している少女を探り当てる程度の能力】を得た
+		TALENT:MASTER:パンツボーナス能力 = 2
 	CASE 6
 	;上昇量500だったのを200にして300を2000種ボーナスに
 		PRINTW 体力の上限が上がりました。
@@ -634,6 +636,7 @@ ENDSELECT
 #DIM 純愛派
 #DIM 合意なし
 #DIM 合意ゲット
+#DIM 愛欲カウント
 
 恋慕カウント = 0
 セフレカウント = 0
@@ -657,6 +660,8 @@ FOR LOCAL,1,CHARANUM
 		合意なし ++
 	SIF CFLAG:LOCAL:既成事実 & 合意_うふふ
 		合意ゲット ++
+	SIF TALENT:LOCAL:愛欲
+		愛欲カウント ++
 NEXT
 
 BONUS_3_DESCRIPTION:1 = 恋慕取得
@@ -703,13 +708,27 @@ BONUS_3_DESCRIPTION:11 = 合意を得ずに意識のある相手と行為に及�
 SIF 合意なし
 	BONUS_3_ABLE:11 = 1
 
-FOR LOCAL,1, 12
+BONUS_3_DESCRIPTION:12 = 愛欲取得
+SIF 愛欲カウント >= 1
+	BONUS_3_ABLE:12 = 1
+
+BONUS_3_DESCRIPTION:13 = 愛欲3人
+SIF 愛欲カウント >= 3
+	BONUS_3_ABLE:13 = 1
+
+BONUS_3_DESCRIPTION:14 = 愛欲3人
+IF 愛欲カウント >= 3
+	BONUS_3_ABLE:14 = 1
+	SIF	FLAG:追加恋人枠
+		FLAG:追加恋人枠 = 愛欲カウント + 2
+ENDIF
+FOR LOCAL,1, 15
 	SIF GETBIT (GLOBAL_BONUS:6, LOCAL)
 		BONUS_3_ABLE:LOCAL = 1
 NEXT
 
-PRINTFORML ★現在の恋慕：{恋慕カウント, 3}人／セフレ：{セフレカウント, 3}人
-FOR LOCAL,1,12
+PRINTFORML ★現在の恋慕：{恋慕カウント, 3}人／セフレ：{セフレカウント, 3}人／愛欲：{愛欲カウント, 3}人
+FOR LOCAL,1,15
 	IF !BONUS_3_ABLE:LOCAL && !GETBIT (FLAG:陥落ボーナス取得状況, LOCAL) && !DEBUG
 		PRINTPLAINFORM [{LOCAL}] - 解放条件：%BONUS_3_DESCRIPTION:LOCAL% %BONUS_NAME_3(LOCAL)%
 	ELSE
@@ -793,6 +812,18 @@ SELECTCASE ARG
 	CASE 11
 		ITEM:ミラダの石 += 1
 		PRINTFORMW 愛欲を独占するミラダの石ミレニアムを得ました。
+	CASE 12
+		PRINTW 精力の上限が上がりました。
+		MAXBASE:MASTER:精力 += 300
+	CASE 13
+		PRINTFORML 【少女を傅かせる程度の能力】を得ました。
+		PRINTFORMW 告白のタイミングで恋人ではなくペットにすることを選べるようになります。
+		TALENT:MASTER:愛欲ボーナス能力 = 1
+	CASE 14
+		PRINTFORML 【少女を侍らせる程度の能力】を得ました。
+		PRINTFORMW 合計[愛欲に落とした人数+2]人まで恋人にできるようになります。また、ペットにしやすくなります。
+		FLAG:追加恋人枠 = 愛欲カウント + 2
+		TALENT:MASTER:愛欲ボーナス能力 = 2
 ENDSELECT
 
 @BONUS_NAME_3(ARG)
@@ -820,6 +851,12 @@ SELECTCASE ARG
 		RETURNF "100カリスマ"
 	CASE 11
 		RETURNF "ミラダの石"
+	CASE 12
+		RETURNF "最大精力+300"
+	CASE 13
+		RETURNF "【少女を傅かせる程度の能力】"
+	CASE 14
+		RETURNF "【少女を虜にする程度の能力】"
 ENDSELECT
 
 @REMOVABLE_BONUS_3(ARG)
