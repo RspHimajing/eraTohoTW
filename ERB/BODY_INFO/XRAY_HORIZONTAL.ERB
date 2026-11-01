@@ -161,6 +161,7 @@ ENDIF
 ; 設置圖片
 HTMLText += @"%getHtmlXray("XRAY_BLANK",デフォルトキャラ画像横幅 *キャラ画像表示サイズ比 *1 /2000)%"
 
+[SKIPSTART]
 IF strXRAY_DW != ""
     HTMLText += @"%getHtmlXray(@"%strXRAY_DW%_w",デフォルトキャラ画像横幅 *キャラ画像表示サイズ比 *3 /1000,縦位置)%"
     HTMLText += @"%getHtmlXray(@"%strXRAY_DW%_d",デフォルトキャラ画像横幅 *キャラ画像表示サイズ比 *3 /1000,縦位置)%"
@@ -179,6 +180,34 @@ IF GETBIT(FLAG:XRay_show,2) == 0
     HTMLText += @"%getHtmlXray(@"%strXRAY_A%",デフォルトキャラ画像横幅 *キャラ画像表示サイズ比 *3 /1000,縦位置)%"
 ELSE
     HTMLText += @"%getHtmlXray("XRAY_BLANK",デフォルトキャラ画像横幅 *キャラ画像表示サイズ比 *3 /1000,縦位置)%"
+ENDIF
+[SKIPEND]
+LOCAL:1 = デフォルトキャラ画像横幅 * キャラ画像表示サイズ比 * 3 / 1000
+HTMLText += @"<button value='3991' title='Vagina X-Ray (Click to \@XRAY_HIDE_V?show#hide\@)'>"
+IF XRAY_HIDE_V
+    HTMLText += @"%getHtmlXray("XRAY_BLANK", LOCAL:1, 縦位置)%"
+ELSEIF strXRAY_DW != ""
+    HTMLText += @"%getHtmlXray(@"%strXRAY_DW%_w", LOCAL:1, 縦位置)%"
+    HTMLText += @"%getHtmlXray(@"%strXRAY_DW%_d", LOCAL:1, 縦位置)%"
+ELSE
+    CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_W)
+    CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_V)
+    HTMLText += @"%getHtmlXray(@"%strXRAY_W%", LOCAL:1, 縦位置)%"
+    HTMLText += @"%getHtmlXray(@"%strXRAY_V%", LOCAL:1, 縦位置)%"
+ENDIF
+HTMLText += @"</button>"
+
+IF GETBIT(FLAG:XRay_show,2) == 0
+    HTMLText += @"<button value='3992' title='Anus X-Ray (Click to \@XRAY_HIDE_A?show#hide\@)'>"
+    IF XRAY_HIDE_A
+        HTMLText += @"%getHtmlXray("XRAY_BLANK", LOCAL:1, 縦位置)%"
+    ELSE
+        CALL CHECK_OR_CREATE_IMAGE_FROM_STRING(strXRAY_A)
+        HTMLText += @"%getHtmlXray(@"%strXRAY_A%", LOCAL:1, 縦位置)%"
+    ENDIF
+    HTMLText += @"</button>"
+ELSE
+    HTMLText += @"%getHtmlXray("XRAY_BLANK", LOCAL:1, 縦位置)%"
 ENDIF
 ; DEBUGPRINTFORML A画 %callname:CHARA% %strXRAY_A%
 
