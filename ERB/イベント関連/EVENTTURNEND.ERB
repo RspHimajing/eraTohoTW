@@ -49,40 +49,41 @@ FOR LOCAL,0,CHARANUM
 		CONTINUE
 	;恋慕取得
 	IF 恋慕取得条件(LOCAL)
-		;面霊気は特別あつかい
-		IF LOCAL == 57
-			PRINTFORMW %CALLNAME:LOCAL%は%CALLNAME:MASTER%への思いを自覚すると同時、口元を緩めた
-			PRINTFORMW 自然な笑顔を浮かべる%CALLNAME:LOCAL%は、表情を得た様だ
-			;陥落素質取得口上,1,恋慕
-			CALL KOJO_MESSAGE_SEND("EVENT", 21, LOCAL, 1)
-			PRINTFORMW %CALLNAME:LOCAL%の\@ TALENT:LOCAL:思慕 ? [思慕] # [愛欲] \@は[恋慕]になった
-			FLAG:10 ++
-		;愛欲の有無で分岐
-		ELSEIF TALENT:LOCAL:愛欲
-			PRINTFORMW %CALLNAME:LOCAL%は身も心も%CALLNAME:MASTER%に満たされることに悦びを感じている…
-			PRINTL 爛れた関係の果てに実った恋心、それもまた一つの恋のカタチ…
-			;陥落素質取得口上,1,恋慕
-			CALL KOJO_MESSAGE_SEND("EVENT", 21, LOCAL, 1)
-			PRINTFORMW %CALLNAME:LOCAL%の[愛欲]は[恋慕]になった
+		RESULT = 0
+		;陥落素質取得口上,1,恋慕
+		CALL KOJO_MESSAGE_SEND("EVENT", 21, LOCAL, 1)
+		IF RESULT == -1
+		;恋慕取得口上でRETURN -1された場合、恋慕取得処理を行わない
 		ELSE
-			PRINTFORML %CALLNAME:LOCAL%は%CALLNAME:MASTER%と過ごす時間に幸せを感じているようだ…
-			;陥落素質取得口上,1,恋慕
-			CALL KOJO_MESSAGE_SEND("EVENT", 21, LOCAL, 1)
-			PRINTFORMW %CALLNAME:LOCAL%の[思慕]は[恋慕]になった
-			FLAG:10 ++
-		ENDIF
-		SIF !MARK:LOCAL:時姦刻印 && !TALENT:LOCAL:愛欲 && !CFLAG:LOCAL:睡眠姦 && !CFLAG:LOCAL:泥酔姦
-			CFLAG:LOCAL:清い交際 = 1
-		TALENT:LOCAL:恋慕 = 1
-		TALENT:LOCAL:思慕 = 0
-		TALENT:LOCAL:愛欲 = 0
-		TALENT:LOCAL:セフレ = 0
-		
-		;楽譜入手処理
-		PRINTL
-		RESULT = 楽譜入手_陥落(LOCAL)
-		SIF RESULT != -1
+			;面霊気は特別あつかい
+			IF LOCAL == 57
+				PRINTFORMW %CALLNAME:LOCAL%は%CALLNAME:MASTER%への思いを自覚すると同時、口元を緩めた
+				PRINTFORMW 自然な笑顔を浮かべる%CALLNAME:LOCAL%は、表情を得た様だ
+				PRINTFORMW %CALLNAME:LOCAL%の\@ TALENT:LOCAL:思慕 ? [思慕] # [愛欲] \@は[恋慕]になった
+				FLAG:10 ++
+			;愛欲の有無で分岐
+			ELSEIF TALENT:LOCAL:愛欲
+				PRINTFORMW %CALLNAME:LOCAL%は身も心も%CALLNAME:MASTER%に満たされることに悦びを感じている…
+				PRINTL 爛れた関係の果てに実った恋心、それもまた一つの恋のカタチ…
+
+				PRINTFORMW %CALLNAME:LOCAL%の[愛欲]は[恋慕]になった
+			ELSE
+				PRINTFORML %CALLNAME:LOCAL%は%CALLNAME:MASTER%と過ごす時間に幸せを感じているようだ…
+				PRINTFORMW %CALLNAME:LOCAL%の[思慕]は[恋慕]になった
+				FLAG:10 ++
+			ENDIF
+			SIF !MARK:LOCAL:時姦刻印 && !TALENT:LOCAL:愛欲 && !CFLAG:LOCAL:睡眠姦 && !CFLAG:LOCAL:泥酔姦
+				CFLAG:LOCAL:清い交際 = 1
+			TALENT:LOCAL:恋慕 = 1
+			TALENT:LOCAL:思慕 = 0
+			TALENT:LOCAL:愛欲 = 0
+			TALENT:LOCAL:セフレ = 0
+			;楽譜入手処理
 			PRINTL
+			RESULT = 楽譜入手_陥落(LOCAL)
+			SIF RESULT != -1
+				PRINTL
+		ENDIF
 	ELSEIF CFLAG:LOCAL:契約セフレ == 1
 		CALL KOJO_MESSAGE_SEND("EVENT", 21, LOCAL, 10)
 		CFLAG:LOCAL:契約セフレ = 2

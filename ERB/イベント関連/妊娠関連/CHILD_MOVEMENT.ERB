@@ -89,16 +89,7 @@ FOR LOCAL, 1, CHARANUM
 	SIF !RESULT
         GOTO CHILDLOOPEND
 	子供の名前 = %CHILDNAME:LOCAL:CHILDNUM%
-	;幼児期（0日～45日）
-	IF CFLAG:LOCAL:出産経過日 < CHILD_語彙
-		LOCALS = 幼児期
-	;幼少期（46日～89日）
-	ELSEIF CFLAG:LOCAL:出産経過日 < CHILD_自立前
-		LOCALS = 幼少期
-	;自立前（90日～119日）
-	ELSE
-		LOCALS = 自立前
-	ENDIF
+	LOCALS '= CHILD_AGE_CATEGORY(LOCAL,CHILDNUM)
 	SELECTCASE CHILD_ACT:LOCAL:CHILDNUM
 		CASE "睡眠"
 			IF LOCALS == "幼児期"
@@ -191,6 +182,22 @@ FOR LOCAL, 1, CHARANUM
 NEXT
 RESETCOLOR
 
+@CHILD_AGE_CATEGORY(MotherIndex,ChildIndex)
+	;Returns the approximate age category for the given mother's given child.
+#FUNCTIONS
+#DIM DYNAMIC MotherIndex
+#DIM DYNAMIC ChildIndex
+#DIM DYNAMIC ChildAge
+ChildAge = (DAY-CHILD_BIRTHDAY:MotherIndex:ChildIndex)+1
+;幼児期（0日～45日）
+IF ChildAge < CHILD_語彙
+	RETURNF "幼児期"
+;幼少期（46日～89日）
+ELSEIF ChildAge < CHILD_自立前
+	RETURNF "幼少期"
+ENDIF
+;自立前（90日～119日）
+RETURNF "自立前"
 
 ;-------------------------------------------------
 ;子供の行動を判定する関数
