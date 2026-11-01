@@ -16,6 +16,18 @@ SELECTCASE O_DATA
 CASE "依頼名"
 	IF TALENT:ARG:無知
 		CALLF MAKE_STR(V_NAME, @"%TEXTR("胸がドキドキするの/お股がじんじんするの")%")
+	ELSEIF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"ホワイトデーのお返しを注いで%UNICODE(0x2665)%")
+	ELSEIF STRFIND(FESTIVAL(), "クリスマス") > -1
+		CALLF MAKE_STR(V_NAME, "クリスマスの思い出がほしい")
+	ELSEIF STRFIND(FESTIVAL(), "元日") > -1
+		CALLF MAKE_STR(V_NAME, "姫始めがしたい")
+	ELSEIF STRFIND(FESTIVAL(), "バニーの日") > -1
+		CALLF MAKE_STR(V_NAME, @"発情ウサギは子作り希望%UNICODE(0x2665)%")
+	ELSEIF STRFIND(FESTIVAL(), "ハロウィン") > -1
+		CALLF MAKE_STR(V_NAME, @"おカシてくれなきゃイタズラしちゃうぞ%UNICODE(0x2665)%")
+	ELSEIF STRFIND(FESTIVAL(), "大晦日") > -1
+		CALLF MAKE_STR(V_NAME, @"煩悩を払うため１０８回突いて%UNICODE(0x2665)%")
 	ELSEIF TALENT:ARG:恋人
 		CALLF MAKE_STR(V_NAME, @"%CALLNAME:MASTER%に構って欲しい")
 	ELSEIF TALENT:ARG:マゾ
@@ -26,8 +38,20 @@ CASE "依頼名"
 CASE "依頼内容表示"
 	IF TALENT:ARG:無知
 		CALLF MAKE_STR(V_NAME, "なんとかして")
+	ELSEIF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の子宮にホワイトデーのお返しを注ぎ込む")
+	ELSEIF STRFIND(FESTIVAL(), "クリスマス") > -1
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%にクリスマスベイビーを仕込む")
+	ELSEIF STRFIND(FESTIVAL(), "元日") > -1
+		CALLF MAKE_STR(V_NAME, "姫始めしてあげる")
+	ELSEIF STRFIND(FESTIVAL(), "バニーの日") > -1
+		CALLF MAKE_STR(V_NAME, @"ウサギの発情を鎮める")
+	ELSEIF STRFIND(FESTIVAL(), "ハロウィン") > -1
+		CALLF MAKE_STR(V_NAME, @"おカシてあげる")
+	ELSEIF STRFIND(FESTIVAL(), "大晦日") > -1
+		CALLF MAKE_STR(V_NAME, @"１０８回突き上げる")
 	ELSEIF TALENT:ARG:恋人
-		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の相手をする")
+		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%の寂しさを埋める")
 	ELSEIF TALENT:ARG:マゾ
 		CALLF MAKE_STR(V_NAME, "望みどおり虐めてやる")
 	ELSE
@@ -45,6 +69,18 @@ CASE "依頼報酬表示"
 CASE "依頼実行コマンド名"
 	IF TALENT:ARG:無知
 		CALLF MAKE_STR(V_NAME, "なんとかしてあげる")
+	ELSEIF FESTIVAL() == "ホワイトデー" && CFLAG:ARG:バレンタイン
+		CALLF MAKE_STR(V_NAME, "お返しを注ぐ")
+	ELSEIF STRFIND(FESTIVAL(), "クリスマス") > -1
+		CALLF MAKE_STR(V_NAME, "性の２４時間")
+	ELSEIF STRFIND(FESTIVAL(), "元日") > -1
+		CALLF MAKE_STR(V_NAME, "姫始め開始")
+	ELSEIF STRFIND(FESTIVAL(), "バニーの日") > -1
+		CALLF MAKE_STR(V_NAME, @"子作りする")
+	ELSEIF STRFIND(FESTIVAL(), "ハロウィン") > -1
+		CALLF MAKE_STR(V_NAME, @"おカシてあげる")
+	ELSEIF STRFIND(FESTIVAL(), "大晦日") > -1
+		CALLF MAKE_STR(V_NAME, @"１０８回突く")
 	ELSEIF TALENT:ARG:マゾ
 		CALLF MAKE_STR(V_NAME, @"%CALLNAME:ARG%を犯す")
 	ELSE
@@ -61,7 +97,7 @@ CASE "依頼発生率"
 	;初期設定でヤリマン幻想郷にした場合は依頼発生頻度高すぎると阿鼻叫喚になりそうだからヤリマンの場合は確率低下
 	;かわりに溜まってる度に関わらず発生するようにしてバランスが取れるといいなぁ
 	IF TALENT:ARG:ヤリマン
-		CALLF MAKE_INT(V_NAME, 4 * TALENT:ARG:ヤリマン)
+		CALLF MAKE_INT(V_NAME, 4 + 2 * TALENT:ARG:ヤリマン)
 	ELSEIF TALENT:ARG:プライド == 1 || TALENT:ARG:羞恥心 == 1
 		;プライドが高かったり恥じらいを持ってるキャラは言い出しづらいだろうから確率低下
 		;CALLF MAKE_INT(V_NAME, 9)
@@ -196,6 +232,15 @@ ENDIF
 			ELSE
 			ENDIF
 		場所 = 1
+	ELSEIF CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置
+		PRINTFORMW %CALLNAME:MASTER%の寝床へ押し倒した
+			IF TALENT:CLIENT_ID:プライド == 1
+				PRINTFORML %CALLNAME:CLIENT_ID%は興奮を悟られないようにつんとした表情を装っているが、
+				PRINTFORMW 普段より熱のこもった吐息と上気した頬は隠せていない
+			ELSE
+			ENDIF
+		場所 = 5
+		LOCALS = %CALLNAME:MASTER%の部屋
 	;そのキャラの自室があるMAPの場合33%で自室に連れ込む
 	ELSEIF GET_MAPID(CFLAG:MASTER:現在位置) == GET_MAPID(GET_CHARAHOME(CLIENT_ID)) && RAND:3 == 0
 		PRINTFORMW %CALLNAME:CLIENT_ID%の自室にしけ込んだ
@@ -835,7 +880,7 @@ ENDIF
 	ENDIF
 	PRINTFORML 
 	
-	IF 場所 == 1 || 場所 == 2
+	IF 場所 == 1 || 場所 == 2 || 場所 == 5
 		;各キャラの自室／人里内
 		PRINTFORM %CALLNAME:CLIENT_ID%は
 			IF 場所 == 1
@@ -882,6 +927,8 @@ ENDIF
 		PRINTFORML 
 		IF 場所 == 1
 			PRINTFORM %CALLNAME:CLIENT_ID%の部屋
+		ELSEIF 場所 == 5
+			PRINTFORM %CALLNAME:MASTER%の部屋
 		ELSEIF 場所 == 2 && GET_MAPID(CFLAG:MASTER:現在位置) == 2
 			PRINTFORM 人里の喧騒が混じる連れ込み宿の一室
 		ELSE
@@ -1010,8 +1057,6 @@ ENDIF
 	ENDSELECT
 	SETBIT CFLAG:CLIENT_ID:既成事実, 0
 	SETBIT CFLAG:CLIENT_ID:既成事実, 1
-	SIF 場所 == 1
-		LOCAL += 2
 回数 = MAX(MIN(ABL:CLIENT_ID:欲望 / 2, 5) + CFLAG:CLIENT_ID:溜まってる度 / 200,1)
 CALL MAKELOVE(CLIENT_ID, "V", 回数, @"%LOCALS%/%LOCALS:1%/%LOCALS:2%", @"%LOCALS:3%\@ LOCALS == "自宅"? %CALLNAME:CLIENT_ID%の自室# %LOCALS%\@で%TEXTR("セックスして/性交して/交尾して/交わり/男女の営みを行い/肢体を貪り/肉体を求め合い")%、膣内に{回数}回%TEXTR("射精した/精液を注ぎ込んだ/種付けを行った/獣欲を解き放った/生で中出しした/")%", LOCAL)
 
@@ -1084,6 +1129,7 @@ VARSET 経験増加数
 日記記述:1 '= ""
 SPLIT @"%シチュエーション%", "/", LOCALS
 ;LOCALS:0 場所 LOCALS:1 シチュ LOCALS:2 MASTERからみたシチュ
+DEBUGPRINTFORML LOCALS = %LOCALS:0% / %LOCALS:1% / %LOCALS:2% / %LOCALS:3%
 
 ;空打ち補正でDOWNBASEを補正する可能性があるのでその前に処理
 DOWNBASE:MASTER:体力 = 回数 * 100
@@ -1118,9 +1164,9 @@ ELSE
 ENDIF
 PRINTFORMW \@ type == "A"? 尻穴# 子宮\@に{注入量}の%SAMEN_DESCRIPTION(MASTER)%を注ぎ込んだ
 SIF TALENT:MASTER:キス未経験
-	CALL SET_FIRSTKISS(MASTER, C_ID, 0, LOCALS:1)
+	CALL SET_FIRSTKISS(MASTER, C_ID, 0, LOCALS:1, @"\@ LOCALS == "自宅"? %CALLNAME:C_ID%の自室# %LOCALS%\@")
 SIF TALENT:C_ID:キス未経験
-	CALL SET_FIRSTKISS(C_ID, MASTER, FK判定, LOCALS:2)
+	CALL SET_FIRSTKISS(C_ID, MASTER, FK判定, LOCALS:2, LOCALS)
 
 ;C
 経験増加数:0 += 1 + RAND:(回数 * 2) 
@@ -1152,6 +1198,7 @@ IF !TALENT:MASTER:非童貞
 		日記記述:1 '= @"<br>初めてがアナルセックスなのは我ながら変態じみてると思った。%CALLNAME:C_ID%\@ !CFLAG:C_ID:アナル処女喪失記念日? も初めてだったのでお互い様か# の%脱童貞%は思いの外気持ちよかった\@"
 	ENDIF
 	CALL SET_HISTORY_LOST_DT(MASTER,C_ID, 脱童貞,@"\@ LOCALS == "自宅"? %CALLNAME:C_ID%の自室# %LOCALS%\@",LOCALS:2)
+	TALENT:MASTER:非童貞 = 1
 ENDIF
 
 IF type == "A"
@@ -1176,14 +1223,14 @@ IF type == "V"
 		PRINTFORMW 【無自覚非処女喪失】
 		TALENT:C_ID:処女 = 0
 		SIF 日記記述:1 == ""
-			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めてにも関わらず痛みがないことに戸惑った様子だったが、すぐにそんなことも考えられなくなるくらい乱れていた。事前に開発しておいた甲斐があった。"
+			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めてにも関わらず痛みがないことに戸惑った様子だったが、すぐにそんなことも考えられなくなるくらい感じていた。事前に開発しておいた甲斐があった。"
 	ENDIF
 	IF TALENT:C_ID:処女 == 1
 		SETCOLOR 247,171,166
 		PRINTFORMW 【処女喪失】
 		CALL SET_HISTORY_LOST_V(C_ID, MASTER, "ペニス", LOCALS, LOCALS:1)
 		SIF 日記記述:1 == ""
-			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めて受け入れる異物に少し怖がった様子だったが、痛がったのは最初だけですぐに何もかも忘れて絶頂しまくっていた。<br>男としての自信がついた。"
+			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めて受け入れる異物に少し怖がった様子だったが、痛がったのは最初だけですぐに何もかも忘れて絶頂を繰り返していた。<br>男としての自信がついた。"
 	ENDIF
 	経験増加数:1 += 回数 * 2 
 	経験増加数:6 += 回数

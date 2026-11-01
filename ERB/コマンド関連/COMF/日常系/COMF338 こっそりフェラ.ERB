@@ -3,6 +3,13 @@
 #FUNCTIONS
 SIF TALENT:TARGET:キス未経験 && (FLAG:ＦＫ判定 & 2)
 	COM_DISPLAY_COLOR = C_PINK
+IF TFLAG:描写中の子供 < 1000
+	IF CFLAG:MASTER:現在位置 == CFLAG:(TFLAG:描写中の子供):現在位置
+		SIF TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1
+			RETURNF "母娘フェラ"
+	ENDIF
+ENDIF
+
 RETURNF TRAINNAME:338
 
 @COM338
@@ -26,7 +33,7 @@ TCVAR:116 = PLAYER
 FOR LOCAL,0,CHARANUM
 	;TARGET:1～をさがす( MASTER [0] は見ない )
 	SIF !TARGET:LOCAL
-	CONTINUE
+		CONTINUE
 	IF CFLAG:(TARGET:LOCAL):同室 && (TARGET:LOCAL) != TARGET && GETBIT(CFLAG:(TARGET:LOCAL):既成事実 , 1)
 		見逃し人数 ++
 		CONTINUE
@@ -68,6 +75,8 @@ IF CHK_DATENOW(CFLAG:デート中) && CFLAG:現在位置 != OMANEKIBEYA()
 	PRINTFORMW デート中の二人は物陰へ隠れ、気配に神経を尖らせながら淫行を始めた
 ELSEIF CFLAG:TARGET:睡眠
 	PRINTFORMW %CALLNAME:MASTER%はすやすやと寝息を立てる%CALLNAME:TARGET%の唇に、そっと亀頭を押し付けた
+ELSEIF !DATE_HITOGOMI() && !監視人数
+	PRINTFORMW %CALLNAME:MASTER%は屹立したペニスを露出させると、%CALLNAME:TARGET%に口で奉仕するよう命じた
 ELSE
 	PRINTFORMW %CALLNAME:MASTER%は%CALLNAME:TARGET%を周りから見えないように隠し、逸物でぺちぺちと頬を叩いた
 ENDIF
@@ -78,6 +87,8 @@ PRINTFORM %CALLNAME:TARGET%は
 IF CFLAG:TARGET:睡眠
 	PRINTFORML 無意識のうちに亀頭に吸い付き、ちゅうちゅうとしゃぶりついている……
 	強度アップ -= 6
+ELSEIF TFLAG:描写中の子供 < 1000 && CFLAG:MASTER:現在位置 == CFLAG:(TFLAG:描写中の子供):現在位置 && TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1
+	PRINTFORML 興味津々な目をしている娘に、どうすれば%CALLNAME:MASTER%が悦ぶのかを教えながら実践してみせた…
 ELSEIF TALENT:TARGET:恋人
 	PRINTFORML 上目遣いで%CALLNAME:MASTER%の表情を窺いながらちゅぱちゅぱとチンポを頬張っている…
 ;気弱系
@@ -269,34 +280,3 @@ SIF CFLAG:行動 == 5
 SIF BASE:MASTER:気力 <= 0
 	RETURN 0
 RETURN 1
-
-;-------------------------------------------------
-;コマンド名
-;-------------------------------------------------
-@COM_NAME338
-#FUNCTIONS
-
-SIF COM_BRANCH338() == -1
-	RETURNF RESULTS
-
-RETURNF "こっそりフェラ"
-
-;-------------------------------------------------
-;分岐判定
-;-2 発生なし -1 母娘　0 こっそり 
-;-------------------------------------------------
-@COM_BRANCH338
-#FUNCTION
-
-RESULTS '= ""
-SIF TARGET < 0
-	RETURNF -2
-
-IF TFLAG:描写中の子供 < 1000
-	IF CFLAG:MASTER:現在位置 == CFLAG:(TFLAG:描写中の子供):現在位置
-		IF TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1
-			RESULTS = 母娘フェラ
-			RETURNF -1
-		ENDIF
-	ENDIF
-ENDIF
