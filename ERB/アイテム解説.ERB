@@ -1,4 +1,34 @@
-﻿;アイテムの説明文
+﻿@ITEM_NAME(ItemIndex,CharacterLimit=-1)
+	;Returns either the CSV name of the given item or a special alternative.
+	;A character limit can also be passed, in which case a string exceeding the limit will be replaced with the CSV name or shortened.
+#FUNCTIONS
+#DIM DYNAMIC ItemIndex
+#DIM DYNAMIC CharacterLimit
+#DIMS DYNAMIC ItemString
+#DIM ResultValue
+ResultValue = RESULT ;Save RESULT just in case anything added here changes it.
+SELECTCASE ItemIndex
+	CASE 989
+			;Original Junmai Daiginjo.
+		ItemString '= @"%CALLNAME:MASTER%ブランド純米大吟醸"
+		IF CharacterLimit > -1 ;Try to shorten it if the player's name makes it too long.
+			IF STRLENS(ItemString) > CharacterLimit
+				ItemString '= @"%CALLNAME:MASTER%の純米大吟醸"
+				SIF STRLENS(ItemString) > CharacterLimit
+					ItemString '= @"%CALLNAME:MASTER%の大吟醸"
+			ENDIF
+		ENDIF
+	CASEELSE
+		ItemString '= ITEMNAME:ItemIndex
+ENDSELECT
+	;Return the original ITEMNAME if the special name is nonexistent or too long.
+	;If even the original name is too long and it has a special name, return a truncated version of the special name.
+SIF ItemString != ITEMNAME:ItemIndex && CharacterLimit > -1 && STRLENS(ItemString) > CharacterLimit
+	ItemString '= STRLENS(ITEMNAME:ItemIndex) > CharacterLimit ? SUBSTRING(ItemString,0,CharacterLimit) # SUBSTRING(ITEMNAME:ItemIndex,0,CharacterLimit)
+RESULT = ResultValue
+RETURNF ItemString
+
+;アイテムの説明文
 @ITEM_DESCRIPTION(ARG)
 PRINTFORML %ITEMNAME:ARG%:%ITEM_EXPLANATION(ARG)%
 ;--------------------------------------------------------
