@@ -346,7 +346,7 @@ SIF ARGS == "購入"
 #DIM 割引
 #DIM 値段
 #DIM 在庫番号
-PRINTFORM %ITEM_NAME(ARG)%をいくつ購入しますか？(在庫：{CFLAG:[[千亦]]:(在庫番号)}　所持数：{ITEM:ARG})
+PRINTFORM %GET_ITEM_NAME(ARG)%をいくつ購入しますか？(在庫：{CFLAG:[[千亦]]:(在庫番号)}　所持数：{ITEM:ARG})
 PRINTL 
 値段 = ITEMPRICE:ARG * (100 - 割引) / 100
 ;金欠、アイテム数の超過はあとで合わせる
@@ -374,7 +374,7 @@ IF INRANGE(RESULT, 1, CFLAG:[[千亦]]:(在庫番号))
 	MONEY -= 値段 * RESULT
 	CFLAG:[[千亦]]:(在庫番号) -= RESULT
 	ITEM:ARG += RESULT
-	PRINTFORMW %ITEM_NAME(ARG)%を{RESULT}個、%金額表示(値段 * RESULT)%で購入しました
+	PRINTFORMW %GET_ITEM_NAME(ARG)%を{RESULT}個、%金額表示(値段 * RESULT)%で購入しました
 	RETURN 値段
 ENDIF
 RETURN 0
@@ -418,7 +418,7 @@ WHILE 1 ;商品選択ループ
 	選択した商品 = RESULT
 	売却個数 = 0
 	WHILE 1 ;個数選択ループ
-		PRINTFORML %ITEM_NAME(選択した商品)%をいくつ売ろうか…
+		PRINTFORML %GET_ITEM_NAME(選択した商品)%をいくつ売ろうか…
 		PRINTFORML 売る数：{売却個数}
 		PRINTFORML [-100]　[ -10]　[  -1]　[  +1]　[ +10]　[+100]
 		PRINTBUTTON "[全部] ", 999
@@ -455,7 +455,7 @@ WHILE 1 ;商品選択ループ
 	ITEM:選択した商品 -= 売却個数
 	MONEY += 売却額 * 売却個数
 	;お店は定価の80％で販売
-	PRINTFORMW %ITEM_NAME(選択した商品)%を%金額表示(売却額 * 売却個数)%で{売却個数}個売却しました
+	PRINTFORMW %GET_ITEM_NAME(選択した商品)%を%金額表示(売却額 * 売却個数)%で{売却個数}個売却しました
 	;販売個数を増加させる処理 現状必要無し。独自関数処理に後で組み替える
 	;ITEMSALES:選択した商品 += 売却個数
 	PRINTFORML 「まだ売るものがあるかしら？」
@@ -482,7 +482,7 @@ FOR ITEM_ID, 398 , 1000
 	CALL F_KOJO_K141_CARD_DATA(ITEM_ID, "TYPE:アビリティカード")
 	IF RESULT && ITEM:ITEM_ID >= ARG
 		IF ARGS == "売却"
-			PRINTFORML [{ITEM_ID}]%ITEM_NAME(ITEM_ID,20), 20, LEFT% (%金額表示(ITEMPRICE:ITEM_ID * (100 - 割引)/ 100) , 7, RIGHT% / 所持: {ITEM:ITEM_ID, 3, RIGHT})
+			PRINTFORML [{ITEM_ID}]%GET_ITEM_NAME(ITEM_ID,20), 20, LEFT% (%金額表示(ITEMPRICE:ITEM_ID * (100 - 割引)/ 100) , 7, RIGHT% / 所持: {ITEM:ITEM_ID, 3, RIGHT})
 		ELSE
 			CALL PRINT_ITEM_EXPLANATION(ITEM_ID) ;非売却時にアイテムの説明が出るアレ
 		ENDIF
@@ -555,7 +555,7 @@ SELECTCASE TYPE
 	FOR LOCAL, 398, 1000
 		CALL F_KOJO_K141_CARD_DATA(LOCAL, "TYPE:" + TYPE)
 		IF RESULT && ITEM:LOCAL
-			PRINTFORMLC %ITEM_NAME(LOCAL)%({ITEM:LOCAL})
+			PRINTFORMLC %GET_ITEM_NAME(LOCAL)%({ITEM:LOCAL})
 			表示数 ++
 			SIF 表示数 % 4 == 0
 				PRINTL 

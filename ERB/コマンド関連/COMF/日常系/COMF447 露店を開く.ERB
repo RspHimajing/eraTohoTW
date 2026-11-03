@@ -83,7 +83,7 @@ FOR LOCAL, 351, 713
 		CONTINUE
 		;GoodsIDに売りに出すアイテムの番号を流し込む
 		IF ITEM:(LOCAL) > 0 || (STALL_SPOT(CFLAG:MASTER:現在位置) == 5 && INRANGE(LOCAL, 501, 516))
-			LOCALS:0 = [{LOCAL}] %ITEM_NAME(LOCAL,16), 16, LEFT%×{ITEM:(LOCAL)}    
+			LOCALS:0 = [{LOCAL}] %GET_ITEM_NAME(LOCAL,16), 16, LEFT%×{ITEM:(LOCAL)}    
 			LOCAL:10 += STRLENS(LOCALS:0)
 			SIF ITEM:(LOCAL) < 10
 				LOCAL:10 ++
@@ -99,10 +99,10 @@ FOR LOCAL, 351, 713
 			ENDIF
 			IF GROUPMATCH(LOCAL, GoodsID:1, GoodsID:2, GoodsID:3, GoodsID:4, GoodsID:5)
 				SETCOLOR 0x666666
-				PRINTPLAINFORM [{LOCAL}] %ITEM_NAME(LOCAL,16), 16, LEFT%×{ITEM:(LOCAL)}
+				PRINTPLAINFORM [{LOCAL}] %GET_ITEM_NAME(LOCAL,16), 16, LEFT%×{ITEM:(LOCAL)}
 				RESETCOLOR
 			ELSE
-				PRINTFORM [{LOCAL}] %ITEM_NAME(LOCAL,16), 16, LEFT%×{ITEM:(LOCAL)}
+				PRINTFORM [{LOCAL}] %GET_ITEM_NAME(LOCAL,16), 16, LEFT%×{ITEM:(LOCAL)}
 			ENDIF
 			SIF ITEM:(LOCAL) < 10
 				PRINT  
@@ -117,13 +117,13 @@ IF Lineup > 1
 	PRINTL 　　[1000] この商品で露店を開く
 	DRAWLINE
 	SIF Lineup > 1
-		PRINTFORML 売り物１：%ITEM_NAME(GoodsID:1)%×{GoodsQty:1}
+		PRINTFORML 売り物１：%GET_ITEM_NAME(GoodsID:1)%×{GoodsQty:1}
 	SIF Lineup > 2
-		PRINTFORML 売り物２：%ITEM_NAME(GoodsID:2)%×{GoodsQty:2}
+		PRINTFORML 売り物２：%GET_ITEM_NAME(GoodsID:2)%×{GoodsQty:2}
 	SIF Lineup > 3
-		PRINTFORML 売り物３：%ITEM_NAME(GoodsID:3)%×{GoodsQty:3}
+		PRINTFORML 売り物３：%GET_ITEM_NAME(GoodsID:3)%×{GoodsQty:3}
 	SIF Lineup > 4
-		PRINTFORML 売り物４：%ITEM_NAME(GoodsID:4)%×{GoodsQty:4}
+		PRINTFORML 売り物４：%GET_ITEM_NAME(GoodsID:4)%×{GoodsQty:4}
 	DRAWLINE
 	LinesToErase += 3 + (Lineup - 1)
 ENDIF
@@ -168,7 +168,7 @@ SELECTCASE RESULT
 			ENDIF
 			候補個数 = ITEM:(GoodsID:Lineup)
 			SETCOLOR 0x777777
-			PRINTFORML 　%ITEM_NAME(GoodsID:Lineup)%をいくつ売りますか？(1～{候補個数}の個数を入力、0で戻る)
+			PRINTFORML 　%GET_ITEM_NAME(GoodsID:Lineup)%をいくつ売りますか？(1～{候補個数}の個数を入力、0で戻る)
 			RESETCOLOR
 			PRINTL   
 			PRINTBUTTON "[0] やめる", 0
@@ -214,11 +214,11 @@ IF Lineup < 5
 	Lineup ++
 	GOTO SELECT_LOOP
 ELSE
-	PRINTFORML 売り物１：%ITEM_NAME(GoodsID:1)%×{GoodsQty:1}
-	PRINTFORML 売り物２：%ITEM_NAME(GoodsID:2)%×{GoodsQty:2}
-	PRINTFORML 売り物３：%ITEM_NAME(GoodsID:3)%×{GoodsQty:3}
-	PRINTFORML 売り物４：%ITEM_NAME(GoodsID:4)%×{GoodsQty:4}
-	PRINTFORML 売り物５：%ITEM_NAME(GoodsID:5)%×{GoodsQty:5}
+	PRINTFORML 売り物１：%GET_ITEM_NAME(GoodsID:1)%×{GoodsQty:1}
+	PRINTFORML 売り物２：%GET_ITEM_NAME(GoodsID:2)%×{GoodsQty:2}
+	PRINTFORML 売り物３：%GET_ITEM_NAME(GoodsID:3)%×{GoodsQty:3}
+	PRINTFORML 売り物４：%GET_ITEM_NAME(GoodsID:4)%×{GoodsQty:4}
+	PRINTFORML 売り物５：%GET_ITEM_NAME(GoodsID:5)%×{GoodsQty:5}
 	PRINTL 
 	PRINTFORML この商品で露店を開きますか？
 	CALL ASK_YN
@@ -326,7 +326,7 @@ FOR COUNT, 0, 来客数
 		候補個数 = GoodsQty:LOCAL - GoodsSold:LOCAL
 
 	SETCOLOR C_YELLOW
-	PRINTFORM %ITEM_NAME(GoodsID:LOCAL)%が{候補個数}%数え方(GoodsID:LOCAL, 候補個数)%、
+	PRINTFORM %GET_ITEM_NAME(GoodsID:LOCAL)%が{候補個数}%数え方(GoodsID:LOCAL, 候補個数)%、
 	;売却値を設定
 	売却値 = STALL_PRICE_SET(商人パワー, GoodsID:LOCAL, 候補個数)
 	PRINTFORML %金額表示(売却値)%で売れた！
@@ -376,7 +376,7 @@ SETCOLOR 0x00FF00
 ;売れた個数を列挙、同時にアイテムを減らす
 FOR LOCAL, 1, 6
 	IF GoodsQty:LOCAL
-		PRINTFORM 　%ITEM_NAME(GoodsID:LOCAL)%は
+		PRINTFORM 　%GET_ITEM_NAME(GoodsID:LOCAL)%は
 		IF GoodsSold:LOCAL
 			PRINTFORMW {GoodsSold:LOCAL}%数え方(GoodsID:LOCAL, GoodsSold:LOCAL)%売れた
 		ELSE
