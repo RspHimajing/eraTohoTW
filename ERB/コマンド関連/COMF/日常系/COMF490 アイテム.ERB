@@ -103,7 +103,7 @@ TFLAG:193 = 使用アイテム
 TFLAG:194 = 対象 == MASTER ? MASTER # 1
 SELECTCASE 使用アイテム
 	CASE 120	;ブラックサンダー
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		SIF 対象 == MASTER
 			PRINTL ……チープな味がした
 		食品特徴 = %ITEMNAME:使用アイテム%/甘い/ジャンキー/サクサク/
@@ -113,7 +113,7 @@ SELECTCASE 使用アイテム
 		LOCAL:1 ++
 	CASE 121	;チョコレート
 		IF 対象 == MASTER
-			PRINTFORML %ITEMNAME:使用アイテム%を食べた
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 			食品特徴 = %ITEMNAME:使用アイテム%/甘い/
 			CALL RECOVER(MASTER, ITEM_TASTE(MASTER, 300, 食品特徴), "体力", "チョコによる回復")
 			CALL RECOVER(MASTER, ITEM_TASTE(MASTER, 300, 食品特徴), "気力", "チョコによる回復")
@@ -122,7 +122,7 @@ SELECTCASE 使用アイテム
 		ENDIF
 	CASE 122	;高級チョコ
 		IF 対象 == MASTER
-			PRINTFORML %ITEMNAME:使用アイテム%を食べた
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 			PRINTFORML うまい！
 			食品特徴 = %ITEMNAME:使用アイテム%/甘い/上品/豪華/高級食材/
 			CALL RECOVER(MASTER, ITEM_TASTE(MASTER, 500, 食品特徴), "体力", "チョコによる回復")
@@ -132,7 +132,7 @@ SELECTCASE 使用アイテム
 		ENDIF
 	CASE 123	;本命チョコ
 		IF 対象 == MASTER
-			PRINTFORML %ITEMNAME:使用アイテム%を食べた
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 			PRINTFORML 愛を感じる！
 			食品特徴 = %ITEMNAME:使用アイテム%/愛情/甘い/
 			CALL RECOVER(MASTER, ITEM_TASTE(MASTER, 1000, 食品特徴), "体力", "チョコによる回復")
@@ -141,7 +141,7 @@ SELECTCASE 使用アイテム
 			LOCAL:1 ++
 		ENDIF
 	CASE 212	;かしわもち
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		LOCAL:1 ++
 		;端午の節句は夏の季語だそうなので春物じゃなかった
 		食品特徴 = %ITEMNAME:使用アイテム%/甘い/
@@ -175,18 +175,18 @@ SELECTCASE 使用アイテム
 		ENDIF
 		LOCAL:1 ++
 	CASE 215	;紅茶
-		PRINTFORML %ITEMNAME:使用アイテム%を使った
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を使った
 		SETBIT TCVAR:MASTER:特別なお茶, 0
 		LOCAL:1 ++
 	CASE 352	;イチゴ
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		食品特徴 = %ITEMNAME:使用アイテム%/野菜/果物/甘い/
 		CALL RECOVER(対象, ITEM_TASTE(対象, 50, 食品特徴), "気力", "イチゴによる回復")
 		LOCAL:1 ++
 	CASE 364	;スイカ
 		食品特徴 = %ITEMNAME:使用アイテム%/野菜/果物/甘い/
 		IF FLAG:70 == 1
-			PRINTFORML %ITEMNAME:使用アイテム%を食べた
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 			CALL RECOVER(対象, ITEM_TASTE(対象, 100, 食品特徴), "気力", "スイカによる回復")
 		ELSE
 			IF TARGET != MASTER
@@ -196,7 +196,7 @@ SELECTCASE 使用アイテム
 					PRINTFORM %CALLNAME:TARGET%と
 				ENDIF
 			ENDIF
-			PRINTFORML %ITEMNAME:使用アイテム%を食べた
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 			CALL RECOVER(MASTER, ITEM_TASTE(MASTER, 100, 食品特徴), "気力", "スイカによる回復")
 			FOR 全員, 1, GET_TARGETNUM() + 1
 				SIF TARGET:全員 <= 0
@@ -208,18 +208,18 @@ SELECTCASE 使用アイテム
 		ENDIF
 		LOCAL:1 ++
 	;CASE 400
-	;	PRINTFORML %CALLNAME:MASTER%は%ITEMNAME:使用アイテム%を開いた
+	;	PRINTFORML %CALLNAME:MASTER%は%GET_ITEM_NAME(使用アイテム)%を開いた
 	;	CALL COM401
 	;	LOCAL:1 ++
 	CASE 500	;青汁
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL マズイ！もう一杯！
 		食品特徴 = %ITEMNAME:使用アイテム%/苦い/苦い/苦い/ヘルシー/野菜/葉物/野趣/
 		CALL RECOVER(対象,100, "体力", "青汁による回復")
 		CALL RECOVER(対象, ITEM_TASTE(対象, 200, 食品特徴), "気力", "青汁による回復")
 		LOCAL:1 ++
 	CASE 501	;栄養ドリンク
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		CALL RECOVER(対象, 薬の知識(200), "体力", "栄養ドリンクによる回復")
 		CALL RECOVER(対象, 薬の知識(100), "気力", "栄養ドリンクによる回復")
 		CFLAG:対象:眠気覚まし = MAX(薬の知識(20), CFLAG:対象:眠気覚まし)
@@ -227,7 +227,7 @@ SELECTCASE 使用アイテム
 		LOCAL:1 ++
 	CASE 502	;精力剤
 		IF HAS_PENIS(対象)
-			PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 			CALL RECOVER(対象, 薬の知識(300), "精力", "精力剤による回復")
 			TCVAR:対象:お薬 = 1
 			LOCAL:1 ++
@@ -236,7 +236,7 @@ SELECTCASE 使用アイテム
 			GOTO LOOP
 		ENDIF
 	CASE 503	;ギンギンＺ
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL ふぁいといっぱつ、まんたーん！
 		CALL RECOVER(対象, 薬の知識(500), "体力", "ギンギンＺによる回復")
 		CALL RECOVER(対象, 薬の知識(300), "気力", "ギンギンＺによる回復")
@@ -256,7 +256,7 @@ SELECTCASE 使用アイテム
 	;		PRINTFORML %CALLNAME:MASTER%は缶を空けながら一日を無為に過ごした…
 	;		虚無への回帰 = 1
 	CASE 505	;ギンギラギンＸ
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL ２４時間戦えそうな気がする…！
 		CALL RECOVER(対象, 薬の知識(800), "体力", "ギンギラギンＸによる回復")
 		CALL RECOVER(対象, 薬の知識(600), "気力", "ギンギラギンＸによる回復")
@@ -265,7 +265,7 @@ SELECTCASE 使用アイテム
 		TCVAR:対象:お薬 = 1
 		LOCAL:1 ++
 	CASE 506	;精力剤『天元凸破』
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL おまえの×××で天を衝け！
 		CALL RECOVER(対象, 薬の知識(400), "体力", "精力剤『天元凸破』による回復")
 		CALL RECOVER(対象, 薬の知識(300), "気力", "精力剤『天元凸破』による回復")
@@ -273,32 +273,32 @@ SELECTCASE 使用アイテム
 		TCVAR:対象:お薬 = 1
 		LOCAL:1 ++
 	CASE 507	;ポーション
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		CALL RECOVER(対象, 薬の知識(150), "気力", "ポーションによる回復")
 		CALL RECOVER(対象, 薬の知識(150), "TSP", "ポーションによる回復")
 		TCVAR:対象:お薬 = 1
 		LOCAL:1 ++
 	CASE 508	;マジックポーション
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL 魔力がみなぎってくる…
 		CALL RECOVER(対象, 薬の知識(300), "気力", "マジックポーションによる回復")
 		CALL RECOVER(対象, 薬の知識(600), "TSP", "マジックポーションによる回復")
 		TCVAR:対象:お薬 = 1
 		LOCAL:1 ++
 	CASE 509	;破眠ポーション
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		CALL RECOVER(対象, 薬の知識(200), "気力", "破眠ポーションによる回復")
 		CFLAG:対象:眠気覚まし = MAX(薬の知識(240), CFLAG:対象:眠気覚まし)
 		CFLAG:対象:徹夜 = 1
 		TCVAR:対象:お薬 = 1
 		LOCAL:1 ++
 	CASE 510	;ウコンドリンク
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL 肝機能が高まり、酔いにくくなった
 		TFLAG:酔い止め = 1
 		LOCAL:1 ++
 	CASE 511	;エリクサー
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL 疲れが彼方へと吹き飛んだ…！
 		CALL RECOVER(対象, MAX(9999, MAXBASE:対象:体力), "体力", "エリクサーによる回復")
 		CALL RECOVER(対象, MAX(9999, MAXBASE:対象:気力), "気力", "エリクサーによる回復")
@@ -308,7 +308,7 @@ SELECTCASE 使用アイテム
 		TCVAR:対象:お薬 = 1
 		LOCAL:1 ++
 	CASE 512	;仙丹
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		PRINTL 尋常でない力がみなぎる……！
 		CALL BUFF_BASE(対象, BASE_体力, MAX(MAXBASE:対象:体力 / 5, 500))
 		CALL BUFF_BASE(対象, BASE_気力, MAX(MAXBASE:対象:気力 / 5, 500))
@@ -319,13 +319,13 @@ SELECTCASE 使用アイテム
 			PRINTFORML もうすでに使用している
 			GOTO LOOP
 		ELSE
-			PRINTFORML %ITEMNAME:使用アイテム%を香炉にくべた
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を香炉にくべた
 			PRINTL 幻惑的な薫香が周囲に漂う……
 			TFLAG:仙香玉兎 = 240
 			LOCAL:1 ++
 		ENDIF
 	CASE 515	;国士無双の薬　３回目まではバフ効果
-		PRINTFORML %ITEMNAME:使用アイテム%を飲んだ
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を飲んだ
 		IF TCVAR:対象:国士無双の薬 < 3
 			PRINTL 力があふれてくる……！
 			CALL BUFF_BASE(対象, BASE_体力, MAX(MAXBASE:対象:体力 / 15, 150))
@@ -368,7 +368,7 @@ SELECTCASE 使用アイテム
 			PRINTFORML これ以上摂取したら肝機能障害になる
 			GOTO LOOP
 		ELSEIF HAS_PENIS(対象)
-			PRINTFORML %ITEMNAME:使用アイテム%を服用した
+			PRINTFORML %GET_ITEM_NAME(使用アイテム)%を服用した
 			PRINTFORML ぐるぐると体内に渦巻く何かの感覚とともに、アソコが熱くなってきた……
 			PRINTFORML （%CALLNAME:MASTER%の精液に発情作用が付与　効果発揮中は射精時の体力・気力消費増加）
 			PRINTFORML %CALLNAME:MASTER%は頭痛・眩暈・吐き気・関節痛に襲われたが、健康より大事なものもあると心を強く持って耐えた
@@ -500,7 +500,7 @@ SELECTCASE 使用アイテム
 			LOCAL:1 ++
 		ENDIF
 	CASE 550	;ヤツメ串
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		CALL 満腹度上昇(対象,"軽食")
 		食品特徴 = %ITEMNAME:使用アイテム%/魚料理/おつまみ/
 		CALL RECOVER_PERMIL(対象, ITEM_TASTE(対象, 40, 食品特徴), "体力", 0, "ヤツメ串による回復")
@@ -508,42 +508,51 @@ SELECTCASE 使用アイテム
 		CALL RECOVER_PERMIL(対象, ITEM_TASTE(対象, 50, 食品特徴), "精力", 0, "ヤツメ串による回復")
 		LOCAL:1 ++
 	CASE 576	;(酒造パッチ)あくまき
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		CALL 満腹度上昇(対象,"主食")
 		食品特徴 = %ITEMNAME:使用アイテム%/和食/米/団子/甘い/もちもち/家庭的/春物/
 		CALL RECOVER(対象, ITEM_TASTE(対象, 150, 食品特徴), "体力", "あくまきによる回復")
 		CALL RECOVER(対象, ITEM_TASTE(対象, 150, 食品特徴), "気力", "あくまきによる回復")
 		LOCAL:1 ++
 	CASE 626	;キイチゴ
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		食品特徴 = %ITEMNAME:使用アイテム%/果物/甘い/すっぱい/野趣/
 		CALL RECOVER(対象, ITEM_TASTE(対象, 50, 食品特徴), "気力", "キイチゴによる回復")
 		LOCAL:1 ++
 	CASE 628	;アケビ
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		食品特徴 = %ITEMNAME:使用アイテム%/果物/甘い/野趣/
 		CALL RECOVER(対象,80, "体力", "アケビによる回復")
 		CALL RECOVER(対象, ITEM_TASTE(対象, 80, 食品特徴), "気力", "アケビによる回復")
 		LOCAL:1 ++
 	CASE 630	;仙桃
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		PRINTL 力がみなぎる……！
 		CALL BUFF_BASE(対象, BASE_体力, MAX(MAXBASE:対象:体力 / 10, 500))
 		CALL BUFF_BASE(対象, BASE_気力, MAX(MAXBASE:対象:気力 / 10, 500))
 		CALL BUFF_BASE(対象, BASE_精力, MAX(MAXBASE:対象:精力 / 10, 500))
 		LOCAL:1 ++
 	CASE 665	;(酒造パッチ)ヤマブドウ
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		食品特徴 = %ITEMNAME:使用アイテム%/果物/甘い/すっぱい/野趣/
 		CALL RECOVER(対象, ITEM_TASTE(対象, 50, 食品特徴), "気力", "ヤマブドウによる回復")
 		LOCAL:1 ++
 	CASE 669	;(酒造パッチ)携帯タコス
-		PRINTFORML %ITEMNAME:使用アイテム%を食べた
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
 		CALL 満腹度上昇(対象,"軽食")
 		食品特徴 = タマネギ/トマト/キャベツ/洋食/野菜/獣肉/スパイス/チーズ/辛い/ガッツリ/濃厚/機能的/野趣/鮮やか/サクサク/
 		CALL RECOVER(対象, ITEM_TASTE(対象, 120, 食品特徴), "体力", "タコスによる回復")
 		CALL RECOVER(対象, ITEM_TASTE(対象, 120, 食品特徴), "気力", "タコスによる回復")
 		LOCAL:1 ++
+	CASE 675
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
+		食品特徴 = %ITEMNAME:使用アイテム%/果物/甘い/野趣/
+		CALL RECOVER(対象, ITEM_TASTE(対象, 80, 食品特徴), "気力", "りんごによる回復")
+	CASE 677
+		PRINTFORML %GET_ITEM_NAME(使用アイテム)%を食べた
+		食品特徴 = %ITEMNAME:使用アイテム%/おつまみ/機能的/野趣/
+		CALL RECOVER(対象, ITEM_TASTE(対象, 30, 食品特徴), "体力", "ナッツによる回復")
+		CALL RECOVER(対象, ITEM_TASTE(対象, 30, 食品特徴), "気力", "ナッツによる回復")
 	CASEELSE
 		GOTO LOOP
 ENDSELECT
@@ -682,7 +691,7 @@ SIF GROUPMATCH(ITEMNAME:ARG, "ブラックサンダー", "チョコレート", "
 @ITEMTYPE_FRUIT(ARG)
 #FUNCTION
 ;SIF GROUPMATCH(ARG, 352, 364, 500, 626, 628, 665)
-SIF GROUPMATCH(ITEMNAME:ARG, "イチゴ", "スイカ", "青汁", "キイチゴ", "アケビ", "ヤマブドウ")
+SIF GROUPMATCH(ITEMNAME:ARG, "イチゴ", "スイカ", "青汁", "キイチゴ", "アケビ", "ヤマブドウ", "りんご", "ナッツ")
 	RETURNF 1
 
 ;その他のもの
@@ -693,7 +702,7 @@ SIF GROUPMATCH(ITEMNAME:ARG, "紅茶", "ウコンドリンク", "仙香玉兎", 
 	RETURNF 1
 
 @PRINT_ITEM_EXPLANATION(ARG)
-PRINTFORM [{ARG, 3, RIGHT}] %ITEMNAME:ARG, 18, LEFT% {ITEM:ARG, 3, RIGHT}個　
+PRINTFORM [{ARG, 4, RIGHT}] %GET_ITEM_NAME(ARG,24), 24, LEFT% {ITEM:ARG, 3, RIGHT}個　
 SETCOLOR C_L_GRAY
 	PRINTFORML %ITEM_EXPLANATION(ARG)%
 RESETCOLOR

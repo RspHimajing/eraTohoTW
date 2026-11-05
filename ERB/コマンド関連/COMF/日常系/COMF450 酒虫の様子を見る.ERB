@@ -22,12 +22,15 @@ CALL BREWING_GUIDE
 
 PRINTFORML %CALLNAME:MASTER%は酒虫の入っている瓶を覗き込んだ
 PRINTFORML 瓶は%VAR_FERMENT%で満たされている…
+SIF GET_STR(0, "酒データ", ALC_ID(VAR_FERMENT), "変化先") != "0" && GET_INT(0, "酒データ", ALC_ID(VAR_FERMENT), "FERMENTING_CONDITION_INVALID")
+	PRINTFORML ここではこれ以上熟成できない
 DRAWLINE
 
 CAN_ADD_ITEMS = GET_STR(0, "酒データ", ALC_ID(VAR_FERMENT), "ADDITIONS") != ""
 {
 CALL ASK_M("何もしない",1,@"%LOCALS%", LOCAL,"アイテムを足す", CAN_ADD_ITEMS,
-"時間操作酒造（TSP2400消費）",BASE:MASTER:8 >= 2400,"『キング・クリムゾン』！（TSP4000&キング・クリムゾン消費）", BASE:MASTER:8 >= 4000 && ITEM:キング・クリムゾン && GET_STR(0, "酒データ", ALC_ID(VAR_FERMENT), "変化先") != "0")
+"時間操作酒造（TSP2400消費）",BASE:MASTER:8 >= 2400 && !GET_INT(0, "酒データ", ALC_ID(VAR_FERMENT), "FERMENTING_CONDITION_INVALID"),
+"『キング・クリムゾン』！（TSP4000&キング・クリムゾン消費）", BASE:MASTER:8 >= 4000 && ITEM:キング・クリムゾン && GET_STR(0, "酒データ", ALC_ID(VAR_FERMENT), "変化先") != "0" && !GET_INT(0, "酒データ", ALC_ID(VAR_FERMENT), "FERMENTING_CONDITION_INVALID"))
 }
 SELECTCASE RESULT
 	CASE 0
@@ -87,7 +90,7 @@ SELECTCASE RESULT
 		PRINTFORML %CALLNAME:MASTER%は時間を消し飛ばして『結果』だけを得た
 		BASE:MASTER:8 -= 4000
 		ITEM:キング・クリムゾン --
-		DAY:10 += 9
+		DAY:10 = GET_INT(0, "酒データ", 酒ID, "醸造日数")
 		CALL 酒造
 ENDSELECT
 TIME += 5
