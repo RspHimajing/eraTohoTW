@@ -501,7 +501,8 @@ RETURN 0
 ;	表情の後に重ねる追加レイヤーを "+名前+名前…" の形で RESULTS:0 に返す（名前は接頭辞抜き）
 ;	1. 付属パーツ_<表情>（素材名→highres名の順）
 ;	2. フック HIGHRES_パーツ の戻り値（RESULTS配列、RETURNで個数）。フックがあれば既定の眼鏡は使わない
-;	3. フックが無ければ 眼鏡_<服装>、無ければ 眼鏡_眼鏡
+;	3. フックが無ければ 眼鏡_<服装>（服装の一部なので常に）、無ければ 眼鏡_眼鏡
+;	   眼鏡_眼鏡 は顔に着ける物（眼鏡・仮面・顔覆い）を身に着けている時だけ（HIGHRES_FACE_ITEM_WORN）
 ;=========================================================
 @HIGHRES_GET_PARTS(SPRITE_CHARA, STATE_CHARA, PREFIX, BODY_BASE, RAW_FACE, FACE, DIFF)
 #DIM SPRITE_CHARA
@@ -534,9 +535,12 @@ IF RESULT:1
 	NEXT
 ELSE
 	SPRITE_NAME '= HIGHRES_RESOLVE_DIFF_RESOURCE(@"%PREFIX%眼鏡_%BODY_BASE%", DIFF)
-	SIF !SPRITECREATED(SPRITE_NAME)
-		SPRITE_NAME '= HIGHRES_RESOLVE_DIFF_RESOURCE(@"%PREFIX%眼鏡_眼鏡", DIFF)
-	SIF SPRITECREATED(SPRITE_NAME)
+	IF !SPRITECREATED(SPRITE_NAME)
+		SPRITE_NAME '= ""
+		SIF HIGHRES_FACE_ITEM_WORN(STATE_CHARA)
+			SPRITE_NAME '= HIGHRES_RESOLVE_DIFF_RESOURCE(@"%PREFIX%眼鏡_眼鏡", DIFF)
+	ENDIF
+	SIF SPRITE_NAME != "" && SPRITECREATED(SPRITE_NAME)
 		PARTS '= @"%PARTS%+%SUBSTRINGU(SPRITE_NAME, STRLENSU(PREFIX), -1)%"
 ENDIF
 
@@ -551,6 +555,25 @@ ENDIF
 
 RESULTS:0 '= PARTS
 RETURN 1
+
+
+;顔に着ける物（highres_N_眼鏡_眼鏡 で描かれるもの）を身に着けているか
+;	眼鏡（アクセサリ）、仮面（その他１～３、阿梨夜等）、顔覆い（帽子、日狭美の花飾り）
+@HIGHRES_FACE_ITEM_WORN(CHARA)
+#FUNCTION
+#DIM CHARA
+
+SIF EQUIP:CHARA:アクセサリ && EQUIP:CHARA:アクセサリ == CLOTHES_ID("アクセサリ", "眼鏡")
+	RETURNF 1
+SIF EQUIP:CHARA:帽子 && EQUIP:CHARA:帽子 == CLOTHES_ID("帽子", "顔覆い")
+	RETURNF 1
+SIF EQUIP:CHARA:その他１ && EQUIP:CHARA:その他１ == CLOTHES_ID("その他１", "仮面")
+	RETURNF 1
+SIF EQUIP:CHARA:その他２ && EQUIP:CHARA:その他２ == CLOTHES_ID("その他２", "仮面")
+	RETURNF 1
+SIF EQUIP:CHARA:その他３ && EQUIP:CHARA:その他３ == CLOTHES_ID("その他３", "仮面")
+	RETURNF 1
+RETURNF 0
 
 
 ;=========================================================

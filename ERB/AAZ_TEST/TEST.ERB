@@ -62,6 +62,7 @@ CALL AAZ_HR_OUTFITS
 CALL AAZ_HR_OUTFIT_FACES
 CALL AAZ_HR_BUST
 CALL AAZ_HR_HAT
+CALL AAZ_HR_FACE_ITEM
 CALL AAZ_HR_SEASON
 CALL AAZ_HR_CHARA_SPECIFIC
 CALL AAZ_HR_EFFECTS
@@ -824,7 +825,7 @@ CALL AAZ_HR_FLUSH
 
 ;---------------------------------------------------------
 ;素材セット（highres_{N}_2_*、highres_{N}_秋_* 等）：セットごとに主な項目をもう一度並べる
-;	表情（服・裸）・服装・服装×表情・バストサイズ・帽子・エフェクトの位置・母乳エフェクトの揃い具合
+;	表情（服・裸）・服装・服装×表情・バストサイズ・帽子・眼鏡/仮面・エフェクトの位置・母乳エフェクトの揃い具合
 ;	項目名の頭にセット名が付く（AAZ_HR_SHOW）。季節・キャラ別・追加レイヤーは既定のセットのみ
 ;---------------------------------------------------------
 @AAZ_HR_SETS
@@ -859,6 +860,7 @@ FOR L_I, 0, 2
 	CALL AAZ_HR_OUTFIT_FACES
 	CALL AAZ_HR_BUST
 	CALL AAZ_HR_HAT
+	CALL AAZ_HR_FACE_ITEM
 	CALL AAZ_HR_MILK_CHECK(0, SET_LIST:L_I)
 	CALL AAZ_HR_EFFECT_COMBOS
 	L_SET_TMP '= AAZ_HR_FORCE_SET("通常")
@@ -1187,6 +1189,7 @@ EQUIP:TARGET:帽子 = 0
 CALL AAZ_HR_RENDER(@"%L_PFX%頭装備なし/服", "立ち絵", "通常", "通常")
 CALL AAZ_HR_RENDER(@"%L_PFX%頭装備なし/裸", "立ち絵", "裸", "通常")
 EQUIP:TARGET:帽子 = L_EQUIP
+CALL AAZ_HR_FACE_ITEM
 FLAG:巨乳差分表示 = 1
 FOR L_I, 0, 4
 	TALENT:TARGET:バストサイズ = BUST_LIST:L_I
@@ -1222,14 +1225,19 @@ CFLAG:TARGET:差し替え適用 = L_ALT
 #DIM DYNAMIC L_ALT
 #DIM DYNAMIC L_FLAG
 #DIM DYNAMIC L_EQUIP
+#DIM DYNAMIC L_ACCESSORY
 #DIMS DYNAMIC L_USED
 #DIMS DYNAMIC L_NAME
 
 L_ALT = CFLAG:TARGET:差し替え適用
 L_FLAG = FLAG:巨乳差分表示
 L_EQUIP = EQUIP:TARGET:帽子
+L_ACCESSORY = EQUIP:TARGET:アクセサリ
 CFLAG:TARGET:差し替え適用 = 0
 FLAG:巨乳差分表示 = 0
+; 眼鏡_眼鏡 は顔に着ける物を着けている時だけ使われるので、集める間は眼鏡を着けさせる
+SIF !HIGHRES_FACE_ITEM_WORN(TARGET)
+	EQUIP:TARGET:アクセサリ = CLOTHES_ID("アクセサリ", "眼鏡")
 
 ; 使われるレイヤーを集める（画像は作らない）
 FOR L_I, 0, 20
@@ -1255,6 +1263,7 @@ FOR L_J, 0, 2
 		L_USED '= @"%L_USED%%RESULTS:4%"
 NEXT
 EQUIP:TARGET:帽子 = L_EQUIP
+EQUIP:TARGET:アクセサリ = L_ACCESSORY
 FLAG:巨乳差分表示 = L_FLAG
 CFLAG:TARGET:差し替え適用 = L_ALT
 L_USED '= @"%L_USED%+"
@@ -1502,3 +1511,87 @@ ENDIF
 SIF AAZ_HR_FORCE_SET() == "" || AAZ_HR_FORCE_SET() == "通常"
 	RETURNF @"highres_{TARGET}_"
 RETURNF @"highres_{TARGET}_%AAZ_HR_FORCE_SET()%_"
+
+;---------------------------------------------------------
+;眼鏡・仮面（highres_N_眼鏡_眼鏡）：顔に着ける物（眼鏡・仮面・顔覆い）を着けている時だけ重なる
+;	着けている／外した状態を服・裸で並べ、レイヤーの有無が合っているか確認する（一括確認でも使う）
+;	眼鏡_<服装>（鳥獣伎楽のサングラス等）は服装の一部なので対象外。終わったら装備を元に戻す
+;---------------------------------------------------------
+@AAZ_HR_FACE_ITEM
+#DIMS ITEM_LABEL, 2 = "顔装備なし", "顔装備あり"
+#DIMS ITEM_CLOTH, 2 = "通常", "裸"
+#DIMS ITEM_WORD, 2 = "服", "裸"
+#DIM DYNAMIC L_ACC
+#DIM DYNAMIC L_HAT
+#DIM DYNAMIC L_O1
+#DIM DYNAMIC L_O2
+#DIM DYNAMIC L_O3
+#DIM DYNAMIC L_W
+#DIM DYNAMIC L_C
+#DIM DYNAMIC L_QUIET
+#DIMS DYNAMIC L_LABEL
+
+SIF !SPRITECREATED(@"%AAZ_HR_SET_PREFIX()%眼鏡_眼鏡")
+	RETURN 0
+CALL AAZ_HR_MODE(-1)
+L_QUIET = RESULT
+IF !L_QUIET
+	TRYCCALLFORM AAZ_HR_FACE_ITEM_TITLE_TR
+	CATCH
+		PRINTFORML [眼鏡・仮面（眼鏡_眼鏡）：顔に着ける物（眼鏡・仮面・顔覆い）を着けている時だけ重なる]
+	ENDCATCH
+ENDIF
+L_ACC = EQUIP:TARGET:アクセサリ
+L_HAT = EQUIP:TARGET:帽子
+L_O1 = EQUIP:TARGET:その他１
+L_O2 = EQUIP:TARGET:その他２
+L_O3 = EQUIP:TARGET:その他３
+FOR L_W, 1, -1, -1
+	IF L_W
+		; 着けている：今着けていなければ眼鏡を着けさせる
+		SIF !HIGHRES_FACE_ITEM_WORN(TARGET)
+			EQUIP:TARGET:アクセサリ = CLOTHES_ID("アクセサリ", "眼鏡")
+	ELSE
+		; 外した：眼鏡・仮面・顔覆いだけを外す
+		SIF EQUIP:TARGET:アクセサリ == CLOTHES_ID("アクセサリ", "眼鏡")
+			EQUIP:TARGET:アクセサリ = 0
+		SIF EQUIP:TARGET:帽子 == CLOTHES_ID("帽子", "顔覆い")
+			EQUIP:TARGET:帽子 = 0
+		SIF EQUIP:TARGET:その他１ == CLOTHES_ID("その他１", "仮面")
+			EQUIP:TARGET:その他１ = 0
+		SIF EQUIP:TARGET:その他２ == CLOTHES_ID("その他２", "仮面")
+			EQUIP:TARGET:その他２ = 0
+		SIF EQUIP:TARGET:その他３ == CLOTHES_ID("その他３", "仮面")
+			EQUIP:TARGET:その他３ = 0
+	ENDIF
+	FOR L_C, 0, 2
+		L_LABEL '= @"%ITEM_LABEL:L_W%/%ITEM_WORD:L_C%"
+		CALL AAZ_HR_RENDER(L_LABEL, "立ち絵", ITEM_CLOTH:L_C, "通常")
+		SIF !RESULT
+			CONTINUE
+		; 眼鏡_<服装> がある服装では 眼鏡_眼鏡 の代わりにそちらが使われるので確認しない
+		SIF STRFINDU(RESULTS:0, "+眼鏡_") >= 0 && STRFINDU(RESULTS:0, "+眼鏡_眼鏡") < 0
+			CONTINUE
+		IF (STRFINDU(RESULTS:0, "+眼鏡_眼鏡") >= 0) != L_W
+			CALL AAZ_HR_ERRORS(1)
+			SIF AAZ_HR_FORCE_SET() != "" && AAZ_HR_FORCE_SET() != "通常"
+				L_LABEL '= @"セット%AAZ_HR_FORCE_SET()%/%L_LABEL%"
+			CALL AAZ_HR_LABEL(L_LABEL)
+			SETCOLOR C_RED
+			FONTBOLD
+			TRYCCALLFORM AAZ_HR_ERR_FACE_ITEM_TR(RESULTS:0, L_W)
+			CATCH
+				PRINTFORML 　【NG】%RESULTS:0%：眼鏡_眼鏡 が\@ L_W ? 重なっていません # 外したのに重なっています \@
+			ENDCATCH
+			FONTREGULAR
+			RESETCOLOR
+		ENDIF
+	NEXT
+NEXT
+EQUIP:TARGET:アクセサリ = L_ACC
+EQUIP:TARGET:帽子 = L_HAT
+EQUIP:TARGET:その他１ = L_O1
+EQUIP:TARGET:その他２ = L_O2
+EQUIP:TARGET:その他３ = L_O3
+SIF !L_QUIET
+	CALL AAZ_HR_FLUSH
