@@ -1,67 +1,1504 @@
-﻿@AAZ_TEST_CHARAIMAGE()
-#DIMS FACE_LIST = "通常", "笑い", "怒り", "睡眠", "発情"
-#DIMS NUDE_FACE_LIST = "通常", "笑い", "怒り", "発情", "オナニー", "性交", "愛撫"
-#DIMS EFFECT_LIST = "喘息", "汗", "赤面"
-#DIMS BASE_RESOURCE
-#DIMS EFFECT_RESOURCE
-#DIM FACE_COUNT
-#DIM EFFECT_COUNT
+;=========================================================
+;@AAZ_TEST_CHARAIMAGE
+;	TARGETのhighres画像をまとめて確認する（USERCOM 801「汚れ表示」から呼ばれる）
+;	画像ごとに番号付きの見出しを下に出し、行ごとに番号とリソース名（使われた本体・表情を含む）を一覧にする
+;	画像にマウスを乗せると、番号・項目名・リソース名が出る
+;	状態を一時的に書き換える項目（差し替え適用・バスト・頭装備・季節・満月・ヘカーティアの体）は
+;	同じ呼び出しの中で必ず元に戻す
+;
+;	表示文はすべて TRYCCALLFORM AAZ_HR_*_TR ～ CATCH 日本語 ～ ENDCATCH の形にしてある
+;	翻訳版は別ファイル（TEST_TR.ERB）で AAZ_HR_*_TR を定義する。無ければ日本語のまま表示される
+;	項目名は「服/笑い」のように「/」区切りの語で渡し、AAZ_HR_WORD で1語ずつ訳す
+;
+;	各画像は AAZ_HR_VERIFY で「実際に使った本体・表情」を素材一覧から求めた期待値と比べる
+;	食い違いは【NG】として赤字で出し、最後に件数をまとめて出す
+;=========================================================
+@AAZ_TEST_CHARAIMAGE()
+#DIM DYNAMIC L_ALT
+#DIMS DYNAMIC L_SET_TMP
+#DIM DYNAMIC L_BUST_FLAG
 
-PRINTFORML === HIGHRES CHAR IMAGE TEST: {TARGET} %CALLNAME:TARGET% ===
+IF !SPRITECREATED(@"highres_{TARGET}_立ち絵_立ち絵")
+	TRYCCALLFORM AAZ_HR_NO_HIGHRES_TR
+	CATCH
+		PRINTFORML [NG] highres_{TARGET}_立ち絵_立ち絵 がありません（highres素材の無いキャラ）
+	ENDCATCH
+	RETURN 0
+ENDIF
+TRYCCALLFORM AAZ_HR_STATE_TR
+CATCH
+	PRINTFORML 状態：裸={CHECK_NUDE(TARGET)} バスト={TALENT:TARGET:バストサイズ} 巨乳差分表示={FLAG:巨乳差分表示} 頭装備={EQUIP:TARGET:帽子} 季節(DAY:2)={DAY:2} 服装セット={CURRENT_CLOTHES_SET(TARGET)} 差し替え適用={CFLAG:TARGET:差し替え適用}
+ENDCATCH
 
-; 通常服：通常、笑い、怒り、睡眠、発情
-PRINTFORML [通常服：通常 / 笑い / 怒り / 睡眠 / 発情]
-FOR FACE_COUNT, 0, 5
-	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", FACE_LIST:FACE_COUNT, FACE_LIST:FACE_COUNT, "")
-	IF RESULT
-		BASE_RESOURCE = %RESULTS:0%
-		CALL 画像セット(BASE_RESOURCE, 0, 10, 100, 0)
-	ELSE
-		PRINTFORML [NG] 通常服 / %FACE_LIST:FACE_COUNT% のhighres立ち絵を生成できません
-	ENDIF
-	SIF FACE_COUNT % 4 == 3
-		CALL 画像一斉表示("左", 0, 1, -1)
-NEXT
-CALL 画像一斉表示("左", 0, 1, -1)
+; highresは差し替え適用 == 0 の時だけ使われるので、テスト中だけ0にする
+L_ALT = CFLAG:TARGET:差し替え適用
+IF L_ALT
+	TRYCCALLFORM AAZ_HR_ALT_NOTE_TR(L_ALT)
+	CATCH
+		PRINTFORML [注意] 差し替え適用 = {L_ALT} のため、ゲーム中はこのキャラのhighresは使われません（テスト中のみ0にして表示）
+	ENDCATCH
+	CFLAG:TARGET:差し替え適用 = 0
+ENDIF
 
-; 裸：通常、笑い、怒り、発情
-PRINTFORML [裸：通常 / 笑い / 怒り / 発情 / オナニー / 性交 / 愛撫]
-FOR FACE_COUNT, 0, 7
-	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "裸", NUDE_FACE_LIST:FACE_COUNT, NUDE_FACE_LIST:FACE_COUNT, "")
-	IF RESULT
-		BASE_RESOURCE = %RESULTS:0%
-		CALL 画像セット(BASE_RESOURCE, 0, 10, 100, 0)
-	ELSE
-		PRINTFORML [NG] 裸 / %NUDE_FACE_LIST:FACE_COUNT% のhighres立ち絵を生成できません
-	ENDIF
-	SIF FACE_COUNT % 4 == 3
-		CALL 画像一斉表示("左", 0, 1, -1)
-NEXT
-CALL 画像一斉表示("左", 0, 1, -1)
+CALL AAZ_HR_SHOW("", "", "", 1)
+CALL AAZ_HR_ERRORS(0)
+L_SET_TMP '= AAZ_HR_FORCE_SET("")
+CALL AAZ_HR_CURRENT
+; ここから下は既定の素材セットに固定する（天子・ぬえ等はフックで日によってセットが変わるため）
+L_SET_TMP '= AAZ_HR_FORCE_SET("通常")
 
-; 通常服・通常表情に喘息、汗、赤面を一つずつ重ねる
-PRINTFORML [通常服 / 通常 + 喘息 / 汗 / 赤面]
-FOR EFFECT_COUNT, 0, 3
-	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", "通常", "通常", "")
-	IF !RESULT
-		PRINTFORML [NG] 効果テスト用のhighres立ち絵を生成できません
-		CONTINUE
-	ENDIF
-	BASE_RESOURCE = %RESULTS:0%
-	EFFECT_RESOURCE = %HIGHRES_GET_EFFECT_RESOURCE(TARGET, EFFECT_LIST:EFFECT_COUNT, "", "通常", "立ち絵")%
-	IF EFFECT_RESOURCE == ""
-		PRINTFORML [NG] highres効果「%EFFECT_LIST:EFFECT_COUNT%」が見つかりません
-		CONTINUE
-	ENDIF
-	CALL HIGHRES_CREATE_EFFECT_CANVAS(TARGET, EFFECT_RESOURCE, "立ち絵")
-	IF !RESULT
-		PRINTFORML [NG] highres効果「%EFFECT_LIST:EFFECT_COUNT%」の画布を生成できません
-		CONTINUE
-	ENDIF
-	EFFECT_RESOURCE = %RESULTS%
-	CALL 画像セット(BASE_RESOURCE, 0, 10, 100, 0)
-	CALL 画像セット(EFFECT_RESOURCE, 0, 10, 100, 1)
-NEXT
-CALL 画像一斉表示("左", 0, 1, -1)
+; 現在の状態以外は既定のバスト本体で揃える（バスト別本体を使う項目は個別に指定する）
+L_BUST_FLAG = FLAG:巨乳差分表示
+FLAG:巨乳差分表示 = 0
+TRYCCALLFORM AAZ_HR_BUST_PINNED_TR
+CATCH
+	PRINTFORML ※ここから下は既定のバスト本体で表示（バストサイズと母乳の項目だけサイズを指定）
+ENDCATCH
 
+CALL AAZ_HR_FACES(0)
+CALL AAZ_HR_FACES(1)
+CALL AAZ_HR_FACE_CHECKS
+CALL AAZ_HR_OUTFITS
+CALL AAZ_HR_OUTFIT_FACES
+CALL AAZ_HR_BUST
+CALL AAZ_HR_HAT
+CALL AAZ_HR_SEASON
+CALL AAZ_HR_CHARA_SPECIFIC
+CALL AAZ_HR_EFFECTS
+CALL AAZ_HR_MILK_CHECK(0)
+CALL AAZ_HR_EFFECT_COMBOS
+CALL AAZ_HR_ACCESSORY_SWEEP
+CALL AAZ_HR_LAYERS(0)
+CALL AAZ_HR_SETS
+
+FLAG:巨乳差分表示 = L_BUST_FLAG
+CFLAG:TARGET:差し替え適用 = L_ALT
+L_SET_TMP '= AAZ_HR_FORCE_SET("")
+
+; 素材の食い違いのまとめ
+CALL AAZ_HR_ERRORS(3)
+L_ALT = RESULT:0
+L_BUST_FLAG = RESULT:1
+PRINTL
+FONTBOLD
+IF L_ALT
+	SETCOLOR C_RED
+	DRAWLINE
+	TRYCCALLFORM AAZ_HR_SUMMARY_NG_TR(L_ALT, L_BUST_FLAG)
+	CATCH
+		PRINTFORML 【NG】素材の食い違い：{L_ALT}件（確認した画像{L_BUST_FLAG}枚中）。赤字の【NG】の画像を確認してください
+	ENDCATCH
+	DRAWLINE
+ELSE
+	SETCOLOR 0x40C040
+	TRYCCALLFORM AAZ_HR_SUMMARY_OK_TR(L_BUST_FLAG)
+	CATCH
+		PRINTFORML 【OK】素材の食い違いなし（確認した画像{L_BUST_FLAG}枚）
+	ENDCATCH
+ENDIF
+RESETCOLOR
+FONTREGULAR
+WAIT
 RETURN 0
+
+
+;---------------------------------------------------------
+;共通：1語を訳す（AAZ_HR_WORD_TR が無ければそのまま）。RESULTS:0 に返す
+;---------------------------------------------------------
+@AAZ_HR_WORD(WORD)
+#DIMS WORD
+
+TRYCCALLFORM AAZ_HR_WORD_TR(WORD)
+CATCH
+	RESULTS:0 '= WORD
+ENDCATCH
+RETURN 1
+
+;共通：「服/笑い」形式の項目名を1語ずつ訳して「 / 」でつなぐ。RESULTS:0 に返す
+@AAZ_HR_LABEL(LABEL)
+#DIMS LABEL
+#DIMS AAZ_HR_LABEL_PARTS, 8
+#DIMS DYNAMIC L_OUT
+#DIM DYNAMIC L_N
+#DIM DYNAMIC L_I
+
+SPLIT LABEL, "/", AAZ_HR_LABEL_PARTS
+L_N = RESULT
+FOR L_I, 0, L_N
+	CALL AAZ_HR_WORD(AAZ_HR_LABEL_PARTS:L_I)
+	IF L_I > 0
+		L_OUT '= @"%L_OUT% / %RESULTS:0%"
+	ELSE
+		L_OUT '= RESULTS:0
+	ENDIF
+NEXT
+RESULTS:0 '= L_OUT
+RETURN 1
+
+
+;---------------------------------------------------------
+;共通：highres画像を1枚作って並べる。RESULTS:0 に作った画像名を返す
+;表情を指定したのに画像名にその表情が無ければ、一覧にその旨を出す
+;---------------------------------------------------------
+@AAZ_HR_RENDER(LABEL, STYLE, CLOTH, FACE, DIFF = "", OVERLAY = "")
+#DIMS LABEL
+#DIMS STYLE
+#DIMS CLOTH
+#DIMS FACE
+#DIMS DIFF
+#DIMS OVERLAY
+#DIMS DYNAMIC L_RES
+#DIMS DYNAMIC L_NOTE
+
+; 全キャラ一括テスト中：画像は作らず、食い違いだけをすぐ出す
+CALL AAZ_HR_MODE(-1)
+IF RESULT
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, STYLE, CLOTH, FACE, FACE, DIFF, -1, 1, AAZ_HR_FORCE_SET())
+	IF !RESULT
+		CALL AAZ_HR_ERRORS(1)
+		CALL AAZ_HR_LABEL(LABEL)
+		SETCOLOR C_RED
+		TRYCCALLFORM AAZ_HR_RENDER_FAIL_TR(RESULTS:0)
+		CATCH
+			PRINTFORML [NG] %RESULTS:0%：highres画像を生成できません
+		ENDCATCH
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+	L_RES '= RESULTS:0
+	CALL AAZ_HR_VERIFY(CLOTH, FACE, RESULTS:2, RESULTS:3, RESULTS:4)
+	CALL AAZ_HR_ERRORS(2)
+	IF RESULTS:2 != ""
+		L_NOTE '= RESULTS:2
+		CALL AAZ_HR_ERRORS(1)
+		CALL AAZ_HR_LABEL(LABEL)
+		SETCOLOR C_RED
+		PRINTFORML 　【NG】%RESULTS:0%：%L_NOTE%
+		RESETCOLOR
+	ENDIF
+	RESULTS:0 '= L_RES
+	RETURN 1
+ENDIF
+
+CALL HIGHRES_GET_BASE_RESOURCE(TARGET, STYLE, CLOTH, FACE, FACE, DIFF, -1, 0, AAZ_HR_FORCE_SET())
+IF !RESULT
+	CALL AAZ_HR_LABEL(LABEL)
+	TRYCCALLFORM AAZ_HR_RENDER_FAIL_TR(RESULTS:0)
+	CATCH
+		PRINTFORML [NG] %RESULTS:0%：highres画像を生成できません
+	ENDCATCH
+	RETURN 0
+ENDIF
+L_RES '= RESULTS:0
+CALL AAZ_HR_VERIFY(CLOTH, FACE, RESULTS:2, RESULTS:3, RESULTS:4)
+CALL AAZ_HR_SHOW(L_RES, LABEL, RESULTS:1, 0, OVERLAY, RESULTS:0, RESULTS:2)
+RESULTS:0 '= L_RES
+RETURN 1
+
+;---------------------------------------------------------
+;共通：実際に使われた本体・表情を、素材一覧から求めた期待値と比べる
+;	CLOTH・FACE は HIGHRES_GET_BASE_RESOURCE に渡したもの、BODY_SPR・FACE_SPR・PARTS はその RESULTS:2～4
+;	RESULTS:0 使用素材の一覧、RESULTS:1 参考情報（不具合ではない）、RESULTS:2 食い違い（空なら問題なし）
+;	期待値の決め方（HIGHRES_RESOLVE_BODY とは別に、素材の有無だけから求める）
+;	・裸なら本体名に「裸」が入り、服なら入らない
+;	・表情：裸なら 表情_裸_X、無ければ 表情_X、どちらも無ければ 通常
+;	・表情別本体：本体_[バスト_]<服装>_X があればそれを使い、別の表情用の本体は使わない
+;	・バスト本体：巨乳差分表示がONなら 爆→巨→並 の順で 本体_<サイズ>_<服装>（または _通常 付き）がある最初のサイズ、OFFならサイズなし
+;	・「笑い」と「笑顔」は同じ表情として扱う（幽香等は本体が「笑顔」で描かれている）
+;---------------------------------------------------------
+@AAZ_HR_VERIFY(CLOTH, FACE, BODY_SPR, FACE_SPR, PARTS)
+#DIMS CLOTH
+#DIMS FACE
+#DIMS BODY_SPR
+#DIMS FACE_SPR
+#DIMS PARTS
+#DIMS AAZ_HR_V_FACES, 18 = "笑顔", "笑い", "怒り", "睡眠", "発情", "泣き", "驚き", "呆れ", "愛撫", "性交", "オナニー", "トロ顔", "イキ顔", "特殊", "特殊1", "特殊2", "特殊3", "酔い"
+#DIMS AAZ_HR_V_BUSTS, 4 = "爆", "巨", "並", "貧"
+#DIMS AAZ_HR_V_TOKENS, 16
+#DIMS AAZ_HR_V_BTOK, 16
+#DIMS AAZ_HR_V_CHAIN, 4
+#DIMS DYNAMIC L_TAG
+#DIMS DYNAMIC L_EXP_TAG
+#DIMS DYNAMIC L_BASE
+#DIMS DYNAMIC L_CHAIN
+#DIMS DYNAMIC L_KEY_NOTAG
+#DIM DYNAMIC L_BN
+#DIM DYNAMIC L_NUDE
+#DIM DYNAMIC L_N
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_J
+#DIM DYNAMIC L_HAS
+#DIMS DYNAMIC L_PREFIX
+#DIMS DYNAMIC L_KEY
+#DIMS DYNAMIC L_F
+#DIMS DYNAMIC L_FU
+#DIMS DYNAMIC L_EXPECT
+#DIMS DYNAMIC L_CAND
+#DIMS DYNAMIC L_DETAIL
+#DIMS DYNAMIC L_INFO
+#DIMS DYNAMIC L_ERR
+
+SIF STRFINDU(BODY_SPR, "本体_") < 0
+	RETURN 0
+L_PREFIX '= SUBSTRINGU(BODY_SPR, 0, STRFINDU(BODY_SPR, "本体_"))
+L_KEY '= SUBSTRINGU(BODY_SPR, STRLENSU(L_PREFIX) + 3, -1)
+
+IF CLOTH == ""
+	L_NUDE = CHECK_NUDE(TARGET) != 0
+ELSEIF STRFINDU(CLOTH, "_") >= 0
+	L_NUDE = SUBSTRINGU(CLOTH, 0, STRFINDU(CLOTH, "_")) == "裸"
+ELSE
+	L_NUDE = CLOTH == "裸"
+ENDIF
+
+; 使用素材（接頭辞 highres_N_ は省く）
+TRYCCALLFORM AAZ_HR_DETAIL_TR(SUBSTRINGU(BODY_SPR, STRLENSU(L_PREFIX), -1), SUBSTRINGU(FACE_SPR, STRLENSU(L_PREFIX), -1), PARTS)
+CATCH
+	RESULTS:0 '= @"使用素材：%SUBSTRINGU(BODY_SPR, STRLENSU(L_PREFIX), -1)% ／ %SUBSTRINGU(FACE_SPR, STRLENSU(L_PREFIX), -1)%%PARTS%"
+ENDCATCH
+L_DETAIL '= RESULTS:0
+
+; 本体の裸／服
+IF L_NUDE && STRFINDU(L_KEY, "裸") < 0
+	TRYCCALLFORM AAZ_HR_ERR_CLOTHED_BODY_TR(L_KEY)
+	CATCH
+		RESULTS:0 '= @"裸なのに服の本体（本体_%L_KEY%）"
+	ENDCATCH
+	L_ERR '= @"%L_ERR%／%RESULTS:0%"
+ELSEIF !L_NUDE && STRFINDU(L_KEY, "裸") >= 0
+	TRYCCALLFORM AAZ_HR_ERR_NUDE_BODY_TR(L_KEY)
+	CATCH
+		RESULTS:0 '= @"服なのに裸の本体（本体_%L_KEY%）"
+	ENDCATCH
+	L_ERR '= @"%L_ERR%／%RESULTS:0%"
+ENDIF
+
+; バスト本体
+SPLIT L_KEY, "_", AAZ_HR_V_BTOK
+L_BN = RESULT
+L_TAG '= ""
+L_BASE '= AAZ_HR_V_BTOK:0
+L_KEY_NOTAG '= L_KEY
+IF L_BN > 1 && GROUPMATCH(AAZ_HR_V_BTOK:0, "爆", "巨", "並", "貧")
+	L_TAG '= AAZ_HR_V_BTOK:0
+	L_BASE '= AAZ_HR_V_BTOK:1
+	L_KEY_NOTAG '= SUBSTRINGU(L_KEY, STRLENSU(L_TAG) + 1, -1)
+ENDIF
+L_EXP_TAG '= ""
+L_CHAIN '= ""
+IF FLAG:巨乳差分表示 > 0
+	SELECTCASE TALENT:TARGET:バストサイズ
+		CASE 2
+			L_CHAIN '= "爆/巨/並"
+		CASE 1
+			L_CHAIN '= "巨/並"
+		CASE 0
+			L_CHAIN '= "並"
+		CASE -2 TO -1
+			L_CHAIN '= "貧"
+	ENDSELECT
+ENDIF
+IF L_CHAIN != ""
+	SPLIT L_CHAIN, "/", AAZ_HR_V_CHAIN
+	FOR L_I, 0, RESULT
+		IF SPRITECREATED(@"%L_PREFIX%本体_%AAZ_HR_V_CHAIN:L_I%_%L_BASE%") || SPRITECREATED(@"%L_PREFIX%本体_%AAZ_HR_V_CHAIN:L_I%_%L_BASE%_通常") || SPRITECREATED(@"%L_PREFIX%本体_%AAZ_HR_V_CHAIN:L_I%_%L_KEY_NOTAG%")
+			L_EXP_TAG '= AAZ_HR_V_CHAIN:L_I
+			BREAK
+		ENDIF
+	NEXT
+ENDIF
+IF L_EXP_TAG != L_TAG
+	CALL AAZ_HR_WORD(L_EXP_TAG == "" ? "なし" # L_EXP_TAG)
+	L_CAND '= RESULTS:0
+	CALL AAZ_HR_WORD(L_TAG == "" ? "なし" # L_TAG)
+	TRYCCALLFORM AAZ_HR_ERR_BUST_TR(L_CAND, RESULTS:0, L_KEY)
+	CATCH
+		RESULTS:0 '= @"バスト本体が違います（期待：%L_CAND%、実際：%RESULTS:0%、本体_%L_KEY%）"
+	ENDCATCH
+	L_ERR '= @"%L_ERR%／%RESULTS:0%"
+ENDIF
+
+IF FACE != ""
+	; 期待する表情
+	L_F '= CORRECT_FACE_HIGHRES(FACE)
+	L_FU '= L_F
+	IF L_NUDE
+		SIF !SPRITECREATED(@"%L_PREFIX%表情_裸_%L_F%") && !SPRITECREATED(@"%L_PREFIX%表情_%L_F%")
+			L_FU '= "通常"
+	ELSE
+		SIF !SPRITECREATED(@"%L_PREFIX%表情_%L_F%")
+			L_FU '= "通常"
+	ENDIF
+	IF L_FU != L_F
+		CALL AAZ_HR_WORD(L_F)
+		TRYCCALLFORM AAZ_HR_INFO_NO_FACE_TR(RESULTS:0)
+		CATCH
+			RESULTS:0 '= @"表情「%RESULTS:0%」の素材なし→通常顔"
+		ENDCATCH
+		L_INFO '= @"%L_INFO%／%RESULTS:0%"
+	ENDIF
+	IF L_NUDE && SPRITECREATED(@"%L_PREFIX%表情_裸_%L_FU%")
+		L_EXPECT '= @"%L_PREFIX%表情_裸_%L_FU%"
+	ELSE
+		L_EXPECT '= @"%L_PREFIX%表情_%L_FU%"
+		IF L_NUDE
+			TRYCCALLFORM AAZ_HR_INFO_CLOTHED_FACE_TR
+			CATCH
+				RESULTS:0 '= "裸用の表情素材なし→服の表情"
+			ENDCATCH
+			L_INFO '= @"%L_INFO%／%RESULTS:0%"
+		ENDIF
+	ENDIF
+	IF STRFINDU(FACE_SPR, L_EXPECT) != 0
+		TRYCCALLFORM AAZ_HR_ERR_FACE_TR(SUBSTRINGU(L_EXPECT, STRLENSU(L_PREFIX), -1), SUBSTRINGU(FACE_SPR, STRLENSU(L_PREFIX), -1))
+		CATCH
+			RESULTS:0 '= @"表情素材が違います（期待：%SUBSTRINGU(L_EXPECT, STRLENSU(L_PREFIX), -1)%、実際：%SUBSTRINGU(FACE_SPR, STRLENSU(L_PREFIX), -1)%）"
+		ENDCATCH
+		L_ERR '= @"%L_ERR%／%RESULTS:0%"
+	ENDIF
+
+	; 表情別本体
+	SPLIT L_KEY, "_", AAZ_HR_V_TOKENS
+	L_N = RESULT
+	FOR L_I, 0, L_N
+		IF AAZ_HR_V_TOKENS:L_I == L_FU || (L_FU == "笑い" && AAZ_HR_V_TOKENS:L_I == "笑顔")
+			L_HAS = 1
+			CONTINUE
+		ENDIF
+		FOR L_J, 0, 18
+			IF AAZ_HR_V_TOKENS:L_I == AAZ_HR_V_FACES:L_J
+				CALL AAZ_HR_WORD(AAZ_HR_V_FACES:L_J)
+				TRYCCALLFORM AAZ_HR_ERR_OTHER_FACE_BODY_TR(RESULTS:0, L_KEY)
+				CATCH
+					RESULTS:0 '= @"別の表情（%RESULTS:0%）用の本体を使っています（本体_%L_KEY%）"
+				ENDCATCH
+				L_ERR '= @"%L_ERR%／%RESULTS:0%"
+			ENDIF
+		NEXT
+	NEXT
+	IF L_FU != "通常" && !L_HAS
+		IF L_N > 1 && GROUPMATCH(AAZ_HR_V_TOKENS:0, "爆", "巨", "並", "貧")
+			L_CAND '= @"本体_%AAZ_HR_V_TOKENS:0%_%AAZ_HR_V_TOKENS:1%_%L_FU%"
+		ELSE
+			L_CAND '= @"本体_%AAZ_HR_V_TOKENS:0%_%L_FU%"
+		ENDIF
+		SIF L_FU == "笑い" && !SPRITECREATED(@"%L_PREFIX%%L_CAND%") && SPRITECREATED(@"%L_PREFIX%%SUBSTRINGU(L_CAND, 0, STRLENSU(L_CAND) - 2)%笑顔")
+			L_CAND '= @"%SUBSTRINGU(L_CAND, 0, STRLENSU(L_CAND) - 2)%笑顔"
+		IF SPRITECREATED(@"%L_PREFIX%%L_CAND%")
+			TRYCCALLFORM AAZ_HR_ERR_MISSED_FACE_BODY_TR(L_CAND, L_KEY)
+			CATCH
+				RESULTS:0 '= @"表情別の本体（%L_CAND%）があるのに使われていません（本体_%L_KEY%）"
+			ENDCATCH
+			L_ERR '= @"%L_ERR%／%RESULTS:0%"
+		ENDIF
+	ENDIF
+ENDIF
+
+RESULTS:0 '= L_DETAIL
+RESULTS:1 '= ""
+SIF L_INFO != ""
+	RESULTS:1 '= @"  ← %SUBSTRINGU(L_INFO, 1)%"
+RESULTS:2 '= ""
+SIF L_ERR != ""
+	RESULTS:2 '= SUBSTRINGU(L_ERR, 1)
+RETURN 1
+
+;---------------------------------------------------------
+;共通：一括テスト中かどうか。SET_MODE が -1 なら RESULT に今の値を返す、0/1 なら設定する
+;---------------------------------------------------------
+@AAZ_HR_MODE(SET_MODE)
+#DIM SET_MODE
+#DIM AAZ_HR_QUIET
+
+SIF SET_MODE >= 0
+	AAZ_HR_QUIET = SET_MODE
+RETURN AAZ_HR_QUIET
+
+;---------------------------------------------------------
+;共通：食い違いの件数
+;	MODE 0：0に戻す　1：食い違い+1　2：確認した画像+1　3：RESULT:0 食い違い、RESULT:1 確認した画像
+;---------------------------------------------------------
+@AAZ_HR_ERRORS(MODE)
+#DIM MODE
+#DIM AAZ_HR_ERR_TOTAL
+#DIM AAZ_HR_CHECK_TOTAL
+
+SELECTCASE MODE
+	CASE 0
+		AAZ_HR_ERR_TOTAL = 0
+		AAZ_HR_CHECK_TOTAL = 0
+	CASE 1
+		AAZ_HR_ERR_TOTAL ++
+	CASE 2
+		AAZ_HR_CHECK_TOTAL ++
+ENDSELECT
+RETURN AAZ_HR_ERR_TOTAL, AAZ_HR_CHECK_TOTAL
+
+;---------------------------------------------------------
+;共通：作成済みの画像を1枚並べる。OVERLAY を指定すると上に重ねる（「+」区切りで複数可、順にレイヤー1、2…）
+;	1行の枚数はウィンドウ幅と画像幅から決める（最大8枚）。はみ出すと折り返した画像が1枚目に重なるため
+;	（マルチサイズ設定では PRINT_FACE が デフォルトキャラ画像横幅 を直前の画像の高さに書き換える）
+;	RES_NAME が空：途中の行を出し切る
+;	RES_NAME が空で DO_RESET：通し番号も0に戻す
+;1行出すごとに、画像の下に見出し、続けて番号付きのリソース名一覧を出す
+;---------------------------------------------------------
+@AAZ_HR_SHOW(RES_NAME, LABEL, NOTE = "", DO_RESET = 0, OVERLAY = "", DETAIL = "", ERR_TEXT = "")
+#DIMS RES_NAME
+#DIMS LABEL
+#DIMS NOTE
+#DIM DO_RESET
+#DIMS OVERLAY
+#DIMS DETAIL
+#DIMS ERR_TEXT
+#DIM AAZ_HR_SHOWN
+#DIM AAZ_HR_NUM
+#DIMS AAZ_HR_ROW_LABEL, 8
+#DIMS AAZ_HR_ROW_RES, 8
+#DIMS AAZ_HR_ROW_NOTE, 8
+#DIMS AAZ_HR_ROW_DETAIL, 8
+#DIMS AAZ_HR_ROW_ERR, 8
+#DIMS AAZ_HR_OV_PARTS, 8
+#DIM AAZ_HR_LAYER_FILL, 9
+#DIM DYNAMIC L_LAYER
+#DIM DYNAMIC L_OV_N
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_W
+#DIM DYNAMIC L_PAD
+#DIM DYNAMIC L_GAP
+#DIM DYNAMIC L_PER_ROW
+#DIMS DYNAMIC L_TEXT
+#DIMS DYNAMIC L_HTML
+
+; 画像間隔：画像セットに10を渡すと、横位置HTMLが 100*10/フォントサイズ px の空白を入れる
+L_GAP = 100 * 10 / GETCONFIG("フォントサイズ")
+L_PER_ROW = LIMIT((CLIENTWIDTH() + L_GAP - 8) / (デフォルトキャラ画像横幅 + L_GAP), 1, 8)
+
+IF RES_NAME != ""
+	AAZ_HR_NUM ++
+	SIF AAZ_HR_FORCE_SET() != "" && AAZ_HR_FORCE_SET() != "通常"
+		LABEL '= @"セット%AAZ_HR_FORCE_SET()%/%LABEL%"
+	CALL AAZ_HR_LABEL(LABEL)
+	IF ERR_TEXT != ""
+		AAZ_HR_ROW_LABEL:AAZ_HR_SHOWN '= @"{AAZ_HR_NUM}. 【NG】%RESULTS:0%"
+		CALL AAZ_HR_ERRORS(1)
+	ELSE
+		AAZ_HR_ROW_LABEL:AAZ_HR_SHOWN '= @"{AAZ_HR_NUM}. %RESULTS:0%"
+	ENDIF
+	SIF DETAIL != ""
+		CALL AAZ_HR_ERRORS(2)
+	AAZ_HR_ROW_DETAIL:AAZ_HR_SHOWN '= DETAIL
+	AAZ_HR_ROW_ERR:AAZ_HR_SHOWN '= ERR_TEXT
+	CALL 画像セット(RES_NAME, 0, 10, 100, 0, 1, "", @"%AAZ_HR_ROW_LABEL:AAZ_HR_SHOWN% - %RES_NAME%")
+	IF OVERLAY != ""
+		; 画像セットは各レイヤーを左から詰めて並べるため、この行の前の画像に無いレイヤーは
+		; 空白で埋めてから重ねる（埋めないと、前の画像の上に重なってしまう）
+		SPLIT OVERLAY, "+", AAZ_HR_OV_PARTS
+		L_OV_N = LIMIT(RESULT, 0, 8)
+		L_LAYER = 0
+		FOR L_I, 0, L_OV_N
+			SIF AAZ_HR_OV_PARTS:L_I == ""
+				CONTINUE
+			L_LAYER ++
+			WHILE AAZ_HR_LAYER_FILL:L_LAYER < AAZ_HR_SHOWN
+				CALL ダミーセット(0, 10, 100, L_LAYER)
+				AAZ_HR_LAYER_FILL:L_LAYER ++
+			WEND
+			CALL 画像セット(AAZ_HR_OV_PARTS:L_I, 0, 10, 100, L_LAYER)
+			AAZ_HR_LAYER_FILL:L_LAYER ++
+		NEXT
+	ENDIF
+	AAZ_HR_ROW_RES:AAZ_HR_SHOWN '= RES_NAME
+	SIF OVERLAY != ""
+		AAZ_HR_ROW_RES:AAZ_HR_SHOWN '= @"%RES_NAME% + %OVERLAY%"
+	AAZ_HR_ROW_NOTE:AAZ_HR_SHOWN '= NOTE
+	AAZ_HR_SHOWN ++
+	SIF AAZ_HR_SHOWN < L_PER_ROW
+		RETURN 1
+ENDIF
+
+IF AAZ_HR_SHOWN > 0
+	CALL 画像一斉表示("左", 0, 1, -1)
+	; 見出し行：画像の幅に合わせて切り詰め、残りを空白で埋めて各画像の真下に来るようにする
+	L_W = デフォルトキャラ画像横幅
+	L_HTML '= "<nobr>"
+	FOR L_I, 0, AAZ_HR_SHOWN
+		SIF L_I > 0
+			L_HTML '= @"%L_HTML%%横位置HTML(10)%"
+		L_TEXT '= AAZ_HR_ROW_LABEL:L_I
+		WHILE STRLENSU(L_TEXT) > 1 && HTML_STRINGLEN(@"<nobr>%HTML_ESCAPE(L_TEXT)%</nobr>", 1) > L_W
+			L_TEXT '= SUBSTRINGU(L_TEXT, 0, STRLENSU(L_TEXT) - 1)
+		WEND
+		L_PAD = MAX(L_W - HTML_STRINGLEN(@"<nobr>%HTML_ESCAPE(L_TEXT)%</nobr>", 1), 0)
+		IF AAZ_HR_ROW_ERR:L_I != ""
+			L_HTML '= @"%L_HTML%<font color='#FF4040'><b>%HTML_ESCAPE(L_TEXT)%</b></font><shape type='space' param='{L_PAD}px'>"
+		ELSE
+			L_HTML '= @"%L_HTML%%HTML_ESCAPE(L_TEXT)%<shape type='space' param='{L_PAD}px'>"
+		ENDIF
+	NEXT
+	HTML_PRINT @"%L_HTML%</nobr>"
+	FOR L_I, 0, AAZ_HR_SHOWN
+		IF AAZ_HR_ROW_ERR:L_I != ""
+			SETCOLOR C_RED
+			FONTBOLD
+		ENDIF
+		PRINTFORML 　%AAZ_HR_ROW_LABEL:L_I%：%AAZ_HR_ROW_RES:L_I%%AAZ_HR_ROW_NOTE:L_I%
+		SIF AAZ_HR_ROW_ERR:L_I != ""
+			PRINTFORML 　　!!!!! %AAZ_HR_ROW_ERR:L_I% !!!!!
+		IF AAZ_HR_ROW_DETAIL:L_I != ""
+			SIF AAZ_HR_ROW_ERR:L_I == ""
+				SETCOLOR 0x909090
+			PRINTFORML 　　%AAZ_HR_ROW_DETAIL:L_I%
+		ENDIF
+		RESETCOLOR
+		FONTREGULAR
+	NEXT
+	PRINTL
+ENDIF
+AAZ_HR_SHOWN = 0
+VARSET AAZ_HR_LAYER_FILL
+SIF DO_RESET
+	AAZ_HR_NUM = 0
+RETURN 0
+
+;共通：途中の行を出し切る
+@AAZ_HR_FLUSH
+CALL AAZ_HR_SHOW("", "")
+
+;共通：「素材なし」の一覧（語は訳して並べる）
+@AAZ_HR_PRINT_MISSING(LIST)
+#DIMS LIST
+#DIMS AAZ_HR_MISSING_PARTS, 20
+#DIMS DYNAMIC L_OUT
+#DIM DYNAMIC L_N
+#DIM DYNAMIC L_I
+
+SIF LIST == ""
+	RETURN 0
+SPLIT LIST, "/", AAZ_HR_MISSING_PARTS
+L_N = RESULT
+FOR L_I, 0, L_N
+	CALL AAZ_HR_WORD(AAZ_HR_MISSING_PARTS:L_I)
+	L_OUT '= @"%L_OUT% %RESULTS:0%"
+NEXT
+TRYCCALLFORM AAZ_HR_MISSING_TR(L_OUT)
+CATCH
+	PRINTFORML 　素材なし：%L_OUT%
+ENDCATCH
+RETURN 1
+
+
+;---------------------------------------------------------
+;ゲーム中と同じ自動判定（服装・表情・付属差分・バスト等は全て現在の状態から）
+;---------------------------------------------------------
+@AAZ_HR_CURRENT
+#DIMS DYNAMIC L_MAIN
+#DIMS DYNAMIC L_MO
+
+TRYCCALLFORM AAZ_HR_CURRENT_TITLE_TR
+CATCH
+	PRINTFORML [現在の状態（ゲーム中と同じ自動判定）：立ち絵 / マウスオーバー / 顔絵 / マウスオーバー]
+ENDCATCH
+CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵")
+IF RESULT
+	L_MAIN '= RESULTS:0
+	L_MO '= RESULTS:1
+	CALL AAZ_HR_VERIFY("", "", RESULTS:2, RESULTS:3, RESULTS:4)
+	CALL AAZ_HR_SHOW(L_MAIN, "現在/立ち絵", RESULTS:1, 0, "", RESULTS:0, RESULTS:2)
+	CALL AAZ_HR_SHOW(L_MO, "現在/立ち絵（マウスオーバー）")
+ELSE
+	TRYCCALLFORM AAZ_HR_CURRENT_STAND_FAIL_TR
+	CATCH
+		PRINTFORML [NG] 現在の状態の立ち絵を生成できません
+	ENDCATCH
+ENDIF
+CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "顔絵")
+IF RESULT
+	L_MAIN '= RESULTS:0
+	L_MO '= RESULTS:1
+	CALL AAZ_HR_VERIFY("", "", RESULTS:2, RESULTS:3, RESULTS:4)
+	CALL AAZ_HR_SHOW(L_MAIN, "現在/顔絵", RESULTS:1, 0, "", RESULTS:0, RESULTS:2)
+	CALL AAZ_HR_SHOW(L_MO, "現在/顔絵（マウスオーバー）")
+ELSE
+	TRYCCALLFORM AAZ_HR_CURRENT_FACE_FAIL_TR
+	CATCH
+		PRINTFORML [NG] 現在の状態の顔絵を生成できません
+	ENDCATCH
+ENDIF
+CALL AAZ_HR_FLUSH
+
+
+;---------------------------------------------------------
+;表情一覧（素材のある表情だけ表示。表情別本体があれば自動で使われる）
+;---------------------------------------------------------
+@AAZ_HR_FACES(NUDE)
+#DIM NUDE
+#DIMS FACE_LIST, 18 = "通常", "笑い", "怒り", "睡眠", "発情", "泣き", "驚き", "呆れ", "愛撫", "性交", "オナニー", "トロ顔", "イキ顔", "特殊", "特殊1", "特殊2", "特殊3", "酔い"
+#DIMS DYNAMIC L_CLOTH
+#DIMS DYNAMIC L_LABEL_CLOTH
+#DIMS DYNAMIC L_MISSING
+#DIM DYNAMIC L_I
+
+IF NUDE
+	L_CLOTH '= "裸"
+	L_LABEL_CLOTH '= "裸"
+ELSE
+	L_CLOTH '= "通常"
+	L_LABEL_CLOTH '= "服"
+ENDIF
+CALL AAZ_HR_WORD(L_LABEL_CLOTH)
+TRYCCALLFORM AAZ_HR_FACES_TITLE_TR(RESULTS:0)
+CATCH
+	PRINTFORML [%RESULTS:0%：表情一覧（素材の無い表情は省略）]
+ENDCATCH
+FOR L_I, 0, 18
+	IF !HIGHRES_FACE_RESOURCE_EXISTS(TARGET, FACE_LIST:L_I, "", NUDE, AAZ_HR_SET_PREFIX())
+		L_MISSING '= @"%L_MISSING%/%FACE_LIST:L_I%"
+		CONTINUE
+	ENDIF
+	CALL AAZ_HR_RENDER(@"%L_LABEL_CLOTH%/%FACE_LIST:L_I%", "立ち絵", L_CLOTH, FACE_LIST:L_I)
+NEXT
+CALL AAZ_HR_FLUSH
+CALL AAZ_HR_PRINT_MISSING(SUBSTRINGU(L_MISSING, 1))
+
+
+;---------------------------------------------------------
+;顔絵の切り抜き（前回の画布を切り抜くバグの確認）と、素材の無い表情指定（通常顔になるはず）
+;---------------------------------------------------------
+@AAZ_HR_FACE_CHECKS
+#DIMS DYNAMIC L_RES
+
+TRYCCALLFORM AAZ_HR_FACE_CHECKS_TITLE_TR
+CATCH
+	PRINTFORML [顔絵の切り抜き：通常 / 笑い / 怒り、素材の無い表情指定：通常服でオナニー（通常顔になるはず）]
+ENDCATCH
+CALL AAZ_HR_RENDER("顔絵/通常", "顔絵", "通常", "通常")
+CALL AAZ_HR_RENDER("顔絵/笑い", "顔絵", "通常", "笑い")
+CALL AAZ_HR_RENDER("顔絵/怒り", "顔絵", "通常", "怒り")
+CALL AAZ_HR_RENDER("服/オナニー指定", "立ち絵", "通常", "オナニー")
+SIF RESULT
+	L_RES '= RESULTS:0
+CALL AAZ_HR_FLUSH
+IF L_RES == ""
+ELSEIF STRFINDU(L_RES, "_通常_") >= 0
+	TRYCCALLFORM AAZ_HR_FACE_FALLBACK_OK_TR(L_RES)
+	CATCH
+		PRINTFORML 　OK：素材の無い表情は通常顔になりました（%L_RES%）
+	ENDCATCH
+ELSEIF STRFINDU(L_RES, "_オナニー_") >= 0
+	TRYCCALLFORM AAZ_HR_FACE_HAS_ART_OK_TR(L_RES)
+	CATCH
+		PRINTFORML 　OK：このキャラは服ありのオナニー顔の素材があるので、通常顔にする必要はありません（%L_RES%）
+	ENDCATCH
+ELSE
+	TRYCCALLFORM AAZ_HR_FACE_UNEXPECTED_TR(L_RES)
+	CATCH
+		PRINTFORML 　確認：想定外の結果です（%L_RES%）
+	ENDCATCH
+ENDIF
+
+
+;---------------------------------------------------------
+;服装（呼び出し側から "通常_<服装>" を指定。既定の本体と違う画像になったものだけ表示）
+;汎用規則・フックで実際にその服装が選ばれる条件は「現在の状態」や各キャラのHIGHRES_服装を参照
+;---------------------------------------------------------
+@AAZ_HR_OUTFITS
+#DIMS OUTFIT_LIST, 22 = "バニー", "下着", "下着2", "夏服", "冬服", "パジャマ", "変T", "セーラー", "セーラー服", "バスタオル", "スク水", "着物", "巫女服", "仕事服", "作業着", "鳥獣伎楽", "M1衣装", "M1水着", "人里", "半袖", "ノースリーブ", "マントなし"
+#DIMS DYNAMIC L_DEFAULT
+#DIMS DYNAMIC L_RES
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_FOUND
+
+TRYCCALLFORM AAZ_HR_OUTFITS_TITLE_TR
+CATCH
+	PRINTFORML [服装の本体（既定の本体と違うものだけ。鳥獣伎楽はグラサンも重なるはず）]
+ENDCATCH
+CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", "通常", "通常", "", -1, 0, AAZ_HR_FORCE_SET())
+SIF !RESULT
+	RETURN 0
+L_DEFAULT '= RESULTS:0
+FOR L_I, 0, 22
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", @"通常_%OUTFIT_LIST:L_I%", "通常", "通常", "", -1, 0, AAZ_HR_FORCE_SET())
+	SIF !RESULT || RESULTS:0 == L_DEFAULT
+		CONTINUE
+	L_RES '= RESULTS:0
+	CALL AAZ_HR_VERIFY(@"通常_%OUTFIT_LIST:L_I%", "通常", RESULTS:2, RESULTS:3, RESULTS:4)
+	CALL AAZ_HR_SHOW(L_RES, OUTFIT_LIST:L_I, RESULTS:1, 0, "", RESULTS:0, RESULTS:2)
+	L_FOUND ++
+NEXT
+CALL AAZ_HR_FLUSH
+IF !L_FOUND
+	TRYCCALLFORM AAZ_HR_OUTFITS_NONE_TR
+	CATCH
+		PRINTFORML 　専用の服装素材なし
+	ENDCATCH
+ENDIF
+
+
+;---------------------------------------------------------
+;バストサイズ（巨乳差分表示をONにして 爆/巨/並/貧 を順に設定。終わったら元に戻す）
+;---------------------------------------------------------
+@AAZ_HR_BUST
+#DIM BUST_LIST, 4 = 2, 1, 0, -1
+#DIMS BUST_NAME, 4 = "爆", "巨", "並", "貧"
+#DIM DYNAMIC L_FLAG
+#DIM DYNAMIC L_TALENT
+#DIM DYNAMIC L_I
+
+TRYCCALLFORM AAZ_HR_BUST_TITLE_TR
+CATCH
+	PRINTFORML [バストサイズ：爆 / 巨 / 並 / 貧（服・裸）。素材の無いサイズは一段小さい本体か既定の本体になる]
+ENDCATCH
+L_FLAG = FLAG:巨乳差分表示
+L_TALENT = TALENT:TARGET:バストサイズ
+FLAG:巨乳差分表示 = 1
+FOR L_I, 0, 4
+	TALENT:TARGET:バストサイズ = BUST_LIST:L_I
+	CALL AAZ_HR_RENDER(@"%BUST_NAME:L_I%/服", "立ち絵", "通常", "通常")
+	CALL AAZ_HR_RENDER(@"%BUST_NAME:L_I%/裸", "立ち絵", "裸", "通常")
+NEXT
+FLAG:巨乳差分表示 = L_FLAG
+TALENT:TARGET:バストサイズ = L_TALENT
+CALL AAZ_HR_FLUSH
+
+
+;---------------------------------------------------------
+;帽子（頭装備あり／なし。服・裸。終わったら元に戻す）
+;---------------------------------------------------------
+@AAZ_HR_HAT
+#DIMS HAT_ACC_LIST, 3 = "_帽子あり", "_帽子", "_帽子なし"
+#DIM DYNAMIC L_EQUIP
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_NUDE
+#DIM DYNAMIC L_FOUND
+
+TRYCCALLFORM AAZ_HR_HAT_TITLE_TR
+CATCH
+	PRINTFORML [帽子：頭装備あり / なし（服・裸）。帽子なし素材が無ければ同じ画像になる]
+ENDCATCH
+; 帽子差分（_帽子あり・_帽子・_帽子なし）の本体が1つも無ければ、帽子の有無は服装ごとの絵のまま
+FOR L_I, 0, 3
+	FOR L_NUDE, 0, 2
+		CALL HIGHRES_RESOLVE_BODY(@"highres_{TARGET}_", L_NUDE, "", "", HAT_ACC_LIST:L_I, "", "通常", "通常", "")
+		SIF RESULT && RESULTS:3 == HAT_ACC_LIST:L_I
+			L_FOUND ++
+	NEXT
+NEXT
+IF !L_FOUND
+	TRYCCALLFORM AAZ_HR_HAT_NO_VARIANTS_TR
+	CATCH
+		PRINTFORML 　※このキャラには帽子差分の素材がありません。帽子の有無は服装ごとの絵で決まり、頭装備は関係ありません（不具合ではありません）
+	ENDCATCH
+ENDIF
+L_EQUIP = EQUIP:TARGET:帽子
+EQUIP:TARGET:帽子 = L_EQUIP ? L_EQUIP # 1
+CALL AAZ_HR_RENDER("頭装備あり/服", "立ち絵", "通常", "通常")
+CALL AAZ_HR_RENDER("頭装備あり/裸", "立ち絵", "裸", "通常")
+EQUIP:TARGET:帽子 = 0
+CALL AAZ_HR_RENDER("頭装備なし/服", "立ち絵", "通常", "通常")
+CALL AAZ_HR_RENDER("頭装備なし/裸", "立ち絵", "裸", "通常")
+EQUIP:TARGET:帽子 = L_EQUIP
+CALL AAZ_HR_FLUSH
+
+
+;---------------------------------------------------------
+;季節（DAY:2 を 1～4 に設定。服装は自動判定なので夏服・冬服・秋セット等が出る。終わったら元に戻す）
+;---------------------------------------------------------
+@AAZ_HR_SEASON
+#DIMS SEASON_NAME, 5 = "", "春", "夏", "秋", "冬"
+#DIM DYNAMIC L_SEASON
+#DIM DYNAMIC L_I
+
+TRYCCALLFORM AAZ_HR_SEASON_TITLE_TR
+CATCH
+	PRINTFORML [季節：春 / 夏 / 秋 / 冬（服は自動判定、裸）]
+ENDCATCH
+L_SEASON = DAY:2
+FOR L_I, 1, 5
+	DAY:2 = L_I
+	CALL AAZ_HR_RENDER(@"%SEASON_NAME:L_I%/服（自動）", "立ち絵", "", "通常")
+	CALL AAZ_HR_RENDER(@"%SEASON_NAME:L_I%/裸", "立ち絵", "裸", "通常")
+NEXT
+DAY:2 = L_SEASON
+CALL AAZ_HR_FLUSH
+
+
+;---------------------------------------------------------
+;素材セット（highres_{N}_2_*、highres_{N}_秋_* 等）：セットごとに主な項目をもう一度並べる
+;	表情（服・裸）・服装・服装×表情・バストサイズ・帽子・エフェクトの位置・母乳エフェクトの揃い具合
+;	項目名の頭にセット名が付く（AAZ_HR_SHOW）。季節・キャラ別・追加レイヤーは既定のセットのみ
+;---------------------------------------------------------
+@AAZ_HR_SETS
+#DIMS SET_LIST, 2 = "2", "秋"
+#DIMS SET_LABEL, 2 = "セット2", "セット秋"
+#DIMS DYNAMIC L_SET_TMP
+#DIM DYNAMIC L_I
+
+FOR L_I, 0, 2
+	SIF !SPRITECREATED(@"highres_{TARGET}_%SET_LIST:L_I%_立ち絵_立ち絵")
+		CONTINUE
+	PRINTL
+	CALL AAZ_HR_WORD(SET_LABEL:L_I)
+	SETCOLOR C_YELLOW
+	DRAWLINE
+	TRYCCALLFORM AAZ_HR_SET_HEADER_TR(RESULTS:0)
+	CATCH
+		PRINTFORML ■ 素材セット：%RESULTS:0%（highres_{TARGET}_%SET_LIST:L_I%_*）
+	ENDCATCH
+	RESETCOLOR
+	; ゲーム中は IMAGE_I{N}_HIGHRES_セット 等の条件で使われる（天子・ぬえは奇数日）。今日の状態で選ばれるセットを出す
+	L_SET_TMP '= AAZ_HR_FORCE_SET("")
+	CALL HIGHRES_GET_PREFIX(TARGET, TARGET, "")
+	TRYCCALLFORM AAZ_HR_SET2_NOTE_TR(RESULTS:0)
+	CATCH
+		PRINTFORML 　ゲーム中は IMAGE_I{NO:TARGET}_HIGHRES_セット 等の条件で使われます（今日の状態では %RESULTS:0%*）
+	ENDCATCH
+	L_SET_TMP '= AAZ_HR_FORCE_SET(SET_LIST:L_I)
+	CALL AAZ_HR_FACES(0)
+	CALL AAZ_HR_FACES(1)
+	CALL AAZ_HR_OUTFITS
+	CALL AAZ_HR_OUTFIT_FACES
+	CALL AAZ_HR_BUST
+	CALL AAZ_HR_HAT
+	CALL AAZ_HR_MILK_CHECK(0, SET_LIST:L_I)
+	CALL AAZ_HR_EFFECT_COMBOS
+	L_SET_TMP '= AAZ_HR_FORCE_SET("通常")
+NEXT
+
+
+;---------------------------------------------------------
+;キャラ別フックの確認
+;---------------------------------------------------------
+@AAZ_HR_CHARA_SPECIFIC
+#DIMS BODY_NAME, 4 = "", "異界", "月", "地球"
+#DIM DYNAMIC L_SAVE
+#DIM DYNAMIC L_SAVE2
+#DIM DYNAMIC L_I
+
+SELECTCASE NO:TARGET
+	CASE 28, 88
+		TRYCCALLFORM AAZ_HR_GIGAKU_TR
+		CATCH
+			PRINTFORML [鳥獣伎楽：現在ライブ中 = {IS_CHOUJUU_GIGAKU_LIVE()}（服装一覧の「鳥獣伎楽」がライブ中の画像）]
+		ENDCATCH
+		IF NO:TARGET == 28
+			TRYCCALLFORM AAZ_HR_STALL_WORK_TR
+			CATCH
+				PRINTFORML 　屋台の仕事中 = {CFLAG:TARGET:職種 == 44 && WORKING(TARGET)}（服装一覧の「仕事服」が仕事中の画像）
+			ENDCATCH
+		ENDIF
+	CASE 67
+		TRYCCALLFORM AAZ_HR_FULL_MOON_TITLE_TR
+		CATCH
+			PRINTFORML [満月の夜（白沢）：服・裸]
+		ENDCATCH
+		L_SAVE = DAY:3
+		L_SAVE2 = TIME:2
+		DAY:3 = 15
+		TIME:2 = 6
+		CALL AAZ_HR_RENDER("満月/服（自動）", "立ち絵", "", "通常")
+		CALL AAZ_HR_RENDER("満月/裸", "立ち絵", "裸", "通常")
+		DAY:3 = L_SAVE
+		TIME:2 = L_SAVE2
+		CALL AAZ_HR_FLUSH
+	CASE 113
+		TRYCCALLFORM AAZ_HR_HECATIA_TITLE_TR
+		CATCH
+			PRINTFORML [ヘカーティアの体：異界 / 月 / 地球（服・裸、表情は月・地球用があれば自動）]
+		ENDCATCH
+		; 体を指定する関数（IMAGE_I113_HIGHRES_体指定）があるバージョンだけ3つの体を並べる。無ければ現在の体のみ
+		; 引数 1～3 で体を指定、-1 で現在の指定を RESULT に返す（戻す時はその値を渡す）
+		TRYCCALLFORM IMAGE_I113_HIGHRES_体指定(-1)
+			L_SAVE = RESULT
+			FOR L_I, 1, 4
+				TRYCCALLFORM IMAGE_I113_HIGHRES_体指定(L_I)
+				CATCH
+				ENDCATCH
+				CALL AAZ_HR_RENDER(@"%BODY_NAME:L_I%/服", "立ち絵", "通常", "通常")
+				CALL AAZ_HR_RENDER(@"%BODY_NAME:L_I%/裸", "立ち絵", "裸", "通常")
+			NEXT
+			TRYCCALLFORM IMAGE_I113_HIGHRES_体指定(L_SAVE)
+			CATCH
+			ENDCATCH
+		CATCH
+			TRYCCALLFORM AAZ_HR_HECATIA_CURRENT_ONLY_TR
+			CATCH
+				PRINTFORML 　このバージョンでは体を指定できないため、現在の体のみ表示（月にいる時は月、人里にいる時は地球）
+			ENDCATCH
+			CALL AAZ_HR_RENDER("現在/服", "立ち絵", "通常", "通常")
+			CALL AAZ_HR_RENDER("現在/裸", "立ち絵", "裸", "通常")
+		ENDCATCH
+		CALL AAZ_HR_FLUSH
+ENDSELECT
+
+
+;---------------------------------------------------------
+;エフェクト（喘息・汗・赤面は服、母乳は裸の既定画像に重ねる）
+;---------------------------------------------------------
+@AAZ_HR_EFFECTS
+#DIMS EFFECT_LIST, 6 = "喘息", "汗", "赤面", "母乳", "母乳巨", "母乳爆"
+; 母乳巨・母乳爆は同じサイズのバスト本体に重ねる（それ以外は既定の本体）
+#DIM EFFECT_USE_BUST, 6 = 0, 0, 0, 0, 1, 1
+#DIM EFFECT_BUST_SIZE, 6 = 0, 0, 0, 0, 1, 2
+#DIMS DYNAMIC L_BASE
+#DIMS DYNAMIC L_CLOTH
+#DIMS DYNAMIC L_EFFECT
+#DIMS DYNAMIC L_MISSING
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_FLAG
+#DIM DYNAMIC L_TALENT
+
+TRYCCALLFORM AAZ_HR_EFFECTS_TITLE_TR
+CATCH
+	PRINTFORML [エフェクト：喘息 / 汗 / 赤面（服）、母乳（既定の本体）/ 母乳巨（巨）/ 母乳爆（爆）（裸）]
+ENDCATCH
+L_FLAG = FLAG:巨乳差分表示
+L_TALENT = TALENT:TARGET:バストサイズ
+FOR L_I, 0, 6
+	FLAG:巨乳差分表示 = EFFECT_USE_BUST:L_I
+	TALENT:TARGET:バストサイズ = EFFECT_USE_BUST:L_I ? EFFECT_BUST_SIZE:L_I # L_TALENT
+	IF L_I < 3
+		L_CLOTH '= "通常"
+	ELSE
+		L_CLOTH '= "裸"
+	ENDIF
+	; 服の3枚と裸の3枚で行を分ける
+	SIF L_I == 3
+		CALL AAZ_HR_FLUSH
+	L_EFFECT '= HIGHRES_GET_EFFECT_RESOURCE(TARGET, EFFECT_LIST:L_I, "", L_CLOTH, "立ち絵")
+	IF L_EFFECT == ""
+		L_MISSING '= @"%L_MISSING%/%EFFECT_LIST:L_I%"
+		CONTINUE
+	ENDIF
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", L_CLOTH, "通常", "通常", "", -1, 0, AAZ_HR_FORCE_SET())
+	IF !RESULT
+		TRYCCALLFORM AAZ_HR_EFFECT_BASE_FAIL_TR
+		CATCH
+			PRINTFORML [NG] エフェクト用のhighres画像を生成できません
+		ENDCATCH
+		CONTINUE
+	ENDIF
+	L_BASE '= RESULTS:0
+	CALL HIGHRES_CREATE_EFFECT_CANVAS(TARGET, L_EFFECT, "立ち絵")
+	IF !RESULT
+		CALL AAZ_HR_WORD(EFFECT_LIST:L_I)
+		TRYCCALLFORM AAZ_HR_EFFECT_CANVAS_FAIL_TR(RESULTS:0, EFFECT_LIST:L_I)
+		CATCH
+			PRINTFORML [NG] highres効果「%EFFECT_LIST:L_I%」の画布を生成できません
+		ENDCATCH
+		CONTINUE
+	ENDIF
+	CALL AAZ_HR_SHOW(L_BASE, EFFECT_LIST:L_I, "", 0, RESULTS:0)
+NEXT
+FLAG:巨乳差分表示 = L_FLAG
+TALENT:TARGET:バストサイズ = L_TALENT
+CALL AAZ_HR_FLUSH
+CALL AAZ_HR_PRINT_MISSING(SUBSTRINGU(L_MISSING, 1))
+
+
+;---------------------------------------------------------
+;付属差分の素材一覧（本体だけを解決して名前を出す。画像は作らない）
+;ここに出るのに「現在の状態」で使われない差分は予備素材のことが多い（武器・小物等。絵師さんがわざと残したもの）
+;使う場合は IMAGE_I{N}_HIGHRES_差分 で条件を書く
+;帽子・夏服は汎用規則、白沢(67)・月/地球(113)はフック済み
+;---------------------------------------------------------
+@AAZ_HR_ACCESSORY_SWEEP
+#DIMS ACC_LIST, 56 = "_帽子なし", "_帽子あり", "_帽子", "_夏服", "_白沢", "_月", "_地球", "_武器あり", "_武器なし", "_剣なし", "_本なし", "_標識持ち", "_翼", "_傘", "_羽根", "_半霊", "_半霊ガード", "_半霊ガード2", "_ロングヘアー", "_ソクラテスなし", "_EX", "_ショート", "_酒持ち", "_盾持ち_剣構え", "_盾持ち_剣背負い", "_盾なし_剣構え", "_盾なし_剣背負い", "_日傘", "_髪解き", "_髪解き_帽子なし", "_人間", "_雲山", "_お札", "_羽衣", "_ドラームあり", "_恥じらい", "_髪おろし", "_扇子持ち", "_扇子持ち2", "_本読み", "_羽あり", "_カチューシャ", "_覚醒", "_トーチ持ち", "_オーラ", "_甲羅なし", "_魔眼開き", "_鬼火あり", "_ヘビ", "_骨付き", "_スカートなし_骨なし", "2", "3", "4", "5", "2_帽子なし"
+#DIMS DYNAMIC L_PREFIX
+#DIMS DYNAMIC L_BODY
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_NUDE
+#DIM DYNAMIC L_FOUND
+
+TRYCCALLFORM AAZ_HR_ACC_TITLE_TR
+CATCH
+	PRINTFORML [付属差分の素材（本体名のみ）]
+ENDCATCH
+L_PREFIX '= @"highres_{TARGET}_"
+FOR L_I, 0, 56
+	FOR L_NUDE, 0, 2
+		CALL HIGHRES_RESOLVE_BODY(L_PREFIX, L_NUDE, "", "", ACC_LIST:L_I, "", "通常", "通常", "")
+		IF RESULT && RESULTS:3 == ACC_LIST:L_I
+			L_BODY '= RESULTS:0
+			TRYCCALLFORM AAZ_HR_ACC_LINE_TR(ACC_LIST:L_I, L_NUDE, L_BODY)
+			CATCH
+				PRINTFORML 　%ACC_LIST:L_I%（\@ L_NUDE ? 裸 # 服 \@）：%L_BODY%
+			ENDCATCH
+			L_FOUND ++
+		ENDIF
+	NEXT
+NEXT
+IF !L_FOUND
+	TRYCCALLFORM AAZ_HR_ACC_NONE_TR
+	CATCH
+		PRINTFORML 　付属差分の素材なし
+	ENDCATCH
+ENDIF
+
+
+;=========================================================
+;@AAZ_TEST_CHARAIMAGE_ALL
+;	highres素材のある全キャラについて、画像を作らずに素材の選び方だけを確認する（デバッグメニューから呼ばれる）
+;	表情（服・裸）・顔絵・帽子・バストサイズ・服装・服装×表情を確認し、食い違いのあるキャラだけ一覧にする
+;	素材セット（_2・_秋）があるキャラはセットごとにも同じ確認をする
+;	TARGET・差し替え適用・巨乳差分表示・バストサイズ・頭装備は一時的に書き換え、最後に戻す
+;=========================================================
+@AAZ_TEST_CHARAIMAGE_ALL()
+#DIM DYNAMIC L_C
+#DIM DYNAMIC L_SAVE_TARGET
+#DIM DYNAMIC L_SAVE_FLAG
+#DIM DYNAMIC L_CHARAS
+#DIM DYNAMIC L_BAD_CHARAS
+#DIM DYNAMIC L_ERR_BEFORE
+#DIM DYNAMIC L_LINE
+#DIMS DYNAMIC L_BAD_LIST
+#DIM DYNAMIC L_UNUSED
+#DIM DYNAMIC L_LAYER_CHARAS
+#DIM DYNAMIC L_ERR_NOW
+#DIM DYNAMIC L_S
+#DIMS DYNAMIC L_SET_TMP
+#DIMS ALL_SET_LIST, 2 = "2", "秋"
+#DIMS ALL_SET_LABEL, 2 = "セット2", "セット秋"
+
+L_SAVE_TARGET = TARGET
+L_SAVE_FLAG = FLAG:巨乳差分表示
+CALL AAZ_HR_ERRORS(0)
+CALL AAZ_HR_MODE(1)
+
+FOR L_C, 0, CHARANUM
+	SIF !SPRITECREATED(@"highres_{L_C}_立ち絵_立ち絵")
+		CONTINUE
+	L_CHARAS ++
+	TARGET = L_C
+	CALL AAZ_HR_ERRORS(3)
+	L_ERR_BEFORE = RESULT:0
+	; キャラ名は食い違いがあった時だけ出したいので、先に行を出して後で消す
+	L_LINE = LINECOUNT
+	SETCOLOR C_YELLOW
+	PRINTFORML ■ No.{NO:L_C} %CALLNAME:L_C%
+	RESETCOLOR
+	L_SET_TMP '= AAZ_HR_FORCE_SET("通常")
+	CALL AAZ_HR_CHECK_CHARA
+	CALL AAZ_HR_MILK_CHECK(1)
+	L_ERR_NOW = RESULT
+	; 素材セット（_2・_秋）も同じ確認をする。項目名の頭にセット名を付ける
+	FOR L_S, 0, 2
+		SIF !SPRITECREATED(@"highres_{L_C}_%ALL_SET_LIST:L_S%_立ち絵_立ち絵")
+			CONTINUE
+		L_SET_TMP '= AAZ_HR_FORCE_SET(ALL_SET_LIST:L_S)
+		CALL AAZ_HR_CHECK_CHARA(ALL_SET_LABEL:L_S)
+		CALL AAZ_HR_MILK_CHECK(1, ALL_SET_LIST:L_S)
+		L_ERR_NOW += RESULT
+	NEXT
+	L_SET_TMP '= AAZ_HR_FORCE_SET("")
+	SIF L_ERR_NOW
+		L_LAYER_CHARAS ++
+	L_UNUSED += L_ERR_NOW
+	CALL AAZ_HR_ERRORS(3)
+	IF RESULT:0 == L_ERR_BEFORE && !L_ERR_NOW
+		CLEARLINE LINECOUNT - L_LINE
+	ELSEIF RESULT:0 != L_ERR_BEFORE
+		L_BAD_CHARAS ++
+		L_BAD_LIST '= @"%L_BAD_LIST% %CALLNAME:L_C%({L_C})"
+	ENDIF
+NEXT
+
+CALL AAZ_HR_MODE(0)
+TARGET = L_SAVE_TARGET
+FLAG:巨乳差分表示 = L_SAVE_FLAG
+
+CALL AAZ_HR_ERRORS(3)
+PRINTL
+FONTBOLD
+IF RESULT:0
+	SETCOLOR C_RED
+	DRAWLINE
+	TRYCCALLFORM AAZ_HR_ALL_SUMMARY_NG_TR(RESULT:0, RESULT:1, L_BAD_CHARAS, L_CHARAS)
+	CATCH
+		PRINTFORML 【NG】素材の食い違い：{RESULT:0}件（{L_CHARAS}キャラ中{L_BAD_CHARAS}キャラ、確認した画像{RESULT:1}枚）
+	ENDCATCH
+	PRINTFORML %SUBSTRINGU(L_BAD_LIST, 1)%
+	DRAWLINE
+ELSE
+	SETCOLOR 0x40C040
+	TRYCCALLFORM AAZ_HR_ALL_SUMMARY_OK_TR(RESULT:1, L_CHARAS)
+	CATCH
+		PRINTFORML 【OK】素材の食い違いなし（{L_CHARAS}キャラ、確認した画像{RESULT:1}枚）
+	ENDCATCH
+ENDIF
+IF L_UNUSED
+	SETCOLOR C_YELLOW
+	TRYCCALLFORM AAZ_HR_ALL_UNUSED_TR(L_UNUSED, L_LAYER_CHARAS)
+	CATCH
+		PRINTFORML 【！】警告（サイズに合う母乳エフェクトの不足）：{L_UNUSED}件（{L_LAYER_CHARAS}キャラ）。上の【！】の行を確認してください
+	ENDCATCH
+ENDIF
+RESETCOLOR
+FONTREGULAR
+; 呼び出し元のメニューは戻ると画面を消すので、ここで止めて結果を読めるようにする
+WAIT
+RETURN 0
+
+;一括確認：TARGET 1人分（状態は書き換えたら必ず戻す）。素材セットは呼び出し側で AAZ_HR_FORCE_SET で固定する
+@AAZ_HR_CHECK_CHARA(SET_LABEL = "")
+#DIMS SET_LABEL
+#DIMS DYNAMIC L_PFX
+#DIMS DYNAMIC L_DEF_BODY
+#DIMS FACE_LIST, 18 = "通常", "笑い", "怒り", "睡眠", "発情", "泣き", "驚き", "呆れ", "愛撫", "性交", "オナニー", "トロ顔", "イキ顔", "特殊", "特殊1", "特殊2", "特殊3", "酔い"
+#DIMS OUTFIT_LIST, 22 = "バニー", "下着", "下着2", "夏服", "冬服", "パジャマ", "変T", "セーラー", "セーラー服", "バスタオル", "スク水", "着物", "巫女服", "仕事服", "作業着", "鳥獣伎楽", "M1衣装", "M1水着", "人里", "半袖", "ノースリーブ", "マントなし"
+#DIM BUST_LIST, 4 = 2, 1, 0, -1
+#DIMS BUST_NAME, 4 = "爆", "巨", "並", "貧"
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_J
+#DIM DYNAMIC L_ALT
+#DIM DYNAMIC L_TALENT
+#DIM DYNAMIC L_EQUIP
+
+L_ALT = CFLAG:TARGET:差し替え適用
+L_TALENT = TALENT:TARGET:バストサイズ
+L_EQUIP = EQUIP:TARGET:帽子
+CFLAG:TARGET:差し替え適用 = 0
+FLAG:巨乳差分表示 = 0
+SIF SET_LABEL != ""
+	L_PFX '= @"%SET_LABEL%/"
+
+FOR L_I, 0, 18
+	CALL AAZ_HR_RENDER(@"%L_PFX%服/%FACE_LIST:L_I%", "立ち絵", "通常", FACE_LIST:L_I)
+	CALL AAZ_HR_RENDER(@"%L_PFX%裸/%FACE_LIST:L_I%", "立ち絵", "裸", FACE_LIST:L_I)
+NEXT
+CALL AAZ_HR_RENDER(@"%L_PFX%顔絵/通常", "顔絵", "通常", "通常")
+FOR L_I, 0, 22
+	CALL AAZ_HR_RENDER(@"%L_PFX%%OUTFIT_LIST:L_I%", "立ち絵", @"通常_%OUTFIT_LIST:L_I%", "通常")
+NEXT
+; 服装×表情：専用の本体がある服装だけ、通常以外の表情を全部確認する（無い服装は通常服と同じなので省く）
+CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+L_DEF_BODY '= RESULTS:2
+FOR L_I, 0, 22
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", @"通常_%OUTFIT_LIST:L_I%", "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+	SIF !RESULT || RESULTS:2 == L_DEF_BODY
+		CONTINUE
+	FOR L_J, 1, 18
+		CALL AAZ_HR_RENDER(@"%L_PFX%%OUTFIT_LIST:L_I%/%FACE_LIST:L_J%", "立ち絵", @"通常_%OUTFIT_LIST:L_I%", FACE_LIST:L_J)
+	NEXT
+NEXT
+EQUIP:TARGET:帽子 = L_EQUIP ? L_EQUIP # 1
+CALL AAZ_HR_RENDER(@"%L_PFX%頭装備あり/服", "立ち絵", "通常", "通常")
+CALL AAZ_HR_RENDER(@"%L_PFX%頭装備あり/裸", "立ち絵", "裸", "通常")
+EQUIP:TARGET:帽子 = 0
+CALL AAZ_HR_RENDER(@"%L_PFX%頭装備なし/服", "立ち絵", "通常", "通常")
+CALL AAZ_HR_RENDER(@"%L_PFX%頭装備なし/裸", "立ち絵", "裸", "通常")
+EQUIP:TARGET:帽子 = L_EQUIP
+FLAG:巨乳差分表示 = 1
+FOR L_I, 0, 4
+	TALENT:TARGET:バストサイズ = BUST_LIST:L_I
+	CALL AAZ_HR_RENDER(@"%L_PFX%%BUST_NAME:L_I%/服", "立ち絵", "通常", "怒り")
+	CALL AAZ_HR_RENDER(@"%L_PFX%%BUST_NAME:L_I%/裸", "立ち絵", "裸", "怒り")
+	; バストサイズ×服装
+	FOR L_J, 0, 22
+		CALL AAZ_HR_RENDER(@"%L_PFX%%BUST_NAME:L_I%/%OUTFIT_LIST:L_J%", "立ち絵", @"通常_%OUTFIT_LIST:L_J%", "通常")
+	NEXT
+NEXT
+FLAG:巨乳差分表示 = 0
+TALENT:TARGET:バストサイズ = L_TALENT
+CFLAG:TARGET:差し替え適用 = L_ALT
+
+
+;---------------------------------------------------------
+;追加レイヤー（眼鏡_・頭飾り_・付属パーツ_・体_）の一覧
+;	表情（服・裸）・服装・帽子の有無の組み合わせで実際に重ねられるレイヤーを集め、
+;	どの組み合わせでも使われないレイヤーを「予備」として出す。絵師さんによると、アクセサリーパックの
+;	予備素材をわざと残したもので、不具合ではない（使いたい場合は HIGHRES_パーツ フック等で条件を書く）
+;	QUIET が0以外なら何も出さない。RESULT に使われないレイヤーの数を返す
+;	レイヤー名は highres素材一覧に出てくる語から作る（素材名を列挙する命令が無いため）
+;	既定の素材セット（highres_N_）のみ。セット別（_2・_秋）のレイヤーは対象外
+;---------------------------------------------------------
+@AAZ_HR_LAYERS(QUIET)
+#DIM QUIET
+#DIMS LAYER_PREFIX, 4 = "眼鏡_", "頭飾り_", "付属パーツ_", "体_"
+#DIMS LAYER_WORD, 48 = "通常", "笑い", "怒り", "睡眠", "発情", "泣き", "驚き", "呆れ", "愛撫", "性交", "オナニー", "トロ顔", "イキ顔", "特殊", "特殊1", "特殊2", "特殊3", "酔い", "気づき", "困り", "バニー", "下着", "下着2", "夏服", "冬服", "パジャマ", "変T", "セーラー", "セーラー服", "バスタオル", "スク水", "着物", "巫女服", "仕事服", "作業着", "鳥獣伎楽", "M1衣装", "M1水着", "人里", "半袖", "ノースリーブ", "マントなし", "仕事着", "裸", "眼鏡", "目隠し", "バニー目隠し", "バニー眼鏡"
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_J
+#DIM DYNAMIC L_N
+#DIM DYNAMIC L_UNUSED
+#DIM DYNAMIC L_ALT
+#DIM DYNAMIC L_FLAG
+#DIM DYNAMIC L_EQUIP
+#DIMS DYNAMIC L_USED
+#DIMS DYNAMIC L_NAME
+
+L_ALT = CFLAG:TARGET:差し替え適用
+L_FLAG = FLAG:巨乳差分表示
+L_EQUIP = EQUIP:TARGET:帽子
+CFLAG:TARGET:差し替え適用 = 0
+FLAG:巨乳差分表示 = 0
+
+; 使われるレイヤーを集める（画像は作らない）
+FOR L_I, 0, 20
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", LAYER_WORD:L_I, LAYER_WORD:L_I, "", -1, 1, AAZ_HR_FORCE_SET())
+	SIF RESULT
+		L_USED '= @"%L_USED%%RESULTS:4%"
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "裸", LAYER_WORD:L_I, LAYER_WORD:L_I, "", -1, 1, AAZ_HR_FORCE_SET())
+	SIF RESULT
+		L_USED '= @"%L_USED%%RESULTS:4%"
+NEXT
+FOR L_I, 20, 43
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", @"通常_%LAYER_WORD:L_I%", "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+	SIF RESULT
+		L_USED '= @"%L_USED%%RESULTS:4%"
+NEXT
+FOR L_J, 0, 2
+	EQUIP:TARGET:帽子 = L_J ? (L_EQUIP ? L_EQUIP # 1) # 0
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+	SIF RESULT
+		L_USED '= @"%L_USED%%RESULTS:4%"
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "裸", "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+	SIF RESULT
+		L_USED '= @"%L_USED%%RESULTS:4%"
+NEXT
+EQUIP:TARGET:帽子 = L_EQUIP
+FLAG:巨乳差分表示 = L_FLAG
+CFLAG:TARGET:差し替え適用 = L_ALT
+L_USED '= @"%L_USED%+"
+
+IF !QUIET
+	TRYCCALLFORM AAZ_HR_LAYERS_TITLE_TR
+	CATCH
+		PRINTFORML [追加レイヤー（眼鏡_ / 頭飾り_ / 付属パーツ_ / 体_）：使われるもの／絵師さんが残した予備]
+	ENDCATCH
+ENDIF
+FOR L_I, 0, 4
+	FOR L_J, 0, 48
+		L_NAME '= @"%LAYER_PREFIX:L_I%%LAYER_WORD:L_J%"
+		SIF !SPRITECREATED(@"highres_{TARGET}_%L_NAME%")
+			CONTINUE
+		L_N ++
+		IF STRFINDU(L_USED, @"+%L_NAME%+") >= 0
+			IF !QUIET
+				SETCOLOR 0x909090
+				TRYCCALLFORM AAZ_HR_LAYER_USED_TR(L_NAME)
+				CATCH
+					PRINTFORML 　%L_NAME%：使用されている
+				ENDCATCH
+				RESETCOLOR
+			ENDIF
+		ELSE
+			L_UNUSED ++
+			IF !QUIET
+				SETCOLOR 0x80A0C0
+				TRYCCALLFORM AAZ_HR_LAYER_UNUSED_TR(L_NAME)
+				CATCH
+					PRINTFORML 　%L_NAME%：予備（どの組み合わせでも使われない。使う場合は HIGHRES_パーツ フック等で条件を書く）
+				ENDCATCH
+				RESETCOLOR
+			ENDIF
+		ENDIF
+	NEXT
+NEXT
+IF !QUIET && !L_N
+	TRYCCALLFORM AAZ_HR_LAYERS_NONE_TR
+	CATCH
+		PRINTFORML 　追加レイヤーの素材なし
+	ENDCATCH
+ENDIF
+RETURN L_UNUSED
+
+
+;---------------------------------------------------------
+;母乳エフェクトの素材の揃い具合
+;	本体_巨_裸・本体_爆_裸 があるのに 効果_母乳巨・効果_母乳爆 が無いと、通常の母乳が重なり位置がずれることがある
+;	QUIET が0以外なら警告だけを出す。RESULT に警告の数を返す
+;---------------------------------------------------------
+@AAZ_HR_MILK_CHECK(QUIET, SET = "")
+#DIM QUIET
+#DIMS SET
+#DIMS DYNAMIC L_SP
+#DIMS MILK_TAG, 2 = "巨", "爆"
+#DIMS DYNAMIC L_P
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_WARN
+
+SIF SET != ""
+	L_SP '= @"%SET%_"
+L_P '= @"highres_{TARGET}_%L_SP%"
+SIF !SPRITECREATED(@"%L_P%効果_母乳") && !SPRITECREATED(@"%L_P%効果_裸母乳")
+	RETURN 0
+FOR L_I, 0, 2
+	SIF !SPRITECREATED(@"%L_P%本体_%MILK_TAG:L_I%_裸")
+		CONTINUE
+	SIF SPRITECREATED(@"%L_P%効果_母乳%MILK_TAG:L_I%") || SPRITECREATED(@"%L_P%効果_裸母乳%MILK_TAG:L_I%")
+		CONTINUE
+	L_WARN ++
+	SETCOLOR C_YELLOW
+	FONTBOLD
+	TRYCCALLFORM AAZ_HR_MILK_WARN_TR(@"%L_SP%本体_%MILK_TAG:L_I%_裸", @"%L_SP%効果_母乳%MILK_TAG:L_I%")
+	CATCH
+		PRINTFORML 　【！】%L_SP%本体_%MILK_TAG:L_I%_裸 はあるのに %L_SP%効果_母乳%MILK_TAG:L_I% がありません
+		PRINTFORML 　　（通常の母乳が重なるので位置がずれる可能性があります）
+	ENDCATCH
+	FONTREGULAR
+	RESETCOLOR
+NEXT
+RETURN L_WARN
+
+;---------------------------------------------------------
+;エフェクトの位置確認：服装・バストサイズで本体が変わる組み合わせごとに、赤面・吐息・汗（裸は母乳も）を重ねて並べる
+;	同じ本体になる組み合わせは1枚だけ。終わったらバスト設定を元に戻す
+;---------------------------------------------------------
+@AAZ_HR_EFFECT_COMBOS
+#DIMS OUTFIT_LIST, 22 = "バニー", "下着", "下着2", "夏服", "冬服", "パジャマ", "変T", "セーラー", "セーラー服", "バスタオル", "スク水", "着物", "巫女服", "仕事服", "作業着", "鳥獣伎楽", "M1衣装", "M1水着", "人里", "半袖", "ノースリーブ", "マントなし"
+#DIM BUST_LIST, 4 = 2, 1, 0, -1
+#DIMS BUST_NAME, 4 = "爆", "巨", "並", "貧"
+#DIMS EFFECT_LIST, 3 = "赤面", "喘息", "汗"
+#DIM DYNAMIC L_B
+#DIM DYNAMIC L_O
+#DIM DYNAMIC L_E
+#DIM DYNAMIC L_NUDE
+#DIM DYNAMIC L_FLAG
+#DIM DYNAMIC L_TALENT
+#DIMS DYNAMIC L_CLOTH
+#DIMS DYNAMIC L_LABEL
+#DIMS DYNAMIC L_BODY
+#DIMS DYNAMIC L_NAME
+#DIMS DYNAMIC L_SEEN
+#DIMS DYNAMIC L_OV
+#DIMS DYNAMIC L_EFF
+#DIMS DYNAMIC L_TAG
+
+TRYCCALLFORM AAZ_HR_EFFECT_COMBOS_TITLE_TR
+CATCH
+	PRINTFORML [エフェクトの位置：本体が変わる服装×バストサイズごとに赤面・吐息・汗（裸は母乳も）を重ねる]
+ENDCATCH
+L_FLAG = FLAG:巨乳差分表示
+L_TALENT = TALENT:TARGET:バストサイズ
+L_SEEN '= "|"
+; L_B：-1 は既定の本体（巨乳差分表示OFF）、0～3 は 爆/巨/並/貧
+FOR L_B, -1, 4
+	IF L_B < 0
+		FLAG:巨乳差分表示 = 0
+		TALENT:TARGET:バストサイズ = L_TALENT
+	ELSE
+		FLAG:巨乳差分表示 = 1
+		TALENT:TARGET:バストサイズ = BUST_LIST:L_B
+	ENDIF
+	; L_O：-2 は服、-1 は裸、0～ は服装
+	FOR L_O, -2, 22
+		IF L_O == -2
+			L_CLOTH '= "通常"
+		ELSEIF L_O == -1
+			L_CLOTH '= "裸"
+		ELSE
+			L_CLOTH '= @"通常_%OUTFIT_LIST:L_O%"
+		ENDIF
+		L_NUDE = L_O == -1
+		CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", L_CLOTH, "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+		SIF !RESULT
+			CONTINUE
+		L_NAME '= RESULTS:0
+		L_BODY '= RESULTS:2
+		SIF STRFINDU(L_SEEN, @"|%L_BODY%|") >= 0
+			CONTINUE
+		L_SEEN '= @"%L_SEEN%%L_BODY%|"
+
+		L_OV '= ""
+		FOR L_E, 0, 3
+			L_EFF '= HIGHRES_GET_EFFECT_RESOURCE(TARGET, EFFECT_LIST:L_E, "", L_NUDE ? "裸" # "通常", "立ち絵", -1, AAZ_HR_SET_PREFIX())
+			SIF L_EFF == ""
+				CONTINUE
+			CALL HIGHRES_CREATE_EFFECT_CANVAS(TARGET, L_EFF, "立ち絵")
+			SIF RESULT
+				L_OV '= @"%L_OV%+%RESULTS%"
+		NEXT
+		IF L_NUDE
+			; 母乳はゲーム中と同じく本体名のバストサイズに合わせ、無ければ通常の母乳
+			L_TAG '= HIGHRES_BUST_FROM_RESOURCE(L_NAME)
+			L_EFF '= ""
+			SIF L_TAG != ""
+				L_EFF '= HIGHRES_GET_EFFECT_RESOURCE(TARGET, @"母乳%L_TAG%", "", "裸", "立ち絵", -1, AAZ_HR_SET_PREFIX())
+			SIF L_EFF == ""
+				L_EFF '= HIGHRES_GET_EFFECT_RESOURCE(TARGET, "母乳", "", "裸", "立ち絵", -1, AAZ_HR_SET_PREFIX())
+			IF L_EFF != ""
+				CALL HIGHRES_CREATE_EFFECT_CANVAS(TARGET, L_EFF, "立ち絵")
+				SIF RESULT
+					L_OV '= @"%L_OV%+%RESULTS%"
+			ENDIF
+		ENDIF
+
+		IF L_B < 0
+			L_LABEL '= "既定"
+		ELSE
+			L_LABEL '= BUST_NAME:L_B
+		ENDIF
+		IF L_O == -2
+			L_LABEL '= @"%L_LABEL%/服"
+		ELSEIF L_O == -1
+			L_LABEL '= @"%L_LABEL%/裸"
+		ELSE
+			L_LABEL '= @"%L_LABEL%/%OUTFIT_LIST:L_O%"
+		ENDIF
+		CALL AAZ_HR_RENDER(L_LABEL, "立ち絵", L_CLOTH, "通常", "", SUBSTRINGU(L_OV, 1))
+	NEXT
+NEXT
+FLAG:巨乳差分表示 = L_FLAG
+TALENT:TARGET:バストサイズ = L_TALENT
+CALL AAZ_HR_FLUSH
+
+;---------------------------------------------------------
+;共通：テスト中に固定する素材セット（HIGHRES_GET_BASE_RESOURCE の FORCE_SET に渡す）
+;	引数なしで今の値を返す。引数を渡すと設定して、その値を返す
+;	"" ＝固定しない（ゲーム中と同じ）、"通常" ＝既定のセット、"2"・"秋" 等＝そのセット
+;---------------------------------------------------------
+@AAZ_HR_FORCE_SET(NEW_SET = "-")
+#FUNCTIONS
+#DIMS NEW_SET
+#DIMS AAZ_HR_FORCED_SET
+
+SIF NEW_SET != "-"
+	AAZ_HR_FORCED_SET '= NEW_SET
+RETURNF AAZ_HR_FORCED_SET
+
+;---------------------------------------------------------
+;服装×表情：専用の本体がある服装ごとに、素材のある表情を全部並べる（通常服と同じになる服装は省く）
+;---------------------------------------------------------
+@AAZ_HR_OUTFIT_FACES
+#DIMS OUTFIT_LIST, 22 = "バニー", "下着", "下着2", "夏服", "冬服", "パジャマ", "変T", "セーラー", "セーラー服", "バスタオル", "スク水", "着物", "巫女服", "仕事服", "作業着", "鳥獣伎楽", "M1衣装", "M1水着", "人里", "半袖", "ノースリーブ", "マントなし"
+#DIMS FACE_LIST, 18 = "通常", "笑い", "怒り", "睡眠", "発情", "泣き", "驚き", "呆れ", "愛撫", "性交", "オナニー", "トロ顔", "イキ顔", "特殊", "特殊1", "特殊2", "特殊3", "酔い"
+#DIMS DYNAMIC L_DEF_BODY
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_J
+#DIM DYNAMIC L_FOUND
+
+TRYCCALLFORM AAZ_HR_OUTFIT_FACES_TITLE_TR
+CATCH
+	PRINTFORML [服装×表情：専用の本体がある服装ごとに、素材のある表情を並べる]
+ENDCATCH
+CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", "通常", "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+SIF !RESULT
+	RETURN 0
+L_DEF_BODY '= RESULTS:2
+FOR L_I, 0, 22
+	CALL HIGHRES_GET_BASE_RESOURCE(TARGET, "立ち絵", @"通常_%OUTFIT_LIST:L_I%", "通常", "通常", "", -1, 1, AAZ_HR_FORCE_SET())
+	SIF !RESULT || RESULTS:2 == L_DEF_BODY
+		CONTINUE
+	L_FOUND ++
+	FOR L_J, 0, 18
+		SIF !HIGHRES_FACE_RESOURCE_EXISTS(TARGET, FACE_LIST:L_J, "", 0, AAZ_HR_SET_PREFIX())
+			CONTINUE
+		CALL AAZ_HR_RENDER(@"%OUTFIT_LIST:L_I%/%FACE_LIST:L_J%", "立ち絵", @"通常_%OUTFIT_LIST:L_I%", FACE_LIST:L_J)
+	NEXT
+	; 服装ごとに行を分ける
+	CALL AAZ_HR_FLUSH
+NEXT
+IF !L_FOUND
+	TRYCCALLFORM AAZ_HR_OUTFITS_NONE_TR
+	CATCH
+		PRINTFORML 　専用の服装素材なし
+	ENDCATCH
+ENDIF
+
+;---------------------------------------------------------
+;共通：今テストしている素材セットの接頭辞（highres_N_ または highres_N_2_ 等）
+;---------------------------------------------------------
+@AAZ_HR_SET_PREFIX()
+#FUNCTIONS
+SIF AAZ_HR_FORCE_SET() == "" || AAZ_HR_FORCE_SET() == "通常"
+	RETURNF @"highres_{TARGET}_"
+RETURNF @"highres_{TARGET}_%AAZ_HR_FORCE_SET()%_"

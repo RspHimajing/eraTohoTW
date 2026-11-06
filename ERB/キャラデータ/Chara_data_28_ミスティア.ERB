@@ -517,3 +517,33 @@ ENDIF
 
 RETURN エフェクト数
 ;********************************************************************************************
+
+;IMAGE_I28_HIGHRES_服装(CHARA)---------------------------------------------------------------
+;鳥獣伎楽のライブ中はバンド衣装（highres_28_本体_鳥獣伎楽、グラサンは 眼鏡_鳥獣伎楽 として自動で重なる）
+;屋台で働いている間は仕事服（highres_28_本体_仕事服）
+;帽子なしは汎用規則（頭装備が無い時）で表示される
+;-------------------------------------------------------------------------------------------
+@IMAGE_I28_HIGHRES_服装(CHARA)
+#DIM CHARA
+VARSET RESULTS
+
+SIF CHECK_NUDE(CHARA)
+	RETURN 0
+IF IS_CHOUJUU_GIGAKU_LIVE()
+	RESULTS = 鳥獣伎楽
+ELSEIF CFLAG:CHARA:職種 == 44 && WORKING(CHARA)
+	RESULTS = 仕事服
+ENDIF
+
+;鳥獣伎楽のライブ中か（ミスティアと響子が同じ場所で、二人ともセッション中かバンドの仕事中）
+;判定は QOL_PRINT_NPC_ACTIVITY（fromEN/QOL/QoL_Misc.ERB）の「Choujuu Gigaku」表示に合わせている
+;響子のIMAGE_I88_HIGHRES_服装からも使う
+@IS_CHOUJUU_GIGAKU_LIVE()
+#FUNCTION
+SIF CFLAG:[[ミスティア]]:現在位置 != CFLAG:[[響子]]:現在位置
+	RETURNF 0
+SIF Activity_Duration:[[ミスティア]] && Activity_Duration:[[響子]] && FreeAct_Name([[ミスティア]]) == "セッションする" && FreeAct_Name([[響子]]) == "セッションする"
+	RETURNF 1
+SIF CFLAG:[[ミスティア]]:職種 == 45 && CFLAG:[[響子]]:職種 == 45 && WORKING([[ミスティア]], 1) && WORKING([[響子]], 1)
+	RETURNF 1
+RETURNF 0
