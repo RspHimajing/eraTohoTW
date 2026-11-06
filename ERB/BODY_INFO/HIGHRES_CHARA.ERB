@@ -54,8 +54,10 @@ SIF SPRITE_CHARA == -1
 	SPRITE_CHARA = CHARA
 
 ; only for default mode
+;don't return if a high-res alt sprite exists
 IF CFLAG:SPRITE_CHARA:差し替え適用 != 0
-	RETURN 0
+	SIF !SPRITECREATED(@"highres_{SPRITE_CHARA}_別{CFLAG:SPRITE_CHARA:差し替え適用}_立ち絵_立ち絵")
+		RETURN 0
 ENDIF
 
 ; GET_BASE_RESOURCEから空文字で渡される項目を、通常画像と同じ規則で補完する
@@ -279,6 +281,9 @@ ELSE
 		SET_TAG '= RESULTS:0
 		SIF SET_TAG == "通常"
 			SET_TAG '= ""
+	;use alternative high-res sprite set if available
+	ELSEIF CFLAG:STATE_CHARA:差し替え適用 != 0 && SPRITECREATED(@"highres_{SPRITE_CHARA}_別{CFLAG:STATE_CHARA:差し替え適用}_立ち絵_立ち絵")
+		SET_TAG '= @"別{CFLAG:STATE_CHARA:差し替え適用}"
 	ELSEIF DIFF != ""
 		DIFF_TAG '= DIFF
 		SIF SUBSTRINGU(DIFF_TAG, 0, 1) == "_"
@@ -531,6 +536,15 @@ ELSE
 	SPRITE_NAME '= HIGHRES_RESOLVE_DIFF_RESOURCE(@"%PREFIX%眼鏡_%BODY_BASE%", DIFF)
 	SIF !SPRITECREATED(SPRITE_NAME)
 		SPRITE_NAME '= HIGHRES_RESOLVE_DIFF_RESOURCE(@"%PREFIX%眼鏡_眼鏡", DIFF)
+	SIF SPRITECREATED(SPRITE_NAME)
+		PARTS '= @"%PARTS%+%SUBSTRINGU(SPRITE_NAME, STRLENSU(PREFIX), -1)%"
+ENDIF
+
+;add a sprite part for penis, when nude
+IF HAS_PENIS(STATE_CHARA) && STRFIND(BODY_BASE, "裸") >= 0
+	SPRITE_NAME '= HIGHRES_RESOLVE_DIFF_RESOURCE(@"%PREFIX%チンポ_通常", DIFF)
+	SIF !SPRITECREATED(SPRITE_NAME)
+		SPRITE_NAME '= HIGHRES_RESOLVE_DIFF_RESOURCE(@"%PREFIX%チンポ_チンポ", DIFF)
 	SIF SPRITECREATED(SPRITE_NAME)
 		PARTS '= @"%PARTS%+%SUBSTRINGU(SPRITE_NAME, STRLENSU(PREFIX), -1)%"
 ENDIF
@@ -842,8 +856,10 @@ SIF STATE_CHARA == -1
 SIF PREFIX == ""
 	PREFIX '= @"highres_{CHARA}_"
 
+;don't return if a high-res alt sprite exists
 IF CFLAG:CHARA:差し替え適用 != 0
-	RETURNF ""
+	SIF !SPRITECREATED(@"highres_{CHARA}_別{CFLAG:CHARA:差し替え適用}_立ち絵_立ち絵")
+		RETURNF ""
 ENDIF
 SIF !SPRITECREATED(@"%PREFIX%立ち絵_立ち絵")
 	RETURNF ""
