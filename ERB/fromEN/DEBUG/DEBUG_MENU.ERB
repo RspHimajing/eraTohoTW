@@ -133,30 +133,6 @@ RETURN 1
 CALL DEBUG_DIARY(DEBUG_Target)
 
 ;==========================================================================
-;Forces a character to go out to your home
-;==========================================================================
-@DEBUG_MENU_RESULT_0_110
-#DIM C_ID
-
-CALL FISHER_YATES_SHAFFLE(CHARANUM)
-FOR LOCAL,0,CHARANUM
-	C_ID = SHAFFLE_ARRAY:LOCAL
-	SIF C_ID == MASTER ;you
-		CONTINUE
-	SIF !VISIT(C_ID)   ;can't visit
-		CONTINUE
-	SIF !C_ID		   ;mc-tan
-		CONTINUE
-	SIF CFLAG:C_ID:出禁 ;ignore banned characters
-		CONTINUE
-	BREAK
-NEXT
-CALL TP(C_ID)
-CFLAG:C_ID:態度 = 3
-TRYCALL 主人公物件へ向かう(C_ID)
-LOOP_BREAK = 1
-
-;==========================================================================
 ;Makes the character go to sleep
 ;==========================================================================
 @DEBUG_MENU_RESULT_0_795
@@ -844,6 +820,10 @@ CALL BONUS(1)
 VARSET DebugName
 
 DebugHeader:800 '= "Other"
+IF !AT_HOME(MASTER)
+	DebugName:876 '= @"(主人公物件へ向かう)"
+	DebugDescription:876 '= @"ランダムな適切なキャラクターが%GET_MAPNAME(MAIN_MAP)%を訪れる"
+ENDIF
 DebugName:877 '= @"(TP_RAND)"
 DebugDescription:877 '= @"ランダムなキャラクターを現在位置に転送"
 DebugName:878 '= @"(PlugMe)"
@@ -858,11 +838,6 @@ DebugDescription:881 '= @"%CALLNAME:DEBUG_Target%のhighres画像をまとめて
 DebugName:894 '= @"(MADE_IN_HEAVEN)"
 DebugDescription:894 '= @"時間を進める"
 
-IF !AT_HOME(MASTER)
-	DebugName:110 '= @"(主人公物件へ向かう)"
-	DebugDescription:110 '= @"ランダムな適切なキャラクターが%GET_MAPNAME(MAIN_MAP)%を訪れる"
-ENDIF
-
 DebugName:898 '= @"日常イベントを発生させる"
 DebugName:899 '= @"今日を終わりにする"
 
@@ -873,6 +848,36 @@ DebugDescription:997 '= "任意の関数を呼び出す"
 FOR LOCAL, 0, 1000
 	CALL PRINT_CUSTOM_DEBUG(LOCAL, DebugName:LOCAL, DebugHeader:LOCAL, DebugDescription:LOCAL)
 NEXT
+
+;==========================================================================
+;Forces a character to go out to your home
+;==========================================================================
+@DEBUG_MENU_RESULT_3_876
+#DIM C_ID
+#DIM DYNAMIC FOUND
+SIF AT_HOME(MASTER)
+	RETURN 0
+
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+FOR LOCAL,0,CHARANUM
+	C_ID = SHAFFLE_ARRAY:LOCAL
+	SIF C_ID == MASTER ;you
+		CONTINUE
+	SIF !VISIT(C_ID)   ;can't visit
+		CONTINUE
+	SIF CFLAG:C_ID:出禁 ;ignore banned characters
+		CONTINUE
+	FOUND = 1
+	BREAK
+NEXT
+IF !FOUND
+	PRINTFORMW 今訪ねて来られるキャラクターがいません
+	RETURN 0
+ENDIF
+CALL TP(C_ID)
+CFLAG:C_ID:態度 = 3
+TRYCALL 主人公物件へ向かう(C_ID)
+LOOP_BREAK = 1
 
 ;==========================================================================
 ;Random teleportations
