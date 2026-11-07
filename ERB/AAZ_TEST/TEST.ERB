@@ -1,6 +1,6 @@
 ﻿;=========================================================
 ;@AAZ_TEST_CHARAIMAGE
-;	TARGETのhighres画像をまとめて確認する（USERCOM 801「汚れ表示」から呼ばれる）
+;	TARGETのhighres画像をまとめて確認する（デバッグメニュー「General」の (HighResSprites) から呼ばれる）
 ;	画像ごとに番号付きの見出しを下に出し、行ごとに番号とリソース名（使われた本体・表情を含む）を一覧にする
 ;	画像にマウスを乗せると、番号・項目名・リソース名が出る
 ;	状態を一時的に書き換える項目（差し替え適用・バスト・頭装備・季節・満月・ヘカーティアの体）は
@@ -15,6 +15,7 @@
 ;=========================================================
 @AAZ_TEST_CHARAIMAGE()
 #DIM DYNAMIC L_ALT
+#DIM DYNAMIC L_IMG_W
 #DIMS DYNAMIC L_SET_TMP
 #DIM DYNAMIC L_BUST_FLAG
 
@@ -23,12 +24,19 @@ IF !SPRITECREATED(@"highres_{TARGET}_立ち絵_立ち絵")
 	CATCH
 		PRINTFORML [NG] highres_{TARGET}_立ち絵_立ち絵 がありません（highres素材の無いキャラ）
 	ENDCATCH
+	WAIT
 	RETURN 0
 ENDIF
 TRYCCALLFORM AAZ_HR_STATE_TR
 CATCH
 	PRINTFORML 状態：裸={CHECK_NUDE(TARGET)} バスト={TALENT:TARGET:バストサイズ} 巨乳差分表示={FLAG:巨乳差分表示} 頭装備={EQUIP:TARGET:帽子} 季節(DAY:2)={DAY:2} 服装セット={CURRENT_CLOTHES_SET(TARGET)} 差し替え適用={CFLAG:TARGET:差し替え適用}
 ENDCATCH
+
+; 画像の大きさをテスト中は固定する。マルチサイズ設定では デフォルトキャラ画像横幅 が直前に描いた画像
+; （デバッグメニューの立ち絵等）の高さのままなので、キャラによって大きさが変わってしまうため
+L_IMG_W = デフォルトキャラ画像横幅
+SIF FLAG:マルチサイズ
+	デフォルトキャラ画像横幅 = SPRITEHEIGHT(@"highres_{TARGET}_立ち絵_立ち絵")
 
 ; highresは差し替え適用 == 0 の時だけ使われるので、テスト中だけ0にする
 L_ALT = CFLAG:TARGET:差し替え適用
@@ -99,6 +107,7 @@ ELSE
 ENDIF
 RESETCOLOR
 FONTREGULAR
+デフォルトキャラ画像横幅 = L_IMG_W
 WAIT
 RETURN 0
 
@@ -829,12 +838,12 @@ CALL AAZ_HR_FLUSH
 ;	項目名の頭にセット名が付く（AAZ_HR_SHOW）。季節・キャラ別・追加レイヤーは既定のセットのみ
 ;---------------------------------------------------------
 @AAZ_HR_SETS
-#DIMS SET_LIST, 2 = "2", "秋"
-#DIMS SET_LABEL, 2 = "セット2", "セット秋"
+#DIMS SET_LIST, 3 = "2", "秋", "夏"
+#DIMS SET_LABEL, 3 = "セット2", "セット秋", "セット夏"
 #DIMS DYNAMIC L_SET_TMP
 #DIM DYNAMIC L_I
 
-FOR L_I, 0, 2
+FOR L_I, 0, 3
 	SIF !SPRITECREATED(@"highres_{TARGET}_%SET_LIST:L_I%_立ち絵_立ち絵")
 		CONTINUE
 	PRINTL
@@ -1041,7 +1050,7 @@ ENDIF
 ;@AAZ_TEST_CHARAIMAGE_ALL
 ;	highres素材のある全キャラについて、画像を作らずに素材の選び方だけを確認する（デバッグメニューから呼ばれる）
 ;	表情（服・裸）・顔絵・帽子・バストサイズ・服装・服装×表情を確認し、食い違いのあるキャラだけ一覧にする
-;	素材セット（_2・_秋）があるキャラはセットごとにも同じ確認をする
+;	素材セット（_2・_秋・_夏）があるキャラはセットごとにも同じ確認をする
 ;	TARGET・差し替え適用・巨乳差分表示・バストサイズ・頭装備は一時的に書き換え、最後に戻す
 ;=========================================================
 @AAZ_TEST_CHARAIMAGE_ALL()
@@ -1058,8 +1067,8 @@ ENDIF
 #DIM DYNAMIC L_ERR_NOW
 #DIM DYNAMIC L_S
 #DIMS DYNAMIC L_SET_TMP
-#DIMS ALL_SET_LIST, 2 = "2", "秋"
-#DIMS ALL_SET_LABEL, 2 = "セット2", "セット秋"
+#DIMS ALL_SET_LIST, 3 = "2", "秋", "夏"
+#DIMS ALL_SET_LABEL, 3 = "セット2", "セット秋", "セット夏"
 
 L_SAVE_TARGET = TARGET
 L_SAVE_FLAG = FLAG:巨乳差分表示
@@ -1082,8 +1091,8 @@ FOR L_C, 0, CHARANUM
 	CALL AAZ_HR_CHECK_CHARA
 	CALL AAZ_HR_MILK_CHECK(1)
 	L_ERR_NOW = RESULT
-	; 素材セット（_2・_秋）も同じ確認をする。項目名の頭にセット名を付ける
-	FOR L_S, 0, 2
+	; 素材セット（_2・_秋・_夏）も同じ確認をする。項目名の頭にセット名を付ける
+	FOR L_S, 0, 3
 		SIF !SPRITECREATED(@"highres_{L_C}_%ALL_SET_LIST:L_S%_立ち絵_立ち絵")
 			CONTINUE
 		L_SET_TMP '= AAZ_HR_FORCE_SET(ALL_SET_LIST:L_S)
@@ -1212,7 +1221,7 @@ CFLAG:TARGET:差し替え適用 = L_ALT
 ;	予備素材をわざと残したもので、不具合ではない（使いたい場合は HIGHRES_パーツ フック等で条件を書く）
 ;	QUIET が0以外なら何も出さない。RESULT に使われないレイヤーの数を返す
 ;	レイヤー名は highres素材一覧に出てくる語から作る（素材名を列挙する命令が無いため）
-;	既定の素材セット（highres_N_）のみ。セット別（_2・_秋）のレイヤーは対象外
+;	既定の素材セット（highres_N_）のみ。セット別（_2・_秋・_夏）のレイヤーは対象外
 ;---------------------------------------------------------
 @AAZ_HR_LAYERS(QUIET)
 #DIM QUIET
