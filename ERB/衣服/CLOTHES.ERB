@@ -781,7 +781,7 @@ ENDIF
 SELECTCASE COS_ID
 CASE 100
 	CALL CTRL_CLOTHES_SET(C_ID, "普段着の変更_おきにいり")
-CASE 1 TO 99
+CASE 1 TO 99, OBJ_MOD_ID_FIRST TO OBJ_MOD_ID_LAST
 	CALL CTRL_CLOTHES_SET(C_ID, "普段着の変更_衣装セット", COS_ID)
 CASE 101 TO 100 + キャラクタ数上限
 	CALL CTRL_CLOTHES_SET(C_ID, "普段着の変更_キャラ衣装", COS_ID - 100, "普段着")
@@ -810,7 +810,7 @@ IF TIME_TYPE != "今日のパジャマ"
 		IF LOCAL:10 == 100
 			CFLAG:C_ID:207 = CFLAG:C_ID:607
 			CFLAG:C_ID:208 = CFLAG:C_ID:608
-		ELSEIF LOCAL:10 > 100 ;shouldn't be possible, but covered regardless
+		ELSEIF LOCAL:10 > 100 && !IS_MOD_OBJ_ID(LOCAL:10) ;shouldn't be possible, but covered regardless
 			CFLAG:C_ID:207 = GET_INT(C_ID, "キャラデータ", LOCAL:10 - 100, @"普段着：上半身下着１")
 			CFLAG:C_ID:208 = GET_INT(C_ID, "キャラデータ", LOCAL:10 - 100, @"普段着：上半身下着２")
 		ELSE
@@ -823,7 +823,7 @@ IF TIME_TYPE != "今日のパジャマ"
 		IF LOCAL:10 == 100
 			CFLAG:C_ID:205 = CFLAG:C_ID:605
 			CFLAG:C_ID:206 = CFLAG:C_ID:606
-		ELSEIF LOCAL:10 > 100 ;shouldn't be possible, but covered regardless
+		ELSEIF LOCAL:10 > 100 && !IS_MOD_OBJ_ID(LOCAL:10) ;shouldn't be possible, but covered regardless
 			CFLAG:C_ID:205 = GET_INT(C_ID, "キャラデータ", LOCAL:10 - 100, @"普段着：下半身下着１")
 			CFLAG:C_ID:206 = GET_INT(C_ID, "キャラデータ", LOCAL:10 - 100, @"普段着：下半身下着２")
 		ELSE
@@ -968,7 +968,7 @@ IF TIME_TYPE == "今日のパジャマ"
 	CASE 302
 	;全裸
 		衣装TYPE '= "全裸"
-	CASE 1 TO 99
+	CASE 1 TO 99, OBJ_MOD_ID_FIRST TO OBJ_MOD_ID_LAST
 	;衣装セットの指定
 		衣装TYPE '= GET_STR(C_ID, "衣装セット", CFLAG:C_ID:パジャマ指定, "名前")
 	CASE 0
@@ -998,7 +998,7 @@ CASE 100
 ;個別設定
 	CALL CTRL_CLOTHES_SET(C_ID, "普段着の変更_おきにいり衣装")
 	CALL SET_UNDERWEAR(C_ID, TIME_TYPE)
-CASE 1 TO 99
+CASE 1 TO 99, OBJ_MOD_ID_FIRST TO OBJ_MOD_ID_LAST
 ;衣装セットの指定
 	衣装TYPE '= GET_STR(C_ID, "衣装セット", CFLAG:C_ID:基本服装セット, "名前")
 	;念のため
@@ -1074,7 +1074,7 @@ CASE "衣装リセット"
 	ELSE
 		IF TCVAR:C_ID:EVENT_CLOTHING_SET
 			SELECTCASE TCVAR:C_ID:EVENT_CLOTHING_SET
-				CASE IS < 100
+				CASE IS < 100, OBJ_MOD_ID_FIRST TO OBJ_MOD_ID_LAST
 					FOR LOCAL, 1, 23
 						EQUIP:C_ID:LOCAL = GET_INT(C_ID, "衣装セット", TCVAR:C_ID:EVENT_CLOTHING_SET, EQUIPNAME:LOCAL)
 					NEXT
@@ -1088,7 +1088,7 @@ CASE "衣装リセット"
 			SELECTCASE CFLAG:C_ID:衣装一時変更
 				CASE 0
 					SELECTCASE CFLAG:C_ID:基本服装セット
-						CASE IS < 100
+						CASE IS < 100, OBJ_MOD_ID_FIRST TO OBJ_MOD_ID_LAST
 							FOR LOCAL, 1, 23
 								SIF !GROUPMATCH(LOCAL, 6, 7)							
 									CFLAG:C_ID:(200 + LOCAL) = GET_INT(C_ID, "衣装セット", CFLAG:C_ID:基本服装セット, EQUIPNAME:LOCAL)
@@ -1108,7 +1108,7 @@ CASE "衣装リセット"
 					CALL CTRL_CLOTHES_SET(C_ID, "現在衣装の変更_普段着")
 				CASE 100
 					CALL CTRL_CLOTHES_SET(C_ID, "現在衣装の変更_おきにいり")
-				CASE 1 TO 99
+				CASE 1 TO 99, OBJ_MOD_ID_FIRST TO OBJ_MOD_ID_LAST
 					CALL CTRL_CLOTHES_SET(C_ID, "現在衣装の変更_衣装セット", CFLAG:C_ID:衣装一時変更)
 				CASE 101 TO 100 + キャラクタ数上限
 					CALL CTRL_CLOTHES_SET(C_ID, "現在衣装の変更_キャラ衣装", CFLAG:C_ID:衣装一時変更 - 100, "普段着")

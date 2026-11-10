@@ -1,0 +1,45 @@
+﻿;Reserved OBJ ID range for modded versions.
+;These functions allow other forks to add custom outfit sets without risk of conflict.
+;Code that tells outfit sets apart with "> 100" or "< 100" should also check IS_MOD_OBJ_ID.
+
+@IS_MOD_OBJ_ID(O_ID)
+	;Returns 1 if the given ID is in the modded range.
+#FUNCTION
+#DIM O_ID
+RETURNF INRANGE(O_ID, OBJ_MOD_ID_FIRST, OBJ_MOD_ID_LAST)
+
+@OBJ_ID_SLOT(O_ID)
+	;Returns the index of O_ID in tables sized OBJ_SLOT_NUM, or -1 if O_ID is outside both ranges.
+#FUNCTION
+#DIM O_ID
+SIF INRANGE(O_ID, OBJ_ID_FIRST, OBJ_ID_LAST)
+	RETURNF O_ID
+SIF IS_MOD_OBJ_ID(O_ID)
+	RETURNF OBJ_ID_LAST + 1 + O_ID - OBJ_MOD_ID_FIRST
+RETURNF -1
+
+@OBJ_SLOT_TO_ID(SLOT)
+	;Inverse of OBJ_ID_SLOT.
+#FUNCTION
+#DIM SLOT
+SIF SLOT < 0
+	RETURNF -1
+SIF SLOT <= OBJ_ID_LAST
+	RETURNF SLOT
+RETURNF SLOT - OBJ_ID_LAST - 1 + OBJ_MOD_ID_FIRST
+
+@CLASS_LIST_MOD_RANGE(CLASS_NAME, CHECK_NAME)
+	;Lists the modded-range entries of a class in the same format as CLASS_LIST.
+	;If CHECK_NAME is omitted, lists every existing entry.
+#DIMS CLASS_NAME
+#DIMS CHECK_NAME
+FOR LOCAL, OBJ_MOD_ID_FIRST, OBJ_MOD_ID_LAST + 1
+	IF STRLENS(CHECK_NAME)
+		SIF !GET_INT(0, CLASS_NAME, LOCAL, CHECK_NAME)
+			CONTINUE
+	ELSE
+		SIF !STRLENS(GET_STR(0, CLASS_NAME, LOCAL, "名前"))
+			CONTINUE
+	ENDIF
+	PRINTFORML [{LOCAL, 3}] - %GET_STR(0, CLASS_NAME, LOCAL, "名前")%
+NEXT
