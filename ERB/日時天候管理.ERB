@@ -35,7 +35,15 @@ IF DAY:3 > 31
 		ELSE
 			PRINTL
 			PRINTFORML ★文々。新聞の購読を続けますか？（月額%金額表示(3000)% or 10カリスマ）
-			CALL ASK_M("解約",1,@"更新（%金額表示(3000)%）",MONEY >= 3000,"更新（10カリスマ）",MONEY:2 >= 10)
+			SELECTCASE MIH_AUTO_SUBSCRIPTION()
+				CASE 1
+					;お金を優先し、足りなければカリスマで払う（ここではどちらかは必ず払える）
+					RESULT = MONEY >= 3000 ? 1 # 2
+				CASE 2
+					RESULT = 0
+				CASEELSE
+					CALL ASK_M("解約",1,@"更新（%金額表示(3000)%）",MONEY >= 3000,"更新（10カリスマ）",MONEY:2 >= 10)
+			ENDSELECT
 			SELECTCASE RESULT
 				CASE 0
 					PRINTFORML 購読を停止します。
@@ -58,7 +66,14 @@ IF DAY:3 > 31
 			FLAG:おみくじ契約 = 0
 		ELSE
 			PRINTFORML おみくじ契約を続けますか？
-			CALL ASK_YN
+			SELECTCASE MIH_AUTO_SUBSCRIPTION()
+				CASE 1
+					RESULT = 0
+				CASE 2
+					RESULT = 1
+				CASEELSE
+					CALL ASK_YN
+			ENDSELECT
 			IF !RESULT
 				PRINTFORML 契約を更新しました
 				CALL PAY_MONEY_CM(おみくじ代, 2)

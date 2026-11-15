@@ -41,6 +41,7 @@ CASE 101
 		SIF RAND:100 < 30
 			CALLF MAKE_INT(V_NAME, 1)
 	ENDSELECT
+
 ;ID102：白玉楼の大掃除
 CASE 102
 	SELECTCASE O_DATA
@@ -70,12 +71,14 @@ CASE 102
 		;↑「7」というのが依頼の期限、つまり7日間がリミットです。1にすると1日。上の場合は7日を超えると依頼失敗となります
 	;発生時ではなく受託時に確定します
 	CASE "依頼発生率"
-	;これは他の固有依頼との相対確率なんで10％ではありません
-		CALLF MAKE_INT(V_NAME, 100)
+	;これは他の固有依頼との相対確率なんで20％ではありません
+		CALLF MAKE_INT(V_NAME, 20)
 		;↑数字が高ければ高いほど、他の固有依頼より優先して出やすくなると思ってください。もう一つの固有依頼、「カリスマ切れ」は値が10なので、10より大きくすると「カリスマ切れ」より白玉楼掃除の依頼が発生しやすくなります。テスト用に100に設定。同じにしたいなら10に書き換える
 	CASE "依頼発生条件"
+		;別人版口上でなければ発生無
+		IF CFLAG:[[妖夢]]:口上セレクタ != 1
 		;悪天候（大雨、大雪、豪雨、ひょう）は無理
-		IF (GROUPMATCH(TIME:5,5,9,14,15))
+		ELSEIF (GROUPMATCH(TIME:5,5,9,14,15))
 		;あなたの清掃技能が2以上,妖夢の信頼度が300以上
 		ELSEIF ABL:MASTER:清掃技能 >= 2 && CFLAG:[[妖夢]]:信頼度 >= 300 && !CFLAG:[[妖夢]]:1551
 			CALLF MAKE_INT(V_NAME, 1)
@@ -96,8 +99,12 @@ CASE 102
 	;成功/失敗処理はCARRYOUTで直接書く
 	;SOURCEやITEM入手など、内容が複雑なので
 	CASE "依頼消滅条件"
-	;消滅なし
-			CALLF MAKE_INT(V_NAME, 0)
+	;30％で消失
+		IF RAND:100 < 30
+			CFLAG:[[妖夢]]:1551 = DAY
+			CFLAG:[[妖夢]]:1550 = 0
+			CALLF MAKE_INT(V_NAME, 1)
+		ENDIF
 	ENDSELECT
 ENDSELECT
 
@@ -135,7 +142,6 @@ CASE "カリスマ切れ"
 		RETURN IRAI_CONST_RESULT("実行して成功")
 	CASE "依頼成功時"
 	;成功報告時の報酬など
-		MONEY += 20000
 		;システムメッセージつき好感度変化
 		;最後の引数だけ好感度が変化
 		CALL CHANGE_CFLAG(2, TARGET, 20)
@@ -148,6 +154,7 @@ CASE "カリスマ切れ"
 		CALL CHANGE_CFLAG(2, TARGET, -10)
 		CALL CHANGE_CFLAG(4, TARGET, -10)
 	ENDSELECT
+
 CASE "白玉楼の大掃除"
 ;↑CASE "依頼名"と同じ内容にしてください
 	SELECTCASE SCENE
@@ -197,13 +204,12 @@ CASE "白玉楼の大掃除"
 		ENDIF
 	CASE "依頼成功時"
 	;成功報告時の報酬など
-		;↑まんまお金を+5000しますよという処理。MONEY -= 5000とするとお金を5000減らす処理。
 		;システムメッセージつき好感度変化
-		;最後の引数だけ好感度が変化（↓の内容は、妖夢のCFLAG:2 = 好感度を20増加させますという処理です。-20とすると、20減少させます）
-		CALL CHANGE_CFLAG(2, TARGET, 20)
+		;最後の引数だけ好感度が変化（↓の内容は、妖夢のCFLAG:2 = 好感度を40増加させますという処理です。-20とすると、20減少させます）
+		CALL CHANGE_CFLAG(2, TARGET, 40)
 		;システムメッセージつき信頼度変化
-		;最後の引数だけ信頼度が変化（↓の内容は、妖夢のCFLAG:4 = 信頼度を10増加させますという処理です。-10とすると、10減少させます）
-		CALL CHANGE_CFLAG(4, TARGET, 10)
+		;最後の引数だけ信頼度が変化（↓の内容は、妖夢のCFLAG:4 = 信頼度を30増加させますという処理です。-10とすると、10減少させます）
+		CALL CHANGE_CFLAG(4, TARGET, 30)
 		CALL GET_MONEY_YEN(30000, 2)
 		;↑「お金を30000手に入れました」と表示させるための処理で、別になけりゃないで困らない…はず。(5000, 2)の2は無視していいです。そのまま
 		CFLAG:[[妖夢]]:1551 = DAY
@@ -212,8 +218,8 @@ CASE "白玉楼の大掃除"
 		EXP:[[妖夢]]:清掃経験 += 27
 	CASE "依頼失敗時"
 	;失敗報告時の処理
-		CALL CHANGE_CFLAG(2, TARGET, -10)
-		CALL CHANGE_CFLAG(4, TARGET, -10)
+		CALL CHANGE_CFLAG(2, TARGET, -30)
+		CALL CHANGE_CFLAG(4, TARGET, -30)
 		CFLAG:[[妖夢]]:1551 = DAY
 		CFLAG:[[妖夢]]:1550 = 0
 		;↑１つめは好感度を10下げました、２つめは信頼度を10下げましたの処理。成功時の処理にマイナスをつけただけです

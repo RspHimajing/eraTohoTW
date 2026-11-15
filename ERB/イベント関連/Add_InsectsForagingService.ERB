@@ -222,7 +222,14 @@ IF FLAG:蟲の採集サービス
 	PRINTFORMW 更新申請しますか？
 	PRINTFORML 所持金:%金額表示(MONEY)%
     IFS_COST = IFS_CALCULATE_PRICE()
-    CALL ASK_M("更新しない",1,@"更新する (%金額表示(LOCAL)%)",MONEY >= IFS_COST)
+    SELECTCASE MIH_AUTO_SUBSCRIPTION()
+        CASE 1
+            RESULT = MONEY >= IFS_COST ? 1 # 0
+        CASE 2
+            RESULT = 0
+        CASEELSE
+            CALL ASK_M("更新しない",1,@"更新する (%金額表示(LOCAL)%)",MONEY >= IFS_COST)
+    ENDSELECT
     IF RESULT > 0
         SELECTCASE RESULT
             CASE 1
