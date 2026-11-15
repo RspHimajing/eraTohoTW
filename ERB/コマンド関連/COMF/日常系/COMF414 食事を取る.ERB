@@ -407,6 +407,9 @@ IF ARG != MASTER
 			TCVAR:ARG:睡眠薬強度 = 2
 			TCVAR:ARG:睡眠薬お茶使用 = 1
 		ENDIF
+	CASE GETNUM(ITEM, "精液")
+		EXP:ARG:精飲経験 += 10
+		CFLAG:ARG:累計精飲 += 10
 	ENDSELECT
 	;;評価値補正,気力と体力のみ
 	SELECTCASE TCVAR:ARG:料理評価値
@@ -518,7 +521,11 @@ ELSEIF GET_MONTH() == "冬の月" && !STRCOUNT(TASTE_CHARA_BAD, "温かい/")
 	TASTE_CHARA_GOOD += "温かい/"
 ENDIF
 ;愛情,ASSI→MASTERへの愛情であって点数化できないのでは？,今のところフレーバー
-
+IF TALENT:CHARA:精愛味覚
+	TASTE_CHARA_GOOD += "苦塩っぱい/" * (ABL:CHARA:精液中毒/2 + 1)
+	TASTE_CHARA_GOOD += "雄臭い/" * (ABL:CHARA:精液中毒/2 + ABL:CHARA:精液中毒/5)
+ENDIF
+ 
 
 ;共通設定：嫌い
 ;[劣化]はみんな嫌い

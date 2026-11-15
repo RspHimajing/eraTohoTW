@@ -3,9 +3,11 @@
 #FUNCTIONS
 SIF TALENT:TARGET:キス未経験 && (FLAG:ＦＫ判定 & 2)
 	COM_DISPLAY_COLOR = C_PINK
-IF TFLAG:描写中の子供 < 1000
+IF CFLAG:TARGET:睡眠
+		RETURNF "睡姦フェラ"
+ELSEIF TFLAG:描写中の子供 < 1000
 	IF CFLAG:MASTER:現在位置 == CFLAG:(TFLAG:描写中の子供):現在位置
-		SIF TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1
+		SIF TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1 && CHK_HAVE_CHILD(TARGET,CHILD_語彙,CHILD_自立)
 			RETURNF "母娘フェラ"
 	ENDIF
 ENDIF
@@ -18,6 +20,7 @@ RETURNF TRAINNAME:338
 #DIM 総人数
 #DIM バレた
 #DIM 強度アップ
+#DIM 母娘フェラ
 ;-------------------------------------------------
 ;COM別FLAGの設定
 ;-------------------------------------------------
@@ -28,6 +31,11 @@ TCVAR:116 = PLAYER
 見逃し人数 = 0
 総人数 = 0
 強度アップ = 20
+母娘フェラ = 0
+IF CFLAG:MASTER:現在位置 == CFLAG:(TFLAG:描写中の子供):現在位置
+	SIF TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1 && CHK_HAVE_CHILD(TARGET,CHILD_語彙,CHILD_自立)
+		母娘フェラ = CHK_HAVE_CHILD(TARGET,CHILD_語彙,CHILD_自立)
+ENDIF
 
 ;人の有無の確認
 FOR LOCAL,0,CHARANUM
@@ -87,8 +95,9 @@ PRINTFORM %CALLNAME:TARGET%は
 IF CFLAG:TARGET:睡眠
 	PRINTFORML 無意識のうちに亀頭に吸い付き、ちゅうちゅうとしゃぶりついている……
 	強度アップ -= 6
-ELSEIF TFLAG:描写中の子供 < 1000 && CFLAG:MASTER:現在位置 == CFLAG:(TFLAG:描写中の子供):現在位置 && TARGET == TFLAG:描写中の子供 && CHILD_SEX:(TALENT:育児中) == 1
+ELSEIF 母娘フェラ
 	PRINTFORML 興味津々な目をしている娘に、どうすれば%CALLNAME:MASTER%が悦ぶのかを教えながら実践してみせた…
+	強度アップ += 5
 ELSEIF TALENT:TARGET:恋人
 	PRINTFORML 上目遣いで%CALLNAME:MASTER%の表情を窺いながらちゅぱちゅぱとチンポを頬張っている…
 ;気弱系
@@ -108,14 +117,16 @@ ELSEIF CFLAG:TARGET:性格傾向 == 5
 	PRINTFORML 冷めた表情のまま、暖かいお口の中で亀頭をれるれると舐っている…
 ENDIF
 
-IF ABS(TALENT:TARGET:精愛味覚) * 5 + ABL:TARGET:精液中毒 > 6
-	PRINTFORML やがて%CALLNAME:MASTER%のペニスの先端から先走りが溢れ出すと、その味と精臭に当てられた%CALLNAME:TARGET%は
+IF ABS(TALENT:TARGET:精愛味覚) * 5 + ABL:TARGET:精液中毒 > 5
+	PRINTFORML やがて%CALLNAME:MASTER%のペニスの先端から先走りが溢れ出すと、その味と精臭に当てられた%CALLNAME:TARGET%\@ 母娘フェラ ? と%CHILDNAME:TARGET:母娘フェラ% # \@は
 	IF CFLAG:TARGET:睡眠
 		PRINTFORML 眠りについたまま舌先でチロチロと先端を舐り、鈴口を更に強く吸い上げてきた……
+	ELSEIF 母娘フェラ
+		PRINTFORML 互いに競い合うように、口奉仕に夢中になっている……
 	ELSE
 		PRINTFORML うっとりとした表情で喉奥まで肉棒を飲み込み、周囲を気にすることなく一心不乱にむしゃぶりついてきた…
 	ENDIF
-	強度アップ += RAND:(ABS(TALENT:TARGET:精愛味覚) * 5 + ABL:TARGET:精液中毒) + 5
+	強度アップ += RAND:(2 * ABS(TALENT:TARGET:精愛味覚) * 5 + ABL:TARGET:精液中毒) + 5
 ENDIF
 
 PRINTL 
@@ -123,7 +134,7 @@ PRINTL
 SIF DATE_HITOGOMI()
 	総人数 += 3 + RAND:5
 
-IF RAND:15 < 総人数
+IF 総人数 && RAND:(総人数 + 強度アップ) > (総人数 + 強度アップ) / 2
 	SETCOLOR COLOR("RED")
 	PRINTFORMW なんと！ 誰かに見つかってしまった！
 	IF RAND:総人数 < 見逃し人数
@@ -158,13 +169,15 @@ TCVAR:PLAYER:4 = 1500 * 強度アップ / 10
 ;奉仕快楽
 TCVAR:108 = 1 * 強度アップ / 10
 
+CALL DECLARE_EJACULATION(PLAYER, 0, 射精箇所_口, TARGET, CHARA_NONE, TARGET, CHARA_NONE, 1000)
+
 ;消費体力、気力
-DOWNBASE:体力 += 30 * 強度アップ / 10
-DOWNBASE:気力 += 100 * 強度アップ / 10
+DOWNBASE:体力 += 10 * 強度アップ / 10
+DOWNBASE:気力 += 80 * 強度アップ / 10
 SOURCE:PLAYER:快Ｃ = 110 * 強度アップ / 10
 SOURCE:快Ｍ = 50 * 強度アップ / 10
-SOURCE:情愛 = 200 * 強度アップ / 10
-SOURCE:性行動 = 500 * 強度アップ / 10
+SOURCE:情愛 = 100 * 強度アップ / 10
+SOURCE:性行動 = 300 * 強度アップ / 10
 SOURCE:露出 = 600 * 強度アップ / 10
 SOURCE:達成 = 150 * 強度アップ / 10
 SOURCE:屈従 = 700 * 強度アップ / 10
@@ -172,10 +185,7 @@ SOURCE:反感 = 600 * 10 / 強度アップ
 SOURCE:逸脱 = 300 * 10 / 強度アップ
 
 ;上のほうで計算した汚れデータ
-SOURCE:不潔 = 100
-
-;信頼
-TFLAG:98 = -5
+SOURCE:不潔 = 100 * 10 / 強度アップ
 
 ;-------------------------------------------------
 ;特殊ソース処理
@@ -184,8 +194,33 @@ TFLAG:98 = -5
 SIF TALENT:自己愛 < 0 || TALENT:抵抗
 	SOURCE:鬱屈 += 500 * 10 / 強度アップ
 
-TCVAR:MASTER:イきそう = 1
+;性技補正
+IF ABL:舌 >= 4
+	SOURCE:PLAYER:快Ｃ += 100
+ELSE
+	SOURCE:PLAYER:快Ｃ += ABL:舌 * 25
+ENDIF
 
+;調教者のTALENT:舌使いをみる
+SIF TALENT:舌使い
+	TIMES SOURCE:PLAYER:快Ｃ , 1.50
+
+;調教者のTALENT:猫舌をみる
+SIF TALENT:猫舌
+	TIMES SOURCE:PLAYER:快Ｃ , 0.75
+
+;信頼
+IF TALENT:恋慕 || TALENT:恋人
+	TFLAG:信頼度管理 = 2 * 強度アップ / 10
+ELSE
+	TFLAG:信頼度管理 = -2 * 強度アップ / 10
+ENDIF
+
+IF !TCVAR:PLAYER:イきそう && 強度アップ <= 30
+	TCVAR:PLAYER:イきそう = 1
+ELSE
+	BASE:PLAYER:射精 = MAXBASE:PLAYER:射精 * MAX(1, 強度アップ / 20)
+ENDIF
 ;-------------------------------------------------
 ;汚れの処理
 ;-------------------------------------------------
@@ -198,25 +233,11 @@ STAIN:PLAYER:2 |= STAIN:0
 ;-------------------------------------------------
 ;フェラ経験
 ;とりあえずM経験追加
-EXP:Ｍ経験 += 強度アップ / 10
+EXP:Ｍ経験 += MAX(強度アップ / 10 - 1, 0)
 
 ;同性愛　レズなら戻り値1ゲイなら戻り値2
 SIF HETEROSEX(TARGET,PLAYER)
 	EXP:PLAYER:(50 + HETEROSEX(TARGET,PLAYER)) += 7
-
-;性技補正
-IF ABL:舌 >= 4
-	SOURCE:PLAYER:快Ｃ += 100 * 強度アップ / 10
-ELSE
-	SOURCE:PLAYER:快Ｃ += ABL:舌 * 25 * 強度アップ / 10
-ENDIF
-
-;調教者のTALENT:舌使いをみる
-SIF TALENT:舌使い
-	TIMES SOURCE:PLAYER:快Ｃ , 1.50
-;調教者のTALENT:猫舌をみる
-SIF TALENT:猫舌
-	TIMES SOURCE:PLAYER:快Ｃ , 0.75
 
 IF !FLAG:70 && !CFLAG:イタズラ
 	EXP:口淫経験 += 3
@@ -235,8 +256,14 @@ IF !FLAG:70 && !CFLAG:イタズラ
 		EXP:愛情経験 += 1
 ENDIF
 
-TIME += 10
+;精液汚れ
+SIF TCVAR:PLAYER:112 == 1 || TCVAR:PLAYER:112 == 2
+	EXP:精飲経験 ++
 TCVAR:TARGET:ＦＫ喪失 = 2
+
+TIME += 10
+SIF ABS(TALENT:精愛味覚)*10 + ABL:精液中毒 > 10 && TCVAR:PLAYER:イきそう
+	TCVAR:発情 = 1
 
 RETURN 1
 
@@ -253,11 +280,6 @@ SIF GLOBAL_COMABLE(338)
 ;睡眠中
 SIF CFLAG:睡眠 && CFLAG:イタズラ
 	RETURN 1
-LOCAL = (CFLAG:溜まってる度/100 + ABS(TALENT:精愛味覚)*10 + ABL:精液中毒 - MAX(20 - EXP:キス経験, 0)) * TALENT:ヤリマン
-SIF (ABL:親密 < 10 && ABL:従順 < 10 && ABL:欲望 < 10) && LOCAL < 50 - ENJO:0*50
-	RETURN 0
-SIF TALENT:ヤリマン == 0 && TALENT:淫乱 == 0 && TALENT:精愛味覚 == 0 && TALENT:恋人 == 0 && !ENJO:0
-	RETURN 0
 ;既成事実がないとダメ
 SIF !GETBIT(CFLAG:TARGET:既成事実, 1) && TALENT:ヤリマン < 3 && !ENJO:0
 	RETURN 0
@@ -279,4 +301,27 @@ SIF CFLAG:行動 == 5
 ;気力0
 SIF BASE:MASTER:気力 <= 0
 	RETURN 0
+SIF TCVAR:発情
+	RETURN 1
+LOCAL = (CFLAG:溜まってる度/100 + ABS(TALENT:精愛味覚)*10 + ABL:精液中毒 - MAX(20 - EXP:キス経験, 0)) * TALENT:ヤリマン
+LOCAL:1 = 10 - (TALENT:ヤリマン * 3 / 2) + TALENT:キス未経験
+SIF (ABL:親密 < LOCAL:1 && ABL:従順 < LOCAL:1 && ABL:欲望 < LOCAL:1) && LOCAL < 50 - ENJO:0*50
+	RETURN 0
+SIF TALENT:ヤリマン == 0 && TALENT:淫乱 == 0 && TALENT:精愛味覚 == 0 && TALENT:恋人 == 0 && !ENJO:0
+	RETURN 0
 RETURN 1
+
+@COM81_TAGS
+#FUNCTION
+LOCAL = 0
+SETBIT LOCAL, BIT_乳首吸い解除
+SETBIT LOCAL, BIT_オート喘ぎ禁止
+SETBIT LOCAL, BIT_奉仕コマンド
+SETBIT LOCAL, BIT_セクハラコマンド
+RETURNF LOCAL
+
+@COM81_TOUCH(ARG)
+
+SIF TEQUIP:ARG:Ｐ接触部位 == 6 || TEQUIP:ARG:Ｐ接触部位 == 7
+	CALL 挿入解除(ARG)
+CALL TOUCH_SET(SET_FROM_M,SET_P,ARG)

@@ -3,22 +3,24 @@
 IF TCVAR:ARG:発情 && TALENT:ARG:ヤリマン * ABL:ARG:欲望 >= 10
 	PRINTFORM %CALLNAME:ARG%は、
 	IF ESTRUS_CYCLE(ARG) == 150
-		PRINTDATAL
+		STRDATA LOCALS
 			DATAFORM 危険日だけど、赤ちゃんできちゃっていいから子宮にゴクゴク精液呑ませてほしい
 			DATAFORM 今日は危険日だから、卵子が一番奥で%CALLNAME:MASTER%の精子を待ちわびてるよ
 			DATAFORM 危険日おまんこに奥まで突っ込んでゼロ距離中出ししていいよ、無責任孕ませ気持ちいいよ？
 		ENDDATA
+		CALL COLORMESSAGE(LOCALS,C_PINK,1,1)
 		PRINTFORMW と言ってきた……
 		PRINTL
 		CFLAG:ARG:生解禁 = 2
 		CALL KOJO_MESSAGE_SEND("EVENT",18,TARGET,5,0)
 		PRINTFORMW %CALLNAME:ARG%に無責任種付けしていいことになった！
 	ELSEIF ESTRUS_CYCLE(ARG) != 15
-		PRINTDATAL
+		STRDATA LOCALS
 			DATAFORM ヨダレが止まらない発情おマンコに%CALLNAME:MASTER%のオチンチンで栓をしてほしい
 			DATAFORM 危険日じゃないのに発情しちゃうだらし無い子宮にミルクを呑ませて慰めて？
 			DATAFORM 奥まで突っ込んでビュー♡ビュー♡ってしていいよ、無責任中出し気持ちいいよ？
 		ENDDATA
+		CALL COLORMESSAGE(LOCALS,C_PINK,1,1)
 		PRINTFORMW と言ってきた……
 		PRINTL
 		CFLAG:ARG:生解禁 = 1
@@ -92,9 +94,9 @@ SIF TCVAR:ARG:外出し約束
 ;安全日
 SIF ESTRUS_CYCLE(ARG) == 15
 	RETURN
-IF !CFLAG:ARG:生解禁
+IF !CFLAG:ARG:生解禁 && !TCVAR:ARG:一時的生解禁
 	CALL HININSHITE(ARG)
-ELSEIF ESTRUS_CYCLE(ARG) == 150
+ELSEIF ESTRUS_CYCLE(ARG) == 150 && !TCVAR:ARG:一時的生解禁
 	CALL HININSHITE(ARG)
 ENDIF
 SIF RESULT == -1

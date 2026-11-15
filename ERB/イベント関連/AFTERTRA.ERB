@@ -700,8 +700,7 @@ VARSET LOCAL
 		CALL JUEL_UP_SPECIAL(LOCAL,"恥情","自慰中毒",珠入手倍率 * 2,1)
 		;欲情
 		CALL JUEL_UP_SPECIAL(LOCAL,"欲情","欲望",珠入手倍率,1)
-		CFLAG:LOCAL:溜まってる度 = CFLAG:LOCAL:溜まってる度 * (5 + TALENT:LOCAL:ヤリマン * 2) / 20
-		PRINTW 
+		CFLAG:LOCAL:溜まってる度 = CFLAG:LOCAL:溜まってる度 * (5 + TALENT:LOCAL:ヤリマン) / 20
 	ENDIF
 	;まず欲望で基礎値を決める
 	SELECTCASE ABL:LOCAL:欲望 + TALENT:LOCAL:ヤリマン
@@ -729,14 +728,34 @@ VARSET LOCAL
 	ENDSELECT
 	SIF 自慰タイプ
 		欲求不満度 /= 2
-	SIF TCVAR:LOCAL:今日会ったか
-		欲求不満度 /= 2
-	SIF TALENT:LOCAL:妊娠
+	IF TCVAR:LOCAL:今日会ったか
+		IF (CHECK_CHARA(LOCAL, "陥落") || TALENT:LOCAL:ヤリマン > 1) && !TCVAR:LOCAL:今日の絶頂
+			欲求不満度 *= MAX(CHECK_CHARA(LOCAL, "陥落") * 2, TALENT:LOCAL:ヤリマン, 2)
+		ELSE
+			欲求不満度 /= 2
+		ENDIF
+	ENDIF
+	SIF TALENT:LOCAL:妊娠 && TALENT:LOCAL:ヤリマン < 4
 		欲求不満度 /= 5
-	SIF TALENT:LOCAL:育児中
+	SIF TALENT:LOCAL:育児中 && TALENT:LOCAL:ヤリマン < 2
 		欲求不満度 /= 2
 	;溜まってる度は0~1000の間に
-	CFLAG:LOCAL:溜まってる度 = LIMIT(CFLAG:LOCAL:溜まってる度 + 欲求不満度, 0, 1000)
+	CFLAG:LOCAL:溜まってる度 = CFLAG:LOCAL:溜まってる度 + 欲求不満度
+	IF CFLAG:LOCAL:溜まってる度 > 1000
+		IF 自慰タイプ
+			PRINTFORML しかし%CALLNAME:LOCAL%の疼きは、その程度では抑えられなかった……
+			PRINTW 
+		ELSE
+			SIF !FLAG:自慰画像非表示
+				CALL PrintOnanismImage(LOCAL, "服")
+			PRINTFORML %CALLNAME:LOCAL%の体の火照りは限界を迎えている……
+			PRINTW 
+		ENDIF
+	ELSEIF 自慰タイプ
+		PRINTW 
+	ENDIF
+
+	CFLAG:LOCAL:溜まってる度 = MAX(CFLAG:LOCAL:溜まってる度 + 欲求不満度, 0)
 	DEBUGPRINTFORML %CALLNAME:LOCAL%の満足度：{満足度}　欲求不満上昇値：{欲求不満度}　溜まってる度：{CFLAG:LOCAL:溜まってる度}
 
 @DAILYEVENT

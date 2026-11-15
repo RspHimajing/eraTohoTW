@@ -1132,8 +1132,8 @@ SPLIT @"%シチュエーション%", "/", LOCALS
 DEBUGPRINTFORML LOCALS = %LOCALS:0% / %LOCALS:1% / %LOCALS:2% / %LOCALS:3%
 
 ;空打ち補正でDOWNBASEを補正する可能性があるのでその前に処理
-DOWNBASE:MASTER:体力 = 回数 * 100
-DOWNBASE:MASTER:気力 = 回数 * 150
+DOWNBASE:MASTER:体力 = 回数 * 50
+DOWNBASE:MASTER:気力 = 回数 * 75
 
 注入量 = 0
 基本注入量 = BASE:MASTER:精力 / 25
@@ -1176,8 +1176,6 @@ SIF TALENT:C_ID:キス未経験
 経験増加数:8 += 経験増加数:3 / 2
 ;M
 経験増加数:4 += 3 + ABL:C_ID:Ｍ感覚 * 2
-;絶頂経験
-経験増加数:10 += 経験増加数:0 / 2
 ;口淫経験
 経験増加数:25 = 経験増加数:4
 ;キス経験
@@ -1185,6 +1183,17 @@ SIF TALENT:C_ID:キス未経験
 EXP:MASTER:Ｍ経験 += 経験増加数:4
 EXP:MASTER:キス経験 += 経験増加数:4
 EXP:MASTER:口淫経験 += 経験増加数:4
+
+IF FK判定 && 4
+	LOCAL = 1 + ABL:C_ID:精液中毒 + RAND:3
+	経験増加数:4 += LOCAL
+	経験増加数:9 += LOCAL / 2
+	経験増加数:14 += LOCAL / 3
+	経験増加数:15 += LOCAL
+	経験増加数:25 += LOCAL / 2
+	経験増加数:40 += LOCAL
+	CFLAG:C_ID:累計精飲 += 注入量 / 3
+ENDIF
 
 ;童貞喪失記述がなかったので追加
 IF !TALENT:MASTER:非童貞
@@ -1223,29 +1232,36 @@ IF type == "V"
 		PRINTFORMW 【無自覚非処女喪失】
 		TALENT:C_ID:処女 = 0
 		SIF 日記記述:1 == ""
-			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めてにも関わらず痛みがないことに戸惑った様子だったが、すぐにそんなことも考えられなくなるくらい感じていた。事前に開発しておいた甲斐があった。"
+			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めてにも関わらず痛みがないことに戸惑った様子だったが、すぐにそんなことも考えられなくなるくらいイキ狂っていた。事前に開発しておいた甲斐があった。"
 	ENDIF
 	IF TALENT:C_ID:処女 == 1
 		SETCOLOR 247,171,166
 		PRINTFORMW 【処女喪失】
 		CALL SET_HISTORY_LOST_V(C_ID, MASTER, "ペニス", LOCALS, LOCALS:1)
 		SIF 日記記述:1 == ""
-			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めて受け入れる異物に少し怖がった様子だったが、痛がったのは最初だけですぐに何もかも忘れて絶頂を繰り返していた。<br>男としての自信がついた。"
+			日記記述:1 '= @"<br>%CALLNAME:C_ID%は初めて受け入れる異物に少し怖がった様子だったが、痛がったのは最初だけですぐに何もかも忘れて絶頂を繰り返していた。\@ RAND:2 ? <br>男としての自信がついた。# 男冥利に尽きるというものだ。\@"
 	ENDIF
+	TCVAR:C_ID:一時的生解禁 = 1
+	CFLAG:C_ID:外出し約束拒否 = 0
 	経験増加数:1 += 回数 * 2 
 	経験増加数:6 += 回数
 	経験増加数:16 += 回数
 	経験増加数:20 += 回数 * 2 
 	CALL ADD_SAMEN_V(C_ID, 注入量)
 	SIF 日記記述:1 == ""
-		日記記述:1 '= @"<br>%CALLNAME:C_ID%はメスとしての本性むき出しで自分を求めてきた。男冥利に尽きるというものだ。"
+		日記記述:1 '= @"<br>%CALLNAME:C_ID%はメスとしての本性むき出しで自分を求めてきた。\@ RAND:2 ? <br>男としての自信がついた。# 男冥利に尽きるというものだ。\@"
 ENDIF
+
+;絶頂経験はここで合算
+経験増加数:10 += 経験増加数:5 + 経験増加数:6 + 経験増加数:7 + 経験増加数:8 + 経験増加数:9 
 
 SETCOLOR C_YELLOW
 FOR LOCAL,0,58
 	IF 経験増加数:LOCAL
-		PRINTFORML %EXPNAME:LOCAL% ＋{経験増加数:LOCAL}
+;		PRINTFORML %EXPNAME:LOCAL% ＋{経験増加数:LOCAL}
 		EXP:C_ID:LOCAL += 経験増加数:LOCAL
+		SIF 経験増加数:10
+			TCVAR:C_ID:今日の絶頂 += 経験増加数:10
 	ENDIF
 NEXT
 RESETCOLOR
@@ -1283,7 +1299,7 @@ SIF !INRANGE(ARG,0, CHARANUM-1)
 	RETURNF 注入量
 IF 注入量 > BASE:ARG:精力
 	注入量 = (注入量 - BASE:ARG:精力) / 5 + BASE:ARG:精力
-	DOWNBASE:ARG:体力 += (注入量 - BASE:ARG:精力) * (TFLAG:ポイズンボディ ? 10# 4)
+	DOWNBASE:ARG:体力 += (注入量 - BASE:ARG:精力) * (TFLAG:ポイズンボディ ? 5 # 2)
 	IF BASE:ARG:体力 <= DOWNBASE:ARG:体力
 		DOWNBASE:ARG:体力 = BASE:ARG:体力 - 1
 		DOWNBASE:ARG:気力 = BASE:ARG:気力

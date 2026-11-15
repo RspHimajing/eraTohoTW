@@ -48,9 +48,15 @@ IF IsGardenValid(ARG)
 	;自宅マップでないと上昇量が半減
 	SIF !IN_HOME(TFLAG:GG設置位置)
 		欲求不満 /= 2
-	CFLAG:ARG:溜まってる度 = LIMIT(CFLAG:ARG:溜まってる度 + 欲求不満, 0, 1000)
-	SIF BASE:ARG:理性 <= 0 && CFLAG:ARG:溜まってる度 >= 1000 && PALAM:ARG:欲情 >= PALAMLV:5 && !TALENT:ARG:妊娠
+	CFLAG:ARG:溜まってる度 = MAX(CFLAG:ARG:溜まってる度 + 欲求不満, 0)
+	SIF BASE:ARG:理性 <= MAX(CFLAG:ARG:溜まってる度 - 1000, 0) && CFLAG:ARG:溜まってる度 >= 1000 && PALAM:ARG:欲情 + MAX(CFLAG:ARG:溜まってる度 - 1000, 0) >= PALAMLV:5 && !TALENT:ARG:妊娠
 		TCVAR:ARG:発情 = 1
+ENDIF
+IF BASE:ARG:理性 <= MAX(CFLAG:ARG:溜まってる度 - 1000, 0) && CFLAG:ARG:溜まってる度 >= 1000 && PALAM:ARG:欲情 + MAX(CFLAG:ARG:溜まってる度 - 1000, 0) >= PALAMLV:5 && !TALENT:ARG:妊娠
+	TCVAR:ARG:発情 = 1
+	PRINTFORML %CALLNAME:ARG%の理性は下半身の疼きを抑えきれない……
+	PRINTFORMW %CALLNAME:ARG%は発情してしまった
+	TCVAR:ARG:発情 = 1
 ENDIF
 BASE:ARG:理性 = LIMIT(BASE:ARG:理性, 0, MAXBASE:ARG:理性)
 
