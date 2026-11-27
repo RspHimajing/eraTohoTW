@@ -960,6 +960,9 @@ SIF RESULT == 1
 ;==========================================================================
 @DEBUG_MENU_RESULT_3_898
 #DIMS EVENT_NAME
+#DIM EVENT_ID
+#DIM MOTHER
+#DIM CHILDNUM
 FOR LOCAL:2,0,100
 	VARSET EVENT_NAME
 	EVENT_NAME '= GETMETHS(@"DAILY_NAME_EV{LOCAL:2}", "Null")
@@ -969,25 +972,154 @@ FOR LOCAL:2,0,100
 NEXT
 PRINTL
 DRAWLINE
-PRINTFORML [-1] Stop
+PRINTFORML [-1] 中止
 INPUT
-IF RESULT == 11 ;子宝祈願
-	CALL DAILY_EV11(DEBUG_Target)
-ELSEIF RESULT == 13 ;自宅でオナバレ
-	PRINTFORML このイベントには二つの段階がある
-	PRINTFORML [0] - 初めから
-	PRINTFORML [1] - オナバレ
-	INPUT
-	SELECTCASE RESULT
-		CASE 0
-			CALL DAILY_EV13
-		CASE 1
-			CALL ONABARE(DEBUG_Target)
-	ENDSELECT
-ELSEIF RESULT != -1
-	TRYCALLFORM DAILY_EV{RESULT}
-ELSE
+EVENT_ID = RESULT
+SELECTCASE EVENT_ID
+	CASE -1
+		RETURN 0
+	CASE 10, 22
+		CALL DEBUG_DAILY_EV_PICK_CHILD
+		MOTHER = RESULT
+		CHILDNUM = RESULT:1
+		SIF MOTHER <= 0
+			RETURN 0
+		IF EVENT_ID == 10
+			CALL DAILY_EV10(MOTHER, CHILDNUM)
+		ELSE
+			CALL DAILY_EV22(MOTHER, CHILDNUM)
+		ENDIF
+	CASE 11, 12, 13, 21
+		CALL DEBUG_DAILY_EV_TARGET_OK
+		SIF !RESULT
+			RETURN 0
+		SELECTCASE EVENT_ID
+			CASE 11
+				CALL DAILY_EV11(DEBUG_Target)
+			CASE 12
+				CALL DAILY_EV12(DEBUG_Target)
+			CASE 13
+				PRINTFORML このイベントには二つの段階がある
+				PRINTFORML [0] - 初めから
+				PRINTFORML [1] - オナバレ
+				INPUT
+				SELECTCASE RESULT
+					CASE 0
+						CALL DAILY_EV13(DEBUG_Target)
+					CASE 1
+						CALL ONABARE(DEBUG_Target)
+				ENDSELECT
+			CASE 21
+				CALL DAILY_EV21(DEBUG_Target)
+		ENDSELECT
+	CASE 25
+		PRINTL 流行らせる服は？
+		PRINTL [0] - ランダム
+		PRINTL [1] - 素敵なＴシャツ
+		PRINTL [2] - セーラー服
+		PRINTL [3] - バニースーツ
+		INPUT
+		CALL DAILY_EV25(RESULT)
+	CASEELSE
+		TRYCALLFORM DAILY_EV{EVENT_ID}
+ENDSELECT
+
+;-------------------------------------------------
+;デバッグ対象がキャラ（主人公以外）か確かめる。違えば知らせて0を返す
+;なりきりでは主人公は元キャラのコピーなので、元キャラ（FLAG:なりきり）も主人公として扱う
+;Checks that the debug target is a character other than you; says so and returns 0 if not
+;When playing as an existing character, you are a copy of them, so the original (FLAG:なりきり) counts as you too
+;-------------------------------------------------
+@DEBUG_DAILY_EV_TARGET_OK
+SIF !INRANGE(DEBUG_Target, 0, CHARANUM - 1)
+	GOTO NOT_OK
+SIF DEBUG_Target == MASTER || DEBUG_Target == FLAG:なりきり
+	GOTO NOT_OK
+RETURN 1
+$NOT_OK
+PRINTFORMW 先に主人公以外のキャラをデバッグ対象に選んでください
+RETURN 0
+
+;-------------------------------------------------
+;子供のイベント用に母親と子供を選ぶ。RESULT = 母親（0なら中止）、RESULT:1 = 子供の番号
+;Picks a mother and child for the child events. RESULT = mother (0 = cancelled), RESULT:1 = child number
+;-------------------------------------------------
+@DEBUG_DAILY_EV_PICK_CHILD
+#DIM MOTHER
+#DIM CHILDNUM
+#DIM CHOSEN_CHILD
+#DIM CHARA
+#DIM ANY_CHILD
+ANY_CHILD = 0
+FOR CHARA, 1, CHARANUM
+	IF DEBUG_CHILD_COUNT(CHARA)
+		ANY_CHILD = 1
+		BREAK
+	ENDIF
+NEXT
+IF !ANY_CHILD
+	CALL DEBUG_DAILY_EV_TARGET_OK
+	SIF !RESULT
+		RETURN 0, 0
+	PRINTFORMW 子供がいないので、%CALLNAME:DEBUG_Target%に出産させる
+	CALL DEBUG_MENU_RESULT_1_200
+	RETURN DEBUG_Target, 1
 ENDIF
+
+$PICK_MOTHER
+PRINTL 母親は？
+FOR CHARA, 1, CHARANUM
+	SIF DEBUG_CHILD_COUNT(CHARA)
+		PRINTFORMLC [{CHARA,3}] %CALLNAME:CHARA, 14, LEFT%
+NEXT
+PRINTL
+DRAWLINE
+PRINTFORML [-1] 中止
+INPUT
+MOTHER = RESULT
+SIF MOTHER == -1
+	RETURN 0, 0
+SIF !INRANGE(MOTHER, 1, CHARANUM - 1)
+	GOTO PICK_MOTHER
+SIF !DEBUG_CHILD_COUNT(MOTHER)
+	GOTO PICK_MOTHER
+
+$PICK_CHILD
+PRINTL 子供は？
+FOR CHILDNUM, 1, MAXCHILD + 1
+	SIF CHILDNAME:MOTHER:CHILDNUM != ""
+		PRINTFORMLC [{CHILDNUM,3}] %CHILDNAME:MOTHER:CHILDNUM, 14, LEFT%
+NEXT
+PRINTL
+DRAWLINE
+PRINTFORML [-1] 中止
+INPUT
+CHOSEN_CHILD = RESULT
+SIF CHOSEN_CHILD == -1
+	RETURN 0, 0
+SIF !INRANGE(CHOSEN_CHILD, 1, MAXCHILD)
+	GOTO PICK_CHILD
+SIF CHILDNAME:MOTHER:CHOSEN_CHILD == ""
+	GOTO PICK_CHILD
+RETURN MOTHER, CHOSEN_CHILD
+
+;-------------------------------------------------
+;キャラの名前のある子供の数を返す
+;Returns how many named children a character has
+;-------------------------------------------------
+@DEBUG_CHILD_COUNT(CHARA)
+#FUNCTION
+#DIM CHARA
+#DIM CHILDNUM
+#DIM CHILD_TOTAL
+CHILD_TOTAL = 0
+SIF !CFLAG:CHARA:子供人数
+	RETURNF 0
+FOR CHILDNUM, 1, MAXCHILD + 1
+	SIF CHILDNAME:CHARA:CHILDNUM != ""
+		CHILD_TOTAL ++
+NEXT
+RETURNF CHILD_TOTAL
 
 ;==========================================================================
 ;End the day
