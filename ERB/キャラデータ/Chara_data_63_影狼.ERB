@@ -325,7 +325,7 @@ CALL COMPOSE_SPRITE_PRESET([[影狼]],"別顔_裸_/別顔_服_/別顔_服_フー
 "通常/笑顔/笑顔２/赤面/怒り/激怒/発情/トロ顔/イキ顔/睡眠")
 }
 {
-CALL COMPOSE_SPRITE_PRESET([[影狼]],"別立ち_裸_/別立ち_服_/別立ち_服_フード_/別立ち_服_セーラー服_/別立ち_服_バニー_/別立ち_妊娠裸/別立ち_服_妊娠服/別立ち_服_妊娠服_フード/別立ち_服_妊娠服_セーラー服_/別立ち_服_妊娠服_バニー_/別立ち_服_妊娠服_ヘカＴ_",
+CALL COMPOSE_SPRITE_PRESET([[影狼]],"別立ち_裸_/別立ち_服_/別立ち_服_フード_/別立ち_服_セーラー服_/別立ち_服_バニー_/別立ち_妊娠裸_/別立ち_妊娠服_/別立ち_妊娠服_フード_/別立ち_妊娠服_セーラー服_/別立ち_妊娠服_バニー_/別立ち_妊娠服_ヘカＴ_",
 "通常/笑顔/笑顔２/赤面/怒り/激怒/発情/トロ顔/イキ顔/睡眠",,"別立ち")
 }
 ENDIF
@@ -341,15 +341,19 @@ RETURNF 0
 
 @K63_WEAR_SAILOR(ARG)
 #FUNCTION
+;着ない時は0を返す（-1は真として扱われる）
+;returns 0 when she won't wear it (-1 counts as true)
 ;恋慕限定
 SIF !TALENT:63:恋慕
-	RETURNF -1
+	RETURNF 0
 ;満月近くは着ない
 SIF INRANGE(DAY:3, 13, 17)
-	RETURNF -1
+	RETURNF 0
 ;春夏のみ
 SIF DAY:2 == 3 || DAY:2 == 4
-	RETURNF -1
-SIF K63_SAILOR_CALLNAME != "着ない"
-	RETURNF -1
+	RETURNF 0
+;もう着ないと言われた
+;told not to wear it again
+SIF K63_SAILOR_CALLNAME == "着ない"
+	RETURNF 0
 RETURNF 1
