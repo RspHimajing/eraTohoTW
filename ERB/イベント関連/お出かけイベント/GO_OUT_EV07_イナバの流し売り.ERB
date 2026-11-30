@@ -150,6 +150,53 @@ IF 取引 < 999
 	CLEARLINE 1
 	PRINTFORMW 「ぜひまたお買い上げ頂きたいですね！！」
 	PRINTFORML 「では今日はこの辺で失礼します！」
+	IF ABL:MASTER:戦闘能力 > RAND:5 || 自分用フラグ:7
+		CALL ASK_M("さようなら", 1, "お前で試させろ", 1)
+		IF RESULT
+			IF !自分用フラグ:7
+				CALL PRINT_FACE, 0, "怒り", "服", "20"
+				PRINTFORML 「え、いやお客様、そんな力で掴まれると痛いのですが？ そして何故逆の手からピンクの光が漏れているのですか！？」
+				PRINTFORM 「あー、やめてくださいお客様そんなご無体な！？ お、お願いです、%TEXTR("あたい/あたし/ボク/")%まだ
+				CALL COLORMESSAGE(TEXTR("処女/初めて/ヴァージン/"), C_D_PINK, 0, 1)
+				PRINTFORMW なんです…」
+				PRINTFORML こいつはありがたい。初物をいただくとしよう
+			ELSEIF 自分用フラグ:7 < 3
+				CALL PRINT_FACE, 0, "怒り", "服", "20"
+				PRINTFORML 「ってお客様以前乱暴狼藉を働いたコンチクショウじゃないですか！ やだやめて犯されるおまわりさーん！！」
+				PRINTFORMW 販売員なのに客の顔を覚えていないのが悪い。それに幻想郷に警察官は居ないだろう？
+			ELSE
+				CALL PRINT_FACE, 0, "笑顔", "裸", "20"
+				PRINTFORML 「えー、お客様ってばしょうがないなぁHPH お得意様である、あなた様だけのサービスですよ？」
+				PRINTFORMW ずいぶんと慣れてきたな。毎回、購入後即使用して仕込んだ甲斐があるというものだ
+			ENDIF
+			LOCALS = \@ RAND:2 ? 正常位 # 後背位 \@
+			SIF FLAG:アニメーション
+				CALLFORM PRINT_IMAGE_ANIMATION_%LOCALS%(@"%LOCALS%_挿入")
+			CALL SPTALK, 0, @"笑顔:裸", 20, @"%MOB_AEGI(3, "膣")%/%MOB_AEGI(3, "")%/\@ 自分用フラグ:7 ? 「犯罪者れーぷちんぽHPH 処女を奪った強姦魔おちんぽHPH だいしゅきぃっHPH 」 # 「嘘っ、はじめてなのにHPH れーぷなのにHPH かんじちゃってるっHPH」 \@", 1
+			SIF FLAG:アニメーション
+				CALLFORM PRINT_IMAGE_ANIMATION_%LOCALS%(@"%LOCALS%_射精")
+			PRINTW
+			PRINTFORML たっぷりと膣に注ぎこみ汚れたままのペニスで頬をひっぱたくと、虚ろな目をした彼女は
+			PRINTFORMW チロチロと舌で\@ 自分用フラグ:7 ? かつて #  \@自分を女にしたペニスを綺麗にしている…
+			IF GETBIT(TALENT:MASTER:性別, 1) && !TALENT:MASTER:1
+				PRINTFORMW 童貞喪失(%CALLNAME:MASTER%)
+				TALENT:MASTER:1 = 1
+				CALL SET_HISTORY_LOST_DT(MASTER, -23)
+				CSTR:MASTER:童貞喪失履歴 += "、道端で、流しのウサギの販売員に実演販売してもらって捨てた"
+			ENDIF
+			EXP:MASTER:キス経験 += 5
+			EXP:MASTER:挿入経験 += 5
+			EXP:MASTER:射精経験 += 3
+			EXP:MASTER:絶頂経験 += 3
+			PRINTFORML キス経験 +5(%CALLNAME:MASTER%)
+			PRINTFORML 挿入経験 +5(%CALLNAME:MASTER%)
+			PRINTFORML 射精経験 +3(%CALLNAME:MASTER%)
+			PRINTFORML 絶頂経験 +3(%CALLNAME:MASTER%)
+			PRINTW
+			自分用フラグ:7 ++
+			
+		ENDIF
+	ENDIF
 ELSE
 	CALL PRINT_FACE, 0, "怒り", "服", "20"
 	CALL COLORMESSAGE("「なぁんだ、ただの貧乏人かあ…」", 0XFFFFFF, 1, 2)

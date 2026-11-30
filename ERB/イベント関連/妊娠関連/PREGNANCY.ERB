@@ -93,7 +93,7 @@ SIF FLAG:抱負 == 9
 ;apply racial bonuses
 CALL RACIAL_PREGNANCY_BONUS(妊娠必要値, ARG)
 SIF TALENT:ARG:行きずり
-	妊娠必要値 /= 4
+	妊娠必要値 /= 400
 SIF TALENT:MASTER:濃厚精液
 	妊娠必要値 /= 4
 SIF TALENT:ARG:妊娠願望
@@ -101,6 +101,8 @@ SIF TALENT:ARG:妊娠願望
 		;bonus while hyperfertile for second child with normal pregnancy type or under 7 children with litter type.
 SIF TALENT:ARG:HYPERFERTILE && ((TALENT:ARG:PREGNANCY_TYPE == PREGNANCY_NORMAL && CFLAG:ARG:WithChildCount == 1) || (TALENT:ARG:PREGNANCY_TYPE == PREGNANCY_LITTERS && CFLAG:ARG:WithChildCount < 7))
 	妊娠必要値 = 妊娠必要値 * 9 / 10
+SIF 妊娠必要値 < 1
+	妊娠必要値 = 1
 IF 充填率(ARG,4) > 20
 	DRAWLINE
 	SETCOLOR C_CREAM
@@ -138,6 +140,8 @@ IF 充填率(ARG,4) > 20
 	ENDIF
 ENDIF
 SETFONT
+LOCAL = RAND:妊娠必要値
+DEBUGPRINTFORML %CALLNAME:ARG%の妊娠判定 {MIN(充填率(ARG,4),100) * REAL_ESTRUS_CYCLE(ARG) / 100} / {RAND:妊娠必要値}
 IF MIN(充填率(ARG,4),100) * REAL_ESTRUS_CYCLE(ARG) / 100 > RAND:妊娠必要値
 	DRAWLINE
 		;increase the number of unborn children, with a chance for twins or triplets if it's a live birth. Maximum of ten at one time, except for egg layers.

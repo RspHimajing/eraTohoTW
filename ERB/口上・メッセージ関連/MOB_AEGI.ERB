@@ -1,0 +1,171 @@
+﻿;てゐ口上を参考に作った口上のないキャラでウフフ中呼び出す自動喘ぎ関数
+;口上持ちでも任意で台詞に挟めるようにカッコ制御次第でカッコ省略できるようにしてみた
+
+@MOB_AEGI(喘ぎ強度=1, 部位="", 無理矢理=0, カッコ制御="", 改行=0)
+#FUNCTIONS
+#DIM 喘ぎ強度
+#DIM 喘ぎ回数
+#DIMS 部位
+#DIM 無理矢理
+#DIM 改行
+#DIMS カッコ制御
+
+SIF 喘ぎ強度 < 1
+	RETURNF
+
+VARSET LOCALS
+SIF カッコ制御 != "前カッコ省略" && カッコ制御 != "カッコ省略" && カッコ制御!= "『』"
+	LOCALS = 「
+SIF カッコ制御 == "『』"
+	LOCALS = 『
+
+SELECTCASE 喘ぎ強度
+	CASE 1
+		喘ぎ回数 = 2 + RAND:2
+	CASE 2
+		喘ぎ回数 = 2 + RAND:2 + RAND:3
+	CASE 3
+		喘ぎ回数 = 3 + RAND:2 + RAND:3 + RAND:3
+	CASEELSE
+		喘ぎ回数 = 3 + RAND:喘ぎ強度 + RAND:喘ぎ強度 + RAND:喘ぎ強度
+ENDSELECT
+
+FOR LOCAL,1,喘ぎ回数+1
+	LOCALS:LOCAL = %MOB_AEGI_PATTERN(喘ぎ強度, 部位, 無理矢理)%
+	;前のと一緒だったら一度だけ再抽選
+	SIF LOCAL > 1 && LOCALS:LOCAL == LOCALS:(LOCAL - 1)
+		LOCALS:LOCAL = %MOB_AEGI_PATTERN(喘ぎ強度, 部位, 無理矢理)%
+	SIF !RAND:2 && 喘ぎ強度 <= 3
+		LOCALS:LOCAL += "…"
+	SIF 喘ぎ強度 >= 4 || (喘ぎ強度 == 3 && !RAND:4)
+		LOCALS:LOCAL += GET_HEART()
+	SIF LOCAL != 喘ぎ回数 - 1
+		LOCALS:LOCAL += " "
+	LOCALS += LOCALS:LOCAL
+	SIF 改行 > 0 && LOCAL % 改行 == 0
+		LOCALS:LOCAL += "/　"
+NEXT
+
+SIF カッコ制御 != "後カッコ省略" && カッコ制御 != "カッコ省略" && カッコ制御!= "『』"
+	LOCALS +=  "」"
+SIF カッコ制御 == "『』"
+	LOCALS += "』"
+
+RETURNF LOCALS
+
+@MOB_AEGI_PATTERN(喘ぎ強度, 部位, 無理矢理)
+#FUNCTIONS
+#DIM 喘ぎ強度
+#DIMS 部位
+#DIM 無理矢理
+
+IF 無理矢理 && 喘ぎ強度 < 3
+
+ELSEIF GROUPMATCH(部位, "クリ","膣","尻","胸","口") && !RAND:5
+	LOCAL = RAND:喘ぎ強度 + RAND:喘ぎ強度 + RAND(ヤリマン範囲:0) + RAND(ヤリマン範囲:1) 
+	SELECTCASE 部位
+	CASE "クリ"
+		SELECTCASE LOCAL
+		;感覚＋乱数による分岐、下に行くほどアレです
+		CASE 0
+			LOCALS = %TEXTR("あっ…/ぃやっ/ひゃんっ/そんなっ/")%
+		CASE 1, 2
+			LOCALS = %TEXTR("クリ…/ふあぁ/ふあっ/まめ/そこっ/")%
+		CASE 3, 4
+			LOCALS = %TEXTR("クリトリス/まめっ/おまめ/コリって/おま/クリ/")%
+		CASEELSE
+			LOCALS = %TEXTR("クリィ/こりっこりぃ/ぉま/まめへぇ～/くにとぃす/おみゃめ…/")%
+		ENDSELECT
+	CASE "膣"
+		SELECTCASE LOCAL
+		;感覚＋乱数による分岐、下に行くほどアレです
+		CASE 0 
+			LOCALS = %TEXTR("くっ…/ぐっ…/ぃやっ/ひゃんっ/そこっ/")%
+		CASE 1, 2
+			LOCALS = %TEXTR("ナカ…/ごりって/ズンって/あつっ/それっ/おく/おなかがっ/")%
+		CASE 3, 4
+				LOCALS = %TEXTR("ぉまんこ/ォマンコォ/しきゅう/なかぁ/おくっ/ふ…ふかぁい")%
+		CASEELSE
+				LOCALS = %TEXTR("ぉみゃんこぉ/ひきゅぅ/ごりごひ/じゅこじゅぼ/しきゅ～/にゃかっ/")%
+		ENDSELECT
+		SIF RAND:LOCAL > 2
+			LOCALS += GET_HEART() + " " + %TEXTR("もっとぉ/出してぇ/しゃせぇしてぇ/はらませてぇ/ちょ～だいっ/せーえきっ/")%
+
+	CASE "尻"
+		;あなぅ、多分一番はっちゃけられる場所だと思う（のであとは任せた）
+		SELECTCASE LOCAL
+		;感覚＋乱数による分岐、下に行くほどアレです
+		CASE 0 
+			LOCALS = %TEXTR("んくっ…/あぐっ…/ぃやっ/ひゃぅっ/おぐっ/そこ/")%
+		CASE 1, 2
+			LOCALS = %TEXTR("おしり/けっ/それっ/ちがっ/")%
+		CASE 3, 4
+			LOCALS = %TEXTR("ケツあな/おしり/ケツ/ごつって/おごっ/アナル/グポグポ/")%
+		CASEELSE
+			LOCALS = %TEXTR("けちゅあな/あなぅ～/ごちゅ/ゴリ/ケツミャンコ/けつあにゃ/にゃかっ/")%
+		ENDSELECT
+		SIF RAND:LOCAL > 2
+			LOCALS += GET_HEART() + " " + %TEXTR("もっとぉ/出してぇ/しゃせぇしてぇ/ちょ～だいっ/せーえきっ/")%
+
+	CASE "胸"
+		;胸、いろいろかけると思ったらない人のことを忘れてた(ﾋﾟﾁｭｰﾝ)
+		SELECTCASE LOCAL
+		;感覚＋乱数による分岐、下に行くほどアレです
+		CASE 0 
+			LOCALS = %TEXTR("はっ…/ぃっ…/いゃっ/ひゃんっ/にゅっ/")%
+		CASE 1, 2
+			LOCALS = %TEXTR("むね/ちくび/ぐにゅって/")%
+		CASE 3, 4
+			LOCALS = %TEXTR("おっぱぃ/ぉっぱい/おっぱい/さきっちょ/コリコリって/")%
+		CASEELSE
+			LOCALS = %TEXTR("おむね/ぉむね/ぉっぴゃひ/さきっぽ/くりくぃひ/カリカリぃ/コリッひぃ/")%
+		ENDSELECT
+
+	CASEELSE
+		;おくち、実は死に分岐の可能性が高いという。コマンドにゆびちゅぱください
+		SELECTCASE LOCAL
+		;感覚＋乱数による分岐、下に行くほどアレです
+		CASE 0 
+			LOCALS = %TEXTR("んっ…/んぶ…/んぷっ/ひゃっ/んにゃ/")%
+		CASE 1, 2
+			LOCALS = %TEXTR("くち/おくち/した/じゅぶっ/おぶっ/ちゅぷ/")%
+		CASE 3, 4
+			LOCALS = %TEXTR("くちまんこ/した/ベロ/なか/ぐちゅ/コリコリって/")%
+		CASEELSE
+			LOCALS = %TEXTR("ぉくひ/くちみゃんこ/べろくぃ/おくひ/ジュルル/じゅぼっぐちょ/")%
+		ENDSELECT
+		SIF RAND:LOCAL > 2
+			LOCALS += GET_HEART() + " " + %TEXTR("もっとぉ/出してぇ/しゃせぇしてぇ/のませてぇ/ちょ～だいっ/せーえきっ/")%
+
+	ENDSELECT
+	RETURNF LOCALS
+ENDIF
+IF 無理矢理 && (喘ぎ強度 < 3 || (喘ぎ強度 == 3 && RAND:4))
+	LOCALS = %TEXTR("ううっ…/ぐすっ…/やだっ…/やめてえ…/やだよう…/ゆるしてぇ…/嫌ぁ/ひぐっ")%
+ELSE
+;通常喘ぎ
+SELECTCASE 喘ぎ強度
+	CASE 1
+		LOCALS = %TEXTR("あっ…/んっ…/ん…/ふうっ…/はあっ…/")%
+	CASE 2
+		LOCALS = %TEXTR("やあっ/はっ/ふあぁ/ふあっ/ふうっ/くふっ/ふーっ/あっ/あーっ/ああっ/あんっ/はあっ/はーっ/ひあっ/ひんっ/ひゃっ/んんっ/はうっ/んはっ/んくっ")%
+	CASEELSE
+		IF RAND:喘ぎ強度 >= 3
+			LOCALS = %TEXTR("あ゛っ/あ゛ああ～～/う゛あ゛っ/う゛あ゛あ゛っ/お゛っ/お゛おっ/お゛お～～っ/お゛ほっ/ほお゛っ/ほお゛～～っ/んお゛っ/お゛うっ/はひぃ/んあ゛/あへえぇぇ/がっ/あがぁあっ/ッ～～っ/ん゛ほォっ/")%
+		ELSEIF RAND:喘ぎ強度 >= 2
+			LOCALS = %TEXTR("おっ/おおっ/ぃひいっ/ひいいっ/あひいっ/はひぃ/すごいっ/ひゅごぃ/はへぇ/～～っ/ひあぁっあ゛ん/んん゛っ/おかひくなるぅ/")%
+		ELSEIF !RAND:3
+			LOCALS = %TEXTR("はうっ/はふっ/くぅん/ああっ/ひゃんっ/はあっ/あっ/")%
+		ELSEIF !RAND:2
+			LOCALS = %TEXTR("いいっ/もっとぉ/ひぃんっ/ひーっ/んはあっ/あぁん/はげしっ/きもちっ　いっ")%
+		ELSE
+			LOCALS = %TEXTR("やあっ/ふあぁ/ふあっ/ふーっ/あっ/あーっ/ああっ/あんっ/はあっ/はーっ/ひんっ/ひゃっ/んんっ/はうっ/んくっ")%
+		ENDIF
+ENDSELECT
+ENDIF
+;ランダムで「っ」をカタカナにすることでバリエーションが増えたように錯覚させる姑息な処理
+IF !RAND:4 && 喘ぎ強度 >= 3
+	LOCALS = %REPLACE(@"%LOCALS%","ぁ","ァ")%
+	LOCALS = %REPLACE(@"%LOCALS%","っ","ッ")%
+ENDIF
+RETURNF LOCALS

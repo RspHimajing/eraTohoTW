@@ -62,6 +62,20 @@ IF CFLAG:MASTER:今日の運勢 / 100 + TFLAG:幸運補正 > 4
 	PRINTFORML 「疲れたでしょ？　これをどうぞ」
 	CALL GET_ITEM("スポーツドリンク", 2, 2)
 	PRINTFORMDL %CALLNAME:MASTER%は掃除ができたことに満足しながら\@ DEPARTURE ? 歩き出した # 帰路についた\@
+ELSEIF RAND(自分用フラグ:5)
+	PRINTFORMW 「ん～、楽しみ♥」
+	PRINTFORMDL 二人で茂みに隠れると女は%CALLNAME:MASTER%に背を向ける
+	PRINTFORMDW そのまま見せつけるようにして着物を脱いでいった…
+	PRINTFORML 
+	PRINTFORML 「さあ%NAM%、私の好きなところ…使っていいですよ♥」
+	PRINTFORMW 「おまんこもおっぱいもおしりの穴だって…好きなところ♥」
+	PRINTFORMW 「あっ…でも、ごめんなさい」
+	PRINTFORMW 「お口だけはダメなの…」
+	PRINTFORMW 「どうしてかって…？」
+	CALL PRINT_FACE, 0, "笑顔", "裸", "24"
+	CALL COLORMESSAGE("私には無いこと、もうご存知ですよね…？", C_PINK, 1, 1)
+	PRINTFORMDW %CALLNAME:MASTER%は、女を抱き寄せると額にキスをし、優しく抱いてやった…
+	GOTO やっちゃえ
 ELSE
 	PRINTFORMW 「ん～、楽しみ♥」
 	PRINTFORMDL 二人で茂みに隠れると女は%CALLNAME:MASTER%に背を向ける
@@ -75,11 +89,38 @@ ELSE
 	CALL PRINT_FACE, 0, "通常", "裸", "24"
 	CALL COLORMESSAGE("ソンナノモッテネエンダヨ！！", C_RED, 1, 1)
 	PRINTFORMW 
-	PRINTFORMDW %CALLNAME:MASTER%はびっくりして逃げ出した！！
-	PRINTFORMDL 痛い！　途中で派手に転んでしまった…
-	CALL RECOVER(MASTER, -250, "体力", "コケた")
-	WAIT
-	PRINTFORMDL 這々の体で%CALLNAME:MASTER%は\@ DEPARTURE ? 歩き出した # 帰路についた\@…
+	IF ABL:MASTER:戦闘能力 +TALENT:MASTER:度胸 * 2 + 自分用フラグ:5 > RAND:5
+		PRINTFORMDW %CALLNAME:MASTER%はその程度では動じず、女を押し倒すと言われたとおりに犯し抜いた…
+		$やっちゃえ
+		LOCALS = \@ RAND:2 ? 正常位 # 後背位 \@
+		SIF FLAG:アニメーション
+			CALLFORM PRINT_IMAGE_ANIMATION_%LOCALS%(@"%LOCALS%_挿入")
+		CALL SPTALK, 0, @"笑顔:裸", 24, @"\@ 自分用フラグ:5 ? 「これっHPH このおちんぽが忘れられなかったのぉっHPH 」 # 「嘘っ、こんな男、はじめてぇHPH」 \@/%MOB_AEGI(3, "膣")%/%MOB_AEGI(3, "")%", 1
+		SIF FLAG:アニメーション
+			CALLFORM PRINT_IMAGE_ANIMATION_%LOCALS%(@"%LOCALS%_射精")
+		PRINTW
+		PRINTFORMDL 肢体を堪能した%CALLNAME:MASTER%は、白濁まみれになり痙攣している女を放置して\@ DEPARTURE ? 歩き出した # 帰路についた\@…
+		IF !TALENT:MASTER:非童貞
+			SETCOLOR 247,171,166
+			PRINTFORMW 【童貞喪失(%CALLNAME:MASTER%)】
+			SETBIT TALENT:MASTER:非童貞, 0
+			CALL SET_HISTORY_LOST_DT(MASTER, -105)
+			CSTR:MASTER:童貞喪失履歴 += "、移動中、驚かしてきたのっぺらぼうの女を発言どおりに犯してやって捨てた"
+		ENDIF
+		EXP:MASTER:挿入経験 += 5
+		EXP:MASTER:射精経験 += 3
+		EXP:MASTER:絶頂経験 += 3
+		PRINTFORML 挿入経験 +5(%CALLNAME:MASTER%)
+		PRINTFORML 射精経験 +3(%CALLNAME:MASTER%)
+		PRINTFORML 絶頂経験 +3(%CALLNAME:MASTER%)
+		自分用フラグ:5 ++
+	ELSE
+		PRINTFORMDW %CALLNAME:MASTER%はびっくりして逃げ出した！！
+		PRINTFORMDL 痛い！　途中で派手に転んでしまった…
+		CALL RECOVER(MASTER, -250, "体力", "コケた")
+		WAIT
+		PRINTFORMDL 這々の体で%CALLNAME:MASTER%は\@ DEPARTURE ? 歩き出した # 帰路についた\@…
+	ENDIF
 ENDIF
 TIME += 60
 PRINTFORMDL +60分

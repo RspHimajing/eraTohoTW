@@ -127,10 +127,17 @@ IF 顔絵付きメッセージ == 1
 		SIF !STRLENS(服装)
 			服装 = 服
 		RESULTS = 顔絵_%服装%_%表情%_MOB_{デフォルト}
-		SIF !SPRITECREATED(RESULTS)
-			CALL モブ店員画像作成(デフォルト)
+		IF !SPRITECREATED(RESULTS)
+			IF デフォルト < 100
+				CALL モブ店員画像作成(デフォルト) 
+			ELSE
+				CALL 固定モブ子画像作成(デフォルト)
+			ENDIF
+		ENDIF
 		IF !FLAG:口上色
 			FONTCOLOR = 0XD5DEDF
+		ELSEIF デフォルト >= 100
+			FONTCOLOR = %TOSTR(固定モブ子口上色:(デフォルト-100), "X")%
 		ELSEIF デフォルト >= 90
 			SELECTCASE デフォルト
 				CASE 90
@@ -168,6 +175,9 @@ IF 顔絵付きメッセージ == 1
 	FOR LOCAL,0,RESULT
 		SIF LOCAL != 0
 			CALL ダミーセット(0, 0, キャラ画像表示サイズ比, LOCAL)
+		IF STRCOUNT(MESSAGE_PRINT:LOCAL, "HPH")
+			MESSAGE_PRINT:LOCAL '= REPLACE(MESSAGE_PRINT:LOCAL, "HPH", @"<font face='Times New Roman' color='#0xFF69B4'>%UNICODE(0x2764)%</font>")
+		ENDIF
 		TEMP_HTML:LOCAL += @"<font color='#%FONTCOLOR%'>%MESSAGE_PRINT:LOCAL%</font>"
 	NEXT
 	CALL 画像一斉表示(0, 0, 1, -1)
@@ -200,6 +210,9 @@ ELSE
 		PRINTFORML －%CALLNAME:CID%－
 	SPLIT MESSAGE,"/",MESSAGE_PRINT
 	FOR LOCAL,0,RESULT
+		IF STRCOUNT(MESSAGE_PRINT:LOCAL, "HPH")
+			MESSAGE_PRINT:LOCAL '= REPLACE(MESSAGE_PRINT:LOCAL, "HPH", @"%UNICODE(0x2764)%")
+		ENDIF
 		SIF MESSAGE_PRINT:LOCAL != ""
 			PRINTFORML %MESSAGE_PRINT:LOCAL%
 	NEXT

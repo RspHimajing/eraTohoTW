@@ -9,13 +9,14 @@ SIF RAND:10 || FLAG:デート相手
 CALL GO_OUT_EV2
 RETURN 1
 @GO_OUT_EV2
-#DIM 結果
+#DIM 結果, 2
 #DIM 色１
 #DIM 色２
 #DIM 色３
 #DIMS 自称
 #DIMS 呼び名
 結果 = CFLAG:MASTER:今日の運勢 / 100 + TFLAG:幸運補正 + TALENT:MASTER:酒耐性 + RAND:10
+結果:1 = RAND(ヤリマン範囲:0, ヤリマン範囲:1)
 LOCAL:0 = RAND:12
 LOCAL:1 = LOCAL:0 > 10 ? 1 # LOCAL:0 + 2
 LOCAL:2 = LOCAL:1 > 10 ? 1 # LOCAL:1 + 2
@@ -64,7 +65,7 @@ CALL COLORMESSAGE(@"「ほらほら～\@ TALENT:MASTER:性別 == 2 ? 兄さん #
 CALL COLORMESSAGE(@"「遠慮なんていらないよ、ぐい～っとやってほしいな～♪」", 色３, 2, 0)
 SELECTCASE 結果
 	;化かされる
-	CASE IS <= 4
+	CASE IS <= 4 - 結果:1
 		LOCAL = ABL:MASTER:戦闘能力 * 10000
 		PRINTFORMW %CALLNAME:MASTER%は注がれた酒を飲んでみた。口当たりは良いが相当強烈だ…
 		CALL COLORMESSAGE(@"「おお～っ！　%呼び名%いい飲みっぷり～♪」", 色１, 1, 0)
@@ -86,7 +87,7 @@ SELECTCASE 結果
 		PRINTFORML 最悪の気分のまま%CALLNAME:MASTER%は帰路についた…
 		PRINTFORMW 
 	;逆レ。パターン欲しいので加筆大歓迎
-	CASE 5 TO 9
+	CASE 5 - 結果:1 TO 9 + 結果:1
 		PRINTFORML %CALLNAME:MASTER%は周りに勧められるまま酒を飲み始める
 		PRINTFORMW 不思議なことにいつもより酒がするすると進み、%CALLNAME:MASTER%はあっという間に酔っ払ってしまった…
 		PRINTW …………
@@ -158,6 +159,8 @@ SELECTCASE 結果
 				IF !TALENT:MASTER:非童貞
 					CALL COLORMESSAGE("童貞喪失(あなた)", 0XFF64FF, 1, 1)
 					TALENT:MASTER:非童貞 = 1
+					CALL SET_HISTORY_LOST_DT(MASTER, -2)
+					CSTR:MASTER:童貞喪失履歴 += "、化け狸たちの宴会場で、酔っ払った化け狸達に一服盛られ逆レイプで搾り取られた"
 				ENDIF
 				PRINTFORMW 
 				EXP:MASTER:Ｍ経験 += 15
@@ -263,7 +266,7 @@ SELECTCASE 結果
 		;ELSE
 		;ENDIF
 	;仲良くなる
-	CASE IS >= 10
+	CASE IS >= 10 + 結果:1
 		PRINTFORMW 注がれた酒は口当たりも良く、これならいくらでも飲んでしまえそうだ
 		CALL COLORMESSAGE(@"「あれあれっ！？　\@ TALENT:MASTER:性別 == 2 ? 兄さん # 姉さん \@このお酒飲んで平気なのっ？？」", 色３, 2, 0)
 		CALL COLORMESSAGE(@"「あっはっは、こりゃあいいや！」\n「\@ TALENT:MASTER:性別 == 2 ? あんた # お前さん \@とうちらはもう飲み仲間ってことで良さそうだねえ♪」", 色２, 2, 0)
